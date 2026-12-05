@@ -46,7 +46,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
   </sc-if>
 
   <sc-if value="{{showChoices}}" hint-placeholder-val="{{ false }}">
-    <div style="padding: 14px 18px; border-radius: 14px; background: #E3F4EA; color: #0E3B22; font-size: 17px; line-height: 26px"><b>Found it.</b> Duplicates are allowed. That changes which writer you want.</div>
+    <div style="padding: 14px 18px; border-radius: 14px; background: #E3F4EA; color: #0E3B22; font-size: 17px; line-height: 26px"><b>Found it.</b> Now pick the writer.</div>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
       <sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
         <button onClick="{{opt.pick}}" style="{{opt.style}}">
@@ -61,7 +61,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
     <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 24px; background: {{doneBg}}">
       <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
         <div style="font-size: 20px; font-weight: 800; color: {{doneInk}}">{{doneTitle}}</div>
-        <div style="font-size: 17px; line-height: 26px; color: #16181D">At-least-once skips the offset checks, so it costs less and adds less delay. Same pipeline as Finance's. One setting apart.</div>
+        <div style="font-size: 17px; line-height: 26px; color: #16181D">At-least-once writes straight to the default stream with no offsets, so it costs less and adds less delay. Same pipeline as Finance's. One setting apart.</div>
       </div>
       <a href="Complete.dc.html" style="flex: none; height: 52px; padding: 0 32px; border-radius: 14px; background: #2F6FEB; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #1F57C3">Finish level</a>
     </div>
@@ -77,7 +77,7 @@ class Component extends DCLogic {
     const text = 'Marketing wants a live dashboard of page views on the Market site. A few views counted twice are fine. Keep the bill low.';
     const clue = new Set([12, 13, 14, 15, 16, 17, 18]);
     const notes = {
-      live: 'Every writer here can be live within seconds, so "live" does not separate them.',
+      live: 'Two of the three writers are live within seconds, so "live" does not decide between them.',
       dashboard: 'Both writers feed a dashboard. Look for what Marketing can put up with.',
       bill: 'Cost matters, but two writers are cheap. Which words say what Marketing will accept?',
       low: 'Cost matters, but two writers are cheap. Which words say what Marketing will accept?'
@@ -94,7 +94,7 @@ class Component extends DCLogic {
     const tappedKey = tapped == null ? '' : tokens[tapped].replace(/[^A-Za-z]/g, '').toLowerCase();
     const opts = [
       { id: 'once', name: 'Storage Write API, exactly-once', hint: 'Offset checks on every append.' },
-      { id: 'least', name: 'Storage Write API, at-least-once', hint: 'No offset checks. Repeats possible after a retry.' },
+      { id: 'least', name: 'Storage Write API, at-least-once', hint: 'No offsets. Repeats possible after a retry.' },
       { id: 'load', name: 'Load job every hour', hint: 'Free on shared slots. One load per hour.' }
     ];
     const optBase = 'display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 18px; border-radius: 14px; font-family: Figtree, sans-serif; color: #16181D; min-height: 112px; ';

@@ -24,7 +24,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
   </a>
   <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
     <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #22915A"></div><span style="font-size: 13px; font-weight: 650; color: #17733A">Recall · done</span></div>
-    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE; overflow: hidden"><div style="width: 50%; height: 10px; background: #2F6FEB"></div></div><span style="font-size: 13px; font-weight: 650; color: #1F57C3">Build · 2 of 3</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE; overflow: hidden"><div style="width: 50%; height: 10px; background: #2F6FEB"></div></div><span style="font-size: 13px; font-weight: 650; color: #1F57C3">Build</span></div>
     <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE"></div><span style="font-size: 13px; font-weight: 650; color: #5A6270">Find the clue</span></div>
   </div>
   <span style="font-size: 15px; font-weight: 650; color: #5A6270">Level 4</span>
@@ -38,7 +38,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
 
   <div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap">
     <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em">Pick how Dataflow writes into BigQuery.</h1>
-    <span style="font-size: 15px; color: #5A6270">You saw it built in step 1. Next you build it from blank.</span>
+    <span style="font-size: 15px; color: #5A6270">Your first try counts.</span>
   </div>
 
   <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 24px; border-radius: 24px; background: #F3F7FE">
@@ -67,7 +67,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
       <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
         <div style="font-size: 20px; font-weight: 800; color: #17733A">Right. Exactly-once mode.</div>
         <div style="font-size: 17px; line-height: 26px; color: #0E3B22">Each write carries an offset. BigQuery refuses an offset it already wrote, so a retry cannot add the order twice.</div>
-        <div style="font-size: 15px; line-height: 22px; color: #0E3B22"><b>Why not at-least-once?</b> It is cheaper and faster, but a restart can write a row twice. Pick it when a few duplicates are fine.</div>
+        <div style="font-size: 15px; line-height: 22px; color: #0E3B22"><b>Why not at-least-once?</b> It is cheaper and faster for most pipelines, but a restart can write a row twice.</div>
         <div style="font-size: 15px; color: #0E3B22"><b>Clue:</b> "count every order" plus "not twice".</div>
       </div>
       <a href="Tell.dc.html" style="flex: none; height: 52px; padding: 0 32px; border-radius: 14px; background: #17733A; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #0E4F28">Continue</a>
@@ -97,14 +97,14 @@ class Component extends DCLogic {
   renderVals() {
     const picked = this.state.picked;
     const opts = [
-      { id: 'once', name: 'Storage Write API, exactly-once', hint: 'Rows readable seconds after each trigger. Each append checked against an offset.' },
+      { id: 'once', name: 'Storage Write API, exactly-once', hint: 'Rows readable after each flush, every few seconds. Each append checked against an offset.' },
       { id: 'least', name: 'Storage Write API, at-least-once', hint: 'Rows readable in seconds. Lower cost and lower latency.' },
-      { id: 'insert', name: 'Legacy streaming API (insertAll)', hint: 'Rows readable in seconds. Removes repeats for about a minute, best effort.' },
+      { id: 'insert', name: 'Legacy streaming API (insertAll)', hint: 'Rows readable in seconds. Tries to remove repeats for up to a minute. No guarantee.' },
       { id: 'load', name: 'Load job every hour', hint: 'Free on shared slots. Files land, one load per hour.' }
     ];
     const why = {
       least: ['A restart wrote order 48213 twice.', 'At-least-once is cheaper and fast, but after a retry a row can land twice. Finance would count it twice.'],
-      insert: ['A late retry wrote order 48213 twice.', 'insertAll only removes repeats on a best effort basis, for about a minute. It also costs more than the Storage Write API.'],
+      insert: ['A late retry wrote order 48213 twice.', 'insertAll only tries to remove repeats for up to a minute, with no guarantee. It also costs more than the Storage Write API.'],
       load: ['The dashboard is 59 minutes old.', 'Load jobs are free on shared slots, but Dana asked for seconds, not once an hour.']
     };
     const rowsFor = {
