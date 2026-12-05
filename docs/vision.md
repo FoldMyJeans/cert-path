@@ -1,0 +1,45 @@
+# Vision
+
+## The one rule
+One path, one button. You pick a course, you see one winding path, you tap Continue. No map, no arenas, no boss menu, no separate review deck.
+
+## Shape
+- **Course**: one exam, for example Google Professional Data Engineer.
+- **Unit**: one exam section. Has a short guidebook written for the game.
+- **Level**: 5 to 8 minutes, always the same three beats:
+  1. **Recall**: what is due today (FSRS scheduling, hidden from the learner).
+  2. **One new idea**: watch it built, fill the one missing piece, build it yourself.
+  3. **Spot the tell**: tap the phrase in a short scenario that decides the answer.
+- **Unit end, the launch**: assemble the unit's architecture, scored on cost and speed, more than one valid answer.
+
+## The twist
+The path builds a fictional company's cloud. A live architecture diagram grows beside the path, one piece per level. Due reviews come back as incidents in that cloud ("the Bigtable table is hotspotting"), fixed by recalling the idea.
+
+## Exercise types
+Flip card, tap the tell, drop a service into a pipeline slot, match old name to current name, sort (for example by latency), odd one out. No four-option exam questions.
+
+## No punishment
+No hearts, no energy, no play limits. Streaks with freezes. A wrong answer comes back later.
+
+## Themes
+One theme per vendor (`courses/<vendor>/theme.json`): colours, shapes, sounds. A Google course should feel close to Google, a Databricks course close to Databricks, without logos, product names in the game title, or anything that passes as the vendor's own product. Every theme shows the unofficial line.
+
+## Content rules
+All content is written for this repo. Never copy practice-site questions, real exam content, course quiz text or vendor course material. Current product names first, the old name in brackets.
+
+## Stack (planned)
+Astro (content files validated at build), React islands for exercises, ts-fsrs, dnd-kit for slots, React Flow for the cloud diagram, canvas-confetti. Progress in localStorage. GitHub Pages once public.
+
+## Borrowed ideas
+- Learn Git Branching: every level is a data file, one engine runs them all.
+- freeCodeCamp: path order kept apart from content.
+- react-duolingo: the winding path UI.
+- Quantum Country: recall prompts woven into the story.
+- Look only, never copy: LibreLingo (AGPL), roadmap.sh (proprietary), tldraw (needs a production licence).
+
+## Order of work
+1. Repos set up (this repo, plus a private study vault elsewhere).
+2. Design canvas: home, path, level, cloud.
+3. Engine plus one Professional Data Engineer unit.
+4. Fill Professional Data Engineer, then Associate Data Practitioner.
+5. Scrub, go public, turn on Pages.
