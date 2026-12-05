@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ottero's first incident</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F4}
+a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
+a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3px}
+.wd:hover{background:#F0F0EC !important}
+.op:hover{border-color:#B9BFC8 !important}
+@media (prefers-reduced-motion: reduce){.pk{display:none}.nd{transition:none !important}}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #F7F7F4; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 24px; padding: 18px 40px; max-width: 1360px; width: 100%; margin: 0 auto; box-sizing: border-box">
+  <a href="Home.dc.html" aria-label="Back to home" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: #16181D">
+    <svg width="46" height="14" viewBox="0 0 46 14" aria-hidden="true"><line x1="7" y1="7" x2="39" y2="7" stroke="#16181D" stroke-width="2"/><circle cx="7" cy="7" r="5" fill="#16181D"/><circle cx="18" cy="7" r="5" fill="#16181D"/><circle cx="29" cy="7" r="5" fill="#16181D"/><circle cx="39" cy="7" r="5" fill="#F7F7F4" stroke="#16181D" stroke-width="2.5" stroke-dasharray="3 2"/></svg>
+    cert path
+  </a>
+  <div style="flex: 1; max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="{{s.bar}}"></div><span style="{{s.labelStyle}}">{{s.label}}</span></div>
+    </sc-for>
+  </div>
+  <a href="Home.dc.html#courses" style="font-size: 15px; font-weight: 650; color: #4A4A45; padding: 10px 4px">Skip to courses</a>
+</header>
+
+<main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 8px 40px 40px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 32px; align-items: start">
+
+  <section style="background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+    <div style="{{statusStyle}}"><span style="{{statusDot}}"></span>{{statusText}}</div>
+    <h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.02em">{{title}}</h1>
+
+    <div style="container-type: inline-size; width: 100%; max-width: 700px; margin: 4px auto 0">
+      <div style="position: relative; width: 100%; aspect-ratio: 660 / 380; font-size: calc(100cqw / 44)">
+
+        <sc-if value="{{linesSplit}}" hint-placeholder-val="{{ true }}">
+          <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <path d="M130 190H490" stroke="#2F6FEB" stroke-width="3"/>
+            <path d="M490 190C520 190 515 90 540 90" fill="none" stroke="#2F6FEB" stroke-width="3"/>
+            <path d="M490 190C520 190 515 290 540 290" fill="none" stroke="#2F6FEB" stroke-width="3"/>
+          </svg>
+        </sc-if>
+        <sc-if value="{{packetsSplit}}" hint-placeholder-val="{{ true }}">
+          <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190H490C520 190 515 90 540 90"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190H490C520 190 515 290 540 290"/></circle>
+          </svg>
+        </sc-if>
+        <sc-if value="{{packetsMore}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190H490C520 190 515 90 540 90"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M130 190H490C520 190 515 290 540 290"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M130 190H490C520 190 515 290 540 290"/></circle>
+          </svg>
+        </sc-if>
+        <sc-if value="{{linesOwn}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <path d="M130 190H320" stroke="#2F6FEB" stroke-width="3"/>
+            <path d="M320 190C345 190 335 90 360 90H540" fill="none" stroke="#2F6FEB" stroke-width="3"/>
+            <path d="M320 190C345 190 335 290 360 290H540" fill="none" stroke="#2F6FEB" stroke-width="3"/>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190H320C345 190 335 90 360 90H540"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190H320C345 190 335 290 360 290H540"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190H320C345 190 335 90 360 90H540"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190H320C345 190 335 290 360 290H540"/></circle>
+          </svg>
+        </sc-if>
+        <sc-if value="{{linesTwice}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <path d="M130 190C160 190 160 90 190 90H540" fill="none" stroke="#2F6FEB" stroke-width="3"/>
+            <path d="M130 190C160 190 160 290 190 290H540" fill="none" stroke="#2F6FEB" stroke-width="3"/>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190C160 190 160 90 190 90H540"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190C160 190 160 290 190 290H540"/></circle>
+            <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190C160 190 160 90 190 90H540"/></circle>
+            <circle class="pk" r="6" fill="#E0483B"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" keyPoints="0;0.08;0.08" keyTimes="0;0.2;1" calcMode="linear" path="M130 190C160 190 160 290 190 290H540"/></circle>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ghostOwn}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <path d="M300 224C300 310 330 310 360 310" fill="none" stroke="#767C85" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <path d="M490 310C515 310 515 290 540 290" fill="none" stroke="#767C85" stroke-width="2.5" stroke-dasharray="6 5"/>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ghostTwice}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+            <path d="M100 224C100 310 160 310 190 310" fill="none" stroke="#767C85" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <path d="M320 310H360" stroke="#767C85" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <path d="M490 310C515 310 515 290 540 290" fill="none" stroke="#767C85" stroke-width="2.5" stroke-dasharray="6 5"/>
+          </svg>
+        </sc-if>
+
+        <sc-for list="{{nodes}}" as="n" hint-placeholder-count="9">
+          <div class="nd" style="{{n.style}}">
+            <span style="font-size: 0.867em; font-weight: 650; color: #5A6270; white-space: nowrap">{{n.small}}</span>
+            <span style="font-size: 1em; font-weight: 800; white-space: nowrap">{{n.big}}</span>
+            <span style="{{n.countStyle}}">{{n.count}}</span>
+          </div>
+        </sc-for>
+        <span style="{{pillStyle}}">{{pill}}</span>
+      </div>
+    </div>
+
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #4A4A45">{{caption}}</p>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 18px">
+
+    <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 14px; align-items: flex-start">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E0E7FF"/><circle cx="28" cy="11" r="5" fill="#4338CA"/><circle cx="28" cy="23" r="10" fill="#4338CA"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#4338CA"/></svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 650; color: #6A6A64">Dana, Ottero's CEO</span>
+          <div style="background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 4px 20px 20px 20px; padding: 12px 14px; font-size: 20px; line-height: 36px">
+            <sc-for list="{{words}}" as="w" hint-placeholder-count="18"><button class="wd" onClick="{{w.pick}}" style="{{w.style}}">{{w.text}}</button> </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 17px; line-height: 26px; font-weight: 650">{{prompt1}}</div>
+      <div style="{{note1Style}}">{{note1}}</div>
+      <sc-if value="{{found}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{toStep2}}" style="align-self: flex-start; height: 52px; padding: 0 32px; border-radius: 14px; border: none; background: #16181D; color: #FFFFFF; font: 800 17px Figtree, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #000000">Continue</button>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 26px; line-height: 32px; font-weight: 800">Fix it so both apps see every order.</span>
+        <span style="font-size: 15px; color: #6A6A64">{{s2Sub}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+          <button class="op" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">
+            <span style="font-size: 17px; line-height: 22px; font-weight: 800">{{o.name}}</span>
+            <span style="font-size: 15px; line-height: 22px; color: #5A6270">{{o.desc}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{canRun}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{run}}" style="align-self: flex-start; height: 52px; padding: 0 32px; border-radius: 14px; border: none; background: #16181D; color: #FFFFFF; font: 800 17px Figtree, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #000000">Run it</button>
+      </sc-if>
+      <sc-if value="{{ran}}" hint-placeholder-val="{{ false }}">
+        <div style="{{resultStyle}}">
+          <div style="font-size: 20px; line-height: 26px; font-weight: 800">{{resultTitle}}</div>
+          <div style="font-size: 15px; line-height: 22px; color: #3C4350">{{resultText}}</div>
+          <div style="font-size: 15px; line-height: 22px; font-weight: 650; color: #16181D">{{resultRule}}</div>
+        </div>
+        <button onClick="{{toStep3}}" style="align-self: flex-start; height: 52px; padding: 0 32px; border-radius: 14px; border: none; background: #16181D; color: #FFFFFF; font: 800 17px Figtree, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #000000">Continue</button>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 22px; font-weight: 800; color: #17733A">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17733A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 12l5 5L20 6"/></svg>
+        {{fixedLine}}
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 26px; line-height: 32px; font-weight: 800">Now keep it.</span>
+        <span style="font-size: 17px; line-height: 26px; color: #3C4350">Remember it and it comes back later each time.</span>
+      </div>
+      <div style="border: 2px solid #E4E4DE; background: #FFFFFF; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 13px; font-weight: 650; color: #6A6A64">Your first Recall card</div>
+        <div style="font-size: 20px; line-height: 28px; font-weight: 800">Two apps need every order from one topic. How many subscriptions?</div>
+        <sc-if value="{{cardHidden}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{reveal}}" style="height: 52px; border-radius: 14px; border: 2px solid #16181D; background: #FFFFFF; color: #16181D; font: 800 17px Figtree, sans-serif; cursor: pointer">Show answer</button>
+        </sc-if>
+        <sc-if value="{{cardShown}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 17px; line-height: 26px; background: #F6F8FB; border-radius: 14px; padding: 12px 14px">Two. One per app. Apps that share a subscription split the orders.</div>
+          <sc-if value="{{ungraded}}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+              <button onClick="{{notYet}}" style="height: 52px; border-radius: 14px; border: 2px solid #C9CFD8; background: #FFFFFF; color: #16181D; font: 650 17px Figtree, sans-serif; cursor: pointer">Not yet</button>
+              <button onClick="{{gotIt}}" style="height: 52px; border-radius: 14px; border: 2px solid #16181D; background: #FFFFFF; color: #16181D; font: 800 17px Figtree, sans-serif; cursor: pointer">Got it</button>
+            </div>
+          </sc-if>
+        </sc-if>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+          <sc-for list="{{schedule}}" as="d" hint-placeholder-count="4"><span style="{{d.style}}">{{d.text}}</span></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{graded}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+          <a href="Home.dc.html#courses" style="height: 52px; padding: 0 28px; border-radius: 14px; background: #16181D; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #000000">Pick a course. Your card comes with you.</a>
+          <span style="font-size: 15px; color: #6A6A64">Saved on this device. No account.</span>
+        </div>
+      </sc-if>
+    </sc-if>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.t0 = Date.now(); this.state = { step: 1, tapped: [], last: null, preview: null, ran: null, took: null, shown: false, grade: null }; }
+
+  static layout(mode, preview) {
+    // x, y, w, h in the 660 x 380 diagram; null = hidden
+    const L = {
+      shop: [0, 156, 130, 68], topic: [190, 156, 130, 68], sub: [360, 156, 130, 68],
+      topic2: null, sub2: null, dash: [540, 56, 120, 68], fin: [540, 256, 120, 68], fin2: null, fin3: null
+    };
+    const ghost = {};
+    if (mode === 'own') { L.sub = [360, 56, 130, 68]; L.sub2 = [360, 256, 130, 68]; }
+    if (mode === 'twice') { L.topic = [190, 56, 130, 68]; L.sub = [360, 56, 130, 68]; L.topic2 = [190, 256, 130, 68]; L.sub2 = [360, 256, 130, 68]; }
+    if (mode === 'more') { L.fin2 = [532, 248, 120, 68]; L.fin3 = [524, 240, 120, 68]; }
+    if (mode === 'split' && preview === 'own') { L.sub2 = [360, 276, 130, 68]; ghost.sub2 = 1; }
+    if (mode === 'split' && preview === 'twice') { L.topic2 = [190, 276, 130, 68]; L.sub2 = [360, 276, 130, 68]; ghost.topic2 = 1; ghost.sub2 = 1; }
+    if (mode === 'split' && preview === 'more') { L.fin2 = [532, 248, 120, 68]; L.fin3 = [524, 240, 120, 68]; ghost.fin2 = 1; ghost.fin3 = 1; }
+    return { L, ghost };
+  }
+
+  renderVals() {
+    const { step, tapped, last, preview, ran, took, shown, grade } = this.state;
+    const text = 'The shop sold 801 orders today. The dashboard shows 412. Finance shows 389. Nobody can find the rest.';
+    const tokens = text.split(' ');
+    const key = (t) => t.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+    const clue = new Set(tokens.map((t, i) => (key(t) === '412' || key(t) === '389') ? i : -1).filter(i => i >= 0));
+    const found = [...clue].every(i => tapped.includes(i));
+    const base = 'font: inherit; line-height: 30px; padding: 0 3px; margin: 0; border: none; border-bottom: 2px dotted #C9CFD8; border-radius: 6px 6px 0 0; cursor: pointer; color: #16181D; ';
+    const words = tokens.map((t, i) => {
+      let style = base + 'background: transparent;';
+      if (clue.has(i) && tapped.includes(i)) style = base + 'background: #C9EBD6; color: #0E3B22; font-weight: 800; border-bottom-color: #22915A;';
+      else if (!found && last === i) style = base + 'background: #FFE7A8; color: #3D2B00;';
+      return { text: t, style, pick: () => {
+        if (this.state.step !== 1 || [...clue].every(c => this.state.tapped.includes(c))) return;
+        const tp = this.state.tapped;
+        this.setState({ tapped: clue.has(i) && !tp.includes(i) ? [...tp, i] : tp, last: i });
+      } };
+    });
+    const misses = {
+      '801': 'That is the total. Compare it with the other two.',
+      nobody: 'That is how Dana feels. The numbers say otherwise.',
+      rest: 'Is there a rest? Check what the two apps show.',
+      sold: 'The shop is fine. Check what each app shows.',
+      dashboard: 'Right app. Now find its number.',
+      finance: 'Right app. Now find its number.'
+    };
+    const lastKey = last == null ? '' : key(tokens[last]);
+    let note1 = '', good = false;
+    if (found) { note1 = 'No order vanished. Both apps read one subscription, so each order went to one of them.'; good = true; }
+    else if (lastKey === '412' || lastKey === '389') note1 = 'One more number answers it.';
+    else if (last != null) note1 = misses[lastKey] || 'That word does not settle it. Two numbers do.';
+
+    // diagram mode
+    const right = ran === 'own';
+    let mode = 'split';
+    if (step === 3) mode = 'own';
+    else if (step === 2 && ran) mode = ran;
+    const pv = step === 2 && !ran ? preview : null;
+    const { L, ghost } = Component.layout(mode, pv);
+
+    const counts = {
+      split: found ? ['412 of 801', '389 of 801', 'bad'] : ['?', '?', 'unknown'],
+      own: ['every new order', 'every new order', 'good'],
+      twice: ['801 of 801', '797 of 801', 'bad'],
+      more: ['250 of 801', '551 of 801', 'bad']
+    }[mode];
+    const cStyle = (tone) => 'font-size: 0.867em; font-weight: 650; white-space: nowrap; color: ' + (tone === 'good' ? '#17733A' : (tone === 'bad' ? '#B3261E' : '#767C85')) + ';';
+    const warnSub = mode === 'split' && found;
+    const labels = {
+      shop: ['Ottero Market', 'Shop'], topic: ['Pub/Sub topic', 'orders'], sub: ['Subscription', 'orders-sub'],
+      topic2: ['Pub/Sub topic', 'orders-finance'], sub2: ['Subscription', 'finance-sub'],
+      dash: ['', 'Dashboard'], fin: ['', 'Finance'], fin2: ['', 'Finance'], fin3: ['', 'Finance']
+    };
+    const order = ['fin3', 'fin2', 'shop', 'topic', 'topic2', 'sub', 'sub2', 'dash', 'fin'];
+    const nodes = order.map(id => {
+      const box = L[id];
+      const isGhost = !!ghost[id];
+      let border = id === 'shop' || id === 'dash' || id.startsWith('fin') ? '2px solid #16181D' : '2px solid #2F6FEB';
+      let bg = '#FFFFFF';
+      if (isGhost) { border = '2px dashed #767C85'; bg = '#FAFAF8'; }
+      if (id === 'sub' && warnSub) { border = '2px solid #E0483B'; bg = '#FFF4F2'; }
+      if (id === 'topic2' && mode === 'twice') { border = '2px solid #E0483B'; }
+      const pos = box || [0, 0, 120, 68];
+      const style = 'position: absolute; box-sizing: border-box; left: ' + (pos[0] / 6.6).toFixed(3) + '%; top: ' + (pos[1] / 3.8).toFixed(3) + '%; width: ' + (pos[2] / 6.6).toFixed(3) + '%; height: ' + (pos[3] / 3.8).toFixed(3) + '%; ' +
+        'border-radius: 0.93em; padding: 0 0.93em; display: flex; flex-direction: column; justify-content: center; gap: 0.1em; overflow: hidden; ' +
+        'background: ' + bg + '; border: ' + border + '; transition: left 0.5s ease, top 0.5s ease, opacity 0.3s ease; ' + (box ? 'opacity: 1;' : 'opacity: 0; pointer-events: none;');
+      let count = '', countStyle = 'display: none;';
+      if (id === 'dash') { count = counts[0]; countStyle = cStyle(mode === 'twice' ? 'good' : counts[2]); }
+      if (id === 'fin') { count = counts[1]; countStyle = cStyle(counts[2]); }
+      if (id === 'fin2' || id === 'fin3') { count = ''; }
+      return { style, small: labels[id][0], big: labels[id][1], count, countStyle };
+    });
+
+    let pill = '', pillPos = null, pillTone = 'ink';
+    if (mode === 'split' && found && !pv) { pill = '412 + 389 = 801'; pillPos = [272, 330]; }
+    if (mode === 'more') { pill = '250 + 551 = 801. Still split.'; pillPos = [240, 330]; pillTone = 'bad'; }
+    if (mode === 'twice') { pill = '4 publishes failed'; pillPos = [380, 345]; pillTone = 'bad'; }
+    const pillStyle = !pill ? 'display: none;' : ('position: absolute; left: ' + (pillPos[0] / 6.6).toFixed(2) + '%; top: ' + (pillPos[1] / 3.8).toFixed(2) + '%; padding: 0.25em 0.8em; border-radius: 999px; font-size: 1em; font-weight: 800; white-space: nowrap; ' +
+      (pillTone === 'bad' ? 'background: #FFF4F2; color: #B3261E; border: 1px solid #F4B8B1;' : 'background: #16181D; color: #FFFFFF;'));
+
+    const opts = [
+      { id: 'own', name: 'Give Finance its own subscription', desc: 'A second subscription on the same topic.' },
+      { id: 'twice', name: 'Publish every order twice', desc: 'The shop sends each order to two topics, one per app.' },
+      { id: 'more', name: 'Add more Finance readers', desc: 'Three Finance workers on the shared subscription.' }
+    ];
+    const optBase = 'display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: 16px 18px; border-radius: 14px; font-family: Figtree, sans-serif; color: #16181D; ';
+    const options = opts.map(o => {
+      let style = optBase + 'background: #FFFFFF; border: 2px solid #E4E4DE; cursor: pointer;';
+      if (ran) {
+        if (o.id === 'own') style = optBase + 'background: #E3F4EA; border: 2px solid #17733A;';
+        else if (ran === o.id) style = optBase + 'background: #FFF6E0; border: 2px solid #A86F00;';
+        else style = optBase + 'background: #FFFFFF; border: 2px solid #E4E4DE; color: #5A6270;';
+      } else if (preview === o.id) style = optBase + 'background: #FAFAF8; border: 2px dashed #16181D; cursor: pointer;';
+      return { name: o.name, desc: o.desc, pressed: preview === o.id ? 'true' : 'false', style, pick: () => { if (!this.state.ran) this.setState({ preview: o.id }); } };
+    });
+    const results = {
+      own: ['Right. Every subscription gets every order published after it exists.', 'Finance reads finance-sub. The dashboard keeps orders-sub. From the next order on, both see all of them. Past orders stay split unless the topic kept them.'],
+      twice: ['It works until one publish succeeds and the other fails.', 'The shop cannot make both publishes one step. When one fails, the apps disagree again. One topic can already feed both apps.'],
+      more: ['Finance may get more. The dashboard gets less.', 'More Finance readers usually take a bigger share. The dashboard sees even fewer orders. Neither app sees them all.']
+    };
+
+    const elapsed = took != null ? took : 0;
+    const mmss = Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0');
+    const firstRight = this.state.ranFirst === 'own';
+
+    const steps = ['Find it', 'Fix it', 'Keep it'].map((label, i) => {
+      const n = i + 1;
+      const done = n < step || (n === 3 && !!grade);
+      const now = n === step && !done;
+      return {
+        label,
+        bar: 'height: 10px; border-radius: 5px; background: ' + (done ? '#22915A' : (now ? '#16181D' : '#E4E4DE')) + ';',
+        labelStyle: 'font-size: 13px; font-weight: 650; color: ' + (done ? '#17733A' : (now ? '#16181D' : '#6A6A64')) + ';'
+      };
+    });
+
+    const isFixed = mode === 'own';
+    const title = isFixed ? 'Both apps see every order' : (mode === 'twice' ? 'Close, but the apps drift apart' : (mode === 'more' ? 'Still split' : (pv ? 'Previewing: ' + opts.find(o => o.id === pv).name : (found ? 'No order vanished' : 'Orders are missing'))));
+    const caption = isFixed ? 'A topic copies each new order to every subscription on it. Inside one subscription, readers share the work.' : 'The shop publishes each order to a Pub/Sub topic. Apps read orders through a subscription. Watch where each order goes.';
+
+    const sched = (grade === 'got' && firstRight) ? [['Today', 'done'], ['In 4 days', 'next'], ['In 2 weeks', 'later'], ['In 2 months', 'later']]
+      : (grade ? [['Today', 'done'], ['Tomorrow', 'next'], ['In 4 days', 'later'], ['In 2 weeks', 'later']]
+      : [['Today', 'now'], ['Tomorrow', 'later'], ['In 4 days', 'later'], ['In 2 weeks', 'later']]);
+    const schedule = sched.map(([t, s]) => ({ text: (s === 'next' ? 'Next: ' : '') + t, style: 'padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 650; ' +
+      (s === 'now' ? 'background: #2F6FEB; color: #FFFFFF;' : (s === 'done' ? 'background: #E3F4EA; color: #17733A;' : (s === 'next' ? 'background: #2F6FEB; color: #FFFFFF;' : 'border: 2px dashed #B9BFC8; color: #4A4A45;'))) }));
+
+    return {
+      steps,
+      s1: step === 1, s2: step === 2, s3: step === 3,
+      statusText: isFixed ? 'Fixed' : 'Incident in Ottero Market',
+      statusStyle: 'display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: ' + (isFixed ? '#17733A' : '#B3261E') + ';',
+      statusDot: 'width: 12px; height: 12px; border-radius: 50%; background: ' + (isFixed ? '#22915A' : '#E0483B') + '; box-shadow: 0 0 0 5px ' + (isFixed ? '#E3F4EA' : '#FCE4E1') + ';',
+      title, caption,
+      linesSplit: mode === 'split' || mode === 'more',
+      packetsSplit: mode === 'split' && (found || step > 1) && !pv,
+      packetsMore: mode === 'more',
+      linesOwn: mode === 'own', linesTwice: mode === 'twice',
+      ghostOwn: pv === 'own', ghostTwice: pv === 'twice',
+      nodes, pill, pillStyle,
+      words, found,
+      prompt1: found ? 'Found it.' : 'Are the orders really missing? Click the two numbers that answer it.',
+      note1,
+      note1Style: !note1 ? 'display: none;' : ('font-size: 17px; line-height: 26px; padding: 14px 16px; border-radius: 14px; ' + (good ? 'background: #E3F4EA; color: #0E3B22;' : 'background: #FFF6E0; color: #3D2B00;')),
+      toStep2: () => this.setState({ step: 2 }),
+      s2Sub: ran ? 'Your first run is what counts.' : (preview ? 'This is a preview. Run it to see the orders.' : 'Pick one to preview it. Your first run counts.'),
+      options,
+      canRun: !!preview && !ran,
+      run: () => { if (this.state.preview && !this.state.ran) this.setState({ ran: this.state.preview, ranFirst: this.state.preview }); },
+      ran: !!ran,
+      resultStyle: 'border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; ' + (right ? 'background: #E3F4EA;' : 'background: #FFF6E0;'),
+      resultTitle: ran ? results[ran][0] : '',
+      resultText: ran ? results[ran][1] : '',
+      resultRule: right ? 'One subscription per app.' : 'The fix: give Finance its own subscription. One subscription per app.',
+      toStep3: () => this.setState({ step: 3, took: Math.max(1, Math.round((Date.now() - this.t0) / 1000)) }),
+      fixedLine: 'Incident fixed in ' + mmss + (firstRight ? '. Right first time.' : '. Missed first time, so this card comes back sooner.'),
+      cardHidden: !shown, cardShown: shown, ungraded: shown && !grade, graded: !!grade,
+      reveal: () => this.setState({ shown: true }),
+      gotIt: () => this.setState({ grade: 'got' }),
+      notYet: () => this.setState({ grade: 'not' }),
+      schedule
+    };
+  }
+}
+</script>
+</body>
+</html>

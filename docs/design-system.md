@@ -52,3 +52,12 @@ Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no
 - The result plots every distinct design (63 in Unit 2) as one dot on a bill axis, yours ringed in ink. Lead with one sentence: "Yours: $390 a month. The only one of 63 that passes all four."
 - A part that a choice makes unnecessary shows as solid grey "Built in", never dashed. Dashed only means not built yet.
 - Bills come from a simple price model and say so on screen. Relative order must teach the right lesson; absolute numbers are not quotes.
+
+## First incident, onboarding (round 4)
+- Home's first button opens one level that needs no cloud knowledge: two apps share one Pub/Sub subscription, so the counts 412 and 389 add up to the 801 orders sold. The arithmetic is the clue.
+- It teaches the loop without a tutorial: Find it (click the numbers), Fix it (preview a fix dashed on the diagram, then Run it; the first run counts), Keep it (play the first Recall card, grade it, see its schedule).
+- Show, then tell. Orders move as packets on the diagram: alternating between apps when they share a subscription, forking to both after the fix. Wrong fixes play out on the diagram ("250 + 551 = 801. Still split.", "4 publishes failed").
+- Counts stay "?" until the player finds the numbers in Dana's message, so the clue is never on screen twice.
+- Packets stop and nodes stop sliding under prefers-reduced-motion.
+- The diagram scales with its column (container query units), so it fits at 1280px.
+- It is an incident, not an outage: nothing went down.
