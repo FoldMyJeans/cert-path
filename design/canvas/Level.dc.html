@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level: build step</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1A73E8;text-decoration:none}a:hover{color:#174EA6}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; color: #1F1F1F; background: #FFFFFF; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 24px; padding: 20px 40px; max-width: 1120px; width: 100%; margin: 0 auto; box-sizing: border-box">
+  <a href="Main.dc.html" aria-label="Leave the level" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </a>
+  <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #1E8E3E"></div><span style="font-size: 13px; font-weight: 700; color: #0D652D">Recall · done</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #E3E8EF; overflow: hidden"><div style="width: 55%; height: 12px; background: #1A73E8"></div></div><span style="font-size: 13px; font-weight: 700; color: #174EA6">Build</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #E3E8EF"></div><span style="font-size: 13px; font-weight: 700; color: #5F6368">Spot the tell</span></div>
+  </div>
+  <span style="font-size: 15px; font-weight: 700; color: #5F6368">Level 4</span>
+</header>
+
+<main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 16px 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; gap: 16px; align-items: flex-start">
+    <span style="flex: none; width: 56px; height: 56px; border-radius: 50%; background: #E6F4EA; color: #0D652D; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">P</span>
+    <div style="flex: 1; background: #F8FAFD; border: 1px solid #E3E8EF; border-radius: 4px 20px 20px 20px; padding: 16px 20px; font-size: 18px; line-height: 28px">
+      <b>Priya, CFO:</b> Dana wants each order in BigQuery seconds after it happens. Fine. But when a Dataflow worker restarts, I am not paying for the same order twice.
+    </div>
+  </div>
+
+  <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em">Pick how Dataflow writes into BigQuery.</h1>
+
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 28px; border-radius: 24px; background: #F1F6FE">
+    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DADCE0; display: flex; align-items: center; font-weight: 700; font-size: 16px">Orders app</span>
+    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
+    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 2px solid #1A73E8; display: flex; align-items: center; font-weight: 700; font-size: 16px">Pub/Sub</span>
+    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
+    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 2px solid #1A73E8; display: flex; align-items: center; font-weight: 700; font-size: 16px">Dataflow</span>
+    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
+    <span style="{{slotStyle}}">{{slotLabel}}</span>
+    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
+    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 2px solid #1A73E8; display: flex; align-items: center; font-weight: 700; font-size: 16px">BigQuery</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+      <button onClick="{{opt.pick}}" style="{{opt.style}}">
+        <span style="font-size: 18px; font-weight: 800">{{opt.name}}</span>
+        <span style="font-size: 15px; line-height: 22px; color: #5F6368">{{opt.hint}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{isRight}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 20px; background: #E6F4EA">
+      <div style="flex: 1 1 480px; min-width: 0">
+        <div style="font-size: 20px; font-weight: 800; color: #0D652D">Right. The Storage Write API writes each row once.</div>
+        <div style="font-size: 16px; line-height: 24px; color: #0D3B1E; margin-top: 4px">Its committed stream gives each row an offset, so a retry after a restart does not add the order again. Rows show up in seconds. <b>Tell:</b> "seconds" plus "not twice".</div>
+        <div style="font-size: 15px; color: #0D652D; margin-top: 8px"><b>Priya:</b> One order, one row. Good.</div>
+      </div>
+      <a href="Tell.dc.html" style="flex: none; height: 52px; padding: 0 36px; border-radius: 26px; background: #1E8E3E; color: #FFFFFF; font-size: 18px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 4px 0 #0D652D">Continue</a>
+    </div>
+  </sc-if>
+  <sc-if value="{{isWrong}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 20px; background: #FEF7E0">
+      <div style="flex: 1 1 480px; min-width: 0">
+        <div style="font-size: 20px; font-weight: 800; color: #8A5A00">{{wrongTitle}}</div>
+        <div style="font-size: 16px; line-height: 24px; color: #4A3000; margin-top: 4px">{{wrongWhy}} This one comes back in a later level. Nothing lost.</div>
+      </div>
+      <button onClick="{{reset}}" style="flex: none; height: 52px; padding: 0 32px; border-radius: 26px; border: 2px solid #B06000; background: #FFFFFF; color: #8A5A00; font: 800 18px Figtree, sans-serif; cursor: pointer">Try again</button>
+    </div>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picked: null }; }
+  renderVals() {
+    const picked = this.state.picked;
+    const opts = [
+      { id: 'write', name: 'Storage Write API', hint: 'Streams rows in. Committed stream, offsets per row.' },
+      { id: 'legacy', name: 'Legacy streaming inserts', hint: 'The older insertAll call. Rows in seconds.' },
+      { id: 'load', name: 'Load job every hour', hint: 'Files land in Cloud Storage, one load per hour.' }
+    ];
+    const why = {
+      legacy: ['Close, but you could pay twice.', 'Legacy streaming inserts are at least once: a retry can write the same order again. The Storage Write API is the exactly once path.'],
+      load: ['Cheap, but an hour late.', 'Load jobs are free to run, but Dana wanted orders in seconds, not once an hour.']
+    };
+    const base = 'display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 20px; border-radius: 20px; font-family: Figtree, sans-serif; color: #1F1F1F; cursor: pointer; min-height: 120px; ';
+    const options = opts.map((o) => {
+      let style = base + 'background: #FFFFFF; border: 2px solid #DADCE0; box-shadow: 0 4px 0 #DADCE0;';
+      if (picked === o.id && o.id === 'write') style = base + 'background: #E6F4EA; border: 2px solid #1E8E3E; box-shadow: 0 4px 0 #1E8E3E;';
+      else if (picked === o.id) style = base + 'background: #FEF7E0; border: 2px solid #B06000; box-shadow: 0 4px 0 #B06000;';
+      return { ...o, style, pick: () => this.setState({ picked: o.id }) };
+    });
+    const chosen = opts.find((o) => o.id === picked);
+    const slotBase = 'height: 64px; min-width: 180px; padding: 0 20px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; box-sizing: border-box; ';
+    const slotStyle = !picked ? slotBase + 'border: 3px dashed #1A73E8; background: #FFFFFF; color: #174EA6;'
+      : picked === 'write' ? slotBase + 'border: 2px solid #1E8E3E; background: #E6F4EA; color: #0D652D;'
+      : slotBase + 'border: 2px solid #B06000; background: #FEF7E0; color: #8A5A00;';
+    return {
+      options,
+      slotStyle,
+      slotLabel: chosen ? chosen.name : 'Drop the writer here',
+      isRight: picked === 'write',
+      isWrong: !!picked && picked !== 'write',
+      wrongTitle: why[picked] ? why[picked][0] : '',
+      wrongWhy: why[picked] ? why[picked][1] : '',
+      reset: () => this.setState({ picked: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

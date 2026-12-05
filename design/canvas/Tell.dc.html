@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level: spot the tell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1A73E8;text-decoration:none}a:hover{color:#174EA6}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; color: #1F1F1F; background: #FFFFFF; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 24px; padding: 20px 40px; max-width: 1120px; width: 100%; margin: 0 auto; box-sizing: border-box">
+  <a href="Main.dc.html" aria-label="Leave the level" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </a>
+  <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #1E8E3E"></div><span style="font-size: 13px; font-weight: 700; color: #0D652D">Recall · done</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #1E8E3E"></div><span style="font-size: 13px; font-weight: 700; color: #0D652D">Build · done</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #E3E8EF; overflow: hidden"><div style="width: 30%; height: 12px; background: #1A73E8"></div></div><span style="font-size: 13px; font-weight: 700; color: #174EA6">Spot the tell</span></div>
+  </div>
+  <span style="font-size: 15px; font-weight: 700; color: #5F6368">Level 4</span>
+</header>
+
+<main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 16px 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+  <div style="font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #174EA6">{{stepLabel}}</div>
+  <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em">{{prompt}}</h1>
+
+  <div style="display: flex; gap: 16px; align-items: flex-start">
+    <span style="flex: none; width: 56px; height: 56px; border-radius: 50%; background: #E8F0FE; color: #174EA6; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">D</span>
+    <p style="flex: 1; margin: 0; background: #F8FAFD; border: 1px solid #E3E8EF; border-radius: 4px 20px 20px 20px; padding: 20px 24px; font-size: 22px; line-height: 40px">
+      <b>Dana, CEO:</b>
+      <sc-for list="{{parts}}" as="p" hint-placeholder-count="7"><sc-if value="{{p.tap}}" hint-placeholder-val="{{ false }}"><button onClick="{{p.pick}}" style="{{p.style}}">{{p.text}}</button></sc-if><sc-if value="{{p.plain}}" hint-placeholder-val="{{ true }}"><span>{{p.text}}</span></sc-if></sc-for>
+    </p>
+  </div>
+
+  <sc-if value="{{showMiss}}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 14px 20px; border-radius: 16px; background: #FEF7E0; color: #4A3000; font-size: 16px; line-height: 24px">{{missWhy}}</div>
+  </sc-if>
+
+  <sc-if value="{{showChoices}}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+        <button onClick="{{opt.pick}}" style="{{opt.style}}">
+          <span style="font-size: 18px; font-weight: 800">{{opt.name}}</span>
+          <span style="font-size: 15px; line-height: 22px; color: #5F6368">{{opt.hint}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 20px; background: #E6F4EA">
+      <div style="flex: 1 1 480px; min-width: 0">
+        <div style="font-size: 20px; font-weight: 800; color: #0D652D">One topic, one subscription per team.</div>
+        <div style="font-size: 16px; line-height: 24px; color: #0D3B1E; margin-top: 4px">Each subscription gets its own copy of every order and keeps unacknowledged ones for 7 days by default. When rewards comes back, it picks up where it stopped. A message leaves a subscription once that subscription's reader acknowledges it.</div>
+      </div>
+      <a href="Main.dc.html" style="flex: none; height: 52px; padding: 0 36px; border-radius: 26px; background: #1E8E3E; color: #FFFFFF; font-size: 18px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 4px 0 #0D652D">Finish level</a>
+    </div>
+  </sc-if>
+  <sc-if value="{{choiceWrong}}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 14px 20px; border-radius: 16px; background: #FEF7E0; color: #4A3000; font-size: 16px; line-height: 24px">{{choiceWhy}}</div>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tapped: null, picked: null }; }
+  renderVals() {
+    const { tapped, picked } = this.state;
+    const found = tapped === 'every';
+    const segs = [
+      { t: 'Fraud, the warehouse and the rewards app ' },
+      { id: 'every', t: 'each need every order' },
+      { t: '. Rewards goes down for maintenance ' },
+      { id: 'hour', t: 'about an hour a week' },
+      { t: ', and when it is back it ' },
+      { id: 'missed', t: 'must still get the orders it missed' },
+      { t: '. ' },
+      { id: 'fast', t: 'Keep it fast.' }
+    ];
+    const miss = {
+      hour: 'An hour of downtime is a detail. It matters later, not for the shape of the design.',
+      missed: 'Close. That one decides retention, not the shape. Which phrase says how many readers there are?',
+      fast: 'Dana says that about everything. It never decides the design.'
+    };
+    const tapBase = 'font: inherit; line-height: 32px; padding: 0 6px; margin: 0 2px; border-radius: 8px; cursor: pointer; ';
+    const parts = segs.map((s) => {
+      if (!s.id) return { text: s.t, plain: true, tap: false };
+      let style = tapBase + 'background: transparent; border: none; border-bottom: 3px dotted #1A73E8; color: #1F1F1F;';
+      if (tapped === s.id && s.id === 'every') style = tapBase + 'background: #CEEAD6; border: none; border-bottom: 3px solid #1E8E3E; color: #0D3B1E; font-weight: 700;';
+      else if (tapped === s.id) style = tapBase + 'background: #FEEFC3; border: none; border-bottom: 3px solid #B06000; color: #4A3000;';
+      return { text: s.t, plain: false, tap: true, style, pick: () => { if (!found) this.setState({ tapped: s.id }); } };
+    });
+    const opts = [
+      { id: 'shared', name: 'One topic, one shared subscription', hint: 'All three apps read from the same subscription.' },
+      { id: 'per', name: 'One topic, three subscriptions', hint: 'Each app reads from its own subscription.' },
+      { id: 'topics', name: 'Three topics', hint: 'The orders app publishes each order three times.' }
+    ];
+    const why = {
+      shared: 'Readers on one subscription split the messages between them. Each app would get about a third of the orders.',
+      topics: 'It works, but the orders app now publishes everything three times and must know every reader. Adding a fourth team means changing the app.'
+    };
+    const base = 'display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 20px; border-radius: 20px; font-family: Figtree, sans-serif; color: #1F1F1F; cursor: pointer; min-height: 112px; ';
+    const options = opts.map((o) => {
+      let style = base + 'background: #FFFFFF; border: 2px solid #DADCE0; box-shadow: 0 4px 0 #DADCE0;';
+      if (picked === o.id && o.id === 'per') style = base + 'background: #E6F4EA; border: 2px solid #1E8E3E; box-shadow: 0 4px 0 #1E8E3E;';
+      else if (picked === o.id) style = base + 'background: #FEF7E0; border: 2px solid #B06000; box-shadow: 0 4px 0 #B06000;';
+      return { ...o, style, pick: () => this.setState({ picked: o.id }) };
+    });
+    return {
+      parts,
+      stepLabel: found ? 'Step 2 of 2 · Pick the design' : 'Step 1 of 2 · Tap the phrase that decides it',
+      prompt: found ? 'Three readers, every order each. How do you wire it?' : 'Which phrase decides how you set up Pub/Sub?',
+      showMiss: !!tapped && !found,
+      missWhy: miss[tapped] || '',
+      showChoices: found,
+      options,
+      done: picked === 'per',
+      choiceWrong: !!picked && picked !== 'per',
+      choiceWhy: why[picked] || ''
+    };
+  }
+}
+</script>
+</body>
+</html>
