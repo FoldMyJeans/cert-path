@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1024 check: Unit launch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8FB}
+a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
+a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3px}
+@container strip (max-width: 640px){.st{gap:6px !important}.ar{width:18px}.sl{padding:0 8px !important;font-size:13px !important;line-height:16px !important}.tk{padding:0 8px !important;font-size:13px !important}.lb{display:none}}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #F6F8FB; min-height: 1000px; box-sizing: border-box; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 20px; padding: 20px 40px; max-width: 1360px; width: 100%; margin: 0 auto; box-sizing: border-box">
+  <a href="Main.dc.html" aria-label="Leave the launch" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5A6270" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 13px; font-weight: 650; color: #5A6270">Unit 2 · Ingest · Launch</span>
+    <span style="font-size: 20px; font-weight: 800">Build the whole pipeline</span>
+  </div>
+  <span style="flex: 1"></span>
+  <span style="{{badgeStyle}}">{{badge}}</span>
+</header>
+
+<main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 4px 40px 40px; box-sizing: border-box; display: grid; grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); gap: clamp(20px, 2vw, 28px); align-items: start">
+
+  <aside style="background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="font-size: 13px; font-weight: 800; color: #5A6270">New brief · Ottero Freight</div>
+    <p style="margin: 0; font-size: 17px; line-height: 26px">400 trucks. Each one sends its GPS position every 5 seconds. Dispatch wants each truck's average speed per minute on a live map. A repeated row just redraws the same dot.</p>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="{{lastLabelStyle}}">Your last launch</span>
+
+      <div style="{{cJob.rowStyle}}">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="flex: none"><circle cx="16" cy="16" r="15" fill="#16181D"/><circle cx="16" cy="16" r="9" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#FFFFFF"/></svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; font-weight: 650; color: #5A6270">The job</span>
+          <span style="font-size: 15px; line-height: 22px; font-weight: 650">Average speed per truck, per minute.</span>
+          <span style="{{cJob.whyStyle}}">{{cJob.why}}</span>
+        </div>
+        <span style="{{cJob.markStyle}}">{{cJob.mark}}</span>
+      </div>
+
+      <div style="{{cDana.rowStyle}}">
+        <svg width="32" height="32" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E0E7FF"/><circle cx="28" cy="11" r="5" fill="#4338CA"/><circle cx="28" cy="23" r="10" fill="#4338CA"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#4338CA"/></svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; font-weight: 650; color: #5A6270">Dana, CEO</span>
+          <span style="font-size: 15px; line-height: 22px; font-weight: 650">Each minute's average is on the map within 10 seconds of that minute ending.</span>
+          <span style="{{cDana.whyStyle}}">{{cDana.why}}</span>
+        </div>
+        <span style="{{cDana.markStyle}}">{{cDana.mark}}</span>
+      </div>
+
+      <div style="{{cPriya.rowStyle}}">
+        <svg width="32" height="32" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#F9E3EF"/><circle cx="28" cy="23" r="10" fill="#9D2E6B"/><circle cx="24" cy="23" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="23" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><path d="M27.2 23h1.6" stroke="#FFFFFF" stroke-width="1.6"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#9D2E6B"/></svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; font-weight: 650; color: #5A6270">Priya, CFO</span>
+          <span style="font-size: 15px; line-height: 22px; font-weight: 650">The cheapest design that does the job for Dana.</span>
+          <span style="{{cPriya.whyStyle}}">{{cPriya.why}}</span>
+        </div>
+        <span style="{{cPriya.markStyle}}">{{cPriya.mark}}</span>
+      </div>
+
+      <div style="{{cTheo.rowStyle}}">
+        <svg width="32" height="32" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E2E8F0"/><circle cx="28" cy="23" r="10" fill="#334155"/><path d="M17 21a11 10 0 0 1 22 0z" fill="#0F172A"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#334155"/></svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; font-weight: 650; color: #5A6270">Theo, security</span>
+          <span style="font-size: 15px; line-height: 22px; font-weight: 650">Dataflow gets only the access it needs to read pings.</span>
+          <span style="{{cTheo.whyStyle}}">{{cTheo.why}}</span>
+        </div>
+        <span style="{{cTheo.markStyle}}">{{cTheo.mark}}</span>
+      </div>
+    </div>
+  </aside>
+
+  <section style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+    <div style="background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; container-type: inline-size; container-name: strip">
+      <div class="st" style="display: flex; align-items: center; gap: 10px">
+        <span class="tk" style="height: 64px; padding: 0 12px; border-radius: 14px; border: 2px solid #16181D; display: flex; align-items: center; font-weight: 650; font-size: 15px; flex: none">Trucks</span>
+        <sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
+          <svg class="ar" width="28" height="12" viewBox="0 0 28 12" aria-hidden="true" style="flex: none"><path d="M0 6h20" stroke="{{s.arrow}}" stroke-width="2.5" stroke-dasharray="{{s.dash}}"/><path d="M18 1l7 5-7 5z" fill="{{s.arrow}}"/></svg>
+          <button class="sl" onClick="{{s.pick}}" aria-pressed="{{s.active}}" style="{{s.style}}"><span class="{{s.labelClass}}" style="font-size: 13px; font-weight: 650; color: #5A6270">{{s.label}}</span><span>{{s.value}}</span></button>
+        </sc-for>
+        <svg class="ar" width="28" height="12" viewBox="0 0 28 12" aria-hidden="true" style="flex: none"><path d="M0 6h20" stroke="{{endArrow}}" stroke-width="2.5" stroke-dasharray="{{endDash}}"/><path d="M18 1l7 5-7 5z" fill="{{endArrow}}"/></svg>
+        <span class="tk" style="{{mapStyle}}"><span>Live map</span><span style="{{mapNoteStyle}}">{{mapNote}}</span></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; flex-wrap: wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span style="color: #5A6270; font-weight: 650">Dataflow's access:</span>
+        <button onClick="{{pickAccess}}" aria-pressed="{{accessActive}}" style="{{accessStyle}}">{{accessValue}}</button>
+        <span style="flex: 1"></span>
+        <span style="color: #5A6270; font-weight: 650">Monthly bill</span>
+        <span style="font-size: 20px; font-weight: 800">{{billText}}</span>
+      </div>
+    </div>
+
+    <sc-if value="{{building}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+          <span style="font-size: 17px; font-weight: 800">{{activeTitle}}</span>
+          <span style="font-size: 15px; color: #5A6270">Click any part above to change it.</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{activeOptions}}" as="o" hint-placeholder-count="3">
+            <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">
+              <span style="font-size: 15px; line-height: 20px; font-weight: 800">{{o.name}}</span>
+              <span style="font-size: 13px; line-height: 18px; color: #5A6270">{{o.desc}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="{{builtInStyle}}">Pub/Sub writes the rows itself. Nothing to pick.</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <button onClick="{{launch}}" aria-disabled="{{cannotLaunch}}" style="{{launchStyle}}">Launch</button>
+        <span style="font-size: 15px; color: #5A6270">{{launchHint}}</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{shipped}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 2px solid #22915A; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap">
+          <h1 style="margin: 0; font-size: 56px; line-height: 60px; font-weight: 800; letter-spacing: -0.03em">Ottero Freight is live.</h1>
+          <span style="font-size: 34px; line-height: 40px; font-weight: 800; color: #17733A">{{billText}} a month</span>
+        </div>
+        <p style="margin: 0; font-size: 17px; line-height: 26px; color: #3C4350">At-least-once uses BigQuery's default stream, so Dataflow does less work. It costs less and lands sooner. Exactly-once would cost $30 more to stop repeats that only redraw a dot.</p>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div style="background: #F6F8FB; border-radius: 4px 20px 20px 20px; padding: 14px 16px; font-size: 15px; line-height: 22px"><b style="color: #4338CA">Dana:</b> Four seconds after the minute. Good.</div>
+          <div style="background: #F6F8FB; border-radius: 4px 20px 20px 20px; padding: 14px 16px; font-size: 15px; line-height: 22px"><b style="color: #9D2E6B">Priya:</b> Nothing cheaper works. I checked all 63.</div>
+          <div style="background: #F6F8FB; border-radius: 4px 20px 20px 20px; padding: 14px 16px; font-size: 15px; line-height: 22px"><b style="color: #334155">Theo:</b> One account, one subscription. Fine.</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px">
+          <a href="Main.dc.html" style="height: 52px; padding: 0 32px; border-radius: 14px; background: #2F6FEB; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #1F57C3">Continue</a>
+          <span style="font-size: 15px; color: #5A6270">Freight joins Ottero's cloud on your path.</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFF6E0; border: 2px solid #F2B21B; border-radius: 24px; padding: 22px 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap">
+        <div style="flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 4px">
+          <div style="font-size: 26px; line-height: 32px; font-weight: 800; color: #3D2B00">{{verdictTitle}}</div>
+          <div style="font-size: 17px; line-height: 26px; color: #3C4350">Each miss on the left says what broke.</div>
+        </div>
+        <button onClick="{{rework}}" style="height: 52px; padding: 0 32px; border-radius: 14px; border: none; background: #2F6FEB; color: #FFFFFF; font: 800 17px Figtree, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #1F57C3">Change the design</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{launched}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 20px; line-height: 26px; font-weight: 800">{{spaceLead}}</span>
+          <span style="font-size: 15px; color: #5A6270">Every design you could have built, by monthly bill. One dot each.</span>
+        </div>
+        <div style="{{stripStyle}}">
+          <sc-for list="{{dots}}" as="d" hint-placeholder-count="63"><span style="{{d.style}}"></span></sc-for>
+          <span style="{{youStyle}}">You</span>
+        </div>
+        <div style="position: relative; height: 20px; margin: 0 12px">
+          <sc-for list="{{ticks}}" as="t" hint-placeholder-count="5"><span style="{{t.style}}">{{t.label}}</span></sc-for>
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: #3C4350; margin-top: 6px">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #22915A"></span>Passes all four</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #8FB4F5"></span>Does the job, misses a check</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #D5DAE1"></span>Does not do the job</span>
+          <span style="flex: 1"></span>
+          <span style="color: #5A6270">Bills use a simple price model for this game, not a quote.</span>
+        </div>
+      </div>
+    </sc-if>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picks: { in: null, work: null, write: null, access: null }, active: 'in', launched: false, first: null, last: null }; }
+
+  static model() {
+    return [
+      { key: 'in', title: 'Messages in', options: [
+        { id: 'pubsub', name: 'Pub/Sub topic', short: 'Pub/Sub', desc: 'Trucks publish each ping. Readers pull from a subscription.', cost: 40 },
+        { id: 'gcs', name: 'Files to Cloud Storage', short: 'Cloud Storage', desc: 'Each truck uploads a file of pings every hour.', cost: 5 },
+        { id: 'direct', name: 'Straight into BigQuery', short: 'BigQuery insertAll', desc: 'Each truck calls insertAll for every ping.', cost: 60 } ] },
+      { key: 'work', title: 'Work on it', options: [
+        { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One minute windows.', cost: 320 },
+        { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90 },
+        { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table. No Dataflow.', cost: 20 } ] },
+      { key: 'write', title: 'Write to BigQuery', options: [
+        { id: 'alo', name: 'Storage Write API, at-least-once', short: 'At-least-once', desc: 'Default stream, no offsets. A repeated row is possible.', cost: 30 },
+        { id: 'eo', name: 'Storage Write API, exactly-once', short: 'Exactly-once', desc: 'Each append checked against an offset.', cost: 60 },
+        { id: 'load', name: 'Load job every hour', short: 'Hourly load', desc: 'Free on shared slots. One load per hour.', cost: 0 } ] },
+      { key: 'access', title: 'Dataflow\'s access', options: [
+        { id: 'sub', name: 'Pub/Sub Subscriber on one subscription', short: 'Subscriber, one subscription', desc: 'Granted to Dataflow\'s service account.', cost: 0 },
+        { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'Granted to Dataflow\'s service account.', cost: 0 },
+        { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'Granted to Dataflow\'s service account.', cost: 0 } ] }
+    ];
+  }
+
+  static judge(p) {
+    const cols = Component.model();
+    const writeUsed = p.work !== 'bqsub';
+    const opt = (k) => cols.find(c => c.key === k).options.find(o => o.id === p[k]);
+    const bill = opt('in').cost + opt('work').cost + (writeUsed ? opt('write').cost : 0);
+    let job = true, jobWhy = 'Averages land per truck, per minute.';
+    if (p.in === 'direct') { job = false; jobWhy = 'Trucks write straight to BigQuery. Nothing reaches the pipeline.'; }
+    else if (p.work === 'bqsub' && p.in === 'gcs') { job = false; jobWhy = 'A BigQuery subscription reads from Pub/Sub, not from files.'; }
+    else if (p.work === 'bqsub') { job = false; jobWhy = 'A BigQuery subscription writes one row per message. It does no averaging by itself.'; }
+    else if (p.work === 'batch' && p.in === 'pubsub') { job = false; jobWhy = 'Dataflow batch cannot read from Pub/Sub. Reading a subscription needs a streaming job.'; }
+    let fast = true, fastWhy = 'Each average lands a few seconds after its minute ends.', lag = '4 s';
+    if (p.in === 'gcs') { fast = false; fastWhy = 'Files arrive once an hour.'; lag = 'up to 1 h late'; }
+    else if (p.work === 'batch') { fast = false; fastWhy = 'Batch runs once an hour.'; lag = 'up to 1 h late'; }
+    else if (writeUsed && p.write === 'load') { fast = false; fastWhy = 'Rows wait for the hourly load.'; lag = 'up to 1 h late'; }
+    const safe = p.access === 'sub';
+    const safeWhy = safe ? 'One service account, one subscription.' : (p.access === 'editor' ? 'Editor can also create, change and delete topics. Reading needs only Subscriber.' : 'Admin can also change who has access. Reading needs only Subscriber.');
+    return { bill, job, jobWhy, fast, fastWhy, lag, safe, safeWhy };
+  }
+
+  static space() {
+    const cols = Component.model();
+    const all = [];
+    for (const a of cols[0].options) for (const b of cols[1].options) for (const d of cols[3].options) {
+      const writes = b.id === 'bqsub' ? [null] : cols[2].options.map(o => o.id);
+      for (const w of writes) { const p = { in: a.id, work: b.id, write: w, access: d.id }; all.push({ p, ...Component.judge(p) }); }
+    }
+    const ok = all.filter(x => x.job && x.fast);
+    const cheapest = Math.min(...ok.map(x => x.bill));
+    all.forEach(x => { x.cheap = x.job && x.fast && x.bill === cheapest; x.all4 = x.cheap && x.safe; });
+    return { all, cheapest };
+  }
+
+  static score(p, space) {
+    const r = Component.judge(p);
+    const cheap = r.job && r.fast && r.bill === space.cheapest;
+    let cheapWhy;
+    if (cheap) cheapWhy = '$' + r.bill + ' a month. Nothing that works for Dana costs less.';
+    else if (!r.job || !r.fast) cheapWhy = 'Cheap only counts once it works for Dana.';
+    else if (p.write === 'eo') cheapWhy = 'Exactly-once costs $30 more here. A repeated row only redraws a dot, so at-least-once is enough.';
+    else cheapWhy = '$' + r.bill + ' a month. A design that works costs $' + space.cheapest + '.';
+    return { r, marks: [r.job, r.fast, cheap, r.safe], whys: [r.jobWhy, r.fastWhy, cheapWhy, r.safeWhy] };
+  }
+
+  renderVals() {
+    const { picks, launched, first, last } = this.state;
+    const cols = Component.model();
+    const space = Component.space();
+    const writeUsed = picks.work !== 'bqsub';
+    const needed = writeUsed ? ['in', 'work', 'write', 'access'] : ['in', 'work', 'access'];
+    const missing = needed.filter(k => !picks[k]).length;
+    const complete = missing === 0;
+    const p = { ...picks, write: writeUsed ? picks.write : null };
+    const now = complete ? Component.score(p, space) : null;
+    const passed = now ? now.marks.filter(Boolean).length : 0;
+    const shipped = launched && passed === 4;
+
+    const optBase = 'width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 14px; font-family: Figtree, sans-serif; color: #16181D; min-height: 86px; box-sizing: border-box; cursor: pointer; ';
+    const order = writeUsed ? ['in', 'work', 'write', 'access'] : ['in', 'work', 'access'];
+    const active = this.state.active || 'in';
+    const activeCol = cols.find(c => c.key === active);
+    const off = active === 'write' && !writeUsed;
+    const activeOptions = off ? [] : activeCol.options.map(o => {
+      const on = picks[active] === o.id;
+      return { name: o.name, desc: o.desc, pressed: on ? 'true' : 'false',
+        style: optBase + (on ? 'background: #F3F7FE; border: 2px solid #2F6FEB;' : 'background: #FFFFFF; border: 2px solid #E4E8EE;'),
+        pick: () => {
+          const next = { ...this.state.picks, [active]: o.id };
+          if (active === 'work' && o.id === 'bqsub') next.write = null;
+          const ord = next.work === 'bqsub' ? ['in', 'work', 'access'] : ['in', 'work', 'write', 'access'];
+          const gap = ord.find(k => !next[k]);
+          this.setState({ picks: next, active: gap || active });
+        } };
+    });
+    const go = (k) => () => { if (!this.state.launched) this.setState({ active: k }); };
+
+    const slots = [['in', 'Messages in'], ['work', 'Work on it'], ['write', 'Write']].map(([k, label]) => {
+      const opt = cols.find(c => c.key === k).options.find(o => o.id === picks[k]);
+      const builtIn = k === 'write' && !writeUsed;
+      const has = !!opt || builtIn;
+      const isActive = !launched && active === k;
+      let style = 'flex: 1; min-width: 0; height: 64px; padding: 0 10px; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; font: 650 14px/17px Figtree, sans-serif; color: #16181D; box-sizing: border-box; cursor: pointer; ';
+      style += builtIn ? 'border: 2px solid #C9CFD8; background: #F6F8FB; color: #3C4350;' : (opt ? 'border: 2px solid #2F6FEB; background: #FFFFFF;' : 'border: 2px dashed #767C85; background: #FFFFFF; color: #5A6270;');
+      if (isActive) style += ' box-shadow: 0 0 0 4px #CFE0FC;';
+      return { label, value: builtIn ? 'Built in' : (opt ? opt.short : 'Empty'), style, labelClass: has ? 'lb' : '', arrow: has ? '#2F6FEB' : '#767C85', dash: has ? '0' : '4 4', pick: go(k), active: isActive ? 'true' : 'false' };
+    });
+    const acc = cols[3].options.find(o => o.id === picks.access);
+
+    const partialBill = ['in', 'work', 'write'].reduce((s, k) => {
+      if (k === 'write' && !writeUsed) return s;
+      const o = cols.find(c => c.key === k).options.find(x => x.id === picks[k]);
+      return s + (o ? o.cost : 0);
+    }, 0);
+
+    let mapNote = '', mapTone = '';
+    if (launched && now) {
+      if (!now.r.job) { mapNote = 'empty'; mapTone = 'bad'; }
+      else { mapNote = now.r.lag; mapTone = now.r.fast ? 'good' : 'bad'; }
+    }
+    const mapStyle = 'height: 64px; padding: 0 12px; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; font-weight: 800; font-size: 15px; flex: none; box-sizing: border-box; ' +
+      (shipped ? 'border: 2px solid #22915A; background: #E3F4EA; color: #0E3B22; box-shadow: 0 0 0 6px #EEF8F2;' : (mapTone === 'bad' ? 'border: 2px solid #E0483B; background: #FFF4F2; color: #16181D;' : 'border: 2px dashed #767C85; color: #3C4350;'));
+    const mapNoteStyle = !mapNote ? 'display: none;' : ('font-size: 13px; font-weight: 650; color: ' + (mapTone === 'good' ? '#17733A' : '#B3261E') + ';');
+
+    const shown = launched ? now : last;
+    const dim = !launched && !!last;
+    const check = (i) => {
+      if (!shown) return { rowStyle: 'display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: #F6F8FB;', why: '', whyStyle: 'display: none;', mark: '', markStyle: 'display: none;' };
+      const ok = shown.marks[i];
+      const bg = dim ? '#F6F8FB' : (ok ? '#E3F4EA' : '#FFF4F2');
+      return {
+        rowStyle: 'display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: ' + bg + ';' + (dim ? ' border: 1px dashed #C9CFD8;' : ' border: 1px solid transparent;'),
+        why: shown.whys[i],
+        whyStyle: 'font-size: 13px; line-height: 18px; color: ' + (ok ? '#17733A' : '#B3261E') + ';',
+        mark: ok ? 'Pass' : 'Miss',
+        markStyle: 'flex: none; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #FFFFFF; color: ' + (ok ? '#17733A' : '#B3261E') + ';'
+      };
+    };
+
+    // dot strip: one dot per distinct design, stacked where dots would touch
+    const maxBill = 450, W = 100;
+    const sorted = [...space.all].sort((a, b) => a.bill - b.bill || (b.all4 - a.all4) || ((b.job ? 1 : 0) - (a.job ? 1 : 0)));
+    const stacks = [];
+    sorted.forEach(x => {
+      const pct = x.bill / maxBill * W;
+      const top = stacks[stacks.length - 1];
+      if (top && pct - top.pct < 1.4) top.items.push(x); else stacks.push({ pct, items: [x] });
+    });
+    const tallest = Math.max(...stacks.map(s => s.items.length));
+    const same = (a, b) => a.in === b.in && a.work === b.work && a.access === b.access && (a.write || null) === (b.write || null);
+    const dots = [];
+    let you = null;
+    stacks.forEach(s => s.items.forEach((x, j) => {
+      const color = x.all4 ? '#22915A' : (x.job ? '#8FB4F5' : '#D5DAE1');
+      const mine = now && same(x.p, p);
+      if (mine) you = { pct: s.pct, j };
+      dots.push({ style: 'position: absolute; left: calc(' + s.pct.toFixed(2) + '% - 6px); bottom: ' + (4 + j * 14) + 'px; width: 12px; height: 12px; border-radius: 6px; background: ' + color + ';' + (mine ? ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 5px #16181D;' : '') });
+    }));
+    const youStyle = you ? 'position: absolute; left: calc(' + you.pct.toFixed(2) + '% - 22px); bottom: ' + (4 + you.j * 14 + 22) + 'px; width: 44px; text-align: center; padding: 2px 0; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800;' : 'display: none;';
+    const ticks = [0, 100, 200, 300, 400].map(v => ({ label: '$' + v, style: 'position: absolute; left: calc(' + (v / maxBill * W).toFixed(2) + '% - 20px); width: 40px; text-align: center; font-size: 13px; color: #5A6270;' }));
+
+    const total = space.all.length;
+    let spaceLead = '';
+    if (now) {
+      const b = '$' + now.r.bill + ' a month';
+      if (shipped) spaceLead = 'Yours: ' + b + '. The only one of ' + total + ' that passes all four.';
+      else {
+        const cheaper = space.all.filter(x => x.bill < now.r.bill).length;
+        const missName = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !now.marks[i]);
+        spaceLead = 'Yours: ' + b + '. ' + (cheaper > total / 2 ? 'Pricier than most' : 'Cheaper than most') + ', and it misses ' + missName.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
+      }
+    }
+
+    return {
+      building: !launched, launched, shipped, failed: launched && !shipped,
+      slots,
+      endArrow: complete ? '#2F6FEB' : '#767C85', endDash: complete ? '0' : '4 4',
+      mapStyle, mapNote, mapNoteStyle,
+      accessValue: acc ? acc.short : 'Not set',
+      accessStyle: 'padding: 6px 14px; border-radius: 999px; font: 650 15px Figtree, sans-serif; cursor: pointer; ' + (acc ? 'border: 2px solid #E2E8F0; background: #E2E8F0; color: #334155;' : 'border: 2px dashed #767C85; background: #FFFFFF; color: #5A6270;') + ((!launched && active === 'access') ? ' box-shadow: 0 0 0 4px #CFE0FC;' : ''),
+      pickAccess: go('access'), accessActive: (!launched && active === 'access') ? 'true' : 'false',
+      activeOptions, activeTitle: (order.indexOf(active) + 1) + ' of ' + order.length + ' · ' + activeCol.title,
+      builtInStyle: off ? 'padding: 16px; border-radius: 14px; background: #F6F8FB; border: 1px solid #E4E8EE; font-size: 15px; line-height: 22px; color: #3C4350;' : 'display: none;',
+      billText: '$' + partialBill,
+      cJob: check(0), cDana: check(1), cPriya: check(2), cTheo: check(3),
+      lastLabelStyle: dim ? 'font-size: 13px; font-weight: 800; color: #5A6270;' : 'display: none;',
+      cannotLaunch: complete ? 'false' : 'true',
+      launchStyle: 'height: 52px; padding: 0 40px; border-radius: 14px; border: none; font: 800 17px Figtree, sans-serif; ' + (complete ? 'background: #2F6FEB; color: #FFFFFF; cursor: pointer; box-shadow: 0 3px 0 #1F57C3;' : 'background: #E4E8EE; color: #5A6270; cursor: default;'),
+      launchHint: !complete ? (missing + (missing === 1 ? ' part' : ' parts') + ' still dashed.') : (first == null ? 'Four checks run the moment you launch.' : 'Your score stays ' + first + ' of 4. Launch again to see it live.'),
+      launch: () => { if (complete) this.setState({ launched: true, first: this.state.first == null ? passed : this.state.first, last: now }); },
+      rework: () => this.setState({ launched: false }),
+      verdictTitle: passed + ' of 4 checks passed.',
+      spaceLead, dots, youStyle, ticks,
+      stripStyle: 'position: relative; height: ' + (tallest * 14 + 34) + 'px; margin: 8px 12px 0; border-bottom: 2px solid #C9CFD8;',
+      badge: first == null ? 'First launch is scored' : ('Scored: ' + first + ' of 4'),
+      badgeStyle: 'padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 650; ' + (first == null ? 'background: #FFFFFF; border: 1px solid #E4E8EE; color: #3C4350;' : (first === 4 ? 'background: #E3F4EA; color: #17733A;' : 'background: #FFF6E0; color: #6B4A00;'))
+    };
+  }
+}
+</script>
+</body>
+</html>

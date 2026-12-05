@@ -83,7 +83,7 @@ class Component extends DCLogic {
       low: 'Cost matters, but two writers are cheap. Which words say what Marketing will accept?'
     };
     const tokens = text.split(' ');
-    const base = 'font: inherit; line-height: 30px; padding: 0 3px; margin: 0; border: none; border-radius: 6px; cursor: pointer; color: #16181D; ';
+    const base = 'font: inherit; line-height: 30px; padding: 0 2px; margin: 0 -1px; border: none; border-radius: 6px; cursor: pointer; color: #16181D; ';
     const words = tokens.map((t, i) => {
       const key = t.replace(/[^A-Za-z]/g, '').toLowerCase();
       let style = base + 'background: transparent;';
@@ -108,7 +108,7 @@ class Component extends DCLogic {
     const right = picked === 'least';
     return {
       words,
-      prompt: found ? 'Pick the writer for this dashboard.' : 'Tap the words that decide the design.',
+      prompt: found ? 'Pick the writer for this dashboard.' : 'Click the words that decide the design.',
       showMiss: !found && tapped != null,
       missWhy: notes[tappedKey] || 'Not that one. Look for what Marketing will accept.',
       showChoices: found,

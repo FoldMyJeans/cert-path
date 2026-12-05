@@ -61,3 +61,12 @@ Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no
 - Packets stop and nodes stop sliding under prefers-reduced-motion.
 - The diagram scales with its column (container query units), so it fits at 1280px.
 - It is an incident, not an outage: nothing went down.
+
+## Desktop widths (round 5)
+- Every screen works at 1024, 1280 and 1440 with no sideways scroll. Below 1024 is the phone layout, still to come.
+- Path: the path column is 480px. Ottero's cloud stays beside it at every desktop width. When its panel is under 690px it switches to a vertical layout (container query), never drops below the path. In the real app, scroll the current level into view on load.
+- Launch: click a dashed part of the pipeline to build it, and its three options appear underneath. After each pick the next empty part opens. This replaced four option columns that did not fit at 1024. On narrow cards the slot labels hide once a part is built.
+- Side panels use clamp() widths (Onboard 340 to 480px, Launch brief 300 to 380px) so the main area keeps its room.
+- Diagram text never drops below 12.5px. Node labels may wrap; they never clip.
+- Check a screen locally with `design/preview/index.html?f=<file>.dc.html` served over http (for example `py -m http.server` from `design/`). It renders holes, sc-for, sc-if and clicks, close enough to judge layout.
+- The `w1024-*.dc.html` files are generated copies for the canvas row "At 1024px". Edit the originals, then regenerate.

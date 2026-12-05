@@ -14,6 +14,7 @@
 body{margin:0;background:#F6F8FB}
 a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
 a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3px}
+@container strip (max-width: 640px){.st{gap:6px !important}.ar{width:18px}.sl{padding:0 8px !important;font-size:13px !important;line-height:16px !important}.tk{padding:0 8px !important;font-size:13px !important}.lb{display:none}}
 </style>
 </helmet>
 <div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #F6F8FB; min-height: 1000px; box-sizing: border-box; display: flex; flex-direction: column">
@@ -30,7 +31,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
   <span style="{{badgeStyle}}">{{badge}}</span>
 </header>
 
-<main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 4px 40px 40px; box-sizing: border-box; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start">
+<main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 4px 40px 40px; box-sizing: border-box; display: grid; grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); gap: clamp(20px, 2vw, 28px); align-items: start">
 
   <aside style="background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
     <div style="font-size: 13px; font-weight: 800; color: #5A6270">New brief · Ottero Freight</div>
@@ -81,20 +82,20 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
   </aside>
 
   <section style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
-    <div style="background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
-      <div style="display: flex; align-items: center; gap: 10px">
-        <span style="height: 64px; padding: 0 16px; border-radius: 14px; border: 2px solid #16181D; display: flex; align-items: center; font-weight: 650; font-size: 15px; flex: none">Trucks</span>
+    <div style="background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; container-type: inline-size; container-name: strip">
+      <div class="st" style="display: flex; align-items: center; gap: 10px">
+        <span class="tk" style="height: 64px; padding: 0 12px; border-radius: 14px; border: 2px solid #16181D; display: flex; align-items: center; font-weight: 650; font-size: 15px; flex: none">Trucks</span>
         <sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
-          <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true" style="flex: none"><path d="M0 6h20" stroke="{{s.arrow}}" stroke-width="2.5" stroke-dasharray="{{s.dash}}"/><path d="M18 1l7 5-7 5z" fill="{{s.arrow}}"/></svg>
-          <span style="{{s.style}}"><span style="font-size: 13px; font-weight: 650; color: #5A6270">{{s.label}}</span><span>{{s.value}}</span></span>
+          <svg class="ar" width="28" height="12" viewBox="0 0 28 12" aria-hidden="true" style="flex: none"><path d="M0 6h20" stroke="{{s.arrow}}" stroke-width="2.5" stroke-dasharray="{{s.dash}}"/><path d="M18 1l7 5-7 5z" fill="{{s.arrow}}"/></svg>
+          <button class="sl" onClick="{{s.pick}}" aria-pressed="{{s.active}}" style="{{s.style}}"><span class="{{s.labelClass}}" style="font-size: 13px; font-weight: 650; color: #5A6270">{{s.label}}</span><span>{{s.value}}</span></button>
         </sc-for>
-        <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true" style="flex: none"><path d="M0 6h20" stroke="{{endArrow}}" stroke-width="2.5" stroke-dasharray="{{endDash}}"/><path d="M18 1l7 5-7 5z" fill="{{endArrow}}"/></svg>
-        <span style="{{mapStyle}}"><span>Live map</span><span style="{{mapNoteStyle}}">{{mapNote}}</span></span>
+        <svg class="ar" width="28" height="12" viewBox="0 0 28 12" aria-hidden="true" style="flex: none"><path d="M0 6h20" stroke="{{endArrow}}" stroke-width="2.5" stroke-dasharray="{{endDash}}"/><path d="M18 1l7 5-7 5z" fill="{{endArrow}}"/></svg>
+        <span class="tk" style="{{mapStyle}}"><span>Live map</span><span style="{{mapNoteStyle}}">{{mapNote}}</span></span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; flex-wrap: wrap">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         <span style="color: #5A6270; font-weight: 650">Dataflow's access:</span>
-        <span style="{{accessStyle}}">{{accessValue}}</span>
+        <button onClick="{{pickAccess}}" aria-pressed="{{accessActive}}" style="{{accessStyle}}">{{accessValue}}</button>
         <span style="flex: 1"></span>
         <span style="color: #5A6270; font-weight: 650">Monthly bill</span>
         <span style="font-size: 20px; font-weight: 800">{{billText}}</span>
@@ -102,19 +103,20 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
     </div>
 
     <sc-if value="{{building}}" hint-placeholder-val="{{ true }}">
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
-        <sc-for list="{{columns}}" as="col" hint-placeholder-count="4">
-          <div style="display: flex; flex-direction: column; gap: 10px">
-            <div style="font-size: 15px; font-weight: 800; color: #3C4350">{{col.title}}</div>
-            <sc-for list="{{col.options}}" as="o" hint-placeholder-count="3">
-              <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">
-                <span style="font-size: 15px; line-height: 20px; font-weight: 800">{{o.name}}</span>
-                <span style="font-size: 13px; line-height: 18px; color: #5A6270">{{o.desc}}</span>
-              </button>
-            </sc-for>
-            <div style="{{col.builtInStyle}}">Pub/Sub writes the rows itself. Nothing to pick.</div>
-          </div>
-        </sc-for>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+          <span style="font-size: 17px; font-weight: 800">{{activeTitle}}</span>
+          <span style="font-size: 15px; color: #5A6270">Click any part above to change it.</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{activeOptions}}" as="o" hint-placeholder-count="3">
+            <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">
+              <span style="font-size: 15px; line-height: 20px; font-weight: 800">{{o.name}}</span>
+              <span style="font-size: 13px; line-height: 18px; color: #5A6270">{{o.desc}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="{{builtInStyle}}">Pub/Sub writes the rows itself. Nothing to pick.</div>
       </div>
       <div style="display: flex; align-items: center; gap: 16px">
         <button onClick="{{launch}}" aria-disabled="{{cannotLaunch}}" style="{{launchStyle}}">Launch</button>
@@ -179,7 +181,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { picks: { in: null, work: null, write: null, access: null }, launched: false, first: null, last: null }; }
+  constructor(p) { super(p); this.state = { picks: { in: null, work: null, write: null, access: null }, active: 'in', launched: false, first: null, last: null }; }
 
   static model() {
     return [
@@ -212,10 +214,10 @@ class Component extends DCLogic {
     else if (p.work === 'bqsub' && p.in === 'gcs') { job = false; jobWhy = 'A BigQuery subscription reads from Pub/Sub, not from files.'; }
     else if (p.work === 'bqsub') { job = false; jobWhy = 'A BigQuery subscription writes one row per message. It does no averaging by itself.'; }
     else if (p.work === 'batch' && p.in === 'pubsub') { job = false; jobWhy = 'Dataflow batch cannot read from Pub/Sub. Reading a subscription needs a streaming job.'; }
-    let fast = true, fastWhy = 'Each average lands a few seconds after its minute ends.', lag = '4 s after the minute';
-    if (p.in === 'gcs') { fast = false; fastWhy = 'Files arrive once an hour.'; lag = 'up to an hour behind'; }
-    else if (p.work === 'batch') { fast = false; fastWhy = 'Batch runs once an hour.'; lag = 'up to an hour behind'; }
-    else if (writeUsed && p.write === 'load') { fast = false; fastWhy = 'Rows wait for the hourly load.'; lag = 'up to an hour behind'; }
+    let fast = true, fastWhy = 'Each average lands a few seconds after its minute ends.', lag = '4 s';
+    if (p.in === 'gcs') { fast = false; fastWhy = 'Files arrive once an hour.'; lag = 'up to 1 h late'; }
+    else if (p.work === 'batch') { fast = false; fastWhy = 'Batch runs once an hour.'; lag = 'up to 1 h late'; }
+    else if (writeUsed && p.write === 'load') { fast = false; fastWhy = 'Rows wait for the hourly load.'; lag = 'up to 1 h late'; }
     const safe = p.access === 'sub';
     const safeWhy = safe ? 'One service account, one subscription.' : (p.access === 'editor' ? 'Editor can also create, change and delete topics. Reading needs only Subscriber.' : 'Admin can also change who has access. Reading needs only Subscriber.');
     return { bill, job, jobWhy, fast, fastWhy, lag, safe, safeWhy };
@@ -259,31 +261,33 @@ class Component extends DCLogic {
     const shipped = launched && passed === 4;
 
     const optBase = 'width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 14px; font-family: Figtree, sans-serif; color: #16181D; min-height: 86px; box-sizing: border-box; cursor: pointer; ';
-    const columns = cols.map(c => {
-      const off = c.key === 'write' && !writeUsed;
-      return {
-        title: c.title,
-        builtInStyle: off ? 'padding: 16px; border-radius: 14px; background: #F6F8FB; border: 1px solid #E4E8EE; font-size: 15px; line-height: 22px; color: #3C4350;' : 'display: none;',
-        options: off ? [] : c.options.map(o => {
-          const on = picks[c.key] === o.id;
-          return { name: o.name, desc: o.desc, pressed: on ? 'true' : 'false',
-            style: optBase + (on ? 'background: #F3F7FE; border: 2px solid #2F6FEB;' : 'background: #FFFFFF; border: 2px solid #E4E8EE;'),
-            pick: () => {
-              const next = { ...this.state.picks, [c.key]: o.id };
-              if (c.key === 'work' && o.id === 'bqsub') next.write = null;
-              this.setState({ picks: next });
-            } };
-        })
-      };
+    const order = writeUsed ? ['in', 'work', 'write', 'access'] : ['in', 'work', 'access'];
+    const active = this.state.active || 'in';
+    const activeCol = cols.find(c => c.key === active);
+    const off = active === 'write' && !writeUsed;
+    const activeOptions = off ? [] : activeCol.options.map(o => {
+      const on = picks[active] === o.id;
+      return { name: o.name, desc: o.desc, pressed: on ? 'true' : 'false',
+        style: optBase + (on ? 'background: #F3F7FE; border: 2px solid #2F6FEB;' : 'background: #FFFFFF; border: 2px solid #E4E8EE;'),
+        pick: () => {
+          const next = { ...this.state.picks, [active]: o.id };
+          if (active === 'work' && o.id === 'bqsub') next.write = null;
+          const ord = next.work === 'bqsub' ? ['in', 'work', 'access'] : ['in', 'work', 'write', 'access'];
+          const gap = ord.find(k => !next[k]);
+          this.setState({ picks: next, active: gap || active });
+        } };
     });
+    const go = (k) => () => { if (!this.state.launched) this.setState({ active: k }); };
 
     const slots = [['in', 'Messages in'], ['work', 'Work on it'], ['write', 'Write']].map(([k, label]) => {
       const opt = cols.find(c => c.key === k).options.find(o => o.id === picks[k]);
       const builtIn = k === 'write' && !writeUsed;
       const has = !!opt || builtIn;
-      let style = 'flex: 1; min-width: 0; height: 64px; padding: 0 14px; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 650; box-sizing: border-box; ';
-      style += builtIn ? 'border: 2px solid #C9CFD8; background: #F6F8FB; color: #3C4350;' : (opt ? 'border: 2px solid #2F6FEB; background: #FFFFFF;' : 'border: 2px dashed #767C85; color: #5A6270;');
-      return { label, value: builtIn ? 'Built in' : (opt ? opt.short : 'Empty'), style, arrow: has ? '#2F6FEB' : '#767C85', dash: has ? '0' : '4 4' };
+      const isActive = !launched && active === k;
+      let style = 'flex: 1; min-width: 0; height: 64px; padding: 0 10px; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; font: 650 14px/17px Figtree, sans-serif; color: #16181D; box-sizing: border-box; cursor: pointer; ';
+      style += builtIn ? 'border: 2px solid #C9CFD8; background: #F6F8FB; color: #3C4350;' : (opt ? 'border: 2px solid #2F6FEB; background: #FFFFFF;' : 'border: 2px dashed #767C85; background: #FFFFFF; color: #5A6270;');
+      if (isActive) style += ' box-shadow: 0 0 0 4px #CFE0FC;';
+      return { label, value: builtIn ? 'Built in' : (opt ? opt.short : 'Empty'), style, labelClass: has ? 'lb' : '', arrow: has ? '#2F6FEB' : '#767C85', dash: has ? '0' : '4 4', pick: go(k), active: isActive ? 'true' : 'false' };
     });
     const acc = cols[3].options.find(o => o.id === picks.access);
 
@@ -298,7 +302,7 @@ class Component extends DCLogic {
       if (!now.r.job) { mapNote = 'empty'; mapTone = 'bad'; }
       else { mapNote = now.r.lag; mapTone = now.r.fast ? 'good' : 'bad'; }
     }
-    const mapStyle = 'height: 64px; padding: 0 16px; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; font-weight: 800; font-size: 15px; flex: none; box-sizing: border-box; ' +
+    const mapStyle = 'height: 64px; padding: 0 12px; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; font-weight: 800; font-size: 15px; flex: none; box-sizing: border-box; ' +
       (shipped ? 'border: 2px solid #22915A; background: #E3F4EA; color: #0E3B22; box-shadow: 0 0 0 6px #EEF8F2;' : (mapTone === 'bad' ? 'border: 2px solid #E0483B; background: #FFF4F2; color: #16181D;' : 'border: 2px dashed #767C85; color: #3C4350;'));
     const mapNoteStyle = !mapNote ? 'display: none;' : ('font-size: 13px; font-weight: 650; color: ' + (mapTone === 'good' ? '#17733A' : '#B3261E') + ';');
 
@@ -353,11 +357,14 @@ class Component extends DCLogic {
 
     return {
       building: !launched, launched, shipped, failed: launched && !shipped,
-      columns, slots,
+      slots,
       endArrow: complete ? '#2F6FEB' : '#767C85', endDash: complete ? '0' : '4 4',
       mapStyle, mapNote, mapNoteStyle,
       accessValue: acc ? acc.short : 'Not set',
-      accessStyle: 'padding: 4px 12px; border-radius: 999px; font-weight: 650; ' + (acc ? 'background: #E2E8F0; color: #334155;' : 'border: 2px dashed #767C85; color: #5A6270;'),
+      accessStyle: 'padding: 6px 14px; border-radius: 999px; font: 650 15px Figtree, sans-serif; cursor: pointer; ' + (acc ? 'border: 2px solid #E2E8F0; background: #E2E8F0; color: #334155;' : 'border: 2px dashed #767C85; background: #FFFFFF; color: #5A6270;') + ((!launched && active === 'access') ? ' box-shadow: 0 0 0 4px #CFE0FC;' : ''),
+      pickAccess: go('access'), accessActive: (!launched && active === 'access') ? 'true' : 'false',
+      activeOptions, activeTitle: (order.indexOf(active) + 1) + ' of ' + order.length + ' · ' + activeCol.title,
+      builtInStyle: off ? 'padding: 16px; border-radius: 14px; background: #F6F8FB; border: 1px solid #E4E8EE; font-size: 15px; line-height: 22px; color: #3C4350;' : 'display: none;',
       billText: '$' + partialBill,
       cJob: check(0), cDana: check(1), cPriya: check(2), cTheo: check(3),
       lastLabelStyle: dim ? 'font-size: 13px; font-weight: 800; color: #5A6270;' : 'display: none;',

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>dc preview</title></head>
+<body style="margin:0"><div id="root"></div>
+<script>
+// Minimal local renderer for the canvas .dc.html files: holes, sc-for, sc-if, onClick, setState.
+const f = new URLSearchParams(location.search).get('f') || 'Main.dc.html';
+fetch('../canvas/' + f, { cache: 'no-store' }).then(r => r.text()).then(src => {
+  const doc = new DOMParser().parseFromString(src, 'text/html');
+  const xdc = doc.querySelector('x-dc');
+  const helmet = xdc.querySelector('helmet');
+  if (helmet) { [...helmet.children].forEach(n => document.head.appendChild(document.importNode(n, true))); helmet.remove(); }
+  const tpl = document.createElement('template');
+  tpl.innerHTML = xdc.innerHTML;
+  const code = doc.querySelector('script[data-dc-script]').textContent;
+  let comp;
+  class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(s) { this.state = Object.assign({}, this.state, typeof s === 'function' ? s(this.state) : s); render(); } }
+  const Component = new Function('DCLogic', code + '; return Component;')(DCLogic);
+  comp = new Component({});
+  const get = (expr, scope) => {
+    expr = expr.trim();
+    if (expr === 'true') return true; if (expr === 'false') return false;
+    return expr.split('.').reduce((o, k) => (o == null ? undefined : o[k]), scope);
+  };
+  const sub = (str, scope) => {
+    const whole = str.match(/^\{\{([^}]+)\}\}$/);
+    if (whole) return get(whole[1], scope);
+    return str.replace(/\{\{([^}]+)\}\}/g, (_, e) => { const v = get(e, scope); return v == null ? '' : String(v); });
+  };
+  const build = (node, scope, out) => {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(sub(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName.toLowerCase();
+    if (tag === 'sc-for') {
+      const list = get(node.getAttribute('list').replace(/[{}]/g, ''), scope) || [];
+      const as = node.getAttribute('as');
+      list.forEach(item => [...node.childNodes].forEach(c => build(c, Object.assign({}, scope, { [as]: item }), out)));
+      return;
+    }
+    if (tag === 'sc-if') {
+      if (get(node.getAttribute('value').replace(/[{}]/g, ''), scope)) [...node.childNodes].forEach(c => build(c, scope, out));
+      return;
+    }
+    const el = node.cloneNode(false);
+    [...el.attributes].forEach(a => {
+      if (!a.value.includes('{{')) return;
+      const v = sub(a.value, scope);
+      if (a.name.toLowerCase().startsWith('on')) { el.removeAttribute(a.name); if (typeof v === 'function') el.addEventListener(a.name.slice(2).toLowerCase(), v); }
+      else el.setAttribute(a.name, v == null ? '' : String(v));
+    });
+    if (tag === 'a' && /\.dc\.html/.test(el.getAttribute('href') || '')) el.setAttribute('href', '?f=' + el.getAttribute('href').replace(/#.*/, ''));
+    const kids = node.content ? node.content.childNodes : node.childNodes;
+    [...kids].forEach(c => build(c, scope, el));
+    out.appendChild(el);
+  };
+  const root = document.getElementById('root');
+  function render() {
+    const vals = comp.renderVals();
+    const frag = document.createDocumentFragment();
+    [...tpl.content.childNodes].forEach(c => build(c, vals, frag));
+    root.replaceChildren(frag);
+    window.__overflow = document.documentElement.scrollWidth - window.innerWidth;
+  }
+  window.__comp = comp; window.__render = render;
+  render();
+});
+</script></body></html>

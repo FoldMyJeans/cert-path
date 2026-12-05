@@ -34,14 +34,14 @@ a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3p
   <a href="Home.dc.html#courses" style="font-size: 15px; font-weight: 650; color: #4A4A45; padding: 10px 4px">Skip to courses</a>
 </header>
 
-<main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 8px 40px 40px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 32px; align-items: start">
+<main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 8px 40px 40px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 33vw, 480px); gap: clamp(24px, 2.4vw, 32px); align-items: start">
 
-  <section style="background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+  <section style="background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 24px; padding: clamp(18px, 2vw, 28px); display: flex; flex-direction: column; gap: 16px; min-width: 0">
     <div style="{{statusStyle}}"><span style="{{statusDot}}"></span>{{statusText}}</div>
     <h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.02em">{{title}}</h1>
 
     <div style="container-type: inline-size; width: 100%; max-width: 700px; margin: 4px auto 0">
-      <div style="position: relative; width: 100%; aspect-ratio: 660 / 380; font-size: calc(100cqw / 44)">
+      <div style="position: relative; width: 100%; aspect-ratio: 660 / 380; font-size: clamp(12.5px, calc(100cqw / 44), 16px)">
 
         <sc-if value="{{linesSplit}}" hint-placeholder-val="{{ true }}">
           <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
@@ -223,7 +223,7 @@ class Component extends DCLogic {
     const key = (t) => t.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
     const clue = new Set(tokens.map((t, i) => (key(t) === '412' || key(t) === '389') ? i : -1).filter(i => i >= 0));
     const found = [...clue].every(i => tapped.includes(i));
-    const base = 'font: inherit; line-height: 30px; padding: 0 3px; margin: 0; border: none; border-bottom: 2px dotted #C9CFD8; border-radius: 6px 6px 0 0; cursor: pointer; color: #16181D; ';
+    const base = 'font: inherit; line-height: 30px; padding: 0 2px; margin: 0 -1px; border: none; border-bottom: 2px dotted #C9CFD8; border-radius: 6px 6px 0 0; cursor: pointer; color: #16181D; ';
     const words = tokens.map((t, i) => {
       let style = base + 'background: transparent;';
       if (clue.has(i) && tapped.includes(i)) style = base + 'background: #C9EBD6; color: #0E3B22; font-weight: 800; border-bottom-color: #22915A;';
@@ -262,11 +262,11 @@ class Component extends DCLogic {
       twice: ['801 of 801', '797 of 801', 'bad'],
       more: ['250 of 801', '551 of 801', 'bad']
     }[mode];
-    const cStyle = (tone) => 'font-size: 0.867em; font-weight: 650; white-space: nowrap; color: ' + (tone === 'good' ? '#17733A' : (tone === 'bad' ? '#B3261E' : '#767C85')) + ';';
+    const cStyle = (tone) => 'font-size: 0.867em; line-height: 1.15; font-weight: 650; color: ' + (tone === 'good' ? '#17733A' : (tone === 'bad' ? '#B3261E' : '#767C85')) + ';';
     const warnSub = mode === 'split' && found;
     const labels = {
       shop: ['Ottero Market', 'Shop'], topic: ['Pub/Sub topic', 'orders'], sub: ['Subscription', 'orders-sub'],
-      topic2: ['Pub/Sub topic', 'orders-finance'], sub2: ['Subscription', 'finance-sub'],
+      topic2: ['Pub/Sub topic', 'fin-orders'], sub2: ['Subscription', 'finance-sub'],
       dash: ['', 'Dashboard'], fin: ['', 'Finance'], fin2: ['', 'Finance'], fin3: ['', 'Finance']
     };
     const order = ['fin3', 'fin2', 'shop', 'topic', 'topic2', 'sub', 'sub2', 'dash', 'fin'];
