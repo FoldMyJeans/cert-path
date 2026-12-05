@@ -70,3 +70,14 @@ Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no
 - Diagram text never drops below 12.5px. Node labels may wrap; they never clip.
 - Check a screen locally with `design/preview/index.html?f=<file>.dc.html` served over http (for example `py -m http.server` from `design/`). It renders holes, sc-for, sc-if and clicks, close enough to judge layout.
 - The `w1024-*.dc.html` files are generated copies for the canvas row "At 1024px". Edit the originals, then regenerate.
+
+## Share card (round 7)
+- One card per unit launch, opened from Share on the launch result. Levels and streaks get no card: only a working system is worth posting.
+- v1 is download and paste: a 1080 × 1350 PNG made in the browser (4:5, the tallest shape LinkedIn's feed shows uncropped), editable post text, Open LinkedIn, then alt text to copy. Nothing is uploaded. LinkedIn's share link takes only a URL, so text cannot be prefilled there. `linkedin.com/feed/?shareActive=true` opening the composer is undocumented: test it before relying on it.
+- Later: a 1200 × 627 link preview (og:image) for a public share page. It needs the domain and an image function, so it waits.
+- Headline says "I designed", never "I built" plus a company name: on LinkedIn that reads as work history. The kicker says "study game" and "fictional" before the headline.
+- No course or exam name as a badge next to the "cert path" name, no vendor logos, no pass prediction. The footer and the post text both say unofficial and not affiliated. The post text ends with the game's link.
+- Every stat names its target or source ("map update, target 10 s", "game price model"). The score is always the first launch. A 3 of 4 card says which check missed and what fixed it, in one line.
+- Nothing under 26px on the 1080 card, so nothing is under 13px in the feed. The dialog shows the card at 0.5 (0.4 when the dialog is under 900px), close to its feed size.
+- Dialog: Download image is the one primary button. One polite live region announces each action ("Image downloaded", "Post text copied", "Alt text copied"). Close is a button; Escape closes, Tab stays inside, focus returns to Share.
+- Dark card tokens (on ink `#16181D`): text `#FFFFFF` (17.8:1), secondary text `#A3AAB5` (7.6:1), body `#C9CFD8` (11.3:1), proof line `#E4E8EE` (14.4:1), pass score `#6FD39C` (9.7:1), dashed logo dot and packets `#5B8EF0` (5.6:1), divider `#2B2F37` (decorative). A 3 of 4 score stays white on purpose: no colour judges it.

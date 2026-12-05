@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8FB}
+a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #16418F;outline-offset:3px}
+.sb{container-type:inline-size;container-name:sharebody}
+@container sharebody (max-width: 900px){.pv{width:432px !important;height:540px !important}.pc{transform:scale(0.4) !important}}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #F6F8FB; min-height: 1640px; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; max-width: 1360px; width: 100%; margin: 0 auto">
+  <div style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 13px; font-weight: 650; color: #5A6270">Opens from Share on the launch result</span>
+    <span style="font-size: 26px; line-height: 32px; font-weight: 800">A picture of what you designed, ready for LinkedIn.</span>
+  </div>
+  <div role="group" aria-label="Board control: first launch score" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+    <span style="font-size: 13px; font-weight: 650; color: #5A6270">Board control: first launch</span>
+    <div style="display: flex; border: 1px solid #C9CFD8; border-radius: 14px; overflow: hidden; background: #FFFFFF">
+      <sc-for list="{{variants}}" as="v" hint-placeholder-count="3"><button onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="{{v.style}}">{{v.label}}</button></sc-for>
+    </div>
+  </div>
+</div>
+
+<!-- The dialog, over a dimmed launch result -->
+<div style="max-width: 1360px; width: 100%; margin: 0 auto; box-sizing: border-box; background: rgba(22, 24, 29, 0.48); border-radius: 24px; padding: 32px; display: flex; justify-content: center">
+  <section role="dialog" aria-modal="true" aria-labelledby="share-h" style="background: #FFFFFF; border-radius: 24px; width: 100%; max-width: 1200px; box-sizing: border-box; padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <h2 id="share-h" tabindex="-1" style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; flex: 1">Share your launch</h2>
+      <button onClick="{{close}}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5A6270" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="sb">
+    <div style="display: flex; gap: 32px; align-items: flex-start">
+      <figure style="margin: 0; flex: none; display: flex; flex-direction: column; gap: 10px">
+        <div class="pv" style="width: 540px; height: 675px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E8EE">
+          <!-- The card: 1080 x 1350. At 0.5 it is about its size in LinkedIn's desktop feed. -->
+          <div class="pc" role="img" aria-label="{{alt}}" style="width: 1080px; height: 1350px; transform: scale(0.5); transform-origin: 0 0; background: #16181D; color: #FFFFFF; box-sizing: border-box; padding: 72px; display: flex; flex-direction: column">
+            <div style="display: flex; align-items: center; gap: 16px; height: 48px">
+              <svg width="92" height="28" viewBox="0 0 46 14" aria-hidden="true"><line x1="7" y1="7" x2="39" y2="7" stroke="#FFFFFF" stroke-width="2"/><circle cx="7" cy="7" r="5" fill="#FFFFFF"/><circle cx="18" cy="7" r="5" fill="#FFFFFF"/><circle cx="29" cy="7" r="5" fill="#FFFFFF"/><circle cx="39" cy="7" r="5" fill="#16181D" stroke="#5B8EF0" stroke-width="2.5" stroke-dasharray="3 2"/></svg>
+              <span style="font-size: 34px; font-weight: 800; letter-spacing: -0.02em">cert path</span>
+            </div>
+
+            <span style="margin-top: 40px; font-size: 28px; line-height: 36px; font-weight: 650; color: #A3AAB5">Unit 2 launch in a study game · Ottero Freight is fictional</span>
+            <span style="margin-top: 14px; font-size: 80px; line-height: 86px; font-weight: 800; letter-spacing: -0.03em">I designed a live map for 400 trucks.</span>
+            <span style="margin-top: 20px; font-size: 30px; line-height: 42px; color: #C9CFD8">Each truck sends a GPS position every 5 seconds. The map shows each truck's average speed, minute by minute.</span>
+
+            <div style="margin-top: 40px; background: #FFFFFF; border-radius: 32px; padding: 32px 36px">
+              <svg width="864" height="300" viewBox="0 0 864 300" aria-hidden="true" style="display: block">
+                <text x="0" y="34" font-family="Figtree" font-size="26" font-weight="650" fill="#3C4350">Trucks</text>
+                <path d="M84 48v34" stroke="#16181D" stroke-width="3"/><path d="M76 74l8 10 8-10" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="432" y="70" text-anchor="middle" font-family="Figtree" font-size="26" font-weight="650" fill="#1F57C3">at-least-once</text>
+
+                <path d="M168 140h64M400 140h64M632 140h64" stroke="#16181D" stroke-width="3"/>
+                <circle cx="200" cy="140" r="8" fill="#2F6FEB"/><circle cx="432" cy="140" r="8" fill="#2F6FEB"/><circle cx="664" cy="140" r="8" fill="#2F6FEB"/>
+                <path d="M218 132l9 8-9 8M450 132l9 8-9 8M682 132l9 8-9 8" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <rect x="1.5" y="91.5" width="165" height="97" rx="20" fill="#E8F0FD" stroke="#2F6FEB" stroke-width="3"/>
+                <text x="84" y="150" text-anchor="middle" font-family="Figtree" font-size="30" font-weight="800" fill="#16181D">Pub/Sub</text>
+                <rect x="233.5" y="91.5" width="165" height="97" rx="20" fill="#E8F0FD" stroke="#2F6FEB" stroke-width="3"/>
+                <text x="316" y="150" text-anchor="middle" font-family="Figtree" font-size="30" font-weight="800" fill="#16181D">Dataflow</text>
+                <rect x="465.5" y="91.5" width="165" height="97" rx="20" fill="#E8F0FD" stroke="#2F6FEB" stroke-width="3"/>
+                <text x="548" y="150" text-anchor="middle" font-family="Figtree" font-size="30" font-weight="800" fill="#16181D">BigQuery</text>
+                <rect x="697.5" y="91.5" width="165" height="97" rx="20" fill="#E3F4EA" stroke="#22915A" stroke-width="3"/>
+                <text x="780" y="150" text-anchor="middle" font-family="Figtree" font-size="30" font-weight="800" fill="#16181D">Live map</text>
+
+                <g font-family="Figtree" font-size="26" font-weight="500" fill="#3C4350">
+                  <text x="2" y="232">Subscriber on</text><text x="2" y="264">one subscription</text>
+                  <text x="234" y="232">streaming,</text><text x="234" y="264">1 min windows</text>
+                  <text x="466" y="232">Storage</text><text x="466" y="264">Write API</text>
+                  <text x="698" y="232">per truck,</text><text x="698" y="264">per minute</text>
+                </g>
+              </svg>
+            </div>
+
+            <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+              <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 52px; line-height: 56px; font-weight: 800">$390</span><span style="font-size: 26px; line-height: 34px; color: #A3AAB5">a month, game price model</span></div>
+              <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 52px; line-height: 56px; font-weight: 800">4 s</span><span style="font-size: 26px; line-height: 34px; color: #A3AAB5">map update, target 10 s</span></div>
+              <div style="display: flex; flex-direction: column; gap: 6px"><span style="{{scoreStyle}}">{{score}}</span><span style="font-size: 26px; line-height: 34px; color: #A3AAB5">checks on the first launch</span></div>
+            </div>
+
+            <span style="margin-top: 28px; margin-bottom: 28px; font-size: 30px; line-height: 40px; font-weight: 650; color: #E4E8EE">{{proof}}</span>
+
+            <div style="margin-top: auto; padding-top: 22px; border-top: 2px solid #2B2F37; font-size: 26px; line-height: 34px; color: #A3AAB5">cert path is an unofficial study game for Google Cloud data engineering. Not affiliated with or endorsed by Google.</div>
+          </div>
+        </div>
+        <figcaption style="font-size: 13px; color: #5A6270">1080 × 1350, the tallest shape LinkedIn's feed shows uncropped.</figcaption>
+      </figure>
+
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <label for="post-text" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; font-weight: 650">Post text <span style="font-weight: 500; color: #5A6270">(edit it if you like)</span></span>
+          <textarea id="post-text" rows="12" style="font: 500 15px/23px Figtree, sans-serif; color: #16181D; border: 1px solid #C9CFD8; border-radius: 14px; padding: 14px 16px; resize: vertical; min-height: 290px">{{postText}}</textarea>
+        </label>
+
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+          <li style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+            <span style="{{stepNum}}">1</span>
+            <button onClick="{{download}}" style="height: 52px; padding: 0 28px; border-radius: 14px; border: none; background: #2F6FEB; color: #FFFFFF; font: 800 17px Figtree, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #1F57C3">Download image</button>
+            <span style="{{doneStyle.d}}">Downloaded</span>
+          </li>
+          <li style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+            <span style="{{stepNum}}">2</span>
+            <button onClick="{{copyText}}" style="{{secondary}}">Copy post text</button>
+            <span style="{{doneStyle.t}}">Copied</span>
+          </li>
+          <li style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+            <span style="{{stepNum}}">3</span>
+            <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener" style="height: 48px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; position: relative">Open LinkedIn<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h4v4M13 3L7 9M11 10v3H3V5h3"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)"> (opens a new tab)</span></a>
+            <span style="font-size: 15px; color: #5A6270">Start a post, paste the text, add the image.</span>
+          </li>
+          <li style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+            <span style="{{stepNum}}">4</span>
+            <button onClick="{{copyAlt}}" style="{{secondary}}">Copy alt text</button>
+            <span style="{{doneStyle.a}}">Copied</span>
+            <span style="font-size: 15px; color: #5A6270">Paste it in the image's Alt text box.</span>
+          </li>
+        </ol>
+        <span aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">{{live}}</span>
+
+        <div style="border-top: 1px solid #E4E8EE; padding-top: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 20px; color: #5A6270">
+          <span>The image is made on your computer. Nothing is uploaded.</span>
+          <span>The card shows your design, its bill and your first launch score. No name, no streak, no exam.</span>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+</div>
+
+<!-- Later: link preview for a public share page -->
+<div style="max-width: 1360px; width: 100%; margin: 0 auto; display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap">
+  <figure style="margin: 0; flex: none; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 15px; font-weight: 800">Later: link preview, 1200 × 627</span>
+    <div style="width: 720px; height: 376px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E8EE">
+      <div role="img" aria-label="{{wideAlt}}" style="width: 1200px; height: 627px; transform: scale(0.6); transform-origin: 0 0; background: #16181D; color: #FFFFFF; box-sizing: border-box; padding: 48px 48px 40px; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; gap: 14px; height: 40px">
+          <svg width="76" height="23" viewBox="0 0 46 14" aria-hidden="true"><line x1="7" y1="7" x2="39" y2="7" stroke="#FFFFFF" stroke-width="2"/><circle cx="7" cy="7" r="5" fill="#FFFFFF"/><circle cx="18" cy="7" r="5" fill="#FFFFFF"/><circle cx="29" cy="7" r="5" fill="#FFFFFF"/><circle cx="39" cy="7" r="5" fill="#16181D" stroke="#5B8EF0" stroke-width="2.5" stroke-dasharray="3 2"/></svg>
+          <span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em">cert path</span>
+          <span style="flex: 1"></span>
+          <span style="font-size: 24px; font-weight: 650; color: #A3AAB5">Unit 2 launch in a study game</span>
+        </div>
+        <span style="margin-top: 36px; font-size: 58px; line-height: 64px; font-weight: 800; letter-spacing: -0.03em">I designed a live map for 400 trucks.</span>
+        <svg width="1104" height="140" viewBox="0 0 1104 140" aria-hidden="true" style="display: block; margin-top: 40px">
+          <path d="M228 70h64M520 70h64M812 70h64" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="260" cy="70" r="8" fill="#5B8EF0"/><circle cx="552" cy="70" r="8" fill="#5B8EF0"/><circle cx="844" cy="70" r="8" fill="#5B8EF0"/>
+          <rect x="1.5" y="11.5" width="225" height="117" rx="20" fill="#E8F0FD" stroke="#2F6FEB" stroke-width="3"/>
+          <rect x="293.5" y="11.5" width="225" height="117" rx="20" fill="#E8F0FD" stroke="#2F6FEB" stroke-width="3"/>
+          <rect x="585.5" y="11.5" width="225" height="117" rx="20" fill="#E8F0FD" stroke="#2F6FEB" stroke-width="3"/>
+          <rect x="877.5" y="11.5" width="225" height="117" rx="20" fill="#E3F4EA" stroke="#22915A" stroke-width="3"/>
+          <g font-family="Figtree" font-size="34" font-weight="800" fill="#16181D" text-anchor="middle">
+            <text x="114" y="82">Pub/Sub</text><text x="406" y="82">Dataflow</text><text x="698" y="82">BigQuery</text><text x="990" y="82">Live map</text>
+          </g>
+        </svg>
+        <span style="margin-top: 36px; font-size: 32px; line-height: 40px; font-weight: 650; color: #E4E8EE">{{wideLine}}</span>
+        <div style="margin-top: auto; font-size: 22px; line-height: 28px; color: #A3AAB5">Unofficial study game for Google Cloud data engineering. Ottero is fictional. Not affiliated with Google.</div>
+      </div>
+    </div>
+  </figure>
+  <div style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 12px; padding-top: 30px">
+    <span style="font-size: 15px; font-weight: 800">Card rules</span>
+    <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 22px; color: #3C4350">
+      <li>One card per unit launch. Levels and streaks get no card: only a working system is worth posting.</li>
+      <li>"I designed", never "I built" with a company name: on LinkedIn that reads as work history. The kicker says study game and fictional before the headline.</li>
+      <li>The diagram is the player's own design, solid. Every stat names its target or its source ("target 10 s", "game price model").</li>
+      <li>The score is always the first launch, as on the badge. A miss is said plainly with what fixed it.</li>
+      <li>No course or exam name as a badge, no vendor logos, no pass prediction. The footer and the post text both say unofficial.</li>
+      <li>Nothing under 26px on the 1080 card, so nothing is under 13px in the feed.</li>
+      <li>v1 is download and paste, made in the browser, with alt text to copy. The link preview needs a public share page and an image function, so it waits for the domain.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { first: 'all', done: {}, live: '' };
+  }
+  renderVals() {
+    const { first, done, live } = this.state;
+    const all = first === 'all';
+    const seg = on => 'height: 44px; padding: 0 16px; border: none; font: 650 15px Figtree, sans-serif; cursor: pointer; ' + (on ? 'background: #16181D; color: #FFFFFF;' : 'background: #FFFFFF; color: #16181D;');
+    const variants = [['all', '4 of 4'], ['priya', '3 of 4: cost'], ['theo', '3 of 4: access']].map(([id, label], i) => ({
+      label,
+      pressed: first === id ? 'true' : 'false',
+      style: seg(first === id) + (i ? ' border-left: 1px solid #C9CFD8;' : ''),
+      pick: () => this.setState({ first: id, done: {}, live: '' })
+    }));
+    const score = all ? '4 of 4' : '3 of 4';
+    const proof = {
+      all: 'The only one of 63 possible designs that passes all four checks.',
+      priya: 'First launch missed on cost: exactly-once added $30 a month. At-least-once fixed it.',
+      theo: 'First launch missed on access: Pub/Sub Editor on the whole project. One subscription fixed it.'
+    }[first];
+    const scoreLine = {
+      all: 'It passed all four checks on the first launch: it works, it is fast enough, nothing cheaper works, and it has the least access.',
+      priya: 'My first launch passed 3 of 4 checks. I used exactly-once, which cost $30 a month more than the job needed. At-least-once fixed it.',
+      theo: 'My first launch passed 3 of 4 checks. I gave Dataflow Pub/Sub Editor on the whole project. Subscriber on one subscription fixed it.'
+    }[first];
+    const lesson = first === 'priya' ? '' : 'The lesson: exactly-once would cost $30 a month more to stop repeats that only redraw a dot.\n\n';
+    const postText = 'I designed a live truck map for Ottero Freight, a fictional company in a study game. Pub/Sub takes GPS pings from 400 trucks, Dataflow averages each truck\'s speed per minute, and BigQuery feeds the map. In the game it updates 4 seconds after each minute ends, for $390 a month.\n\n'
+      + lesson + scoreLine + '\n\ncert path is a free, unofficial study game, not affiliated with Google: [game link]';
+    const alt = 'Share card from cert path, an unofficial study game. I designed a live map for 400 trucks for Ottero Freight, a fictional company. Diagram: trucks to Pub/Sub, then Dataflow streaming with 1 minute windows, then BigQuery through the Storage Write API at least once, then a live map. $390 a month in the game\'s price model. Map updates 4 seconds after each minute, target 10 seconds. ' + score + ' checks on the first launch. ' + proof;
+    const act = (key, msg) => () => this.setState({ done: Object.assign({}, this.state.done, { [key]: true }), live: msg });
+    const tick = on => 'font-size: 15px; font-weight: 650; color: #17733A; ' + (on ? '' : 'display: none;');
+    return {
+      variants, score, proof, postText, alt,
+      scoreStyle: 'font-size: 52px; line-height: 56px; font-weight: 800; color: ' + (all ? '#6FD39C' : '#FFFFFF') + ';',
+      wideAlt: 'Link preview from cert path, an unofficial study game. I designed a live map for 400 trucks. Pub/Sub, Dataflow, BigQuery, live map. $390 a month. ' + score + ' checks on the first launch.',
+      wideLine: '$390 a month · map 4 s after each minute · ' + score + ' checks first launch',
+      stepNum: 'width: 28px; height: 28px; flex: none; border-radius: 14px; background: #F6F8FB; border: 1px solid #C9CFD8; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;',
+      secondary: 'height: 48px; padding: 0 22px; border-radius: 14px; border: 2px solid #16181D; background: #FFFFFF; color: #16181D; font: 800 15px Figtree, sans-serif; cursor: pointer;',
+      download: act('d', 'Image downloaded: ottero-freight-launch.png'),
+      copyText: act('t', 'Post text copied'),
+      copyAlt: act('a', 'Alt text copied'),
+      close: () => this.setState({ live: 'Closed. Focus returns to Share.' }),
+      doneStyle: { d: tick(done.d), t: tick(done.t), a: tick(done.a) },
+      live
+    };
+  }
+}
+</script>
+</body>
+</html>
