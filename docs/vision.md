@@ -45,7 +45,7 @@ Astro (content files validated at build), React islands for exercises, ts-fsrs, 
 ## Ideas queued from the review council
 - **Launch scoring against every valid design**: work out all valid designs for a unit offline, score cost and latency, then show "cheaper than 82% of possible designs". No server needed.
 - **Wrong answers shown, not told**: a wrong writer replays the restart and the duplicate row appears.
-- **Exam date**: one setting; the spacing aims retention at that day and the course card says on track or behind.
+- **Exam date**: designed in round 8, see docs/design-system.md. The scheduler does not change; a date adds a pace check and a final review.
 - **Share card**: designed in round 7, see docs/design-system.md.
 - **First 60 seconds**: "Fix Ottero's first outage" before any course picker. No sign up.
 - **Name**: "cert path" is a working name. Candidates: Waymark, Stepwell, Rungs, Ottero.
