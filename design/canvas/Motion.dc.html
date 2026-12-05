@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F4}
+a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3px}
+@keyframes drawA{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes drawB{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes fadeA{from{opacity:0}to{opacity:1}}
+@keyframes fadeB{from{opacity:0}to{opacity:1}}
+@keyframes riseA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes riseB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes popA{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes popB{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes shrinkA{from{transform:scaleY(3.8);background:#E0483B}to{transform:scaleY(1);background:#22915A}}
+@keyframes shrinkB{from{transform:scaleY(3.8);background:#E0483B}to{transform:scaleY(1);background:#22915A}}
+@keyframes swapA{from{background:#E0483B}to{background:#22915A}}
+@keyframes swapB{from{background:#E0483B}to{background:#22915A}}
+@keyframes fillA{from{transform:scaleX(.4)}to{transform:scaleX(.67)}}
+@keyframes fillB{from{transform:scaleX(.4)}to{transform:scaleX(.67)}}
+@keyframes rollA{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes rollB{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes flameA{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes flameB{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes pulseA{from{box-shadow:0 0 0 0 rgba(224,72,59,.5)}to{box-shadow:0 0 0 12px rgba(224,72,59,0)}}
+@keyframes pulseB{from{box-shadow:0 0 0 0 rgba(224,72,59,.5)}to{box-shadow:0 0 0 12px rgba(224,72,59,0)}}
+@keyframes greenA{from{background:#F6F8FB;border-color:#E4E8EE}to{background:#E3F4EA;border-color:#22915A}}
+@keyframes greenB{from{background:#F6F8FB;border-color:#E4E8EE}to{background:#E3F4EA;border-color:#22915A}}
+@keyframes amberA{from{background:#FFFFFF;border-color:#E4E8EE}to{background:#FFF6E0;border-color:#A86F00}}
+@keyframes amberB{from{background:#FFFFFF;border-color:#E4E8EE}to{background:#FFF6E0;border-color:#A86F00}}
+@keyframes tintA{from{fill:#FFFFFF}to{fill:#E8F0FD}}
+@keyframes tintB{from{fill:#FFFFFF}to{fill:#E8F0FD}}
+@keyframes flow{from{offset-distance:0%}to{offset-distance:100%}}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #F7F7F4; min-height: 1100px; box-sizing: border-box; padding: 40px">
+<div style="max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+
+  <header style="display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+    <div style="flex: 1; min-width: 420px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 800; color: #6A6A64">Motion</span>
+      <h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.02em">Motion explains what changed.</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 26px; color: #4A4A45; max-width: 760px">The one big moment is the build: a dashed part draws solid, then data flows through it. Everything else is quick feedback. No confetti, no shake, no bounce.</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <button onClick="{{replayAll}}" style="height: 44px; padding: 0 20px; border-radius: 14px; border: none; background: #16181D; color: #FFFFFF; font: 800 15px Figtree, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #000000">Replay all</button>
+      <button onClick="{{toggleReduced}}" aria-pressed="{{reducedPressed}}" style="{{reducedStyle}}"><span style="{{switchStyle}}"><span style="{{knobStyle}}"></span></span>Reduced motion</button>
+    </div>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 20px">
+
+    <section style="{{tile}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 800">1. Build a part</span><span style="font-size: 13px; font-weight: 800; color: #1F57C3">Focal</span></div>
+      <div style="height: 200px; border-radius: 14px; background: #F3F7FE; overflow: hidden; display: flex; justify-content: center">
+        <div style="position: relative; width: 340px; height: 200px; flex: none">
+          <svg viewBox="0 0 340 200" width="340" height="200" aria-hidden="true" style="position: absolute; inset: 0">
+            <rect x="16" y="72" width="104" height="56" rx="14" fill="#FFFFFF" stroke="#2F6FEB" stroke-width="2"/>
+            <text x="68" y="105" text-anchor="middle" font-family="Figtree" font-size="15" font-weight="650" fill="#16181D">Dataflow</text>
+            <path d="M120 100H220" stroke="#767C85" stroke-width="2.5" stroke-dasharray="5 5"/>
+            <path d="M120 100H220" pathLength="100" stroke="#2F6FEB" stroke-width="2.5" stroke-dasharray="100" style="{{b.link}}"/>
+            <rect x="220" y="72" width="104" height="56" rx="14" fill="#FFFFFF" stroke="#767C85" stroke-width="2" stroke-dasharray="6 5"/>
+            <rect x="220" y="72" width="104" height="56" rx="14" fill="#FFFFFF" style="{{b.tint}}"/>
+            <rect x="220" y="72" width="104" height="56" rx="14" fill="none" pathLength="100" stroke="#2F6FEB" stroke-width="2" stroke-dasharray="100" style="{{b.outline}}"/>
+            <text x="272" y="105" text-anchor="middle" font-family="Figtree" font-size="15" font-weight="650" fill="#16181D">BigQuery</text>
+            <text x="272" y="152" text-anchor="middle" font-family="Figtree" font-size="13" font-weight="650" fill="#1F57C3" style="{{b.readout}}">1.2k rows/s</text>
+            <path d="M166 94l7 6-7 6" fill="none" stroke="#16181D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="{{b.chevron}}"/>
+          </svg>
+          <sc-for list="{{b.packets}}" as="p" hint-placeholder-count="3"><span style="{{p.style}}"></span></sc-for>
+          <button onClick="{{b.pause}}" aria-pressed="{{b.pausedAttr}}" style="position: absolute; right: 0; top: 10px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9CFD8; background: #FFFFFF; color: #16181D; font: 650 13px Figtree, sans-serif; cursor: pointer">{{b.pauseLabel}}</button>
+          <span aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">{{b.live}}</span>
+        </div>
+      </div>
+      <div style="font-size: 15px; line-height: 22px; color: #3C4350">Outline draws solid, the link draws, packets flow. When the first one lands, BigQuery tints and shows throughput: proof it works.</div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; font-weight: 650; color: #5A6270; flex: 1">{{b.timing}}</span><button onClick="{{b.replay}}" style="{{replayBtn}}">Replay</button></div>
+    </section>
+
+    <section style="{{tile}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 800">2. Right pick</span><span style="font-size: 13px; font-weight: 800; color: #6A6A64">Feedback</span></div>
+      <div style="height: 200px; border-radius: 14px; background: #F6F8FB; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box">
+        <div style="{{r.card}}">
+          <div style="display: flex; flex-direction: column; gap: 4px; flex: 1"><span style="font-size: 17px; font-weight: 800">Storage Write API, exactly-once</span><span style="font-size: 15px; color: #5A6270">Each append checked against an offset.</span></div>
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M4 12l5 5L20 6" pathLength="100" fill="none" stroke="#17733A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" style="{{r.check}}"/></svg>
+        </div>
+      </div>
+      <div style="font-size: 15px; line-height: 22px; color: #3C4350">Colour answers at once, the check draws after. No sound, no burst.</div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; font-weight: 650; color: #5A6270; flex: 1">{{r.timing}}</span><button onClick="{{r.replay}}" style="{{replayBtn}}">Replay</button></div>
+    </section>
+
+    <section style="{{tile}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 800">3. Wrong pick</span><span style="font-size: 13px; font-weight: 800; color: #6A6A64">Feedback</span></div>
+      <div style="height: 200px; border-radius: 14px; background: #F6F8FB; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px 20px; box-sizing: border-box">
+        <div style="{{w.card}}"><span style="font-size: 15px; font-weight: 800">Load job every hour</span></div>
+        <div style="{{w.panel}}"><b style="color: #6B4A00">The dashboard is 59 minutes behind.</b> Rows wait for the next load.</div>
+        <div style="{{w.answer}}"><span style="font-size: 15px; font-weight: 800">Storage Write API, exactly-once</span></div>
+      </div>
+      <div style="font-size: 15px; line-height: 22px; color: #3C4350">Amber, then the consequence, then the right answer. A miss is information, so nothing shakes.</div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; font-weight: 650; color: #5A6270; flex: 1">{{w.timing}}</span><button onClick="{{w.replay}}" style="{{replayBtn}}">Replay</button></div>
+    </section>
+
+    <section style="{{tile}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 800">4. Incident resolved</span><span style="font-size: 13px; font-weight: 800; color: #6A6A64">State</span></div>
+      <div style="height: 200px; border-radius: 14px; background: #F6F8FB; padding: 18px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: #B3261E"><span style="{{i.dot}}"></span>Dataflow is falling behind</div>
+        <div style="display: flex; align-items: flex-end; gap: 10px; height: 96px; border-bottom: 2px solid #E4E8EE">
+          <span style="width: 40px; height: 20px; border-radius: 6px 6px 0 0; background: #C9CFD8"></span>
+          <span style="width: 40px; height: 18px; border-radius: 6px 6px 0 0; background: #C9CFD8"></span>
+          <span style="{{i.bar}}"></span>
+          <span style="width: 40px; height: 22px; border-radius: 6px 6px 0 0; background: #C9CFD8"></span>
+          <span style="flex: 1"></span>
+          <span style="{{i.chip}}">Resolved in 0:14</span>
+        </div>
+      </div>
+      <div style="font-size: 15px; line-height: 22px; color: #3C4350">The hot worker shrinks back to normal, then the chip lands. The incident dot pulses twice on arrival and then stays still.</div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; font-weight: 650; color: #5A6270; flex: 1">{{i.timing}}</span><button onClick="{{i.replay}}" style="{{replayBtn}}">Replay</button></div>
+    </section>
+
+    <section style="{{tile}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 800">5. Launch checks</span><span style="font-size: 13px; font-weight: 800; color: #6A6A64">Sequence</span></div>
+      <div style="height: 200px; border-radius: 14px; background: #F6F8FB; padding: 14px 16px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 12px; align-items: center">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{l.rows}}" as="row" hint-placeholder-count="4"><div style="{{row.style}}"><span>{{row.who}}</span><span style="{{row.markStyle}}">Pass</span></div></sc-for>
+        </div>
+        <div style="{{l.map}}">Live map</div>
+      </div>
+      <div style="font-size: 15px; line-height: 22px; color: #3C4350">Checks resolve one at a time, a quarter second apart, then the map goes live. One second end to end.</div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; font-weight: 650; color: #5A6270; flex: 1">{{l.timing}}</span><button onClick="{{l.replay}}" style="{{replayBtn}}">Replay</button></div>
+    </section>
+
+    <section style="{{tile}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 800">6. Progress and streak</span><span style="font-size: 13px; font-weight: 800; color: #6A6A64">State</span></div>
+      <div style="height: 200px; border-radius: 14px; background: #F6F8FB; padding: 22px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 22px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#F2B21B" aria-hidden="true" style="{{p.flame}}"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>
+          <span style="font-size: 26px; font-weight: 800; color: #6B4A00">Day</span>
+          <span style="height: 32px; overflow: hidden; display: inline-block"><span style="{{p.roll}}"><span style="height: 32px; line-height: 32px">11</span><span style="height: 32px; line-height: 32px">12</span></span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="height: 10px; border-radius: 5px; background: #E4E8EE; overflow: hidden"><div style="{{p.bar}}"></div></div>
+          <span style="font-size: 13px; font-weight: 650; color: #5A6270">2 of 3 levels today</span>
+        </div>
+      </div>
+      <div style="font-size: 15px; line-height: 22px; color: #3C4350">The bar grows, the day rolls up, the flame swells once. Small, because the build was the big moment.</div>
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; font-weight: 650; color: #5A6270; flex: 1">{{p.timing}}</span><button onClick="{{p.replay}}" style="{{replayBtn}}">Replay</button></div>
+    </section>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 24px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 17px; font-weight: 800">Durations</span>
+      <sc-for list="{{tokens}}" as="t" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 110px 64px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 15px">
+          <span style="font-weight: 650">{{t.name}}</span><span style="color: #5A6270">{{t.ms}}</span>
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="{{t.bar}}"></span><span style="color: #3C4350; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.use}}</span></div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 17px; font-weight: 800">Rules</span>
+      <ul style="margin: 0; padding-left: 18px; font-size: 15px; line-height: 24px; color: #3C4350">
+        <li>Arrivals ease out. Draws use an even ease in out. Exits run at 70% of the entrance time.</li>
+        <li>Every diagram with moving data has a Pause flow button.</li>
+        <li>Only packets loop. They pause off screen and in hidden tabs.</li>
+        <li>Animate transform, opacity, outline draw and colour. Never width, height, top or left.</li>
+        <li>Reduced motion keeps every state change, without the travel.</li>
+        <li>Never: confetti, shake, bounce, typing effects, sound by default.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { reduced: false, paused: false, n: { b: 0, r: 0, w: 0, i: 0, l: 0, p: 0 } }; }
+
+  renderVals() {
+    const { reduced, n, paused } = this.state;
+    const E = 'cubic-bezier(0.16, 1, 0.3, 1)';
+    const k = (id) => (n[id] % 2 ? 'B' : 'A');
+    const D = 'cubic-bezier(0.65, 0, 0.35, 1)';
+    const anim = (name, id, ms, delay, ease) => 'animation: ' + name + k(id) + ' ' + ms + 'ms ' + (ease || E) + ' ' + (delay || 0) + 'ms both;';
+    const replay = (id) => () => this.setState({ n: { ...this.state.n, [id]: this.state.n[id] + 1 } });
+
+    // 1 build
+    const packetPath = "path('M 0 0 H 100')";
+    const packets = [0, 1, 2].map(j => ({
+      style: 'position: absolute; left: 120px; top: 100px; width: 12px; height: 12px; margin: 0; border-radius: 6px; background: #16181D; ' +
+        (reduced
+          ? 'transform: translate(' + (19 + j * 28) + 'px, -6px); ' + anim('fade', 'b', 250, 250)
+          : 'offset-path: ' + packetPath + '; offset-rotate: 0deg; animation: fade' + k('b') + ' 1ms linear ' + (850 + j * 400) + 'ms both, flow 1200ms linear ' + (850 + j * 400) + 'ms infinite; animation-play-state: ' + (paused ? 'paused' : 'running') + ';')
+    }));
+    const b = {
+      outline: reduced ? 'stroke-dashoffset: 0; ' + anim('fade', 'b', 250, 0) : anim('draw', 'b', 600, 0, D),
+      link: reduced ? 'stroke-dashoffset: 0; ' + anim('fade', 'b', 250, 0) : anim('draw', 'b', 250, 600, D),
+      tint: 'fill: #E8F0FD; ' + anim('tint', 'b', 250, reduced ? 0 : 2050),
+      readout: anim('fade', 'b', 250, reduced ? 0 : 2050),
+      chevron: reduced ? anim('fade', 'b', 250, 250) : 'display: none;',
+      pause: () => this.setState({ paused: !this.state.paused }),
+      pausedAttr: paused ? 'true' : 'false',
+      pauseLabel: paused ? 'Play flow' : 'Pause flow',
+      live: n.b ? 'BigQuery built. Data flows from Dataflow to BigQuery.' : '',
+      packets,
+      timing: reduced ? 'Crossfade 250 ms, still dots and a chevron' : 'Outline 600 ms, link 250 ms, packets 850 ms, tint on arrival',
+      replay: replay('b')
+    };
+
+    // 2 right pick
+    const r = {
+      card: 'width: 100%; display: flex; align-items: center; gap: 12px; padding: 18px; border-radius: 14px; border: 2px solid #22915A; background: #E3F4EA; box-sizing: border-box; ' + anim('green', 'r', 150, 0),
+      check: reduced ? 'stroke-dashoffset: 0; ' + anim('fade', 'r', 150, 0) : anim('draw', 'r', 250, 150),
+      timing: reduced ? 'Colour 150 ms' : 'Colour 150 ms, check 250 ms',
+      replay: replay('r')
+    };
+
+    // 3 wrong pick
+    const w = {
+      card: 'padding: 12px 14px; border-radius: 14px; border: 2px solid #A86F00; background: #FFF6E0; ' + anim('amber', 'w', 150, 0),
+      panel: 'font-size: 13px; line-height: 19px; color: #3C4350; padding: 0 4px; ' + (reduced ? anim('fade', 'w', 250, 150) : anim('rise', 'w', 250, 150)),
+      answer: 'padding: 12px 14px; border-radius: 14px; border: 2px solid #22915A; background: #E3F4EA; ' + anim('green', 'w', 250, 1000),
+      timing: reduced ? 'Colour 150 ms, fades 250 ms, answer at 1 s' : 'Colour 150 ms, rise 250 ms, answer at 1 s',
+      replay: replay('w')
+    };
+
+    // 4 incident
+    const i = {
+      dot: 'width: 12px; height: 12px; border-radius: 50%; background: #E0483B; ' + (reduced ? '' : 'animation: pulse' + k('i') + ' 900ms ease-out 0ms 2;'),
+      bar: 'width: 40px; height: 24px; border-radius: 6px 6px 0 0; background: #22915A; transform-origin: bottom; ' + (reduced ? anim('swap', 'i', 250, 200) : anim('shrink', 'i', 400, 300)),
+      chip: 'align-self: center; padding: 6px 12px; border-radius: 999px; background: #E3F4EA; color: #17733A; font-size: 13px; font-weight: 800; white-space: nowrap; ' + (reduced ? anim('fade', 'i', 250, 450) : anim('pop', 'i', 250, 700)),
+      timing: reduced ? 'Colour 250 ms, chip fade' : 'Pulse 2 x 900 ms, bar 400 ms, chip 250 ms',
+      replay: replay('i')
+    };
+
+    // 5 launch checks
+    const rows = ['The job', 'Dana', 'Priya', 'Theo'].map((who, j) => {
+      const d = reduced ? 0 : j * 250;
+      return {
+        who,
+        style: 'display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 10px; border: 1px solid #22915A; background: #E3F4EA; font-size: 13px; font-weight: 650; ' + anim('green', 'l', reduced ? 200 : 150, d),
+        markStyle: 'color: #17733A; font-weight: 800; ' + anim('fade', 'l', 150, d + (reduced ? 0 : 100))
+      };
+    });
+    const l = {
+      rows,
+      map: 'height: 64px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #0E3B22; border: 2px solid #22915A; background: #E3F4EA; ' + anim('green', 'l', 250, reduced ? 0 : 1000),
+      timing: reduced ? 'All at once, 200 ms' : '250 ms apart, map at 1 s',
+      replay: replay('l')
+    };
+
+    // 6 progress
+    const p = {
+      flame: reduced ? '' : 'animation: flame' + k('p') + ' 500ms ' + E + ' 300ms both;',
+      roll: 'display: flex; flex-direction: column; font-size: 26px; font-weight: 800; color: #6B4A00; transform: translateY(-50%); ' + (reduced ? '' : anim('roll', 'p', 400, 100)),
+      bar: 'width: 100%; height: 10px; background: #2F6FEB; transform-origin: left; transform: scaleX(.67); ' + anim('fill', 'p', reduced ? 1 : 300, 0),
+      timing: reduced ? 'Number swaps, no travel' : 'Bar 300 ms, roll 400 ms, flame once',
+      replay: replay('p')
+    };
+
+    const tokens = [
+      ['instant', 100, 'button press, word highlight'],
+      ['quick', 150, 'select, hover, focus, colour'],
+      ['base', 250, 'panels, chips, card answers'],
+      ['layout', 300, 'screen change'],
+      ['move', 400, 'node moves, bars'],
+      ['focal', 600, 'a part being built']
+    ].map(([name, ms, use]) => ({ name, ms: ms + ' ms', use, bar: 'flex: none; height: 10px; border-radius: 5px; background: #2F6FEB; width: ' + Math.round(ms / 600 * 160) + 'px;' }));
+
+    return {
+      b, r, w, i, l, p, tokens,
+      tile: 'background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0;',
+      replayBtn: 'height: 40px; padding: 0 16px; border-radius: 12px; border: 2px solid #16181D; background: #FFFFFF; color: #16181D; font: 800 15px Figtree, sans-serif; cursor: pointer;',
+      replayAll: () => { const m = this.state.n; this.setState({ n: { b: m.b + 1, r: m.r + 1, w: m.w + 1, i: m.i + 1, l: m.l + 1, p: m.p + 1 } }); },
+      toggleReduced: () => { const m = this.state.n; this.setState({ reduced: !this.state.reduced, n: { b: m.b + 1, r: m.r + 1, w: m.w + 1, i: m.i + 1, l: m.l + 1, p: m.p + 1 } }); },
+      reducedPressed: reduced ? 'true' : 'false',
+      reducedStyle: 'height: 44px; padding: 0 16px; border-radius: 14px; border: 2px solid ' + (reduced ? '#16181D' : '#C9CFD8') + '; background: #FFFFFF; color: #16181D; font: 650 15px Figtree, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px;',
+      switchStyle: 'width: 36px; height: 20px; border-radius: 10px; position: relative; background: ' + (reduced ? '#16181D' : '#C9CFD8') + '; transition: background 150ms;',
+      knobStyle: 'position: absolute; top: 3px; left: ' + (reduced ? '19px' : '3px') + '; width: 14px; height: 14px; border-radius: 7px; background: #FFFFFF;'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -16,7 +16,8 @@ a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
 a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3px}
 .wd:hover{background:#F0F0EC !important}
 .op:hover{border-color:#B9BFC8 !important}
-@media (prefers-reduced-motion: reduce){.pk{display:none}.nd{transition:none !important}}
+.pks{display:none}
+@media (prefers-reduced-motion: reduce){.pk{display:none}.pks{display:inline}.nd{transition:opacity 150ms !important}}
 </style>
 </helmet>
 <div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #F7F7F4; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
@@ -54,6 +55,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3p
           <svg viewBox="0 0 660 380" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190H490C520 190 515 90 540 90"/></circle>
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190H490C520 190 515 290 540 290"/></circle>
+            <circle class="pks" cx="160" cy="190" r="6" fill="#16181D"/><circle class="pks" cx="340" cy="190" r="6" fill="#16181D"/><circle class="pks" cx="516" cy="128" r="6" fill="#16181D"/><circle class="pks" cx="250" cy="190" r="6" fill="#16181D"/><circle class="pks" cx="516" cy="252" r="6" fill="#16181D"/>
           </svg>
         </sc-if>
         <sc-if value="{{packetsMore}}" hint-placeholder-val="{{ false }}">
@@ -61,6 +63,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3p
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190H490C520 190 515 90 540 90"/></circle>
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M130 190H490C520 190 515 290 540 290"/></circle>
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M130 190H490C520 190 515 290 540 290"/></circle>
+            <circle class="pks" cx="160" cy="190" r="6" fill="#16181D"/><circle class="pks" cx="340" cy="190" r="6" fill="#16181D"/><circle class="pks" cx="516" cy="128" r="6" fill="#16181D"/><circle class="pks" cx="516" cy="252" r="6" fill="#16181D"/><circle class="pks" cx="530" cy="272" r="6" fill="#16181D"/>
           </svg>
         </sc-if>
         <sc-if value="{{linesOwn}}" hint-placeholder-val="{{ false }}">
@@ -72,6 +75,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3p
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190H320C345 190 335 290 360 290H540"/></circle>
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190H320C345 190 335 90 360 90H540"/></circle>
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190H320C345 190 335 290 360 290H540"/></circle>
+            <circle class="pks" cx="160" cy="190" r="6" fill="#16181D"/><circle class="pks" cx="260" cy="190" r="6" fill="#16181D"/><circle class="pks" cx="515" cy="90" r="6" fill="#16181D"/><circle class="pks" cx="515" cy="290" r="6" fill="#16181D"/>
           </svg>
         </sc-if>
         <sc-if value="{{linesTwice}}" hint-placeholder-val="{{ false }}">
@@ -82,6 +86,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3p
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M130 190C160 190 160 290 190 290H540"/></circle>
             <circle class="pk" r="6" fill="#16181D"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 190C160 190 160 90 190 90H540"/></circle>
             <circle class="pk" r="6" fill="#E0483B"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" keyPoints="0;0.08;0.08" keyTimes="0;0.2;1" calcMode="linear" path="M130 190C160 190 160 290 190 290H540"/></circle>
+            <circle class="pks" cx="515" cy="90" r="6" fill="#16181D"/><circle class="pks" cx="515" cy="290" r="6" fill="#16181D"/><circle class="pks" cx="150" cy="232" r="6" fill="#E0483B"/>
           </svg>
         </sc-if>
         <sc-if value="{{ghostOwn}}" hint-placeholder-val="{{ false }}">

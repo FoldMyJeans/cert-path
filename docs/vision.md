@@ -28,7 +28,7 @@ One theme per vendor (`courses/<vendor>/theme.json`): colours, shapes, sounds. A
 All content is written for this repo. Never copy practice-site questions, real exam content, course quiz text or vendor course material. Current product names first, the old name in brackets.
 
 ## Stack (planned)
-Astro (content files validated at build), React islands for exercises, ts-fsrs, dnd-kit for slots, React Flow for the cloud diagram, canvas-confetti. Progress in localStorage. GitHub Pages once public.
+Astro (content files validated at build), React islands for exercises, ts-fsrs, dnd-kit for slots, React Flow for the cloud diagram. No confetti library: the build moment is the reward (see docs/motion.md). Progress in localStorage. GitHub Pages once public.
 
 ## Borrowed ideas
 - Learn Git Branching: every level is a data file, one engine runs them all.
