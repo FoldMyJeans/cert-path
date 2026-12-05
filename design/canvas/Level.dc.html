@@ -2,81 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Level: build step</title>
+<title>Level step 2: build</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFFFFF}
-a{color:#1A73E8;text-decoration:none}a:hover{color:#174EA6}
+a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
+a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3px}
 </style>
 </helmet>
-<div style="font-family: Figtree, system-ui, sans-serif; color: #1F1F1F; background: #FFFFFF; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #FFFFFF; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
 
 <header style="display: flex; align-items: center; gap: 24px; padding: 20px 40px; max-width: 1120px; width: 100%; margin: 0 auto; box-sizing: border-box">
-  <a href="Main.dc.html" aria-label="Leave the level" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  <a href="Main.dc.html" aria-label="Leave the level" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5A6270" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </a>
   <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #1E8E3E"></div><span style="font-size: 13px; font-weight: 700; color: #0D652D">Recall · done</span></div>
-    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #E3E8EF; overflow: hidden"><div style="width: 55%; height: 12px; background: #1A73E8"></div></div><span style="font-size: 13px; font-weight: 700; color: #174EA6">Build</span></div>
-    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #E3E8EF"></div><span style="font-size: 13px; font-weight: 700; color: #5F6368">Spot the tell</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #22915A"></div><span style="font-size: 13px; font-weight: 650; color: #17733A">Recall · done</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE; overflow: hidden"><div style="width: 50%; height: 10px; background: #2F6FEB"></div></div><span style="font-size: 13px; font-weight: 650; color: #1F57C3">Build · 2 of 3</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE"></div><span style="font-size: 13px; font-weight: 650; color: #5A6270">Find the clue</span></div>
   </div>
-  <span style="font-size: 15px; font-weight: 700; color: #5F6368">Level 4</span>
+  <span style="font-size: 15px; font-weight: 650; color: #5A6270">Level 4</span>
 </header>
 
-<main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 16px 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
-  <div style="display: flex; gap: 16px; align-items: flex-start">
-    <span style="flex: none; width: 56px; height: 56px; border-radius: 50%; background: #E6F4EA; color: #0D652D; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">P</span>
-    <div style="flex: 1; background: #F8FAFD; border: 1px solid #E3E8EF; border-radius: 4px 20px 20px 20px; padding: 16px 20px; font-size: 18px; line-height: 28px">
-      <b>Priya, CFO:</b> Dana wants each order in BigQuery seconds after it happens. Fine. But when a Dataflow worker restarts, I am not paying for the same order twice.
-    </div>
+<main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 8px 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; gap: 14px; align-items: flex-start">
+    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#F9E3EF"/><circle cx="28" cy="23" r="10" fill="#9D2E6B"/><circle cx="24" cy="23" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="23" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><path d="M27.2 23h1.6" stroke="#FFFFFF" stroke-width="1.6"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#9D2E6B"/></svg>
+    <div style="flex: 1; background: #F6F8FB; border: 1px solid #E4E8EE; border-radius: 4px 20px 20px 20px; padding: 14px 18px; font-size: 20px; line-height: 30px"><b>Priya, CFO:</b> Finance counts every order. Dana wants them on the dashboard in seconds. If a worker restarts, I will not count the same order twice.</div>
   </div>
 
-  <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em">Pick how Dataflow writes into BigQuery.</h1>
+  <div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em">Pick how Dataflow writes into BigQuery.</h1>
+    <span style="font-size: 15px; color: #5A6270">You saw it built in step 1. Next you build it from blank.</span>
+  </div>
 
-  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 28px; border-radius: 24px; background: #F1F6FE">
-    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DADCE0; display: flex; align-items: center; font-weight: 700; font-size: 16px">Orders app</span>
-    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
-    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 2px solid #1A73E8; display: flex; align-items: center; font-weight: 700; font-size: 16px">Pub/Sub</span>
-    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
-    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 2px solid #1A73E8; display: flex; align-items: center; font-weight: 700; font-size: 16px">Dataflow</span>
-    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
+  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 24px; border-radius: 24px; background: #F3F7FE">
+    <span style="height: 60px; padding: 0 18px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FEB; display: flex; align-items: center; font-weight: 650; font-size: 15px">Orders app</span>
+    <svg width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6h24" stroke="#2F6FEB" stroke-width="2.5"/><path d="M22 1l7 5-7 5z" fill="#2F6FEB"/></svg>
+    <span style="height: 60px; padding: 0 18px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FEB; display: flex; align-items: center; font-weight: 650; font-size: 15px">Pub/Sub</span>
+    <svg width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6h24" stroke="#2F6FEB" stroke-width="2.5"/><path d="M22 1l7 5-7 5z" fill="#2F6FEB"/></svg>
+    <span style="height: 60px; padding: 0 18px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FEB; display: flex; align-items: center; font-weight: 650; font-size: 15px">Dataflow</span>
+    <svg width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6h24" stroke="#2F6FEB" stroke-width="2.5"/><path d="M22 1l7 5-7 5z" fill="#2F6FEB"/></svg>
     <span style="{{slotStyle}}">{{slotLabel}}</span>
-    <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h32" stroke="#1A73E8" stroke-width="2.5"/><path d="M30 1l7 5-7 5z" fill="#1A73E8"/></svg>
-    <span style="height: 64px; padding: 0 20px; border-radius: 14px; background: #FFFFFF; border: 2px solid #1A73E8; display: flex; align-items: center; font-weight: 700; font-size: 16px">BigQuery</span>
+    <svg width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6h24" stroke="#2F6FEB" stroke-width="2.5"/><path d="M22 1l7 5-7 5z" fill="#2F6FEB"/></svg>
+    <span style="height: 60px; padding: 0 18px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FEB; display: flex; align-items: center; font-weight: 650; font-size: 15px">BigQuery</span>
   </div>
 
-  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
-    <sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
       <button onClick="{{opt.pick}}" style="{{opt.style}}">
-        <span style="font-size: 18px; font-weight: 800">{{opt.name}}</span>
-        <span style="font-size: 15px; line-height: 22px; color: #5F6368">{{opt.hint}}</span>
+        <span style="font-size: 17px; line-height: 22px; font-weight: 800">{{opt.name}}</span>
+        <span style="font-size: 15px; line-height: 22px; color: #5A6270">{{opt.hint}}</span>
       </button>
     </sc-for>
   </div>
 
   <sc-if value="{{isRight}}" hint-placeholder-val="{{ false }}">
-    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 20px; background: #E6F4EA">
-      <div style="flex: 1 1 480px; min-width: 0">
-        <div style="font-size: 20px; font-weight: 800; color: #0D652D">Right. The Storage Write API writes each row once.</div>
-        <div style="font-size: 16px; line-height: 24px; color: #0D3B1E; margin-top: 4px">Its committed stream gives each row an offset, so a retry after a restart does not add the order again. Rows show up in seconds. <b>Tell:</b> "seconds" plus "not twice".</div>
-        <div style="font-size: 15px; color: #0D652D; margin-top: 8px"><b>Priya:</b> One order, one row. Good.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 24px; background: #E3F4EA">
+      <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 20px; font-weight: 800; color: #17733A">Right. Exactly-once mode.</div>
+        <div style="font-size: 17px; line-height: 26px; color: #0E3B22">Each write carries an offset. BigQuery refuses an offset it already wrote, so a retry cannot add the order twice.</div>
+        <div style="font-size: 15px; line-height: 22px; color: #0E3B22"><b>Why not at-least-once?</b> It is cheaper and faster, but a restart can write a row twice. Pick it when a few duplicates are fine.</div>
+        <div style="font-size: 15px; color: #0E3B22"><b>Clue:</b> "count every order" plus "not twice".</div>
       </div>
-      <a href="Tell.dc.html" style="flex: none; height: 52px; padding: 0 36px; border-radius: 26px; background: #1E8E3E; color: #FFFFFF; font-size: 18px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 4px 0 #0D652D">Continue</a>
+      <a href="Tell.dc.html" style="flex: none; height: 52px; padding: 0 32px; border-radius: 14px; background: #17733A; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #0E4F28">Continue</a>
     </div>
   </sc-if>
+
   <sc-if value="{{isWrong}}" hint-placeholder-val="{{ false }}">
-    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 20px; background: #FEF7E0">
-      <div style="flex: 1 1 480px; min-width: 0">
-        <div style="font-size: 20px; font-weight: 800; color: #8A5A00">{{wrongTitle}}</div>
-        <div style="font-size: 16px; line-height: 24px; color: #4A3000; margin-top: 4px">{{wrongWhy}} This one comes back in a later level. Nothing lost.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; padding: 20px 24px; border-radius: 24px; background: #FFF6E0">
+      <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 20px; font-weight: 800; color: #6B4A00">{{wrongTitle}}</div>
+        <div style="font-size: 17px; line-height: 26px; color: #3D2B00">{{wrongWhy}}</div>
+        <div style="font-size: 17px; line-height: 26px; color: #3D2B00">The answer: <b>Storage Write API, exactly-once.</b> You will see this again in Recall.</div>
       </div>
-      <button onClick="{{reset}}" style="flex: none; height: 52px; padding: 0 32px; border-radius: 26px; border: 2px solid #B06000; background: #FFFFFF; color: #8A5A00; font: 800 18px Figtree, sans-serif; cursor: pointer">Try again</button>
+      <div style="flex: 0 1 300px; background: #FFFFFF; border-radius: 14px; border: 1px solid #F0D48A; padding: 12px 14px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 22px">
+        <div style="color: #5A6270">{{tableTitle}}</div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><div style="{{r.style}}">{{r.text}}</div></sc-for>
+      </div>
+      <a href="Tell.dc.html" style="flex: none; align-self: center; height: 52px; padding: 0 32px; border-radius: 14px; background: #2F6FEB; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #1F57C3">Continue</a>
     </div>
   </sc-if>
 </main>
@@ -88,35 +97,46 @@ class Component extends DCLogic {
   renderVals() {
     const picked = this.state.picked;
     const opts = [
-      { id: 'write', name: 'Storage Write API', hint: 'Streams rows in. Committed stream, offsets per row.' },
-      { id: 'legacy', name: 'Legacy streaming inserts', hint: 'The older insertAll call. Rows in seconds.' },
-      { id: 'load', name: 'Load job every hour', hint: 'Files land in Cloud Storage, one load per hour.' }
+      { id: 'once', name: 'Storage Write API, exactly-once', hint: 'Rows readable seconds after each trigger. Each append checked against an offset.' },
+      { id: 'least', name: 'Storage Write API, at-least-once', hint: 'Rows readable in seconds. Lower cost and lower latency.' },
+      { id: 'insert', name: 'Legacy streaming API (insertAll)', hint: 'Rows readable in seconds. Removes repeats for about a minute, best effort.' },
+      { id: 'load', name: 'Load job every hour', hint: 'Free on shared slots. Files land, one load per hour.' }
     ];
     const why = {
-      legacy: ['Close, but you could pay twice.', 'Legacy streaming inserts are at least once: a retry can write the same order again. The Storage Write API is the exactly once path.'],
-      load: ['Cheap, but an hour late.', 'Load jobs are free to run, but Dana wanted orders in seconds, not once an hour.']
+      least: ['A restart wrote order 48213 twice.', 'At-least-once is cheaper and fast, but after a retry a row can land twice. Finance would count it twice.'],
+      insert: ['A late retry wrote order 48213 twice.', 'insertAll only removes repeats on a best effort basis, for about a minute. It also costs more than the Storage Write API.'],
+      load: ['The dashboard is 59 minutes old.', 'Load jobs are free on shared slots, but Dana asked for seconds, not once an hour.']
     };
-    const base = 'display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 20px; border-radius: 20px; font-family: Figtree, sans-serif; color: #1F1F1F; cursor: pointer; min-height: 120px; ';
+    const rowsFor = {
+      least: [['order_id  amount', 'color: #5A6270'], ['48212     $31.50', ''], ['48213     $84.00', 'background: #FCE4E1; color: #8C1D18; font-weight: 500'], ['48213     $84.00', 'background: #FCE4E1; color: #8C1D18; font-weight: 500']],
+      insert: [['order_id  amount', 'color: #5A6270'], ['48213     $84.00', 'background: #FCE4E1; color: #8C1D18'], ['48214     $12.25', ''], ['48213     $84.00', 'background: #FCE4E1; color: #8C1D18']],
+      load: [['last load    10:00', ''], ['now          10:59', ''], ['orders since  38,412 waiting', 'background: #FFF6E0; color: #6B4A00']]
+    };
+    const base = 'display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 18px; border-radius: 14px; font-family: Figtree, sans-serif; color: #16181D; min-height: 136px; ';
+    const locked = !!picked;
     const options = opts.map((o) => {
-      let style = base + 'background: #FFFFFF; border: 2px solid #DADCE0; box-shadow: 0 4px 0 #DADCE0;';
-      if (picked === o.id && o.id === 'write') style = base + 'background: #E6F4EA; border: 2px solid #1E8E3E; box-shadow: 0 4px 0 #1E8E3E;';
-      else if (picked === o.id) style = base + 'background: #FEF7E0; border: 2px solid #B06000; box-shadow: 0 4px 0 #B06000;';
-      return { ...o, style, pick: () => this.setState({ picked: o.id }) };
+      let style = base + 'background: #FFFFFF; border: 2px solid #E4E8EE; cursor: pointer;';
+      if (locked && o.id === 'once') style = base + 'background: #E3F4EA; border: 2px solid #17733A;';
+      else if (picked === o.id) style = base + 'background: #FFF6E0; border: 2px solid #A86F00;';
+      else if (locked) style = base + 'background: #FFFFFF; border: 2px solid #E4E8EE; opacity: 0.6;';
+      return { ...o, style, pick: () => { if (!this.state.picked) this.setState({ picked: o.id }); } };
     });
     const chosen = opts.find((o) => o.id === picked);
-    const slotBase = 'height: 64px; min-width: 180px; padding: 0 20px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; box-sizing: border-box; ';
-    const slotStyle = !picked ? slotBase + 'border: 3px dashed #1A73E8; background: #FFFFFF; color: #174EA6;'
-      : picked === 'write' ? slotBase + 'border: 2px solid #1E8E3E; background: #E6F4EA; color: #0D652D;'
-      : slotBase + 'border: 2px solid #B06000; background: #FEF7E0; color: #8A5A00;';
+    const slotBase = 'height: 60px; min-width: 180px; max-width: 220px; padding: 0 16px; border-radius: 14px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 15px; line-height: 19px; box-sizing: border-box; ';
+    const slotStyle = !picked ? slotBase + 'border: 2px dashed #2F6FEB; background: #FFFFFF; color: #1F57C3;'
+      : picked === 'once' ? slotBase + 'border: 2px solid #17733A; background: #E3F4EA; color: #0E3B22;'
+      : slotBase + 'border: 2px solid #A86F00; background: #FFF6E0; color: #3D2B00;';
+    const w = why[picked];
     return {
       options,
       slotStyle,
-      slotLabel: chosen ? chosen.name : 'Drop the writer here',
-      isRight: picked === 'write',
-      isWrong: !!picked && picked !== 'write',
-      wrongTitle: why[picked] ? why[picked][0] : '',
-      wrongWhy: why[picked] ? why[picked][1] : '',
-      reset: () => this.setState({ picked: null })
+      slotLabel: chosen ? chosen.name : 'Pick the writer below',
+      isRight: picked === 'once',
+      isWrong: !!picked && picked !== 'once',
+      wrongTitle: w ? w[0] : '',
+      wrongWhy: w ? w[1] : '',
+      tableTitle: picked === 'load' ? 'dashboard freshness' : 'orders table',
+      rows: (rowsFor[picked] || []).map((r) => ({ text: r[0], style: 'padding: 0 6px; border-radius: 4px; white-space: pre; ' + r[1] }))
     };
   }
 }

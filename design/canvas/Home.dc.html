@@ -9,94 +9,111 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F7F7F4}
-a{color:#1F1F1F;text-decoration:none}a:hover{color:#000000}
+a{color:#16181D;text-decoration:none}a:hover{color:#000000}
+a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3px}
 </style>
 </helmet>
-<div style="font-family: Figtree, system-ui, sans-serif; color: #1F1F1F; background: #F7F7F4; min-height: 1000px; box-sizing: border-box">
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #F7F7F4; min-height: 1000px; box-sizing: border-box">
 
-<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px 40px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
-  <span style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -0.02em">
-    <svg width="44" height="14" viewBox="0 0 44 14" aria-hidden="true"><line x1="7" y1="7" x2="37" y2="7" stroke="#C9C9C2" stroke-width="2"/><circle cx="7" cy="7" r="5" fill="#1F1F1F"/><circle cx="17" cy="7" r="5" fill="#1F1F1F"/><circle cx="27" cy="7" r="5" fill="#1F1F1F"/><circle cx="37" cy="7" r="5" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="2"/></svg>
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 40px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+  <span style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; margin-right: auto">
+    <svg width="46" height="14" viewBox="0 0 46 14" aria-hidden="true"><line x1="7" y1="7" x2="39" y2="7" stroke="#16181D" stroke-width="2"/><circle cx="7" cy="7" r="5" fill="#16181D"/><circle cx="18" cy="7" r="5" fill="#16181D"/><circle cx="29" cy="7" r="5" fill="#16181D"/><circle cx="39" cy="7" r="5" fill="#F7F7F4" stroke="#16181D" stroke-width="2.5" stroke-dasharray="3 2"/></svg>
     cert path
   </span>
-  <div style="flex: 1"></div>
-  <a href="#" style="font-size: 15px; font-weight: 700; color: #4A4A45">How it works</a>
-  <a href="#" style="font-size: 15px; font-weight: 700; color: #4A4A45">Open source</a>
-  <span style="width: 40px; height: 40px; border-radius: 50%; background: #1F1F1F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">R</span>
+  <a href="#" style="padding: 10px 12px; font-size: 15px; font-weight: 650; color: #4A4A45">How it works</a>
+  <a href="#" style="padding: 10px 12px; font-size: 15px; font-weight: 650; color: #4A4A45">Open source</a>
 </header>
 
-<main style="max-width: 1440px; margin: 0 auto; padding: 24px 40px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
-  <section style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end">
-    <div style="flex: 1 1 620px; min-width: 0">
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px 40px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 48px">
+  <section style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+    <div style="flex: 1 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <h1 style="margin: 0; font-size: 56px; line-height: 60px; font-weight: 800; letter-spacing: -0.03em; max-width: 760px">Ottero runs on data. Now you run Ottero's data.</h1>
-      <p style="margin: 16px 0 0; font-size: 19px; line-height: 30px; color: #4A4A45; max-width: 640px">Ottero is a conglomerate: a bank, a market, a games studio, a freight line, a hospital group. Pick a certification and build its cloud one short level at a time. No mock exams. You learn by building and by spotting what decides each design.</p>
+      <p style="margin: 0; font-size: 20px; line-height: 30px; color: #4A4A45; max-width: 640px">Ottero is one company with five businesses: a bank, a shop, a games studio, a shipping firm and a hospital group. Pick a certification and build their cloud in short levels. No practice exams. You build the system, then find the words that decide the design.</p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+        <a href="Incident.dc.html" style="height: 56px; padding: 0 28px; border-radius: 14px; background: #16181D; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #000000">Fix Ottero's first outage</a>
+        <span style="font-size: 15px; color: #6A6A64">Two minutes. No sign up.</span>
+      </div>
     </div>
-    <div style="flex: 0 1 380px; display: flex; flex-direction: column; gap: 10px">
-      <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 18px; padding: 12px 16px"><span style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E8F0FE; color: #174EA6; display: flex; align-items: center; justify-content: center; font-weight: 800">D</span><span style="font-size: 15px; line-height: 21px"><b>Dana</b>, CEO, wants it faster.</span></div>
-      <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 18px; padding: 12px 16px"><span style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E6F4EA; color: #0D652D; display: flex; align-items: center; justify-content: center; font-weight: 800">P</span><span style="font-size: 15px; line-height: 21px"><b>Priya</b>, CFO, wants it cheaper.</span></div>
-      <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 18px; padding: 12px 16px"><span style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #FCE8E6; color: #A50E0E; display: flex; align-items: center; justify-content: center; font-weight: 800">T</span><span style="font-size: 15px; line-height: 21px"><b>Theo</b>, security, wants to know who can see it.</span></div>
+    <div style="flex: 0 1 400px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; gap: 14px; align-items: center; background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 14px; padding: 12px 16px">
+        <svg width="48" height="48" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E0E7FF"/><circle cx="28" cy="11" r="5" fill="#4338CA"/><circle cx="28" cy="23" r="10" fill="#4338CA"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#4338CA"/></svg>
+        <span style="font-size: 15px; line-height: 22px"><b>Dana</b>, CEO<br><span style="color: #4A4A45">"If it loads in seconds, I will stop asking. Briefly."</span></span>
+      </div>
+      <div style="display: flex; gap: 14px; align-items: center; background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 14px; padding: 12px 16px">
+        <svg width="48" height="48" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#F9E3EF"/><circle cx="28" cy="23" r="10" fill="#9D2E6B"/><circle cx="24" cy="23" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="23" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><path d="M27.2 23h1.6" stroke="#FFFFFF" stroke-width="1.6"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#9D2E6B"/></svg>
+        <span style="font-size: 15px; line-height: 22px"><b>Priya</b>, CFO<br><span style="color: #4A4A45">"Every query has a price. I read the invoice."</span></span>
+      </div>
+      <div style="display: flex; gap: 14px; align-items: center; background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 14px; padding: 12px 16px">
+        <svg width="48" height="48" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E2E8F0"/><circle cx="28" cy="23" r="10" fill="#334155"/><path d="M17 21a11 10 0 0 1 22 0z" fill="#0F172A"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#334155"/></svg>
+        <span style="font-size: 15px; line-height: 22px"><b>Theo</b>, security<br><span style="color: #4A4A45">"Who can see it? I mean names, not teams."</span></span>
+      </div>
     </div>
   </section>
 
   <section style="display: flex; flex-direction: column; gap: 16px">
-    <h2 style="margin: 0; font-size: 24px; font-weight: 800">Pick a course</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px">
+    <h2 style="margin: 0; font-size: 26px; font-weight: 800">Pick a course</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
 
-      <a href="Main.dc.html" style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #FFFFFF; border: 1px solid #E3E8EF; color: #1F1F1F">
-        <div style="height: 120px; background: #F8FAFD; position: relative; border-bottom: 1px solid #E3E8EF">
-          <span style="position: absolute; left: 24px; top: 40px; width: 40px; height: 40px; border-radius: 50%; background: #1A73E8"></span>
-          <span style="position: absolute; left: 76px; top: 40px; width: 40px; height: 40px; border-radius: 50%; background: #D93025"></span>
-          <span style="position: absolute; left: 128px; top: 40px; width: 40px; height: 40px; border-radius: 50%; background: #F9AB00"></span>
-          <span style="position: absolute; left: 180px; top: 40px; width: 40px; height: 40px; border-radius: 50%; background: #1E8E3E"></span>
+      <a href="Main.dc.html" style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #FFFFFF; border: 1px solid #E4E8EE; color: #16181D">
+        <div style="height: 112px; background: #F6F8FB; border-bottom: 1px solid #E4E8EE; display: flex; align-items: center; gap: 8px; padding: 0 24px">
+          <span style="width: 28px; height: 28px; border-radius: 8px; background: #2F6FEB"></span><span style="width: 20px; height: 2px; background: #2F6FEB"></span>
+          <span style="width: 28px; height: 28px; border-radius: 50%; background: #22915A"></span><span style="width: 20px; height: 2px; background: #2F6FEB"></span>
+          <span style="width: 28px; height: 28px; border-radius: 8px; border: 2px dashed #767C85; box-sizing: border-box"></span><span style="width: 20px; height: 0; border-top: 2px dashed #767C85"></span>
+          <span style="width: 28px; height: 28px; border-radius: 50%; border: 2px dashed #767C85; box-sizing: border-box"></span>
         </div>
         <div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #174EA6">Google Cloud</span>
+          <span style="font-size: 13px; font-weight: 650; color: #1F57C3">Google Cloud</span>
           <span style="font-size: 20px; line-height: 26px; font-weight: 800">Professional Data Engineer</span>
-          <span style="font-size: 15px; color: #5F6368">Unit 2 of 6 · Ingest</span>
-          <span style="margin-top: 8px; height: 8px; border-radius: 4px; background: #E3E8EF; overflow: hidden"><span style="display: block; width: 22%; height: 8px; background: #1A73E8"></span></span>
+          <span style="font-size: 15px; color: #5A6270">Unit 2 of 6 · Ingest</span>
+          <span style="margin-top: 8px; height: 8px; border-radius: 4px; background: #E4E8EE; overflow: hidden"><span style="display: block; width: 22%; height: 8px; background: #2F6FEB"></span></span>
         </div>
       </a>
 
-      <a href="#" style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #FFFFFF; border: 1px solid #E3E8EF; color: #1F1F1F">
-        <div style="height: 120px; background: #F8FAFD; position: relative; border-bottom: 1px solid #E3E8EF">
-          <span style="position: absolute; left: 24px; top: 40px; width: 92px; height: 40px; border-radius: 20px; background: #1A73E8"></span>
-          <span style="position: absolute; left: 128px; top: 40px; width: 40px; height: 40px; border-radius: 12px; background: #1E8E3E"></span>
+      <a href="#" style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #FFFFFF; border: 1px solid #E4E8EE; color: #16181D">
+        <div style="height: 112px; background: #F6F8FB; border-bottom: 1px solid #E4E8EE; display: flex; align-items: center; gap: 8px; padding: 0 24px">
+          <span style="width: 28px; height: 28px; border-radius: 50%; border: 2px dashed #767C85; box-sizing: border-box"></span><span style="width: 20px; height: 0; border-top: 2px dashed #767C85"></span>
+          <span style="width: 28px; height: 28px; border-radius: 8px; border: 2px dashed #767C85; box-sizing: border-box"></span><span style="width: 20px; height: 0; border-top: 2px dashed #767C85"></span>
+          <span style="width: 28px; height: 28px; border-radius: 8px; border: 2px dashed #767C85; box-sizing: border-box"></span>
         </div>
         <div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #174EA6">Google Cloud</span>
+          <span style="font-size: 13px; font-weight: 650; color: #1F57C3">Google Cloud</span>
           <span style="font-size: 20px; line-height: 26px; font-weight: 800">Associate Data Practitioner</span>
-          <span style="font-size: 15px; color: #5F6368">Start here if you are new to data</span>
+          <span style="font-size: 15px; color: #5A6270">Start here if data is new to you</span>
         </div>
       </a>
 
-      <a href="#" style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #1B2531; border: 1px solid #1B2531; color: #FFFFFF">
-        <div style="height: 120px; position: relative; border-bottom: 1px solid #2D3A48">
-          <span style="position: absolute; left: 24px; top: 36px; width: 48px; height: 48px; border-radius: 50%; border: 6px solid #FF5F46; box-sizing: border-box"></span>
-          <span style="position: absolute; left: 92px; top: 52px; width: 120px; height: 4px; background: #FF5F46"></span>
-          <span style="position: absolute; left: 92px; top: 64px; width: 80px; height: 4px; background: #F2C6BE"></span>
+      <div style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #1B2531; color: #FFFFFF">
+        <div style="height: 112px; border-bottom: 1px solid #2D3A48; display: flex; align-items: center; gap: 8px; padding: 0 24px">
+          <span style="width: 28px; height: 28px; border-radius: 50%; border: 2px dashed #FF8A75; box-sizing: border-box"></span><span style="width: 20px; height: 0; border-top: 2px dashed #FF8A75"></span>
+          <span style="width: 28px; height: 28px; border-radius: 4px; border: 2px dashed #FF8A75; box-sizing: border-box"></span><span style="width: 20px; height: 0; border-top: 2px dashed #FF8A75"></span>
+          <span style="width: 28px; height: 28px; border-radius: 4px; border: 2px dashed #FF8A75; box-sizing: border-box"></span>
         </div>
         <div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #FFB4A6">Databricks</span>
+          <span style="font-size: 13px; font-weight: 650; color: #FFB4A6">Databricks</span>
           <span style="font-size: 20px; line-height: 26px; font-weight: 800">Data Engineer Associate</span>
-          <span style="font-size: 15px; color: #C5CED8">Coming later</span>
+          <span style="font-size: 15px; color: #C5CED8">Not built yet</span>
+          <a href="#" style="margin-top: 6px; align-self: flex-start; padding: 8px 12px; border-radius: 10px; border: 1px solid #4A5868; color: #FFFFFF; font-size: 15px; font-weight: 650">Star on GitHub to hear first</a>
         </div>
-      </a>
+      </div>
 
-      <a href="#" style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #FFFFFF; border: 1px solid #D6E9F5; color: #1F1F1F">
-        <div style="height: 120px; background: #EAF6FD; position: relative; border-bottom: 1px solid #D6E9F5">
-          <span style="position: absolute; left: 24px; top: 36px; width: 120px; height: 12px; border-radius: 6px; background: #29B5E8"></span><span style="position: absolute; left: 24px; top: 56px; width: 88px; height: 12px; border-radius: 6px; background: #7FD0F0"></span><span style="position: absolute; left: 24px; top: 76px; width: 56px; height: 12px; border-radius: 6px; background: #BEE6F7"></span>
+      <div style="display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #FFFFFF; border: 1px solid #D6E9F5; color: #16181D">
+        <div style="height: 112px; background: #EEF8FD; border-bottom: 1px solid #D6E9F5; display: flex; align-items: center; gap: 8px; padding: 0 24px">
+          <span style="width: 28px; height: 28px; border-radius: 8px; border: 2px dashed #3F93B8; box-sizing: border-box"></span><span style="width: 20px; height: 0; border-top: 2px dashed #3F93B8"></span>
+          <span style="width: 28px; height: 28px; border-radius: 8px; border: 2px dashed #3F93B8; box-sizing: border-box"></span><span style="width: 20px; height: 0; border-top: 2px dashed #3F93B8"></span>
+          <span style="width: 28px; height: 28px; border-radius: 50%; border: 2px dashed #3F93B8; box-sizing: border-box"></span>
         </div>
         <div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #0B6A8F">Snowflake</span>
+          <span style="font-size: 13px; font-weight: 650; color: #0B5F80">Snowflake</span>
           <span style="font-size: 20px; line-height: 26px; font-weight: 800">SnowPro Core</span>
-          <span style="font-size: 15px; color: #4A5A66">Coming later</span>
+          <span style="font-size: 15px; color: #4A5A66">Not built yet</span>
+          <a href="#" style="margin-top: 6px; align-self: flex-start; padding: 8px 12px; border-radius: 10px; border: 1px solid #B8D9EA; color: #0B5F80; font-size: 15px; font-weight: 650">Star on GitHub to hear first</a>
         </div>
-      </a>
+      </div>
     </div>
-    <p style="margin: 4px 0 0; font-size: 14px; color: #6A6A64">Unofficial. Not affiliated with or endorsed by Google, Databricks or Snowflake. Course themes borrow each vendor's colours, never their logos.</p>
+    <p style="margin: 4px 0 0; font-size: 15px; color: #6A6A64">Unofficial. Not affiliated with or endorsed by Google, Databricks or Snowflake. Course themes borrow each vendor's colours, never their logos.</p>
   </section>
 </main>
 </div>

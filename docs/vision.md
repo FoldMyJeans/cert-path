@@ -7,16 +7,16 @@ One path, one button. You pick a course, you see one winding path, you tap Conti
 - **Course**: one exam, for example Google Professional Data Engineer.
 - **Unit**: one exam section. Has a short guidebook written for the game.
 - **Level**: 5 to 8 minutes, always the same three beats:
-  1. **Recall**: what is due today (FSRS scheduling, hidden from the learner).
+  1. **Recall**: what is due today (FSRS scheduling, hidden from the learner), shown as a short incident in Ottero's cloud.
   2. **One new idea**: watch it built, fill the one missing piece, build it yourself.
-  3. **Spot the tell**: tap the phrase in a short scenario that decides the answer.
+  3. **Find the clue**: tap the words in a short scenario that decide the design, then pick the design.
 - **Unit end, the launch**: assemble the unit's architecture, scored on cost and speed, more than one valid answer.
 
 ## The twist
 The path builds a fictional company's cloud. A live architecture diagram grows beside the path, one piece per level. Due reviews come back as incidents in that cloud ("the Bigtable table is hotspotting"), fixed by recalling the idea.
 
 ## Exercise types
-Flip card, tap the tell, drop a service into a pipeline slot, match old name to current name, sort (for example by latency), odd one out. No four-option exam questions.
+Flip card, find the clue, drop a service into a pipeline slot, match old name to current name, sort (for example by latency), odd one out. No four-option exam questions.
 
 ## No punishment
 No hearts, no energy, no play limits. Streaks with freezes. A wrong answer comes back later.
@@ -41,5 +41,13 @@ Astro (content files validated at build), React islands for exercises, ts-fsrs, 
 1. Repos set up (this repo, plus a private study vault elsewhere).
 2. Design canvas: home, path, level, cloud.
 3. Engine plus one Professional Data Engineer unit.
+
+## Ideas queued from the review council
+- **Launch scoring against every valid design**: work out all valid designs for a unit offline, score cost and latency, then show "cheaper than 82% of possible designs". No server needed.
+- **Wrong answers shown, not told**: a wrong writer replays the restart and the duplicate row appears.
+- **Exam date**: one setting; the spacing aims retention at that day and the course card says on track or behind.
+- **Share card**: after each Launch, a picture of your design with cost and speed, marked unofficial.
+- **First 60 seconds**: "Fix Ottero's first outage" before any course picker. No sign up.
+- **Name**: "cert path" is a working name. Candidates: Waymark, Stepwell, Rungs, Ottero.
 4. Fill Professional Data Engineer, then Associate Data Practitioner.
 5. Scrub, go public, turn on Pages.

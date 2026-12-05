@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level step 1: recall, an incident</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
+a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3px}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #FFFFFF; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 24px; padding: 20px 40px; max-width: 1120px; width: 100%; margin: 0 auto; box-sizing: border-box">
+  <a href="Main.dc.html" aria-label="Leave the level" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5A6270" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </a>
+  <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE; overflow: hidden"><div style="{{barStyle}}"></div></div><span style="font-size: 13px; font-weight: 650; color: #1F57C3">Recall</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE"></div><span style="font-size: 13px; font-weight: 650; color: #5A6270">Build</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE"></div><span style="font-size: 13px; font-weight: 650; color: #5A6270">Find the clue</span></div>
+  </div>
+  <span style="font-size: 15px; font-weight: 650; color: #5A6270">Level 4</span>
+</header>
+
+<main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 8px 40px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+  <section style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: #B3261E">
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: #E0483B; box-shadow: 0 0 0 5px #FCE4E1"></span>
+      Incident in Ottero Market
+    </div>
+    <h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.02em">Dataflow is falling behind</h1>
+
+    <div style="background: #16181D; color: #E8EAED; border-radius: 14px; padding: 16px 18px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 22px">
+      <div><span style="color: #F2B21B">WARN</span> hot key detected in GroupByKey</div>
+      <div>key=<span style="color: #9EC1FF">store_0042</span> · 51% of elements</div>
+      <div>worker-7 CPU 100% · other workers 20%</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 650; color: #5A6270">Work per worker</div>
+      <div style="display: flex; align-items: flex-end; gap: 10px; height: 96px; padding: 0 4px; border-bottom: 2px solid #E4E8EE">
+        <span style="width: 44px; height: 20px; border-radius: 6px 6px 0 0; background: #C9CFD8"></span>
+        <span style="width: 44px; height: 18px; border-radius: 6px 6px 0 0; background: #C9CFD8"></span>
+        <span style="{{hotBar}}"></span>
+        <span style="width: 44px; height: 22px; border-radius: 6px 6px 0 0; background: #C9CFD8"></span>
+        <span style="width: 44px; height: 19px; border-radius: 6px 6px 0 0; background: #C9CFD8"></span>
+      </div>
+    </div>
+  </section>
+
+  <section style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; gap: 14px; align-items: flex-start">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E0E7FF"/><circle cx="28" cy="11" r="5" fill="#4338CA"/><circle cx="28" cy="23" r="10" fill="#4338CA"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#4338CA"/></svg>
+      <div style="flex: 1; background: #F6F8FB; border: 1px solid #E4E8EE; border-radius: 4px 20px 20px 20px; padding: 14px 18px; font-size: 17px; line-height: 26px"><b>Dana, CEO:</b> Store 42 is having a sale. The dashboard is ten minutes behind. Fix it before lunch.</div>
+    </div>
+
+    <div style="border: 2px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="font-size: 13px; font-weight: 650; color: #5A6270">From your Level 3 cards</div>
+      <div style="font-size: 20px; line-height: 28px; font-weight: 800">One key carries half the data. Name two ways to spread it across workers.</div>
+      <sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}">
+        <div style="font-size: 15px; color: #5A6270">Say it to yourself first. Then check.</div>
+        <button onClick="{{reveal}}" style="height: 52px; border-radius: 14px; border: 2px solid #2F6FEB; background: #FFFFFF; color: #1F57C3; font: 800 17px Figtree, sans-serif; cursor: pointer">Show the fix</button>
+      </sc-if>
+      <sc-if value="{{shown}}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 17px; line-height: 26px; background: #F3F7FE; border-radius: 14px; padding: 14px 16px">1. <b>Combine with hot key fanout</b> (<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">withHotKeyFanout</span>): partial sums on many workers, then one merge.<br>2. <b>Rekey</b>: add a random suffix to the key, combine, then combine again on the real key.</div>
+        <sc-if value="{{ungraded}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <button onClick="{{missed}}" style="height: 52px; border-radius: 14px; border: 2px solid #C9CFD8; background: #FFFFFF; color: #16181D; font: 650 17px Figtree, sans-serif; cursor: pointer">I missed it</button>
+            <button onClick="{{knew}}" style="height: 52px; border-radius: 14px; border: none; background: #2F6FEB; color: #FFFFFF; font: 800 17px Figtree, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #1F57C3">I knew it</button>
+          </div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{graded}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+          <span style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #E3F4EA; color: #17733A; font-size: 15px; font-weight: 800">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17733A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            Resolved in 0:14
+          </span>
+          <span style="flex: 1; font-size: 15px; color: #3C4350">{{gradeNote}}</span>
+          <a href="Level.dc.html" style="height: 52px; padding: 0 28px; border-radius: 14px; background: #2F6FEB; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #1F57C3">Continue</a>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { shown: false, grade: null }; }
+  renderVals() {
+    const { shown, grade } = this.state;
+    const fixed = !!grade;
+    return {
+      hidden: !shown,
+      shown,
+      ungraded: shown && !fixed,
+      graded: fixed,
+      gradeNote: grade === 'knew' ? 'Next check on this card: in 6 days.' : 'This card comes back tomorrow.',
+      hotBar: fixed ? 'width: 44px; height: 24px; border-radius: 6px 6px 0 0; background: #22915A' : 'width: 44px; height: 92px; border-radius: 6px 6px 0 0; background: #E0483B',
+      barStyle: fixed ? 'width: 100%; height: 10px; background: #22915A' : (shown ? 'width: 60%; height: 10px; background: #2F6FEB' : 'width: 25%; height: 10px; background: #2F6FEB'),
+      reveal: () => this.setState({ shown: true }),
+      knew: () => this.setState({ grade: 'knew' }),
+      missed: () => this.setState({ grade: 'missed' })
+    };
+  }
+}
+</script>
+</body>
+</html>

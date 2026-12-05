@@ -1,0 +1,44 @@
+# Design system (round 2, 2026-12-05)
+
+Decisions from the first review council (game design, learning science plus exam accuracy, visual design, copy). Change these only on purpose.
+
+## Signature: dashed until you build it
+Anything not built yet is a 2px dashed outline. Built is solid. It runs through the logo (the last dot is dashed in the current course's colour), the course cards (a mini pipeline, part dashed), the path, Ottero's cloud and the level complete moment. Later: small packets moving along built lines.
+
+## Platform brand (neutral)
+- Ink `#16181D`, page `#F7F7F4`, card `#FFFFFF`, line `#E4E4DE`, muted text `#4A4A45` and `#6A6A64`.
+- Logo: four dots on a line, ink, the last one dashed. Never four colours at equal weight in a row (that reads as Google's mark).
+
+## Google theme (near Google, never Google's exact tokens)
+- Blue `#2F6FEB` (fills, buttons with white text, 4.6:1), blue text `#1F57C3`, deep `#16418F` (focus ring).
+- Green fill `#22915A`, green text and buttons `#17733A`, green surface `#E3F4EA`.
+- Red fill `#E0483B`, red text `#B3261E`, red surface `#FFF4F2`.
+- Yellow fill `#F2B21B`, text on yellow surfaces `#6B4A00` / `#3D2B00`, surface `#FFF6E0`.
+- Greys: page `#F6F8FB`, line `#E4E8EE`, strong line `#C9CFD8`, locked `#B9BFC8`, dashed graphics `#767C85` (3:1 on white), muted text `#5A6270`, body text `#3C4350`.
+- No Material components, no Google Sans, no Cloud Console look.
+
+## Characters (fixed across every vendor theme)
+- Dana, CEO, wants it faster: indigo `#4338CA` on `#E0E7FF`.
+- Priya, CFO, wants it cheaper: plum `#9D2E6B` on `#F9E3EF`.
+- Theo, security, wants to know who can see it: slate `#334155` on `#E2E8F0`.
+- Flat geometric busts built from circles and one body shape. Never the theme's meaning colours (blue = done, green = right, red = incident).
+
+## Type
+- Figtree, weights 500 (body), 650 (labels, buttons), 800 (headings, display).
+- Sizes: 13, 15, 17, 20, 26, 34, 56. Speech bubbles 20/30.
+- JetBrains Mono for logs and tables only.
+
+## Shape and depth
+- Radii: 8, 14, 24, pill.
+- Cards flat with a 1px line. Only primary buttons get a `0 3px 0` shadow. No 6px toy shadows.
+- Focus: `outline: 3px solid` deep blue (ink on platform screens), offset 3px. Targets at least 44px.
+
+## Level rules (from the review)
+- One loud thing per screen: Continue.
+- Recall is an incident: a log, a 20 second flashcard, self grade, "Resolved in 0:14".
+- Build: options name things and describe behaviour; they never hint the answer. First attempt is graded. A wrong pick shows the consequence (duplicate rows, a stale dashboard), then the right answer and why it beats the runner up. No retry; the miss comes back in Recall.
+- Find the clue: every word is tappable. A miss explains why that word does not decide it. Use contrasting cases across a level (Build needed exactly once; the clue scenario allows duplicates, so at least once wins).
+- The new idea of the level is what Build and Find the clue practise. Other topics come back through Recall.
+
+## Copy
+Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no "mock". "Find the clue", not "spot the tell" (poker slang). Current product names first.

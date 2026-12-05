@@ -2,131 +2,122 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Level: spot the tell</title>
+<title>Level step 3: find the clue</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;650;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFFFFF}
-a{color:#1A73E8;text-decoration:none}a:hover{color:#174EA6}
+a{color:#1F57C3;text-decoration:none}a:hover{color:#16418F}
+a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3px}
 </style>
 </helmet>
-<div style="font-family: Figtree, system-ui, sans-serif; color: #1F1F1F; background: #FFFFFF; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="font-family: Figtree, system-ui, sans-serif; font-weight: 500; color: #16181D; background: #FFFFFF; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column">
 
 <header style="display: flex; align-items: center; gap: 24px; padding: 20px 40px; max-width: 1120px; width: 100%; margin: 0 auto; box-sizing: border-box">
-  <a href="Main.dc.html" aria-label="Leave the level" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  <a href="Main.dc.html" aria-label="Leave the level" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5A6270" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </a>
   <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #1E8E3E"></div><span style="font-size: 13px; font-weight: 700; color: #0D652D">Recall · done</span></div>
-    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #1E8E3E"></div><span style="font-size: 13px; font-weight: 700; color: #0D652D">Build · done</span></div>
-    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 12px; border-radius: 6px; background: #E3E8EF; overflow: hidden"><div style="width: 30%; height: 12px; background: #1A73E8"></div></div><span style="font-size: 13px; font-weight: 700; color: #174EA6">Spot the tell</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #22915A"></div><span style="font-size: 13px; font-weight: 650; color: #17733A">Recall · done</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #22915A"></div><span style="font-size: 13px; font-weight: 650; color: #17733A">Build · done</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 10px; border-radius: 5px; background: #E4E8EE; overflow: hidden"><div style="{{barStyle}}"></div></div><span style="font-size: 13px; font-weight: 650; color: #1F57C3">Find the clue</span></div>
   </div>
-  <span style="font-size: 15px; font-weight: 700; color: #5F6368">Level 4</span>
+  <span style="font-size: 15px; font-weight: 650; color: #5A6270">Level 4</span>
 </header>
 
-<main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 16px 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
-  <div style="font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #174EA6">{{stepLabel}}</div>
+<main style="flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 8px 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
   <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em">{{prompt}}</h1>
 
-  <div style="display: flex; gap: 16px; align-items: flex-start">
-    <span style="flex: none; width: 56px; height: 56px; border-radius: 50%; background: #E8F0FE; color: #174EA6; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px">D</span>
-    <p style="flex: 1; margin: 0; background: #F8FAFD; border: 1px solid #E3E8EF; border-radius: 4px 20px 20px 20px; padding: 20px 24px; font-size: 22px; line-height: 40px">
+  <div style="display: flex; gap: 14px; align-items: flex-start">
+    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E0E7FF"/><circle cx="28" cy="11" r="5" fill="#4338CA"/><circle cx="28" cy="23" r="10" fill="#4338CA"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#4338CA"/></svg>
+    <p style="flex: 1; margin: 0; background: #F6F8FB; border: 1px solid #E4E8EE; border-radius: 4px 20px 20px 20px; padding: 18px 22px; font-size: 20px; line-height: 38px">
       <b>Dana, CEO:</b>
-      <sc-for list="{{parts}}" as="p" hint-placeholder-count="7"><sc-if value="{{p.tap}}" hint-placeholder-val="{{ false }}"><button onClick="{{p.pick}}" style="{{p.style}}">{{p.text}}</button></sc-if><sc-if value="{{p.plain}}" hint-placeholder-val="{{ true }}"><span>{{p.text}}</span></sc-if></sc-for>
+      <sc-for list="{{words}}" as="w" hint-placeholder-count="24"><button onClick="{{w.pick}}" style="{{w.style}}">{{w.text}}</button> </sc-for>
     </p>
   </div>
 
   <sc-if value="{{showMiss}}" hint-placeholder-val="{{ false }}">
-    <div style="padding: 14px 20px; border-radius: 16px; background: #FEF7E0; color: #4A3000; font-size: 16px; line-height: 24px">{{missWhy}}</div>
+    <div style="padding: 14px 18px; border-radius: 14px; background: #FFF6E0; color: #3D2B00; font-size: 17px; line-height: 26px">{{missWhy}}</div>
   </sc-if>
 
   <sc-if value="{{showChoices}}" hint-placeholder-val="{{ false }}">
-    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <div style="padding: 14px 18px; border-radius: 14px; background: #E3F4EA; color: #0E3B22; font-size: 17px; line-height: 26px"><b>Found it.</b> Duplicates are allowed. That changes which writer you want.</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
       <sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
         <button onClick="{{opt.pick}}" style="{{opt.style}}">
-          <span style="font-size: 18px; font-weight: 800">{{opt.name}}</span>
-          <span style="font-size: 15px; line-height: 22px; color: #5F6368">{{opt.hint}}</span>
+          <span style="font-size: 17px; font-weight: 800">{{opt.name}}</span>
+          <span style="font-size: 15px; line-height: 22px; color: #5A6270">{{opt.hint}}</span>
         </button>
       </sc-for>
     </div>
   </sc-if>
 
   <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
-    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 20px; background: #E6F4EA">
-      <div style="flex: 1 1 480px; min-width: 0">
-        <div style="font-size: 20px; font-weight: 800; color: #0D652D">One topic, one subscription per team.</div>
-        <div style="font-size: 16px; line-height: 24px; color: #0D3B1E; margin-top: 4px">Each subscription gets its own copy of every order and keeps unacknowledged ones for 7 days by default. When rewards comes back, it picks up where it stopped. A message leaves a subscription once that subscription's reader acknowledges it.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 24px; background: {{doneBg}}">
+      <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 20px; font-weight: 800; color: {{doneInk}}">{{doneTitle}}</div>
+        <div style="font-size: 17px; line-height: 26px; color: #16181D">At-least-once skips the offset checks, so it costs less and adds less delay. Same pipeline as Finance's. One setting apart.</div>
       </div>
-      <a href="Main.dc.html" style="flex: none; height: 52px; padding: 0 36px; border-radius: 26px; background: #1E8E3E; color: #FFFFFF; font-size: 18px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 4px 0 #0D652D">Finish level</a>
+      <a href="Complete.dc.html" style="flex: none; height: 52px; padding: 0 32px; border-radius: 14px; background: #2F6FEB; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #1F57C3">Finish level</a>
     </div>
-  </sc-if>
-  <sc-if value="{{choiceWrong}}" hint-placeholder-val="{{ false }}">
-    <div style="padding: 14px 20px; border-radius: 16px; background: #FEF7E0; color: #4A3000; font-size: 16px; line-height: 24px">{{choiceWhy}}</div>
   </sc-if>
 </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { tapped: null, picked: null }; }
+  constructor(p) { super(p); this.state = { tapped: null, found: false, picked: null }; }
   renderVals() {
-    const { tapped, picked } = this.state;
-    const found = tapped === 'every';
-    const segs = [
-      { t: 'Fraud, the warehouse and the rewards app ' },
-      { id: 'every', t: 'each need every order' },
-      { t: '. Rewards goes down for maintenance ' },
-      { id: 'hour', t: 'about an hour a week' },
-      { t: ', and when it is back it ' },
-      { id: 'missed', t: 'must still get the orders it missed' },
-      { t: '. ' },
-      { id: 'fast', t: 'Keep it fast.' }
-    ];
-    const miss = {
-      hour: 'An hour of downtime is a detail. It matters later, not for the shape of the design.',
-      missed: 'Close. That one decides retention, not the shape. Which phrase says how many readers there are?',
-      fast: 'Dana says that about everything. It never decides the design.'
+    const { tapped, found, picked } = this.state;
+    const text = 'Marketing wants a live dashboard of page views on the Market site. A few views counted twice are fine. Keep the bill low.';
+    const clue = new Set([12, 13, 14, 15, 16, 17, 18]);
+    const notes = {
+      live: 'Every writer here can be live within seconds, so "live" does not separate them.',
+      dashboard: 'Both writers feed a dashboard. Look for what Marketing can put up with.',
+      bill: 'Cost matters, but two writers are cheap. Which words say what Marketing will accept?',
+      low: 'Cost matters, but two writers are cheap. Which words say what Marketing will accept?'
     };
-    const tapBase = 'font: inherit; line-height: 32px; padding: 0 6px; margin: 0 2px; border-radius: 8px; cursor: pointer; ';
-    const parts = segs.map((s) => {
-      if (!s.id) return { text: s.t, plain: true, tap: false };
-      let style = tapBase + 'background: transparent; border: none; border-bottom: 3px dotted #1A73E8; color: #1F1F1F;';
-      if (tapped === s.id && s.id === 'every') style = tapBase + 'background: #CEEAD6; border: none; border-bottom: 3px solid #1E8E3E; color: #0D3B1E; font-weight: 700;';
-      else if (tapped === s.id) style = tapBase + 'background: #FEEFC3; border: none; border-bottom: 3px solid #B06000; color: #4A3000;';
-      return { text: s.t, plain: false, tap: true, style, pick: () => { if (!found) this.setState({ tapped: s.id }); } };
+    const tokens = text.split(' ');
+    const base = 'font: inherit; line-height: 30px; padding: 0 3px; margin: 0; border: none; border-radius: 6px; cursor: pointer; color: #16181D; ';
+    const words = tokens.map((t, i) => {
+      const key = t.replace(/[^A-Za-z]/g, '').toLowerCase();
+      let style = base + 'background: transparent;';
+      if (found && clue.has(i)) style = base + 'background: #C9EBD6; color: #0E3B22; font-weight: 650;';
+      else if (!found && tapped === i) style = base + 'background: #FFE7A8; color: #3D2B00;';
+      return { text: t, style, pick: () => { if (!found) this.setState(clue.has(i) ? { found: true, tapped: i } : { tapped: i }); } };
     });
+    const tappedKey = tapped == null ? '' : tokens[tapped].replace(/[^A-Za-z]/g, '').toLowerCase();
     const opts = [
-      { id: 'shared', name: 'One topic, one shared subscription', hint: 'All three apps read from the same subscription.' },
-      { id: 'per', name: 'One topic, three subscriptions', hint: 'Each app reads from its own subscription.' },
-      { id: 'topics', name: 'Three topics', hint: 'The orders app publishes each order three times.' }
+      { id: 'once', name: 'Storage Write API, exactly-once', hint: 'Offset checks on every append.' },
+      { id: 'least', name: 'Storage Write API, at-least-once', hint: 'No offset checks. Repeats possible after a retry.' },
+      { id: 'load', name: 'Load job every hour', hint: 'Free on shared slots. One load per hour.' }
     ];
-    const why = {
-      shared: 'Readers on one subscription split the messages between them. Each app would get about a third of the orders.',
-      topics: 'It works, but the orders app now publishes everything three times and must know every reader. Adding a fourth team means changing the app.'
-    };
-    const base = 'display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 20px; border-radius: 20px; font-family: Figtree, sans-serif; color: #1F1F1F; cursor: pointer; min-height: 112px; ';
+    const optBase = 'display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 18px; border-radius: 14px; font-family: Figtree, sans-serif; color: #16181D; min-height: 112px; ';
     const options = opts.map((o) => {
-      let style = base + 'background: #FFFFFF; border: 2px solid #DADCE0; box-shadow: 0 4px 0 #DADCE0;';
-      if (picked === o.id && o.id === 'per') style = base + 'background: #E6F4EA; border: 2px solid #1E8E3E; box-shadow: 0 4px 0 #1E8E3E;';
-      else if (picked === o.id) style = base + 'background: #FEF7E0; border: 2px solid #B06000; box-shadow: 0 4px 0 #B06000;';
-      return { ...o, style, pick: () => this.setState({ picked: o.id }) };
+      let style = optBase + 'background: #FFFFFF; border: 2px solid #E4E8EE; cursor: pointer;';
+      if (picked && o.id === 'least') style = optBase + 'background: #E3F4EA; border: 2px solid #17733A;';
+      else if (picked === o.id) style = optBase + 'background: #FFF6E0; border: 2px solid #A86F00;';
+      else if (picked) style = optBase + 'background: #FFFFFF; border: 2px solid #E4E8EE; opacity: 0.6;';
+      return { ...o, style, pick: () => { if (!this.state.picked) this.setState({ picked: o.id }); } };
     });
+    const right = picked === 'least';
     return {
-      parts,
-      stepLabel: found ? 'Step 2 of 2 · Pick the design' : 'Step 1 of 2 · Tap the phrase that decides it',
-      prompt: found ? 'Three readers, every order each. How do you wire it?' : 'Which phrase decides how you set up Pub/Sub?',
-      showMiss: !!tapped && !found,
-      missWhy: miss[tapped] || '',
+      words,
+      prompt: found ? 'Pick the writer for this dashboard.' : 'Tap the words that decide the design.',
+      showMiss: !found && tapped != null,
+      missWhy: notes[tappedKey] || 'Not that one. Look for what Marketing will accept.',
       showChoices: found,
       options,
-      done: picked === 'per',
-      choiceWrong: !!picked && picked !== 'per',
-      choiceWhy: why[picked] || ''
+      done: !!picked,
+      doneBg: right ? '#E3F4EA' : '#FFF6E0',
+      doneInk: right ? '#17733A' : '#6B4A00',
+      doneTitle: right ? 'Right. At-least-once.' : (picked === 'once' ? 'Works, but you pay for checks nobody needs.' : 'An hour late. Marketing said live.'),
+      barStyle: picked ? 'width: 100%; height: 10px; background: #22915A' : (found ? 'width: 60%; height: 10px; background: #2F6FEB' : 'width: 20%; height: 10px; background: #2F6FEB')
     };
   }
 }
