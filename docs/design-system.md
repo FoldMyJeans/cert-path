@@ -42,3 +42,13 @@ Anything not built yet is a 2px dashed outline. Built is solid. It runs through 
 
 ## Copy
 Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no "mock". "Find the clue", not "spot the tell" (poker slang). Current product names first.
+
+## Unit launch (round 3)
+- The last node of every unit. A new Ottero business, a fresh brief, every part of the pipeline starts dashed. The player builds it from blank.
+- Four checks, one per voice: the job, Dana (speed), Priya (the cheapest design that does the job for Dana), Theo (least access). Priya does not depend on Theo, so one mistake costs one check.
+- The running monthly bill is visible while building. Trading cost against the other checks is the game.
+- The first launch is scored. Relaunch is allowed so the player sees it live, but the badge keeps the first score and the last marks stay visible, dashed, while they rework.
+- Misses are shown on the diagram (the live map turns red: "empty", "up to an hour behind"), then explained in the brief.
+- The result plots every distinct design (63 in Unit 2) as one dot on a bill axis, yours ringed in ink. Lead with one sentence: "Yours: $390 a month. The only one of 63 that passes all four."
+- A part that a choice makes unnecessary shows as solid grey "Built in", never dashed. Dashed only means not built yet.
+- Bills come from a simple price model and say so on screen. Relative order must teach the right lesson; absolute numbers are not quotes.
