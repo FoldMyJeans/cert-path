@@ -95,7 +95,7 @@ const rowsec: Idea = {
   id: 'rowsec',
   idea: 'A row-level access policy filters a table for whoever runs the query, so one table serves every customer their own rows.',
   runnerUp: 'One authorized view on SESSION_USER()',
-  facts: ['F32', 'F34', 'F35', 'F36'],
+  facts: ['F32', 'F34', 'F35', 'F36', 'F78'],
   part: 'a row-level access policy per shipper on parcels',
   attempt: {
     setup: 'The portal opens to Morris Freight\'s 200 shippers. Each logs in with their own Google account, and Data Studio queries the parcels table with each viewer\'s own credentials. Some shippers will also query parcels with their own SQL. Each shipper must see only their own parcels.',
@@ -165,6 +165,15 @@ const rowsec: Idea = {
         { id: 'colpolicy', label: 'A policy tag blocks their columns', consequence: 'A blocked column makes the query fail, not return zero rows.', sim: sim([n('t', 'parcels', '1 row policy'), n('a', 'Finance', '0 rows', 'bad')], [e('t', 'a', 0, 'bad')]) },
       ],
       correct: 'grantee', why: 'Row policies are allow lists. When a table has any, users not in a grantee list see no rows at all.' },
+    { id: 'sec-biglake', from: 'theo', report: 'Partner invoices stay as Parquet files in Cloud Storage. Each shipper may query only their own rows, and no shipper may access the bucket.',
+      ask: 'What do you build?',
+      before: sim([n('t', 'invoices bucket', 'Parquet files'), n('r', 'Nothing yet'), n('s', 'Each shipper', 'no access', 'idle')], [e('t', 'r', 0), e('r', 's', 0)]),
+      options: [
+        { id: 'biglake', label: 'A BigLake table over the files, with a row-level access policy per shipper', consequence: 'The table reads the bucket through a connection\'s service account. Shippers query the table, see only their rows, and never touch the bucket.', sim: sim([n('t', 'invoices bucket', 'Parquet files'), n('r', 'BigLake table', 'row policies', 'good'), n('s', 'Each shipper', 'own rows', 'good')], [e('t', 'r', 2, 'good'), e('r', 's', 2, 'good')]) },
+        { id: 'external', label: 'A plain external table, with read access on the bucket for shippers', consequence: 'Bucket access lets every shipper download every file, around any table.', sim: sim([n('t', 'invoices bucket', 'open to shippers', 'bad'), n('r', 'External table'), n('s', 'Each shipper', 'every file', 'bad')], [e('t', 'r', 2), e('t', 's', 2, 'bad')]) },
+        { id: 'load', label: 'Load the files into BigQuery each night, with row policies there', consequence: 'Rows are protected, but now there are two copies and a nightly job. The files were meant to stay where they are.', sim: sim([n('t', 'invoices bucket', 'Parquet files'), n('r', 'Nightly load', 'second copy', 'warn'), n('s', 'Each shipper', 'own rows, a day old', 'warn')], [e('t', 'r', 2, 'warn'), e('r', 's', 2, 'warn')]) },
+      ],
+      correct: 'biglake', why: 'BigLake tables delegate access through a connection, so users need rights on the table, not the bucket. That lets row-level and column-level security cover files in Cloud Storage, including Parquet and Iceberg.' },
   ],
   clue: {
     scenario: 'Morris Market opens its sales table to [[stores]]. Each [[ownrows]], and they [[sql]] in their own tools. The table [[size]] and [[eu]].',
@@ -173,7 +182,7 @@ const rowsec: Idea = {
       { id: 'sql', text: 'write their own SQL', owner: 'theo', alt: 'job', why: 'A filter in a dashboard would not protect anything. The table itself must filter.' },
       { id: 'stores', text: '150 store managers', owner: 'job', why: 'Too many for a view each to be easy, and within the 400 policies a table can hold.' },
       { id: 'size', text: 'holds 3 TB', owner: null, why: 'Size does not change who may see which rows.' },
-      { id: 'eu', text: 'is stored in the EU', owner: null, why: 'Location does not change row access.' },
+      { id: 'eu', text: 'is refreshed hourly', owner: null, why: 'How often it loads does not change who sees which rows.' },
     ],
     verdict: 'A row-level access policy per store on the sales table.',
   },

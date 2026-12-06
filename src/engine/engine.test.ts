@@ -8,7 +8,7 @@ import { course } from '../content/course';
 import { facts } from '../content/facts';
 import { bots, enumerate, guessRate, orderFor, randomDesign, score, seeded, space } from './launch';
 import { learn, review, pickIncident, isDue } from './recall';
-import { fresh, finishLevel, finishOnboarding, launch, streak, answerIncident, nextIncident } from './game';
+import { fresh, finishLevel, finishOnboarding, launch, streak, answerIncident, nextIncident, backfillPar, noLaunch } from './game';
 import { pace, parseDay } from './exam';
 
 const spec = ingest.launch;
@@ -337,6 +337,18 @@ describe('recall', () => {
 });
 
 describe('game state', () => {
+  it('works out par for saves made before par was kept', () => {
+    const parPicks = { orch: 'workflows', slots: 'own', watch: 'alert', undo: 'tt7' };
+    const s = fresh();
+    const old = { ...noLaunch(), first: parPicks, firstPassed: 4, tries: 1 };
+    delete (old as { par?: boolean }).par;
+    const off = { ...old, first: { ...parPicks, undo: 'snap' } };
+    const out = backfillPar({ ...s, launches: { maintain: old, design: { ...off, first: null } } }, course);
+    expect(out.launches.maintain.par).toBe(true);
+    expect(out.launches.design.par).toBe(false);
+    expect(backfillPar(out, course)).toBe(out);
+  });
+
   it('scores the first launch and keeps it', () => {
     const t = new Date('2026-12-05T10:00:00');
     let s = fresh();

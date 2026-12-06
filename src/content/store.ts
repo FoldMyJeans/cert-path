@@ -62,7 +62,7 @@ const partition: Idea = {
       before: scan('Dashboard', 'pings', 'no partitions', 'reads 18 TB', 'bad', 'LIMIT 100. Bytes billed: 18 TB.', 3),
       options: [
         { id: 'limit', label: 'LIMIT 10 instead of 100', consequence: 'Ten rows shown, 18 TB read.', sim: scan('Dashboard', 'pings', 'no partitions', 'reads 18 TB', 'bad', 'LIMIT 10. Bytes billed: 18 TB.', 3) },
-        { id: 'leave', label: 'Wait for long-term storage pricing', consequence: 'A table that gains rows every day never goes 90 days unchanged, so it never gets cheaper. The dashboard reads just as much.', sim: scan('Dashboard', 'pings', 'changed daily, no discount', 'reads 18 TB', 'bad', undefined, 3) },
+        { id: 'cluster', label: 'Cluster pings by truck_id', consequence: 'The dashboard filters on date, not truck, so each refresh still reads about 18 TB.', sim: scan('Dashboard', 'pings', 'by truck, no partitions', 'reads 18 TB', 'bad', undefined, 3) },
         { id: 'partdate', label: 'Partition pings by ping date', consequence: 'Each refresh reads 7 days: about 175 GB.', sim: scan('Dashboard', 'pings', 'by ping date', 'reads 175 GB', 'good', 'Bytes billed: 7 partitions.', 1) },
       ],
       correct: 'partdate', why: 'On a table that is not clustered, LIMIT trims what is shown, not what is read. A date filter on a table partitioned by that date reads only those days.' },
@@ -255,7 +255,7 @@ const lifecycle: Idea = {
   id: 'lifecycle',
   idea: 'Set partition expiration to the retention policy: BigQuery deletes each day when it reaches that age, with no job to run.',
   runnerUp: 'Export old days to Coldline',
-  facts: ['F19', 'F20', 'F25', 'F26'],
+  facts: ['F19', 'F20', 'F25', 'F26', 'F77'],
   part: '730 day partition expiration on pings',
   attempt: {
     key: 'lifecycle-d',
@@ -314,7 +314,7 @@ const lifecycle: Idea = {
       options: [
         { id: 'tableexp', label: 'A default table expiration of 7 days on sandbox', consequence: 'Every new table in sandbox deletes itself after 7 days. The 300 old ones need one cleanup.', sim: sim([n('a', 'Analysts'), n('d', 'sandbox', 'tables last 7 days', 'good')], [e('a', 'd', 2, 'good')]) },
         { id: 'expire', label: 'Partition expiration on sandbox', consequence: 'Scratch tables have no partitions, so nothing expires.', sim: sim([n('a', 'Analysts'), n('d', 'sandbox', 'nothing expires', 'bad')], [e('a', 'd', 2, 'bad')]) },
-        { id: 'leave', label: 'Leave them: long-term storage halves the cost', consequence: 'Cheaper, and never gone.', sim: sim([n('a', 'Analysts'), n('d', 'sandbox', 'kept forever', 'warn')], [e('a', 'd', 2, 'warn')]) },
+        { id: 'lifecycle', label: 'An Object Lifecycle rule that deletes after 7 days', consequence: 'Lifecycle rules act on Cloud Storage objects. sandbox is a BigQuery dataset, so nothing is deleted.', sim: sim([n('a', 'Analysts'), n('d', 'sandbox', 'kept forever', 'bad')], [e('a', 'd', 2, 'bad')]) },
       ],
       correct: 'tableexp', why: 'A dataset\'s default table expiration applies to every table created in it after it is set.' },
     { id: 'life-leave', from: 'priya', report: 'Priya wants a 2 year archive table in BigQuery to cost less. Nobody has changed it since it was loaded, and it has no retention rule.',
@@ -335,6 +335,15 @@ const lifecycle: Idea = {
         { id: 'coldline', label: 'Coldline', consequence: 'Built for data read about once a quarter. Its 90 day minimum is no problem for 3 years.', sim: sim([n('f', 'CSV exports'), n('g', 'Coldline', 'fits', 'good')], [e('f', 'g', 2, 'good')]) },
       ],
       correct: 'coldline', why: 'Read about once a quarter is Coldline. Less than once a year is Archive. About once a month is Nearline.' },
+    { id: 'life-lock', from: 'theo', report: 'Regulators require Morris Bank\'s trade records in Cloud Storage kept 7 years. Nobody, admins included, may delete or replace one early.',
+      ask: 'What enforces it?',
+      before: sim([n('b', 'trade-records bucket', 'no rule'), n('a', 'Admins', 'can delete', 'bad')], [e('a', 'b', 1, 'bad')]),
+      options: [
+        { id: 'lock', label: 'A 7 year retention policy on the bucket, then lock it', consequence: 'Objects cannot be deleted or replaced before they are 7 years old. Once locked, the policy cannot be removed or shortened, even by an admin.', sim: sim([n('b', 'trade-records bucket', 'locked, 7 years', 'good'), n('a', 'Admins', 'cannot delete', 'good')], [e('a', 'b', 0, 'good')]) },
+        { id: 'versioning', label: 'Object Versioning on the bucket', consequence: 'Overwritten files stay as older versions, but an admin can still delete every version.', sim: sim([n('b', 'trade-records bucket', 'versions kept', 'warn'), n('a', 'Admins', 'can still delete', 'bad')], [e('a', 'b', 1, 'bad')]) },
+        { id: 'archive', label: 'A lifecycle rule that moves files to Archive storage after 30 days', consequence: 'Cheaper to keep. Anyone with delete rights can still delete them.', sim: sim([n('b', 'trade-records bucket', 'Archive class'), n('a', 'Admins', 'can delete', 'bad')], [e('a', 'b', 1, 'bad')]) },
+      ],
+      correct: 'lock', why: 'A bucket retention policy blocks deleting or replacing objects until they reach the retention period. Bucket Lock makes the policy permanent: it can be lengthened, never shortened or removed.' },
   ],
   clue: {
     scenario: 'Morris Market keeps orders in BigQuery, [[bydate]]. [[policy]]. The [[yearly]] compares this year with last. Orders [[size]], and [[region]].',

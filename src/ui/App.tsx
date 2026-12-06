@@ -39,7 +39,7 @@ function clock(): Date {
 }
 
 export function App() {
-  const [s, setS] = useState<G.GameState>(load);
+  const [s, setS] = useState<G.GameState>(() => G.backfillPar(load(), course));
   const [route, go] = useHash();
   const [settings, setSettings] = useState(false);
   const [examOpen, setExamOpen] = useState(false);

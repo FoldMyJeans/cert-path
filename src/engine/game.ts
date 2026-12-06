@@ -66,6 +66,19 @@ export function fresh(): GameState {
 
 export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0, par: false });
 
+/** Saves from before par was kept: work it out from the launches on record (first, best, last). */
+export function backfillPar(s: GameState, course: Course): GameState {
+  let launches = s.launches;
+  for (const u of course.units) {
+    const L = s.launches[u.id];
+    if (!L || L.par !== undefined) continue;
+    const sp = space(u.launch);
+    const par = [L.first, L.best, L.last].some(p => p && score(u.launch, sp, p).par);
+    launches = { ...launches, [u.id]: { ...L, par } };
+  }
+  return launches === s.launches ? s : { ...s, launches };
+}
+
 /** This unit's launch record, empty when never launched. */
 export function rec(s: GameState, unitId: string): LaunchRecord {
   return s.launches[unitId] ?? noLaunch();
