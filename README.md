@@ -12,7 +12,7 @@ Playable, all five exam sections. Pre-release: no real learners have used it yet
 - **5 launches.** Each design is scored on four checks (the job, speed, budget, security) against the full space of possible designs. Par is the cheapest design that passes all four.
 - **9 change orders.** After a launch passes, the business changes one fact and your own design comes back to fix.
 - **On call**: spaced review with FSRS, scheduled to an exam date.
-- **79 source facts**, each tied to a Google Cloud doc page and a check date. See `src/content/facts.ts` and `docs/facts/`.
+- **80 source facts**, each tied to a Google Cloud doc page and a check date. See `src/content/facts.ts` and `docs/facts/`.
 - **Exam guide coverage**: every one of the guide's 19 objectives is taught somewhere. See [docs/coverage.md](docs/coverage.md).
 
 Known gaps:
