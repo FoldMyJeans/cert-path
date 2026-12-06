@@ -17,7 +17,7 @@ const fanout: Idea = {
   facts: ['F1', 'F2', 'F3', 'F74', 'F75', 'F76'],
   part: 'rewards-sub, a second subscription on orders',
   attempt: {
-    setup: 'Morris Market\'s checkout publishes every order to the topic orders. Shipping and Rewards both read one subscription, orders-sub. 801 orders came in this hour.',
+    setup: 'Tycho Market\'s checkout publishes every order to the topic orders. Shipping and Rewards both read one subscription, orders-sub. 801 orders came in this hour.',
     ask: 'Rewards must see all 801 orders. What do you change?',
     before: sim(
       [n('shop', 'Checkout', '801 orders'), n('topic', 'orders', 'topic'), n('sub', 'orders-sub'), n('ship', 'Shipping', '412 orders', 'warn'), n('rew', 'Rewards', '389 orders', 'warn')],
@@ -42,7 +42,7 @@ const fanout: Idea = {
     why: 'Readers on one subscription share its messages, like cashiers sharing one queue. An app that needs everything needs its own subscription. More instances help one app keep up; they never give it another app\'s share.',
   },
   incidents: [
-    { id: 'fanout-bank', from: 'ops', report: 'Morris Bank: the fraud check and the statements service read payments-sub. Each sees about half the card payments.',
+    { id: 'fanout-bank', from: 'ops', report: 'Tycho Bank: the fraud check and the statements service read payments-sub. Each sees about half the card payments.',
       ask: 'What fixes it?',
       before: sim([n('pay', 'payments', 'topic'), n('sub', 'payments-sub'), n('fraud', 'Fraud check', '½ of payments', 'bad'), n('stmt', 'Statements', '½ of payments', 'bad')], [e('pay', 'sub', 3), e('sub', 'fraud', 2, 'bad'), e('sub', 'stmt', 2, 'bad')]),
       options: [
@@ -60,7 +60,7 @@ const fanout: Idea = {
         { id: 'retention', label: 'Keep messages 31 days', consequence: 'Nothing is lost, but the app is still 20 minutes behind.', sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub', '20 min backlog', 'bad'), n('track', 'Tracking', 'behind', 'bad')], [e('pings', 'sub', 3), e('sub', 'track', 1, 'bad')]) },
       ],
       correct: 'instances', why: 'One app that cannot keep up needs more readers on the same subscription. Here splitting the work is the point.' },
-    { id: 'fanout-play', from: 'ops', report: 'Morris Play is adding a moderation service that must check every chat message. The chat history service already reads chat-sub.',
+    { id: 'fanout-play', from: 'ops', report: 'Tycho Play is adding a moderation service that must check every chat message. The chat history service already reads chat-sub.',
       ask: 'How does moderation read the chats?',
       before: sim([n('chat', 'chats', 'topic'), n('sub', 'chat-sub'), n('hist', 'Chat history', 'all messages', 'good'), n('mod', 'Moderation', 'not built', 'idle', true)], [e('chat', 'sub', 3), e('sub', 'hist', 3, 'good')]),
       options: [
@@ -87,7 +87,7 @@ const fanout: Idea = {
         { id: 'instances', label: 'A second Invoices instance', consequence: 'Both instances crash on the same order.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', '1 bad order', 'bad'), n('inv', 'Invoices ×2', 'both crash', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]) },
       ],
       correct: 'deadletter', why: 'A dead-letter topic takes a message the subscriber failed to handle after a set number of delivery attempts: 5 to 100, default 5. The Pub/Sub service agent needs publisher and subscriber roles to forward it.' },
-    { id: 'fanout-order', from: 'ops', report: 'Morris Bank\'s balance service reads account updates. A deposit and a withdrawal on one account sometimes arrive out of order, and balances dip below zero.',
+    { id: 'fanout-order', from: 'ops', report: 'Tycho Bank\'s balance service reads account updates. A deposit and a withdrawal on one account sometimes arrive out of order, and balances dip below zero.',
       ask: 'What keeps each account\'s updates in order?',
       before: sim([n('topic', 'account-updates', 'topic'), n('sub', 'balance-sub'), n('bal', 'Balances', 'out of order', 'bad')], [e('topic', 'sub', 3), e('sub', 'bal', 2, 'bad')]),
       options: [
@@ -107,7 +107,7 @@ const fanout: Idea = {
       correct: 'seek', why: 'Seeking a subscription to a past time marks later messages unacked, so acked ones are replayed, if the subscription keeps acked messages or the topic retains them. A snapshot saves a restore point before a risky release.' },
   ],
   clue: {
-    scenario: 'Morris Play is launching a leaderboard. [[every]] must count, and [[scores]] already reads match-sub. About [[volume]] arrive on a busy night. The scores service is [[go]].',
+    scenario: 'Tycho Play is launching a leaderboard. [[every]] must count, and [[scores]] already reads match-sub. About [[volume]] arrive on a busy night. The scores service is [[go]].',
     phrases: [
       { id: 'every', text: 'Every match result', owner: 'job', why: 'The leaderboard needs all of them, not a share. That rules out reading match-sub with someone else.' },
       { id: 'scores', text: 'the scores service', owner: 'job', why: 'Another app already reads match-sub. A second reader there would split the results.' },
@@ -127,7 +127,7 @@ const leastAccess: Idea = {
   facts: ['F4', 'F5'],
   part: 'Subscriber on pings-sub for the Dataflow job',
   attempt: {
-    setup: 'Morris Freight\'s new Dataflow job reads truck pings from pings-sub, which already exists. It holds Dataflow Worker, like every worker account. It fails at start: permission denied on pings-sub.',
+    setup: 'Tycho Freight\'s new Dataflow job reads truck pings from pings-sub, which already exists. It holds Dataflow Worker, like every worker account. It fails at start: permission denied on pings-sub.',
     ask: 'What do you grant the job\'s service account?',
     before: sim(
       [n('pings', 'pings', 'topic'), n('sub', 'pings-sub'), n('df', 'Dataflow job', 'denied', 'bad'), n('bill', 'billing-events', 'topic', 'idle')],
@@ -200,7 +200,7 @@ const leastAccess: Idea = {
         { id: 'editor', label: 'Pub/Sub Editor on the project', consequence: 'It reads everything and could delete it too.', sim: sim([n('ps', 'analytics project', '10 subscriptions'), n('arc', 'Archive job', 'can delete', 'bad')], [e('ps', 'arc', 3, 'bad')]) },
       ],
       correct: 'subproj', why: 'When the job really must read every subscription, now and later, Subscriber at project level is the least privilege that does it.' },
-    { id: 'access-platform', from: 'theo', report: 'Mo runs the platform team at Morris. Their job is deciding who may publish or subscribe on each topic.',
+    { id: 'access-platform', from: 'theo', report: 'Mo runs the platform team at Tycho. Their job is deciding who may publish or subscribe on each topic.',
       ask: 'Which role lets Mo do that job?',
       before: sim([n('ps', 'Pub/Sub project', '14 topics'), n('mo', 'Mo', 'cannot change access', 'bad')], [e('ps', 'mo', 0, 'bad')]),
       options: [
@@ -211,7 +211,7 @@ const leastAccess: Idea = {
       correct: 'admin', why: 'Pub/Sub Editor has no rights over access policies. Managing who can subscribe is the one job that needs Pub/Sub Admin.' },
   ],
   clue: {
-    scenario: 'Morris Market\'s new Dataflow job [[reads]] orders from [[existing]]. It writes hourly totals to BigQuery. It is a [[streaming]], [[java]]. The team asks for Editor on the project to save time later.',
+    scenario: 'Tycho Market\'s new Dataflow job [[reads]] orders from [[existing]]. It writes hourly totals to BigQuery. It is a [[streaming]], [[java]]. The team asks for Editor on the project to save time later.',
     phrases: [
       { id: 'reads', text: 'only reads', owner: 'theo', why: 'Reading needs pull and ack, nothing more. That is Subscriber.' },
       { id: 'existing', text: 'totals-sub, which already exists', owner: 'theo', alt: 'job', why: 'There is no subscription to create, so no create rights. Subscriber on that one subscription.' },
@@ -265,7 +265,7 @@ const windows: Idea = {
         { id: 'session', label: 'Session: 1 hour gap', consequence: 'Sales never stop for an hour, so the window never closes.', sim: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', 'never closes', 'bad'), n('board', 'Finance board', 'empty', 'bad')], [e('sales', 'df', 3), e('df', 'board', 0, 'bad')]) },
       ],
       correct: 'fixed', why: 'One number per period with each event counted once is the fixed window.' },
-    { id: 'win-play', from: 'dana', report: 'Morris Play wants a "players in the last 10 minutes" figure that refreshes every minute.',
+    { id: 'win-play', from: 'dana', report: 'Tycho Play wants a "players in the last 10 minutes" figure that refreshes every minute.',
       ask: 'Which windows?',
       before: sim([n('ev', 'game-events'), n('df', 'Dataflow job', '?', 'idle', true), n('gauge', 'Players gauge', 'empty', 'idle')], [e('ev', 'df', 3), e('df', 'gauge', 0)]),
       options: [
@@ -274,7 +274,7 @@ const windows: Idea = {
         { id: 'sliding', label: 'Sliding: 10 minutes long, every minute', consequence: 'A fresh 10 minute count every minute.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', '10 min, every minute', 'good'), n('gauge', 'Players gauge', 'fresh each minute', 'good')], [e('ev', 'df', 3), e('df', 'gauge', 3, 'good')]) },
       ],
       correct: 'sliding', why: 'A rolling figure refreshed more often than its length is exactly what overlapping windows are for.' },
-    { id: 'win-visit', from: 'ops', report: 'Morris Market wants each shopper\'s visit as one record. A visit ends after 30 minutes with no clicks.',
+    { id: 'win-visit', from: 'ops', report: 'Tycho Market wants each shopper\'s visit as one record. A visit ends after 30 minutes with no clicks.',
       ask: 'Which windows?',
       before: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', '?', 'idle', true), n('visits', 'visits table', 'empty', 'idle')], [e('clicks', 'df', 3), e('df', 'visits', 0)]),
       options: [
@@ -357,7 +357,7 @@ const delivery: Idea = {
     why: 'Exactly-once is for data where a repeat is a real error, like a payment. Here a repeat redraws a dot, so the faster, cheaper method wins. Google recommends at-least-once when duplicates are acceptable.',
   },
   incidents: [
-    { id: 'eo-bank', from: 'priya', report: 'Morris Bank: one card payment landed twice in the ledger table last night. The daily balance was off by $84.',
+    { id: 'eo-bank', from: 'priya', report: 'Tycho Bank: one card payment landed twice in the ledger table last night. The daily balance was off by $84.',
       ask: 'How should the payments job write?',
       before: sim([n('df', 'Payments job'), n('bq', 'ledger', '1 payment twice', 'bad')], [e('df', 'bq', 3, 'bad')]),
       options: [
@@ -366,7 +366,7 @@ const delivery: Idea = {
         { id: 'load', label: 'A load job every hour', consequence: 'Fewer writes, but a rerun load can still add the same file twice.', sim: sim([n('df', 'Payments job'), n('bq', 'ledger', 'repeats still possible', 'bad')], [e('df', 'bq', 1, 'bad')]) },
       ],
       correct: 'eo', why: 'A payment counted twice is a wrong balance. This is what exactly-once is worth paying for.' },
-    { id: 'eo-play', from: 'priya', report: 'Morris Play\'s "players online" gauge writes exactly-once. Nobody would notice a repeat. Priya asks why the job costs so much.',
+    { id: 'eo-play', from: 'priya', report: 'Tycho Play\'s "players online" gauge writes exactly-once. Nobody would notice a repeat. Priya asks why the job costs so much.',
       ask: 'What do you change?',
       before: sim([n('df', 'Gauge job'), n('bq', 'gauge table', 'exactly-once', 'warn')], [e('df', 'bq', 2, 'warn')]),
       options: [
@@ -375,7 +375,7 @@ const delivery: Idea = {
         { id: 'load', label: 'Hourly load job', consequence: 'Free, but the gauge is no longer live.', sim: sim([n('df', 'Gauge job'), n('bq', 'gauge table', 'up to 1 h old', 'bad')], [e('df', 'bq', 1, 'bad')]) },
       ],
       correct: 'alo', why: 'When a repeat is harmless, at-least-once is the cheaper, faster default.' },
-    { id: 'eo-nightly', from: 'priya', report: 'Morris Market imports yesterday\'s orders from files each night. Nobody reads them before 8 am.',
+    { id: 'eo-nightly', from: 'priya', report: 'Tycho Market imports yesterday\'s orders from files each night. Nobody reads them before 8 am.',
       ask: 'How should the import write to BigQuery?',
       before: sim([n('gcs', 'Order files'), n('bq', 'orders table', 'empty', 'idle', true)], [e('gcs', 'bq', 0)]),
       options: [
@@ -395,7 +395,7 @@ const delivery: Idea = {
       correct: 'eo', why: 'BigQuery primary keys are not enforced. They help the planner; they never reject a row.' },
   ],
   clue: {
-    scenario: 'Morris Bank streams [[card]] into BigQuery. Finance must [[reconcile]] every night. Rows arrive [[volume]], and the fraud dashboard [[minute]].',
+    scenario: 'Tycho Bank streams [[card]] into BigQuery. Finance must [[reconcile]] every night. Rows arrive [[volume]], and the fraud dashboard [[minute]].',
     phrases: [
       { id: 'card', text: 'card payments', owner: 'job', why: 'A payment counted twice is a wrong balance. Repeats are not acceptable.' },
       { id: 'reconcile', text: 'reconcile to the cent', owner: 'job', alt: 'priya', why: 'Every amount must appear exactly once. Exactly-once writes give that with no cleanup step.' },
@@ -406,7 +406,7 @@ const delivery: Idea = {
   },
 };
 
-// ---------- Launch: build Morris Freight's pipeline from blank ----------
+// ---------- Launch: build Tycho Freight's pipeline from blank ----------
 
 function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
   const off = new Set(spec.unused(p));
@@ -445,7 +445,7 @@ function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
 }
 
 
-// Game prices: monthly, scaled for Morris's 400 trucks. Real prices depend on volume and region.
+// Game prices: monthly, scaled for Tycho's 400 trucks. Real prices depend on volume and region.
 // Twist over the levels: billing already reads billing-sub, and rush hour triples the load.
 // Several designs pass; the cheapest of them is par. Joining the subscription that already exists fails (it splits billing).
 const launch: LaunchSpec = {
@@ -525,9 +525,9 @@ const launch: LaunchSpec = {
     else if (p.access === 'admin') { safe = false; safeWhy = 'Admin can also change who has access to every topic. Reading needs only Subscriber.'; }
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds, lag, safe, safeWhy };
   },
-  kicker: 'New brief · Morris Freight',
+  kicker: 'New brief · Tycho Freight',
   twist: 'billing already reads billing-sub, and rush hour triples the load',
-  diagramLabel: "Morris Freight's pipeline. Dashed parts are not built yet.",
+  diagramLabel: "Tycho Freight's pipeline. Dashed parts are not built yet.",
   sim: (p, v) => pipeSim(launch, p, v),
   laneAxis: 'how late the map is',
   lanes: [
@@ -622,6 +622,6 @@ export const ingest: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'Morris Freight wants the whole thing, start to finish. I will be reading the bill.',
+  launchLine: 'Tycho Freight wants the whole thing, start to finish. I will be reading the bill.',
   cloud: ingestCloud,
 };

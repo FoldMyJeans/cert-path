@@ -156,7 +156,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               );
             })}
           </div>
-          <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Morris. Their order is right; the dollar amounts are not quotes.</p>
+          <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Tycho. Their order is right; the dollar amounts are not quotes.</p>
         </aside>
 
         <div className="stack">

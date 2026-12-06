@@ -15,12 +15,14 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillStyle = '#16181D'; g.fillRect(0, 0, W, H);
   const font = (w: number, s: number) => `${w} ${s}px Figtree, system-ui, sans-serif`;
   const x = 88;
-  // logo: four dots, last one dashed
-  g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 14, 120); g.lineTo(x + 150, 120); g.stroke();
-  [0, 1, 2].forEach(i => { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + 14 + i * 44, 120, 14, 0, Math.PI * 2); g.fill(); });
-  g.setLineDash([8, 6]); g.strokeStyle = '#5B8EF0'; g.lineWidth = 5; g.fillStyle = '#16181D';
-  g.beginPath(); g.arc(x + 146, 120, 14, 0, Math.PI * 2); g.fill(); g.stroke(); g.setLineDash([]);
-  g.fillStyle = '#FFFFFF'; g.font = font(800, 40); g.fillText('cert path', x + 190, 134);
+  // The Tycho mark, drawn at 2x its 48 unit grid: a T of three observations, the next one dashed below.
+  const m = (v: number) => v * 2, mx = x - 6, my = 70;
+  g.strokeStyle = '#FFFFFF'; g.lineWidth = 7; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(mx + m(8), my + m(14)); g.lineTo(mx + m(40), my + m(14)); g.moveTo(mx + m(24), my + m(14)); g.lineTo(mx + m(24), my + m(30)); g.stroke();
+  [8, 24, 40].forEach(c => { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(mx + m(c), my + m(14), 11, 0, Math.PI * 2); g.fill(); });
+  g.setLineDash([5, 3.6]); g.strokeStyle = '#6E9BF2'; g.lineWidth = 5.2;
+  g.beginPath(); g.arc(mx + m(24), my + m(37), 11, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); g.lineCap = 'butt';
+  g.fillStyle = '#FFFFFF'; g.font = font(800, 44); g.fillText('tycho', x + 108, 120);
 
   g.fillStyle = '#A3AAB5'; g.font = font(650, 30);
   g.fillText('A data engineering study game · fictional company', x, 270);
@@ -82,7 +84,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
     setImg(url);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'cert-path-launch.png';
+    a.download = 'tycho-launch.png';
     a.click();
     announce('Image ready. If the download did not start, right-click the image and save it.');
   };

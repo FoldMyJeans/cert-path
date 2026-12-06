@@ -7,7 +7,7 @@ export const cast: Record<Speaker, { name: string; role: string; fg: string; bg:
   priya: { name: 'Priya', role: 'CFO', fg: '#9D2E6B', bg: '#F9E3EF', wants: 'cheap' },
   theo: { name: 'Theo', role: 'Security', fg: '#334155', bg: '#E2E8F0', wants: 'locked down' },
   job: { name: 'The job', role: 'what the business needs', fg: '#16181D', bg: '#EEF1F5', wants: 'it works' },
-  ops: { name: 'On call', role: 'Morris operations', fg: '#16181D', bg: '#EEF1F5', wants: '' },
+  ops: { name: 'On call', role: 'Tycho operations', fg: '#16181D', bg: '#EEF1F5', wants: '' },
 };
 
 /** Flat geometric busts: circles and one body shape. */
@@ -25,12 +25,13 @@ export function Avatar({ who, size = 48 }: { who: Speaker; size?: number }) {
   );
 }
 
-export function Logo({ size = 46 }: { size?: number }) {
+/** The Tycho mark: three observations on the crossbar of a T, and the next one below, dashed, not observed yet. */
+export function Logo({ size = 30 }: { size?: number }) {
   return (
-    <svg width={size} height={size * 14 / 46} viewBox="0 0 46 14" aria-hidden="true">
-      <line x1="7" y1="7" x2="39" y2="7" stroke="#16181D" strokeWidth="2" />
-      <circle cx="7" cy="7" r="5" fill="#16181D" /><circle cx="18" cy="7" r="5" fill="#16181D" /><circle cx="29" cy="7" r="5" fill="#16181D" />
-      <circle cx="39" cy="7" r="5" fill="#F6F8FB" stroke="#2F6FEB" strokeWidth="2.5" strokeDasharray="3 2" />
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M8 14H40M24 14V30" stroke="#16181D" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="8" cy="14" r="5.5" fill="#16181D" /><circle cx="24" cy="14" r="5.5" fill="#16181D" /><circle cx="40" cy="14" r="5.5" fill="#16181D" />
+      <circle cx="24" cy="37" r="5.5" stroke="#2F6FEB" strokeWidth="2.6" strokeDasharray="2.5 1.82" />
     </svg>
   );
 }

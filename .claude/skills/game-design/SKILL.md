@@ -1,9 +1,9 @@
 ---
 name: game-design
-description: Design or review any cert path screen, level, Launch, incident or content item against the game's pillars and the research behind them. Use before designing a new level or screen, when reviewing a board or a build, when writing level content, and before calling anything done.
+description: Design or review any Tycho screen, level, Launch, incident or content item against the game's pillars and the research behind them. Use before designing a new level or screen, when reviewing a board or a build, when writing level content, and before calling anything done.
 ---
 
-# cert path game design
+# Tycho game design
 
 The decisions and their sources live in `docs/v2-design.md`. Visual rules live in `docs/design-system.md`, and motion rules in `docs/motion.md`. This skill is how to apply them.
 

@@ -35,7 +35,7 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <div>
-          <div className="small" style={{ fontWeight: 650 }}>{final ? 'Final review' : 'On call'} · Morris operations</div>
+          <div className="small" style={{ fontWeight: 650 }}>{final ? 'Final review' : 'On call'} · Tycho operations</div>
           <h1 className="h2" ref={h1} tabIndex={-1}>{done ? (queue.length ? 'Shift over' : 'Nothing on call') : `Incident ${i + 1} of ${queue.length}`}</h1>
         </div>
       </div>

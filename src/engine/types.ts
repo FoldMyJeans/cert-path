@@ -2,7 +2,7 @@
 
 export type Owner = 'job' | 'dana' | 'priya' | 'theo';
 
-/** A picture of Morris's cloud at one moment: what the diagram draws and what its counters say. */
+/** A picture of Tycho's cloud at one moment: what the diagram draws and what its counters say. */
 export interface Sim {
   nodes: SimNode[];
   edges: SimEdge[];
@@ -91,7 +91,7 @@ export interface Idea {
   idea: string;
   runnerUp: string;
   facts: string[];
-  /** The part added to Morris's cloud when the level is done. */
+  /** The part added to Tycho's cloud when the level is done. */
   part: string;
   incidents: IncidentVariant[];
   attempt: Attempt;
@@ -168,7 +168,7 @@ export interface LaunchSpec {
   laneAxis: string;
   /** One line for screen readers after a launch: "Live map is green." */
   outcome(v: Verdict): string;
-  /** Above the brief: "New brief · Morris Freight". */
+  /** Above the brief: "New brief · Tycho Freight". */
   kicker: string;
   /** The change since the levels, as one chip. */
   twist: string;
@@ -209,7 +209,7 @@ export interface Unit {
   changes?: ChangeOrder[];
   /** Who opens the launch and what they say on the path before it. */
   launchLine: string;
-  /** Morris's cloud for this unit: one diagram per lane, parts dashed until their level is done. */
+  /** Tycho's cloud for this unit: one diagram per lane, parts dashed until their level is done. */
   cloud(done: string[], launched: boolean): { title: string; sim: Sim }[];
 }
 

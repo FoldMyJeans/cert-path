@@ -1,10 +1,10 @@
-# cert-path (working name)
+# Tycho
 
-A free learning game for the Google Cloud Professional Data Engineer exam. You run the data at Morris, a fictional company that sells, ships, banks and plays. Something breaks, you find the cause, fix it, and build the system behind it.
+A free learning game for the Google Cloud Professional Data Engineer exam. You run the data at Tycho, a fictional company that sells, ships, banks and plays. Something breaks, you find the cause, fix it, and build the system behind it.
 
 It is not a question bank. Each level takes a few minutes: recall what is due, learn one idea by fixing a live incident, then spot the phrase in a scenario that decides the answer. Each unit ends in a launch, where you design a whole pipeline from blank and it is scored against every design that could have been built.
 
-**Play it:** https://foldmyjeans.github.io/cert-path/
+**Play it:** https://foldmyjeans.github.io/tycho/
 
 ## Status
 
@@ -36,7 +36,7 @@ npm test
 
 Product names follow Google's 2026 naming (for example Knowledge Catalog, Managed Service for Apache Airflow, Storage Write API). The exam guide may still use older names.
 
-Unofficial. Not affiliated with or endorsed by Google. Morris is a fictional company. Prices come from the game's own model, not quotes.
+Unofficial. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Prices come from the game's own model, not quotes.
 
 ## Licence
 

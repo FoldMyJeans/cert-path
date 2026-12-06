@@ -184,7 +184,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2 className="h2">Morris's cloud</h2>
+            <h2 className="h2">Tycho's cloud</h2>
             <span className="small">Dashed until you build it</span>
           </div>
           <Cloud unit={unit} done={s.levelsDone} launched={launched} design={r.best ?? r.last} />
@@ -194,8 +194,8 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
                 ? r.par ? 'Par. Nothing that passes all four costs less. Signed.'
                   : r.bestPassed === 4 ? 'It passes all four. One design costs less and still passes. Find it and I will sign.' : 'Some checks still fail. Fix those first, then we talk about money.'
                 : unit.launchLine)
-              : s.levelsDone.length === 0 ? 'Welcome to Morris. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
-                : 'Good. Every part you build stays running in Morris\'s cloud.'} />
+              : s.levelsDone.length === 0 ? 'Welcome to Tycho. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
+                : 'Good. Every part you build stays running in Tycho\'s cloud.'} />
           </div>
           {r.bestPassed === 4 && unit.changes?.length ? (
             <div className="card stack" style={{ gap: 10 }}>

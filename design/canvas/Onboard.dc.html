@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Morris's first incident</title>
+<title>Tycho's first incident</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -25,7 +25,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3p
 <header style="display: flex; align-items: center; gap: 24px; padding: 18px 40px; max-width: 1360px; width: 100%; margin: 0 auto; box-sizing: border-box">
   <a href="Home.dc.html" aria-label="Back to home" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: #16181D">
     <svg width="46" height="14" viewBox="0 0 46 14" aria-hidden="true"><line x1="7" y1="7" x2="39" y2="7" stroke="#16181D" stroke-width="2"/><circle cx="7" cy="7" r="5" fill="#16181D"/><circle cx="18" cy="7" r="5" fill="#16181D"/><circle cx="29" cy="7" r="5" fill="#16181D"/><circle cx="39" cy="7" r="5" fill="#F7F7F4" stroke="#16181D" stroke-width="2.5" stroke-dasharray="3 2"/></svg>
-    cert path
+    tycho
   </a>
   <div style="flex: 1; max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
     <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
@@ -123,7 +123,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16181D;outline-offset:3p
       <div style="display: flex; gap: 14px; align-items: flex-start">
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex: none"><rect width="56" height="56" rx="28" fill="#E0E7FF"/><circle cx="28" cy="11" r="5" fill="#4338CA"/><circle cx="28" cy="23" r="10" fill="#4338CA"/><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill="#4338CA"/></svg>
         <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 13px; font-weight: 650; color: #6A6A64">Dana, Morris's CEO</span>
+          <span style="font-size: 13px; font-weight: 650; color: #6A6A64">Dana, Tycho's CEO</span>
           <div style="background: #FFFFFF; border: 1px solid #E4E4DE; border-radius: 4px 20px 20px 20px; padding: 12px 14px; font-size: 20px; line-height: 36px">
             <sc-for list="{{words}}" as="w" hint-placeholder-count="18"><button class="wd" onClick="{{w.pick}}" style="{{w.style}}">{{w.text}}</button> </sc-for>
           </div>
@@ -270,7 +270,7 @@ class Component extends DCLogic {
     const cStyle = (tone) => 'font-size: 0.867em; line-height: 1.15; font-weight: 650; color: ' + (tone === 'good' ? '#17733A' : (tone === 'bad' ? '#B3261E' : '#767C85')) + ';';
     const warnSub = mode === 'split' && found;
     const labels = {
-      shop: ['Morris Market', 'Shop'], topic: ['Pub/Sub topic', 'orders'], sub: ['Subscription', 'orders-sub'],
+      shop: ['Tycho Market', 'Shop'], topic: ['Pub/Sub topic', 'orders'], sub: ['Subscription', 'orders-sub'],
       topic2: ['Pub/Sub topic', 'fin-orders'], sub2: ['Subscription', 'finance-sub'],
       dash: ['', 'Dashboard'], fin: ['', 'Finance'], fin2: ['', 'Finance'], fin3: ['', 'Finance']
     };
@@ -350,7 +350,7 @@ class Component extends DCLogic {
     return {
       steps,
       s1: step === 1, s2: step === 2, s3: step === 3,
-      statusText: isFixed ? 'Fixed' : 'Incident in Morris Market',
+      statusText: isFixed ? 'Fixed' : 'Incident in Tycho Market',
       statusStyle: 'display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: ' + (isFixed ? '#17733A' : '#B3261E') + ';',
       statusDot: 'width: 12px; height: 12px; border-radius: 50%; background: ' + (isFixed ? '#22915A' : '#E0483B') + '; box-shadow: 0 0 0 5px ' + (isFixed ? '#E3F4EA' : '#FCE4E1') + ';',
       title, caption,

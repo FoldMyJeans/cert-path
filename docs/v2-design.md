@@ -21,13 +21,13 @@ The real job of a data engineer, at game scale: read what the business needs, bu
 - **Core (seconds):** place a part, watch packets react, read the bill.
 - **Level (5 to 8 min):** incident (recall), try it then see it (new idea), find the clue, done.
 - **Unit (3 to 6 levels):** levels, then Launch: build from blank against four checks; the strip of every valid design invites Improve.
-- **Course (weeks):** Morris's cloud grows; finished Launches stay live and later incidents happen inside them (Factorio carry-over).
+- **Course (weeks):** Tycho's cloud grows; finished Launches stay live and later incidents happen inside them (Factorio carry-over).
 
 ## Level beats, revised
 1. **Incident (recall).** Auto-graded whenever the answer is a pick, a placement or a tap. Self grade only for free recall, after the player commits. One tap "sure / not sure" before the reveal (hypercorrection; feeds FSRS). Several surface variants per idea around one short deciding constraint, so wording cannot be memorised (Matuschak).
 2. **Try it, then see it (new idea).** The ask comes first and the player makes one graded attempt (Brilliant, Kapur). The simulation plays the attempt: a wrong part shows its consequence in the system. Then the right part and why it beats the runner up (feedback with the correct answer is what helps; Pashler 2005). Then the player places it, ungraded. An experienced player can skip the explanation; nothing is mandatory to watch (expertise reversal).
 3. **Find the clue.** Tap the phrase, then say whose concern it is: Dana (fast), Priya (cost), Theo (access) or the job itself. Answers are confirmed as a set, not one by one, with taps capped at 3 (Obra Dinn, Papers, Please). A wrong phrase explains why it does not decide the design.
-4. **Done.** One line per idea, the part added to Morris's cloud, and Continue.
+4. **Done.** One line per idea, the part added to Tycho's cloud, and Continue.
 
 ## Launch, revised
 - The four checks stay: works, fast enough, cheapest that works, least access. Each check has an owner: Dana fast, Priya cost, Theo access.

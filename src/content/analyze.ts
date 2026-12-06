@@ -20,7 +20,7 @@ const matview: Idea = {
   facts: ['F27', 'F29', 'F30'],
   part: 'a materialized view of on-time rate per region',
   attempt: {
-    setup: 'Morris Freight\'s shipper portal shows today\'s on-time rate per region. The panel runs the same query 30,000 times a day, each reading today\'s scans, about 12 GB. New scans arrive every second. The bill is about $2,000 a day.',
+    setup: 'Tycho Freight\'s shipper portal shows today\'s on-time rate per region. The panel runs the same query 30,000 times a day, each reading today\'s scans, about 12 GB. New scans arrive every second. The bill is about $2,000 a day.',
     ask: 'Dana wants it current within minutes. Priya wants the bill down. What do you add?',
     before: serve('scans', 'Same query', '12 GB each run', 'On-time panel', '$2,000 a day', 'bad', '30,000 runs a day, each a full read of today.'),
     options: [
@@ -77,7 +77,7 @@ const matview: Idea = {
       correct: 'biengine', why: 'BI Engine keeps data in memory and speeds up most dashboard queries, not just one query shape. A materialized view speeds up one query shape.' },
   ],
   clue: {
-    scenario: 'Morris Play\'s live leaderboard shows the top score per country. [[viewers]] reload it all day, and [[arrive]]. It must [[fresh]]. The team [[python]], and the board [[colour]].',
+    scenario: 'Tycho Play\'s live leaderboard shows the top score per country. [[viewers]] reload it all day, and [[arrive]]. It must [[fresh]]. The team [[python]], and the board [[colour]].',
     phrases: [
       { id: 'viewers', text: '50,000 players', owner: 'priya', why: 'The same query runs again and again. Reading a full table each time is what costs.' },
       { id: 'arrive', text: 'new scores arrive every second', owner: 'job', alt: 'priya', why: 'The table always changes, so the cache never helps.' },
@@ -98,7 +98,7 @@ const rowsec: Idea = {
   facts: ['F32', 'F34', 'F35', 'F36', 'F78'],
   part: 'a row-level access policy per shipper on parcels',
   attempt: {
-    setup: 'The portal opens to Morris Freight\'s 200 shippers. Each logs in with their own Google account, and Data Studio queries the parcels table with each viewer\'s own credentials. Some shippers will also query parcels with their own SQL. Each shipper must see only their own parcels.',
+    setup: 'The portal opens to Tycho Freight\'s 200 shippers. Each logs in with their own Google account, and Data Studio queries the parcels table with each viewer\'s own credentials. Some shippers will also query parcels with their own SQL. Each shipper must see only their own parcels.',
     ask: 'What do you set on parcels?',
     before: sim([n('t', 'parcels', '200 shippers'), n('r', 'Data Studio', 'viewer\'s credentials'), n('s', 'Each shipper', 'sees everything', 'bad')], [e('t', 'r', 2), e('r', 's', 2, 'bad')]),
     options: [
@@ -147,7 +147,7 @@ const rowsec: Idea = {
         { id: 'mask', label: 'Dynamic data masking with the Hash (SHA-256) rule; analysts get BigQuery Masked Reader', consequence: 'They see the same hash for the same email everywhere, so matching still works.', sim: sim([n('t', 'customers', 'email hashed', 'good'), n('a', 'Fraud analysts', 'match on hash', 'good')], [e('t', 'a', 2, 'good')]) },
       ],
       correct: 'mask', why: 'Masking shows a stand-in value instead of blocking the column. A hash keeps equal values equal, so matching works without revealing them.' },
-    { id: 'sec-authview', from: 'theo', report: 'Morris Bank\'s marketing team may see monthly totals per branch, never single payments. Payments live in another dataset.',
+    { id: 'sec-authview', from: 'theo', report: 'Tycho Bank\'s marketing team may see monthly totals per branch, never single payments. Payments live in another dataset.',
       ask: 'What do you share?',
       before: sim([n('t', 'payments', 'single payments'), n('a', 'Marketing', 'no access', 'idle')], [e('t', 'a', 0, 'idle')]),
       options: [
@@ -176,7 +176,7 @@ const rowsec: Idea = {
       correct: 'biglake', why: 'BigLake tables delegate access through a connection, so users need rights on the table, not the bucket. That lets row-level and column-level security cover files in Cloud Storage, including Parquet and Iceberg.' },
   ],
   clue: {
-    scenario: 'Morris Market opens its sales table to [[stores]]. Each [[ownrows]], and they [[sql]] in their own tools. The table [[size]] and [[eu]].',
+    scenario: 'Tycho Market opens its sales table to [[stores]]. Each [[ownrows]], and they [[sql]] in their own tools. The table [[size]] and [[eu]].',
     phrases: [
       { id: 'ownrows', text: 'store manager may see only their store\'s rows', owner: 'theo', why: 'Rows filtered by who is asking: a row-level access policy.' },
       { id: 'sql', text: 'write their own SQL', owner: 'theo', alt: 'job', why: 'A filter in a dashboard would not protect anything. The table itself must filter.' },
@@ -226,7 +226,7 @@ const bqml: Idea = {
         { id: 'forecast', label: 'A built-in time series forecast in BigQuery', consequence: 'AI.FORECAST with the TimesFM model needs no training; ARIMA_PLUS trains one model per depot. Both give 14 days with ranges.', sim: sim([n('t', 'daily counts'), n('m', 'ARIMA_PLUS', '14 day forecast', 'good')], [e('t', 'm', 2, 'good')]) },
       ],
       correct: 'forecast', why: 'Forecasting a number over time is a time series job. In BigQuery, AI.FORECAST runs the built-in TimesFM model with no training, or ARIMA_PLUS trains on the data and ML.FORECAST reads the future.' },
-    { id: 'ml-custom', from: 'ops', report: 'Morris Play\'s team wants to train its own PyTorch model on match replays, on GPUs.',
+    { id: 'ml-custom', from: 'ops', report: 'Tycho Play\'s team wants to train its own PyTorch model on match replays, on GPUs.',
       ask: 'Where does it train?',
       before: sim([n('t', 'match replays'), n('m', 'Training', 'not set', undefined, true)], [e('t', 'm', 0, 'idle')]),
       options: [
@@ -246,7 +246,7 @@ const bqml: Idea = {
       correct: 'evaluate', why: 'ML.EVALUATE scores a model before you trust it. ML.PREDICT uses it.' },
   ],
   clue: {
-    scenario: 'Morris Bank wants to flag [[fraud]] as they come in. [[history]] sits in BigQuery, each marked fraud or not. The analysts [[sql]]. The bank [[size]] and [[branches]].',
+    scenario: 'Tycho Bank wants to flag [[fraud]] as they come in. [[history]] sits in BigQuery, each marked fraud or not. The analysts [[sql]]. The bank [[size]] and [[branches]].',
     phrases: [
       { id: 'fraud', text: 'card payments likely to be fraud', owner: 'job', why: 'A yes or no for each payment: a classification model, not a forecast.' },
       { id: 'history', text: 'Five years of payments', owner: 'job', alt: 'priya', why: 'Labelled data already in BigQuery: train where it lives.' },
@@ -268,9 +268,9 @@ const sharing: Idea = {
   part: 'a BigQuery sharing listing for Kestrel Retail',
   attempt: {
     key: 'sharing-b',
-    setup: 'Kestrel Retail, a big shipper in another organization, wants its delivery stats in its own BigQuery project. Morris keeps Kestrel\'s stats in a dataset of their own. The stats must stay current, and Kestrel must not copy them out.',
+    setup: 'Kestrel Retail, a big shipper in another organization, wants its delivery stats in its own BigQuery project. Tycho keeps Kestrel\'s stats in a dataset of their own. The stats must stay current, and Kestrel must not copy them out.',
     ask: 'How do you share them?',
-    before: sim([n('o', 'kestrel_stats', 'Morris project'), n('k', 'Kestrel project', 'nothing yet', undefined, true)], [e('o', 'k', 0, 'idle')]),
+    before: sim([n('o', 'kestrel_stats', 'Tycho project'), n('k', 'Kestrel project', 'nothing yet', undefined, true)], [e('o', 'k', 0, 'idle')]),
     options: [
       { id: 'copy', label: 'Copy the dataset to Kestrel\'s project every night',
         consequence: 'Current only as of last night, a second copy to store, and once it is theirs nothing stops them copying it on.',
@@ -287,7 +287,7 @@ const sharing: Idea = {
     why: 'BigQuery sharing gives the subscriber a read-only linked dataset: no copy, always current, the subscriber pays for its queries, and the publisher can block copy and export. A plain grant is live too, but cannot stop copies. A nightly copy is stale and out of your hands.',
   },
   incidents: [
-    { id: 'share-internal', from: 'theo', report: 'Morris\'s own finance team, in the same organization, needs to read the freight_stats dataset. Nothing more.',
+    { id: 'share-internal', from: 'theo', report: 'Tycho\'s own finance team, in the same organization, needs to read the freight_stats dataset. Nothing more.',
       ask: 'What do you grant?',
       before: sim([n('o', 'freight_stats'), n('f', 'Finance', 'no access', 'idle')], [e('o', 'f', 0, 'idle')]),
       options: [
@@ -305,7 +305,7 @@ const sharing: Idea = {
         { id: 'grant', label: 'Data Viewer on the payments dataset', consequence: 'Live as well, so not today\'s state for long.', sim: sim([n('o', 'payments'), n('a', 'Auditor', 'keeps changing', 'bad')], [e('o', 'a', 2, 'bad')]) },
       ],
       correct: 'copy', why: 'Sharing and grants are live. When the point is a frozen state, take a table snapshot.' },
-    { id: 'share-cleanroom', from: 'theo', report: 'Morris Market and a bank want to count customers they have in common. Neither may see the other\'s customer list.',
+    { id: 'share-cleanroom', from: 'theo', report: 'Tycho Market and a bank want to count customers they have in common. Neither may see the other\'s customer list.',
       ask: 'What fits?',
       before: sim([n('o', 'Market customers'), n('b', 'Bank customers'), n('c', 'Common count', 'unknown', undefined, true)], [e('o', 'c', 0, 'idle'), e('b', 'c', 0, 'idle')]),
       options: [
@@ -314,20 +314,20 @@ const sharing: Idea = {
         { id: 'cleanroom', label: 'A data clean room in BigQuery sharing', consequence: 'Each side adds its data. Only the agreed counts come out.', sim: sim([n('o', 'Market customers'), n('b', 'Bank customers'), n('c', 'Clean room', 'counts only', 'good')], [e('o', 'c', 2, 'good'), e('b', 'c', 2, 'good')]) },
       ],
       correct: 'cleanroom', why: 'A data clean room lets parties combine data and get agreed results, without either reading the other\'s rows.' },
-    { id: 'share-cost', from: 'priya', report: 'Kestrel asks who pays when its analysts query the linked dataset Morris shared.',
+    { id: 'share-cost', from: 'priya', report: 'Kestrel asks who pays when its analysts query the linked dataset Tycho shared.',
       ask: 'Who pays for what?',
-      before: sim([n('o', 'kestrel_stats', 'Morris'), n('k', 'Linked dataset', 'Kestrel')], [e('o', 'k', 2)]),
+      before: sim([n('o', 'kestrel_stats', 'Tycho'), n('k', 'Linked dataset', 'Kestrel')], [e('o', 'k', 2)]),
       options: [
-        { id: 'pubpays', label: 'Morris pays for everything', consequence: 'Morris pays storage, but not Kestrel\'s queries.', sim: sim([n('o', 'Morris', 'storage'), n('k', 'Kestrel', 'queries?')], [e('o', 'k', 2, 'warn')]) },
-        { id: 'subpays', label: 'Morris pays for storage; Kestrel pays for its own queries', consequence: 'That is the split. Kestrel\'s project runs and pays for the queries.', sim: sim([n('o', 'Morris', 'pays storage', 'good'), n('k', 'Kestrel', 'pays queries', 'good')], [e('o', 'k', 2, 'good')]) },
-        { id: 'free', label: 'Nobody: shared data is free', consequence: 'Storage and queries are billed as usual, to different sides.', sim: sim([n('o', 'Morris', 'storage'), n('k', 'Kestrel', 'queries')], [e('o', 'k', 2, 'warn')]) },
+        { id: 'pubpays', label: 'Tycho pays for everything', consequence: 'Tycho pays storage, but not Kestrel\'s queries.', sim: sim([n('o', 'Tycho', 'storage'), n('k', 'Kestrel', 'queries?')], [e('o', 'k', 2, 'warn')]) },
+        { id: 'subpays', label: 'Tycho pays for storage; Kestrel pays for its own queries', consequence: 'That is the split. Kestrel\'s project runs and pays for the queries.', sim: sim([n('o', 'Tycho', 'pays storage', 'good'), n('k', 'Kestrel', 'pays queries', 'good')], [e('o', 'k', 2, 'good')]) },
+        { id: 'free', label: 'Nobody: shared data is free', consequence: 'Storage and queries are billed as usual, to different sides.', sim: sim([n('o', 'Tycho', 'storage'), n('k', 'Kestrel', 'queries')], [e('o', 'k', 2, 'warn')]) },
       ],
       correct: 'subpays', why: 'In BigQuery sharing the publisher pays to store the data and the subscriber pays for the queries it runs.' },
   ],
   clue: {
-    scenario: 'Morris Play sells match stats to [[studios]]. Each studio [[own]], and the stats [[current]]. [[noexport]]. The stats are [[size]] and [[japan]].',
+    scenario: 'Tycho Play sells match stats to [[studios]]. Each studio [[own]], and the stats [[current]]. [[noexport]]. The stats are [[size]] and [[japan]].',
     phrases: [
-      { id: 'studios', text: 'game studios outside Morris', owner: 'theo', why: 'Other organizations: a listing, not a grant inside your own.' },
+      { id: 'studios', text: 'game studios outside Tycho', owner: 'theo', why: 'Other organizations: a listing, not a grant inside your own.' },
       { id: 'current', text: 'must always be current', owner: 'dana', why: 'That rules out nightly copies.' },
       { id: 'noexport', text: 'No studio may export them', owner: 'theo', why: 'A listing can set data egress restrictions that block copy and export. A grant cannot.' },
       { id: 'own', text: 'queries from its own project', owner: null, why: 'True of every option. It does not decide.' },
@@ -369,7 +369,7 @@ function portalSim(p: Picks, v: Verdict | null): Sim {
 // Game prices: monthly, scaled for 3,000 portal loads a day. Their order follows the price pages; the amounts are not quotes.
 // Twist over the levels: row-level access policies turn off materialized view and BI Engine speedups, so the level 2 answer is not par.
 const launch: LaunchSpec = {
-  brief: 'Morris Freight opens a portal to its 200 shippers: 3,000 loads a day. One Data Studio report serves them all, and each shipper logs in with their own Google account. Each sees, for their own parcels only, today\'s on-time rate and a flag on parcels likely to be late. Some shippers also query the data with their own SQL.',
+  brief: 'Tycho Freight opens a portal to its 200 shippers: 3,000 loads a day. One Data Studio report serves them all, and each shipper logs in with their own Google account. Each sees, for their own parcels only, today\'s on-time rate and a flag on parcels likely to be late. Some shippers also query the data with their own SQL.',
   checks: {
     job: 'Today\'s on-time rate, and a late flag on each parcel at risk.',
     dana: 'The on-time rate is never more than a few minutes old.',
@@ -431,9 +431,9 @@ const launch: LaunchSpec = {
     const lane = empty ? 'empty' : !job ? 'noflags' : !fast ? 'stale' : safe ? 'ok' : 'leak';
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane };
   },
-  kicker: 'New brief · Morris Freight shipper portal',
+  kicker: 'New brief · Tycho Freight shipper portal',
   twist: 'row-level access policies switch off materialized view and BI Engine speedups',
-  diagramLabel: "Morris Freight's shipper portal. Dashed parts are not built yet.",
+  diagramLabel: "Tycho Freight's shipper portal. Dashed parts are not built yet.",
   sim: (p, v) => portalSim(p, v),
   laneAxis: 'what each shipper actually gets',
   lanes: [
@@ -512,12 +512,12 @@ function analyzeCloud(done: string[], _launched: boolean): { title: string; sim:
   };
   const kestrel: Sim = {
     nodes: [
-      n('o', 'kestrel_stats', 'Morris project'),
+      n('o', 'kestrel_stats', 'Tycho project'),
       n('k', 'Kestrel Retail', l4 ? 'linked dataset, live' : 'waiting', l4 ? 'good' : undefined, !l4),
     ],
     edges: [e('o', 'k', l4 ? 2 : 0, l4 ? 'good' : 'idle', l4 ? 'no copy' : undefined)],
   };
-  return [{ title: 'Morris Freight, shipper portal', sim: portal }, { title: 'Kestrel Retail', sim: kestrel }];
+  return [{ title: 'Tycho Freight, shipper portal', sim: portal }, { title: 'Kestrel Retail', sim: kestrel }];
 }
 
 // ---------- Change orders: one fact changes after the launch passes ----------
@@ -551,6 +551,6 @@ export const analyze: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'Morris Freight is opening a portal to its shippers. Live numbers, late flags, and nobody sees anybody else\'s parcels.',
+  launchLine: 'Tycho Freight is opening a portal to its shippers. Live numbers, late flags, and nobody sees anybody else\'s parcels.',
   cloud: analyzeCloud,
 };

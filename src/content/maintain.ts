@@ -31,7 +31,7 @@ const orchestrate: Idea = {
   part: 'a nightly billing DAG in Managed Service for Apache Airflow',
   attempt: {
     key: 'orchestrate-c',
-    setup: 'Morris Freight\'s nightly billing has five steps: wait for a partner\'s fuel-rate file, load it, price parcels in Spark, build invoices in BigQuery, email shippers. Pricing runs on Managed Service for Apache Spark. The file lands any time from midnight to 5 am. Finance often asks to rerun billing for a past night.',
+    setup: 'Tycho Freight\'s nightly billing has five steps: wait for a partner\'s fuel-rate file, load it, price parcels in Spark, build invoices in BigQuery, email shippers. Pricing runs on Managed Service for Apache Spark. The file lands any time from midnight to 5 am. Finance often asks to rerun billing for a past night.',
     ask: 'What runs the steps?',
     before: chain([['fuel file', 'midnight to 5 am'], ['Load'], ['Spark pricing'], ['Invoices'], ['Email', 'no plan']], 'idle'),
     options: [
@@ -65,7 +65,7 @@ const orchestrate: Idea = {
       options: [
         { id: 'airflow', label: 'A DAG in Managed Service for Apache Airflow', consequence: 'Airflow is built for batch, with seconds between tasks and an environment that runs all day.', sim: chain([['Sign up'], ['Airflow'], ['Account', 'seconds later'], ['Welcome', 'slow']], 'warn') },
         { id: 'scheduled', label: 'A scheduled job every 15 minutes', consequence: 'New shippers wait up to 15 minutes for an account.', sim: chain([['Sign up'], ['Every 15 min'], ['Welcome', 'late']], 'bad') },
-        { id: 'workflows', label: 'Workflows, started by the sign-up', consequence: 'Each call follows the last within milliseconds, and Morris pays per step, nothing while idle.', sim: chain([['Sign up'], ['Workflows', 'per step'], ['Account'], ['Prices'], ['Welcome', 'in seconds']], 'good') },
+        { id: 'workflows', label: 'Workflows, started by the sign-up', consequence: 'Each call follows the last within milliseconds, and Tycho pays per step, nothing while idle.', sim: chain([['Sign up'], ['Workflows', 'per step'], ['Account'], ['Prices'], ['Welcome', 'in seconds']], 'good') },
       ],
       correct: 'workflows', why: 'Workflows chains HTTP services with millisecond latency and bills per step, with no idle cost. Airflow is for batch data pipelines.' },
     { id: 'orch-retry', from: 'dana', report: 'Last night the pricing task failed once at 2 am when an API timed out. A manual rerun at 8 worked. Invoices went out late.',
@@ -106,7 +106,7 @@ const orchestrate: Idea = {
       correct: 'dataform', why: 'Dataform manages SQL workflows in BigQuery: dependencies between SQL files, assertions on the data, and version control. Airflow earns its place when steps span services.' },
   ],
   clue: {
-    scenario: 'Morris Market\'s nightly stock refresh runs [[steps]] across Cloud Storage, Spark and BigQuery. Each [[waits]], and a supplier file [[random]]. The team [[laptops]] and [[lyon]].',
+    scenario: 'Tycho Market\'s nightly stock refresh runs [[steps]] across Cloud Storage, Spark and BigQuery. Each [[waits]], and a supplier file [[random]]. The team [[laptops]] and [[lyon]].',
     phrases: [
       { id: 'steps', text: 'six steps', owner: 'job', why: 'Many steps across services: a pipeline to orchestrate, not one query.' },
       { id: 'waits', text: 'step needs the one before it to succeed', owner: 'job', alt: 'dana', why: 'Dependencies between tasks are what a DAG describes.' },
@@ -128,7 +128,7 @@ const capacity: Idea = {
   part: 'a reservation for the invoice build',
   attempt: {
     key: 'capacity-b',
-    setup: 'Morris\'s invoice build shares one Enterprise edition reservation with 80 analysts. On busy nights their queries take the slots, and invoices finish after the 7 am deadline. Finance wants the analysts\' bill to stay predictable.',
+    setup: 'Tycho\'s invoice build shares one Enterprise edition reservation with 80 analysts. On busy nights their queries take the slots, and invoices finish after the 7 am deadline. Finance wants the analysts\' bill to stay predictable.',
     ask: 'What do you change?',
     before: slots('One reservation', '500 slots', 'Invoice build', 'done 8:40 am', 'bad', '80 analysts', 'busy all night', 'warn'),
     options: [
@@ -150,11 +150,11 @@ const capacity: Idea = {
     why: 'A reservation of its own, with a baseline, guarantees the deadline its slots, and idle slots still flow to other reservations. Moving analysts to on-demand works too, at an open-ended price.',
   },
   incidents: [
-    { id: 'cap-spiky', from: 'priya', report: 'Morris Play\'s analytics project runs a few queries a month, each under 1 TiB. Its 200-slot reservation sits idle 95% of the time.',
+    { id: 'cap-spiky', from: 'priya', report: 'Tycho Play\'s analytics project runs a few queries a month, each under 1 TiB. Its 200-slot reservation sits idle 95% of the time.',
       ask: 'What should it use?',
       before: slots('200-slot reservation', 'idle 95%', 'Play analytics', 'few queries', 'warn', 'Bill', 'every hour', 'bad'),
       options: [
-        { id: 'reservation', label: 'Keep the reservation', consequence: 'Morris keeps paying for slots nobody uses.', sim: slots('Reservation', 'idle 95%', 'Play analytics', 'fine', 'good', 'Bill', 'every hour', 'bad') },
+        { id: 'reservation', label: 'Keep the reservation', consequence: 'Tycho keeps paying for slots nobody uses.', sim: slots('Reservation', 'idle 95%', 'Play analytics', 'fine', 'good', 'Bill', 'every hour', 'bad') },
         { id: 'ondemand', label: 'On-demand pricing', consequence: 'Each query bills for the bytes it scans. Idle months cost almost nothing.', sim: slots('On-demand', 'per TiB', 'Play analytics', 'fine', 'good', 'Bill', 'only when used', 'good') },
         { id: 'batch', label: 'Batch priority for every query', consequence: 'Priority does not change what the idle reservation costs.', sim: slots('Reservation', 'idle 95%', 'Play analytics', 'slower', 'warn', 'Bill', 'every hour', 'bad') },
       ],
@@ -191,7 +191,7 @@ const capacity: Idea = {
       before: slots('Spark cluster', 'up 24 hours', 'Nightly job', '2 hours', 'good', 'Bill', '22 idle hours', 'bad'),
       options: [
         { id: 'cluster', label: 'Keep the cluster: it starts jobs faster', consequence: 'Twenty-two idle hours are billed, every day.', sim: slots('Spark cluster', 'up 24 hours', 'Nightly job', '2 hours', 'good', 'Bill', '22 idle hours', 'bad') },
-        { id: 'serverless', label: 'Serverless batches on Managed Service for Apache Spark', consequence: 'No cluster to keep. Morris pays for the job while it runs.', sim: slots('Serverless Spark', 'per job', 'Nightly job', '2 hours', 'good', 'Bill', 'only while running', 'good') },
+        { id: 'serverless', label: 'Serverless batches on Managed Service for Apache Spark', consequence: 'No cluster to keep. Tycho pays for the job while it runs.', sim: slots('Serverless Spark', 'per job', 'Nightly job', '2 hours', 'good', 'Bill', 'only while running', 'good') },
         { id: 'morebase', label: 'A bigger cluster, to finish sooner', consequence: 'It finishes sooner and still sits idle most of the day, now bigger.', sim: slots('Bigger cluster', 'up 24 hours', 'Nightly job', '1 hour', 'good', 'Bill', 'higher', 'bad') },
       ],
       correct: 'serverless', why: 'Serverless Spark bills for the job\'s run time; a cluster bills while it is up. For a short nightly job, run it serverless or on a cluster made for the job and deleted after.' },
@@ -206,7 +206,7 @@ const capacity: Idea = {
       correct: 'enterprise', why: 'Editions set features, not only price. Standard edition has no BigQuery ML, BI Engine, CMEK or fine-grained security such as row-level access policies. Enterprise edition has them.' },
   ],
   clue: {
-    scenario: 'Morris Bank\'s [[risk]]. It shares a reservation with [[analysts]], who [[night]]. The bank [[euros]] and [[zones]].',
+    scenario: 'Tycho Bank\'s [[risk]]. It shares a reservation with [[analysts]], who [[night]]. The bank [[euros]] and [[zones]].',
     phrases: [
       { id: 'risk', text: 'risk report must finish by 6 am', owner: 'dana', why: 'A deadline is what a reservation of its own protects.' },
       { id: 'analysts', text: '60 analysts', owner: 'job', why: 'Other work in the same reservation competes for the slots.' },
@@ -228,7 +228,7 @@ const monitor: Idea = {
   part: 'an alerting policy on backlog age',
   attempt: {
     key: 'monitor-b',
-    setup: 'Morris Freight\'s streaming job reads parcel scans from a Pub/Sub subscription. Last night it stalled at 1 am without writing an error. Nobody noticed until the 9 am standup.',
+    setup: 'Tycho Freight\'s streaming job reads parcel scans from a Pub/Sub subscription. Last night it stalled at 1 am without writing an error. Nobody noticed until the 9 am standup.',
     ask: 'What makes sure someone knows within 15 minutes next time?',
     before: watch('Pub/Sub backlog', '8 hours old', 'Nothing', 'watching', 'On-call', 'asleep', 'bad'),
     options: [
@@ -294,7 +294,7 @@ const monitor: Idea = {
       correct: 'drain', why: 'Drain stops reading and finishes processing buffered data before the job ends. Cancel stops at once and can lose data in flight.' },
   ],
   clue: {
-    scenario: 'Morris Play\'s match stream [[stalls]] some nights, and [[nobody]]. Old messages [[lost]]. The pipeline [[java]] and [[players]].',
+    scenario: 'Tycho Play\'s match stream [[stalls]] some nights, and [[nobody]]. Old messages [[lost]]. The pipeline [[java]] and [[players]].',
     phrases: [
       { id: 'stalls', text: 'stalls without an error', owner: 'job', why: 'No error means no log line to alert on. Watch the backlog itself.' },
       { id: 'nobody', text: 'nobody watches screens at 3 am', owner: 'dana', why: 'A dashboard needs a viewer. An alert finds one.' },
@@ -316,7 +316,7 @@ const recover: Idea = {
   part: 'time travel on the invoices dataset',
   attempt: {
     key: 'recover-e',
-    setup: 'Yesterday at 4 pm a script ran DELETE ... WHERE TRUE on Morris\'s invoices table. 3 million rows are gone. The dataset keeps the default time travel window. The last table snapshot is from Sunday.',
+    setup: 'Yesterday at 4 pm a script ran DELETE ... WHERE TRUE on Tycho\'s invoices table. 3 million rows are gone. The dataset keeps the default time travel window. The last table snapshot is from Sunday.',
     ask: 'How do you get the rows back?',
     before: chain([['invoices', '0 rows'], ['Shippers', 'no invoices']], 'bad'),
     options: [
@@ -353,7 +353,7 @@ const recover: Idea = {
         { id: 'snapshot', label: 'A table snapshot just before the change, set to expire in 30 days', consequence: 'A read-only copy of the ledger as it was, billed only for rows that later change.', sim: chain([['ledger'], ['Snapshot', 'before the change'], ['Theo', '30 days back']], 'good') },
       ],
       correct: 'snapshot', why: 'For recovery points older than the time travel window, keep table snapshots on a schedule, with an expiration.' },
-    { id: 'rec-zone', from: 'dana', report: 'Morris\'s Cloud SQL order database must keep running through a zone outage, with no manual steps.',
+    { id: 'rec-zone', from: 'dana', report: 'Tycho\'s Cloud SQL order database must keep running through a zone outage, with no manual steps.',
       ask: 'What do you configure?',
       before: chain([['Orders app'], ['Cloud SQL', 'one zone'], ['Zone outage', 'down']], 'bad'),
       options: [
@@ -362,7 +362,7 @@ const recover: Idea = {
         { id: 'backup', label: 'Nightly backups', consequence: 'A restore takes a person and hours, and loses the day\'s orders.', sim: chain([['Orders app'], ['Backup', 'last night'], ['Orders', 'hours down']], 'bad') },
       ],
       correct: 'ha', why: 'A Cloud SQL regional instance keeps a standby in another zone and fails over automatically. Read replicas do not fail over on their own.' },
-    { id: 'rec-region', from: 'theo', report: 'The whole region holding Morris\'s Cloud SQL database is down for hours. High availability failed over inside it, which did not help.',
+    { id: 'rec-region', from: 'theo', report: 'The whole region holding Tycho\'s Cloud SQL database is down for hours. High availability failed over inside it, which did not help.',
       ask: 'What brings orders back?',
       before: chain([['Orders app'], ['Region', 'down'], ['Orders', 'down']], 'bad'),
       options: [
@@ -373,7 +373,7 @@ const recover: Idea = {
       correct: 'promote', why: 'High availability covers a zone. For a region, promote a cross-region replica. Replication is asynchronous, so a little recent data can be lost.' },
   ],
   clue: {
-    scenario: 'At Morris Market, [[yesterday]] an analyst [[overwrote]] the prices table. The dataset [[window]]. The table [[size]] and is [[colour]] in the console.',
+    scenario: 'At Tycho Market, [[yesterday]] an analyst [[overwrote]] the prices table. The dataset [[window]]. The table [[size]] and is [[colour]] in the console.',
     phrases: [
       { id: 'yesterday', text: 'yesterday afternoon', owner: 'job', why: 'Inside the time travel window: read the table as it was.' },
       { id: 'overwrote', text: 'accidentally overwrote', owner: 'theo', alt: 'job', why: 'An overwrite is a change time travel can undo.' },
@@ -416,7 +416,7 @@ function billingSim(p: Picks, v: Verdict | null): Sim {
 // Game prices: monthly, scaled for one nightly run. Their order follows the price pages; the amounts are not quotes.
 // Twist over the levels: the fuel file is now always in by 4 am, so the chain only waits on its own steps and Workflows is enough.
 const launch: LaunchSpec = {
-  brief: 'Every night Morris Freight bills 4,000 shippers. A partner\'s fuel-rate file is always in by 4 am. Then a Managed Service for Apache Spark job prices each parcel, and BigQuery builds the invoices, which must be out by 7 am. Eighty analysts query the same BigQuery all night.',
+  brief: 'Every night Tycho Freight bills 4,000 shippers. A partner\'s fuel-rate file is always in by 4 am. Then a Managed Service for Apache Spark job prices each parcel, and BigQuery builds the invoices, which must be out by 7 am. Eighty analysts query the same BigQuery all night.',
   checks: {
     job: 'Invoices priced with that night\'s fuel rates, every step after the one before it.',
     dana: 'Out by 7 am, even on busy nights. If a run fails, on-call hears in time to rerun it.',
@@ -464,9 +464,9 @@ const launch: LaunchSpec = {
     const lane = !job ? 'wrong' : !fast ? 'late' : safe ? 'ok' : 'noundo';
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane };
   },
-  kicker: 'New brief · Morris Freight nightly billing',
+  kicker: 'New brief · Tycho Freight nightly billing',
   twist: 'the fuel file is now always in by 4 am',
-  diagramLabel: "Morris Freight's nightly billing run. Dashed parts are not built yet.",
+  diagramLabel: "Tycho Freight's nightly billing run. Dashed parts are not built yet.",
   sim: (p, v) => billingSim(p, v),
   laneAxis: 'what the shippers get in the morning',
   lanes: [
@@ -547,7 +547,7 @@ function maintainCloud(done: string[], _launched: boolean): { title: string; sim
     ],
     edges: [e('m', 'c', l3 ? 2 : 0, l3 ? 'good' : 'idle')],
   };
-  return [{ title: 'Morris Freight, nightly billing', sim: billing }, { title: 'Safety net', sim: safety }];
+  return [{ title: 'Tycho Freight, nightly billing', sim: billing }, { title: 'Safety net', sim: safety }];
 }
 
 // ---------- Change orders: one fact changes after the launch passes ----------
@@ -574,6 +574,6 @@ export const maintain: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'Morris Freight bills every shipper overnight. Right totals, out by seven, and a way back from a bad night.',
+  launchLine: 'Tycho Freight bills every shipper overnight. Right totals, out by seven, and a way back from a bad night.',
   cloud: maintainCloud,
 };

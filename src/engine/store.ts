@@ -1,12 +1,14 @@
 import type { GameState } from './game';
 import { fresh } from './game';
 
-const KEY = 'certpath.v1';
+const KEY = 'tycho.v1';
+// The game was called cert path before it was Tycho. Its saves still load.
+const OLD_KEY = 'certpath.v1';
 
 /** Progress lives on this computer only. A bad or old save starts fresh instead of crashing. */
 export function load(): GameState {
   try {
-    const raw = globalThis.localStorage?.getItem(KEY);
+    const raw = globalThis.localStorage?.getItem(KEY) ?? globalThis.localStorage?.getItem(OLD_KEY);
     if (!raw) return fresh();
     const s = JSON.parse(raw) as GameState & { launch?: GameState['launches'][string] };
     if (s.version !== 1) return fresh();
@@ -27,5 +29,5 @@ export function save(s: GameState): void {
 }
 
 export function wipe(): void {
-  try { globalThis.localStorage?.removeItem(KEY); } catch { /* nothing to do */ }
+  try { globalThis.localStorage?.removeItem(KEY); globalThis.localStorage?.removeItem(OLD_KEY); } catch { /* nothing to do */ }
 }

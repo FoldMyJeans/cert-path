@@ -121,14 +121,14 @@ export function App() {
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">
-        <button type="button" className="brand" onClick={() => go(s.onboarded ? 'path' : '')} aria-label="cert path, home"><Logo />cert path</button>
+        <button type="button" className="brand" onClick={() => go(s.onboarded ? 'path' : '')} aria-label="Tycho, home"><Logo />tycho</button>
         <span className="grow" />
         {!inPlay && <button type="button" className="iconbtn" aria-label="Settings" onClick={() => setSettings(true)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
         </button>}
       </header>
       <main>{screen}</main>
-      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Morris is a fictional company. Progress is kept on this device only.</footer>
+      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device only.</footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); setS(G.fresh()); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>
