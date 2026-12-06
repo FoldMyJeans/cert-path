@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tycho faceted moose</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800;900&family=Archivo:wdth,wght@125,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EEF1F5;font-family:Figtree,sans-serif;color:#16181D;padding:20px}
+.card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E1E5EC;display:flex;align-items:stretch;margin-bottom:14px}
+.big{width:320px;height:320px;display:flex;align-items:center;justify-content:center;flex:none}
+.lt{background:#F6F8FB}.dk{background:#16181D}.bl{background:#2F6FEB}
+.px{display:flex;gap:16px;align-items:center;padding:16px;flex-wrap:wrap}
+.lock{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cap{font-weight:900;letter-spacing:.32em;font-size:30px;margin-right:-.32em}
+.wide{font-family:Archivo;font-stretch:125%;font-weight:800;letter-spacing:.22em;font-size:26px;margin-right:-.22em}
+</style></head><body><div id="f"></div>
+<script type="module">
+import { facetMoose, starMoose, minMoose } from './facet.js';
+import { sweptMoose } from './swept.js';
+import { curveMoose } from './curve.js';
+import { letterMoose } from './letters.js';
+import { hiddenMoose } from './hidden.js';
+import { tyMoose } from './ty.js';
+import { tyMoose2 } from './ty2.js';
+const L = { ink: '#16181D', bg: '#F6F8FB', blue: '#2F6FEB' };
+const D = { ink: '#F6F8FB', bg: '#16181D', blue: '#6E9BF2' };
+const B = { ink: '#FFFFFF', bg: '#2F6FEB', blue: '#16181D' };
+const DI = { ink: '#F6F8FB', bg: '#16181D', blue: '#6E9BF2' };
+const q = new URLSearchParams(location.search);
+const variants = {
+  tine: (c, s) => facetMoose({ ...c, highlight: 'tine' }, s),
+  eye: (c, s) => facetMoose({ ...c, highlight: 'eye' }, s),
+  plain: (c, s) => facetMoose({ ...c, highlight: 'none' }, s),
+  solid: (c, s) => facetMoose({ ...c, highlight: 'tine', solid: true }, s),
+  combo: (c, s) => facetMoose({ ...c, highlight: 'tine', solid: s < 40 }, s),
+  stars: (c, s) => starMoose(c, s),
+  min: (c, s) => minMoose({ ...c, solid: s < 40 }, s),
+  minNoNose: (c, s) => minMoose({ ...c, nose: false, solid: s < 40 }, s),
+  minGaps: (c, s) => minMoose({ ...c }, s),
+  c1: (c, s) => curveMoose({ ...c, blueTip: true }, s),
+  c2: (c, s) => curveMoose({ ...c, nose: 'nostrils', blueTip: true }, s),
+  c3: (c, s) => curveMoose({ ...c, nose: 'nostrils' }, s),
+  L1: (c, s) => letterMoose({ ...c, v: 1, blueO: true }, s),
+  L2: (c, s) => letterMoose({ ...c, v: 2, blueO: true, cap: 'butt' }, s),
+  h1: (c, s) => hiddenMoose({ ...c, blueTip: true }, s),
+  h2: (c, s) => hiddenMoose({ ...c, blueO: true }, s),
+  h3: (c, s) => hiddenMoose({ ...c, blueTip: true, ears: true }, s),
+  u1: (c, s) => hiddenMoose({ ...c, blueTip: true, uMuzzle: true, stemEnd: 80 }, s),
+  u2: (c, s) => hiddenMoose({ ...c, blueTip: true, uMuzzle: true, stemEnd: 70 }, s),
+  u3: (c, s) => hiddenMoose({ ...c, blueTip: true, uMuzzle: true, stemEnd: 70, ears: true }, s),
+  h4: (c, s) => hiddenMoose({ ...c, blueO: true, ears: true }, s),
+  ty1: (c, s) => tyMoose({ ...c, blueTip: true }, s),
+  ty2: (c, s) => tyMoose({ ...c, blueT: true }, s),
+  ty3: (c, s) => tyMoose({ ...c, blueTip: true, barW: 13, barY: 40, stemEnd: 84 }, s),
+  r1: (c, s) => tyMoose2({ ...c }, s),
+  r2: (c, s) => tyMoose2({ ...c, eyes: true }, s),
+  swept: (c, s) => sweptMoose({ ...c, accent: 'none' }, s),
+  sweptEyes: (c, s) => sweptMoose({ ...c, accent: 'eyes' }, s),
+};
+const f = document.getElementById('f');
+for (const k of (q.get('v') || 'tine,eye,stars').split(',')) {
+  const draw = variants[k];
+  const row = document.createElement('div'); row.className = 'card';
+  row.innerHTML = `<div class="big lt">${draw(L, 280)}</div><div class="big dk">${draw(D, 280)}</div><div class="px"></div>`;
+  f.appendChild(row);
+  const px = row.querySelector('.px');
+  for (const [s, c, bgc, r] of [[16, L, '#F6F8FB', 4], [32, L, '#F6F8FB', 6], [48, DI, '#16181D', 12], [48, B, '#2F6FEB', 12]]) {
+    const img = new Image(); img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(draw(c, s * 0.86));
+    const cv = document.createElement('canvas'); cv.width = s; cv.height = s;
+    cv.style.cssText = `width:${s * (s < 40 ? 5 : 2.5)}px;height:${s * (s < 40 ? 5 : 2.5)}px;image-rendering:pixelated;border-radius:${r * (s < 40 ? 5 : 2.5)}px;background:${bgc}`;
+    img.onload = () => { const x = cv.getContext('2d'); x.drawImage(img, s * 0.07, s * 0.07, s * 0.86, s * 0.86); };
+    px.appendChild(cv);
+  }
+}
+if (q.get('lock')) {
+  const row = document.createElement('div'); row.className = 'card';
+  row.innerHTML = `<div class="big lt lock">${variants.tine(L, 170)}<div class="cap">TYCHO</div></div><div class="big dk lock" style="color:#F6F8FB">${variants.tine(D, 170)}<div class="wide">TYCHO</div></div>
+  <div class="px" style="flex-direction:column;align-items:flex-start;gap:22px"><div style="display:flex;align-items:center;gap:10px">${variants.tine(L, 40)}<span class="cap" style="font-size:20px">TYCHO</span></div><div style="display:flex;align-items:center;gap:10px">${variants.tine(L, 40)}<span class="wide" style="font-size:17px">TYCHO</span></div><div style="display:flex;align-items:center;gap:8px">${variants.tine(L, 30)}<span style="font-weight:800;font-size:19px">tycho</span></div></div>`;
+  f.appendChild(row);
+}
+</script></body></html>

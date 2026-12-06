@@ -3,11 +3,11 @@
 Decisions from the first review council (game design, learning science plus exam accuracy, visual design, copy). Change these only on purpose.
 
 ## Signature: dashed until you build it
-Anything not built yet is a 2px dashed outline. Built is solid. It runs through the logo (the last dot is dashed in the current course's colour), the course cards (a mini pipeline, part dashed), the path, Tycho's cloud and the level complete moment. Later: small packets moving along built lines.
+Anything not built yet is a 2px dashed outline. Built is solid. It runs through the course cards (a mini pipeline, part dashed), the path, Tycho's cloud and the level complete moment. Later: small packets moving along built lines.
 
 ## Platform brand (neutral)
 - Ink `#16181D`, page `#F7F7F4`, card `#FFFFFF`, line `#E4E4DE`, muted text `#4A4A45` and `#6A6A64`.
-- Logo: the Tycho mark. The old four dots on a line, re-set as a T: three ink observations on the crossbar, the fourth hanging below as a dashed blue ring, the next one not observed yet. Wordmark: lowercase "tycho", Figtree 800, tracking -0.02em, ink. Files and rules in `design/brand/` (see its README). Never four colours at equal weight in a row (that reads as Google's mark).
+- Logo: the Tycho moose. The outline is a Y, the blue brow and nose bridge a T: Ty. Tycho Brahe kept a pet moose. Source of truth is `src/ui/mark.ts`. Wordmark: lowercase "tycho", Figtree 800, tracking -0.02em, ink. Files and rules in `design/brand/` (see its README). Never four colours at equal weight in a row (that reads as Google's mark).
 
 ## Google theme (near Google, never Google's exact tokens)
 - Blue `#2F6FEB` (fills, buttons with white text, 4.6:1), blue text `#1F57C3`, deep `#16418F` (focus ring).
@@ -80,7 +80,7 @@ Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no
 - Every stat names its target or source ("map update, target 10 s", "game price model"). The score is always the first launch. A 3 of 4 card says which check missed and what fixed it, in one line.
 - Nothing under 26px on the 1080 card, so nothing is under 13px in the feed. The dialog shows the card at 0.5 (0.4 when the dialog is under 900px), close to its feed size.
 - Dialog: Download image is the one primary button. One polite live region announces each action ("Image downloaded", "Post text copied", "Alt text copied"). Close is a button; Escape closes, Tab stays inside, focus returns to Share.
-- Dark card tokens (on ink `#16181D`): text `#FFFFFF` (17.8:1), secondary text `#A3AAB5` (7.6:1), body `#C9CFD8` (11.3:1), proof line `#E4E8EE` (14.4:1), pass score `#6FD39C` (9.7:1), dashed logo dot and packets `#5B8EF0` (5.6:1), divider `#2B2F37` (decorative). A 3 of 4 score stays white on purpose: no colour judges it.
+- Dark card tokens (on ink `#16181D`): text `#FFFFFF` (17.8:1), secondary text `#A3AAB5` (7.6:1), body `#C9CFD8` (11.3:1), proof line `#E4E8EE` (14.4:1), pass score `#6FD39C` (9.7:1), packets `#5B8EF0` (5.6:1), the T of the mark on ink `#6E9BF2`, divider `#2B2F37` (decorative). A 3 of 4 score stays white on purpose: no colour judges it.
 
 ## Exam date (round 8)
 - One optional date per course, off by default, kept on this computer only, never on a share card. Set from "Set an exam date" above the unit on the path. Once set, that strip shows "Exam Sat 30 Jan · 56 days left" and an "Exam plan" button that opens the dialog of the same name.

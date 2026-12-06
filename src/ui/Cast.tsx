@@ -1,3 +1,4 @@
+import { EAR_HALF, MARK_BOX, MARK_ON, MOOSE_HALF, T_PATH } from './mark';
 import type { Owner } from '../engine/types';
 
 export type Speaker = Owner | 'ops';
@@ -25,13 +26,14 @@ export function Avatar({ who, size = 48 }: { who: Speaker; size?: number }) {
   );
 }
 
-/** The Tycho mark: three observations on the crossbar of a T, and the next one below, dashed, not observed yet. */
+/** The Tycho moose: the outline is a Y, the blue T inside is the brow and nose bridge. */
 export function Logo({ size = 30 }: { size?: number }) {
+  const c = MARK_ON.light;
+  const half = <><path d={MOOSE_HALF} fillRule="evenodd" /><path d={EAR_HALF} /></>;
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M8 14H40M24 14V30" stroke="#16181D" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="8" cy="14" r="5.5" fill="#16181D" /><circle cx="24" cy="14" r="5.5" fill="#16181D" /><circle cx="40" cy="14" r="5.5" fill="#16181D" />
-      <circle cx="24" cy="37" r="5.5" stroke="#2F6FEB" strokeWidth="2.6" strokeDasharray="2.5 1.82" />
+    <svg width={size} height={size * MARK_BOX.h / MARK_BOX.w} viewBox={`0 0 ${MARK_BOX.w} ${MARK_BOX.h}`} aria-hidden="true">
+      <g fill={c.moose}>{half}<g transform={`translate(${MARK_BOX.w} 0) scale(-1 1)`}>{half}</g></g>
+      <path d={T_PATH} fill={c.t} />
     </svg>
   );
 }

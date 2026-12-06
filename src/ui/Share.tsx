@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Unit } from '../engine/types';
 import type { Score } from '../engine/launch';
 import { useMotion } from './motion';
+import { drawMark, MARK_ON } from './mark';
 
 const W = 1080, H = 1350;
 
@@ -15,13 +16,8 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillStyle = '#16181D'; g.fillRect(0, 0, W, H);
   const font = (w: number, s: number) => `${w} ${s}px Figtree, system-ui, sans-serif`;
   const x = 88;
-  // The Tycho mark, drawn at 2x its 48 unit grid: a T of three observations, the next one dashed below.
-  const m = (v: number) => v * 2, mx = x - 6, my = 70;
-  g.strokeStyle = '#FFFFFF'; g.lineWidth = 7; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(mx + m(8), my + m(14)); g.lineTo(mx + m(40), my + m(14)); g.moveTo(mx + m(24), my + m(14)); g.lineTo(mx + m(24), my + m(30)); g.stroke();
-  [8, 24, 40].forEach(c => { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(mx + m(c), my + m(14), 11, 0, Math.PI * 2); g.fill(); });
-  g.setLineDash([5, 3.6]); g.strokeStyle = '#6E9BF2'; g.lineWidth = 5.2;
-  g.beginPath(); g.arc(mx + m(24), my + m(37), 11, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); g.lineCap = 'butt';
+  // The Tycho moose, light on ink.
+  drawMark(g, x - 4, 62, 92, MARK_ON.dark);
   g.fillStyle = '#FFFFFF'; g.font = font(800, 44); g.fillText('tycho', x + 108, 120);
 
   g.fillStyle = '#A3AAB5'; g.font = font(650, 30);

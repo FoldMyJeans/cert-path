@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tycho moose: two directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800;900&family=Archivo:wdth,wght@125,800;125,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EDF2;font-family:Figtree,sans-serif;color:#16181D;padding:28px;width:1240px}
+.dir{display:grid;grid-template-columns:520px 1fr;gap:14px;margin-bottom:28px}
+.hero{background:#16181D;border-radius:20px;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;color:#F6F8FB}
+.side{display:grid;grid-template-rows:auto auto 1fr;gap:14px}
+.panel{background:#fff;border-radius:20px;padding:22px 26px;display:flex;align-items:center;gap:16px}
+.lt{background:#F6F8FB}
+.wm{font-family:Archivo;font-stretch:125%;font-weight:900;letter-spacing:.28em;margin-right:-.28em}
+.icons{display:flex;gap:18px;align-items:flex-end}
+.ic{border-radius:24%;display:flex;align-items:center;justify-content:center}
+.lbl{font-size:13px;color:#5B6372;font-weight:500;margin-top:8px;text-align:center}
+h2{margin:0 0 12px;font-size:22px;font-weight:900;letter-spacing:-.01em}
+p{margin:0;color:#3A4150;font-weight:500;font-size:15px;line-height:1.55;max-width:560px}
+.bar{background:#fff;border-radius:12px;height:58px;display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid #E1E5EC;flex:1}
+.fav{display:flex;align-items:center;gap:8px;background:#DEE3EA;border-radius:10px 10px 0 0;padding:8px 12px;font-size:13px;font-weight:500;width:220px}
+.share{background:#16181D;border-radius:20px;height:260px;display:flex;align-items:center;gap:40px;padding:0 56px;color:#F6F8FB;margin-top:-14px}
+</style></head><body><div id="root"></div>
+<script type="module">
+import { facetMoose, minMoose } from './facet.js';
+import { sweptMoose } from './swept.js';
+import { curveMoose } from './curve.js';
+import { tyMoose } from './ty.js';
+const L = { ink: '#16181D', bg: '#F6F8FB', blue: '#2F6FEB' };
+const Wt = { ink: '#16181D', bg: '#FFFFFF', blue: '#2F6FEB' };
+const D = { ink: '#F6F8FB', bg: '#16181D', blue: '#6E9BF2' };
+const B = { ink: '#FFFFFF', bg: '#2F6FEB', blue: '#16181D' };
+const dirs = [
+  { name: 'Ty', draw: (c, s) => tyMoose({ ...c, blueT: true }, s),
+    text: 'The outline is a Y: two strokes rise from the chin, turn out and open into moose palms. Inside the face sits a blue T, which is the brow and the nose bridge. Y and T together give the first two letters of Tycho, and the blue T is the one point of colour.' },
+];
+const root = document.getElementById('root');
+for (const d of dirs) {
+  const el = document.createElement('div'); el.className = 'dir';
+  el.innerHTML = `
+  <div class="hero">${d.draw(D, 300)}<div class="wm" style="font-size:38px">TYCHO</div></div>
+  <div class="side">
+    <div class="panel lt" style="display:block"><h2>${d.name}</h2><p>${d.text}</p></div>
+    <div class="panel"><div class="bar">${d.draw(Wt, 40)}<span class="wm" style="font-size:19px">TYCHO</span></div></div>
+    <div class="panel lt" style="justify-content:space-between;align-items:flex-end">
+      <div class="icons">
+        <div><div class="ic" style="width:120px;height:120px;background:#2F6FEB">${d.draw(B, 92)}</div><div class="lbl">App icon</div></div>
+        <div><div class="ic" style="width:120px;height:120px;background:#16181D">${d.draw(D, 92)}</div><div class="lbl">Dark icon</div></div>
+        <div><div class="ic" style="width:56px;height:56px;background:#16181D">${d.draw(D, 44)}</div><div class="lbl">56px</div></div>
+      </div>
+      <div><div class="fav">${d.draw(L, 16)}<span>Tycho</span></div><div class="lbl">Favicon at real size</div></div>
+    </div>
+  </div>`;
+  root.appendChild(el);
+  root.insertAdjacentHTML('beforeend', `<div class="share">${d.draw(D, 190)}<div><div class="wm" style="font-size:20px;opacity:.7">TYCHO</div><div style="font-size:44px;font-weight:900;line-height:1.1;margin:12px 0 10px;letter-spacing:-.01em">Launch at par.</div><div style="font-size:17px;opacity:.7;font-weight:500">Share card</div></div></div>`);
+}
+</script></body></html>
