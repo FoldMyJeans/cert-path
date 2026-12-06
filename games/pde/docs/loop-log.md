@@ -6,13 +6,12 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 5, Smoothness: the first incident stops repeating the tutorial; every term shown before it is named (instances, ack, keyed, tumbling, hopping, offsets, billing-events, exam, change orders); the Ingest 2 role cliff.
-2. Judging round 1.
-3. Loop 6, Game loop: the correct answer is the longest option 60% of the time; clue decoys are office trivia. A test for both, then rewrite.
-4. Loop 7, Game loop: the Launch twist stops giving the answer away; a failed check reveals it.
-5. Loop 8, Learning: recall in the first session, a missed first run graded Again, "On the exam" names.
-6. Loop 9, Learning: self explanation on the Done step.
-7. Loop 10, Pitch: docs/pitch.md, the logic model with linked citations, the evaluation plan.
+1. Judging round 1.
+2. Loop 6, Game loop: the correct answer is the longest option 60% of the time; clue decoys are office trivia. A test for both, then rewrite.
+3. Loop 7, Game loop: the Launch twist stops giving the answer away; a failed check reveals it.
+4. Loop 8, Learning: recall in the first session, a missed first run graded Again, "On the exam" names.
+5. Loop 9, Learning: self explanation on the Done step.
+6. Loop 10, Pitch: docs/pitch.md, the logic model with linked citations, the evaluation plan.
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -66,3 +65,15 @@ Weakest: Story and Smoothness (no ending).
 - Reduced motion: the signatures appear without rising.
 
 Checked: 115 tests, type check, played in the browser with a seeded save (3 of 4 conditions: ending blocked, Path line names the open condition; 4 of 4: ending plays).
+
+## Loop 5: smoothness, tutorial to first incident (2026-12-06)
+
+Weakest: Smoothness (the first incident replayed the tutorial's own 412 and 389 split).
+- The tour now gives Rewards its own copy directly and names message, topic and subscription. The split is first met in the incident, where it is a discovery, not a rerun. One line bridges the two ("The tour showed how it should work. Here, Shipping and Rewards share one copy."); players who skipped the tour get a line without the reference.
+- Keep it now uses the Freight tracking backlog, where more instances is right. The fix step's runner up wins here, so the step tests the difference instead of the same answer twice.
+- Every level brief lists "New words in this level": the glossary terms its brief is the first in the course to use. A test caps it at 4 per level (the most is 3, Ingest 2 and Maintain 2).
+- Glossary: instance, role; Dataflow Worker rewritten. Instance no longer uses the word copy, which the tour uses for subscriptions.
+- Home teaser: plain labels (order feed, one copy) for a visitor who has met neither word.
+- Reviewer (fresh context): skipped tour line, a giveaway in the Dataflow Worker line, dead code, focus lost after Connect, a note role on the panel. All fixed.
+
+Checked: 116 tests, type check, tour and first incident played in the browser.

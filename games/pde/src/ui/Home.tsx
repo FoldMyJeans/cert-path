@@ -18,7 +18,9 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
   const before = unit.levels[0].idea.attempt.before;
-  const teaser = { ...before, nodes: before.nodes.map(n => (n.id === 'ship' || n.id === 'rew' ? { ...n, meter: 'count unknown', tone: undefined } : n)), log: undefined,
+  const teaser = { ...before, nodes: before.nodes.map(n => (n.id === 'ship' || n.id === 'rew' ? { ...n, meter: 'count unknown', tone: undefined }
+    // A first visitor has not met topics or subscriptions yet, so the teaser names them plainly.
+    : n.id === 'topic' ? { ...n, meter: 'order feed' } : n.id === 'sub' ? { ...n, label: 'one copy', meter: undefined } : n)), log: undefined,
     edges: before.edges.map(e => ({ ...e, tone: undefined })) };
   return (
     <div className="wrap">

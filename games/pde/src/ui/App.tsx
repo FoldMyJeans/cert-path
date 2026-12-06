@@ -14,6 +14,9 @@ import { OnCallScreen } from './OnCall';
 import { ExamDialog } from './Exam';
 import { Ending } from './Ending';
 import * as O from '../engine/oncall';
+import { newWords } from '../engine/terms';
+
+const words = newWords(course);
 
 
 function useHash(): [string, (to: string) => void] {
@@ -84,7 +87,7 @@ export function App() {
     );
   } else if (level && s.onboarded && G.unitOpen(s, course, levelUnit!.id) && levelUnit!.levels.slice(0, levelUnit!.levels.indexOf(level)).every(l => s.levelsDone.includes(l.id))) {
     screen = (
-      <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone}
+      <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone} words={words.get(level.id)}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
         onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes)); go('path'); }}
         onLeave={() => go('path')} />

@@ -4,16 +4,19 @@ import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
+import { define } from '../content/glossary';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
 
 type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 
-export function LevelScreen({ unit, level, incident, done, onIncident, onFinish, onLeave }: {
+export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
   incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
   done: string[];
+  /** Words this level's brief is the first to use. */
+  words?: string[];
   onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence) => void;
   onFinish: (r: LevelResult) => void;
   onLeave: () => void;
@@ -59,6 +62,12 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
           </div>
           <div className="card stack">
             <Speech who={level.hookBy} text={level.hook} />
+            {words.length > 0 && (
+              <div className="panel panel-info" role="note" aria-label="New words in this level">
+                <b>New words in this level</b>
+                {words.map(w => <span key={w} style={{ display: 'block', marginTop: 4 }}><strong>{w}:</strong> {define(w)}</span>)}
+              </div>
+            )}
             <div className="panel panel-plain">
               <b>This level</b>
               {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find.' : 'One new idea to try, then a clue to find.'}

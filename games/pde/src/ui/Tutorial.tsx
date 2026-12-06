@@ -27,11 +27,6 @@ const sims = {
   source1: { nodes: [checkout('order 1042'), n('ship', 'Shipping', 'waiting', 'idle', true)], edges: [] } as Sim,
   move0: { nodes: [checkout('every order'), n('ship', 'Shipping', 'no orders yet', 'idle', true)], edges: [] } as Sim,
   move1: { nodes: [checkout('every order'), topic, n('shipsub', 'shipping-sub'), n('ship', 'Shipping', 'every order', 'good'), n('rew', 'Rewards', 'no orders yet', 'idle', true)], edges: shipLink } as Sim,
-  shared: {
-    nodes: [checkout('801 orders'), topic, n('shipsub', 'shipping-sub'), n('ship', 'Shipping', '412 orders', 'warn'), n('rew', 'Rewards', '389 orders', 'warn')],
-    edges: [e('shop', 'topic', 3), e('topic', 'shipsub', 3), e('shipsub', 'ship', 2, 'warn'), e('shipsub', 'rew', 2, 'warn')],
-    log: 'Shipping 412 + Rewards 389 = 801. They split one copy.',
-  } as Sim,
   move2: { nodes: moved, edges: movedEdges } as Sim,
   store0: { nodes: [...moved, n('table', 'orders table', 'not built', 'idle', true)], edges: movedEdges, log: 'Read orders are gone. Last month\'s orders are nowhere.' } as Sim,
   store1: { nodes: stored, edges: storedEdges } as Sim,
@@ -41,7 +36,7 @@ const sims = {
 // Frames per step: the diagram keeps one size within a step and grows between steps.
 const framesFor: Record<string, Sim[]> = {
   source: [sims.source0, sims.source1],
-  move: [sims.move0, sims.move1, sims.shared, sims.move2],
+  move: [sims.move0, sims.move1, sims.move2],
   store: [sims.store0, sims.store1],
   use: [sims.use0, sims.use1],
   map: [sims.use1],
@@ -102,14 +97,14 @@ export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
   const [step, setStep] = useState<Step>('source');
   const [sold, setSold] = useState(false);
   const [linked, setLinked] = useState(false);
-  const [rewards, setRewards] = useState<null | 'shared' | 'own'>(null);
+  const [rewards, setRewards] = useState(false);
   const [kept, setKept] = useState(false);
   const [q, setQ] = useState<Q | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [step]);
 
   const sim = step === 'source' ? (sold ? sims.source1 : sims.source0)
-    : step === 'move' ? (!linked ? sims.move0 : rewards === 'own' ? sims.move2 : rewards === 'shared' ? sims.shared : sims.move1)
+    : step === 'move' ? (!linked ? sims.move0 : rewards ? sims.move2 : sims.move1)
     : step === 'store' ? (kept ? sims.store1 : sims.store0)
     : step === 'use' ? (q ? sims.use1 : sims.use0)
     : sims.use1;
@@ -180,41 +175,26 @@ export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
                   <button type="button" className="btn btn-primary btn-wide" onClick={() => { setLinked(true); announce('Shipping now gets every order.'); }}>Connect Checkout to Shipping</button>
                 </>
               )}
-              {linked && rewards === null && (
+              {linked && !rewards && (
                 <>
-                  <p className="lead">Checkout now drops each order into a feed called <strong>orders</strong>. Shipping reads its own copy of that feed.</p>
+                  <p className="lead">Checkout now publishes each order: it sends it into a feed called <strong>orders</strong>. Shipping reads its own copy of that feed, shipping-sub.</p>
                   <Speech who="dana" text="Rewards gives points for every order. It needs every order too. Hook it up." />
-                  <div className="opts" role="group" aria-label="How does Rewards get the orders?">
-                    <button type="button" className="opt" onClick={() => { setRewards('shared'); announce('Shipping got 412, Rewards got 389.'); }}>
-                      <span className="mark" aria-hidden="true" /><span>Rewards reads Shipping's copy, shipping-sub</span>
-                    </button>
-                    <button type="button" className="opt" onClick={() => { setRewards('own'); announce('Both apps get every order.'); }}>
-                      <span className="mark" aria-hidden="true" /><span>Give Rewards its own copy, rewards-sub</span>
-                    </button>
-                  </div>
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setRewards(true); announce('Rewards now gets every order too.'); }}>Give Rewards its own copy, rewards-sub</button>
                 </>
               )}
-              {rewards === 'shared' && (
+              {rewards && (
                 <>
-                  <div className="panel panel-warn"><b>Now they split the orders</b>Two apps reading one copy take turns, like two cashiers sharing one line. Shipping got 412 and Rewards got 389. Neither saw all 801.</div>
-                  <p className="lead">Each app that needs every order needs its own copy.</p>
-                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setRewards('own'); announce('Both apps get every order.'); }}>Give Rewards its own copy</button>
-                </>
-              )}
-              {rewards === 'own' && (
-                <>
-                  <p className="lead">Every order now lands in both copies. Shipping and Rewards each see all of them.</p>
+                  <p className="lead">Every order now lands in both copies. Shipping and Rewards each see all of them, at their own pace.</p>
                   <Named terms={[
                     ['Message', 'one record sent from app to app. Here, one order.'],
                     ['Topic', 'the feed the messages go into. Here, orders.'],
-                    ['Subscription', 'one app\'s own copy of the feed. Here, shipping-sub and rewards-sub.'],
-                    ['Instances', 'copies of one app sharing its subscription. Use them when one app is too slow, never to give a second app the orders.'],
+                    ['Subscription', "one app's own copy of the feed. Here, shipping-sub and rewards-sub."],
                   ]} />
                   <span className="small">Google's service for topics and subscriptions is called Pub/Sub.</span>
                 </>
               )}
-              <Done items={[['Shipping gets every order', linked], ['Rewards gets every order', rewards === 'own']]} />
-              {rewards === 'own' && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => next('store')}>Continue</button>}
+              <Done items={linked ? [['Shipping gets every order', true], ['Rewards gets every order', rewards]] : [['Shipping gets every order', false]]} />
+              {rewards && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => next('store')}>Continue</button>}
             </>
           )}
 
