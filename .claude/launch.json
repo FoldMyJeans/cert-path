@@ -2,10 +2,30 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "tycho-dev",
+      "name": "tycho-pde",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "--port", "5179", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "pde",
+        "--port",
+        "5179",
+        "--strictPort"
+      ],
       "port": 5179
+    },
+    {
+      "name": "tycho-adp",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "adp",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180
     }
   ]
 }

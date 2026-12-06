@@ -1,9 +1,15 @@
-# Builds the game and publishes it to the gh-pages branch, which GitHub Pages serves.
+# Builds and publishes to the gh-pages branch, which GitHub Pages serves.
+# Two separate games share one site:
+#   /tycho/       landing page (site/)
+#   /tycho/pde/   Professional Data Engineer game (games/pde), deployed from build/playable-unit
+#   /tycho/adp/   Associate Data Practitioner game (games/adp), deployed from build/adp
+# Each branch replaces only its own folder, so the two games never overwrite each other.
+# main replaces everything.
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, build/playable-unit]
+    branches: [main, build/playable-unit, build/adp]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +17,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -25,11 +31,29 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Push dist to gh-pages
+      - name: Pick the folders this branch owns
+        id: own
         run: |
-          cd dist
+          case "${GITHUB_REF_NAME}" in
+            build/playable-unit) echo "folders=pde site" >> "$GITHUB_OUTPUT" ;;
+            build/adp)           echo "folders=adp" >> "$GITHUB_OUTPUT" ;;
+            *)                   echo "folders=pde adp site" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Update gh-pages
+        run: |
+          git clone -q --depth 1 --branch gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" out || (mkdir out && git -C out init -q -b gh-pages)
+          cd out
+          for f in ${{ steps.own.outputs.folders }}; do
+            if [ "$f" = site ]; then
+              # The landing page owns the root files only, never the game folders.
+              find . -maxdepth 1 -type f ! -name .nojekyll -delete
+              rm -rf assets
+              find ../dist -maxdepth 1 -type f -exec cp {} . \;
+            elif [ -d "../dist/$f" ]; then
+              rm -rf "$f" && cp -r "../dist/$f" "$f"
+            fi
+          done
           touch .nojekyll
-          git init -q -b gh-pages
           git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Deploy ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Deploy ${GITHUB_REF_NAME} ${GITHUB_SHA::7}" || echo "nothing to deploy"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gh-pages

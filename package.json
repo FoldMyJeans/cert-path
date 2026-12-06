@@ -4,9 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "vite --mode pde",
+    "dev:pde": "vite --mode pde",
+    "dev:adp": "vite --mode adp",
+    "build:pde": "tsc -b && vite build --mode pde",
+    "build:adp": "tsc -b && vite build --mode adp",
+    "build:site": "node scripts/build-site.mjs",
+    "build": "node scripts/build-all.mjs",
     "test": "vitest run",
     "check": "tsc -b --noEmit"
   },
