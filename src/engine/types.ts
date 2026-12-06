@@ -107,6 +107,8 @@ export interface Level {
   /** What is wrong, shown on the path before the level is played. Never the answer. */
   symptom: string;
   idea: Idea;
+  /** The level ends at a peak: the part just built under real load, and holding. */
+  peak: { by: Owner | 'ops'; title: string; text: string; sim: Sim };
 }
 
 export interface LaunchOption {

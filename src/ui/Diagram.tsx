@@ -88,9 +88,11 @@ export interface DiagramProps {
   /** Changes when a new state should replay its arrival. */
   version?: string | number;
   compact?: boolean;
+  /** Rush hour: packets run faster and more of them. */
+  rush?: boolean;
 }
 
-export function Diagram({ sim, frames, label, version, compact }: DiagramProps) {
+export function Diagram({ sim, frames, label, version, compact, rush }: DiagramProps) {
   const { reduced } = useMotion();
   const all = useMemo(() => [sim, ...(frames ?? [])], [sim, frames]);
   const [boxW, setBoxW] = useState(0);
@@ -131,7 +133,7 @@ export function Diagram({ sim, frames, label, version, compact }: DiagramProps) 
   const present = new Set(sim.nodes.map(n => n.id));
   // Edge labels sit under the gap between nodes, so they never cover a node. Reserve room for them.
   const labelRoom = !vertical && all.some(f => f.edges.some(e => e.label)) ? 36 : 0;
-  let packetBudget = 12;
+  let packetBudget = rush ? 20 : 12;
 
   return (
     <figure className="diagram" ref={boxRef} style={{ margin: 0 }}>
@@ -148,13 +150,13 @@ export function Diagram({ sim, frames, label, version, compact }: DiagramProps) 
               ? `M${x1} ${y1} C${x1} ${y1 + GV / 2} ${x2} ${y2 - GV / 2} ${x2} ${y2}`
               : `M${x1} ${y1} C${x1 + GX / 2} ${y1} ${x2 - GX / 2} ${y2} ${x2} ${y2}`;
           const tone = e.tone ?? 'idle';
-          const flow = Math.min(e.flow ?? 0, packetBudget);
+          const flow = Math.min((e.flow ?? 0) * (rush ? 2 : 1), packetBudget);
           packetBudget -= flow;
           const stroke = e.tone ? toneStroke[tone] : '#2F6FEB';
           const idle = (e.flow ?? 0) === 0;
           const id = `e-${uid}-${i}`;
           const len = Math.hypot(x2 - x1, y2 - y1) + 20;
-          const dur = Math.min(4, Math.max(1.2, len / 120));
+          const dur = Math.min(4, Math.max(1.2, len / 120)) / (rush ? 2 : 1);
           const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
           return (
             <g key={`${e.from}-${e.to}-${version}`} className="edge">

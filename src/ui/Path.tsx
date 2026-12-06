@@ -4,13 +4,55 @@ import type { GameState } from '../engine/game';
 import { streak } from '../engine/game';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
+import { fmtDay } from './Exam';
+import { useMotion } from './motion';
+import type { PacePlan } from '../engine/exam';
+
+function when(d: Date, now: Date): string {
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(d) - day(now)) / 86400000);
+  if (diff <= 0) return 'later today';
+  if (diff === 1) return 'tomorrow';
+  if (diff < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
+  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+function ExamStrip({ s, plan, onPlan, onPassed }: { s: GameState; plan: PacePlan; onPlan: () => void; onPassed: () => void }) {
+  const { announce } = useMotion();
+  const passed = () => { onPassed(); announce('Passed. Well done. The exam date is cleared.'); };
+  if (!s.examDay) {
+    return s.examOutcome === 'passed'
+      ? <div className="strip"><span className="pill" style={{ background: 'var(--green-surface)', color: '#0F4D27' }}>Exam passed</span><button type="button" className="linkbtn" onClick={onPlan}>Set an exam date</button></div>
+      : <div className="strip"><button type="button" className="linkbtn" onClick={onPlan}>Set an exam date</button></div>;
+  }
+  if (plan.status === 'after') {
+    if ((plan.daysLeft ?? 0) < -7) return <div className="strip"><button type="button" className="linkbtn" onClick={onPlan}>Set an exam date</button></div>;
+    return (
+      <div className="strip">
+        <span>Exam was {fmtDay(s.examDay)}. How did it go?</span>
+        <button type="button" className="btn btn-quiet" onClick={passed}>Passed</button>
+        <button type="button" className="btn btn-quiet" onClick={onPlan}>Set a new date</button>
+      </div>
+    );
+  }
+  return (
+    <div className="strip">
+      <span>Exam {fmtDay(s.examDay)} · {plan.daysLeft === 0 ? 'today' : `${plan.daysLeft} day${plan.daysLeft === 1 ? '' : 's'} left`}</span>
+      {plan.status === 'final' && <span className="pill">Final review</span>}
+      <button type="button" className="linkbtn" onClick={onPlan}>Exam plan</button>
+    </div>
+  );
+}
 
 export function nextStep(s: GameState, unit: Unit): { kind: 'level'; id: string } | { kind: 'launch' } {
   const lv = unit.levels.find(l => !s.levelsDone.includes(l.id));
   return lv ? { kind: 'level', id: lv.id } : { kind: 'launch' };
 }
 
-export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit; now: Date; onOpen: (to: string) => void }) {
+export function PathScreen({ s, unit, now, onOpen, oncall, nextDue, plan, onPlan, onPassed }: {
+  s: GameState; unit: Unit; now: Date; onOpen: (to: string) => void;
+  oncall: number; nextDue: Date | null; plan: PacePlan; onPlan: () => void; onPassed: () => void;
+}) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const cur = useRef<HTMLButtonElement>(null);
   useEffect(() => { h1.current?.focus(); cur.current?.scrollIntoView({ block: 'center' }); }, []);
@@ -27,6 +69,7 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
         <div>
           <div className="small" style={{ fontWeight: 650 }}>{unit.course} · Preview unit · More units coming</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: getting data in</h1>
+          <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
         </div>
         <div className="row">
           <span className="chip" title="Days in a row you played. Misses are never counted against you.">
@@ -38,13 +81,32 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
       </div>
       <div className="pathwrap">
         <div className="card stack" style={{ alignItems: 'stretch' }}>
+          {s.memories.length > 0 && (oncall > 0 ? (
+            <div className="oncall">
+              <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
+                <span className="pager" aria-hidden="true" />
+                <div>
+                  <div className="t">{plan.status === 'final' ? 'Final review' : 'On call'}: {oncall} incident{oncall === 1 ? '' : 's'} waiting</div>
+                  <div className="s">{plan.status === 'final' ? 'Every idea once before the exam, weakest last.' : 'Ideas you built, back just before you would forget them.'}</div>
+                </div>
+              </div>
+              <button type="button" className="btn btn-ink" onClick={() => onOpen('oncall')}>Take the shift</button>
+            </div>
+          ) : (
+            <div className="oncall" data-quiet="true">
+              <div>
+                <div className="t" style={{ fontSize: 15 }}>On call is quiet</div>
+                <div className="s">{nextDue ? `Next incident ${when(nextDue, now)}.` : 'Nothing due.'}</div>
+              </div>
+            </div>
+          ))}
           <div className="path" role="list" aria-label="Levels in this unit">
             {unit.levels.map((l, i) => {
               const done = s.levelsDone.includes(l.id);
               const now = nx.kind === 'level' && nx.id === l.id;
               const state = done ? 'done' : now ? 'now' : 'locked';
               return (
-                <div key={l.id} role="listitem" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translateX(${sway[i] ?? 0}px)` }}>
+                <div key={l.id} role="listitem" className="sway" style={{ '--sway': `${sway[i] ?? 0}px` } as React.CSSProperties}>
                   {i > 0 && <div className="connector" data-done={done || now} />}
                   <button type="button" ref={now ? cur : undefined} className="pnode" data-state={state} disabled={state === 'locked'}
                     aria-label={`Level ${i + 1}, ${l.title}. ${done ? 'Done. Play again.' : now ? 'Next up.' : 'Opens after the level before.'}`}
@@ -59,7 +121,7 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
                 </div>
               );
             })}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translateX(${sway[4]}px)` }}>
+            <div className="sway" style={{ '--sway': `${sway[4]}px` } as React.CSSProperties}>
               <div className="connector" data-done={nx.kind === 'launch'} />
               <button type="button" ref={nx.kind === 'launch' ? cur : undefined} className="pnode" data-state={launched ? 'done' : nx.kind === 'launch' ? 'now' : 'locked'} disabled={nx.kind !== 'launch' && !launched}
                 aria-label={`Launch: build the whole pipeline. ${launched ? `Launched, first score ${s.launch.firstPassed} of 4.` : nx.kind === 'launch' ? 'Next up.' : 'Opens after level 4.'}`}

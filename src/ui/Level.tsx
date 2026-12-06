@@ -3,6 +3,7 @@ import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
 import { Cloud } from './cloud';
+import { Diagram } from './Diagram';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
 
@@ -85,11 +86,14 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
 
       {beat === 'done' && (
         <div className="play">
-          <div className="stage">
-            <Cloud done={[...done, level.id]} launched={false} />
+          <div className="stage stack">
+            <span className="rush" aria-hidden="true">{level.peak.title}</span>
+            <Diagram sim={level.peak.sim} label={`${level.peak.title}. ${level.peak.sim.log ?? ''}`} rush />
           </div>
           <div className="card stack">
-            <span className="kicker">Built into Ottero's cloud</span>
+            <Speech who={level.peak.by} text={level.peak.text} />
+            <div className="panel panel-good"><b>It held</b>Your part is running in Ottero's cloud now.</div>
+            <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>
             <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>

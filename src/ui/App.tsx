@@ -9,6 +9,9 @@ import { PathScreen } from './Path';
 import { LevelScreen } from './Level';
 import { LaunchScreen } from './Launch';
 import { Home } from './Home';
+import { OnCallScreen } from './OnCall';
+import { ExamDialog } from './Exam';
+import * as O from '../engine/oncall';
 
 const unit = ingest;
 
@@ -39,6 +42,7 @@ export function App() {
   const [s, setS] = useState<G.GameState>(load);
   const [route, go] = useHash();
   const [settings, setSettings] = useState(false);
+  const [examOpen, setExamOpen] = useState(false);
   useEffect(() => save(s), [s]);
   const update = useCallback((f: (s: G.GameState) => G.GameState) => setS(prev => f(prev)), []);
   const now = clock();
@@ -55,35 +59,49 @@ export function App() {
   if (level && incidentRef.current?.key !== level.id) incidentRef.current = { key: level.id, value: makeIncident() };
   if (!level) incidentRef.current = null;
 
+  // The shift is fixed when On call opens, so answering does not shrink the list under the player.
+  const shiftRef = useRef<O.Call[] | null>(null);
+  if (route === 'oncall' && !shiftRef.current) shiftRef.current = O.onCallQueue(s, unit, now);
+  if (route !== 'oncall') shiftRef.current = null;
+  const plan = O.plan(s, unit, now);
+
   let screen: React.ReactNode;
   if (route === 'start') {
     screen = (
       <Onboard idea={unit.levels[0].idea}
-        onFixed={c => update(x => G.finishLevel(G.finishOnboarding(x, new Date(), c, 'fanout'), new Date(), 'ingest-1', 'fanout', c, 0, 0, 2))}
-        onKept={(v, c, conf) => update(x => G.answerIncident(x, new Date(), 'fanout', v, c, conf))}
-        onSeat={seat => { update(x => G.chooseSeat(x, new Date(), seat)); go('path'); }}
+        onFixed={c => update(x => G.finishLevel(G.finishOnboarding(x, clock(), c, 'fanout'), clock(), 'ingest-1', 'fanout', c, 0, 0, 2))}
+        onKept={(v, c, conf) => update(x => G.answerIncident(x, clock(), 'fanout', v, c, conf))}
+        onSeat={seat => { update(x => G.chooseSeat(x, clock(), seat)); go('path'); }}
         onLeave={() => go('path')} />
     );
   } else if (level) {
     screen = (
       <LevelScreen key={level.id} unit={unit} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone}
-        onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, new Date(), idea, v, c, conf))}
-        onFinish={r => { update(x => G.finishLevel(x, new Date(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes)); go('path'); }}
+        onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
+        onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes)); go('path'); }}
         onLeave={() => go('path')} />
     );
   } else if (route === 'launch') {
     screen = (
       <LaunchScreen unit={unit} record={s.launch} seat={s.seat}
-        onLaunch={p => { const r = G.launch(s, unit, new Date(), p); setS(r.state); return r.result; }}
+        onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
+        onLeave={() => go('path')} />
+    );
+  } else if (route === 'oncall' && s.onboarded) {
+    screen = (
+      <OnCallScreen queue={shiftRef.current ?? []} events={s.events} next={O.nextDue(s, now)}
+        onAnswer={(c, ok, conf) => update(x => G.answerIncident(x, clock(), c.memory.ideaId, c.variant.id, ok, conf))}
+        onFinish={(n, m) => { update(x => G.finishOnCall(x, clock(), n, m)); go('path'); }}
         onLeave={() => go('path')} />
     );
   } else if (route === 'path' && s.onboarded) {
-    screen = <PathScreen s={s} unit={unit} now={now} onOpen={go} />;
+    screen = <PathScreen s={s} unit={unit} now={now} onOpen={go} oncall={O.onCallQueue(s, unit, now).length} nextDue={O.nextDue(s, now)}
+      plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;
   } else {
-    screen = <Home s={s} unit={unit} onStart={() => go('start')} onPath={() => go('path')} />;
+    screen = <Home s={s} unit={unit} plan={plan} now={now} oncall={O.onCallQueue(s, unit, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
   }
 
-  const inPlay = route === 'start' || !!level || route === 'launch';
+  const inPlay = route === 'start' || !!level || route === 'launch' || route === 'oncall';
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">
@@ -95,6 +113,7 @@ export function App() {
       </header>
       <main>{screen}</main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Ottero is a fictional company. Progress is kept on this device only.</footer>
+      {examOpen && <ExamDialog s={s} unit={unit} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); setS(G.fresh()); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>
   );

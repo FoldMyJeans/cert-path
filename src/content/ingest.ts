@@ -459,11 +459,40 @@ const launch: LaunchSpec = {
   },
 };
 
+// ---------- Peaks: each level ends with the part it built under load ----------
+
+const peaks: Record<string, Level['peak']> = {
+  'ingest-1': {
+    by: 'ops', title: 'Saturday sale',
+    text: 'Saturday sale: 2,400 orders in one hour, three times a normal hour. Each subscription gets every order. Shipping counts 2,400 and Rewards counts 2,400.',
+    sim: sim([n('shop', 'Checkout', '2,400 orders'), n('topic', 'orders', 'topic'), n('sub', 'orders-sub'), n('sub2', 'rewards-sub', 'yours', 'good'), n('ship', 'Shipping', '2,400 orders', 'good'), n('rew', 'Rewards', '2,400 orders', 'good')],
+      [e('shop', 'topic', 4), e('topic', 'sub', 3), e('topic', 'sub2', 3, 'good'), e('sub', 'ship', 3, 'good'), e('sub2', 'rew', 3, 'good')], 'Two subscriptions, two full copies, at three times the load.'),
+  },
+  'ingest-2': {
+    by: 'theo', title: 'Monday, 9:02',
+    text: 'A cleanup script runs as the job\'s service account by mistake and tries to delete pings-sub. Denied: Subscriber can pull and ack, nothing else. The map never blinks.',
+    sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub', 'still here', 'good'), n('df', 'Dataflow job', 'reading', 'good'), n('script', 'Cleanup script', 'delete denied', 'bad')],
+      [e('pings', 'sub', 3), e('sub', 'df', 3, 'good'), e('script', 'sub', 0, 'bad', 'denied')], 'PERMISSION_DENIED: pubsub.subscriptions.delete on pings-sub'),
+  },
+  'ingest-3': {
+    by: 'dana', title: '7:00, rush hour',
+    text: 'Rush hour: the pings triple, so each one-minute window holds 36 pings instead of 12. Still one average per truck per minute. Windows get fuller, never more frequent.',
+    sim: sim([n('trucks', 'Trucks', '3x the pings'), n('sub', 'pings-sub'), n('df', 'Fixed 1-min windows', '36 pings each', 'good'), n('map', 'Live map', '1 dot a truck a min', 'good')],
+      [e('trucks', 'sub', 4), e('sub', 'df', 4, 'good'), e('df', 'map', 2, 'good')], 'Fuller windows, same rhythm: one result per truck per minute.'),
+  },
+  'ingest-4': {
+    by: 'priya', title: 'A restart at rush hour',
+    text: 'Rush hour, and a worker restarts mid write. 12 rows land twice. The map redraws 12 dots in the same place. Nobody notices, and the job ran cheaper all month.',
+    sim: sim([n('df', 'Dataflow job', 'worker restarted', 'warn'), n('bq', 'map table', '12 rows twice', 'warn'), n('map', 'Live map', 'same dots', 'good')],
+      [e('df', 'bq', 4, 'warn', 'retry'), e('bq', 'map', 3, 'good')], 'A repeat redraws a dot. Nothing is wrong on the map.'),
+  },
+};
+
 const levels: Level[] = [
-  { id: 'ingest-1', title: 'Two apps, one queue', hook: 'Rewards says half the orders never reached it. Shipping says the same about the other half.', hookBy: 'ops', symptom: 'Half the orders missing', idea: fanout },
-  { id: 'ingest-2', title: 'Just enough access', hook: 'The new pings job is denied on its first run. I want to know what you grant it before you grant it.', hookBy: 'theo', symptom: 'A job denied on its first run', idea: leastAccess },
-  { id: 'ingest-3', title: 'One dot per minute', hook: 'Dispatch keeps asking where the trucks are. I promised them a live map by Friday.', hookBy: 'dana', symptom: 'A live map with no dots', idea: windows },
-  { id: 'ingest-4', title: 'What a repeat costs', hook: 'The map job is ready to write to BigQuery. However you write it, I will be reading the bill.', hookBy: 'priya', symptom: 'A table nobody writes to yet', idea: delivery },
+  { id: 'ingest-1', title: 'Two apps, one queue', hook: 'Rewards says half the orders never reached it. Shipping says the same about the other half.', hookBy: 'ops', symptom: 'Half the orders missing', idea: fanout, peak: peaks['ingest-1'] },
+  { id: 'ingest-2', title: 'Just enough access', hook: 'The new pings job is denied on its first run. I want to know what you grant it before you grant it.', hookBy: 'theo', symptom: 'A job denied on its first run', idea: leastAccess, peak: peaks['ingest-2'] },
+  { id: 'ingest-3', title: 'One dot per minute', hook: 'Dispatch keeps asking where the trucks are. I promised them a live map by Friday.', hookBy: 'dana', symptom: 'A live map with no dots', idea: windows, peak: peaks['ingest-3'] },
+  { id: 'ingest-4', title: 'What a repeat costs', hook: 'The map job is ready to write to BigQuery. However you write it, I will be reading the bill.', hookBy: 'priya', symptom: 'A table nobody writes to yet', idea: delivery, peak: peaks['ingest-4'] },
 ];
 
 export const ingest: Unit = {

@@ -179,6 +179,22 @@ export function setExam(s: GameState, now: Date, day: string | null): GameState 
   return { ...s, examDay: day, examOutcome: null, events: log(s, now, 'exam.set', { day }) };
 }
 
+/** The exam went well: clear the date, keep the outcome. Not passing needs no action, only a new date. */
+export function examPassed(s: GameState, now: Date): GameState {
+  return { ...s, examDay: null, examOutcome: 'passed', events: log(s, now, 'exam.passed', { day: s.examDay }) };
+}
+
+/** A finished On call shift. Its minutes count toward pace like level minutes. */
+export function finishOnCall(s: GameState, now: Date, answered: number, minutes: number): GameState {
+  const day = localDay(now);
+  return {
+    ...s,
+    minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
+    ...played(s, now),
+    events: log(s, now, 'oncall.done', { answered, minutes }),
+  };
+}
+
 export function setMotion(s: GameState, motion: MotionPref): GameState {
   return { ...s, motion };
 }
