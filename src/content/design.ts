@@ -46,7 +46,7 @@ const keys: Idea = {
     why: 'CMEK puts key control with the company: rotate, disable, destroy. Cloud EKM goes one step further and keeps the key outside Google, which is only needed when the rules say so. Default encryption leaves the keys with Google.',
   },
   incidents: [
-    { id: 'enc-default', from: 'priya', report: 'Tycho Play\'s game logs hold no personal data. Security asks only that the data be encrypted at rest.',
+    { id: 'enc-default', from: 'priya', report: 'Tycho Play\'s game logs hold no personal data. Security asks only that the data be encrypted at rest. That is the whole request.',
       ask: 'What do you add?',
       before: guard('game logs', 'BigQuery', 'Encryption', '?', 'Security', 'asking', 'idle'),
       options: [
@@ -55,16 +55,16 @@ const keys: Idea = {
         { id: 'ekm', label: 'Cloud External Key Manager', consequence: 'A key manager outside Google for logs with nothing sensitive in them.', sim: guard('game logs', 'encrypted', 'External keys', 'costly', 'Security', 'fine', 'warn') },
       ],
       correct: 'default', why: 'Google encrypts all data at rest by default. Add your own keys only when a rule asks for control over them.' },
-    { id: 'enc-ekm', from: 'theo', report: 'Tycho Bank\'s regulator now says the key material must never be stored in Google Cloud at all.',
+    { id: 'enc-ekm', from: 'theo', report: 'Tycho Bank\'s regulator has a new rule. The key material must never be stored in Google Cloud at all.',
       ask: 'What meets it?',
       before: guard('card data', 'BigQuery', 'CMEK', 'keys in Cloud KMS', 'Regulator', 'not satisfied', 'bad'),
       options: [
         { id: 'ekm', label: 'Cloud External Key Manager, with keys at a supported partner', consequence: 'The key material stays outside Google. BigQuery uses it through CMEK.', sim: guard('card data', 'encrypted', 'Cloud EKM', 'keys outside Google', 'Regulator', 'satisfied', 'good') },
-        { id: 'cmek', label: 'Keep CMEK in Cloud KMS', consequence: 'Cloud KMS keys are stored in Google Cloud. That is what the rule forbids.', sim: guard('card data', 'encrypted', 'Cloud KMS', 'keys in Google', 'Regulator', 'not satisfied', 'bad') },
+        { id: 'cmek', label: 'Keep CMEK in Cloud KMS', consequence: 'Cloud KMS keys are stored in Google Cloud, which the new rule forbids.', sim: guard('card data', 'encrypted', 'Cloud KMS', 'keys in Google', 'Regulator', 'not satisfied', 'bad') },
         { id: 'default', label: 'Default encryption', consequence: 'Google holds those keys too.', sim: guard('card data', 'encrypted', 'Google-managed', 'keys in Google', 'Regulator', 'not satisfied', 'bad') },
       ],
       correct: 'ekm', why: 'With Cloud EKM the key material lives in an external key manager and is never sent to Google. BigQuery supports it.' },
-    { id: 'enc-csek', from: 'theo', report: 'An auditor asks Tycho Bank to supply its own raw key with every BigQuery request, as it does for objects in Cloud Storage.',
+    { id: 'enc-csek', from: 'theo', report: 'An auditor wants Tycho Bank to send its own raw key with every BigQuery request, the way we do for objects in Cloud Storage.',
       ask: 'What do you tell them?',
       before: guard('card data', 'BigQuery', 'Raw keys?', 'requested', 'Auditor', 'asking', 'warn'),
       options: [
@@ -73,7 +73,7 @@ const keys: Idea = {
         { id: 'cmek', label: 'BigQuery uses CMEK instead: the bank\'s keys in Cloud KMS', consequence: 'The bank controls the keys BigQuery uses, the way BigQuery supports.', sim: guard('card data', 'BigQuery', 'CMEK', 'bank controls', 'Auditor', 'satisfied', 'good') },
       ],
       correct: 'cmek', why: 'Customer-supplied keys work for Cloud Storage, not BigQuery. For BigQuery, key control means CMEK.' },
-    { id: 'enc-revoke', from: 'theo', report: 'A partner\'s datasets were encrypted with their own CMEK key. The contract ended, and every copy in BigQuery must be unreadable today.',
+    { id: 'enc-revoke', from: 'theo', report: 'A partner\'s contract just ended. Their datasets were encrypted with their own CMEK key, and every copy in BigQuery must be unreadable today.',
       ask: 'What does it fastest?',
       before: guard('partner datasets', 'many copies', 'CMEK key', 'enabled', 'Anyone', 'can read', 'warn'),
       options: [
@@ -81,8 +81,8 @@ const keys: Idea = {
         { id: 'disable', label: 'Disable every version of the key in Cloud KMS', consequence: 'Within minutes, every table encrypted with that key stops answering, in any project.', sim: guard('partner datasets', 'unreadable', 'Key disabled', 'all copies', 'Anyone', 'cannot read', 'good') },
         { id: 'delete', label: 'Find and delete each table by hand', consequence: 'Slow, and one missed copy stays readable.', sim: guard('partner datasets', 'some left', 'Manual deletes', 'missed one', 'Anyone', 'reads the copy', 'bad') },
       ],
-      correct: 'disable', why: 'With CMEK, turning off the key turns off the data. That control is the point of holding the key yourself.' },
-    { id: 'enc-vpcsc', from: 'theo', report: 'Theo fears a stolen account with BigQuery access could copy card data into a project outside Tycho Bank.',
+      correct: 'disable', why: 'With CMEK, turning off the key turns off the data. That off switch is why you hold the key yourself.' },
+    { id: 'enc-vpcsc', from: 'theo', report: 'If someone steals an account with BigQuery access, they could copy card data into a project outside Tycho Bank. I think about this a lot.',
       ask: 'What stops the copy?',
       before: guard('card data', 'BigQuery', 'Stolen account', 'has access', 'Outside project', 'copy possible', 'bad'),
       options: [
@@ -134,7 +134,7 @@ const pii: Idea = {
     why: 'Policy tags and masking rules act on whole column values. Sensitive Data Protection inspects free text and replaces only the sensitive values inside it, for example with their infoType.',
   },
   incidents: [
-    { id: 'pii-discover', from: 'theo', report: 'Theo must know which BigQuery tables anywhere in the Tycho organization hold personal data at all. Nobody has a list.',
+    { id: 'pii-discover', from: 'theo', report: 'I need to know which BigQuery tables anywhere in the Tycho organization hold personal data. Nobody has a list.',
       ask: 'What finds them?',
       before: guard('Every project', 'tables unknown', 'Nothing', 'no list', 'Theo', 'guessing', 'warn'),
       options: [
@@ -143,7 +143,7 @@ const pii: Idea = {
         { id: 'survey', label: 'Ask each table owner', consequence: 'Slow, and owners miss columns they never look at.', sim: guard('Every project', 'partly known', 'Survey', 'answers vary', 'Theo', 'gaps', 'warn') },
       ],
       correct: 'discovery', why: 'The discovery service profiles BigQuery tables across a whole organization and flags sensitive columns.' },
-    { id: 'pii-column', from: 'theo', report: 'A salary column sits in 12 tables across Tycho. Theo wants one rule, managed in one place, so only HR can read salary anywhere.',
+    { id: 'pii-column', from: 'theo', report: 'A salary column sits in 12 tables across Tycho. I want one rule, managed in one place, so only HR can read salary anywhere.',
       ask: 'What do you use?',
       before: guard('12 tables', 'salary', 'Nothing', 'open', 'Everyone', 'reads salary', 'bad'),
       options: [
@@ -152,7 +152,7 @@ const pii: Idea = {
         { id: 'colpolicy', label: 'One policy tag, salary, on the column in every table; HR is its Fine-Grained Reader', consequence: 'One tag, one grant. HR reads salary everywhere, and nobody else can.', sim: guard('12 tables', 'tagged', 'Policy tag', 'HR only', 'Everyone else', 'other columns', 'good') },
       ],
       correct: 'colpolicy', why: 'A policy tag is managed once in a taxonomy and applied to any number of columns. Access to every tagged column follows the one grant on the tag.' },
-    { id: 'pii-lastfour', from: 'theo', report: 'Support agents confirm callers by the last four digits of their card. Nobody in support may see a full card number.',
+    { id: 'pii-lastfour', from: 'theo', report: 'Support confirms callers by the last four digits of their card. Nobody in support sees a full card number. Ever.',
       ask: 'What do you set on the card column?',
       before: guard('customers', 'card_number', 'Nothing', 'open', 'Support', 'full numbers', 'bad'),
       options: [
@@ -161,7 +161,7 @@ const pii: Idea = {
         { id: 'deid', label: 'De-identify the column in place with Sensitive Data Protection', consequence: 'The real numbers are gone for everyone, billing included.', sim: guard('customers', 'numbers replaced', 'De-identified', 'for everyone', 'Billing', 'no numbers', 'bad') },
       ],
       correct: 'mask', why: 'Dynamic data masking shows Masked Readers a stand-in. The Last four characters rule keeps the last four characters of a string and puts XXXXX in front.' },
-    { id: 'pii-token', from: 'dana', report: 'A research partner studies Tycho Market purchases by customer. It must never see a customer ID, and Tycho must map any customer it flags back.',
+    { id: 'pii-token', from: 'dana', report: 'A research partner will study Tycho Market purchases by customer. They never see a customer ID, and we must map any customer they flag back.',
       ask: 'What do you send it?',
       before: guard('purchases', 'customer_id', 'Nothing', 'open', 'Partner', 'real IDs', 'bad'),
       options: [
@@ -223,7 +223,7 @@ const migrate: Idea = {
         { id: 'datastream', label: 'Datastream', consequence: 'It replicates databases, not buckets.', sim: move('Amazon S3', 'files', 'Datastream', 'databases only', 'Cloud Storage', 'empty', 'bad') },
       ],
       correct: 'sts', why: 'Storage Transfer Service moves data from other clouds and on-premises storage into Cloud Storage, once or on a schedule.' },
-    { id: 'mig-ads', from: 'priya', report: 'Marketing wants yesterday\'s Google Ads data in BigQuery every morning, with no code to write or run.',
+    { id: 'mig-ads', from: 'priya', report: 'Marketing wants yesterday\'s Google Ads data in BigQuery every morning, and nobody wants to write or run code for it.',
       ask: 'What loads it?',
       before: move('Google Ads', 'daily', 'Load', 'not set', 'BigQuery', 'empty', 'idle'),
       options: [
@@ -232,7 +232,7 @@ const migrate: Idea = {
         { id: 'script', label: 'A script that calls the Ads API each night', consequence: 'It works, and it is exactly the code they wanted to avoid.', sim: move('Google Ads', 'daily', 'Your script', 'to maintain', 'BigQuery', 'loaded', 'warn') },
       ],
       correct: 'bqdts', why: 'BigQuery Data Transfer Service runs scheduled loads from sources like Google Ads into BigQuery, with no code.' },
-    { id: 'mig-cdc', from: 'dana', report: 'The orders database, MySQL in Tycho\'s data centre, must keep feeding BigQuery as rows change, not once a night.',
+    { id: 'mig-cdc', from: 'dana', report: 'The orders database is MySQL, in our own data centre. BigQuery needs its changes as rows change, not once a night.',
       ask: 'What carries the changes?',
       before: move('MySQL orders', 'changing', 'Feed', 'nightly dump', 'BigQuery', 'a day old', 'warn'),
       options: [
@@ -296,7 +296,7 @@ const govern: Idea = {
     why: 'Finding the right data is search and shared meaning: a catalog with a business glossary. Profiles give statistics, quality scans check rules, and lineage traces a number back to its sources. None of them tells an analyst which table to use.',
   },
   incidents: [
-    { id: 'gov-lineage', from: 'theo', report: 'A board dashboard shows a wrong total. Theo needs every upstream table and job that feeds it, end to end.',
+    { id: 'gov-lineage', from: 'theo', report: 'The board dashboard shows a wrong total. I need every upstream table and job that feeds it, end to end, before the board asks.',
       ask: 'What shows it?',
       before: guard('Upstream', 'unknown', 'Nothing', '?', 'Theo', 'tracing by hand', 'warn'),
       options: [
@@ -305,7 +305,7 @@ const govern: Idea = {
         { id: 'quality', label: 'A data quality scan on the dashboard\'s table', consequence: 'It may catch the bad total, not where it came from.', sim: guard('Upstream', 'unknown', 'Quality scan', 'one table', 'Theo', 'no trail', 'warn') },
       ],
       correct: 'lineage', why: 'Data lineage records how data moves and is transformed between BigQuery tables and jobs, so you can trace a number to its sources.' },
-    { id: 'gov-quality', from: 'dana', report: 'Every morning the orders table must be checked: no missing order IDs, every amount above zero. Someone must hear if not.',
+    { id: 'gov-quality', from: 'dana', report: 'Every morning the orders table gets checked: no missing order IDs, every amount above zero. If it fails, somebody hears about it.',
       ask: 'What runs the checks?',
       before: guard('orders', 'unchecked', 'Nothing', '?', 'Dana', 'trusts blindly', 'warn'),
       options: [
@@ -536,6 +536,6 @@ export const design: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'Tycho Bank is moving in. Every unit you played meets in this one: move it, feed it, lock it, and keep the card numbers out.',
+  launchLine: 'Tycho Bank is moving in, and this one needs every unit you played. Get the data here and keep it locked. If an analyst ever sees a card number, we start over.',
   cloud: designCloud,
 };

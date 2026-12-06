@@ -39,7 +39,7 @@ const matview: Idea = {
     why: 'A materialized view keeps one aggregate query\'s result ready and folds in new rows, so every read is small and current. A scheduled table is small too, but only as fresh as its last run. The cache helps only while the table does not change.',
   },
   incidents: [
-    { id: 'mv-monthend', from: 'priya', report: 'Finance wants June\'s on-time totals frozen on July 1, so late scans arriving afterwards never change them.',
+    { id: 'mv-monthend', from: 'priya', report: 'Freeze June\'s on-time totals on July 1. Late scans that arrive afterwards must never change them. I close the books once.',
       ask: 'What gives a frozen copy?',
       before: serve('scans', 'June totals', 'still changing', 'Finance', 'numbers move', 'warn'),
       options: [
@@ -66,7 +66,7 @@ const matview: Idea = {
         { id: 'full', label: 'A full read each time', consequence: 'Only if the table changed or the cache was turned off.', sim: serve('books_2025', 'Same query', 'full read', 'Analyst', 'paid ten times', 'bad') },
       ],
       correct: 'cache', why: 'Cached results are not billed. The cache is used when the same query runs again and its tables have not changed.' },
-    { id: 'mv-biengine', from: 'dana', report: 'The ops dashboard filters on many columns at once and must feel instant. Its data is about 20 GB.',
+    { id: 'mv-biengine', from: 'dana', report: 'The ops dashboard filters on many columns at once, and it has to feel instant. The data is about 20 GB.',
       ask: 'What speeds it up?',
       before: serve('ops data', 'Dashboard queries', 'seconds each', 'Ops dashboard', 'slow', 'warn'),
       options: [
@@ -74,7 +74,7 @@ const matview: Idea = {
         { id: 'matview', label: 'A materialized view for each filter combination', consequence: 'There are hundreds of combinations. One view each is not a plan.', sim: serve('ops data', 'Many views', 'hundreds', 'Ops dashboard', 'still slow', 'bad') },
         { id: 'scheduled', label: 'An hourly table of every combination', consequence: 'Huge, up to an hour old, and still read from disk.', sim: serve('ops data', 'Hourly table', 'stale', 'Ops dashboard', 'stale', 'bad') },
       ],
-      correct: 'biengine', why: 'BI Engine keeps data in memory and speeds up most dashboard queries, not just one query shape. A materialized view speeds up one query shape.' },
+      correct: 'biengine', why: 'BI Engine holds the data in memory and speeds up most dashboard queries, whatever their shape. A materialized view helps one query shape.' },
   ],
   clue: {
     scenario: 'Tycho Play\'s live leaderboard shows the top score per country. [[viewers]] reload it all day, and [[arrive]]. It must [[fresh]]. The team [[python]], and the board [[colour]].',
@@ -120,7 +120,7 @@ const rowsec: Idea = {
     why: 'A row-level access policy (BigQuery row-level security) filters rows for whoever runs the query, so one table serves every shipper. One authorized view on SESSION_USER() does the same job, if shippers only ever query the view. Policy tags and masking act on columns, not rows.',
   },
   incidents: [
-    { id: 'sec-owner', from: 'theo', report: 'The portal report runs on Owner\'s Credentials, and the owner\'s row policy is TRUE. Every shipper now sees every parcel.',
+    { id: 'sec-owner', from: 'theo', report: 'The portal report runs on Owner\'s Credentials, and the owner\'s row policy is TRUE. So every shipper now sees every parcel.',
       ask: 'What fixes it?',
       before: sim([n('t', 'parcels', 'row policies'), n('r', 'Data Studio', 'owner\'s credentials', 'bad'), n('s', 'Each shipper', 'sees all', 'bad')], [e('t', 'r', 2), e('r', 's', 2, 'bad')]),
       options: [
@@ -129,7 +129,7 @@ const rowsec: Idea = {
         { id: 'dashfilter', label: 'Add a shipper filter control to the report', consequence: 'A control the shipper can change is a convenience, not security.', sim: sim([n('t', 'parcels', 'row policies'), n('r', 'Data Studio', 'owner\'s credentials', 'bad'), n('s', 'Each shipper', 'can pick any', 'bad')], [e('t', 'r', 2), e('r', 's', 2, 'bad')]) },
       ],
       correct: 'viewercreds', why: 'With Owner\'s Credentials every query runs as the owner, so row policies see the owner. With Viewer\'s Credentials they see each viewer.' },
-    { id: 'sec-pii', from: 'theo', report: 'Analysts need the parcels table, but the recipient phone column must stay hidden from everyone outside support.',
+    { id: 'sec-pii', from: 'theo', report: 'Analysts need the parcels table. The recipient phone column stays hidden from everyone outside support.',
       ask: 'What do you use?',
       before: sim([n('t', 'parcels', 'phone visible', 'bad'), n('a', 'Analysts', 'see phones', 'bad')], [e('t', 'a', 2, 'bad')]),
       options: [
@@ -138,7 +138,7 @@ const rowsec: Idea = {
         { id: 'copytable', label: 'A nightly copy without the phone column', consequence: 'Analysts work on yesterday\'s data, and two tables must be kept in step.', sim: sim([n('t', 'parcels copy', 'a day old', 'warn'), n('a', 'Analysts', 'stale', 'warn')], [e('t', 'a', 2, 'warn')]) },
       ],
       correct: 'colpolicy', why: 'Column-level access control tags a column with a policy tag. Only people with Fine-Grained Reader on that tag can read it.' },
-    { id: 'sec-mask', from: 'theo', report: 'Fraud analysts must match customers across tables by email, but must never read an email address.',
+    { id: 'sec-mask', from: 'theo', report: 'Fraud analysts need to match customers across tables by email. They must never read an email address. I want both.',
       ask: 'What fits?',
       before: sim([n('t', 'customers', 'emails visible', 'bad'), n('a', 'Fraud analysts', 'read emails', 'bad')], [e('t', 'a', 2, 'bad')]),
       options: [
@@ -147,7 +147,7 @@ const rowsec: Idea = {
         { id: 'mask', label: 'Dynamic data masking with the Hash (SHA-256) rule; analysts get BigQuery Masked Reader', consequence: 'They see the same hash for the same email everywhere, so matching still works.', sim: sim([n('t', 'customers', 'email hashed', 'good'), n('a', 'Fraud analysts', 'match on hash', 'good')], [e('t', 'a', 2, 'good')]) },
       ],
       correct: 'mask', why: 'Masking shows a stand-in value instead of blocking the column. A hash keeps equal values equal, so matching works without revealing them.' },
-    { id: 'sec-authview', from: 'theo', report: 'Tycho Bank\'s marketing team may see monthly totals per branch, never single payments. Payments live in another dataset.',
+    { id: 'sec-authview', from: 'theo', report: 'Tycho Bank\'s marketing team may see monthly totals per branch. Never a single payment. The payments live in another dataset.',
       ask: 'What do you share?',
       before: sim([n('t', 'payments', 'single payments'), n('a', 'Marketing', 'no access', 'idle')], [e('t', 'a', 0, 'idle')]),
       options: [
@@ -156,7 +156,7 @@ const rowsec: Idea = {
         { id: 'colpolicy', label: 'Policy tags on the amount column', consequence: 'Hides amounts, and marketing still sees single payments.', sim: sim([n('t', 'payments', 'amount hidden'), n('a', 'Marketing', 'single payments', 'bad')], [e('t', 'a', 2, 'bad')]) },
       ],
       correct: 'authview', why: 'An authorized view is allowed to read the source dataset, so people can query the view without any access to the tables under it.' },
-    { id: 'sec-zero', from: 'priya', report: 'Right after the first row-level access policy was added to parcels, the finance team\'s queries return zero rows.',
+    { id: 'sec-zero', from: 'priya', report: 'We added the first row-level access policy to parcels, and now every finance query returns zero rows. My team is not amused.',
       ask: 'Why?',
       before: sim([n('t', 'parcels', '1 row policy'), n('a', 'Finance', '0 rows', 'bad')], [e('t', 'a', 0, 'bad')]),
       options: [
@@ -165,7 +165,7 @@ const rowsec: Idea = {
         { id: 'colpolicy', label: 'A policy tag blocks their columns', consequence: 'A blocked column makes the query fail, not return zero rows.', sim: sim([n('t', 'parcels', '1 row policy'), n('a', 'Finance', '0 rows', 'bad')], [e('t', 'a', 0, 'bad')]) },
       ],
       correct: 'grantee', why: 'Row policies are allow lists. When a table has any, users not in a grantee list see no rows at all.' },
-    { id: 'sec-biglake', from: 'theo', report: 'Partner invoices stay as Parquet files in Cloud Storage. Each shipper may query only their own rows, and no shipper may access the bucket.',
+    { id: 'sec-biglake', from: 'theo', report: 'Partner invoices stay as Parquet files in Cloud Storage. Each shipper queries only their own rows, and no shipper touches the bucket.',
       ask: 'What do you build?',
       before: sim([n('t', 'invoices bucket', 'Parquet files'), n('r', 'Nothing yet'), n('s', 'Each shipper', 'no access', 'idle')], [e('t', 'r', 0), e('r', 's', 0)]),
       options: [
@@ -235,7 +235,7 @@ const bqml: Idea = {
         { id: 'forecast', label: 'ARIMA_PLUS', consequence: 'A time series model, not their model.', sim: sim([n('t', 'match replays'), n('m', 'ARIMA_PLUS', 'wrong tool', 'bad')], [e('t', 'm', 0, 'bad')]) },
       ],
       correct: 'custom', why: 'Your own code, frameworks like PyTorch, and GPUs or TPUs are what custom training on Agent Platform is for.' },
-    { id: 'ml-evaluate', from: 'dana', report: 'A new late-parcel model is trained. Dana asks how often it is right before shippers see its flags.',
+    { id: 'ml-evaluate', from: 'dana', report: 'The new late-parcel model is trained. Before a single shipper sees its flags, I want to know how often it is right.',
       ask: 'What answers her?',
       before: sim([n('m', 'Late model', 'trained'), n('d', 'Dana', 'how good?', 'warn')], [e('m', 'd', 0, 'idle')]),
       options: [
@@ -287,7 +287,7 @@ const sharing: Idea = {
     why: 'BigQuery sharing gives the subscriber a read-only linked dataset: no copy, always current, the subscriber pays for its queries, and the publisher can block copy and export. A plain grant is live too, but cannot stop copies. A nightly copy is stale and out of your hands.',
   },
   incidents: [
-    { id: 'share-internal', from: 'theo', report: 'Tycho\'s own finance team, in the same organization, needs to read the freight_stats dataset. Nothing more.',
+    { id: 'share-internal', from: 'theo', report: 'Our own finance team, in the same organization, needs to read the freight_stats dataset. Read it. Nothing more.',
       ask: 'What do you grant?',
       before: sim([n('o', 'freight_stats'), n('f', 'Finance', 'no access', 'idle')], [e('o', 'f', 0, 'idle')]),
       options: [
@@ -296,7 +296,7 @@ const sharing: Idea = {
         { id: 'copy', label: 'A nightly copy into finance\'s project', consequence: 'Stale by morning, and twice the storage.', sim: sim([n('o', 'freight_stats'), n('f', 'Finance copy', 'a day old', 'bad')], [e('o', 'f', 1, 'bad')]) },
       ],
       correct: 'grant', why: 'Inside your own organization, a read role on the one dataset is the least privilege that works.' },
-    { id: 'share-snapshot', from: 'theo', report: 'An auditor needs today\'s state of the payments table kept unchanged for a year, in the audit project.',
+    { id: 'share-snapshot', from: 'theo', report: 'An auditor needs today\'s payments table kept exactly as it is for a year, in the audit project.',
       ask: 'What do you give them?',
       before: sim([n('o', 'payments', 'changes daily'), n('a', 'Audit project', 'empty', undefined, true)], [e('o', 'a', 0, 'idle')]),
       options: [
@@ -305,7 +305,7 @@ const sharing: Idea = {
         { id: 'grant', label: 'Data Viewer on the payments dataset', consequence: 'Live as well, so not today\'s state for long.', sim: sim([n('o', 'payments'), n('a', 'Auditor', 'keeps changing', 'bad')], [e('o', 'a', 2, 'bad')]) },
       ],
       correct: 'copy', why: 'Sharing and grants are live. When the point is a frozen state, take a table snapshot.' },
-    { id: 'share-cleanroom', from: 'theo', report: 'Tycho Market and a bank want to count customers they have in common. Neither may see the other\'s customer list.',
+    { id: 'share-cleanroom', from: 'theo', report: 'Tycho Market and a bank want to count the customers they have in common. Neither sees the other\'s customer list. Not one name.',
       ask: 'What fits?',
       before: sim([n('o', 'Market customers'), n('b', 'Bank customers'), n('c', 'Common count', 'unknown', undefined, true)], [e('o', 'c', 0, 'idle'), e('b', 'c', 0, 'idle')]),
       options: [
@@ -314,7 +314,7 @@ const sharing: Idea = {
         { id: 'cleanroom', label: 'A data clean room in BigQuery sharing', consequence: 'Each side adds its data. Only the agreed counts come out.', sim: sim([n('o', 'Market customers'), n('b', 'Bank customers'), n('c', 'Clean room', 'counts only', 'good')], [e('o', 'c', 2, 'good'), e('b', 'c', 2, 'good')]) },
       ],
       correct: 'cleanroom', why: 'A data clean room lets parties combine data and get agreed results, without either reading the other\'s rows.' },
-    { id: 'share-cost', from: 'priya', report: 'Kestrel asks who pays when its analysts query the linked dataset Tycho shared.',
+    { id: 'share-cost', from: 'priya', report: 'Kestrel asks who pays when its analysts query the linked dataset we shared. I would also like to know.',
       ask: 'Who pays for what?',
       before: sim([n('o', 'kestrel_stats', 'Tycho'), n('k', 'Linked dataset', 'Kestrel')], [e('o', 'k', 2)]),
       options: [
@@ -551,6 +551,6 @@ export const analyze: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'Tycho Freight is opening a portal to its shippers. Live numbers, late flags, and nobody sees anybody else\'s parcels.',
+  launchLine: 'Tycho Freight is opening a portal to its shippers. They want live numbers and warnings about late parcels. Theo wants nobody seeing anybody else\'s. I want the bill.',
   cloud: analyzeCloud,
 };

@@ -39,7 +39,7 @@ const partition: Idea = {
     why: 'Partitioning splits the table by date, so a filter on that date skips every other day before the query starts. Clustering sorts rows by truck: it helps a filter on truck, not on date. A storage discount never makes a query read less.',
   },
   incidents: [
-    { id: 'part-require', from: 'priya', report: 'An analyst ran SELECT * on pings with no date filter. One query read all 18 TB and cost $110.',
+    { id: 'part-require', from: 'priya', report: 'An analyst ran SELECT * on pings with no date filter. One query, all 18 TB, $110. I would like that to be the last time.',
       ask: 'What stops it happening again?',
       before: scan('Analyst query', 'pings', 'by ping date', 'read 18 TB', 'bad', 'No filter on ping date.', 3),
       options: [
@@ -57,7 +57,7 @@ const partition: Idea = {
         { id: 'cluster', label: 'Drop the partitions and cluster by order date', consequence: 'Rows sort by date in larger blocks. Date filters still skip blocks, without thousands of tiny partitions.', sim: scan('Order queries', 'orders', 'clustered by date', 'faster', 'good') },
       ],
       correct: 'cluster', why: 'Google suggests clustering instead of partitioning when each partition would hold under about 10 GB.' },
-    { id: 'part-limit', from: 'priya', report: 'A dashboard reads the last 7 days of pings and ends in LIMIT 100. pings has no partitions. Each refresh reads 18 TB.',
+    { id: 'part-limit', from: 'priya', report: 'A dashboard reads the last 7 days of pings and ends in LIMIT 100. pings has no partitions. Every refresh still reads 18 TB.',
       ask: 'What cuts what each refresh reads?',
       before: scan('Dashboard', 'pings', 'no partitions', 'reads 18 TB', 'bad', 'LIMIT 100. Bytes billed: 18 TB.', 3),
       options: [
@@ -114,10 +114,10 @@ const cluster: Idea = {
     ],
     correct: 'cluster',
     runnerUp: 'intrange',
-    why: 'A table has one partition column, and date already earns it. Clustering adds a second way to skip data inside each partition, on up to four columns.',
+    why: 'A table gets one partition column, and date already has the job. Clustering adds a second way to skip data inside each partition, on up to four columns.',
   },
   incidents: [
-    { id: 'clust-dryrun', from: 'priya', report: 'The dry run said the support lookup would read 25 GB. The bill says it read 300 MB.',
+    { id: 'clust-dryrun', from: 'priya', report: 'The dry run said the support lookup would read 25 GB. The bill says 300 MB. I like the bill better, but I want to know which is right.',
       ask: 'Which number is right, and why?',
       before: scan('Support lookup', 'pings', 'by date, then truck', 'estimate 25 GB', 'warn', 'Dry run: 25 GB. Billed: 300 MB.'),
       options: [
@@ -126,7 +126,7 @@ const cluster: Idea = {
         { id: 'cache', label: 'The result came from the cache', consequence: 'A result served from the cache bills nothing at all, not 300 MB.', sim: scan('Support lookup', 'pings', 'by date, then truck', 'billed 300 MB', 'warn') },
       ],
       correct: 'upper', why: 'Partition pruning is known before a query runs. Block pruning on a clustered table happens while it runs, so the estimate is an upper bound.' },
-    { id: 'clust-exact', from: 'priya', report: 'Tycho Play\'s finance team must know a query\'s cost before it runs. Every query filters on tournament_id, about 3,000 tournaments.',
+    { id: 'clust-exact', from: 'priya', report: 'Tycho Play\'s finance team wants to know what a query costs before it runs. Every query filters on tournament_id, across about 3,000 tournaments.',
       ask: 'Which layout gives a firm estimate before the query runs?',
       before: scan('Finance query', 'match results', 'one table', 'estimate unknown', 'warn'),
       options: [
@@ -149,7 +149,7 @@ const cluster: Idea = {
     scenario: 'Tycho Bank\'s payments table is [[bydate]] and [[size]]. Fraud analysts [[onecard]], thousands of times a day. They work in [[looker]], and the [[team]].',
     phrases: [
       { id: 'bydate', text: 'already partitioned by payment date', owner: 'job', why: 'Date holds the one partition column. Any more skipping has to happen inside each day.' },
-      { id: 'onecard', text: 'look up one card number on one day', owner: 'priya', alt: 'dana', why: 'A filter on card number inside a day is exactly what clustering prunes.' },
+      { id: 'onecard', text: 'look up one card number on one day', owner: 'priya', alt: 'dana', why: 'Clustering on card number lets BigQuery skip blocks inside each day.' },
       { id: 'size', text: 'gains 40 GB a day', owner: null, why: 'Size says partitioning was worth it. That is already done.' },
       { id: 'looker', text: 'Looker dashboards', owner: null, why: 'The tool sending the query does not change what it reads.' },
       { id: 'team', text: 'team has six analysts', owner: null, why: 'Headcount does not change the layout.' },
@@ -190,7 +190,7 @@ const lookups: Idea = {
     why: 'One key in, one row out, at huge volume, is Bigtable\'s job. Spanner would also answer in time, but it is for relational data that needs transactions; here nothing joins and nothing moves between accounts.',
   },
   incidents: [
-    { id: 'store-bank', from: 'theo', report: 'Tycho Bank moves money between Toronto and Frankfurt. Both cities take transfers, and a regional outage must not stop them. No transfer may show on one side only.',
+    { id: 'store-bank', from: 'theo', report: 'Tycho Bank moves money between Toronto and Frankfurt, and both cities take transfers. A regional outage must not stop them. A transfer on one side only is a headline.',
       ask: 'Which database holds the accounts?',
       before: sim([n('to', 'Toronto'), n('db', 'Accounts', 'not chosen', undefined, true), n('fr', 'Frankfurt')], [e('to', 'db', 0, 'idle'), e('fr', 'db', 0, 'idle')]),
       options: [
@@ -198,7 +198,7 @@ const lookups: Idea = {
         { id: 'spanner', label: 'Spanner, multi-region', consequence: 'Both sides of a transfer commit together, and every region reads the same balance.', sim: sim([n('to', 'Toronto'), n('db', 'Spanner', 'one transaction', 'good'), n('fr', 'Frankfurt')], [e('to', 'db', 2, 'good'), e('fr', 'db', 2, 'good')]) },
         { id: 'cloudsql', label: 'Cloud SQL with a replica in Frankfurt', consequence: 'Writes go to one primary in one region, and the replica only serves reads. A regional outage stops transfers until someone promotes the replica.', sim: sim([n('to', 'Toronto'), n('db', 'Cloud SQL', 'one primary', 'warn'), n('fr', 'Frankfurt', 'read only', 'warn')], [e('to', 'db', 2), e('db', 'fr', 1, 'warn')]) },
       ],
-      correct: 'spanner', why: 'Relational data, transactions and strong consistency across regions: that is what Spanner is for.' },
+      correct: 'spanner', why: 'Relational data, transactions and strong consistency across regions all point one way. Spanner.' },
     { id: 'store-catalog', from: 'ops', report: 'Tycho Market\'s catalog app runs on PostgreSQL in one region: 50,000 products, with joins between products and prices.',
       ask: 'Where should it run on Google Cloud?',
       before: sim([n('app', 'Catalog app', 'PostgreSQL'), n('db', 'Catalog database', 'moving', undefined, true)], [e('app', 'db', 0, 'idle')]),
@@ -208,16 +208,16 @@ const lookups: Idea = {
         { id: 'spanner', label: 'Spanner', consequence: 'It would work after a migration, at a price built for scale and regions the catalog does not need.', sim: sim([n('app', 'Catalog app'), n('db', 'Spanner', 'more than needed', 'warn')], [e('app', 'db', 2, 'warn')]) },
       ],
       correct: 'cloudsql', why: 'A regular relational app in one region fits Cloud SQL: MySQL, PostgreSQL or SQL Server, managed.' },
-    { id: 'store-sums', from: 'priya', report: 'Finance wants revenue per region per month for the last two years, summed across 18 TB of orders.',
+    { id: 'store-sums', from: 'priya', report: 'Finance wants revenue per region per month for the last two years. That is a sum across 18 TB of orders.',
       ask: 'Where does that query run?',
       before: sim([n('fin', 'Finance'), n('db', '18 TB of orders', 'where?', undefined, true)], [e('db', 'fin', 0, 'idle')]),
       options: [
-        { id: 'bigquery', label: 'BigQuery', consequence: 'Scanning and summing terabytes by column is what BigQuery is built for. Seconds to minutes.', sim: sim([n('fin', 'Finance', 'answer', 'good'), n('db', 'BigQuery', '18 TB', 'good')], [e('db', 'fin', 3, 'good')]) },
+        { id: 'bigquery', label: 'BigQuery', consequence: 'BigQuery scans and sums terabytes by column. The answer is back in seconds to minutes.', sim: sim([n('fin', 'Finance', 'answer', 'good'), n('db', 'BigQuery', '18 TB', 'good')], [e('db', 'fin', 3, 'good')]) },
         { id: 'bigtable', label: 'Bigtable', consequence: 'Bigtable reads by row key. Summing everything means reading every row, with no joins to help.', sim: sim([n('fin', 'Finance', 'waiting', 'bad'), n('db', 'Bigtable', 'every row', 'bad')], [e('db', 'fin', 1, 'bad')]) },
         { id: 'cloudsql', label: 'Cloud SQL', consequence: 'One machine scanning 18 TB. Finance waits for hours.', sim: sim([n('fin', 'Finance', 'waiting', 'bad'), n('db', 'Cloud SQL', 'one machine', 'bad')], [e('db', 'fin', 1, 'bad')]) },
       ],
       correct: 'bigquery', why: 'Big sums over years of data are analytics, and analytics is BigQuery\'s job.' },
-    { id: 'store-rowkey', from: 'dana', report: 'Parcel checks on Bigtable slow down at 9:00. One node is at 100%, the rest are idle. The row key starts with the scan time.',
+    { id: 'store-rowkey', from: 'dana', report: 'Parcel checks on Bigtable crawl at 9:00. One node sits at 100% while the rest do nothing. The row key starts with the scan time.',
       ask: 'What fixes it?',
       before: sim([n('sc', 'Scanners', 'peak'), n('n1', 'Node 1', '100%', 'bad'), n('n2', 'Nodes 2 to 6', 'idle', 'idle')], [e('sc', 'n1', 4, 'bad'), e('sc', 'n2', 0, 'idle')]),
       options: [
@@ -226,7 +226,7 @@ const lookups: Idea = {
         { id: 'bigquery', label: 'Serve the checks from BigQuery', consequence: 'No hot node, and no answer in 10 ms either.', sim: sim([n('sc', 'Scanners', 'peak'), n('n1', 'BigQuery', 'a query per check', 'bad'), n('n2', 'Parcel page', 'slow', 'bad')], [e('sc', 'n1', 3), e('n1', 'n2', 1, 'bad')]) },
       ],
       correct: 'keyid', why: 'Bigtable stores rows sorted by key. A key that starts with time sends every new write to the same place. Put an id first.' },
-    { id: 'look-spanner', from: 'dana', report: 'A new Spanner orders table uses an order ID that counts up by one. At peak, every insert queues on one server.',
+    { id: 'look-spanner', from: 'dana', report: 'Our new Spanner orders table uses an order ID that counts up by one. At peak, every insert queues on one server, and checkout waits.',
       ask: 'What fixes the key?',
       before: sim([n('w', 'Inserts', 'peak'), n('t', 'Spanner orders', 'one hot split', 'bad')], [e('w', 't', 3, 'bad')]),
       options: [
@@ -281,8 +281,8 @@ const lifecycle: Idea = {
     why: 'Partition expiration deletes each day as it reaches the age you set, and keeps the rest queryable. Table expiration deletes the whole table. The long-term storage price is automatic and deletes nothing.',
   },
   incidents: [
-    { id: 'life-update', from: 'priya', report: 'The storage bill on pings doubled this month. A new monthly job runs UPDATE across every partition to fix one column.',
-      ask: 'Why did the storage bill double?',
+    { id: 'life-update', from: 'priya', report: 'The storage bill on pings doubled this month. The only change is a new monthly job that runs UPDATE across every partition to fix one column.',
+      ask: 'Why did the bill double?',
       before: sim([n('job', 'Monthly UPDATE', 'all partitions'), n('t', 'pings', '2x storage', 'bad')], [e('job', 't', 3, 'bad')]),
       options: [
         { id: 'growth', label: 'A month of new pings', consequence: 'A month adds about 750 GB to 18 TB: around 4%, not double.', sim: sim([n('job', 'New pings', '+750 GB'), n('t', 'pings', '+4%')], [e('job', 't', 2)]) },
@@ -290,7 +290,7 @@ const lifecycle: Idea = {
         { id: 'expire', label: 'Partition expiration stopped', consequence: 'Expiration only deletes old days. It does not change the rate of the rest.', sim: sim([n('job', 'Monthly UPDATE', 'all partitions'), n('t', 'pings', '2x storage', 'bad')], [e('job', 't', 3, 'bad')]) },
       ],
       correct: 'reset', why: 'Long-term storage pricing applies to a partition left unchanged for 90 days in a row. Changing it starts the 90 days again.' },
-    { id: 'life-archive', from: 'theo', report: 'Tycho Bank must keep database backups for 7 years. They are read only if an auditor asks, maybe once in the 7 years.',
+    { id: 'life-archive', from: 'theo', report: 'Tycho Bank must keep database backups for 7 years. Someone reads them only if an auditor asks. Maybe once in those 7 years.',
       ask: 'Which storage class?',
       before: sim([n('b', 'Backups', '7 years'), n('g', 'Cloud Storage', 'class?', undefined, true)], [e('b', 'g', 2)]),
       options: [
@@ -299,7 +299,7 @@ const lifecycle: Idea = {
         { id: 'archive', label: 'Archive', consequence: 'The cheapest class to keep data in. Its 365 day minimum never bites a 7 year backup, and the rare read still takes milliseconds.', sim: sim([n('b', 'Backups', '7 years'), n('g', 'Archive', 'cheapest', 'good')], [e('b', 'g', 2, 'good')]) },
       ],
       correct: 'archive', why: 'Archive is for data read less than once a year. It costs least to keep, and reads are still immediate, just dearer.' },
-    { id: 'life-nearline', from: 'priya', report: 'Raw truck files sit in Coldline and a lifecycle rule deletes them at 30 days, as Theo requires. Every file pays an early deletion fee.',
+    { id: 'life-nearline', from: 'priya', report: 'Raw truck files sit in Coldline, and a lifecycle rule deletes them at 30 days, as Theo requires. Every one of those files pays me an early deletion fee.',
       ask: 'What fixes the fee?',
       before: sim([n('f', 'Raw files', 'deleted at 30 days'), n('g', 'Coldline', 'early deletion fee', 'bad')], [e('f', 'g', 2, 'bad')]),
       options: [
@@ -317,7 +317,7 @@ const lifecycle: Idea = {
         { id: 'lifecycle', label: 'An Object Lifecycle rule that deletes after 7 days', consequence: 'Lifecycle rules act on Cloud Storage objects. sandbox is a BigQuery dataset, so nothing is deleted.', sim: sim([n('a', 'Analysts'), n('d', 'sandbox', 'kept forever', 'bad')], [e('a', 'd', 2, 'bad')]) },
       ],
       correct: 'tableexp', why: 'A dataset\'s default table expiration applies to every table created in it after it is set.' },
-    { id: 'life-leave', from: 'priya', report: 'Priya wants a 2 year archive table in BigQuery to cost less. Nobody has changed it since it was loaded, and it has no retention rule.',
+    { id: 'life-leave', from: 'priya', report: 'Our 2 year archive table in BigQuery should cost less. Nobody has touched it since it was loaded, and it has no retention rule.',
       ask: 'What does it take?',
       before: sim([n('t', 'pings archive', 'unchanged since load'), n('p', 'Storage bill', '?')], [e('t', 'p', 1)]),
       options: [
@@ -326,7 +326,7 @@ const lifecycle: Idea = {
         { id: 'leave', label: 'Nothing: it is already long-term storage', consequence: 'After 90 days unchanged, storage drops to about half on its own. Queries are just as fast.', sim: sim([n('t', 'pings archive', 'long-term storage price', 'good'), n('p', 'Storage bill', 'about half', 'good')], [e('t', 'p', 1, 'good')]) },
       ],
       correct: 'leave', why: 'Long-term storage needs no setting: a table or partition unchanged for 90 days is billed at about half, with the same speed.' },
-    { id: 'life-coldline', from: 'theo', report: 'Monthly CSV exports must be kept 3 years for audits. Auditors read a few of them each quarter.',
+    { id: 'life-coldline', from: 'theo', report: 'We keep monthly CSV exports 3 years for audits. The auditors pull a few of them each quarter.',
       ask: 'Which storage class?',
       before: sim([n('f', 'CSV exports', '3 years'), n('g', 'Cloud Storage', 'class?', undefined, true)], [e('f', 'g', 2)]),
       options: [
@@ -335,7 +335,7 @@ const lifecycle: Idea = {
         { id: 'coldline', label: 'Coldline', consequence: 'Built for data read about once a quarter. Its 90 day minimum is no problem for 3 years.', sim: sim([n('f', 'CSV exports'), n('g', 'Coldline', 'fits', 'good')], [e('f', 'g', 2, 'good')]) },
       ],
       correct: 'coldline', why: 'Read about once a quarter is Coldline. Less than once a year is Archive. About once a month is Nearline.' },
-    { id: 'life-lock', from: 'theo', report: 'Regulators require Tycho Bank\'s trade records in Cloud Storage kept 7 years. Nobody, admins included, may delete or replace one early.',
+    { id: 'life-lock', from: 'theo', report: 'Regulators want Tycho Bank\'s trade records in Cloud Storage kept 7 years. Nobody deletes or replaces one early. Not an admin. Not me.',
       ask: 'What enforces it?',
       before: sim([n('b', 'trade-records bucket', 'no rule'), n('a', 'Admins', 'can delete', 'bad')], [e('a', 'b', 1, 'bad')]),
       options: [
@@ -348,7 +348,7 @@ const lifecycle: Idea = {
   clue: {
     scenario: 'Tycho Market keeps orders in BigQuery, [[bydate]]. [[policy]]. The [[yearly]] compares this year with last. Orders [[size]], and [[region]].',
     phrases: [
-      { id: 'policy', text: 'Legal says delete orders after 3 years', owner: 'theo', why: 'A fixed age limit is exactly what partition expiration enforces.' },
+      { id: 'policy', text: 'Legal says delete orders after 3 years', owner: 'theo', why: 'Partition expiration drops each partition at a set age. A fixed age limit enforces itself.' },
       { id: 'bydate', text: 'partitioned by order date', owner: 'job', alt: 'theo', why: 'Daily partitions can each expire on their own date.' },
       { id: 'yearly', text: 'yearly report', owner: 'job', why: 'Last year must stay queryable in BigQuery, so moving it out to files hurts.' },
       { id: 'size', text: 'grow 40 GB a day', owner: null, why: 'Size changes the bill, not how expiration works.' },
@@ -579,6 +579,6 @@ export const store: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'Tycho Freight is adding parcels. Checks every second, reports every morning, and a policy on how long we keep it.',
+  launchLine: 'Tycho Freight is adding parcels. Customers will check them every second, and Theo has a policy on how long we keep them. Build it. I will price it.',
   cloud: storeCloud,
 };

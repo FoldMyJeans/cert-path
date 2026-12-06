@@ -50,7 +50,7 @@ const orchestrate: Idea = {
     why: 'Managed Airflow is built for data pipelines: tasks with dependencies, sensors that wait, retries, and reruns of past dates. Workflows suits short chains of service calls. Fixed times do not wait for anything.',
   },
   incidents: [
-    { id: 'orch-one', from: 'priya', report: 'One SQL statement rebuilds the daily_totals table at 2 am. There are no other steps.',
+    { id: 'orch-one', from: 'priya', report: 'One SQL statement rebuilds the daily_totals table at 2 am. That is the whole job.',
       ask: 'What runs it?',
       before: chain([['events'], ['daily_totals', 'rebuilt nightly']], 'idle'),
       options: [
@@ -58,7 +58,7 @@ const orchestrate: Idea = {
         { id: 'scheduled', label: 'A BigQuery scheduled query', consequence: 'BigQuery runs the statement every night at 2 am. Nothing else to run or pay for.', sim: chain([['events'], ['Scheduled query', '2 am'], ['daily_totals', 'fresh each morning']], 'good') },
         { id: 'workflows', label: 'Workflows started by Cloud Scheduler', consequence: 'It works, with two services where one is enough.', sim: chain([['events'], ['Scheduler and Workflows'], ['daily_totals']], 'warn') },
       ],
-      correct: 'scheduled', why: 'A single query on a timetable is what scheduled queries are for. Orchestration earns its place when steps depend on each other.' },
+      correct: 'scheduled', why: 'One query on a timetable is a scheduled query. Orchestration starts to pay when steps depend on each other.' },
     { id: 'orch-api', from: 'ops', report: 'When a shipper signs up, three HTTP services must run in order within seconds: create the account, set prices, send a welcome.',
       ask: 'What runs the chain?',
       before: chain([['Sign up'], ['Account'], ['Prices'], ['Welcome', 'not sent']], 'idle'),
@@ -68,7 +68,7 @@ const orchestrate: Idea = {
         { id: 'workflows', label: 'Workflows, started by the sign-up', consequence: 'Each call follows the last within milliseconds, and Tycho pays per step, nothing while idle.', sim: chain([['Sign up'], ['Workflows', 'per step'], ['Account'], ['Prices'], ['Welcome', 'in seconds']], 'good') },
       ],
       correct: 'workflows', why: 'Workflows chains HTTP services with millisecond latency and bills per step, with no idle cost. Airflow is for batch data pipelines.' },
-    { id: 'orch-retry', from: 'dana', report: 'Last night the pricing task failed once at 2 am when an API timed out. A manual rerun at 8 worked. Invoices went out late.',
+    { id: 'orch-retry', from: 'dana', report: 'The pricing task failed once at 2 am last night when an API timed out. Someone reran it by hand at 8. Invoices went out late.',
       ask: 'What stops this?',
       before: chain([['Load'], ['Pricing', 'failed at 2 am'], ['Invoices', 'late']], 'bad'),
       options: [
@@ -86,7 +86,7 @@ const orchestrate: Idea = {
         { id: 'retries', label: 'Retry the load 20 times', consequence: 'Twenty retries five minutes apart end by 2:40 am. A late file still fails the DAG.', sim: chain([['fuel file', 'not yet'], ['Load', '20 failures'], ['Invoices', 'none']], 'bad') },
       ],
       correct: 'sensor', why: 'A sensor waits for a condition, like a file arriving. In deferrable mode it frees its worker while it waits.' },
-    { id: 'orch-backfill', from: 'priya', report: 'A pricing bug ran for the last three nights. The code is fixed. Those three nights must be billed again.',
+    { id: 'orch-backfill', from: 'priya', report: 'A pricing bug ran for the last three nights. The code is fixed. Those three nights get billed again, correctly this time.',
       ask: 'How do you rerun them?',
       before: chain([['3 nights', 'wrong prices'], ['Invoices', 'wrong']], 'bad'),
       options: [
@@ -103,7 +103,7 @@ const orchestrate: Idea = {
         { id: 'dataform', label: 'Dataform', consequence: 'Each SQL file declares what it depends on, Dataform runs them in order, and assertions test the results. It all lives in Git.', sim: chain([['raw tables'], ['Dataform', 'in order, tested'], ['Reports', 'assertions pass']], 'good') },
         { id: 'airflow', label: 'A DAG in Managed Service for Apache Airflow', consequence: 'It works. Twelve SQL steps inside BigQuery do not need an Airflow environment billed all month.', sim: chain([['raw tables'], ['Airflow', 'billed all month'], ['Reports', 'untested']], 'warn') },
       ],
-      correct: 'dataform', why: 'Dataform manages SQL workflows in BigQuery: dependencies between SQL files, assertions on the data, and version control. Airflow earns its place when steps span services.' },
+      correct: 'dataform', why: 'Dataform manages SQL workflows in BigQuery: dependencies between SQL files, assertions on the data, and version control. Reach for Airflow when steps span services.' },
   ],
   clue: {
     scenario: 'Tycho Market\'s nightly stock refresh runs [[steps]] across Cloud Storage, Spark and BigQuery. Each [[waits]], and a supplier file [[random]]. The team [[laptops]] and [[lyon]].',
@@ -150,7 +150,7 @@ const capacity: Idea = {
     why: 'A reservation of its own, with a baseline, guarantees the deadline its slots, and idle slots still flow to other reservations. Moving analysts to on-demand works too, at an open-ended price.',
   },
   incidents: [
-    { id: 'cap-spiky', from: 'priya', report: 'Tycho Play\'s analytics project runs a few queries a month, each under 1 TiB. Its 200-slot reservation sits idle 95% of the time.',
+    { id: 'cap-spiky', from: 'priya', report: 'Tycho Play\'s analytics project runs a few queries a month, each under 1 TiB. Its 200-slot reservation sits idle 95% of the time. I pay for all of it.',
       ask: 'What should it use?',
       before: slots('200-slot reservation', 'idle 95%', 'Play analytics', 'few queries', 'warn', 'Bill', 'every hour', 'bad'),
       options: [
@@ -159,7 +159,7 @@ const capacity: Idea = {
         { id: 'batch', label: 'Batch priority for every query', consequence: 'Priority does not change what the idle reservation costs.', sim: slots('Reservation', 'idle 95%', 'Play analytics', 'slower', 'warn', 'Bill', 'every hour', 'bad') },
       ],
       correct: 'ondemand', why: 'On-demand bills for bytes scanned. For a few queries a month it beats paying for slots every hour.' },
-    { id: 'cap-quota', from: 'priya', report: 'Interns ran 600 small on-demand queries yesterday, 40 TiB in all. Priya wants a ceiling on what each person scans in a day.',
+    { id: 'cap-quota', from: 'priya', report: 'Interns ran 600 small on-demand queries yesterday, 40 TiB in all. I want a ceiling on what each person can scan in a day.',
       ask: 'What sets it?',
       before: slots('On-demand', 'no cap', 'Intern', '40 TiB', 'bad', 'Bill', 'spiked', 'bad'),
       options: [
@@ -177,7 +177,7 @@ const capacity: Idea = {
         { id: 'quota', label: 'A custom quota for the analysts', consequence: 'Quotas cap bytes on on-demand. In a reservation the queries still compete.', sim: slots('Reservation', 'full at 9 am', 'Reprocessing', 'heavy', 'warn', 'Dashboards', 'slow', 'bad') },
       ],
       correct: 'batch', why: 'Batch queries have lower priority than interactive ones. When the reservation is full they wait in the queue. Once started, they run like any query.' },
-    { id: 'cap-autoscale', from: 'dana', report: 'Month-end close needs three times the usual slots for two days. The rest of the month, 100 slots are plenty.',
+    { id: 'cap-autoscale', from: 'dana', report: 'Month-end close needs three times the usual slots for two days. The rest of the month, 100 slots are plenty. Priya will ask about those other days.',
       ask: 'How do you size the reservation?',
       before: slots('Reservation', '100 slots', 'Month-end close', 'too slow', 'bad', 'Other days', 'fine', 'good'),
       options: [
@@ -186,7 +186,7 @@ const capacity: Idea = {
         { id: 'batch', label: 'Run the close at batch priority', consequence: 'It waits for idle slots and runs slower still.', sim: slots('Reservation', '100 slots', 'Month-end close', 'slower', 'bad', 'Other days', 'fine', 'good') },
       ],
       correct: 'autoscale', why: 'Autoscaling adds slots above the baseline when work needs them and scales back down after, so peaks do not set the bill for the whole month.' },
-    { id: 'cap-spark', from: 'priya', report: 'A Managed Service for Apache Spark cluster runs one 2-hour job a night. It sits idle the other 22 hours.',
+    { id: 'cap-spark', from: 'priya', report: 'A Managed Service for Apache Spark cluster runs one 2-hour job a night. The other 22 hours it sits idle and bills me.',
       ask: 'What should run the job?',
       before: slots('Spark cluster', 'up 24 hours', 'Nightly job', '2 hours', 'good', 'Bill', '22 idle hours', 'bad'),
       options: [
@@ -256,7 +256,7 @@ const monitor: Idea = {
         { id: 'dashboard', label: 'A dashboard of the job\'s logs', consequence: 'Someone has to read it every night.', sim: watch('Job logs', '"quota exceeded"', 'Dashboard', 'unread', 'Ops', 'unaware', 'warn') },
       ],
       correct: 'logalert', why: 'Log-based alerting policies notify you when a particular message appears in your logs.' },
-    { id: 'mon-trend', from: 'priya', report: 'Every Monday Priya reviews slot use and backlog over the past week to plan capacity. Nothing needs waking anyone.',
+    { id: 'mon-trend', from: 'priya', report: 'Every Monday I review last week\'s slot use and backlog to plan capacity. None of it should wake anyone up.',
       ask: 'What does she use?',
       before: watch('Metrics', 'a week of data', 'Nothing', 'to review', 'Priya', 'Monday', 'idle'),
       options: [
@@ -265,7 +265,7 @@ const monitor: Idea = {
         { id: 'dashboard', label: 'A Cloud Monitoring dashboard of the week\'s charts', consequence: 'She sees the trends at a glance every Monday.', sim: watch('Metrics', 'a week', 'Dashboard', 'charts', 'Priya', 'plans capacity', 'good') },
       ],
       correct: 'dashboard', why: 'Dashboards are for people looking at trends. Alerts are for conditions that need someone now.' },
-    { id: 'mon-who', from: 'theo', report: 'The invoices dataset was deleted at 3 am. Theo needs to know who deleted it.',
+    { id: 'mon-who', from: 'theo', report: 'The invoices dataset was deleted at 3 am. I want a name.',
       ask: 'Where does he look?',
       before: watch('invoices dataset', 'deleted 3 am', 'Who?', 'unknown', 'Theo', 'asking', 'bad'),
       options: [
@@ -274,7 +274,7 @@ const monitor: Idea = {
         { id: 'jobsview', label: 'INFORMATION_SCHEMA.JOBS', consequence: 'Possible if it was a DROP statement, and blind to deletes made in the console or API.', sim: watch('invoices dataset', 'deleted', 'JOBS view', 'only SQL jobs', 'Theo', 'maybe', 'warn') },
       ],
       correct: 'audit', why: 'Admin Activity audit logs record changes to resources, such as deleting a dataset, with who did it. They are always written and cannot be turned off.' },
-    { id: 'mon-cost', from: 'priya', report: 'BigQuery costs jumped 40% this month. Priya wants the ten queries that cost the most, and who ran them.',
+    { id: 'mon-cost', from: 'priya', report: 'BigQuery costs jumped 40% this month. I want the ten queries that cost the most, and who ran them.',
       ask: 'Where do you look?',
       before: watch('BigQuery', '+40%', 'Which queries?', 'unknown', 'Priya', 'asking', 'warn'),
       options: [
@@ -335,7 +335,7 @@ const recover: Idea = {
     why: 'Inside the time travel window, 7 days by default, you can read any earlier moment of a table and copy it back. A snapshot is only as recent as when it was taken.',
   },
   incidents: [
-    { id: 'rec-old', from: 'theo', report: 'A table was deleted 10 days ago. The time travel window is 7 days. There is no snapshot.',
+    { id: 'rec-old', from: 'theo', report: 'A table was deleted 10 days ago. The time travel window is 7 days. Nobody took a snapshot.',
       ask: 'Is it gone?',
       before: chain([['old_rates', 'deleted 10 days ago'], ['Finance', 'needs it']], 'bad'),
       options: [
@@ -344,7 +344,7 @@ const recover: Idea = {
         { id: 'gone', label: 'Yes, it is gone for good', consequence: 'Not for 4 more days: fail-safe still holds it.', sim: chain([['old_rates'], ['Finance', 'gives up']], 'bad') },
       ],
       correct: 'support', why: 'After the time travel window comes a 7 day fail-safe period. Only Cloud Customer Care can open it. After that, nothing can.' },
-    { id: 'rec-monthend', from: 'priya', report: 'Tonight the ledger gets a risky schema change. Theo wants a restore point from just before it, kept for 30 days.',
+    { id: 'rec-monthend', from: 'priya', report: 'Tonight the ledger gets a risky schema change. Theo wants a restore point from just before it, kept for 30 days. I want Theo calm.',
       ask: 'What do you set up?',
       before: chain([['ledger', 'change tonight'], ['Theo', '30 days back']], 'warn'),
       options: [
@@ -353,7 +353,7 @@ const recover: Idea = {
         { id: 'snapshot', label: 'A table snapshot just before the change, set to expire in 30 days', consequence: 'A read-only copy of the ledger as it was, billed only for rows that later change.', sim: chain([['ledger'], ['Snapshot', 'before the change'], ['Theo', '30 days back']], 'good') },
       ],
       correct: 'snapshot', why: 'For recovery points older than the time travel window, keep table snapshots on a schedule, with an expiration.' },
-    { id: 'rec-zone', from: 'dana', report: 'Tycho\'s Cloud SQL order database must keep running through a zone outage, with no manual steps.',
+    { id: 'rec-zone', from: 'dana', report: 'Our Cloud SQL order database must keep running through a zone outage, with no manual steps. Nobody gets paged.',
       ask: 'What do you configure?',
       before: chain([['Orders app'], ['Cloud SQL', 'one zone'], ['Zone outage', 'down']], 'bad'),
       options: [
@@ -362,7 +362,7 @@ const recover: Idea = {
         { id: 'backup', label: 'Nightly backups', consequence: 'A restore takes a person and hours, and loses the day\'s orders.', sim: chain([['Orders app'], ['Backup', 'last night'], ['Orders', 'hours down']], 'bad') },
       ],
       correct: 'ha', why: 'A Cloud SQL regional instance keeps a standby in another zone and fails over automatically. Read replicas do not fail over on their own.' },
-    { id: 'rec-region', from: 'theo', report: 'The whole region holding Tycho\'s Cloud SQL database is down for hours. High availability failed over inside it, which did not help.',
+    { id: 'rec-region', from: 'theo', report: 'The whole region holding our Cloud SQL database is down for hours. High availability failed over inside that region, which helped nobody.',
       ask: 'What brings orders back?',
       before: chain([['Orders app'], ['Region', 'down'], ['Orders', 'down']], 'bad'),
       options: [
@@ -574,6 +574,6 @@ export const maintain: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'Tycho Freight bills every shipper overnight. Right totals, out by seven, and a way back from a bad night.',
+  launchLine: 'Tycho Freight bills every shipper overnight. The totals must be right and out by seven. When a night goes bad, I want it undone, not explained.',
   cloud: maintainCloud,
 };

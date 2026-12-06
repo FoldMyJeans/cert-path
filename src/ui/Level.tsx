@@ -71,7 +71,7 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
-          why={incident.due ? `Back from “${incident.fromLevel.title}”, due today.` : `Back from “${incident.fromLevel.title}”. A first return soon after learning makes it stick.`}
+          why={incident.due ? `Back from “${incident.fromLevel.title}”, due today.` : `Back from “${incident.fromLevel.title}”. Sooner than you would expect. That is on purpose.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />
       )}
