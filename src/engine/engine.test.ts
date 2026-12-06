@@ -238,19 +238,19 @@ describe('design launch solver', () => {
   const dz = design.launch;
   const DZ_PAR = { move: 'sts', sync: 'datastream', keys: 'cmek', pii: 'deid' };
 
-  it('enumerates 81 designs, 3 pass, and par is Storage Transfer over the Interconnect', () => {
+  it('enumerates 108 designs, 3 pass, and par is Storage Transfer over the Interconnect', () => {
     const sp = space(dz);
-    expect(sp.all.length).toBe(81);
+    expect(sp.all.length).toBe(108);
     expect(sp.best.length).toBe(3);
-    expect(sp.par).toBe(730);
+    expect(sp.par).toBe(4480);
     expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([DZ_PAR]);
   });
 
-  it('the level answer, a Transfer Appliance, passes above par and says why', () => {
+  it('the level answer, a Transfer Appliance, is cheaper but misses the two weeks', () => {
     const s = score(dz, space(dz), { ...DZ_PAR, move: 'appliance' });
-    expect(s.passed).toBe(4);
-    expect(s.par).toBe(false);
-    expect(s.whys[2]).toMatch(/Storage Transfer Service/);
+    expect(s.v.bill).toBeLessThan(space(dz).par);
+    expect(s.marks[1]).toBe(false);
+    expect(s.whys[1]).toMatch(/two weeks/);
   });
 
   it('Migration Service misses BigQuery, a blocked column loses the notes, default keys and raw notes fail Theo', () => {
