@@ -190,7 +190,7 @@ const lookups: Idea = {
     why: 'One key in, one row out, at huge volume, is Bigtable\'s job. Spanner would also answer in time, but it is for relational data that needs transactions; here nothing joins and nothing moves between accounts.',
   },
   incidents: [
-    { id: 'store-bank', from: 'theo', report: 'Morris Bank moves money between accounts in Toronto and Frankfurt. A transfer must never show on one side and not the other.',
+    { id: 'store-bank', from: 'theo', report: 'Morris Bank moves money between Toronto and Frankfurt. Both cities take transfers, and a regional outage must not stop them. No transfer may show on one side only.',
       ask: 'Which database holds the accounts?',
       before: sim([n('to', 'Toronto'), n('db', 'Accounts', 'not chosen', undefined, true), n('fr', 'Frankfurt')], [e('to', 'db', 0, 'idle'), e('fr', 'db', 0, 'idle')]),
       options: [

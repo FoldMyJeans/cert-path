@@ -105,6 +105,10 @@ export interface Score {
   par: boolean;
   /** Share of all designs that cost more than this one, 0 to 100. Only meaningful once it works. */
   cheaperThan: number;
+  /** Where the money goes, shown only when the player asks. */
+  hint: string | null;
+  /** Priya's check counts only once the design works. */
+  costScored: boolean;
 }
 
 /** How a bill reads in a sentence: "a month", or "in the first month" when it holds one-off costs. */
@@ -117,10 +121,10 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   const within = works && v.bill <= spec.budget;
   const hint = spec.cheapHint?.(p, sp.par) ?? null;
   let cheapWhy: string;
-  if (!works) cheapWhy = 'Money only counts once it works for Dana.';
-  else if (!within) cheapWhy = `${usd(v.bill)} ${per(spec)}, over the ${usd(spec.budget)} budget.${hint ? ` ${hint}` : ''}`;
+  if (!works) cheapWhy = `${usd(v.bill)} ${per(spec)}. Not scored until the job and Dana pass.`;
+  else if (!within) cheapWhy = `${usd(v.bill)} ${per(spec)}, over the ${usd(spec.budget)} budget.`;
   else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
-  else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Par is ${usd(sp.par)}.${hint ? ` ${hint}` : ''}`;
+  else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. A design that passes all four costs ${usd(v.bill - sp.par)} less.`;
   const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe];
   const passed = marks.filter(Boolean).length;
   const more = sp.all.filter(d => d.v.bill > v.bill).length;
@@ -131,6 +135,8 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
     passed,
     par: passed === 4 && v.bill === sp.par,
     cheaperThan: Math.round((more / sp.all.length) * 100),
+    hint: works ? hint : null,
+    costScored: works,
   };
 }
 

@@ -8,7 +8,7 @@ const W = 1080, H = 1350;
 
 interface Field { passing: number; total: number; par: number }
 
-function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: Field) {
+function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: Field, parHit: boolean) {
   const g = c.getContext('2d');
   if (!g) return;
   c.width = W; c.height = H;
@@ -45,7 +45,7 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillText('checks passed on the first launch', x, 1050);
   g.fillStyle = '#C9CFD8'; g.font = font(500, 30);
   const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i]);
-  g.fillText(first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; ${bill === f.par ? 'this one is par.' : `par is ${usd(f.par)}.`}` : `Missed ${missed.join(' and ')} on the first try; fixed on the next.`, x, 1100);
+  g.fillText(first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; ${bill === f.par ? 'this one is par.' : `par is ${usd(f.par)}.`}` : `Missed ${missed.join(' and ')} on the first try. ${parHit ? 'Then found par.' : 'Fixed on the next.'}`, x, 1100);
   g.fillText('Bills from the game\'s price model, not quotes', x, 1145);
 
   g.fillStyle = '#2B2F37'; g.fillRect(x, 1210, W - 2 * x, 2);
@@ -53,14 +53,14 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillText(`${unit.course} path · Unofficial, not affiliated with Google`, x, 1262);
 }
 
-export function ShareDialog({ unit, first, bill, passing, total, par, seat, onClose }: { unit: Unit; first: Score; bill: number; passing: number; total: number; par: number; seat: string | null; onClose: () => void }) {
+export function ShareDialog({ unit, first, bill, passing, total, par, parHit, seat, onClose }: { unit: Unit; first: Score; bill: number; passing: number; total: number; par: number; parHit: boolean; seat: string | null; onClose: () => void }) {
   const { announce } = useMotion();
   const ref = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const opener = useRef<Element | null>(document.activeElement);
   const [text, setText] = useState(
     `${unit.launch.share.post}\n\n` +
-    `First launch: ${first.passed} of 4 checks (speed, cost, least privilege, and the job itself).${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
+    `First launch: ${first.passed} of 4 checks (the job, speed, cost, least privilege).${parHit ? ' Then I found par: the cheapest design that passes all four.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
     `Unofficial and not affiliated with Google.`,
   );
   const alt = `Dark card. "${unit.launch.share.headline.join(' ')}." ${unit.launch.share.parts.join(', ')} in a row. ${first.passed} of 4 checks passed on the first launch.`;
@@ -70,11 +70,11 @@ export function ShareDialog({ unit, first, bill, passing, total, par, seat, onCl
     d.showModal();
     if (canvas.current) {
       const f = document.fonts?.ready ?? Promise.resolve();
-      f.then(() => draw(canvas.current!, unit, first, bill, { passing, total, par }));
+      f.then(() => draw(canvas.current!, unit, first, bill, { passing, total, par }, parHit));
     }
     const back = () => (opener.current as HTMLElement | null)?.focus?.();
     return back;
-  }, [unit, first, bill, passing, total, par]);
+  }, [unit, first, bill, passing, total, par, parHit]);
 
   const [img, setImg] = useState<string | null>(null);
   const download = () => {

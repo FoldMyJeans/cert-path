@@ -461,7 +461,7 @@ const launch: LaunchSpec = {
   columns: [
     { key: 'in', title: 'Messages in', options: [
       { id: 'gcs', name: 'Files to Cloud Storage', short: 'Cloud Storage', desc: 'Each truck uploads a file of pings every hour.', cost: 5, managed: 1 },
-      { id: 'pubsub', name: 'Pub/Sub topic', short: 'Pub/Sub', desc: 'Trucks publish each ping to the pings topic. Billing reads it through billing-sub.', cost: 40, managed: 2 },
+      { id: 'pubsub', name: 'The pings topic in Pub/Sub', short: 'Pub/Sub', desc: 'Trucks already publish here and billing reads billing-sub. A second subscription adds its delivery cost.', cost: 40, managed: 2 },
       { id: 'direct', name: 'Straight into BigQuery with the Storage Write API (REST)', short: 'Straight to BigQuery', desc: 'Each truck writes each ping to a table. The API used to be called insertAll.', cost: 60, managed: 3 } ] },
     { key: 'work', title: 'Work on it', options: [
       { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90, managed: 1 },

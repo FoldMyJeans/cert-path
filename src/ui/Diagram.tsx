@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Sim, Tone } from '../engine/types';
 import { useMotion } from './motion';
 
@@ -111,6 +111,11 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   const uid = useMemo(() => Math.random().toString(36).slice(2, 8), []);
   const hasFlow = sim.edges.some(e => (e.flow ?? 0) > 0);
 
+  // Measure before the first paint, so a phone never sees the wide layout slide into the tall one.
+  // Nodes glide only after the first layout has painted.
+  const [still, setStill] = useState(true);
+  useLayoutEffect(() => { if (boxRef.current) setBoxW(boxRef.current.getBoundingClientRect().width); }, []);
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => setStill(false))); return () => cancelAnimationFrame(id); }, []);
   useEffect(() => {
     const el = boxRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -138,7 +143,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   return (
     <figure className="diagram" ref={boxRef} style={{ margin: 0 }}>
       {/* Small diagrams would otherwise scale up to fill the card: cap the zoom so nodes keep one size everywhere. */}
-      <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined}
+      <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined}
         style={{ maxWidth: Math.round(w * 1.15), marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);

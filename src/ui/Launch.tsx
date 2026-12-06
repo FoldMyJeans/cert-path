@@ -66,6 +66,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const [result, setResult] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp
   const [share, setShare] = useState(false);
+  const [hintFor, setHintFor] = useState<Score | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
 
@@ -143,14 +144,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             {checks.map((c, i) => {
               const shown = result && revealed > i;
               return (
-                <div key={c.who} className="check" data-ok={shown ? String(result!.marks[i]) : undefined}>
+                <div key={c.who} className="check" data-ok={shown && (i !== 2 || result!.costScored) ? String(result!.marks[i]) : undefined}>
                   <Avatar who={c.who} size={32} />
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>
                     {shown && <div className="why" style={{ animation: 'fade 250ms both' }}>{result!.whys[i]}</div>}
                   </div>
-                  {shown && <Check ok={result!.marks[i]} />}
+                  {shown && (i !== 2 || result!.costScored ? <Check ok={result!.marks[i]} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
                 </div>
               );
             })}
@@ -201,7 +202,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <span><Dot c="#D5DAE1" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
-              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
+              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes all four costs less. ' : result.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
+              {result.hint && !result.par && (hintFor === result
+                ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
+                : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
               <div className="row">
                 {result.passed === 4 && !change && <button type="button" className="btn btn-primary" onClick={() => setShare(true)}>Share</button>}
                 {!result.par && <button type="button" className={result.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === 4 ? 'Go for par' : 'Improve'}</button>}
@@ -211,7 +215,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           )}
         </div>
       </div>
-      {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={sp.par} seat={seat} onClose={() => setShare(false)} />}
+      {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={sp.par} parHit={!!record.par} seat={seat} onClose={() => setShare(false)} />}
     </div>
   );
 }

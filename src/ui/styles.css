@@ -87,7 +87,7 @@ h1:focus { outline: none; }
 .opt[data-state='right'] .mark { border-color: var(--green); background: var(--green); }
 .opt[data-state='wrong'] { border-color: var(--amber-line); background: var(--amber-surface); }
 .opt[data-state='wrong'] .mark { border-color: var(--amber-line); background: var(--amber-line); }
-.opt[data-state='dim'] { opacity: 0.55; }
+.opt[data-state='dim'] { opacity: 0.72; }
 .opt small { display: block; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--body); margin-top: 2px; }
 
 /* Result panels */
@@ -120,6 +120,7 @@ h1:focus { outline: none; }
 .diagram .dfoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .diagram .log { flex: 1; margin: 0; padding: 8px 12px; background: #F3F5F8; border-radius: 8px; color: var(--body); }
 .node { transition: transform var(--t-move) var(--ease-out); }
+svg[data-still] .node { transition: none; }
 .node rect { transition: fill var(--t-quick), stroke var(--t-quick); }
 .edge { animation: fade var(--t-base) var(--ease-out) var(--t-layout) both; }
 .node.enter { animation: fade var(--t-base) var(--ease-out) both; }
@@ -225,7 +226,7 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .unit-tab .t { font-size: 19px; line-height: 24px; font-weight: 800; color: var(--ink); }
 .unit-tab .lock { font-size: 13px; line-height: 18px; color: var(--muted); }
 .unit-tab[aria-selected="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.unit-tab[data-open="false"] .t { color: var(--locked); }
+.unit-tab[data-open="false"] .t { color: var(--dash); }
 .unit-tab:hover { border-color: var(--line-strong); }
 @media (max-width: 700px) { .unit-tab { flex: 0 0 auto; min-width: 136px; } }
 .unit-tab[aria-selected="true"]:hover { border-color: var(--ink); }

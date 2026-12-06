@@ -286,7 +286,7 @@ const govern: Idea = {
         sim: guard('3,000 tables', 'traced', 'Lineage', 'after the fact', 'Analysts', 'still copying', 'warn') },
       { id: 'catalog', label: 'Knowledge Catalog search and a business glossary',
         consequence: 'Analysts search "orders", see the glossary term and the table a trusted-data aspect marks as official, with its owner, and use that one.',
-        sim: guard('3,000 tables', 'cataloged', 'Knowledge Catalog', 'search, glossary', 'Analysts', 'find it', 'good', 'Search "orders": 1 certified table, owner Sales Ops.') },
+        sim: guard('3,000 tables', 'cataloged', 'Knowledge Catalog', 'search, glossary', 'Analysts', 'find it', 'good', 'Search "orders": 1 table marked trusted, owner Sales Ops.') },
       { id: 'quality', label: 'Data quality scans on every table',
         consequence: 'Rules check the data. They do not say which of three orders tables people should use.',
         sim: guard('3,000 tables', 'scanned', 'Quality scans', 'rules pass', 'Analysts', 'still guessing', 'warn') },
@@ -348,7 +348,7 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
   const moveOk = p.move === 'sts' || p.move === 'appliance';
   const syncOk = p.sync === 'datastream';
   const keyOk = p.keys === 'cmek' || p.keys === 'ekm';
-  const piiOk = p.pii === 'deid' || p.pii === 'remote';
+  const piiOk = p.pii === 'deid';
   return {
     nodes: [
       n('h', 'Card history', '300 TB on site'),
@@ -376,12 +376,12 @@ const launch: LaunchSpec = {
     job: 'All card history and live payments in BigQuery, and analysts can read the dispute notes.',
     dana: 'History in Google Cloud within two weeks. Each payment in BigQuery within the hour.',
     priya: 'Under $5,200 for the first month.',
-    theo: 'Keys the bank controls, and no card number reaches an analyst.',
+    theo: 'Keys the bank controls, and no raw card number is stored where analysts query.',
   },
   budget: 5200,
   oneOff: true,
   columns: [
-    { key: 'move', title: 'Move the card history', options: [
+    { key: 'move', title: 'Move the card history to Cloud Storage, then load it', options: [
       { id: 'cp', name: 'Copy with gcloud storage from one admin\'s desktop, over the office\'s 100 Mbps line', short: 'Desktop copy', desc: 'No setup. One machine, one slow line.', cost: 0, managed: 1 },
       { id: 'sts', name: 'Storage Transfer Service for on-premises data, over the Interconnect', short: 'Storage Transfer', desc: 'Agents in the data centre push over the 10 Gbps link. Billed per GB.', cost: 3750, managed: 3 },
       { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 2100, managed: 2 } ] },
@@ -419,7 +419,7 @@ const launch: LaunchSpec = {
     else if (p.pii === 'none') { safe = false; safeWhy = 'Card numbers in the notes reach every analyst who reads them.'; }
     else if (p.keys === 'ekm') safeWhy = 'External keys meet the rule, and go beyond it: the regulator asked for control, which CMEK gives for far less.';
     else if (p.pii === 'colpolicy') safeWhy = 'No card number reaches an analyst, because no note does.';
-    else if (p.pii === 'remote') safeWhy = 'Every query result is cleaned, so no card number reaches an analyst. Cleaning once as the notes load would cost less.';
+    else if (p.pii === 'remote') safeWhy = 'Query results are cleaned, but the raw card numbers stay stored in the notes table, in reach of every query and export.';
     const lane = !job ? 'broken' : !fast ? 'slow' : safe ? 'ok' : 'exposed';
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane };
   },
@@ -469,8 +469,8 @@ const peaks: Record<string, Level['peak']> = {
   },
   'design-4': {
     by: 'job', title: 'One number',
-    text: 'Quarter close: every dashboard reads the certified orders table. Three revenue numbers become one, and finance signs off in an hour.',
-    sim: guard('orders', 'certified', 'Knowledge Catalog', 'one source', 'Dashboards', 'one revenue number', 'good', 'Search "orders": 1 certified table.'),
+    text: 'Quarter close: every dashboard reads the orders table marked trusted. Three revenue numbers become one, and finance signs off in an hour.',
+    sim: guard('orders', 'marked trusted', 'Knowledge Catalog', 'one source', 'Dashboards', 'one revenue number', 'good', 'Search "orders": 1 table marked trusted.'),
   },
 };
 
@@ -490,7 +490,7 @@ function designCloud(done: string[], launched: boolean): { title: string; sim: S
       n('m', 'Transfer Appliance', l3 ? 'delivered' : 'not used', l3 ? 'good' : undefined, !l3),
       n('b', 'BigQuery', l1 ? 'CMEK, bank keys' : 'card data', l1 ? 'good' : undefined),
       n('d', 'Sensitive Data Protection', l2 ? 'numbers replaced' : 'not set', l2 ? 'good' : undefined, !l2),
-      n('c', 'Knowledge Catalog', l4 ? 'one certified table' : 'not set', l4 ? 'good' : undefined, !l4),
+      n('c', 'Knowledge Catalog', l4 ? 'one trusted table' : 'not set', l4 ? 'good' : undefined, !l4),
     ],
     edges: [
       e('h', 'm', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
@@ -518,7 +518,7 @@ const changes: ChangeOrder[] = [
     } },
   { id: 'outside', by: 'theo', text: 'The regulator now says key material may never be stored inside Google Cloud.',
     dropTips: ['The regulator asked for bank-controlled keys: CMEK in Cloud KMS is enough.'],
-    checks: { theo: 'Key material held outside Google Cloud, and no card number reaches an analyst.' },
+    checks: { theo: 'Key material held outside Google Cloud, and no raw card number stored where analysts query.' },
     judge(p, v) {
       let next = v;
       if (p.keys === 'cmek') next = { ...v, safe: false, safeWhy: 'CMEK keys live in Cloud KMS, inside Google Cloud. The new rule needs Cloud External Key Manager.' };

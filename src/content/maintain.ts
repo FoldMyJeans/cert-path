@@ -150,7 +150,7 @@ const capacity: Idea = {
     why: 'A reservation of its own, with a baseline, guarantees the deadline its slots, and idle slots still flow to other reservations. Moving analysts to on-demand works too, at an open-ended price.',
   },
   incidents: [
-    { id: 'cap-spiky', from: 'priya', report: 'Morris Play\'s analytics project runs a few big queries a month. Its 200-slot reservation sits idle 95% of the time.',
+    { id: 'cap-spiky', from: 'priya', report: 'Morris Play\'s analytics project runs a few queries a month, each under 1 TiB. Its 200-slot reservation sits idle 95% of the time.',
       ask: 'What should it use?',
       before: slots('200-slot reservation', 'idle 95%', 'Play analytics', 'few queries', 'warn', 'Bill', 'every hour', 'bad'),
       options: [
@@ -159,7 +159,7 @@ const capacity: Idea = {
         { id: 'batch', label: 'Batch priority for every query', consequence: 'Priority does not change what the idle reservation costs.', sim: slots('Reservation', 'idle 95%', 'Play analytics', 'slower', 'warn', 'Bill', 'every hour', 'bad') },
       ],
       correct: 'ondemand', why: 'On-demand bills for bytes scanned. For a few queries a month it beats paying for slots every hour.' },
-    { id: 'cap-quota', from: 'priya', report: 'An intern\'s on-demand query scanned 40 TiB in one go. Priya never wants one mistake to cost that much again.',
+    { id: 'cap-quota', from: 'priya', report: 'Interns ran 600 small on-demand queries yesterday, 40 TiB in all. Priya wants a ceiling on what each person scans in a day.',
       ask: 'What sets it?',
       before: slots('On-demand', 'no cap', 'Intern', '40 TiB', 'bad', 'Bill', 'spiked', 'bad'),
       options: [
@@ -310,7 +310,7 @@ const monitor: Idea = {
 
 const recover: Idea = {
   id: 'recover',
-  idea: 'BigQuery time travel lets you read a table as it was at any moment in its time travel window, up to 7 days back, and write those rows back. No backup needed.',
+  idea: 'BigQuery time travel lets you read a table as it was at any moment in its time travel window, up to 7 days back, and write those rows back. For a bad change inside the window, no restore from backup is needed.',
   runnerUp: 'Restore last week\'s table snapshot',
   facts: ['F54', 'F40', 'F55'],
   part: 'time travel on the invoices dataset',

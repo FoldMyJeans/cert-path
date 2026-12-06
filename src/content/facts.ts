@@ -2,6 +2,7 @@ import type { FactRow } from '../engine/types';
 
 // Every claim in the game traces to one of these rows. Full notes: docs/facts/gcp-ingest.md (F1 to F14) docs/facts/gcp-store.md (F15 to F26) docs/facts/gcp-analyze.md (F27 to F40) docs/facts/gcp-maintain.md (F41 to F55) docs/facts/gcp-design.md (F56 to F67) and docs/facts/gcp-additions.md (F68 on).
 export const facts: FactRow[] = [
+  { id: 'F82', claim: 'AI.FORECAST forecasts a time series with the built-in TimesFM model and needs no model training; it is generally available. ARIMA_PLUS is trained with CREATE MODEL and read with ML.FORECAST.', source: 'https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-forecast', checked: '2026-12-05' },
   { id: 'F1', claim: 'Clients on one subscription split its messages. Two apps that each need every message need a subscription each (fan out). A new subscription gets messages published after it was created.', source: 'https://docs.cloud.google.com/pubsub/docs/pubsub-basics', checked: '2026-12-05' },
   { id: 'F2', claim: 'Retention does not change how messages are split. It defaults to 7 days, from 10 minutes up to 31 days.', source: 'https://docs.cloud.google.com/pubsub/docs/subscription-properties', checked: '2026-12-05' },
   { id: 'F3', claim: 'More subscriber instances on one subscription raise throughput; the messages are still split among them.', source: 'https://docs.cloud.google.com/pubsub/docs/pubsub-basics', checked: '2026-12-05' },

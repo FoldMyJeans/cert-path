@@ -55,6 +55,8 @@ function useKeys(map: Record<string, () => void>, on: boolean) {
     if (!on) return;
     const f = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      // A focused button or link handles its own Enter and Space.
+      if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLElement && e.target.closest('button, a, [role="button"]')) return;
       const fn = ref.current[e.key.toLowerCase()];
       if (fn) { e.preventDefault(); fn(); }
     };

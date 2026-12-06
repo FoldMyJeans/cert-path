@@ -73,7 +73,7 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
               <li key={a.call.memory.ideaId} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <Check ok={a.correct} />
                 <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                  <strong>{a.call.level.title}.</strong> {a.correct ? (a.conf === 'sure' ? 'Right, and sure. It comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : a.conf === 'sure' ? 'Sure, and wrong. This is the one to watch: it comes back first.' : 'Missed, and you knew you were unsure. It comes back soon.'}
+                  <strong>{a.call.level.title}{/[?.!]$/.test(a.call.level.title) ? '' : '.'}</strong> {a.correct ? (a.conf === 'sure' ? 'Right, and sure. It comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : a.conf === 'sure' ? 'Sure, and wrong. This is the one to watch: it comes back first.' : 'Missed, and you knew you were unsure. It comes back soon.'}
                 </span>
               </li>
             ))}

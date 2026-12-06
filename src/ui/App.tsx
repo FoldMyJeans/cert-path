@@ -81,7 +81,7 @@ export function App() {
         onSeat={seat => { update(x => G.chooseSeat(x, clock(), seat)); go('path'); }}
         onLeave={() => go('path')} />
     );
-  } else if (level) {
+  } else if (level && s.onboarded && G.unitOpen(s, course, levelUnit!.id) && levelUnit!.levels.slice(0, levelUnit!.levels.indexOf(level)).every(l => s.levelsDone.includes(l.id))) {
     screen = (
       <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}

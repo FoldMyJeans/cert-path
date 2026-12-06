@@ -223,9 +223,9 @@ const bqml: Idea = {
       options: [
         { id: 'bqml', label: 'Logistic regression in BigQuery ML', consequence: 'It predicts yes or no, not a count over time.', sim: sim([n('t', 'daily counts'), n('m', 'Logistic regression', 'wrong shape', 'bad')], [e('t', 'm', 2, 'bad')]) },
         { id: 'custom', label: 'A custom PyTorch model on Agent Platform', consequence: 'It works, for far more effort than a built-in time series model.', sim: sim([n('t', 'daily counts'), n('m', 'Custom training', 'weeks of work', 'warn')], [e('t', 'm', 2, 'warn')]) },
-        { id: 'forecast', label: 'ARIMA_PLUS in BigQuery ML, then ML.FORECAST', consequence: 'One model per depot from one statement, and 14 days of forecasts with ranges.', sim: sim([n('t', 'daily counts'), n('m', 'ARIMA_PLUS', '14 day forecast', 'good')], [e('t', 'm', 2, 'good')]) },
+        { id: 'forecast', label: 'A built-in time series forecast in BigQuery', consequence: 'AI.FORECAST with the TimesFM model needs no training; ARIMA_PLUS trains one model per depot. Both give 14 days with ranges.', sim: sim([n('t', 'daily counts'), n('m', 'ARIMA_PLUS', '14 day forecast', 'good')], [e('t', 'm', 2, 'good')]) },
       ],
-      correct: 'forecast', why: 'Forecasting a number over time is a time series job. BigQuery ML\'s ARIMA_PLUS does it in SQL, and ML.FORECAST reads the future.' },
+      correct: 'forecast', why: 'Forecasting a number over time is a time series job. In BigQuery, AI.FORECAST runs the built-in TimesFM model with no training, or ARIMA_PLUS trains on the data and ML.FORECAST reads the future.' },
     { id: 'ml-custom', from: 'ops', report: 'Morris Play\'s team wants to train its own PyTorch model on match replays, on GPUs.',
       ask: 'Where does it train?',
       before: sim([n('t', 'match replays'), n('m', 'Training', 'not set', undefined, true)], [e('t', 'm', 0, 'idle')]),

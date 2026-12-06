@@ -63,7 +63,7 @@ describe('launch solver', () => {
     const s = score(spec, space(spec), { ...PAR, write: 'eo' });
     expect(s.marks).toEqual([true, true, true, true]);
     expect(s.par).toBe(false);
-    expect(s.whys[2]).toMatch(/redraws a dot/);
+    expect(s.hint).toMatch(/redraws a dot/);
   });
 
   it('rush hour decides the workers: two fixed workers are late, six blow the budget with exactly-once', () => {
@@ -215,7 +215,7 @@ describe('maintain launch solver', () => {
     const s = score(mt, space(mt), { ...MT_PAR, orch: 'airflow' });
     expect(s.passed).toBe(4);
     expect(s.par).toBe(false);
-    expect(s.whys[2]).toMatch(/Workflows/);
+    expect(s.hint).toMatch(/Workflows/);
   });
 
   it('fixed times price wrong, shared or batch slots are late, no alert is late, a 2 day window cannot undo', () => {
@@ -286,7 +286,7 @@ describe('store launch solver', () => {
     const s = score(st, space(st), { ...STORE_PAR, old: 'expire' });
     expect(s.passed).toBe(4);
     expect(s.par).toBe(false);
-    expect(s.whys[2]).toMatch(/Coldline/);
+    expect(s.hint).toMatch(/Coldline/);
   });
 
   it('Spanner and Cloud SQL work but never fit the budget; a time-first key is slow', () => {
