@@ -12,6 +12,7 @@ import { LaunchScreen } from './Launch';
 import { Home } from './Home';
 import { OnCallScreen } from './OnCall';
 import { ExamDialog } from './Exam';
+import { Ending } from './Ending';
 import * as O from '../engine/oncall';
 
 
@@ -93,8 +94,13 @@ export function App() {
     screen = (
       <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
+        onEnding={unit.id === course.units[course.units.length - 1].id ? () => go('ending') : undefined}
+        waiting={unit.id === course.units[course.units.length - 1].id ? G.conditions(s, course).open : []}
+        onUnit={id => go(`launch-${id}`)}
         onLeave={() => go('path')} />
     );
+  } else if (route === 'ending' && G.storyEnded(s, course)) {
+    screen = <Ending s={s} course={course} onShift={() => go('oncall')} onPath={() => go('path')} />;
   } else if (changeUnit && change && G.rec(s, changeUnit.id).bestPassed === 4) {
     const unit = changeUnit;
     const own = G.rec(s, G.launchKey(unit.id, change));

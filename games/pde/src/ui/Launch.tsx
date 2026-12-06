@@ -6,6 +6,7 @@ import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
 import { ShareDialog } from './Share';
+import { Speech } from './Beats';
 
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
@@ -48,7 +49,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   );
 }
 
-export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start }: {
+export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit }: {
   unit: Unit;
   /** A change order: the same brief with one fact changed, starting from the player's own design. */
   change?: ChangeOrder;
@@ -57,6 +58,11 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   onLaunch: (p: Picks) => Score;
   onLeave: () => void;
   seat: string | null;
+  /** The last unit: after it passes all four, the story ends. */
+  onEnding?: () => void;
+  /** Bank conditions still open: the ending waits for them. */
+  waiting?: Unit[];
+  onUnit?: (unitId: string) => void;
 }) {
   const spec = useMemo(() => (change ? withChange(unit.launch, change) : unit.launch), [unit, change]);
   const { reduced, announce } = useMotion();
@@ -195,6 +201,20 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
               <p className="h1" style={{ fontSize: 'clamp(24px, 2.2vw, 30px)' }}>{spec.outcome(result.v)}</p>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
+              {result.passed === 4 && !change && onEnding && waiting.length > 0 && (
+                <div className="panel panel-warn">
+                  <b>The move works. The bank has not signed yet.</b>
+                  It signs when all four conditions hold. Still open: {waiting.map((u, i) => (
+                    <span key={u.id}>{i ? ', ' : ''}<button type="button" className="linkbtn" style={{ minHeight: 0 }} onClick={() => onUnit?.(u.id)}>{u.title}: {u.condition}</button></span>
+                  ))}
+                </div>
+              )}
+              {result.passed === 4 && !change && unit.closing && (
+                <div className="stack" style={{ gap: 10 }}>
+                  {unit.condition && <span className="chip" data-good="true" style={{ alignSelf: 'flex-start' }}>Bank condition met: {unit.condition}</span>}
+                  <Speech who={unit.closing.by} text={unit.closing.text} />
+                </div>
+              )}
               <span className="kicker">Every design that could be built, by {spec.oneOff ? 'first-month bill' : 'monthly bill'}</span>
               <div className="chartscroll"><Chart spec={spec} mine={picks} /></div>
               <div className="row small" style={{ gap: 16 }}>
@@ -208,7 +228,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
               <div className="row">
-                {result.passed === 4 && !change && <button type="button" className="btn btn-primary" onClick={() => setShare(true)}>Share</button>}
+                {result.passed === 4 && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
+                {result.passed === 4 && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
                 {!result.par && <button type="button" className={result.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === 4 ? 'Go for par' : 'Improve'}</button>}
                 <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
               </div>

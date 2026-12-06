@@ -91,6 +91,18 @@ export function unitOpen(s: GameState, course: Course, unitId: string): boolean 
   return i <= 0 || course.units.slice(0, i).every(u => rec(s, u.id).tries > 0);
 }
 
+/** The bank's conditions: units whose launch proves one, and how many have passed all four checks. */
+export function conditions(s: GameState, course: Course): { met: number; total: number; open: Unit[] } {
+  const units = course.units.filter(u => u.condition);
+  const open = units.filter(u => rec(s, u.id).bestPassed !== 4);
+  return { met: units.length - open.length, total: units.length, open };
+}
+
+/** The story ends when the last launch passes all four and every condition holds. */
+export function storyEnded(s: GameState, course: Course): boolean {
+  return rec(s, course.units[course.units.length - 1].id).bestPassed === 4 && conditions(s, course).open.length === 0;
+}
+
 export function localDay(now: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;

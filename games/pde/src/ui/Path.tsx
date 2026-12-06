@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course, Unit } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { launchKey, rec, streak, unitOpen } from '../engine/game';
+import { conditions as countConditions, launchKey, rec, streak, unitOpen } from '../engine/game';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
-import { Avatar, cast } from './Cast';
+import { Avatar, cast, type Speaker } from './Cast';
 import { fmtDay } from './Exam';
 import { useMotion } from './motion';
 import type { PacePlan } from '../engine/exam';
@@ -82,8 +82,21 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
   const here = nx.unit.id === unit.id;
   const nextLevel = here && nx.kind === 'level' ? nx.id : null;
   const launchNext = here && nx.kind === 'launch';
-  const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
   const isFirst = course.units[0].id === unit.id;
+  const { met, total: conditions } = countConditions(s, course);
+  // What the Path says: the launch line before a launch, the closing once it passes, otherwise the latest
+  // finished level's line, or the unit's opening before its first level.
+  const lastDone = [...unit.levels].reverse().find(l => s.levelsDone.includes(l.id));
+  const line: { by: Speaker; text: string } = launchNext
+    ? (launched
+      ? { by: 'priya', text: r.par ? 'Par. Nothing that passes all four costs less. Signed.'
+        : r.bestPassed === 4 ? 'It passes all four. One design costs less and still passes. Find it and I will sign.' : 'Some checks still fail. Fix those first, then we talk about money.' }
+      : { by: unit.launchBy ?? 'priya', text: unit.launchLine })
+    : r.bestPassed === 4 && unit.closing ? unit.closing
+    : launched && unit.condition ? { by: unit.launchBy ?? 'priya', text: `The bank still waits on this one: ${unit.condition.toLowerCase()} Improve the launch when you are ready.` }
+    // Onboarding finishes the first level, so the first unit's opening shows until the second is done.
+    : (lastDone && !(isFirst && lastDone === unit.levels[0]) ? lastDone.after : undefined) ?? unit.opening ?? { by: 'dana', text: 'Every part you build stays running in Tycho\'s cloud.' };
+  const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
   // A gentle wind: nodes sway left and right of the centre line.
   const sway = [0, 60, 90, 40, -30];
   return (
@@ -92,6 +105,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         <div>
           <div className="small" style={{ fontWeight: 650 }}>{course.title} · all five exam sections</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: {unit.subtitle}</h1>
+          {unit.clock && <p className="clock">{unit.clock} Bank conditions met: <strong>{met} of {conditions}</strong>.</p>}
           <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
         </div>
         <div className="row">
@@ -189,13 +203,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           </div>
           <Cloud unit={unit} done={s.levelsDone} launched={launched} design={r.best ?? r.last} />
           <div className="card">
-            <Speech who={launchNext ? 'priya' : 'dana'} text={launchNext
-              ? (launched
-                ? r.par ? 'Par. Nothing that passes all four costs less. Signed.'
-                  : r.bestPassed === 4 ? 'It passes all four. One design costs less and still passes. Find it and I will sign.' : 'Some checks still fail. Fix those first, then we talk about money.'
-                : unit.launchLine)
-              : s.levelsDone.length === 0 ? 'Welcome to Tycho. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
-                : 'Good. Every part you build stays running in Tycho\'s cloud.'} />
+            <Speech who={line.by} text={line.text} />
           </div>
           {r.bestPassed === 4 && unit.changes?.length ? (
             <div className="card stack" style={{ gap: 10 }}>

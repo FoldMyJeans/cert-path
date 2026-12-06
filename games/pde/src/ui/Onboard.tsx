@@ -125,7 +125,7 @@ function SeatPick({ onSeat, onLeave, h1 }: { onSeat: (s: Seat) => void; onLeave:
       <h1 className="h1" ref={h1} tabIndex={-1}>You found it, fixed it, and kept it.</h1>
       <p className="lead">Every level works like that, in Tycho's cloud. Each idea comes back as an incident just before you would forget it. At the end of the unit you build a whole pipeline from blank and see how it ranks against every design that could work.</p>
       <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>What are you aiming for?</p>
-      <span className="small">Everyone plays the same path. Your answer only changes the wording of your share post, and it stays on this device.</span>
+      <span className="small">Everyone plays the same path. Your answer only changes how the results card you can share describes you. It stays on this device.</span>
       <div className="opts">
         {seats.map(s => (
           <button key={s.id} type="button" className="opt" onClick={() => onSeat(s.id)}>

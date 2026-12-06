@@ -2,6 +2,10 @@
 
 export type Owner = 'job' | 'dana' | 'priya' | 'theo';
 
+/** Story fields on units and levels are filled from content/story.ts, and a test checks none is missing. */
+/** One story beat: who says it, and the line. Short, beside the action, never the answer. */
+export interface Line { by: Owner | 'ops'; text: string }
+
 /** A picture of Tycho's cloud at one moment: what the diagram draws and what its counters say. */
 export interface Sim {
   nodes: SimNode[];
@@ -109,6 +113,8 @@ export interface Level {
   idea: Idea;
   /** The level ends at a peak: the part just built under real load, and holding. */
   peak: { by: Owner | 'ops'; title: string; text: string; sim: Sim };
+  /** What is true in Tycho now, said on the Path after the level, in the voice of whoever asked. */
+  after?: Line;
 }
 
 export interface LaunchOption {
@@ -209,6 +215,15 @@ export interface Unit {
   changes?: ChangeOrder[];
   /** Who opens the launch and what they say on the path before it. */
   launchLine: string;
+  launchBy?: Owner;
+  /** Where the story clock stands while this unit is played: "October. The bank's lease ends 31 January." */
+  clock?: string;
+  /** On the Path before the unit's first level. */
+  opening?: Line;
+  /** The bank's condition this unit's launch proves, if it is one of them. */
+  condition?: string;
+  /** After the launch passes all four. */
+  closing?: Line;
   /** Tycho's cloud for this unit: one diagram per lane, parts dashed until their level is done. */
   cloud(done: string[], launched: boolean): { title: string; sim: Sim }[];
 }
@@ -217,6 +232,14 @@ export interface Course {
   id: string;
   title: string;
   units: Unit[];
+}
+
+/** The story the course tells, start to end. Kept in content/story.ts so it reads in one place. */
+export interface Story {
+  /** Home, first visit: the stake, in two or three short sentences. */
+  premise: string;
+  /** The ending, after the last launch passes all four. */
+  ending: { stamp: string; title: string; lines: Line[]; close: string };
 }
 
 export interface FactRow {
