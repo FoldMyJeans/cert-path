@@ -4,6 +4,8 @@ A free learning game for the Google Cloud Professional Data Engineer exam. You r
 
 It is not a question bank. Each level takes a few minutes: recall what is due, learn one idea by fixing a live incident, then spot the phrase in a scenario that decides the answer. Each unit ends in a launch, where you design a whole pipeline from blank and it is scored against every design that could have been built.
 
+**Play it:** https://foldmyjeans.github.io/cert-path/
+
 ## Status
 
 Playable, all five exam sections. Pre-release: no real learners have used it yet.
@@ -19,7 +21,6 @@ Known gaps:
 
 - Section 2 (ingesting and processing data) is about 25% of the exam but 15% of the levels.
 - No outcome data yet. The next step is real candidates, not more reviews.
-- No licence chosen yet.
 
 ## Run it
 
@@ -36,3 +37,7 @@ npm test
 Product names follow Google's 2026 naming (for example Knowledge Catalog, Managed Service for Apache Airflow, Storage Write API). The exam guide may still use older names.
 
 Unofficial. Not affiliated with or endorsed by Google. Morris is a fictional company. Prices come from the game's own model, not quotes.
+
+## Licence
+
+All rights reserved. The code is public to read, not to reuse. See [LICENSE](LICENSE).
