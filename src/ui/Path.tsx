@@ -83,7 +83,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <div className="small" style={{ fontWeight: 650 }}>{course.title} · Preview · More units coming</div>
+          <div className="small" style={{ fontWeight: 650 }}>{course.title} · all five exam sections</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: {unit.subtitle}</h1>
           <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
         </div>
@@ -102,7 +102,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             const finished = rec(s, u.id).tries > 0;
             return (
               <button key={u.id} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} data-open={open} onClick={() => setUnitId(u.id)}>
-                <span className="n">Unit {u.number}{finished ? ' · launched' : ''}</span>
+                <span className="n">Exam section {u.number}{finished ? ' · launched' : ''}</span>
                 <span className="t">{u.title}</span>
                 {!open && <span className="lock">Opens after the {course.units[k - 1].title} launch</span>}
               </button>

@@ -30,7 +30,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
             </div>
           ) : (
             <div className="card stack" style={{ gap: 10 }}>
-              <span className="small" style={{ fontWeight: 650 }}>{course.title} · Preview</span>
+              <span className="small" style={{ fontWeight: 650 }}>{course.title} · all five exam sections</span>
               <span className="h2">{s.levelsDone.length} of {levelsOf(course).length} levels, {course.units.filter(u => rec(s, u.id).tries).length} of {course.units.length} launches</span>
               {oncall > 0 && <span className="small" style={{ fontWeight: 650, color: 'var(--red-text)' }}>On call: {oncall} incident{oncall === 1 ? '' : 's'} waiting</span>}
               {s.examDay && plan.status !== 'after' && <span style={{ fontSize: 13, fontWeight: 650, color: v.tone === 'good' ? 'var(--green-text)' : v.tone === 'warn' ? '#6B4A00' : 'var(--muted)' }}>Exam {fmtDay(s.examDay)}. {v.text}</span>}

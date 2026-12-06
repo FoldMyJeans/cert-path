@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ingest } from '../content/ingest';
 import { store } from '../content/store';
 import { analyze } from '../content/analyze';
+import { maintain } from '../content/maintain';
+import { design } from '../content/design';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
 import { bots, enumerate, guessRate, orderFor, randomDesign, score, seeded, space } from './launch';
@@ -194,6 +196,77 @@ describe('analyze launch solver', () => {
     for (const [name, bot] of Object.entries(bots)) expect(score(an, space(an), bot(an, seeded(1))).passed, name).toBeLessThan(4);
     expect(guessRate(an)).toBeLessThan(0.05);
     for (const d of space(an).all) expect(an.lanes.filter(l => l.test(d.v)).length).toBe(1);
+  });
+});
+
+describe('maintain launch solver', () => {
+  const mt = maintain.launch;
+  const MT_PAR = { orch: 'workflows', slots: 'own', watch: 'alert', undo: 'tt7' };
+
+  it('enumerates 108 designs, 3 pass, and par is Workflows with its own autoscaling reservation', () => {
+    const sp = space(mt);
+    expect(sp.all.length).toBe(108);
+    expect(sp.best.length).toBe(3);
+    expect(sp.par).toBe(2615);
+    expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([MT_PAR]);
+  });
+
+  it('the level answer, an Airflow DAG, passes above par and says why', () => {
+    const s = score(mt, space(mt), { ...MT_PAR, orch: 'airflow' });
+    expect(s.passed).toBe(4);
+    expect(s.par).toBe(false);
+    expect(s.whys[2]).toMatch(/Workflows/);
+  });
+
+  it('fixed times price wrong, shared or batch slots are late, no alert is late, a 2 day window cannot undo', () => {
+    const sp = space(mt);
+    expect(score(mt, sp, { ...MT_PAR, orch: 'cron' }).marks[0]).toBe(false);
+    for (const slots of ['shared', 'batch']) expect(score(mt, sp, { ...MT_PAR, slots }).marks[1]).toBe(false);
+    for (const watch of ['dashboard', 'none']) expect(score(mt, sp, { ...MT_PAR, watch }).marks[1]).toBe(false);
+    expect(score(mt, sp, { ...MT_PAR, slots: 'bigbase' }).marks).toEqual([true, true, false, true]);
+    expect(score(mt, sp, { ...MT_PAR, undo: 'tt2' }).marks[3]).toBe(false);
+  });
+
+  it('no habit bot passes, a random clicker passes under 5%, and every design sits in one chart row', () => {
+    for (const [name, bot] of Object.entries(bots)) expect(score(mt, space(mt), bot(mt, seeded(1))).passed, name).toBeLessThan(4);
+    expect(guessRate(mt)).toBeLessThan(0.05);
+    for (const d of space(mt).all) expect(mt.lanes.filter(l => l.test(d.v)).length).toBe(1);
+  });
+});
+
+describe('design launch solver', () => {
+  const dz = design.launch;
+  const DZ_PAR = { move: 'sts', sync: 'datastream', keys: 'cmek', pii: 'deid' };
+
+  it('enumerates 81 designs, 3 pass, and par is Storage Transfer over the Interconnect', () => {
+    const sp = space(dz);
+    expect(sp.all.length).toBe(81);
+    expect(sp.best.length).toBe(3);
+    expect(sp.par).toBe(730);
+    expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([DZ_PAR]);
+  });
+
+  it('the level answer, a Transfer Appliance, passes above par and says why', () => {
+    const s = score(dz, space(dz), { ...DZ_PAR, move: 'appliance' });
+    expect(s.passed).toBe(4);
+    expect(s.par).toBe(false);
+    expect(s.whys[2]).toMatch(/Storage Transfer Service/);
+  });
+
+  it('Migration Service misses BigQuery, a blocked column loses the notes, default keys and raw notes fail Theo', () => {
+    const sp = space(dz);
+    expect(score(dz, sp, { ...DZ_PAR, sync: 'dms' }).marks[0]).toBe(false);
+    expect(score(dz, sp, { ...DZ_PAR, pii: 'colpolicy' }).marks[0]).toBe(false);
+    expect(score(dz, sp, { ...DZ_PAR, move: 'cp' }).marks[1]).toBe(false);
+    expect(score(dz, sp, { ...DZ_PAR, sync: 'nightly' }).marks[1]).toBe(false);
+    expect(score(dz, sp, { ...DZ_PAR, keys: 'default' }).marks[3]).toBe(false);
+    expect(score(dz, sp, { ...DZ_PAR, pii: 'none' }).marks[3]).toBe(false);
+  });
+
+  it('no habit bot passes, a random clicker passes under 5%, and every design sits in one chart row', () => {
+    for (const [name, bot] of Object.entries(bots)) expect(score(dz, space(dz), bot(dz, seeded(1))).passed, name).toBeLessThan(4);
+    expect(guessRate(dz)).toBeLessThan(0.05);
+    for (const d of space(dz).all) expect(dz.lanes.filter(l => l.test(d.v)).length).toBe(1);
   });
 });
 

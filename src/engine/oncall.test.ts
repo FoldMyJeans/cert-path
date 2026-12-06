@@ -7,9 +7,9 @@ import { calibration, minutesLeft, nextDue, onCallQueue, paceMinutes, plan } fro
 const t0 = new Date('2026-12-01T09:00:00');
 const at = (days: number) => new Date(t0.getTime() + days * 86400000);
 
-function allLevels(): GameState {
+function allLevels(day = 0): GameState {
   let s = fresh();
-  ingest.levels.forEach((l, i) => { s = finishLevel(s, at(0), l.id, l.idea.id, i % 2 === 0, 2, 2, 7); });
+  ingest.levels.forEach((l, i) => { s = finishLevel(s, at(day), l.id, l.idea.id, i % 2 === 0, 2, 2, 7); });
   return s;
 }
 
@@ -32,7 +32,8 @@ describe('on call queue', () => {
   });
 
   it('final review brings every idea back once, weakest last, even when none is due', () => {
-    let s = allLevels();
+    // Learned before final review began (two days for 16 ideas).
+    let s = allLevels(-3);
     s = setExam(s, at(1), '2026-12-03');
     expect(plan(s, course, at(1)).status).toBe('final');
     const q = onCallQueue(s, course, at(1));
@@ -74,8 +75,8 @@ describe('calibration and pace', () => {
   });
 
   it('counts the minutes left on the path', () => {
-    expect(minutesLeft(fresh(), course)).toBe(12 * 7 + 3 * 6);
-    expect(minutesLeft(allLevels(), course)).toBe(6 + 2 * (4 * 7 + 6));
+    expect(minutesLeft(fresh(), course)).toBe(20 * 7 + 5 * 6);
+    expect(minutesLeft(allLevels(), course)).toBe(6 + 4 * (4 * 7 + 6));
   });
 });
 

@@ -137,7 +137,9 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
 
   return (
     <figure className="diagram" ref={boxRef} style={{ margin: 0 }}>
-      <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined}>
+      {/* Small diagrams would otherwise scale up to fill the card: cap the zoom so nodes keep one size everywhere. */}
+      <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined}
+        style={{ maxWidth: Math.round(w * 1.15), marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);
           if (!a || !b || !present.has(e.from) || !present.has(e.to)) return null;

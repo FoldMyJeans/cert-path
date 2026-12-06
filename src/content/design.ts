@@ -1,0 +1,495 @@
+import type { Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
+
+// Exam section 1 of the Professional Data Engineer course: designing data processing systems.
+// It sits last on the path, as the capstone: the launch draws on every unit before it.
+// Every option is the right answer somewhere in this unit, and every claim names a row in facts.ts (F56 to F67).
+
+const n = (id: string, label: string, meter?: string, tone?: Tone, dashed?: boolean): SimNode => ({ id, label, meter, tone, dashed });
+const e = (from: string, to: string, flow = 2, tone?: Tone, label?: string): SimEdge => ({ from, to, flow, tone, label });
+const sim = (nodes: SimNode[], edges: SimEdge[], log?: string): Sim => ({ nodes, edges, log });
+const money = (x: number) => `$${x.toLocaleString('en-US')}`;
+
+/** Data, what guards it, who reads it. */
+const guard = (data: string, dataMeter: string, via: string, viaMeter: string, who: string, whoMeter: string, tone: Tone, log?: string): Sim =>
+  sim([n('d', data, dataMeter), n('g', via, viaMeter, tone), n('w', who, whoMeter, tone)], [e('d', 'g', 2), e('g', 'w', tone === 'bad' ? 0 : 2, tone)], log);
+
+/** A source, how it moves, where it lands. */
+const move = (src: string, srcMeter: string, via: string, viaMeter: string, dst: string, dstMeter: string, tone: Tone, log?: string): Sim =>
+  sim([n('s', src, srcMeter), n('v', via, viaMeter, tone), n('d', dst, dstMeter, tone)], [e('s', 'v', 2), e('v', 'd', tone === 'bad' ? 0 : 2, tone)], log);
+
+// ---------- Level 1: whose keys ----------
+
+const keys: Idea = {
+  id: 'keys',
+  idea: 'Google encrypts all data at rest by default. When a regulator wants the company to control the keys, use customer-managed encryption keys (CMEK) in Cloud KMS: the company can rotate, disable or destroy them.',
+  runnerUp: 'Cloud External Key Manager',
+  facts: ['F56', 'F57', 'F58'],
+  part: 'CMEK in Cloud KMS for the bank\'s datasets',
+  attempt: {
+    key: 'keys-c',
+    setup: 'Morris Bank is moving card data into BigQuery. The regulator says the bank must control the encryption keys: rotate them on its own schedule, and be able to make the data unreadable by turning a key off.',
+    ask: 'What protects the datasets?',
+    before: guard('card data', 'BigQuery', 'Encryption', 'Google-managed keys', 'Regulator', 'not satisfied', 'warn'),
+    options: [
+      { id: 'default', label: 'Nothing extra: BigQuery encrypts all data at rest by default',
+        consequence: 'The data is encrypted, with keys Google manages. The bank cannot rotate or turn them off itself.',
+        sim: guard('card data', 'encrypted', 'Google-managed keys', 'bank has no say', 'Regulator', 'not satisfied', 'bad') },
+      { id: 'cmek', label: 'Customer-managed encryption keys in Cloud KMS, set as the datasets\' default key',
+        consequence: 'The bank owns the keys in Cloud KMS. It rotates them, and disabling a key makes the data unreadable.',
+        sim: guard('card data', 'encrypted', 'CMEK in Cloud KMS', 'bank controls', 'Regulator', 'satisfied', 'good', 'Key rotation every 90 days, set by the bank.') },
+      { id: 'ekm', label: 'Cloud External Key Manager, with keys held at a partner outside Google',
+        consequence: 'It works, and adds an outside key manager to buy and run. The regulator asked for control, not for keys outside Google.',
+        sim: guard('card data', 'encrypted', 'External key manager', 'outside Google', 'Regulator', 'satisfied', 'warn') },
+    ],
+    correct: 'cmek',
+    runnerUp: 'ekm',
+    why: 'CMEK puts key control with the company: rotate, disable, destroy. Cloud EKM goes one step further and keeps the key outside Google, which is only needed when the rules say so. Default encryption leaves the keys with Google.',
+  },
+  incidents: [
+    { id: 'enc-default', from: 'priya', report: 'Morris Play\'s game logs hold no personal data. Security asks only that the data be encrypted at rest.',
+      ask: 'What do you add?',
+      before: guard('game logs', 'BigQuery', 'Encryption', '?', 'Security', 'asking', 'idle'),
+      options: [
+        { id: 'cmek', label: 'CMEK in Cloud KMS', consequence: 'It works, with keys to manage and pay for that nobody asked for.', sim: guard('game logs', 'encrypted', 'CMEK', 'extra work', 'Security', 'fine', 'warn') },
+        { id: 'default', label: 'Nothing: data at rest is encrypted by default', consequence: 'Every byte is already encrypted, with no keys to look after.', sim: guard('game logs', 'encrypted', 'Default encryption', 'Google-managed', 'Security', 'satisfied', 'good') },
+        { id: 'ekm', label: 'Cloud External Key Manager', consequence: 'A key manager outside Google for logs with nothing sensitive in them.', sim: guard('game logs', 'encrypted', 'External keys', 'costly', 'Security', 'fine', 'warn') },
+      ],
+      correct: 'default', why: 'Google encrypts all data at rest by default. Add your own keys only when a rule asks for control over them.' },
+    { id: 'enc-ekm', from: 'theo', report: 'Morris Bank\'s regulator now says the key material must never be stored in Google Cloud at all.',
+      ask: 'What meets it?',
+      before: guard('card data', 'BigQuery', 'CMEK', 'keys in Cloud KMS', 'Regulator', 'not satisfied', 'bad'),
+      options: [
+        { id: 'ekm', label: 'Cloud External Key Manager, with keys at a supported partner', consequence: 'The key material stays outside Google. BigQuery uses it through CMEK.', sim: guard('card data', 'encrypted', 'Cloud EKM', 'keys outside Google', 'Regulator', 'satisfied', 'good') },
+        { id: 'cmek', label: 'Keep CMEK in Cloud KMS', consequence: 'Cloud KMS keys are stored in Google Cloud. That is what the rule forbids.', sim: guard('card data', 'encrypted', 'Cloud KMS', 'keys in Google', 'Regulator', 'not satisfied', 'bad') },
+        { id: 'default', label: 'Default encryption', consequence: 'Google holds those keys too.', sim: guard('card data', 'encrypted', 'Google-managed', 'keys in Google', 'Regulator', 'not satisfied', 'bad') },
+      ],
+      correct: 'ekm', why: 'With Cloud EKM the key material lives in an external key manager and is never sent to Google. BigQuery supports it.' },
+    { id: 'enc-csek', from: 'theo', report: 'An auditor asks Morris Bank to supply its own raw key with every BigQuery request, as it does for one Cloud Storage bucket.',
+      ask: 'What do you tell them?',
+      before: guard('card data', 'BigQuery', 'Raw keys?', 'requested', 'Auditor', 'asking', 'warn'),
+      options: [
+        { id: 'csek', label: 'Do it: customer-supplied keys for BigQuery', consequence: 'BigQuery does not support customer-supplied keys.', sim: guard('card data', 'BigQuery', 'Customer-supplied keys', 'not supported', 'Auditor', 'no answer', 'bad') },
+        { id: 'default', label: 'Default encryption is the same thing', consequence: 'It is not: Google holds those keys.', sim: guard('card data', 'BigQuery', 'Google-managed', 'no bank control', 'Auditor', 'not satisfied', 'bad') },
+        { id: 'cmek', label: 'BigQuery uses CMEK instead: the bank\'s keys in Cloud KMS', consequence: 'The bank controls the keys BigQuery uses, the way BigQuery supports.', sim: guard('card data', 'BigQuery', 'CMEK', 'bank controls', 'Auditor', 'satisfied', 'good') },
+      ],
+      correct: 'cmek', why: 'Customer-supplied keys work for Cloud Storage, not BigQuery. For BigQuery, key control means CMEK.' },
+    { id: 'enc-revoke', from: 'theo', report: 'A partner\'s datasets were encrypted with their own CMEK key. The contract ended, and every copy must be unreadable today.',
+      ask: 'What does it fastest?',
+      before: guard('partner datasets', 'many copies', 'CMEK key', 'enabled', 'Anyone', 'can read', 'warn'),
+      options: [
+        { id: 'iam', label: 'Remove the partner\'s IAM roles', consequence: 'They lose access, but anyone else with access still reads the data.', sim: guard('partner datasets', 'readable', 'IAM', 'partner removed', 'Others', 'still read', 'warn') },
+        { id: 'disable', label: 'Disable the key version in Cloud KMS', consequence: 'Every table protected by that key becomes unreadable at once, wherever it is.', sim: guard('partner datasets', 'unreadable', 'Key disabled', 'all copies', 'Anyone', 'cannot read', 'good') },
+        { id: 'delete', label: 'Find and delete each table by hand', consequence: 'Slow, and one missed copy stays readable.', sim: guard('partner datasets', 'some left', 'Manual deletes', 'missed one', 'Anyone', 'reads the copy', 'bad') },
+      ],
+      correct: 'disable', why: 'With CMEK, turning off the key turns off the data. That control is the point of holding the key yourself.' },
+  ],
+  clue: {
+    scenario: 'Morris Health stores patient visits in BigQuery. [[regulator]] the hospital [[rotate]] and [[revoke]]. The data [[size]] and the team [[agile]].',
+    phrases: [
+      { id: 'regulator', text: 'Its regulator requires that', owner: 'theo', why: 'A rule about keys, not just encryption.' },
+      { id: 'rotate', text: 'rotates the keys itself', owner: 'theo', why: 'Rotation on the company\'s schedule needs keys it manages: CMEK.' },
+      { id: 'revoke', text: 'can make the data unreadable on demand', owner: 'theo', alt: 'job', why: 'Disabling a CMEK key does exactly that.' },
+      { id: 'size', text: 'is 40 TB', owner: null, why: 'Size does not change who holds the keys.' },
+      { id: 'agile', text: 'works in two-week sprints', owner: null, why: 'Process does not change the design.' },
+    ],
+    verdict: 'Customer-managed encryption keys in Cloud KMS.',
+  },
+};
+
+// ---------- Level 2: numbers inside the words ----------
+
+const pii: Idea = {
+  id: 'pii',
+  idea: 'When sensitive values hide inside free text, Sensitive Data Protection finds them and de-identifies just those values, masking or tokenizing them, and leaves the rest of the text readable.',
+  runnerUp: 'A policy tag on the whole column',
+  facts: ['F59', 'F60', 'F34'],
+  part: 'Sensitive Data Protection on the chat transcripts',
+  attempt: {
+    key: 'pii-f',
+    setup: 'Morris Market will share support chat transcripts with an analytics vendor. Customers sometimes type card numbers and phone numbers into the chat. The vendor needs the conversations, not the numbers.',
+    ask: 'What do you apply?',
+    before: guard('chats', 'card numbers inside', 'Nothing', 'raw text', 'Vendor', 'would see numbers', 'bad'),
+    options: [
+      { id: 'colpolicy', label: 'A policy tag on the chat column, with no access for the vendor',
+        consequence: 'The numbers are hidden, and so is every word of every chat. The vendor gets nothing to analyze.',
+        sim: guard('chats', 'column blocked', 'Policy tag', 'whole column', 'Vendor', 'no chats', 'warn') },
+      { id: 'deid', label: 'Sensitive Data Protection de-identification of card and phone numbers in the text',
+        consequence: 'Each number inside a sentence is replaced, for example with [CREDIT_CARD_NUMBER]. The rest of the chat reads as before.',
+        sim: guard('chats', 'numbers inside', 'De-identify', 'numbers replaced', 'Vendor', 'reads chats', 'good', '"My card is [CREDIT_CARD_NUMBER], it was charged twice."') },
+      { id: 'mask', label: 'Dynamic data masking on the chat column',
+        consequence: 'Masking replaces the whole value. The vendor gets a hash for each chat, not words.',
+        sim: guard('chats', 'masked', 'Masking rule', 'whole value', 'Vendor', 'hashes only', 'bad') },
+    ],
+    correct: 'deid',
+    runnerUp: 'colpolicy',
+    why: 'Policy tags and masking act on whole column values. Sensitive Data Protection inspects free text and transforms only the sensitive values inside it.',
+  },
+  incidents: [
+    { id: 'pii-discover', from: 'theo', report: 'Theo must know which of Morris\'s 3,000 BigQuery tables hold personal data at all, across every project.',
+      ask: 'What finds them?',
+      before: guard('3,000 tables', '40 projects', 'Nothing', 'unknown', 'Theo', 'guessing', 'warn'),
+      options: [
+        { id: 'colpolicy', label: 'Policy tags on every column', consequence: 'Tagging needs to know where the data is first.', sim: guard('3,000 tables', 'untagged', 'Policy tags', 'where?', 'Theo', 'guessing', 'bad') },
+        { id: 'discovery', label: 'Sensitive Data Protection discovery: data profiles across the organization', consequence: 'It scans every table and column and reports which hold sensitive data, and how risky they are.', sim: guard('3,000 tables', 'scanned', 'Data profiles', 'PII found in 212', 'Theo', 'has a list', 'good') },
+        { id: 'survey', label: 'Ask each table owner', consequence: 'Slow, and owners miss columns they never look at.', sim: guard('3,000 tables', 'partly known', 'Survey', 'answers vary', 'Theo', 'gaps', 'warn') },
+      ],
+      correct: 'discovery', why: 'The discovery service profiles BigQuery tables across a whole organization and flags sensitive columns.' },
+    { id: 'pii-column', from: 'theo', report: 'The customers table has a national_id column that only the fraud team may read. Everyone else needs the other columns.',
+      ask: 'What do you use?',
+      before: guard('customers', 'national_id', 'Nothing', 'open', 'Analysts', 'read IDs', 'bad'),
+      options: [
+        { id: 'deid', label: 'De-identify the column with Sensitive Data Protection', consequence: 'Then the fraud team loses the IDs too.', sim: guard('customers', 'IDs replaced', 'De-identified', 'for everyone', 'Fraud team', 'no IDs', 'bad') },
+        { id: 'mask', label: 'Dynamic data masking with a nullify rule', consequence: 'It could work, but here nobody but fraud needs even a stand-in.', sim: guard('customers', 'nulls shown', 'Masking', 'stand-ins', 'Analysts', 'see nulls', 'warn') },
+        { id: 'colpolicy', label: 'A policy tag on national_id; only the fraud team can read it', consequence: 'Fraud reads the column. Everyone else queries every other column.', sim: guard('customers', 'tagged', 'Policy tag', 'fraud only', 'Analysts', 'other columns', 'good') },
+      ],
+      correct: 'colpolicy', why: 'Column-level access control blocks one column for everyone without access on its policy tag.' },
+    { id: 'pii-join', from: 'dana', report: 'Analysts must join two BigQuery tables on email to count repeat customers, but must never read an email address.',
+      ask: 'What fits?',
+      before: guard('two tables', 'email key', 'Nothing', 'open', 'Analysts', 'read emails', 'bad'),
+      options: [
+        { id: 'mask', label: 'Dynamic data masking with the Hash (SHA-256) rule', consequence: 'Equal emails get equal hashes, so the join still works.', sim: guard('two tables', 'email hashed', 'Masking', 'same hash', 'Analysts', 'join on hash', 'good') },
+        { id: 'colpolicy', label: 'A policy tag with no access', consequence: 'Their queries on email fail, so nothing joins.', sim: guard('two tables', 'email blocked', 'Policy tag', 'no access', 'Analysts', 'cannot join', 'bad') },
+        { id: 'deid', label: 'Replace emails in free text with [EMAIL_ADDRESS]', consequence: 'Every email becomes the same word, so every customer looks the same.', sim: guard('two tables', 'all the same', 'Replaced', 'no key left', 'Analysts', 'cannot count', 'bad') },
+      ],
+      correct: 'mask', why: 'A hash keeps equal values equal without showing them, so joins and counts still work.' },
+  ],
+  clue: {
+    scenario: 'Morris Travel sends [[reviews]] to a sentiment vendor. Guests [[passports]]. The vendor [[needs]]. The reviews [[langs]] and [[stars]].',
+    phrases: [
+      { id: 'reviews', text: 'hotel review text', owner: 'job', why: 'Free text: the sensitive values sit inside sentences.' },
+      { id: 'passports', text: 'sometimes type passport numbers in their reviews', owner: 'theo', why: 'Values to find and replace inside the text.' },
+      { id: 'needs', text: 'needs the wording, not the numbers', owner: 'job', alt: 'theo', why: 'Blocking the column would lose the wording. De-identify just the numbers.' },
+      { id: 'langs', text: 'come in six languages', owner: null, why: 'Language does not change the design.' },
+      { id: 'stars', text: 'average 4.2 stars', owner: null, why: 'Ratings do not change it.' },
+    ],
+    verdict: 'Sensitive Data Protection de-identification of the passport numbers in the text.',
+  },
+};
+
+// ---------- Level 3: moving in ----------
+
+const migrate: Idea = {
+  id: 'migrate',
+  idea: 'Pick the transfer by data and bandwidth: Transfer Appliance when the network would take more than a week, Storage Transfer Service when it would not, BigQuery Data Transfer Service for scheduled loads from SaaS and warehouses, Datastream for live database changes.',
+  runnerUp: 'Storage Transfer Service over the network',
+  facts: ['F61', 'F62', 'F63', 'F64', 'F65'],
+  part: 'a Transfer Appliance for the archive',
+  attempt: {
+    key: 'migrate-b',
+    setup: 'Morris Freight is moving 300 TB of archive files from its own data centre into Cloud Storage. The data centre\'s link to the internet is 100 Mbps. The move should be done within two months.',
+    ask: 'How do you move it?',
+    before: move('Data centre', '300 TB', 'Transfer', 'not chosen', 'Cloud Storage', 'empty', 'idle'),
+    options: [
+      { id: 'sts', label: 'Storage Transfer Service for on-premises data, over the 100 Mbps link',
+        consequence: 'At 100 Mbps, 300 TB takes about nine months to upload.',
+        sim: move('Data centre', '300 TB', 'Storage Transfer Service', '100 Mbps', 'Cloud Storage', 'done in 9 months', 'bad') },
+      { id: 'appliance', label: 'Transfer Appliance: copy the data onto it and ship it to Google',
+        consequence: 'The data travels by courier. It lands in Cloud Storage in weeks, not months.',
+        sim: move('Data centre', '300 TB', 'Transfer Appliance', 'shipped', 'Cloud Storage', 'done in weeks', 'good', 'No upload over the 100 Mbps link.') },
+      { id: 'bqdts', label: 'BigQuery Data Transfer Service', consequence: 'It schedules loads into BigQuery from SaaS apps, other clouds and warehouses, not file servers in a data centre.',
+        sim: move('Data centre', '300 TB', 'BigQuery DTS', 'no such source', 'Cloud Storage', 'empty', 'bad') },
+      { id: 'datastream', label: 'Datastream', consequence: 'Datastream streams database changes. These are files.',
+        sim: move('Data centre', '300 TB files', 'Datastream', 'databases only', 'Cloud Storage', 'empty', 'bad') },
+    ],
+    correct: 'appliance',
+    runnerUp: 'sts',
+    why: 'Google suggests Transfer Appliance when uploading over the network would take more than a week. With enough bandwidth, Storage Transfer Service is the network route.',
+  },
+  incidents: [
+    { id: 'mig-s3', from: 'ops', report: 'Morris Play keeps 80 TB in an Amazon S3 bucket. It wants it all in Cloud Storage, then new files copied every day.',
+      ask: 'What moves it?',
+      before: move('Amazon S3', '80 TB', 'Transfer', 'not chosen', 'Cloud Storage', 'empty', 'idle'),
+      options: [
+        { id: 'appliance', label: 'Transfer Appliance', consequence: 'It is for data in your own data centre. Cloud to cloud goes over the network.', sim: move('Amazon S3', '80 TB', 'Appliance', 'wrong place', 'Cloud Storage', 'empty', 'bad') },
+        { id: 'sts', label: 'Storage Transfer Service, with a daily schedule', consequence: 'It copies the bucket, then the new files each day.', sim: move('Amazon S3', '80 TB', 'Storage Transfer Service', 'daily', 'Cloud Storage', 'in sync', 'good') },
+        { id: 'datastream', label: 'Datastream', consequence: 'It replicates databases, not buckets.', sim: move('Amazon S3', 'files', 'Datastream', 'databases only', 'Cloud Storage', 'empty', 'bad') },
+      ],
+      correct: 'sts', why: 'Storage Transfer Service moves data from other clouds and on-premises storage into Cloud Storage, once or on a schedule.' },
+    { id: 'mig-ads', from: 'priya', report: 'Marketing wants yesterday\'s Google Ads data in BigQuery every morning, with no code to write or run.',
+      ask: 'What loads it?',
+      before: move('Google Ads', 'daily', 'Load', 'not set', 'BigQuery', 'empty', 'idle'),
+      options: [
+        { id: 'bqdts', label: 'BigQuery Data Transfer Service, Google Ads connector', consequence: 'A scheduled transfer lands each day\'s data in BigQuery. No code.', sim: move('Google Ads', 'daily', 'BigQuery DTS', 'scheduled', 'BigQuery', 'fresh each morning', 'good') },
+        { id: 'sts', label: 'Storage Transfer Service', consequence: 'It moves files into Cloud Storage, not Ads reports into BigQuery.', sim: move('Google Ads', 'reports', 'Storage Transfer', 'wrong source', 'BigQuery', 'empty', 'bad') },
+        { id: 'script', label: 'A script that calls the Ads API each night', consequence: 'It works, and it is exactly the code they wanted to avoid.', sim: move('Google Ads', 'daily', 'Your script', 'to maintain', 'BigQuery', 'loaded', 'warn') },
+      ],
+      correct: 'bqdts', why: 'BigQuery Data Transfer Service runs scheduled loads from sources like Google Ads into BigQuery, with no code.' },
+    { id: 'mig-cdc', from: 'dana', report: 'The orders database, MySQL in Morris\'s data centre, must keep feeding BigQuery as rows change, not once a night.',
+      ask: 'What carries the changes?',
+      before: move('MySQL orders', 'changing', 'Feed', 'nightly dump', 'BigQuery', 'a day old', 'warn'),
+      options: [
+        { id: 'datastream', label: 'Datastream, reading MySQL\'s binary log into BigQuery', consequence: 'Each insert, update and delete flows into BigQuery soon after it happens.', sim: move('MySQL orders', 'binary log', 'Datastream', 'change data capture', 'BigQuery', 'near real time', 'good') },
+        { id: 'bqdts', label: 'BigQuery Data Transfer Service', consequence: 'It schedules batch loads. Changes still arrive in batches.', sim: move('MySQL orders', 'changing', 'Scheduled loads', 'batches', 'BigQuery', 'behind', 'warn') },
+        { id: 'dms', label: 'Database Migration Service', consequence: 'It moves a database to Cloud SQL or AlloyDB, not into BigQuery.', sim: move('MySQL orders', 'changing', 'DMS', 'to Cloud SQL', 'BigQuery', 'nothing', 'bad') },
+      ],
+      correct: 'datastream', why: 'Datastream is serverless change data capture: it reads MySQL\'s binary log or PostgreSQL\'s logical decoding and replicates changes into BigQuery.' },
+    { id: 'mig-dms', from: 'ops', report: 'Morris is moving its own PostgreSQL orders database to Cloud SQL. Shops must stay open, so downtime must be minutes.',
+      ask: 'What moves it?',
+      before: move('PostgreSQL', 'live orders', 'Move', 'not chosen', 'Cloud SQL', 'empty', 'idle'),
+      options: [
+        { id: 'dump', label: 'Stop the shops, dump the database, restore it', consequence: 'Hours of downtime while the dump and restore run.', sim: move('PostgreSQL', 'stopped', 'Dump and restore', 'hours', 'Cloud SQL', 'restored', 'bad') },
+        { id: 'datastream', label: 'Datastream into BigQuery', consequence: 'That feeds analytics. The shops need a working database.', sim: move('PostgreSQL', 'live', 'Datastream', 'to BigQuery', 'Cloud SQL', 'empty', 'bad') },
+        { id: 'dms', label: 'Database Migration Service, with continuous replication, then cut over', consequence: 'Cloud SQL keeps in step while shops run. The cutover takes minutes.', sim: move('PostgreSQL', 'live', 'DMS', 'continuous', 'Cloud SQL', 'cut over', 'good') },
+      ],
+      correct: 'dms', why: 'Database Migration Service replicates a database to Cloud SQL continuously, so the switch at the end needs only minutes of downtime.' },
+  ],
+  clue: {
+    scenario: 'Morris Media is moving [[video]] from its own studio into Cloud Storage. The studio\'s [[link]], and the move [[deadline]]. The files [[codec]] and [[paris]].',
+    phrases: [
+      { id: 'video', text: '600 TB of video', owner: 'job', why: 'A lot of data: bandwidth will decide.' },
+      { id: 'link', text: 'internet link is 200 Mbps', owner: 'dana', why: 'Months over that link: well past a week.' },
+      { id: 'deadline', text: 'must finish this quarter', owner: 'dana', alt: 'job', why: 'The network cannot meet it. Ship the data.' },
+      { id: 'codec', text: 'are in ProRes', owner: null, why: 'The format does not change how it moves.' },
+      { id: 'paris', text: 'were shot in Paris', owner: null, why: 'Where they were shot does not matter.' },
+    ],
+    verdict: 'Transfer Appliance: ship the data instead of uploading it.',
+  },
+};
+
+// ---------- Level 4: finding the right table ----------
+
+const govern: Idea = {
+  id: 'govern',
+  idea: 'Knowledge Catalog (formerly Dataplex) makes data findable and trustworthy: search across projects with a business glossary, profiles of what each table holds, data quality scans, and lineage of where data came from.',
+  runnerUp: 'Data profiling',
+  facts: ['F66', 'F67'],
+  part: 'Knowledge Catalog across Morris',
+  attempt: {
+    key: 'govern-a',
+    setup: 'Morris has 3,000 BigQuery tables across 40 projects. Analysts cannot find the trusted orders table, so they build their own copies, and three dashboards show three different revenue numbers.',
+    ask: 'What helps them find the right data?',
+    before: guard('3,000 tables', '40 projects', 'Nothing', 'no index', 'Analysts', 'build copies', 'bad'),
+    options: [
+      { id: 'profile', label: 'Data profiling scans on every table',
+        consequence: 'Each table gets statistics: nulls, distinct values, ranges. Nothing says which orders table is the trusted one.',
+        sim: guard('3,000 tables', 'profiled', 'Profiles', 'stats only', 'Analysts', 'still guessing', 'warn') },
+      { id: 'lineage', label: 'Data lineage on the dashboards',
+        consequence: 'It shows where each dashboard\'s numbers came from, after the fact. It does not help someone find the right table first.',
+        sim: guard('3,000 tables', 'traced', 'Lineage', 'after the fact', 'Analysts', 'still copying', 'warn') },
+      { id: 'catalog', label: 'Knowledge Catalog search, with a business glossary marking the certified orders table',
+        consequence: 'Analysts search "orders", see the glossary term and the certified table with its owner, and use that one.',
+        sim: guard('3,000 tables', 'cataloged', 'Knowledge Catalog', 'search, glossary', 'Analysts', 'find it', 'good', 'Search "orders": 1 certified table, owner Sales Ops.') },
+      { id: 'quality', label: 'Data quality scans on every table',
+        consequence: 'Rules check the data. They do not say which of three orders tables people should use.',
+        sim: guard('3,000 tables', 'scanned', 'Quality scans', 'rules pass', 'Analysts', 'still guessing', 'warn') },
+    ],
+    correct: 'catalog',
+    runnerUp: 'profile',
+    why: 'Finding the right data is search and shared meaning: a catalog with a business glossary. Profiles, quality scans and lineage describe data once you have it.',
+  },
+  incidents: [
+    { id: 'gov-lineage', from: 'theo', report: 'A board dashboard shows a wrong total. Theo needs every upstream table and job that feeds it, end to end.',
+      ask: 'What shows it?',
+      before: guard('Upstream', 'unknown', 'Nothing', '?', 'Theo', 'tracing by hand', 'warn'),
+      options: [
+        { id: 'catalog', label: 'Search the catalog for the dashboard\'s table', consequence: 'It finds the table, not the chain of jobs behind it.', sim: guard('Upstream', 'unknown', 'Search', 'one table', 'Theo', 'still tracing', 'warn') },
+        { id: 'lineage', label: 'Data lineage in Knowledge Catalog', consequence: 'A graph of every source table and job that feeds it, back to the raw data.', sim: guard('Upstream', '14 tables, 9 jobs', 'Lineage graph', 'end to end', 'Theo', 'finds the bad join', 'good') },
+        { id: 'quality', label: 'A data quality scan on the dashboard\'s table', consequence: 'It may catch the bad total, not where it came from.', sim: guard('Upstream', 'unknown', 'Quality scan', 'one table', 'Theo', 'no trail', 'warn') },
+      ],
+      correct: 'lineage', why: 'Data lineage records how data moves and is transformed between BigQuery tables and jobs, so you can trace a number to its sources.' },
+    { id: 'gov-quality', from: 'dana', report: 'Every morning the orders table must be checked: no missing order IDs, every amount above zero. Someone must hear if not.',
+      ask: 'What runs the checks?',
+      before: guard('orders', 'unchecked', 'Nothing', '?', 'Dana', 'trusts blindly', 'warn'),
+      options: [
+        { id: 'quality', label: 'A Knowledge Catalog data quality scan with those rules, on a schedule, with alerts', consequence: 'Each morning the rules run, and a failure notifies the owners.', sim: guard('orders', 'scanned daily', 'Quality rules', '2 rules pass', 'Dana', 'trusts it', 'good') },
+        { id: 'profile', label: 'A data profiling scan', consequence: 'It reports statistics. It does not pass or fail rules.', sim: guard('orders', 'profiled', 'Profile', 'no rules', 'Dana', 'no verdict', 'warn') },
+        { id: 'lineage', label: 'Data lineage', consequence: 'Lineage shows where rows came from, not whether they are valid.', sim: guard('orders', 'traced', 'Lineage', 'no checks', 'Dana', 'no verdict', 'bad') },
+      ],
+      correct: 'quality', why: 'Data quality scans check data against rules you define, on a schedule, and can alert when a rule fails.' },
+    { id: 'gov-profile', from: 'job', report: 'Before using a new shipments table, an analyst wants each column\'s null rate, distinct values and value ranges.',
+      ask: 'What gives that?',
+      before: guard('shipments', 'new', 'Nothing', '?', 'Analyst', 'unsure', 'idle'),
+      options: [
+        { id: 'quality', label: 'A data quality scan', consequence: 'It needs rules first, and the analyst does not know the data yet.', sim: guard('shipments', 'no rules', 'Quality scan', 'nothing to check', 'Analyst', 'unsure', 'warn') },
+        { id: 'catalog', label: 'Search the catalog', consequence: 'Search finds the table and its description, not statistics on every column.', sim: guard('shipments', 'found', 'Search', 'description', 'Analyst', 'unsure', 'warn') },
+        { id: 'profile', label: 'A data profiling scan', consequence: 'Null rates, distinct counts and ranges for every column, in one report.', sim: guard('shipments', 'profiled', 'Profile', 'every column', 'Analyst', 'knows the data', 'good') },
+      ],
+      correct: 'profile', why: 'Data profiling reports statistics such as null percentages, uniqueness and value distributions for each column.' },
+  ],
+  clue: {
+    scenario: 'Morris Retail has [[sprawl]]. [[nobody]], and [[meaning]]. The tables [[format]] and [[region]].',
+    phrases: [
+      { id: 'sprawl', text: '900 tables in 25 projects', owner: 'job', why: 'Too many to know by heart: data needs to be searchable.' },
+      { id: 'nobody', text: 'Nobody knows which customers table is official', owner: 'job', alt: 'theo', why: 'Certification and ownership in a catalog answer that.' },
+      { id: 'meaning', text: 'teams define "active customer" differently', owner: 'dana', why: 'A business glossary gives one shared definition.' },
+      { id: 'format', text: 'are all in BigQuery', owner: null, why: 'Where they live does not fix finding them.' },
+      { id: 'region', text: 'sit in the US', owner: null, why: 'Location does not change it.' },
+    ],
+    verdict: 'Knowledge Catalog search with a business glossary.',
+  },
+};
+
+// ---------- Launch: Morris Bank moves in ----------
+
+const opt = (k: string, id: string | null | undefined) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id);
+
+function bankSim(p: Picks, v: Verdict | null): Sim {
+  const mv = opt('move', p.move), sy = opt('sync', p.sync), ky = opt('keys', p.keys), pi = opt('pii', p.pii);
+  const tone = (b: boolean | undefined): Tone | undefined => (v ? (b ? 'good' : 'bad') : undefined);
+  const on = (b: boolean) => (v ? (b ? 2 : 0) : 0);
+  const moveOk = p.move === 'sts' || p.move === 'appliance';
+  const syncOk = p.sync === 'datastream';
+  const keyOk = p.keys === 'cmek' || p.keys === 'ekm';
+  const piiOk = p.pii === 'deid';
+  return {
+    nodes: [
+      n('h', 'Card history', '300 TB on site'),
+      n('p', 'Payments DB', 'live, on site'),
+      n('m', mv?.short ?? 'Move history', mv ? (mv.cost ? `${money(mv.cost)}` : 'no extra cost') : 'not set', tone(v ? moveOk : undefined), !mv),
+      n('s', sy?.short ?? 'Feed payments', sy ? sy.short : 'not set', tone(v ? syncOk : undefined), !sy),
+      n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
+      n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? v.lane === 'ok' : undefined), !pi),
+    ],
+    edges: [
+      e('h', 'm', on(true), v ? 'good' : 'idle'),
+      e('m', 'b', on(moveOk), v ? (moveOk ? 'good' : 'bad') : 'idle'),
+      e('p', 's', on(true), v ? 'good' : 'idle'),
+      e('s', 'b', on(syncOk), v ? (syncOk ? 'good' : 'bad') : 'idle'),
+      e('b', 'a', on(!!v), v ? (piiOk ? 'good' : 'bad') : 'idle'),
+    ],
+  };
+}
+
+// Game prices: first month, scaled. Their order follows the price pages; the amounts are not quotes.
+// Twist over the levels: a 10 Gbps Cloud Interconnect is already live, so the network can carry the history in days and the appliance is not needed.
+const launch: LaunchSpec = {
+  brief: 'Morris Bank moves its analytics to Google Cloud. 300 TB of card history sits in its data centre, which now has a 10 Gbps Cloud Interconnect to Google. The payments database there stays live and must feed BigQuery. The regulator wants bank-controlled keys. Customers type card numbers into free-text dispute notes, and analysts read those notes.',
+  checks: {
+    job: 'All card history and live payments in BigQuery, and analysts can read the dispute notes.',
+    dana: 'History moved within six weeks. Each payment in BigQuery within the hour.',
+    priya: 'Under $1,500 for the first month.',
+    theo: 'Keys the bank controls, and no card number reaches an analyst.',
+  },
+  budget: 1500,
+  columns: [
+    { key: 'move', title: 'Move the card history', options: [
+      { id: 'cp', name: 'Copy with gcloud storage from one admin\'s desktop, over the office\'s 100 Mbps line', short: 'Desktop copy', desc: 'No setup. One machine, one slow line.', cost: 0, managed: 1 },
+      { id: 'sts', name: 'Storage Transfer Service for on-premises data, over the Interconnect', short: 'Storage Transfer', desc: 'Agents in the data centre push over the 10 Gbps link.', cost: 0, managed: 3 },
+      { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 600, managed: 2 } ] },
+    { key: 'sync', title: 'Feed the live payments', options: [
+      { id: 'nightly', name: 'A nightly export to Cloud Storage, then a load job', short: 'Nightly load', desc: 'One batch a night.', cost: 20, managed: 1 },
+      { id: 'datastream', name: 'Datastream from the payments database into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous.', cost: 400, managed: 2 },
+      { id: 'dms', name: 'Database Migration Service, continuous replication', short: 'Migration Service', desc: 'Keeps a copy of the database in step.', cost: 250, managed: 3 } ] },
+    { key: 'keys', title: 'Encryption keys', options: [
+      { id: 'default', name: 'Default encryption at rest', short: 'Google-managed keys', desc: 'Encrypted, keys held by Google.', cost: 0, managed: 3 },
+      { id: 'cmek', name: 'CMEK in Cloud KMS, the datasets\' default key', short: 'CMEK', desc: 'The bank rotates and can disable them.', cost: 30, managed: 2 },
+      { id: 'ekm', name: 'Cloud External Key Manager, keys at a partner', short: 'External keys', desc: 'Key material never stored in Google Cloud.', cost: 700, managed: 1 } ] },
+    { key: 'pii', title: 'Card numbers in the notes', options: [
+      { id: 'none', name: 'Trust analysts not to look', short: 'Notes as typed', desc: 'Nothing changes.', cost: 0, managed: 1 },
+      { id: 'deid', name: 'Sensitive Data Protection de-identifies card numbers as the notes load', short: 'De-identified notes', desc: 'Card numbers replaced, the words kept.', cost: 300, managed: 2 },
+      { id: 'colpolicy', name: 'A policy tag on the notes column, no access for analysts', short: 'Notes blocked', desc: 'The whole column hidden.', cost: 0, managed: 3 } ] },
+  ],
+  unused: () => [],
+  judge(p: Picks): Verdict {
+    const bill = ['move', 'sync', 'keys', 'pii'].reduce((s, k) => s + (opt(k, p[k])?.cost ?? 0), 0);
+    let job = true;
+    let jobWhy = 'History and payments both land in BigQuery, and analysts read the notes with card numbers replaced.';
+    if (p.sync === 'dms') { job = false; jobWhy = 'Database Migration Service keeps a copy of the database in Cloud SQL. Nothing reaches BigQuery.'; }
+    else if (p.pii === 'colpolicy') { job = false; jobWhy = 'The policy tag hides every word of the notes. Analysts cannot read the disputes they need.'; }
+    else if (p.pii === 'none') jobWhy = 'Analysts read the notes, card numbers and all.';
+    let fast = true;
+    let fastWhy = 'Over the 10 Gbps Interconnect, 300 TB moves in about three days, and Datastream brings each payment in soon after it happens.';
+    if (p.move === 'cp') { fast = false; fastWhy = 'At 100 Mbps, 300 TB takes about nine months.'; }
+    else if (p.sync === 'nightly') { fast = false; fastWhy = 'A nightly load leaves each payment up to a day behind.'; }
+    else if (p.move === 'appliance') fastWhy = 'The appliance makes the six weeks. With the Interconnect live, the network would have taken about three days, at no extra cost.';
+    else if (p.sync === 'dms') fastWhy = 'History moves in days. The payments copy is current, but in Cloud SQL.';
+    let safe = true;
+    let safeWhy = 'The bank holds the keys, and analysts never see a card number.';
+    if (p.keys === 'default') { safe = false; safeWhy = 'Default encryption leaves the keys with Google. The regulator wants the bank to control them.'; }
+    else if (p.pii === 'none') { safe = false; safeWhy = 'Card numbers in the notes reach every analyst who reads them.'; }
+    else if (p.keys === 'ekm') safeWhy = 'External keys meet the rule, and go beyond it: the regulator asked for control, which CMEK gives for far less.';
+    else if (p.pii === 'colpolicy') safeWhy = 'No card number reaches an analyst, because no note does.';
+    const lane = !job ? 'broken' : !fast ? 'slow' : safe ? 'ok' : 'exposed';
+    return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane };
+  },
+  kicker: 'New brief · Morris Bank moves in',
+  twist: 'a 10 Gbps Cloud Interconnect is already live',
+  diagramLabel: "Morris Bank's move to Google Cloud. Dashed parts are not built yet.",
+  sim: (p, v) => bankSim(p, v),
+  laneAxis: 'what the regulator and the analysts get',
+  lanes: [
+    { id: 'ok', label: 'Moved, live, protected', test: v => v.lane === 'ok' },
+    { id: 'exposed', label: 'Moved, not protected', test: v => v.lane === 'exposed' },
+    { id: 'slow', label: 'Too slow', test: v => v.lane === 'slow' },
+    { id: 'broken', label: 'Missing data', test: v => v.lane === 'broken' },
+  ],
+  outcome: v => (v.lane === 'ok' ? 'The bank is moved, live and protected.' : v.lane === 'exposed' ? 'The data moved, but keys or card numbers fail the regulator.' : v.lane === 'slow' ? 'The move or the payments feed is too slow.' : 'Analysts are missing data they need.'),
+  share: {
+    headline: ['I moved a bank', 'to Google Cloud'],
+    sub: ['300 TB in days, payments live,', 'its own keys, no card numbers leaked.'],
+    parts: ['Storage Transfer Service', 'Datastream', 'Cloud KMS'],
+    post: 'I moved a bank\'s analytics to Google Cloud in a study game about data engineering: 300 TB in days, live payments into BigQuery, bank-controlled keys, and no card number reaching an analyst.',
+  },
+  cheapHint(p) {
+    const tips: string[] = [];
+    if (p.move === 'appliance') tips.push('With a 10 Gbps Interconnect live, Storage Transfer Service moves 300 TB in about three days, for nothing extra.');
+    if (p.keys === 'ekm') tips.push('The regulator asked for bank-controlled keys: CMEK in Cloud KMS is enough.');
+    return tips.length ? tips.join(' ') : null;
+  },
+};
+
+// ---------- Peaks ----------
+
+const peaks: Record<string, Level['peak']> = {
+  'design-1': {
+    by: 'theo', title: 'The audit',
+    text: 'The regulator\'s auditor asks to see key control. Theo shows the rotation schedule, then disables a test key: its table stops answering at once. Audit passed.',
+    sim: guard('test table', 'unreadable', 'Key disabled', 'by the bank', 'Auditor', 'satisfied', 'good', 'Audit closed, no findings.'),
+  },
+  'design-2': {
+    by: 'theo', title: 'Ten thousand chats',
+    text: 'The first batch of 10,000 chats goes to the vendor. 1,340 card numbers and 2,210 phone numbers were replaced. Not one reached the vendor.',
+    sim: guard('10,000 chats', '3,550 numbers', 'De-identify', 'all replaced', 'Vendor', 'reads chats', 'good', 'Sensitive values found: 3,550. Sent: 0.'),
+  },
+  'design-3': {
+    by: 'dana', title: 'Delivery day',
+    text: 'The appliance arrives at Google eleven days after it left. 300 TB land in Cloud Storage, checked file by file, seven weeks ahead of the upload estimate.',
+    sim: move('Data centre', '300 TB', 'Transfer Appliance', 'arrived', 'Cloud Storage', 'all files checked', 'good', 'Transfer complete.'),
+  },
+  'design-4': {
+    by: 'job', title: 'One number',
+    text: 'Quarter close: every dashboard reads the certified orders table. Three revenue numbers become one, and finance signs off in an hour.',
+    sim: guard('orders', 'certified', 'Knowledge Catalog', 'one source', 'Dashboards', 'one revenue number', 'good', 'Search "orders": 1 certified table.'),
+  },
+};
+
+const levels: Level[] = [
+  { id: 'design-1', title: 'Whose keys?', hook: 'The regulator wants to know who holds our keys. "Google does" is the wrong answer.', hookBy: 'theo', symptom: 'A regulator unhappy with the keys', idea: keys, peak: peaks['design-1'] },
+  { id: 'design-2', title: 'Numbers in the words', hook: 'The vendor gets the chats. Not one card number goes with them.', hookBy: 'theo', symptom: 'Card numbers hidden inside text', idea: pii, peak: peaks['design-2'] },
+  { id: 'design-3', title: 'Moving in', hook: 'Three hundred terabytes, a slow line, and two months. Get it here.', hookBy: 'dana', symptom: 'An upload that would take nine months', idea: migrate, peak: peaks['design-3'] },
+  { id: 'design-4', title: 'Which table?', hook: 'Three dashboards, three revenue numbers. Which one do I give the board?', hookBy: 'dana', symptom: 'Three answers to one question', idea: govern, peak: peaks['design-4'] },
+];
+
+function designCloud(done: string[], launched: boolean): { title: string; sim: Sim }[] {
+  const has = (id: string) => done.includes(id);
+  const l1 = has('design-1'), l2 = has('design-2'), l3 = has('design-3'), l4 = has('design-4');
+  const bank: Sim = {
+    nodes: [
+      n('h', 'Data centre', '300 TB'),
+      n('m', 'Transfer Appliance', l3 ? 'delivered' : 'not used', l3 ? 'good' : undefined, !l3),
+      n('b', 'BigQuery', l1 ? 'CMEK, bank keys' : 'Google-managed keys', l1 ? 'good' : 'warn'),
+      n('d', 'Sensitive Data Protection', l2 ? 'numbers replaced' : 'not set', l2 ? 'good' : undefined, !l2),
+      n('c', 'Knowledge Catalog', l4 ? 'one certified table' : 'not set', l4 ? 'good' : undefined, !l4),
+    ],
+    edges: [
+      e('h', 'm', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
+      e('m', 'b', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
+      e('b', 'd', l2 ? 2 : 0, l2 ? 'good' : 'idle'),
+      e('b', 'c', l4 ? 2 : 0, l4 ? 'good' : 'idle'),
+    ],
+    log: launched ? 'Your launch runs here now.' : undefined,
+  };
+  return [{ title: 'Morris Bank on Google Cloud', sim: bank }];
+}
+
+export const design: Unit = {
+  id: 'design',
+  number: 1,
+  title: 'Design',
+  subtitle: 'the whole picture',
+  course: 'Professional Data Engineer',
+  levels,
+  launch,
+  launchLine: 'Morris Bank is moving in. Every unit you played meets in this one: move it, feed it, lock it, and keep the card numbers out.',
+  cloud: designCloud,
+};
