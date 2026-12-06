@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ingest } from '../content/ingest';
+import { course } from '../content/course';
+import { levelsOf, unitById, unitOfLevel } from '../engine/course';
 import * as G from '../engine/game';
 import { load, save, wipe } from '../engine/store';
 import { MotionProvider } from './motion';
@@ -13,7 +14,6 @@ import { OnCallScreen } from './OnCall';
 import { ExamDialog } from './Exam';
 import * as O from '../engine/oncall';
 
-const unit = ingest;
 
 function useHash(): [string, (to: string) => void] {
   // Plain #name routes only: the artifact host passes nothing else between the page and its URL.
@@ -49,11 +49,14 @@ export function App() {
 
   // Pick the level's incident once, when the level opens, so it does not change mid level.
   const levelId = route.startsWith('level/') ? route.slice(6) : null;
-  const level = unit.levels.find(l => l.id === levelId) ?? null;
+  const level = levelsOf(course).find(l => l.id === levelId) ?? null;
+  const levelUnit = level ? unitOfLevel(course, level.id)! : null;
+  // 'launch' alone is the old Ingest route, kept so saved links still open.
+  const launchUnit = route === 'launch' ? course.units[0] : route.startsWith('launch-') ? unitById(course, route.slice(7)) ?? null : null;
   const incidentRef = useRef<{ key: string; value: ReturnType<typeof makeIncident> } | null>(null);
   function makeIncident() {
     if (!level) return null;
-    const pick = G.nextIncident(s, unit, now, [level.idea.id]);
+    const pick = G.nextIncident(s, course, now, [level.idea.id]);
     return pick ? { variant: pick.variant, due: pick.due, fromLevel: pick.level } : null;
   }
   if (level && incidentRef.current?.key !== level.id) incidentRef.current = { key: level.id, value: makeIncident() };
@@ -61,14 +64,14 @@ export function App() {
 
   // The shift is fixed when On call opens, so answering does not shrink the list under the player.
   const shiftRef = useRef<O.Call[] | null>(null);
-  if (route === 'oncall' && !shiftRef.current) shiftRef.current = O.onCallQueue(s, unit, now);
+  if (route === 'oncall' && !shiftRef.current) shiftRef.current = O.onCallQueue(s, course, now);
   if (route !== 'oncall') shiftRef.current = null;
-  const plan = O.plan(s, unit, now);
+  const plan = O.plan(s, course, now);
 
   let screen: React.ReactNode;
   if (route === 'start') {
     screen = (
-      <Onboard idea={unit.levels[0].idea}
+      <Onboard idea={course.units[0].levels[0].idea}
         onFixed={c => update(x => G.finishLevel(G.finishOnboarding(x, clock(), c, 'fanout'), clock(), 'ingest-1', 'fanout', c, 0, 0, 2))}
         onKept={(v, c, conf) => update(x => G.answerIncident(x, clock(), 'fanout', v, c, conf))}
         onSeat={seat => { update(x => G.chooseSeat(x, clock(), seat)); go('path'); }}
@@ -76,14 +79,15 @@ export function App() {
     );
   } else if (level) {
     screen = (
-      <LevelScreen key={level.id} unit={unit} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone}
+      <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
         onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes)); go('path'); }}
         onLeave={() => go('path')} />
     );
-  } else if (route === 'launch') {
+  } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
+    const unit = launchUnit;
     screen = (
-      <LaunchScreen unit={unit} record={s.launch} seat={s.seat}
+      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
         onLeave={() => go('path')} />
     );
@@ -95,13 +99,13 @@ export function App() {
         onLeave={() => go('path')} />
     );
   } else if (route === 'path' && s.onboarded) {
-    screen = <PathScreen s={s} unit={unit} now={now} onOpen={go} oncall={O.onCallQueue(s, unit, now).length} nextDue={O.nextDue(s, now)}
+    screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now).length} nextDue={O.nextDue(s, now)}
       plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;
   } else {
-    screen = <Home s={s} unit={unit} plan={plan} now={now} oncall={O.onCallQueue(s, unit, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
+    screen = <Home s={s} course={course} plan={plan} now={now} oncall={O.onCallQueue(s, course, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
   }
 
-  const inPlay = route === 'start' || !!level || route === 'launch' || route === 'oncall';
+  const inPlay = route === 'start' || !!level || !!launchUnit || route === 'oncall';
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">
@@ -113,7 +117,7 @@ export function App() {
       </header>
       <main>{screen}</main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Ottero is a fictional company. Progress is kept on this device only.</footer>
-      {examOpen && <ExamDialog s={s} unit={unit} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
+      {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); setS(G.fresh()); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>
   );

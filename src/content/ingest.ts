@@ -1,3 +1,4 @@
+import { ingestCloud } from './ingest-cloud';
 import type { Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
 
 // Unit 2 of the Professional Data Engineer course: getting data in.
@@ -371,6 +372,43 @@ const delivery: Idea = {
 
 // ---------- Launch: build Ottero Freight's pipeline from blank ----------
 
+function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
+  const off = new Set(spec.unused(p));
+  const opt = (k: string) => (off.has(k) ? undefined : spec.columns.find(c => c.key === k)!.options.find(o => o.id === p[k]));
+  const okTone = (ok: boolean | undefined) => (v ? (ok ? 'good' : 'bad') : undefined);
+  const viaPubSub = p.in === 'pubsub';
+  const shared = viaPubSub && p.access === 'shared';
+  const workOpt = opt('work');
+  const workers = opt('workers');
+  const writeOff = off.has('write');
+  const workerWord: Record<string, string> = { auto: 'autoscaling', fixed2: '2 workers', fixed6: '6 workers' };
+  const workMeter = workOpt ? (workers ? `${workerWord[workers.id] ?? workers.short}, $${workers.cost}` : workOpt.id === 'stream' ? 'pick workers' : `$${workOpt.cost} a month`) : 'not built';
+  const nodes: Sim['nodes'] = [
+    { id: 'trucks', label: 'Trucks', meter: '400, 3x at rush hour' },
+    { id: 'in', label: opt('in')?.short ?? 'Messages in', meter: opt('in') ? `$${opt('in')!.cost} a month` : 'not built', dashed: !opt('in') },
+    ...(viaPubSub ? [] : [{ id: 'pings', label: 'Pub/Sub pings', meter: 'already running' }]),
+    { id: 'billing', label: 'Billing', meter: v && shared ? 'half the pings' : 'every ping', tone: v ? (shared ? 'bad' as const : 'good' as const) : undefined },
+    { id: 'work', label: off.has('work') ? 'Nothing' : workOpt?.id === 'stream' ? 'Streaming job' : workOpt?.short ?? 'Work on it', meter: off.has('work') ? 'no job' : workMeter, dashed: !off.has('work') && !workOpt, tone: off.has('work') ? 'idle' : undefined },
+    { id: 'write', label: writeOff ? 'Built in' : opt('write')?.short ?? 'Write', meter: writeOff ? (p.in === 'direct' ? 'rows land raw' : 'the subscription writes') : opt('write') ? `$${opt('write')!.cost} a month` : 'not built', dashed: !writeOff && !opt('write'), tone: writeOff ? 'idle' : undefined },
+    { id: 'map', label: 'Live map', meter: v ? (v.job ? (v.fast ? `on time, ${v.lag}` : `late, ${v.lag}`) : 'empty') : 'waiting', tone: okTone(v?.job && v?.fast) },
+  ];
+  const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
+  const src = viaPubSub ? 'in' : 'pings';
+  const readLabel = viaPubSub && !off.has('access') ? (p.access === 'shared' ? 'billing-sub' : p.access === 'sub' ? 'map-sub' : p.access ? 'own sub' : undefined) : undefined;
+  return {
+    nodes,
+    edges: [
+      { from: 'trucks', to: 'in', flow: flow(true), tone: v ? 'good' : 'idle' },
+      ...(viaPubSub ? [] : [{ from: 'trucks', to: 'pings', flow: flow(true), tone: v ? 'good' as const : 'idle' as const }]),
+      { from: src, to: 'billing', flow: flow(true), tone: v ? (shared ? 'bad' : 'good') : 'idle' },
+      { from: 'in', to: 'work', flow: flow(!!v && p.in !== 'direct'), tone: v ? (p.in === 'direct' || (p.work === 'bqsub' && p.in === 'gcs') || (p.work === 'batch' && p.in === 'pubsub') || shared ? 'bad' : 'good') : 'idle', label: readLabel },
+      { from: 'work', to: 'write', flow: flow(!!v?.job), tone: v ? (v.job ? 'good' : 'bad') : 'idle' },
+      { from: 'write', to: 'map', flow: flow(!!v?.job), tone: okTone(v?.job && v?.fast) ?? 'idle', label: v ? v.lag : undefined },
+    ],
+  };
+}
+
+
 // Game prices: monthly, scaled for Ottero's 400 trucks. Real prices depend on volume and region.
 // Twist over the levels: billing already reads billing-sub, and rush hour triples the load.
 // Several designs pass; the cheapest of them is par. Joining the subscription that already exists fails (it splits billing).
@@ -451,6 +489,24 @@ const launch: LaunchSpec = {
     else if (p.access === 'admin') { safe = false; safeWhy = 'Admin can also change who has access to every topic. Reading needs only Subscriber.'; }
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds, lag, safe, safeWhy };
   },
+  kicker: 'New brief · Ottero Freight',
+  twist: 'billing already reads billing-sub, and rush hour triples the load',
+  diagramLabel: "Ottero Freight's pipeline. Dashed parts are not built yet.",
+  sim: (p, v) => pipeSim(launch, p, v),
+  laneAxis: 'how late the map is',
+  lanes: [
+    { id: 'ontime', label: 'On time', test: v => v.lagSeconds <= 10 },
+    { id: 'rush', label: 'Late at rush hour', test: v => v.lagSeconds > 10 && v.lagSeconds < 3600 },
+    { id: 'late', label: 'Up to 1 h late', test: v => v.lagSeconds >= 3600 && Number.isFinite(v.lagSeconds) },
+    { id: 'never', label: 'Never arrives', test: v => !Number.isFinite(v.lagSeconds) },
+  ],
+  outcome: v => `Live map is ${v.job && v.fast ? 'green' : 'not on time'}.`,
+  share: {
+    headline: ['I launched a live', 'truck tracking pipeline'],
+    sub: ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'],
+    parts: ['Pub/Sub', 'Dataflow', 'BigQuery'],
+    post: 'I launched a live truck tracking pipeline in a study game about data engineering: 400 trucks, three times the load at rush hour, one average speed per truck per minute on a live map.',
+  },
   cheapHint(p) {
     const tips: string[] = [];
     if (p.write === 'eo' && p.work === 'stream') tips.push('Exactly-once adds $30. A repeated row only redraws a dot.');
@@ -499,7 +555,10 @@ export const ingest: Unit = {
   id: 'ingest',
   number: 2,
   title: 'Ingest',
+  subtitle: 'getting data in',
   course: 'Professional Data Engineer',
   levels,
   launch,
+  launchLine: 'Ottero Freight wants the whole thing, start to finish. I will be reading the bill.',
+  cloud: ingestCloud,
 };

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GameState } from '../engine/game';
 import { localDay } from '../engine/game';
-import type { Unit } from '../engine/types';
+import type { Course } from '../engine/types';
+import { levelsOf } from '../engine/course';
 import { minutesLeft, paceMinutes } from '../engine/oncall';
 import { dayOf, pace, parseDay, type PacePlan } from '../engine/exam';
 import { useMotion } from './motion';
@@ -27,9 +28,9 @@ export function verdict(p: PacePlan, left: number, perDay: number): { text: stri
     : { text: `Behind pace. ${p.need} min a day finishes in time. Levels you do not reach stay open after.`, tone: 'warn' };
 }
 
-export function ExamDialog({ s, unit, now, onSave, onClose }: {
+export function ExamDialog({ s, course, now, onSave, onClose }: {
   s: GameState;
-  unit: Unit;
+  course: Course;
   now: Date;
   onSave: (day: string | null) => void;
   onClose: () => void;
@@ -43,13 +44,14 @@ export function ExamDialog({ s, unit, now, onSave, onClose }: {
     const back = opener.current as HTMLElement | null;
     return () => back?.focus?.();
   }, []);
-  const left = minutesLeft(s, unit);
+  const left = minutesLeft(s, course);
+  const ideas = levelsOf(course).length;
   const perDay = paceMinutes(s, now);
-  const p = pace(day || null, dayOf(now), left, unit.levels.length, perDay);
+  const p = pace(day || null, dayOf(now), left, ideas, perDay);
   const v = verdict(p, left, perDay);
   const change = (d: string) => {
     setDay(d);
-    const np = pace(d || null, dayOf(now), left, unit.levels.length, perDay);
+    const np = pace(d || null, dayOf(now), left, ideas, perDay);
     if (d) announce(verdict(np, left, perDay).text);
   };
   const save = () => {
@@ -79,7 +81,7 @@ export function ExamDialog({ s, unit, now, onSave, onClose }: {
           </div>
         )}
         <div className={`panel ${v.tone === 'good' ? 'panel-good' : v.tone === 'warn' ? 'panel-warn' : 'panel-plain'}`} role="status">{v.text}</div>
-        <span className="small">This preview has one unit, so the plan covers that unit only.</span>
+        <span className="small">The plan covers the units in this preview only.</span>
         <div className="row">
           <button type="button" className="btn btn-primary" onClick={save} disabled={day === (s.examDay ?? '')}>Save</button>
           <button type="button" className="btn btn-quiet" onClick={() => ref.current?.close()}>Cancel</button>

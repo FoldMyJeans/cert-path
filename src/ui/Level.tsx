@@ -55,7 +55,7 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
       {beat === 'hook' && (
         <div className="play">
           <div className="stage">
-            <Cloud done={done} launched={false} />
+            <Cloud unit={unit} done={done} launched={false} />
           </div>
           <div className="card stack">
             <Speech who={level.hookBy} text={level.hook} />

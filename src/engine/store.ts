@@ -8,8 +8,10 @@ export function load(): GameState {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
     if (!raw) return fresh();
-    const s = JSON.parse(raw) as GameState;
+    const s = JSON.parse(raw) as GameState & { launch?: GameState['launches'][string] };
     if (s.version !== 1) return fresh();
+    // Saves from before units: one launch record, which was Ingest's.
+    if (s.launch && !s.launches) { s.launches = { ingest: s.launch }; delete s.launch; }
     return { ...fresh(), ...s };
   } catch {
     return fresh();

@@ -143,6 +143,8 @@ export interface Verdict {
   lag: string;
   safe: boolean;
   safeWhy: string;
+  /** Which chart row the design sits in, for units whose rows are not lateness. */
+  lane?: string;
 }
 
 export interface LaunchSpec {
@@ -156,15 +158,43 @@ export interface LaunchSpec {
   judge(p: Picks): Verdict;
   /** Why a passing design is above par, for a known costly choice. Optional. */
   cheapHint?(p: Picks, par: number): string | null;
+  /** The share card and post for this launch. Two short lines each. */
+  share: { headline: [string, string]; sub: [string, string]; parts: string[]; post: string };
+  /** Rows of the results chart, top to bottom. Each design sits in the first row whose test it passes. */
+  lanes: { id: string; label: string; test(v: Verdict): boolean }[];
+  /** What the chart rows measure, for its screen-reader label: "how late the map is". */
+  laneAxis: string;
+  /** One line for screen readers after a launch: "Live map is green." */
+  outcome(v: Verdict): string;
+  /** Above the brief: "New brief · Ottero Freight". */
+  kicker: string;
+  /** The change since the levels, as one chip. */
+  twist: string;
+  /** Screen-reader label for the build diagram. */
+  diagramLabel: string;
+  /** The build diagram for these picks; v is null until launched. */
+  sim(p: Picks, v: Verdict | null): Sim;
 }
 
 export interface Unit {
   id: string;
   number: number;
   title: string;
+  /** "getting data in": shown after the title on the path. */
+  subtitle: string;
   course: string;
   levels: Level[];
   launch: LaunchSpec;
+  /** Who opens the launch and what they say on the path before it. */
+  launchLine: string;
+  /** Ottero's cloud for this unit: one diagram per lane, parts dashed until their level is done. */
+  cloud(done: string[], launched: boolean): { title: string; sim: Sim }[];
+}
+
+export interface Course {
+  id: string;
+  title: string;
+  units: Unit[];
 }
 
 export interface FactRow {

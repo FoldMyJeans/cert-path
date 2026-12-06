@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ingest } from '../content/ingest';
+import { course } from '../content/course';
 import { answerIncident, examPassed, finishLevel, finishOnCall, fresh, setExam, type GameState } from './game';
 import { calibration, minutesLeft, nextDue, onCallQueue, paceMinutes, plan } from './oncall';
 
@@ -15,9 +16,9 @@ function allLevels(): GameState {
 describe('on call queue', () => {
   it('is empty right after learning, and holds every idea once they fall due, most overdue first', () => {
     const s = allLevels();
-    expect(onCallQueue(s, ingest, at(0))).toEqual([]);
+    expect(onCallQueue(s, course, at(0))).toEqual([]);
     expect(nextDue(s, at(0))).not.toBeNull();
-    const q = onCallQueue(s, ingest, at(60));
+    const q = onCallQueue(s, course, at(60));
     expect(q.length).toBe(4);
     const dues = q.map(c => +new Date(c.memory.card.due));
     expect([...dues].sort((a, b) => a - b)).toEqual(dues);
@@ -25,22 +26,22 @@ describe('on call queue', () => {
 
   it('an answered incident leaves the queue', () => {
     let s = allLevels();
-    const q = onCallQueue(s, ingest, at(60));
+    const q = onCallQueue(s, course, at(60));
     s = answerIncident(s, at(60), q[0].memory.ideaId, q[0].variant.id, true, 'sure');
-    expect(onCallQueue(s, ingest, at(60)).map(c => c.memory.ideaId)).not.toContain(q[0].memory.ideaId);
+    expect(onCallQueue(s, course, at(60)).map(c => c.memory.ideaId)).not.toContain(q[0].memory.ideaId);
   });
 
   it('final review brings every idea back once, weakest last, even when none is due', () => {
     let s = allLevels();
     s = setExam(s, at(1), '2026-12-03');
-    expect(plan(s, ingest, at(1)).status).toBe('final');
-    const q = onCallQueue(s, ingest, at(1));
+    expect(plan(s, course, at(1)).status).toBe('final');
+    const q = onCallQueue(s, course, at(1));
     expect(q.length).toBe(4);
     expect(q.every(c => c.why === 'final')).toBe(true);
     const stab = q.map(c => c.memory.card.stability);
     expect([...stab].sort((a, b) => b - a)).toEqual(stab);
     for (const c of q) s = answerIncident(s, at(1), c.memory.ideaId, c.variant.id, true, 'sure');
-    expect(onCallQueue(s, ingest, at(1))).toEqual([]);
+    expect(onCallQueue(s, course, at(1))).toEqual([]);
   });
 
   it('passing the exam clears the date and keeps the outcome', () => {
@@ -73,7 +74,7 @@ describe('calibration and pace', () => {
   });
 
   it('counts the minutes left on the path', () => {
-    expect(minutesLeft(fresh(), ingest)).toBe(4 * 7 + 6);
-    expect(minutesLeft(allLevels(), ingest)).toBe(6);
+    expect(minutesLeft(fresh(), course)).toBe(8 * 7 + 2 * 6);
+    expect(minutesLeft(allLevels(), course)).toBe(6 + 4 * 7 + 6);
   });
 });

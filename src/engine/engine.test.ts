@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ingest } from '../content/ingest';
+import { store } from '../content/store';
+import { course } from '../content/course';
 import { facts } from '../content/facts';
 import { bots, enumerate, guessRate, orderFor, randomDesign, score, seeded, space } from './launch';
 import { learn, review, pickIncident, isDue } from './recall';
@@ -81,7 +83,6 @@ describe('launch solver', () => {
   });
 });
 
-const ideas = ingest.levels.map(l => l.idea);
 const factIds = new Set(facts.map(f => f.id));
 const words = (s: string) => s.replace(/\[\[\w+\]\]/g, 'x').split(/\s+/).filter(Boolean).length;
 
@@ -92,7 +93,8 @@ function allStrings(o: unknown, out: string[] = []): string[] {
   return out;
 }
 
-describe('content gates (game-design skill)', () => {
+for (const unit of course.units) describe(`content gates (game-design skill): ${unit.id}`, () => {
+  const ideas = unit.levels.map(l => l.idea);
   it('cites only facts that exist', () => {
     for (const i of ideas) for (const f of i.facts) expect(factIds.has(f), `${i.id} ${f}`).toBe(true);
   });
@@ -148,7 +150,52 @@ describe('content gates (game-design skill)', () => {
   });
 
   it('uses no en or em dashes anywhere (house voice)', () => {
-    for (const s of allStrings(ingest)) expect(s, s).not.toMatch(/[–—]/);
+    for (const s of allStrings(unit.levels)) expect(s, s).not.toMatch(/[–—]/);
+    for (const s of allStrings(unit.launch)) expect(s, s).not.toMatch(/[–—]/);
+  });
+
+  it('every level has a peak, and no level id repeats across the course', () => {
+    for (const l of unit.levels) expect(l.peak.text.length, l.id).toBeGreaterThan(0);
+    const ids = course.units.flatMap(u => u.levels.map(l => l.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('store launch solver', () => {
+  const st = store.launch;
+  const STORE_PAR = { layout: 'dateclust', store: 'btgood', old: 'export' };
+
+  it('enumerates 80 designs, 3 pass, and par is clustering, Bigtable by parcel id, and Coldline for year two', () => {
+    const sp = space(st);
+    expect(sp.all.length).toBe(80);
+    expect(sp.best.length).toBe(3);
+    expect(sp.par).toBe(830);
+    expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([STORE_PAR]);
+  });
+
+  it('the level answers pass, above par, and say why', () => {
+    const s = score(st, space(st), { ...STORE_PAR, old: 'expire' });
+    expect(s.passed).toBe(4);
+    expect(s.par).toBe(false);
+    expect(s.whys[2]).toMatch(/Coldline/);
+  });
+
+  it('Spanner and Cloud SQL work but never fit the budget; a time-first key is slow', () => {
+    const sp = space(st);
+    expect(score(st, sp, { ...STORE_PAR, store: 'spanner' }).marks).toEqual([true, true, false, true]);
+    expect(score(st, sp, { ...STORE_PAR, store: 'sql' }).marks[2]).toBe(false);
+    expect(score(st, sp, { ...STORE_PAR, store: 'bthot' }).marks[1]).toBe(false);
+    expect(score(st, sp, { layout: 'parcel', store: 'btgood', old: 'expire' }).marks[3]).toBe(false);
+  });
+
+  it('no habit bot passes, and a random clicker passes under 5%', () => {
+    for (const [name, bot] of Object.entries(bots)) expect(score(st, space(st), bot(st, seeded(1))).passed, name).toBeLessThan(4);
+    expect(guessRate(st)).toBeLessThan(0.05);
+  });
+
+  it('every design sits in exactly one chart row', () => {
+    for (const d of space(st).all) expect(st.lanes.filter(l => l.test(d.v)).length).toBe(1);
+    for (const d of space(spec).all) expect(spec.lanes.filter(l => l.test(d.v)).length).toBe(1);
   });
 });
 
@@ -173,9 +220,9 @@ describe('recall', () => {
 
   it('shows a fresh wording each time', () => {
     let s = finishLevel(fresh(), t0, 'ingest-1', 'fanout', true, 2, 2, 6);
-    const first = nextIncident(s, ingest, t0)!;
+    const first = nextIncident(s, course, t0)!;
     s = answerIncident(s, t0, 'fanout', first.variant.id, true, 'sure');
-    const second = nextIncident(s, ingest, t0)!;
+    const second = nextIncident(s, course, t0)!;
     expect(second.variant.id).not.toBe(first.variant.id);
   });
 });
@@ -186,9 +233,9 @@ describe('game state', () => {
     let s = fresh();
     s = launch(s, ingest, t, { ...PAR, workers: 'fixed2' }).state;
     s = launch(s, ingest, t, PAR).state;
-    expect(s.launch.firstPassed).toBe(2);
-    expect(s.launch.bestPassed).toBe(4);
-    expect(s.launch.tries).toBe(2);
+    expect(s.launches.ingest.firstPassed).toBe(2);
+    expect(s.launches.ingest.bestPassed).toBe(4);
+    expect(s.launches.ingest.tries).toBe(2);
   });
 
   it('counts days in a row, bridges one missed day with a freeze, and never goes negative', () => {

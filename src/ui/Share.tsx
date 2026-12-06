@@ -24,12 +24,12 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillStyle = '#A3AAB5'; g.font = font(650, 30);
   g.fillText('A data engineering study game · fictional company', x, 270);
   g.fillStyle = '#FFFFFF'; g.font = font(800, 76);
-  ['I launched a live', 'truck tracking pipeline'].forEach((l, i) => g.fillText(l, x, 370 + i * 90));
+  unit.launch.share.headline.forEach((l, i) => g.fillText(l, x, 370 + i * 90));
   g.fillStyle = '#C9CFD8'; g.font = font(500, 34);
-  ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'].forEach((l, i) => g.fillText(l, x, 570 + i * 50));
+  unit.launch.share.sub.forEach((l, i) => g.fillText(l, x, 570 + i * 50));
 
   // pipeline strip
-  const parts = ['Pub/Sub', 'Dataflow', 'BigQuery'];
+  const parts = unit.launch.share.parts;
   parts.forEach((p, i) => {
     const bx = x + i * 310, by = 700;
     g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.beginPath(); g.roundRect(bx, by, 250, 96, 20); g.stroke();
@@ -58,11 +58,11 @@ export function ShareDialog({ unit, first, bill, passing, total, par, seat, onCl
   const canvas = useRef<HTMLCanvasElement>(null);
   const opener = useRef<Element | null>(document.activeElement);
   const [text, setText] = useState(
-    `I launched a live truck tracking pipeline in a study game about data engineering: 400 trucks, three times the load at rush hour, one average speed per truck per minute on a live map.\n\n` +
+    `${unit.launch.share.post}\n\n` +
     `First launch: ${first.passed} of 4 checks (speed, cost, least access, and the job itself).${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
     `Unofficial and not affiliated with Google.`,
   );
-  const alt = `Dark card. "I launched a live truck tracking pipeline." Pub/Sub, Dataflow and BigQuery in a row. ${first.passed} of 4 checks passed on the first launch.`;
+  const alt = `Dark card. "${unit.launch.share.headline.join(' ')}." ${unit.launch.share.parts.join(', ')} in a row. ${first.passed} of 4 checks passed on the first launch.`;
 
   useEffect(() => {
     const d = ref.current!;

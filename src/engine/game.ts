@@ -1,4 +1,5 @@
-import type { Picks, Unit } from './types';
+import type { Course, Picks, Unit } from './types';
+import { levelOfIdea } from './course';
 import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
 import { score, space, type Score } from './launch';
 
@@ -28,7 +29,8 @@ export interface GameState {
   onboarded: boolean;
   levelsDone: string[];
   memories: Memory[];
-  launch: LaunchRecord;
+  /** One launch record per unit, by unit id. */
+  launches: Record<string, LaunchRecord>;
   /** Local days played, as YYYY-MM-DD. The streak counts showing up, never correctness. */
   days: string[];
   freezes: number;
@@ -48,7 +50,7 @@ export function fresh(): GameState {
     onboarded: false,
     levelsDone: [],
     memories: [],
-    launch: { first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0 },
+    launches: {},
     days: [],
     freezes: 1,
     examDay: null,
@@ -58,6 +60,19 @@ export function fresh(): GameState {
     minutes: {},
     events: [],
   };
+}
+
+export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0 });
+
+/** This unit's launch record, empty when never launched. */
+export function rec(s: GameState, unitId: string): LaunchRecord {
+  return s.launches[unitId] ?? noLaunch();
+}
+
+/** A unit is finished once its launch has been tried. The next unit opens then. */
+export function unitOpen(s: GameState, course: Course, unitId: string): boolean {
+  const i = course.units.findIndex(u => u.id === unitId);
+  return i <= 0 || rec(s, course.units[i - 1].id).tries > 0;
 }
 
 export function localDay(now: Date): string {
@@ -119,10 +134,10 @@ export function chooseSeat(s: GameState, now: Date, seat: Seat): GameState {
 }
 
 /** What the next level opens with. Null when nothing has been learned yet. */
-export function nextIncident(s: GameState, unit: Unit, now: Date, exclude: string[] = []) {
+export function nextIncident(s: GameState, course: Course, now: Date, exclude: string[] = []) {
   const pick = pickIncident(s.memories, now, exclude);
   if (!pick) return null;
-  const level = unit.levels.find(l => l.idea.id === pick.memory.ideaId);
+  const level = levelOfIdea(course, pick.memory.ideaId);
   if (!level) return null;
   const variant = pickVariant(level.idea.incidents, pick.memory.seen);
   return { level, variant, due: pick.due };
@@ -153,14 +168,14 @@ export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: st
 export function launch(s: GameState, unit: Unit, now: Date, picks: Picks): { state: GameState; result: Score } {
   const sp = space(unit.launch);
   const result = score(unit.launch, sp, picks);
-  const L = s.launch;
+  const L = rec(s, unit.id);
   const firstTime = L.first === null;
   const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null));
   return {
     result,
     state: {
       ...s,
-      launch: {
+      launches: { ...s.launches, [unit.id]: {
         first: firstTime ? picks : L.first,
         firstPassed: firstTime ? result.passed : L.firstPassed,
         firstBill: firstTime ? result.v.bill : L.firstBill,
@@ -168,9 +183,9 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks): { sta
         best: better ? picks : L.best,
         bestPassed: Math.max(L.bestPassed, result.passed),
         tries: L.tries + 1,
-      },
+      } },
       ...played(s, now),
-      events: log(s, now, 'launch', { picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
+      events: log(s, now, 'launch', { unit: unit.id, picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
     },
   };
 }

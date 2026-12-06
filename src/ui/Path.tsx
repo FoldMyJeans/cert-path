@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
-import type { Unit } from '../engine/types';
+import { useEffect, useRef, useState } from 'react';
+import type { Course, Unit } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { streak } from '../engine/game';
+import { rec, streak, unitOpen } from '../engine/game';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
 import { fmtDay } from './Exam';
@@ -44,31 +44,47 @@ function ExamStrip({ s, plan, onPlan, onPassed }: { s: GameState; plan: PacePlan
   );
 }
 
-export function nextStep(s: GameState, unit: Unit): { kind: 'level'; id: string } | { kind: 'launch' } {
-  const lv = unit.levels.find(l => !s.levelsDone.includes(l.id));
-  return lv ? { kind: 'level', id: lv.id } : { kind: 'launch' };
+export type Step = { kind: 'level'; id: string; unit: Unit } | { kind: 'launch'; unit: Unit };
+
+/** The next thing to play: the first unfinished level or launch in the first open unit that has one. */
+export function nextStep(s: GameState, course: Course): Step {
+  for (const u of course.units) {
+    if (!unitOpen(s, course, u.id)) break;
+    const lv = u.levels.find(l => !s.levelsDone.includes(l.id));
+    if (lv) return { kind: 'level', id: lv.id, unit: u };
+    if (!rec(s, u.id).tries) return { kind: 'launch', unit: u };
+  }
+  const open = course.units.filter(u => unitOpen(s, course, u.id));
+  return { kind: 'launch', unit: open[open.length - 1] };
 }
 
-export function PathScreen({ s, unit, now, onOpen, oncall, nextDue, plan, onPlan, onPassed }: {
-  s: GameState; unit: Unit; now: Date; onOpen: (to: string) => void;
+export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPlan, onPassed }: {
+  s: GameState; course: Course; now: Date; onOpen: (to: string) => void;
   oncall: number; nextDue: Date | null; plan: PacePlan; onPlan: () => void; onPassed: () => void;
 }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const cur = useRef<HTMLButtonElement>(null);
+  const nx = nextStep(s, course);
+  const [unitId, setUnitId] = useState(nx.unit.id);
+  const unit = course.units.find(u => u.id === unitId) ?? nx.unit;
   useEffect(() => { h1.current?.focus(); cur.current?.scrollIntoView({ block: 'center' }); }, []);
-  const nx = nextStep(s, unit);
   const st = streak(s, now);
-  const doneCount = s.levelsDone.length;
-  const launched = s.launch.tries > 0;
-  const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : 'launch');
+  const doneCount = unit.levels.filter(l => s.levelsDone.includes(l.id)).length;
+  const r = rec(s, unit.id);
+  const launched = r.tries > 0;
+  const here = nx.unit.id === unit.id;
+  const nextLevel = here && nx.kind === 'level' ? nx.id : null;
+  const launchNext = here && nx.kind === 'launch';
+  const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
+  const isFirst = course.units[0].id === unit.id;
   // A gentle wind: nodes sway left and right of the centre line.
   const sway = [0, 60, 90, 40, -30];
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <div className="small" style={{ fontWeight: 650 }}>{unit.course} · Preview unit · More units coming</div>
-          <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: getting data in</h1>
+          <div className="small" style={{ fontWeight: 650 }}>{course.title} · Preview · More units coming</div>
+          <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: {unit.subtitle}</h1>
           <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
         </div>
         <div className="row">
@@ -79,6 +95,21 @@ export function PathScreen({ s, unit, now, onOpen, oncall, nextDue, plan, onPlan
           <span className="chip">{doneCount} of {unit.levels.length} levels{launched ? ' · launched' : ''}</span>
         </div>
       </div>
+      {course.units.length > 1 && (
+        <div className="units" role="tablist" aria-label="Units">
+          {course.units.map((u, k) => {
+            const open = unitOpen(s, course, u.id);
+            const finished = rec(s, u.id).tries > 0;
+            return (
+              <button key={u.id} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} data-open={open} onClick={() => setUnitId(u.id)}>
+                <span className="n">Unit {u.number}{finished ? ' · launched' : ''}</span>
+                <span className="t">{u.title}</span>
+                {!open && <span className="lock">Opens after the {course.units[k - 1].title} launch</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="pathwrap">
         <div className="card stack" style={{ alignItems: 'stretch' }}>
           {s.memories.length > 0 && (oncall > 0 ? (
@@ -100,54 +131,58 @@ export function PathScreen({ s, unit, now, onOpen, oncall, nextDue, plan, onPlan
               </div>
             </div>
           ))}
-          <div className="path" role="list" aria-label="Levels in this unit">
+          <div className="path" role="list" aria-label={`Levels in ${unit.title}`}>
             {unit.levels.map((l, i) => {
               const done = s.levelsDone.includes(l.id);
-              const now = nx.kind === 'level' && nx.id === l.id;
-              const state = done ? 'done' : now ? 'now' : 'locked';
+              const isNow = nextLevel === l.id;
+              const state = done ? 'done' : isNow ? 'now' : 'locked';
               return (
                 <div key={l.id} role="listitem" className="sway" style={{ '--sway': `${sway[i] ?? 0}px` } as React.CSSProperties}>
-                  {i > 0 && <div className="connector" data-done={done || now} />}
-                  <button type="button" ref={now ? cur : undefined} className="pnode" data-state={state} disabled={state === 'locked'}
-                    aria-label={`Level ${i + 1}, ${l.title}. ${done ? 'Done. Play again.' : now ? 'Next up.' : 'Opens after the level before.'}`}
+                  {i > 0 && <div className="connector" data-done={done || isNow} />}
+                  <button type="button" ref={isNow ? cur : undefined} className="pnode" data-state={state} disabled={state === 'locked'}
+                    aria-label={`Level ${i + 1}, ${l.title}. ${done ? 'Done. Play again.' : isNow ? 'Next up.' : 'Opens after the level before.'}`}
                     onClick={() => onOpen(`level/${l.id}`)}>
                     <span className="disc" aria-hidden="true">
                       {done ? <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
                         : <span style={{ fontWeight: 800, fontSize: 26 }}>{i + 1}</span>}
                     </span>
                     <span className="lbl">{l.title}</span>
-                    <span className="sub">{done ? (i === 0 ? `Solved in your first incident` : l.idea.part) : l.symptom}</span>
+                    <span className="sub">{done ? (isFirst && i === 0 ? 'Solved in your first incident' : l.idea.part) : l.symptom}</span>
                   </button>
                 </div>
               );
             })}
             <div className="sway" style={{ '--sway': `${sway[4]}px` } as React.CSSProperties}>
-              <div className="connector" data-done={nx.kind === 'launch'} />
-              <button type="button" ref={nx.kind === 'launch' ? cur : undefined} className="pnode" data-state={launched ? 'done' : nx.kind === 'launch' ? 'now' : 'locked'} disabled={nx.kind !== 'launch' && !launched}
-                aria-label={`Launch: build the whole pipeline. ${launched ? `Launched, first score ${s.launch.firstPassed} of 4.` : nx.kind === 'launch' ? 'Next up.' : 'Opens after level 4.'}`}
-                onClick={() => onOpen('launch')}>
+              <div className="connector" data-done={launchNext || launched} />
+              <button type="button" ref={launchNext ? cur : undefined} className="pnode" data-state={launched ? 'done' : launchNext ? 'now' : 'locked'} disabled={!launchNext && !launched}
+                aria-label={`Launch: build it all. ${launched ? `Launched, first score ${r.firstPassed} of 4.` : launchNext ? 'Next up.' : `Opens after level ${unit.levels.length}.`}`}
+                onClick={() => onOpen(`launch-${unit.id}`)}>
                 <span className="disc" aria-hidden="true" style={{ borderRadius: 22 }}>
                   <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h4l3-7 4 14 3-7h2" /></svg>
                 </span>
                 <span className="lbl">Launch</span>
-                <span className="sub">{launched ? `First launch: ${s.launch.firstPassed} of 4` : 'Build it all from blank'}</span>
+                <span className="sub">{launched ? `First launch: ${r.firstPassed} of 4` : 'Build it all from blank'}</span>
               </button>
             </div>
           </div>
-          <button type="button" className="btn btn-primary btn-wide" onClick={go}>
-            {nx.kind === 'launch' ? (launched ? 'Improve your launch' : 'Start the launch') : doneCount ? 'Continue' : 'Start'}
-          </button>
+          {here ? (
+            <button type="button" className="btn btn-primary btn-wide" onClick={go}>
+              {nx.kind === 'launch' ? (launched ? 'Improve your launch' : 'Start the launch') : doneCount ? 'Continue' : 'Start'}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-quiet btn-wide" onClick={() => setUnitId(nx.unit.id)}>Back to {nx.unit.title}, where you are now</button>
+          )}
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h2 className="h2">Ottero's cloud</h2>
             <span className="small">Dashed until you build it</span>
           </div>
-          <Cloud done={s.levelsDone} launched={launched} />
+          <Cloud unit={unit} done={s.levelsDone} launched={launched} />
           <div className="card">
-            <Speech who={nx.kind === 'launch' ? 'priya' : 'dana'} text={nx.kind === 'launch'
-              ? (launched ? 'It runs. If you think it can be cheaper without being slower, show me.' : 'Ottero Freight wants the whole thing, start to finish. I will be reading the bill.')
-              : doneCount === 0 ? 'Welcome to Ottero. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
+            <Speech who={launchNext ? 'priya' : 'dana'} text={launchNext
+              ? (launched ? 'It runs. If you think it can be cheaper without being worse, show me.' : unit.launchLine)
+              : s.levelsDone.length === 0 ? 'Welcome to Ottero. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
                 : 'Good. Every part you build stays running in Ottero\'s cloud.'} />
           </div>
         </div>

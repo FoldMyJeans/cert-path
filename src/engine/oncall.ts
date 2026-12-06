@@ -1,6 +1,7 @@
-import type { IncidentVariant, Level, Unit } from './types';
+import type { Course, IncidentVariant, Level } from './types';
+import { levelOfIdea, levelsOf } from './course';
 import type { GameEvent, GameState } from './game';
-import { localDay } from './game';
+import { localDay, rec } from './game';
 import { isDue, pickVariant, type Memory } from './recall';
 import { DAY, dayOf, pace, parseDay, type PacePlan } from './exam';
 
@@ -17,9 +18,10 @@ export interface Call {
 export const LEVEL_MINUTES = 7;
 export const LAUNCH_MINUTES = 6;
 
-export function minutesLeft(s: GameState, unit: Unit): number {
-  const levels = unit.levels.filter(l => !s.levelsDone.includes(l.id)).length;
-  return levels * LEVEL_MINUTES + (s.launch.tries ? 0 : LAUNCH_MINUTES);
+export function minutesLeft(s: GameState, course: Course): number {
+  const levels = levelsOf(course).filter(l => !s.levelsDone.includes(l.id)).length;
+  const launches = course.units.filter(u => !rec(s, u.id).tries).length;
+  return levels * LEVEL_MINUTES + launches * LAUNCH_MINUTES;
 }
 
 /**
@@ -38,13 +40,13 @@ export function paceMinutes(s: GameState, now: Date): number {
   return Math.round(days.reduce((a, d) => a + d.m, 0) / span);
 }
 
-export function plan(s: GameState, unit: Unit, now: Date): PacePlan {
-  return pace(s.examDay, dayOf(now), minutesLeft(s, unit), unit.levels.length, paceMinutes(s, now));
+export function plan(s: GameState, course: Course, now: Date): PacePlan {
+  return pace(s.examDay, dayOf(now), minutesLeft(s, course), levelsOf(course).length, paceMinutes(s, now));
 }
 
 /** Final review starts this many days before the exam. Null outside final review. */
-function finalStart(s: GameState, unit: Unit, now: Date): number | null {
-  const p = plan(s, unit, now);
+function finalStart(s: GameState, course: Course, now: Date): number | null {
+  const p = plan(s, course, now);
   if (p.status !== 'final') return null;
   return parseDay(s.examDay)! - (p.finalDays ?? 1) * DAY;
 }
@@ -54,13 +56,13 @@ function finalStart(s: GameState, unit: Unit, now: Date): number | null {
  * In final review, every idea not yet reviewed since final review began comes back once,
  * strongest first and weakest last, so the shakiest ideas are freshest on exam day.
  */
-export function onCallQueue(s: GameState, unit: Unit, now: Date): Call[] {
-  const levelOf = (m: Memory) => unit.levels.find(l => l.idea.id === m.ideaId);
+export function onCallQueue(s: GameState, course: Course, now: Date): Call[] {
+  const levelOf = (m: Memory) => levelOfIdea(course, m.ideaId);
   const toCall = (m: Memory, why: Call['why']): Call | null => {
     const level = levelOf(m);
     return level ? { level, memory: m, variant: pickVariant(level.idea.incidents, m.seen), why } : null;
   };
-  const start = finalStart(s, unit, now);
+  const start = finalStart(s, course, now);
   if (start !== null) {
     const since = (m: Memory) => (m.card.last_review ? dayOf(new Date(m.card.last_review)) : -Infinity);
     return s.memories

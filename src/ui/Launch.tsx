@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LaunchSpec, Picks, Sim, Unit } from '../engine/types';
+import type { LaunchSpec, Picks, Unit } from '../engine/types';
 import { complete, needed, normalise, sameDesign, score, space, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
@@ -7,52 +7,9 @@ import { Avatar, Check } from './Cast';
 import { useMotion } from './motion';
 import { ShareDialog } from './Share';
 
-function pipeSim(spec: LaunchSpec, p: Picks, result: Score | null): Sim {
-  const off = new Set(spec.unused(p));
-  const opt = (k: string) => (off.has(k) ? undefined : spec.columns.find(c => c.key === k)!.options.find(o => o.id === p[k]));
-  const v = result?.v;
-  const okTone = (ok: boolean | undefined) => (v ? (ok ? 'good' : 'bad') : undefined);
-  const viaPubSub = p.in === 'pubsub';
-  const shared = viaPubSub && p.access === 'shared';
-  const workOpt = opt('work');
-  const workers = opt('workers');
-  const writeOff = off.has('write');
-  const workerWord: Record<string, string> = { auto: 'autoscaling', fixed2: '2 workers', fixed6: '6 workers' };
-  const workMeter = workOpt ? (workers ? `${workerWord[workers.id] ?? workers.short}, $${workers.cost}` : workOpt.id === 'stream' ? 'pick workers' : `$${workOpt.cost} a month`) : 'not built';
-  const nodes: Sim['nodes'] = [
-    { id: 'trucks', label: 'Trucks', meter: '400, 3x at rush hour' },
-    { id: 'in', label: opt('in')?.short ?? 'Messages in', meter: opt('in') ? `$${opt('in')!.cost} a month` : 'not built', dashed: !opt('in') },
-    ...(viaPubSub ? [] : [{ id: 'pings', label: 'Pub/Sub pings', meter: 'already running' }]),
-    { id: 'billing', label: 'Billing', meter: v && shared ? 'half the pings' : 'every ping', tone: v ? (shared ? 'bad' as const : 'good' as const) : undefined },
-    { id: 'work', label: off.has('work') ? 'Nothing' : workOpt?.id === 'stream' ? 'Streaming job' : workOpt?.short ?? 'Work on it', meter: off.has('work') ? 'no job' : workMeter, dashed: !off.has('work') && !workOpt, tone: off.has('work') ? 'idle' : undefined },
-    { id: 'write', label: writeOff ? 'Built in' : opt('write')?.short ?? 'Write', meter: writeOff ? (p.in === 'direct' ? 'rows land raw' : 'the subscription writes') : opt('write') ? `$${opt('write')!.cost} a month` : 'not built', dashed: !writeOff && !opt('write'), tone: writeOff ? 'idle' : undefined },
-    { id: 'map', label: 'Live map', meter: v ? (v.job ? (v.fast ? `on time, ${v.lag}` : `late, ${v.lag}`) : 'empty') : 'waiting', tone: okTone(v?.job && v?.fast) },
-  ];
-  const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
-  const src = viaPubSub ? 'in' : 'pings';
-  const readLabel = viaPubSub && !off.has('access') ? (p.access === 'shared' ? 'billing-sub' : p.access === 'sub' ? 'map-sub' : p.access ? 'own sub' : undefined) : undefined;
-  return {
-    nodes,
-    edges: [
-      { from: 'trucks', to: 'in', flow: flow(true), tone: v ? 'good' : 'idle' },
-      ...(viaPubSub ? [] : [{ from: 'trucks', to: 'pings', flow: flow(true), tone: v ? 'good' as const : 'idle' as const }]),
-      { from: src, to: 'billing', flow: flow(true), tone: v ? (shared ? 'bad' : 'good') : 'idle' },
-      { from: 'in', to: 'work', flow: flow(!!v && p.in !== 'direct'), tone: v ? (p.in === 'direct' || (p.work === 'bqsub' && p.in === 'gcs') || (p.work === 'batch' && p.in === 'pubsub') || shared ? 'bad' : 'good') : 'idle', label: readLabel },
-      { from: 'work', to: 'write', flow: flow(!!v?.job), tone: v ? (v.job ? 'good' : 'bad') : 'idle' },
-      { from: 'write', to: 'map', flow: flow(!!v?.job), tone: okTone(v?.job && v?.fast) ?? 'idle', label: v ? v.lag : undefined },
-    ],
-  };
-}
-
-const lanes = [
-  { id: 'ontime', label: 'On time', test: (s: number) => s <= 10 },
-  { id: 'rush', label: 'Late at rush hour', test: (s: number) => s > 10 && s < 3600 },
-  { id: 'late', label: 'Up to 1 h late', test: (s: number) => s >= 3600 && Number.isFinite(s) },
-  { id: 'never', label: 'Never arrives', test: (s: number) => !Number.isFinite(s) },
-];
-
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
+  const lanes = spec.lanes;
   const W = 680, H = 290, L = 140, R = 16, T = 12, B = 34;
   const maxBill = Math.max(...sp.all.map(d => d.v.bill)) + 20;
   const lh = (H - T - B) / lanes.length;
@@ -62,7 +19,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
     .slice()
     .sort((a, b) => Number(a.all4) - Number(b.all4) || Number(a.works) - Number(b.works))
     .map(d => {
-      const lane = lanes.findIndex(l => l.test(d.v.lagSeconds));
+      const lane = lanes.findIndex(l => l.test(d.v));
       const key = `${lane}-${Math.round(x(d.v.bill) / 13)}`;
       const k = stacks.get(key) ?? 0;
       stacks.set(key, k + 1);
@@ -71,15 +28,15 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const me = dots.find(d => d.mine);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
-      aria-label={`Every one of the ${sp.all.length} designs by monthly bill and how late the map is. ${sp.best.length} pass all four checks; the cheapest of them, par, costs $${sp.par}. Yours is ringed.`}>
+      aria-label={`Every one of the ${sp.all.length} designs by monthly bill and ${spec.laneAxis}. ${sp.best.length} pass all four checks; the cheapest of them, par, costs $${sp.par}. Yours is ringed.`}>
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
           <text x={L - 10} y={T + i * lh + lh / 2 + 4} textAnchor="end" fontSize={13} fontWeight={650} fill="#3C4350">{l.label}</text>
         </g>
       ))}
-      {[0, 100, 200, 300, 400, 500, 600].filter(v => v < maxBill).map(v => (
-        <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v}</text>
+      {ticks(maxBill).map(v => (
+        <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v.toLocaleString('en-US')}</text>
       ))}
       {dots.map((o, i) => (
         <circle key={i} cx={o.cx} cy={o.cy} r={o.d.all4 && o.d.v.bill === sp.par ? 7 : 5} fill={o.d.all4 ? '#22915A' : o.d.works ? '#8FB4F5' : '#D5DAE1'} />
@@ -128,7 +85,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
     setResult(r);
     setRevealed(0);
     const missed = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i]);
-    announce(`${r.passed} of 4 checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}. Live map is ${r.v.job && r.v.fast ? 'green' : 'not on time'}.`);
+    announce(`${r.passed} of 4 checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}. ${spec.outcome(r.v)}`);
   };
   useEffect(() => {
     if (!result) return;
@@ -171,8 +128,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
 
       <div className="play" style={{ gridTemplateColumns: 'clamp(300px, 28vw, 380px) minmax(0, 1fr)' }}>
         <aside className="card stack" style={{ order: 0 }}>
-          <span className="kicker">New brief · Ottero Freight</span>
-          <span className="chip" style={{ alignSelf: 'flex-start' }}>Twist: billing already reads billing-sub, and rush hour triples the load</span>
+          <span className="kicker">{spec.kicker}</span>
+          <span className="chip" style={{ alignSelf: 'flex-start' }}>Twist: {spec.twist}</span>
           <p className="lead" style={{ color: 'var(--ink)' }}>{spec.brief}</p>
           <div className="stack" style={{ gap: 8 }}>
             {checks.map((c, i) => {
@@ -194,7 +151,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
         </aside>
 
         <div className="stack">
-          <Diagram sim={pipeSim(spec, picks, result)} label="Ottero Freight's pipeline. Dashed parts are not built yet." version={result ? `r${record.tries}` : 'build'} />
+          <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
           <div className="card stack">
             <div className="slots" role="group" aria-label="Parts of the pipeline">
               {spec.columns.map(c => {
@@ -214,13 +171,13 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
                 {col.options.map(o => (
                   <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
                     <span style={{ flex: 1 }}>{o.name}<small>{o.desc}</small></span>
-                    <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{o.cost ? `$${o.cost}` : '$0'}</span>
+                    <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>${o.cost.toLocaleString('en-US')}</span>
                   </button>
                 ))}
               </div>
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 17 }}>Monthly bill <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>${bill}</strong></span>
+              <span style={{ fontSize: 17 }}>Monthly bill <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>${bill.toLocaleString('en-US')}</strong></span>
               <button type="button" className="btn btn-primary" disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
             </div>
           </div>
@@ -232,7 +189,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
               <Chart spec={spec} mine={picks} />
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes all four (largest: par)</span>
-                <span><Dot c="#8FB4F5" /> works, but over budget or grants too much</span>
+                <span><Dot c="#8FB4F5" /> works, but over budget or breaks Theo's rule</span>
                 <span><Dot c="#D5DAE1" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
@@ -249,6 +206,15 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
       {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={sp.par} seat={seat} onClose={() => setShare(false)} />}
     </div>
   );
+}
+
+/** Round dollar ticks, about six across the chart. */
+function ticks(max: number): number[] {
+  const raw = max / 6;
+  const step = [50, 100, 200, 250, 500, 1000].find(x => x >= raw) ?? 1000;
+  const out: number[] = [];
+  for (let v = 0; v < max; v += step) out.push(v);
+  return out;
 }
 
 const Dot = ({ c }: { c: string }) => <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: c, marginRight: 4 }} />;

@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react';
-import type { Unit } from '../engine/types';
+import type { Course } from '../engine/types';
+import { levelsOf } from '../engine/course';
+import { rec } from '../engine/game';
 import type { GameState } from '../engine/game';
 import { Diagram } from './Diagram';
 import type { PacePlan } from '../engine/exam';
 import { minutesLeft, paceMinutes } from '../engine/oncall';
 import { fmtDay, verdict } from './Exam';
 
-export function Home({ s, unit, plan, now, oncall, onStart, onPath }: { s: GameState; unit: Unit; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
-  const v = verdict(plan, minutesLeft(s, unit), paceMinutes(s, now));
+export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
+  const v = verdict(plan, minutesLeft(s, course), paceMinutes(s, now));
+  const unit = course.units[0];
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
   const before = unit.levels[0].idea.attempt.before;
@@ -27,8 +30,8 @@ export function Home({ s, unit, plan, now, oncall, onStart, onPath }: { s: GameS
             </div>
           ) : (
             <div className="card stack" style={{ gap: 10 }}>
-              <span className="small" style={{ fontWeight: 650 }}>{unit.course} · Preview unit</span>
-              <span className="h2">{unit.title}: {s.levelsDone.length} of {unit.levels.length} levels{s.launch.tries ? `, launched ${s.launch.firstPassed} of 4` : ''}</span>
+              <span className="small" style={{ fontWeight: 650 }}>{course.title} · Preview</span>
+              <span className="h2">{s.levelsDone.length} of {levelsOf(course).length} levels, {course.units.filter(u => rec(s, u.id).tries).length} of {course.units.length} launches</span>
               {oncall > 0 && <span className="small" style={{ fontWeight: 650, color: 'var(--red-text)' }}>On call: {oncall} incident{oncall === 1 ? '' : 's'} waiting</span>}
               {s.examDay && plan.status !== 'after' && <span style={{ fontSize: 13, fontWeight: 650, color: v.tone === 'good' ? 'var(--green-text)' : v.tone === 'warn' ? '#6B4A00' : 'var(--muted)' }}>Exam {fmtDay(s.examDay)}. {v.text}</span>}
               <button type="button" className="btn btn-primary" onClick={onPath}>Continue</button>
