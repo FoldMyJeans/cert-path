@@ -285,7 +285,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
         {!checked ? (
           <>
             <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap every phrase that decides the design, and only those. Then say whose concern each one is.</p>
-            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'}</span>
+            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} Each phrase that decides it scores a point. Each extra pick takes one away.</span>
             {sel.map(id => {
               const p = clue.phrases.find(x => x.id === id)!;
               return (
@@ -307,7 +307,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
         ) : (
           <>
             <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
-              <b>{found} of {need} found{extra ? `, ${extra} that ${extra > 1 ? 'were' : 'was'} just detail` : ''}{found ? (ownersRight === found ? ', every owner right' : `, ${ownersRight} with the right owner`) : ''}</b>
+              <b>{score} of {need} points: {found} found{extra ? `, minus ${extra} for ${extra > 1 ? 'picks that were' : 'a pick that was'} just detail` : ''}{found ? (ownersRight === found ? '. Every owner right' : `. ${ownersRight} with the right owner`) : ''}</b>
               {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
               {clue.verdict}
             </div>

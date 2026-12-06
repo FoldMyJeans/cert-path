@@ -3,7 +3,7 @@
 export const glossary: Record<string, string> = {
   'Pub/Sub': 'Google\'s message service. Apps publish messages to it, other apps read them.',
   'topic': 'A named feed in Pub/Sub. Apps publish messages to it.',
-  'subscription': 'One app\'s own copy of a topic\'s feed. Every message on the topic lands in each subscription once.',
+  'subscription': 'One app\'s own copy of a topic\'s feed. It gets every message published after it was made. A copy can come twice unless exactly-once delivery is on.',
   'instances': 'Copies of the same app running side by side to share the work.',
   'retention': 'How long Pub/Sub keeps a message waiting before it throws it away.',
   'service account': 'An account for a program, not a person. Access is granted to it like to a user.',

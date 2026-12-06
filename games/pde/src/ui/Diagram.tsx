@@ -10,6 +10,8 @@ const GV = 46; // gap between layers when vertical
 /** Smallest scale at which 12.5px diagram text stays readable (12.5 / 15 for labels). */
 const MIN_SCALE = 0.86;
 const PAD = 12;
+/** The node box as a path, starting top centre, for the outline draw. */
+const BOX = `M${NW / 2} 0H${NW - 14}A14 14 0 0 1 ${NW} 14V${NH - 14}A14 14 0 0 1 ${NW - 14} ${NH}H14A14 14 0 0 1 0 ${NH - 14}V14A14 14 0 0 1 14 0Z`;
 
 const toneFill: Record<Tone, string> = { good: '#E3F4EA', bad: '#FFF4F2', warn: '#FFF6E0', idle: '#F6F8FB' };
 const toneStroke: Record<Tone, string> = { good: '#22915A', bad: '#E0483B', warn: '#B7860B', idle: '#C9CFD8' };
@@ -92,8 +94,27 @@ export interface DiagramProps {
   rush?: boolean;
 }
 
+/** Nodes that were dashed or missing before and are solid now: the build moment plays on them. */
+function builtSince(prev: Sim | null, next: Sim): Set<string> {
+  const out = new Set<string>();
+  if (!prev) return out;
+  const was = new Map(prev.nodes.map(n => [n.id, n]));
+  for (const n of next.nodes) {
+    const p = was.get(n.id);
+    if (!n.dashed && (!p || p.dashed)) out.add(n.id);
+  }
+  return out;
+}
+const shape = (s: Sim) => s.nodes.map(n => `${n.id}:${n.dashed ? 1 : 0}`).join('|');
+
 export function Diagram({ sim, frames, label, version, compact, rush }: DiagramProps) {
   const { reduced } = useMotion();
+  // The build moment: a part that was dashed draws its solid outline, then its link draws, then packets arrive
+  // and it tints (docs/motion.md). Worked out from the last different shape, so a re-render never restarts it.
+  const build = useRef<{ shape: string; sim: Sim; built: Set<string> } | null>(null);
+  const sh = shape(sim);
+  if (!build.current || build.current.shape !== sh) build.current = { shape: sh, sim, built: builtSince(build.current?.sim ?? null, sim) };
+  const built = build.current.built;
   const all = useMemo(() => [sim, ...(frames ?? [])], [sim, frames]);
   const [boxW, setBoxW] = useState(0);
   const horiz = useMemo(() => layout(all, false), [all]);
@@ -166,15 +187,15 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           const dur = Math.min(4, Math.max(1.2, len / 120)) / (rush ? 2 : 1);
           const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
           return (
-            <g key={`${e.from}-${e.to}-${version}`} className="edge">
-              <path id={id} className="line" d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />
-              {!reduced && Array.from({ length: flow }).map((_, k) => (
+            <g key={`${e.from}-${e.to}`} className={built.has(e.to) || built.has(e.from) ? 'edge build' : 'edge'}>
+              <path id={id} className="line" pathLength={idle ? undefined : 100} d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />
+              {!reduced && flow > 0 && <g className="packets">{Array.from({ length: flow }).map((_, k) => (
                 <circle key={k} r={6} fill={tone === 'bad' ? '#E0483B' : '#16181D'}>
                   <animateMotion dur={`${dur}s`} begin={`${(-dur * k) / Math.max(flow, 1)}s`} repeatCount="indefinite" rotate="auto">
                     <mpath href={`#${id}`} />
                   </animateMotion>
                 </circle>
-              ))}
+              ))}</g>}
               {reduced && flow > 0 && !back && (
                 <path d={vertical ? `M${mx - 7} ${my - 5} L${mx} ${my + 4} L${mx + 7} ${my - 5}` : `M${mx - 5} ${my - 7} L${mx + 4} ${my} L${mx - 5} ${my + 7}`} fill="none" stroke="#16181D" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
               )}
@@ -196,10 +217,14 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           const meter = n.meter ? wrap(n.meter, 21).slice(0, label.length > 1 ? 1 : 2) : [];
           const ty = NH / 2 - ((label.length - 1) * 18 + meter.length * 16) / 2 + 5;
           return (
-            <g key={n.id} className="node enter" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-              <rect width={NW} height={NH} rx={14} fill={n.dashed ? '#fff' : tone ? toneFill[tone] : '#fff'}
-                stroke={n.dashed ? '#767C85' : tone ? toneStroke[tone] : '#16181D'} strokeWidth={n.dashed ? 2 : tone && tone !== 'idle' ? 2.5 : 2}
-                strokeDasharray={n.dashed ? '7 5' : undefined} />
+            <g key={n.id} className={built.has(n.id) ? 'node enter build' : 'node enter'} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+              {built.has(n.id) && <rect className="was" width={NW} height={NH} rx={14} fill="#fff" stroke="#767C85" strokeWidth={2} strokeDasharray="7 5" />}
+              {built.has(n.id)
+                // A path, not a rect: pathLength on a rect is not honoured everywhere, and the outline would stay dashed.
+                ? <path className="solid" pathLength={100} d={BOX} fill={tone ? toneFill[tone] : '#fff'} stroke={tone ? toneStroke[tone] : '#16181D'} strokeWidth={tone && tone !== 'idle' ? 2.5 : 2} />
+                : <rect className="solid" width={NW} height={NH} rx={14} fill={n.dashed ? '#fff' : tone ? toneFill[tone] : '#fff'}
+                  stroke={n.dashed ? '#767C85' : tone ? toneStroke[tone] : '#16181D'} strokeWidth={n.dashed ? 2 : tone && tone !== 'idle' ? 2.5 : 2}
+                  strokeDasharray={n.dashed ? '7 5' : undefined} />}
               {label.map((l, i) => (
                 <text key={i} x={NW / 2} y={ty + i * 18} textAnchor="middle" fontSize={15} fontWeight={800} fill={n.dashed ? '#5A6270' : '#16181D'}>{l}</text>
               ))}

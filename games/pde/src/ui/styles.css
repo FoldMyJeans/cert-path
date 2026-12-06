@@ -126,8 +126,19 @@ svg[data-still] .node { transition: none; }
 .edge { animation: fade var(--t-base) var(--ease-out) var(--t-layout) both; }
 .node.enter { animation: fade var(--t-base) var(--ease-out) both; }
 .edge path.line { transition: stroke var(--t-quick); }
-.draw { stroke-dasharray: var(--len) var(--len); animation: draw var(--t-focal) var(--ease-draw) both; }
-@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+/* The build moment (docs/motion.md): the solid outline draws over the dashed one, the link draws,
+   packets arrive, then the part tints. Outline 600 ms, link at 500 ms, packets at 850 ms, tint at 900 ms. */
+.node.build .solid { stroke-dasharray: 100 100; animation: draw var(--t-focal) var(--ease-draw) both, tint var(--t-base) var(--ease-out) 900ms both; }
+.node.build rect.was { animation: fade var(--t-base) var(--ease-in) var(--t-focal) reverse both; }
+.edge.build { animation: none; }
+.edge.build path.line[pathLength] { stroke-dasharray: 100 100; animation: draw var(--t-base) var(--ease-draw) 500ms both; }
+.edge.build .packets { animation: fade var(--t-quick) var(--ease-out) 850ms both; }
+@keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes tint { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+/* Reduced motion: the solid part crossfades over the dashed one, tint and readout arrive together. */
+[data-motion='reduced'] .node.build .solid { stroke-dasharray: none; animation: fade var(--t-base) linear both !important; animation-duration: var(--t-base) !important; }
+[data-motion='reduced'] .node.build rect.was { animation: fade var(--t-base) linear reverse both !important; animation-duration: var(--t-base) !important; }
+[data-motion='reduced'] .edge.build path.line[pathLength] { stroke-dasharray: none; animation: none !important; }
 
 /* Clue */
 .scenario { font-size: 20px; line-height: 34px; font-weight: 500; margin: 0; }

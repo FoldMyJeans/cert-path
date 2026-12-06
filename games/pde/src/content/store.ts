@@ -20,9 +20,9 @@ const partition: Idea = {
   facts: ['F15', 'F16', 'F18', 'F19'],
   part: 'pings, partitioned by ping date',
   attempt: {
-    setup: 'Tycho Freight keeps every truck ping in one BigQuery table, pings: 2 years, 18 TB, about 25 GB a day. The morning report reads only yesterday, yet each run scans all 18 TB and costs about $110.',
+    setup: 'Tycho Freight keeps every truck ping in one BigQuery table, pings: 2 years, 18 TB, about 25 GB a day. The morning report reads only yesterday, yet each run scans all 18 TB and costs about $100.',
     ask: 'Priya wants the morning report cheap. What do you change on pings?',
-    before: scan('Morning report', 'pings', '18 TB, no partitions', 'reads 18 TB', 'bad', 'Bytes billed: 18 TB. About $110 a run.', 3),
+    before: scan('Morning report', 'pings', '18 TB, no partitions', 'reads 18 TB', 'bad', 'Bytes billed: 18 TB. About $100 a run.', 3),
     options: [
       { id: 'cluster', label: 'Cluster pings by truck_id',
         consequence: 'Each truck\'s rows now sit together. The report wants every truck for yesterday, so it still reads almost all 18 TB.',
@@ -39,7 +39,7 @@ const partition: Idea = {
     why: 'Partitioning splits the table by date, so a filter on that date skips every other day before the query starts. Clustering sorts rows by truck: it helps a filter on truck, not on date. A storage discount never makes a query read less.',
   },
   incidents: [
-    { id: 'part-require', from: 'priya', report: 'An analyst ran SELECT * on pings with no date filter. One query, all 18 TB, $110. I would like that to be the last time.',
+    { id: 'part-require', from: 'priya', report: 'An analyst ran SELECT * on pings with no date filter. One query, all 18 TB, about $100. I would like that to be the last time.',
       ask: 'What stops it happening again?',
       before: scan('Analyst query', 'pings', 'by ping date', 'read 18 TB', 'bad', 'No filter on ping date.', 3),
       options: [
@@ -501,7 +501,7 @@ const peaks: Record<string, Level['peak']> = {
 };
 
 const levels: Level[] = [
-  { id: 'store-1', title: 'Yesterday, not forever', hook: 'The morning report costs $110 a run, and it only reads yesterday. Explain that to me.', hookBy: 'priya', symptom: 'A report that reads all of history', idea: partition, peak: peaks['store-1'] },
+  { id: 'store-1', title: 'Yesterday, not forever', hook: 'The morning report costs $100 a run, and it only reads yesterday. Explain that to me.', hookBy: 'priya', symptom: 'A report that reads all of history', idea: partition, peak: peaks['store-1'] },
   { id: 'store-2', title: 'One truck, one day', hook: 'Support looks up one truck at a time and waits every time. Make it quick, and keep it cheap.', hookBy: 'dana', symptom: 'Every lookup reads a whole day', idea: cluster, peak: peaks['store-2'] },
   { id: 'store-3', title: 'Ten milliseconds', hook: 'Customers will check their parcels all day long. The page has to answer before they blink.', hookBy: 'dana', symptom: 'A parcel page with nowhere to read from', idea: lookups, peak: peaks['store-3'] },
   { id: 'store-4', title: 'Two years, then gone', hook: 'Our policy says two years. We still have pings from 26 months ago. Fix it, and do not lose last year.', hookBy: 'theo', symptom: 'Data kept past its policy', idea: lifecycle, peak: peaks['store-4'] },

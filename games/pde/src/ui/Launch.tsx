@@ -193,8 +193,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
           {result && revealed >= 4 && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
+              <p className="h1" style={{ fontSize: 'clamp(24px, 2.2vw, 30px)' }}>{spec.outcome(result.v)}</p>
+              <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               <span className="kicker">Every design that could be built, by {spec.oneOff ? 'first-month bill' : 'monthly bill'}</span>
-              <p className="h2">{summary}</p>
               <div className="chartscroll"><Chart spec={spec} mine={picks} /></div>
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes all four <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>

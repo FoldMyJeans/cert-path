@@ -417,9 +417,9 @@ const launch: LaunchSpec = {
     let safeWhy = 'The bank holds the keys, and analysts never see a card number.';
     if (p.keys === 'default') { safe = false; safeWhy = 'Default encryption leaves the keys with Google. The regulator wants the bank to control them.'; }
     else if (p.pii === 'none') { safe = false; safeWhy = 'Card numbers in the notes reach every analyst who reads them.'; }
+    else if (p.pii === 'remote') { safe = false; safeWhy = 'Query results are cleaned, but the raw card numbers stay stored in the notes table, in reach of every query and export.'; }
     else if (p.keys === 'ekm') safeWhy = 'External keys meet the rule, and go beyond it: the regulator asked for control, which CMEK gives for far less.';
     else if (p.pii === 'colpolicy') safeWhy = 'No card number reaches an analyst, because no note does.';
-    else if (p.pii === 'remote') safeWhy = 'Query results are cleaned, but the raw card numbers stay stored in the notes table, in reach of every query and export.';
     const lane = !job ? 'broken' : !fast ? 'slow' : safe ? 'ok' : 'exposed';
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane };
   },

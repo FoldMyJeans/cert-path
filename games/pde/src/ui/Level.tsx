@@ -92,13 +92,15 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
           </div>
           <div className="card stack">
             <Speech who={level.peak.by} text={level.peak.text} />
-            <div className="panel panel-good"><b>It held</b>Your part is running in Tycho's cloud now.</div>
+            {attemptCorrect
+              ? <div className="panel panel-good"><b>It held</b>Your part is running in Tycho's cloud now.</div>
+              : <div className="panel panel-info"><b>Running now, with the fix</b>Your first run missed, so this idea comes back soon as an incident.</div>}
             <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>
             <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
-              <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run. It comes back soon as an incident.'}</li>
-              <li>Find the clue: {clue[0]} of {clue[1]} points (an extra pick costs one)</li>
+              <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run'}</li>
+              <li>Find the clue: {clue[0]} of {clue[1]} points </li>
               <li>Time: about {minutes} min</li>
             </ul>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>

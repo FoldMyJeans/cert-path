@@ -238,12 +238,20 @@ describe('design launch solver', () => {
   const dz = design.launch;
   const DZ_PAR = { move: 'sts', sync: 'datastream', keys: 'cmek', pii: 'deid' };
 
-  it('enumerates 108 designs, 3 pass, and par is Storage Transfer over the Interconnect', () => {
+  it('enumerates 108 designs, 2 pass, and par is Storage Transfer over the Interconnect', () => {
     const sp = space(dz);
     expect(sp.all.length).toBe(108);
-    expect(sp.best.length).toBe(3);
+    expect(sp.best.length).toBe(2);
     expect(sp.par).toBe(4480);
     expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([DZ_PAR]);
+  });
+
+  it('cleaning at query time fails Theo: the raw card numbers are still stored', () => {
+    for (const keys of ['cmek', 'ekm']) {
+      const s = score(dz, space(dz), { ...DZ_PAR, keys, pii: 'remote' });
+      expect(s.marks[3]).toBe(false);
+      expect(s.whys[3]).toMatch(/stay stored/);
+    }
   });
 
   it('the level answer, a Transfer Appliance, is cheaper but misses the two weeks', () => {
