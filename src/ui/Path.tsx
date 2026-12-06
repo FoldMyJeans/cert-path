@@ -25,7 +25,7 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <div className="small" style={{ fontWeight: 650 }}>{unit.course} · Preview unit</div>
+          <div className="small" style={{ fontWeight: 650 }}>{unit.course} · Preview unit · More units coming</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: getting data in</h1>
         </div>
         <div className="row">
@@ -54,7 +54,7 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
                         : <span style={{ fontWeight: 800, fontSize: 26 }}>{i + 1}</span>}
                     </span>
                     <span className="lbl">{l.title}</span>
-                    <span className="sub">{done ? l.idea.part : l.symptom}</span>
+                    <span className="sub">{done ? (i === 0 ? `Solved in your first incident` : l.idea.part) : l.symptom}</span>
                   </button>
                 </div>
               );

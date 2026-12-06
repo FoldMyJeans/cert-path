@@ -99,7 +99,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
       )}
 
       {step === 'fix' && (
-        <AttemptBeat a={idea.attempt} qkey="onboard-fix" runLabel="Run it" onDone={c => { onFixed(c); setStep('keep'); }} />
+        <AttemptBeat a={idea.attempt} qkey="onboard-fix-a" runLabel="Run it" onDone={c => { onFixed(c); setStep('keep'); }} />
       )}
 
       {step === 'keep' && (
@@ -113,9 +113,9 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
 
 function SeatPick({ onSeat, onLeave, h1 }: { onSeat: (s: Seat) => void; onLeave: () => void; h1: React.RefObject<HTMLHeadingElement | null> }) {
   const seats: { id: Seat; title: string; body: string }[] = [
-    { id: 'engineer', title: 'Build data systems', body: 'Data engineer or a move into it. You get the whole path at full depth.' },
-    { id: 'analyst', title: 'Work with the data', body: 'Analyst or data scientist. Same path; the briefs lean toward what reaches the dashboard.' },
-    { id: 'manager', title: 'Lead the people who build', body: 'Product or engineering manager. Same path; you learn to judge the trade offs your team proposes.' },
+    { id: 'engineer', title: 'Build data systems', body: 'Data engineer, or moving into it.' },
+    { id: 'analyst', title: 'Work with the data', body: 'Analyst or data scientist.' },
+    { id: 'manager', title: 'Lead the people who build', body: 'Product or engineering manager.' },
   ];
   return (
     <div className="card stack" style={{ maxWidth: 760, margin: '0 auto', width: '100%' }}>
@@ -123,6 +123,7 @@ function SeatPick({ onSeat, onLeave, h1 }: { onSeat: (s: Seat) => void; onLeave:
       <h1 className="h1" ref={h1} tabIndex={-1}>You found it, fixed it, and kept it.</h1>
       <p className="lead">Every level works like that, in Ottero's cloud. Each idea comes back as an incident just before you would forget it. At the end of the unit you build a whole pipeline from blank and see how it ranks against every design that could work.</p>
       <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>What are you aiming for?</p>
+      <span className="small">Everyone plays the same path in this preview. Your answer decides which units get built next.</span>
       <div className="opts">
         {seats.map(s => (
           <button key={s.id} type="button" className="opt" onClick={() => onSeat(s.id)}>

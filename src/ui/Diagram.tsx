@@ -182,8 +182,9 @@ export function Diagram({ sim, frames, label, version, compact }: DiagramProps) 
         {sim.nodes.map(n => {
           const p = pos.get(n.id)!;
           const tone = n.tone;
-          const meter = n.meter ? wrap(n.meter, 21) : [];
           const label = wrap(n.label, 16);
+          // A two-line label leaves room for one meter line inside the fixed node height.
+          const meter = n.meter ? wrap(n.meter, 21).slice(0, label.length > 1 ? 1 : 2) : [];
           const ty = NH / 2 - ((label.length - 1) * 18 + meter.length * 16) / 2 + 5;
           return (
             <g key={n.id} className="node enter" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>

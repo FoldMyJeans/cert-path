@@ -30,7 +30,8 @@ export function review(m: Memory, now: Date, correct: boolean, confidence: Confi
   return {
     ideaId: m.ideaId,
     card: r.card,
-    seen: m.seen.includes(variantId) ? m.seen : [...m.seen, variantId],
+    // Most recent last, so the oldest seen variant is first in line once all have been shown.
+    seen: [...m.seen.filter(x => x !== variantId), variantId],
     lapses: m.lapses + (correct ? 0 : 1),
   };
 }
@@ -54,9 +55,15 @@ export function pickIncident(memories: Memory[], now: Date, exclude: string[] = 
   return { memory: early[0], due: false };
 }
 
-/** Next unseen variant, cycling once all have been seen. */
-export function pickVariant<T extends { id: string }>(variants: T[], seen: string[]): T {
-  return variants.find(v => !seen.includes(v.id)) ?? variants[seen.length % variants.length];
+/**
+ * Next variant. Unseen first, and among those one whose answer differs from the last one shown,
+ * so the same fix never comes back twice in a row. Once all are seen, the one shown longest ago.
+ */
+export function pickVariant<T extends { id: string; correct?: string }>(variants: T[], seen: string[]): T {
+  const last = variants.find(v => v.id === seen[seen.length - 1]);
+  const unseen = variants.filter(v => !seen.includes(v.id));
+  if (unseen.length) return unseen.find(v => !last || v.correct !== last.correct) ?? unseen[0];
+  return variants.find(v => v.id === seen[0]) ?? variants[0];
 }
 
 /** Retrievability now, 0 to 1. Used for the weakest-first final review before an exam. */

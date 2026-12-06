@@ -186,7 +186,7 @@ const leastAccess: Idea = {
     scenario: 'Ottero Market\'s new Dataflow job [[reads]] orders from [[existing]]. It writes hourly totals to BigQuery. It is a [[streaming]], [[java]]. The team asks for Editor on the project to save time later.',
     phrases: [
       { id: 'reads', text: 'only reads', owner: 'theo', why: 'Reading needs pull and ack, nothing more. That is Subscriber.' },
-      { id: 'existing', text: 'totals-sub, which already exists', owner: 'theo', why: 'There is no subscription to create, so no create rights. Subscriber on that one subscription.' },
+      { id: 'existing', text: 'totals-sub, which already exists', owner: 'theo', alt: 'job', why: 'There is no subscription to create, so no create rights. Subscriber on that one subscription.' },
       { id: 'streaming', text: 'streaming job that never stops', owner: null, why: 'Batch or streaming, reading needs the same role.' },
       { id: 'java', text: 'written in Java', owner: null, why: 'The language does not change access.' },
     ],
@@ -203,6 +203,7 @@ const windows: Idea = {
   facts: ['F7'],
   part: 'Fixed one-minute windows, keyed by truck',
   attempt: {
+    key: 'fixed-windows-b',
     setup: 'Dispatch wants each truck\'s average speed per minute on the live map. Every truck pings every 5 seconds, so 12 pings a minute.',
     ask: 'How does the Dataflow job group the pings?',
     before: sim(
@@ -357,12 +358,12 @@ const delivery: Idea = {
       correct: 'eo', why: 'BigQuery primary keys are not enforced. They help the planner; they never reject a row.' },
   ],
   clue: {
-    scenario: 'Ottero Bank streams [[card]] into BigQuery. Finance must [[reconcile]] every night. Rows arrive at [[volume]], and Dana wants each one [[minute]].',
+    scenario: 'Ottero Bank streams [[card]] into BigQuery. Finance must [[reconcile]] every night. Rows arrive at [[volume]], and the fraud dashboard [[minute]].',
     phrases: [
       { id: 'card', text: 'card payments', owner: 'job', why: 'A payment counted twice is a wrong balance. Repeats are not acceptable.' },
-      { id: 'reconcile', text: 'reconcile to the cent', owner: 'priya', why: 'Every amount must appear exactly once. Exactly-once writes give that with no cleanup step.' },
+      { id: 'reconcile', text: 'reconcile to the cent', owner: 'job', alt: 'priya', why: 'Every amount must appear exactly once. Exactly-once writes give that with no cleanup step.' },
       { id: 'volume', text: '100,000 a minute', owner: null, why: 'Both methods handle this volume.' },
-      { id: 'minute', text: 'queryable within a minute', owner: null, why: 'Both methods land rows well inside a minute.' },
+      { id: 'minute', text: 'refreshes every minute', owner: null, why: 'Both methods land rows well inside a minute.' },
     ],
     verdict: 'Storage Write API, exactly-once.',
   },
@@ -371,64 +372,90 @@ const delivery: Idea = {
 // ---------- Launch: build Ottero Freight's pipeline from blank ----------
 
 // Game prices: monthly, scaled for Ottero's 400 trucks. Real prices depend on volume and region.
+// Twist over the levels: billing already reads billing-sub, and rush hour triples the load.
+// Several designs pass; the cheapest of them is par. Joining the subscription that already exists fails (it splits billing).
 const launch: LaunchSpec = {
-  brief: '400 trucks. Each one sends its GPS position every 5 seconds. Dispatch wants each truck\'s average speed per minute on a live map. A repeated row just redraws the same dot.',
+  brief: '400 trucks each send a GPS ping every 5 seconds. Rush hour, 7 to 9, triples that. Billing already reads every ping from billing-sub. Dispatch wants each truck\'s average speed per minute on a live map. The map reads finished averages from one table and cannot run queries. A repeated row just redraws the same dot.',
   checks: {
-    job: 'Average speed per truck, per minute.',
-    dana: 'Each minute\'s average is on the map within 10 seconds of that minute ending.',
-    priya: 'The cheapest design that does the job for Dana.',
-    theo: 'Dataflow gets only the access it needs to read pings.',
+    job: 'Average speed per truck, per minute. Billing still gets every ping.',
+    dana: 'At least 99% of minutes are on the map within 10 seconds of ending.',
+    priya: 'Under $500 a month.',
+    theo: 'The map job gets only the access it needs.',
   },
+  budget: 500,
   // Option order is fixed so the canvas does not jump, and set so no position (first, last) is a winning habit.
   columns: [
     { key: 'in', title: 'Messages in', options: [
       { id: 'gcs', name: 'Files to Cloud Storage', short: 'Cloud Storage', desc: 'Each truck uploads a file of pings every hour.', cost: 5, managed: 1 },
-      { id: 'pubsub', name: 'Pub/Sub topic', short: 'Pub/Sub', desc: 'Trucks publish each ping. Readers pull from a subscription.', cost: 40, managed: 2 },
+      { id: 'pubsub', name: 'Pub/Sub topic', short: 'Pub/Sub', desc: 'Trucks publish each ping to the pings topic. Billing reads it through billing-sub.', cost: 40, managed: 2 },
       { id: 'direct', name: 'Straight into BigQuery with the Storage Write API (REST)', short: 'Straight to BigQuery', desc: 'Each truck writes each ping to a table. The API used to be called insertAll.', cost: 60, managed: 3 } ] },
     { key: 'work', title: 'Work on it', options: [
       { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90, managed: 1 },
-      { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table. No Dataflow.', cost: 20, managed: 3 },
-      { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One-minute windows.', cost: 320, managed: 2 } ] },
+      { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table as one row. No Dataflow.', cost: 20, managed: 3 },
+      { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One-minute windows. You pay for its workers.', cost: 0, managed: 2 } ] },
+    { key: 'workers', title: 'Workers', options: [
+      { id: 'auto', name: 'Autoscaling, 2 to 6 workers', short: 'Autoscaling 2 to 6', desc: 'Adds workers when a backlog builds, removes them when it clears. The first few minutes after 7:00 run late.', cost: 240, managed: 3, breadth: 2 },
+      { id: 'fixed2', name: '2 workers, always on', short: '2 workers', desc: 'Enough for normal hours.', cost: 140, managed: 1, breadth: 1 },
+      { id: 'fixed6', name: '6 workers, always on', short: '6 workers', desc: 'Enough for rush hour. Mostly idle the rest of the day.', cost: 420, managed: 2, breadth: 3 } ] },
     { key: 'write', title: 'Write to BigQuery', options: [
-      { id: 'eo', name: 'Storage Write API, exactly-once', short: 'Exactly-once', desc: 'Each append checked against an offset.', cost: 60, managed: 3 },
+      { id: 'eo', name: 'Storage Write API, exactly-once', short: 'Exactly-once', desc: 'Each append checked against an offset. The job does more work.', cost: 60, managed: 3 },
       { id: 'load', name: 'Load job every hour', short: 'Hourly load', desc: 'Free on shared slots. One load per hour.', cost: 0, managed: 1 },
       { id: 'alo', name: 'Storage Write API, at-least-once', short: 'At-least-once', desc: 'Default stream, no offsets. A repeated row is possible.', cost: 30, managed: 2 } ] },
-    { key: 'access', title: 'Dataflow\'s access', options: [
-      { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'Granted to Dataflow\'s service account.', cost: 0, breadth: 2, managed: 2 },
-      { id: 'sub', name: 'Pub/Sub Subscriber on one subscription', short: 'Subscriber, one subscription', desc: 'Granted to Dataflow\'s service account.', cost: 0, breadth: 1, managed: 1 },
-      { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'Granted to Dataflow\'s service account.', cost: 0, breadth: 3, managed: 3 } ] },
+    { key: 'access', title: 'How the job reads pings', options: [
+      { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'The subscription billing already reads.', cost: 0, breadth: 1, managed: 1 },
+      { id: 'sub', name: 'New map-sub, Pub/Sub Subscriber on it', short: 'Subscriber, new map-sub', desc: 'Theo\'s team creates map-sub on the pings topic. The job gets Subscriber on it.', cost: 0, breadth: 1, managed: 2 },
+      { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'The job creates its own subscription on the pings topic.', cost: 0, breadth: 2, managed: 3 },
+      { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'The job can create subscriptions and change who has access.', cost: 0, breadth: 3, managed: 3 } ] },
   ],
-  unused: (p: Picks) => (p.work === 'bqsub' ? ['write'] : []),
+  unused(p: Picks) {
+    if (p.in === 'direct') return ['work', 'workers', 'write', 'access'];
+    if (p.work === 'bqsub') return ['workers', 'write', 'access'];
+    const off: string[] = [];
+    if (p.work === 'batch') off.push('workers');
+    if (p.in === 'gcs') off.push('access');
+    return off;
+  },
   judge(p: Picks): Verdict {
-    const cost = (k: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0;
-    const writeUsed = p.work !== 'bqsub';
-    const bill = cost('in') + cost('work') + (writeUsed ? cost('write') : 0);
+    const off = new Set(launch.unused(p));
+    const cost = (k: string) => (off.has(k) ? 0 : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0);
+    const bill = cost('in') + cost('work') + cost('workers') + cost('write');
+    const raw = 'Raw pings land, one row each. Nothing writes the averages the map reads.';
     let job = true;
-    let jobWhy = 'Averages land per truck, per minute.';
-    if (p.in === 'direct') { job = false; jobWhy = 'Pings go straight to a table, one row each. Nothing averages them per minute.'; }
+    let jobWhy = 'Averages land per truck, per minute, and billing keeps every ping.';
+    if (p.in === 'direct') { job = false; jobWhy = raw; }
     else if (p.work === 'bqsub' && p.in === 'gcs') { job = false; jobWhy = 'A BigQuery subscription reads from Pub/Sub, not from files.'; }
-    else if (p.work === 'bqsub') { job = false; jobWhy = 'A BigQuery subscription writes one row per message. It cannot window or average.'; }
+    else if (p.work === 'bqsub') { job = false; jobWhy = raw; }
     else if (p.work === 'batch' && p.in === 'pubsub') { job = false; jobWhy = 'A batch job cannot read Pub/Sub. Reading a subscription needs a streaming job.'; }
-    else if (p.work === 'stream' && p.in === 'gcs') { job = true; jobWhy = 'Averages land, once each hourly file arrives.'; }
+    else if (p.in === 'pubsub' && p.access === 'shared') { job = false; jobWhy = 'The map job and billing now share billing-sub, so each gets about half the pings. Billing undercharges and the map has gaps.'; }
+    else if (p.work === 'stream' && p.in === 'gcs') { jobWhy = 'Averages can land an hour late, and only if the job allows late data.'; }
+    else if (p.in === 'pubsub' && p.access === 'editor') { jobWhy = 'The job makes its own subscription, so billing keeps every ping. Averages land per truck, per minute.'; }
     let fast = true;
-    let fastWhy = 'Each average lands a few seconds after its minute ends.';
+    let fastWhy = 'Each average lands a few seconds after its minute ends, rush hour included.';
     let lagSeconds = 4;
     let lag = '4 s';
     if (p.in === 'gcs') { fast = false; fastWhy = 'Files arrive once an hour.'; lagSeconds = 3600; lag = 'up to 1 h'; }
-    else if (p.in === 'direct') { fast = false; fastWhy = 'No averages are made, so none can be on time.'; lagSeconds = Infinity; lag = 'never'; }
     else if (p.work === 'batch') { fast = false; fastWhy = 'Batch runs once an hour.'; lagSeconds = 3600; lag = 'up to 1 h'; }
-    else if (writeUsed && p.write === 'load') { fast = false; fastWhy = 'Rows wait for the hourly load.'; lagSeconds = 3600; lag = 'up to 1 h'; }
-    else if (writeUsed && p.write === 'eo') { lagSeconds = 6; lag = '6 s'; fastWhy = 'Each average lands a few seconds after its minute ends; offset checks add a little.'; }
-    if (!job && fast) { fast = false; fastWhy = 'Nothing makes the per-minute averages, so none arrive.'; lagSeconds = Infinity; lag = 'never'; }
-    const safe = p.access === 'sub';
-    const safeWhy = safe ? 'One service account, one subscription.'
-      : p.access === 'editor' ? 'Editor can also create, change and delete topics. Reading needs only Subscriber.'
-        : 'Admin can also change who has access. Reading needs only Subscriber.';
+    else if (!off.has('write') && p.write === 'load') { fast = false; fastWhy = 'Rows wait for the hourly load.'; lagSeconds = 3600; lag = 'up to 1 h'; }
+    else if (!off.has('workers') && p.workers === 'fixed2') { fast = false; fastWhy = 'Two workers keep up until 7:00. Then the backlog grows until 9:00, and about 1 minute in 12 is late.'; lagSeconds = 1800; lag = 'up to 30 min'; }
+    else if (!off.has('workers') && p.workers === 'auto') { fastWhy = 'A few minutes after 7:00 run late while workers start, then it catches up. Well over 99% of minutes are on time.'; }
+    if (fast && !off.has('write') && p.write === 'eo') { lagSeconds += 2; lag = `${lagSeconds} s`; fastWhy += ' Offset checks add a couple of seconds.'; }
+    if (!job && fast && p.access === 'shared' && p.in === 'pubsub') { fast = false; fastWhy = 'Averages arrive on time, but from about half the pings. Dana sees trucks jump and vanish.'; lag = 'gaps'; }
+    else if (!job && fast) { fast = false; fastWhy = 'Nothing makes the per-minute averages, so none arrive.'; lagSeconds = Infinity; lag = 'never'; }
+    let safe = true;
+    let safeWhy = 'Subscriber on map-sub only. billing-sub is untouched.';
+    if (p.in === 'direct') safeWhy = 'No Dataflow job, so no Pub/Sub access to grant.';
+    else if (p.work === 'bqsub') safeWhy = 'No Dataflow job. Pub/Sub writes to the table itself.';
+    else if (p.in === 'gcs') safeWhy = 'Files in: Dataflow needs read access to the bucket, not Pub/Sub.';
+    else if (p.access === 'shared') safeWhy = 'Subscriber on one subscription is narrow. The trouble is sharing it.';
+    else if (p.access === 'editor') { safe = false; safeWhy = 'Editor lets the job make its own subscription, and also delete topics. A new map-sub with Subscriber on it is narrower.'; }
+    else if (p.access === 'admin') { safe = false; safeWhy = 'Admin can also change who has access to every topic. Reading needs only Subscriber.'; }
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds, lag, safe, safeWhy };
   },
-  cheapHint(p, cheapest) {
-    if (p.write === 'eo') return `Exactly-once costs $30 more here. A repeated row only redraws a dot, so at-least-once is enough. Cheapest that works: $${cheapest}.`;
-    return null;
+  cheapHint(p) {
+    const tips: string[] = [];
+    if (p.write === 'eo' && p.work === 'stream') tips.push('Exactly-once adds $30. A repeated row only redraws a dot.');
+    if (p.workers === 'fixed6' && p.work === 'stream') tips.push('Six workers sit idle most of the day; autoscaling covers rush hour for less.');
+    return tips.length ? tips.join(' ') : null;
   },
 };
 

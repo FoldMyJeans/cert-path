@@ -3,17 +3,20 @@ import type { LaunchSpec, Picks, Verdict } from './types';
 export interface Design {
   p: Picks;
   v: Verdict;
-  /** Works and fast enough: the designs Priya compares. */
+  /** Does the job and is fast enough for Dana. */
   works: boolean;
-  cheap: boolean;
+  /** Works and fits Priya's budget. */
+  within: boolean;
   /** Passes all four checks. */
   all4: boolean;
 }
 
 export interface Space {
   all: Design[];
-  cheapest: number;
+  /** Every design that passes all four checks. Several, by design: the brief is a choice, not a lookup. */
   best: Design[];
+  /** The lowest bill among the designs that pass all four. */
+  par: number;
 }
 
 /** Normalise picks: unused columns become null so two equal designs compare equal. */
@@ -54,20 +57,18 @@ export function enumerate(spec: LaunchSpec): Design[] {
   walk(0, {});
   const designs = out.map(p => {
     const v = spec.judge(p);
-    return { p, v, works: v.job && v.fast, cheap: false, all4: false };
+    const works = v.job && v.fast;
+    const within = works && v.bill <= spec.budget;
+    return { p, v, works, within, all4: within && v.safe };
   });
   return designs;
 }
 
 export function space(spec: LaunchSpec): Space {
   const all = enumerate(spec);
-  const working = all.filter(d => d.works);
-  const cheapest = working.length ? Math.min(...working.map(d => d.v.bill)) : Infinity;
-  for (const d of all) {
-    d.cheap = d.works && d.v.bill === cheapest;
-    d.all4 = d.cheap && d.v.safe;
-  }
-  return { all, cheapest, best: all.filter(d => d.all4) };
+  const best = all.filter(d => d.all4);
+  const par = best.length ? Math.min(...best.map(d => d.v.bill)) : Infinity;
+  return { all, best, par };
 }
 
 export interface Score {
@@ -75,6 +76,8 @@ export interface Score {
   marks: [boolean, boolean, boolean, boolean];
   whys: [string, string, string, string];
   passed: number;
+  /** Passes all four at the lowest bill that can. */
+  par: boolean;
   /** Share of all designs that cost more than this one, 0 to 100. Only meaningful once it works. */
   cheaperThan: number;
 }
@@ -83,18 +86,22 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   const p = normalise(spec, raw);
   const v = spec.judge(p);
   const works = v.job && v.fast;
-  const cheap = works && v.bill === sp.cheapest;
+  const within = works && v.bill <= spec.budget;
+  const hint = spec.cheapHint?.(p, sp.par) ?? null;
   let cheapWhy: string;
-  if (cheap) cheapWhy = `$${v.bill} a month. Nothing that works for Dana costs less.`;
-  else if (!works) cheapWhy = 'Cheap only counts once it works for Dana.';
-  else cheapWhy = spec.cheapHint?.(p, sp.cheapest) ?? `$${v.bill} a month. A design that works costs $${sp.cheapest}.`;
-  const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, cheap, v.safe];
+  if (!works) cheapWhy = 'Money only counts once it works for Dana.';
+  else if (!within) cheapWhy = `$${v.bill} a month, over the $${spec.budget} budget.${hint ? ` ${hint}` : ''}`;
+  else if (v.bill <= sp.par) cheapWhy = `$${v.bill} a month, under $${spec.budget}. Nothing that passes all four costs less.`;
+  else cheapWhy = `$${v.bill} a month, under $${spec.budget}. Par is $${sp.par}.${hint ? ` ${hint}` : ''}`;
+  const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe];
+  const passed = marks.filter(Boolean).length;
   const more = sp.all.filter(d => d.v.bill > v.bill).length;
   return {
     v,
     marks,
     whys: [v.jobWhy, v.fastWhy, cheapWhy, v.safeWhy],
-    passed: marks.filter(Boolean).length,
+    passed,
+    par: passed === 4 && v.bill === sp.par,
     cheaperThan: Math.round((more / sp.all.length) * 100),
   };
 }
@@ -115,6 +122,7 @@ export const bots: Record<string, Bot> = {
   mostManaged: spec => pickBy(spec, (_, o) => [...o].sort((a, b) => (b.managed ?? 0) - (a.managed ?? 0))[0].id),
   firstOption: spec => pickBy(spec, (_, o) => o[0].id),
   lastOption: spec => pickBy(spec, (_, o) => o[o.length - 1].id),
+  leastAccessEverywhere: spec => pickBy(spec, (_, o) => [...o].sort((a, b) => (a.breadth ?? 0) - (b.breadth ?? 0) || a.cost - b.cost)[0].id),
 };
 
 /** Mulberry32: small seeded random for repeatable tests. */

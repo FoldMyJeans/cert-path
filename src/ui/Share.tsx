@@ -5,7 +5,9 @@ import { useMotion } from './motion';
 
 const W = 1080, H = 1350;
 
-function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number) {
+interface Field { passing: number; total: number; par: number }
+
+function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: Field) {
   const g = c.getContext('2d');
   if (!g) return;
   c.width = W; c.height = H;
@@ -22,9 +24,9 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number) {
   g.fillStyle = '#A3AAB5'; g.font = font(650, 30);
   g.fillText('A data engineering study game · fictional company', x, 270);
   g.fillStyle = '#FFFFFF'; g.font = font(800, 76);
-  ['I designed a live', 'truck tracking pipeline'].forEach((l, i) => g.fillText(l, x, 370 + i * 90));
+  ['I launched a live', 'truck tracking pipeline'].forEach((l, i) => g.fillText(l, x, 370 + i * 90));
   g.fillStyle = '#C9CFD8'; g.font = font(500, 34);
-  ['400 trucks, a GPS ping every 5 seconds,', 'one average speed per truck per minute.'].forEach((l, i) => g.fillText(l, x, 570 + i * 50));
+  ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'].forEach((l, i) => g.fillText(l, x, 570 + i * 50));
 
   // pipeline strip
   const parts = ['Pub/Sub', 'Dataflow', 'BigQuery'];
@@ -42,7 +44,7 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number) {
   g.fillText('checks passed on the first launch', x, 1050);
   g.fillStyle = '#C9CFD8'; g.font = font(500, 30);
   const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i]);
-  g.fillText(first.passed === 4 ? `$${bill} a month, the only design of 63 that passes all four.` : `Missed ${missed.join(' and ')} on the first try; fixed on the next.`, x, 1100);
+  g.fillText(first.passed === 4 ? `$${bill} a month. ${f.passing} of ${f.total} designs pass; ${bill === f.par ? 'this one is par.' : `par is $${f.par}.`}` : `Missed ${missed.join(' and ')} on the first try; fixed on the next.`, x, 1100);
   g.fillText('Map update target 10 s · game price model', x, 1145);
 
   g.fillStyle = '#2B2F37'; g.fillRect(x, 1210, W - 2 * x, 2);
@@ -50,28 +52,28 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number) {
   g.fillText(`${unit.course} path · Unofficial, not affiliated with Google`, x, 1262);
 }
 
-export function ShareDialog({ unit, first, bill, seat, onClose }: { unit: Unit; first: Score; bill: number; seat: string | null; onClose: () => void }) {
+export function ShareDialog({ unit, first, bill, passing, total, par, seat, onClose }: { unit: Unit; first: Score; bill: number; passing: number; total: number; par: number; seat: string | null; onClose: () => void }) {
   const { announce } = useMotion();
   const ref = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const opener = useRef<Element | null>(document.activeElement);
   const [text, setText] = useState(
-    `I designed a live truck tracking pipeline in a study game about data engineering: 400 trucks, a GPS ping every 5 seconds, one average speed per truck per minute on a live map.\n\n` +
+    `I launched a live truck tracking pipeline in a study game about data engineering: 400 trucks, three times the load at rush hour, one average speed per truck per minute on a live map.\n\n` +
     `First launch: ${first.passed} of 4 checks (speed, cost, least access, and the job itself).${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
-    `Unofficial and not affiliated with Google. [game link]`,
+    `Unofficial and not affiliated with Google.`,
   );
-  const alt = `Dark card. "I designed a live truck tracking pipeline." Pub/Sub, Dataflow and BigQuery in a row. ${first.passed} of 4 checks passed on the first launch.`;
+  const alt = `Dark card. "I launched a live truck tracking pipeline." Pub/Sub, Dataflow and BigQuery in a row. ${first.passed} of 4 checks passed on the first launch.`;
 
   useEffect(() => {
     const d = ref.current!;
     d.showModal();
     if (canvas.current) {
       const f = document.fonts?.ready ?? Promise.resolve();
-      f.then(() => draw(canvas.current!, unit, first, bill));
+      f.then(() => draw(canvas.current!, unit, first, bill, { passing, total, par }));
     }
     const back = () => (opener.current as HTMLElement | null)?.focus?.();
     return back;
-  }, [unit, first, bill]);
+  }, [unit, first, bill, passing, total, par]);
 
   const [img, setImg] = useState<string | null>(null);
   const download = () => {

@@ -47,6 +47,7 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
             const on = beats.indexOf(b) < beats.indexOf(beat) ? 'done' : b === beat ? 'now' : 'later';
             return <span key={b} className="beat" data-on={on}><i /><span>{labels[b]}</span></span>;
           })}
+          <span className="beat-count" aria-hidden="true">{Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of {shown.length}</span>
         </div>
       </div>
 
@@ -59,7 +60,7 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
             <Speech who={level.hookBy} text={level.hook} />
             <div className="panel panel-plain">
               <b>This level</b>
-              {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find. About 6 minutes.' : 'One new idea to try, then a clue to find. About 5 minutes.'}
+              {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find.' : 'One new idea to try, then a clue to find.'}
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
           </div>
@@ -75,7 +76,7 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
       )}
 
       {beat === 'attempt' && (
-        <AttemptBeat a={level.idea.attempt} qkey={level.idea.id} title="Try it first. Then see it." onDone={c => { setAttemptCorrect(c); next(); }} />
+        <AttemptBeat a={level.idea.attempt} qkey={level.idea.attempt.key ?? level.idea.id} title="Try it first. Then see it." onDone={c => { setAttemptCorrect(c); next(); }} />
       )}
 
       {beat === 'clue' && (
@@ -93,7 +94,7 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
             <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
               <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run. It comes back soon as an incident.'}</li>
-              <li>Find the clue: {clue[0]} of {clue[1]} found</li>
+              <li>Find the clue: {clue[0]} of {clue[1]} points (an extra pick costs one)</li>
               <li>Time: about {minutes} min</li>
             </ul>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>

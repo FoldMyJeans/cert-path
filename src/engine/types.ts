@@ -53,6 +53,8 @@ export interface IncidentVariant {
 }
 
 export interface Attempt {
+  /** Shuffle key for the option order, picked so answers spread across slots (slots.test.ts). */
+  key?: string;
   /** The ask comes first. The player commits before any teaching. */
   setup: string;
   ask: string;
@@ -67,6 +69,8 @@ export interface Attempt {
 export interface CluePhrase {
   id: string;
   text: string;
+  /** Also accepted as owner, when the phrase honestly fits two concerns. */
+  alt?: Owner;
   /** Owner when this phrase decides the design; null for a decoy. */
   owner: Owner | null;
   /** For a decider: what it rules in or out. For a decoy: why it does not decide. */
@@ -142,12 +146,14 @@ export interface Verdict {
 export interface LaunchSpec {
   brief: string;
   checks: { job: string; dana: string; priya: string; theo: string };
+  /** Priya's monthly budget. Several designs fit under it; the cheapest of those is par. */
+  budget: number;
   columns: LaunchColumn[];
   /** Columns that are not used for these picks (for example no writer when Pub/Sub writes itself). */
   unused(p: Picks): string[];
   judge(p: Picks): Verdict;
-  /** A sharper Priya line for a known costly choice. Optional. */
-  cheapHint?(p: Picks, cheapest: number): string | null;
+  /** Why a passing design is above par, for a known costly choice. Optional. */
+  cheapHint?(p: Picks, par: number): string | null;
 }
 
 export interface Unit {

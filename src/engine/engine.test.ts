@@ -8,17 +8,28 @@ import { pace, parseDay } from './exam';
 
 const spec = ingest.launch;
 
+const PAR = { in: 'pubsub', work: 'stream', workers: 'auto', write: 'alo', access: 'sub' };
+
 describe('launch solver', () => {
   it('enumerates every buildable design once', () => {
-    // 3 inputs x (2 Dataflow modes x 3 writers + BigQuery subscription) x 3 access = 63
+    // Files: batch x 3 writers, BigQuery subscription, streaming x 3 worker plans x 3 writers = 13
+    // Pub/Sub: batch x 3 writers x 4 reads, BigQuery subscription, streaming x 3 x 3 x 4 = 49
+    // Straight to BigQuery: 1
     expect(enumerate(spec).length).toBe(63);
   });
 
-  it('has exactly one design that passes all four checks, at $390', () => {
+  it('is a choice: several designs pass all four, and par is the cheapest of them', () => {
     const sp = space(spec);
-    expect(sp.best.length).toBe(1);
-    expect(sp.best[0].p).toEqual({ in: 'pubsub', work: 'stream', write: 'alo', access: 'sub' });
-    expect(sp.cheapest).toBe(390);
+    expect(sp.best.length).toBeGreaterThanOrEqual(3);
+    expect(sp.par).toBe(310);
+    const atPar = sp.best.filter(d => d.v.bill === sp.par);
+    expect(atPar.map(d => d.p)).toEqual([PAR]);
+  });
+
+  it('joining the subscription billing reads does not pass: it splits the pings', () => {
+    const copy = { in: 'pubsub', work: 'stream', workers: 'auto', write: 'alo', access: 'shared' };
+    const s = score(spec, space(spec), copy);
+    expect(s.marks[0]).toBe(false);
   });
 
   it('no habit bot passes all four checks', () => {
@@ -28,28 +39,42 @@ describe('launch solver', () => {
     }
   });
 
-  it('a random clicker passes under 2% of the time', () => {
-    expect(guessRate(spec)).toBeLessThan(0.02);
+  it('a random clicker passes under 5% of the time and hits par under 2%', () => {
+    expect(guessRate(spec)).toBeLessThan(0.05);
     const rng = seeded(42);
     const sp = space(spec);
     let wins = 0;
-    for (let i = 0; i < 5000; i++) if (score(spec, sp, randomDesign(spec, rng)).passed === 4) wins++;
-    expect(wins / 5000).toBeLessThan(0.03);
+    let pars = 0;
+    for (let i = 0; i < 5000; i++) {
+      const r = score(spec, sp, randomDesign(spec, rng));
+      if (r.passed === 4) wins++;
+      if (r.par) pars++;
+    }
+    expect(wins / 5000).toBeLessThan(0.05);
+    expect(pars / 5000).toBeLessThan(0.02);
   });
 
-  it('exactly-once is the trap: it works for Dana and fails only Priya', () => {
-    const s = score(spec, space(spec), { in: 'pubsub', work: 'stream', write: 'eo', access: 'sub' });
-    expect(s.marks).toEqual([true, true, false, true]);
-    expect(s.whys[2]).toMatch(/at-least-once is enough/);
+  it('exactly-once passes but is not par, and says why', () => {
+    const s = score(spec, space(spec), { ...PAR, write: 'eo' });
+    expect(s.marks).toEqual([true, true, true, true]);
+    expect(s.par).toBe(false);
+    expect(s.whys[2]).toMatch(/redraws a dot/);
   });
 
-  it('every service is wrong in at least one check somewhere, and no single option is in every working design', () => {
+  it('rush hour decides the workers: two fixed workers are late, six blow the budget with exactly-once', () => {
+    const sp = space(spec);
+    expect(score(spec, sp, { ...PAR, workers: 'fixed2' }).marks[1]).toBe(false);
+    expect(score(spec, sp, { ...PAR, workers: 'fixed6' }).passed).toBe(4);
+    expect(score(spec, sp, { ...PAR, workers: 'fixed6', write: 'eo' }).marks[2]).toBe(false);
+  });
+
+  it('no single option is in every working design, except the inputs and engine the brief forces', () => {
     const sp = space(spec);
     const working = sp.all.filter(d => d.works);
     for (const c of spec.columns) {
+      if (c.key === 'in' || c.key === 'work') continue;
       for (const o of c.options) {
         const inAll = working.length > 0 && working.every(d => d.p[c.key] === o.id);
-        if (c.key === 'in' || c.key === 'work') continue; // inputs and engines are expected to be forced by the brief
         expect(inAll, `${c.key}.${o.id}`).toBe(false);
       }
     }
@@ -159,9 +184,9 @@ describe('game state', () => {
   it('scores the first launch and keeps it', () => {
     const t = new Date('2026-12-05T10:00:00');
     let s = fresh();
-    s = launch(s, ingest, t, { in: 'pubsub', work: 'stream', write: 'eo', access: 'sub' }).state;
-    s = launch(s, ingest, t, { in: 'pubsub', work: 'stream', write: 'alo', access: 'sub' }).state;
-    expect(s.launch.firstPassed).toBe(3);
+    s = launch(s, ingest, t, { ...PAR, workers: 'fixed2' }).state;
+    s = launch(s, ingest, t, PAR).state;
+    expect(s.launch.firstPassed).toBe(2);
     expect(s.launch.bestPassed).toBe(4);
     expect(s.launch.tries).toBe(2);
   });

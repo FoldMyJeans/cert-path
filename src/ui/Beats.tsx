@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { orderFor } from '../engine/launch';
+import { Gloss } from './Gloss';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
@@ -61,7 +62,7 @@ export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string;
       <Avatar who={who} size={52} />
       <div>
         <div className="who">{label ?? (who === 'ops' ? 'Incident report' : `${c.name}, ${c.role}`)}</div>
-        <p className="bubble">{text}</p>
+        <p className="bubble"><Gloss text={text} /></p>
       </div>
     </div>
   );
@@ -109,7 +110,7 @@ export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: stri
           <span className="small">{why}</span>
         </div>
         <Speech who={v.from} text={v.report} />
-        <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}>{v.ask}</p>
+        <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
         <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={v.correct} shownWrongAnswer={committed && !correct} />
         {!committed && (
           <div className="stack" style={{ gap: 8 }}>
@@ -123,12 +124,12 @@ export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: stri
         {committed && (
           <div className="stack">
             {correct ? (
-              <div className="panel panel-good"><b>Resolved in {clock(took)}</b>{chosen!.consequence} {v.why}</div>
+              <div className="panel panel-good"><b>Resolved in {clock(took)}</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
             ) : (
               <div className="panel panel-warn">
                 <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>
-                {chosen!.consequence}
-                <span style={{ display: 'block', marginTop: 8 }}><strong>The fix:</strong> {right.label}. {v.why}</span>
+                <Gloss text={chosen!.consequence} />
+                <span style={{ display: 'block', marginTop: 8 }}><strong>The fix:</strong> {right.label}. <Gloss text={v.why} /></span>
                 {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
               </div>
             )}
@@ -170,8 +171,8 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}
-        <p className="lead">{a.setup}</p>
-        <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}>{a.ask}</p>
+        <p className="lead"><Gloss text={a.setup} /></p>
+        <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
         <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />
         {!ran && (
           <>
@@ -181,18 +182,18 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         )}
         {ran && correct && (
           <>
-            <div className="panel panel-good"><b>It works</b>{chosen!.consequence}<span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> {a.why}</span></div>
+            <div className="panel panel-good"><b>It works</b><Gloss text={chosen!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(true)}>Continue</button>
           </>
         )}
         {ran && !correct && (
           <>
-            <div className="panel panel-warn"><b>Not quite</b>{chosen!.consequence}</div>
+            <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
             {!showRight ? (
               <button type="button" className="btn btn-ink btn-wide" autoFocus onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Run the fix</button>
             ) : (
               <>
-                <div className="panel panel-good"><b>{right.label}</b>{right.consequence}<span style={{ display: 'block', marginTop: 8 }}>{a.why}</span></div>
+                <div className="panel panel-good"><b>{right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
@@ -206,6 +207,8 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
 // ---------- Find the clue ----------
 
 const owners: Owner[] = ['job', 'dana', 'priya', 'theo'];
+const concern: Record<Owner, string> = { job: 'what it must do', dana: 'how fast', priya: 'what it costs', theo: 'who can touch what' };
+const ownerName = (o: Owner) => (o === 'job' ? 'the job' : cast[o].name);
 
 export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number, total: number) => void }) {
   const { announce } = useMotion();
@@ -216,14 +219,18 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
   const [checked, setChecked] = useState(false);
   const toggle = (id: string) => {
     if (checked) return;
-    setSel(s => (s.includes(id) ? s.filter(x => x !== id) : s.length >= need ? s : [...s, id]));
+    setSel(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
   };
-  const ready = sel.length === need && sel.every(id => own[id]);
-  const found = sel.filter(id => clue.phrases.find(p => p.id === id)?.owner).length;
-  const ownersRight = sel.filter(id => { const p = clue.phrases.find(x => x.id === id)!; return p.owner && own[id] === p.owner; }).length;
+  const ready = sel.length > 0 && sel.every(id => own[id]);
+  const phrase = (id: string) => clue.phrases.find(p => p.id === id)!;
+  const ownerOk = (id: string) => { const p = phrase(id); return !!p.owner && (own[id] === p.owner || own[id] === p.alt); };
+  const found = sel.filter(id => phrase(id).owner).length;
+  const extra = sel.length - found;
+  const ownersRight = sel.filter(ownerOk).length;
+  const score = Math.max(0, found - extra);
   const check = () => {
     setChecked(true);
-    announce(`${found} of ${need} found. ${clue.verdict}`);
+    announce(`${found} of ${need} found${extra ? `, ${extra} extra` : ''}. ${clue.verdict}`);
   };
 
   const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
@@ -253,8 +260,8 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
       <div className="card stack">
         {!checked ? (
           <>
-            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap the {need} phrase{need > 1 ? 's' : ''} that decide{need > 1 ? '' : 's'} the design. Then say whose concern each one is.</p>
-            <span className="small">{sel.length} of {need} picked{sel.length === need ? '. Tap a picked phrase to drop it.' : '.'}</span>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap every phrase that decides the design, and only those. Then say whose concern each one is.</p>
+            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'}</span>
             {sel.map(id => {
               const p = clue.phrases.find(x => x.id === id)!;
               return (
@@ -263,7 +270,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <div className="owners" role="group" aria-label={`Whose concern is ${p.text}`}>
                     {owners.map(o => (
                       <button key={o} type="button" className="owner" aria-pressed={own[id] === o} onClick={() => setOwn(s => ({ ...s, [id]: o }))}>
-                        <Avatar who={o} size={24} />{o === 'job' ? 'The job' : cast[o].name}
+                        <Avatar who={o} size={24} /><span className="owner-text"><b>{o === 'job' ? 'The job' : cast[o].name}</b><span>{concern[o]}</span></span>
                       </button>
                     ))}
                   </div>
@@ -271,11 +278,12 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
               );
             })}
             <button type="button" className="btn btn-primary btn-wide" disabled={!ready} onClick={check}>Check</button>
+            {!sel.length && <span className="small">The job: what the result must be. Dana: how fast. Priya: what it costs. Theo: who can touch what.</span>}
           </>
         ) : (
           <>
-            <div className={`panel ${found === need ? 'panel-good' : 'panel-warn'}`}>
-              <b>{found} of {need} found{found === need && ownersRight === need ? ', every owner right' : found ? `, ${ownersRight} with the right owner` : ''}</b>
+            <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
+              <b>{found} of {need} found{extra ? `, ${extra} that ${extra > 1 ? 'were' : 'was'} just detail` : ''}{found ? (ownersRight === found ? ', every owner right' : `, ${ownersRight} with the right owner`) : ''}</b>
               {clue.verdict}
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
@@ -286,13 +294,13 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it (${p.owner === 'job' ? 'the job' : cast[p.owner!].name})` : 'does not decide it'}{picked && !ok ? ', you picked it' : ''}{!picked && ok ? ', you missed it' : ''}{picked && ok && own[p.id] !== p.owner ? `, you said ${own[p.id] === 'job' ? 'the job' : cast[own[p.id]].name}` : ''}. {p.why}
+                      <strong>“{p.text}”</strong> {ok ? `decides it. That is ${concern[p.owner!]}: ${ownerName(p.owner!)}${p.alt ? ` (or ${ownerName(p.alt)})` : ''}` : 'is just detail'}{picked && !ok ? ', you picked it' : ''}{!picked && ok ? ', you missed it' : ''}{picked && ok && !ownerOk(p.id) ? `, you said ${ownerName(own[p.id])}` : ''}. {p.why}
                     </span>
                   </li>
                 );
               })}
             </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(found, need)}>Continue</button>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, need)}>Continue</button>
           </>
         )}
       </div>

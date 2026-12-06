@@ -94,7 +94,7 @@ export function App() {
         </button>}
       </header>
       <main>{screen}</main>
-      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Ottero is a fictional company. Progress is kept on this computer only.</footer>
+      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Ottero is a fictional company. Progress is kept on this device only.</footer>
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); setS(G.fresh()); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>
   );
@@ -127,7 +127,7 @@ function Settings({ s, onMotion, onReset, onClose }: { s: G.GameState; onMotion:
           <span style={{ fontWeight: 800 }}>Progress</span>
           {!confirm
             ? <button type="button" className="btn btn-quiet" onClick={() => setConfirm(true)}>Start over</button>
-            : <div className="panel panel-warn"><b>Start over?</b>This clears every level, incident and launch on this computer. It cannot be undone.<div className="row" style={{ marginTop: 10 }}><button type="button" className="btn btn-ink" onClick={onReset}>Clear and start over</button><button type="button" className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep my progress</button></div></div>}
+            : <div className="panel panel-warn"><b>Start over?</b>This clears every level, incident and launch on this device. It cannot be undone.<div className="row" style={{ marginTop: 10 }}><button type="button" className="btn btn-ink" onClick={onReset}>Clear and start over</button><button type="button" className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep my progress</button></div></div>}
         </div>
       </div>
     </dialog>

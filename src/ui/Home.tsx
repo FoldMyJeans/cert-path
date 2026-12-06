@@ -13,13 +13,13 @@ export function Home({ s, unit, onStart, onPath }: { s: GameState; unit: Unit; o
     <div className="wrap">
       <section className="play" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', alignItems: 'center', minHeight: '68vh' }}>
         <div className="stack" style={{ gap: 22, maxWidth: 560 }}>
-          <span className="kicker">A study game for data engineering</span>
+          <span className="kicker">Unofficial study game for the Google Cloud Professional Data Engineer exam</span>
           <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(34px, 4.2vw, 56px)' }}>Learn data engineering by running a company's data.</h1>
           <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>Ottero sells, ships, banks and plays, and its data keeps breaking. You find the cause, fix it, and build the systems behind it. Every design you launch is scored against every design that could have worked.</p>
           {!s.onboarded ? (
             <div className="stack" style={{ gap: 10, alignItems: 'flex-start' }}>
               <button type="button" className="btn btn-primary" style={{ minHeight: 56, fontSize: 20, padding: '0 28px' }} onClick={onStart}>Open your first incident</button>
-              <span className="small">About 2 minutes. No sign up. No cloud knowledge needed.</span>
+              <span className="small">About 2 minutes. No sign up. No cloud knowledge needed: tap any underlined word for its meaning.</span>
             </div>
           ) : (
             <div className="card stack" style={{ gap: 10 }}>
