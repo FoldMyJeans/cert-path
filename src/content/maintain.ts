@@ -110,7 +110,7 @@ const orchestrate: Idea = {
     phrases: [
       { id: 'steps', text: 'six steps', owner: 'job', why: 'Many steps across services: a pipeline to orchestrate, not one query.' },
       { id: 'waits', text: 'step needs the one before it to succeed', owner: 'job', alt: 'dana', why: 'Dependencies between tasks are what a DAG describes.' },
-      { id: 'random', text: 'lands at a random time each night', owner: 'dana', why: 'Fixed times cannot wait for it. A sensor can.' },
+      { id: 'random', text: 'lands at a random time each night', owner: 'job', alt: 'dana', why: 'Fixed times cannot wait for it. A sensor can.' },
       { id: 'laptops', text: 'works on Linux laptops', owner: null, why: 'Laptops do not change what runs the pipeline.' },
       { id: 'lyon', text: 'sits in Lyon', owner: null, why: 'Where the team sits does not change the design.' },
     ],
@@ -128,7 +128,7 @@ const capacity: Idea = {
   part: 'a reservation for the invoice build',
   attempt: {
     key: 'capacity-b',
-    setup: 'Morris\'s invoice build shares one Enterprise edition reservation with 80 analysts. On busy nights their queries take the slots, and invoices finish after the 7 am deadline.',
+    setup: 'Morris\'s invoice build shares one Enterprise edition reservation with 80 analysts. On busy nights their queries take the slots, and invoices finish after the 7 am deadline. Finance wants the analysts\' bill to stay predictable.',
     ask: 'What do you change?',
     before: slots('One reservation', '500 slots', 'Invoice build', 'done 8:40 am', 'bad', '80 analysts', 'busy all night', 'warn'),
     options: [
@@ -331,7 +331,7 @@ const recover: Idea = {
       before: chain([['old_rates', 'deleted 10 days ago'], ['Finance', 'needs it']], 'bad'),
       options: [
         { id: 'timetravel', label: 'Copy it back with time travel', consequence: 'The window closed 3 days ago.', sim: chain([['Time travel', 'window closed'], ['Finance', 'nothing']], 'bad') },
-        { id: 'support', label: 'Not yet: ask Cloud Customer Care for a fail-safe recovery', consequence: 'Fail-safe keeps deleted data 7 more days. Customer Care grants access, then you copy it back.', sim: chain([['Fail-safe', 'day 3 of 7'], ['Customer Care'], ['Finance', 'restored']], 'good') },
+        { id: 'support', label: 'Ask Cloud Customer Care for a fail-safe recovery', consequence: 'Fail-safe keeps deleted data 7 more days. Customer Care grants access, then you copy it back.', sim: chain([['Fail-safe', 'day 3 of 7'], ['Customer Care'], ['Finance', 'restored']], 'good') },
         { id: 'gone', label: 'Yes, it is gone for good', consequence: 'Not for 4 more days: fail-safe still holds it.', sim: chain([['old_rates'], ['Finance', 'gives up']], 'bad') },
       ],
       correct: 'support', why: 'After the time travel window comes a 7 day fail-safe period. Only Cloud Customer Care can open it. After that, nothing can.' },
@@ -502,7 +502,7 @@ const peaks: Record<string, Level['peak']> = {
   'maintain-4': {
     by: 'theo', title: 'The undo button',
     text: 'A script truncates the rates table at 11 am. By 11:20 the rates are back as of 10:59, and the noon billing run never notices.',
-    sim: chain([['rates', 'truncated 11 am'], ['Time travel', 'as of 10:59'], ['rates', 'restored 11:20']], 'good', 'Twenty minutes, no backup needed.'),
+    sim: chain([['rates', 'truncated 11 am'], ['Time travel', 'as of 10:59'], ['rates', 'restored 11:20']], 'good', 'Twenty minutes, inside the 7-day window.'),
   },
 };
 
@@ -528,7 +528,7 @@ function maintainCloud(done: string[], launched: boolean): { title: string; sim:
       e('o', 'b', l1 ? 2 : 0, l1 ? 'good' : 'idle'),
       e('b', 'i', l1 && l2 ? 2 : 0, l1 && l2 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs here now.' : undefined,
+    log: launched ? 'Your launch runs on what your levels built.' : undefined,
   };
   const safety: Sim = {
     nodes: [

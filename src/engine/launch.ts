@@ -85,6 +85,9 @@ export interface Score {
   cheaperThan: number;
 }
 
+/** How a bill reads in a sentence: "a month", or "in the first month" when it holds one-off costs. */
+export const per = (spec: LaunchSpec) => (spec.oneOff ? 'in the first month' : 'a month');
+
 export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   const p = normalise(spec, raw);
   const v = spec.judge(p);
@@ -93,9 +96,9 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   const hint = spec.cheapHint?.(p, sp.par) ?? null;
   let cheapWhy: string;
   if (!works) cheapWhy = 'Money only counts once it works for Dana.';
-  else if (!within) cheapWhy = `${usd(v.bill)} a month, over the ${usd(spec.budget)} budget.${hint ? ` ${hint}` : ''}`;
-  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} a month, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
-  else cheapWhy = `${usd(v.bill)} a month, under ${usd(spec.budget)}. Par is ${usd(sp.par)}.${hint ? ` ${hint}` : ''}`;
+  else if (!within) cheapWhy = `${usd(v.bill)} ${per(spec)}, over the ${usd(spec.budget)} budget.${hint ? ` ${hint}` : ''}`;
+  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
+  else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Par is ${usd(sp.par)}.${hint ? ` ${hint}` : ''}`;
   const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe];
   const passed = marks.filter(Boolean).length;
   const more = sp.all.filter(d => d.v.bill > v.bill).length;

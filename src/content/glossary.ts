@@ -45,6 +45,7 @@ export const glossary: Record<string, string> = {
   'BI Engine': 'Memory BigQuery reserves to answer dashboard queries fast.',
   'row-level access policy': 'A rule on a table: who may see which rows (BigQuery row-level security).',
   'policy tag': 'A label on a column that decides who may read it.',
+  'policy tags': 'Labels on columns that decide who may read them.',
   'authorized view': 'A view allowed to read tables its users cannot, so they see only what it returns.',
   'BigQuery ML': 'Training and using models with SQL, inside BigQuery.',
   'Agent Platform': 'Google\'s platform for building and running your own AI and ML models (formerly Vertex AI).',
@@ -105,6 +106,12 @@ export const glossary: Record<string, string> = {
   'data lineage': 'A record of which tables and jobs a piece of data came through.',
   'data quality scan': 'Rules checked against a table on a schedule, such as no empty IDs.',
   'data profiling': 'Statistics about each column: how many empty, how many distinct, what range.',
+  'Interconnect': 'Short for Cloud Interconnect: a private, fast link between a company\'s data centre and Google.',
+  'remote function': 'A BigQuery function whose code runs outside BigQuery, for example in Cloud Run, called from SQL.',
+  'unacked': 'Pulled or waiting, but not yet acknowledged, so Pub/Sub will send it again.',
+  'infoType': 'A kind of sensitive data Sensitive Data Protection knows how to find, like a card number or a phone number.',
+  'aspect': 'A labelled set of facts attached to a table in Knowledge Catalog, like "trusted data: yes, owner: Sales Ops".',
+  'par': 'The cheapest design that passes all four checks. Matching it is the best possible launch.',
 };
 
 const keys = Object.keys(glossary).sort((a, b) => b.length - a.length);

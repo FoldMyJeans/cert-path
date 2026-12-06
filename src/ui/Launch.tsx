@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LaunchSpec, Picks, Unit } from '../engine/types';
-import { complete, needed, normalise, sameDesign, score, space, usd, type Score } from '../engine/launch';
+import { complete, needed, normalise, per, sameDesign, score, space, usd, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, Check } from './Cast';
@@ -10,7 +10,7 @@ import { ShareDialog } from './Share';
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
-  const W = 680, H = 290, L = 140, R = 16, T = 12, B = 34;
+  const W = 680, H = 290, L = 132, R = 28, T = 16, B = 34;
   const maxBill = Math.max(...sp.all.map(d => d.v.bill)) + 20;
   const lh = (H - T - B) / lanes.length;
   const x = (b: number) => L + (b / maxBill) * (W - L - R);
@@ -28,7 +28,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const me = dots.find(d => d.mine);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
-      aria-label={`Every one of the ${sp.all.length} designs by monthly bill and ${spec.laneAxis}. ${sp.best.length} pass all four checks; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
+      aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass all four checks; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
@@ -36,7 +36,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
         </g>
       ))}
       {ticks(maxBill).map(v => (
-        <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v.toLocaleString('en-US')}</text>
+        <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v >= 1000 ? `${v / 1000}k` : v}</text>
       ))}
       {dots.map((o, i) => (
         <circle key={i} cx={o.cx} cy={o.cy} r={o.d.all4 && o.d.v.bill === sp.par ? 7 : 5} fill={o.d.all4 ? '#22915A' : o.d.works ? '#8FB4F5' : '#D5DAE1'} />
@@ -106,9 +106,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
   const summary = result
     ? result.passed === 4
       ? result.par
-        ? `${usd(result.v.bill)} a month: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
+        ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
         : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.`
-      : `${result.passed} of 4 checks at ${usd(result.v.bill)} a month. ${sp.best.length} of ${sp.all.length} designs pass all four. Change a part and launch again.`
+      : `${result.passed} of 4 checks at ${usd(result.v.bill)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass all four. Change a part and launch again.`
     : null;
 
   return (
@@ -123,10 +123,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
             <h1 className="h2" ref={h1} tabIndex={-1}>Build the whole pipeline, from blank</h1>
           </div>
         </div>
-        {first && <span className="chip">First launch: {first.passed} of 4</span>}
+        {first && <span className="chip">First launch: {first.passed} of 4{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of 4` : ''}</span>}
       </div>
 
-      <div className="play" style={{ gridTemplateColumns: 'clamp(300px, 28vw, 380px) minmax(0, 1fr)' }}>
+      <div className="play launchplay">
         <aside className="card stack" style={{ order: 0 }}>
           <span className="kicker">{spec.kicker}</span>
           <span className="chip" style={{ alignSelf: 'flex-start' }}>Twist: {spec.twist}</span>
@@ -177,23 +177,23 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
               </div>
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 17 }}>Monthly bill <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
+              <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First-month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
               <button type="button" className="btn btn-primary" disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
             </div>
           </div>
 
           {result && revealed >= 4 && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
-              <span className="kicker">Every design that could be built, by monthly bill</span>
+              <span className="kicker">Every design that could be built, by {spec.oneOff ? 'first-month bill' : 'monthly bill'}</span>
               <p className="h2">{summary}</p>
-              <Chart spec={spec} mine={picks} />
+              <div className="chartscroll"><Chart spec={spec} mine={picks} /></div>
               <div className="row small" style={{ gap: 16 }}>
-                <span><Dot c="#22915A" /> passes all four (largest: par)</span>
+                <span><Dot c="#22915A" /> passes all four <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
                 <span><Dot c="#8FB4F5" /> works, but over budget or breaks Theo's rule</span>
                 <span><Dot c="#D5DAE1" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
-              <p className="small" style={{ margin: 0 }}>Cheaper than {cheaper} of {sp.all.length} designs. Your score stays your first launch{first ? `: ${first.passed} of 4` : ''}.</p>
+              <p className="small" style={{ margin: 0 }}>{result.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your first launch{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
               <div className="row">
                 {result.passed === 4 && <button type="button" className="btn btn-primary" onClick={() => setShare(true)}>Share</button>}
                 {!result.par && <button type="button" className={result.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === 4 ? 'Go for par' : 'Improve'}</button>}
@@ -208,10 +208,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
   );
 }
 
-/** Round dollar ticks, about six across the chart. */
+/** Round dollar ticks, about five across the chart. */
 function ticks(max: number): number[] {
-  const raw = max / 6;
-  const step = [50, 100, 200, 250, 500, 1000].find(x => x >= raw) ?? 1000;
+  const raw = max / 5;
+  const step = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find(x => x >= raw) ?? 10000;
   const out: number[] = [];
   for (let v = 0; v < max; v += step) out.push(v);
   return out;

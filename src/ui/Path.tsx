@@ -68,6 +68,12 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
   const [unitId, setUnitId] = useState(nx.unit.id);
   const unit = course.units.find(u => u.id === unitId) ?? nx.unit;
   useEffect(() => { h1.current?.focus(); cur.current?.scrollIntoView({ block: 'center' }); }, []);
+  // On a phone the tabs scroll sideways: keep the selected one in view, without moving the page.
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = tabs.current, tab = box?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (box && tab) box.scrollLeft = tab.offsetLeft - box.offsetLeft - 8;
+  }, [unitId]);
   const st = streak(s, now);
   const doneCount = unit.levels.filter(l => s.levelsDone.includes(l.id)).length;
   const r = rec(s, unit.id);
@@ -96,7 +102,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         </div>
       </div>
       {course.units.length > 1 && (
-        <div className="units" role="tablist" aria-label="Units">
+        <div className="units" role="tablist" aria-label="Units" ref={tabs}>
           {course.units.map((u, k) => {
             const open = unitOpen(s, course, u.id);
             const finished = rec(s, u.id).tries > 0;
@@ -167,7 +173,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           </div>
           {here ? (
             <button type="button" className="btn btn-primary btn-wide" onClick={go}>
-              {nx.kind === 'launch' ? (launched ? 'Improve your launch' : 'Start the launch') : doneCount ? 'Continue' : 'Start'}
+              {nx.kind === 'launch' ? (launched ? (r.par ? 'Replay the launch' : r.bestPassed === 4 ? 'Go for par' : 'Improve your launch') : 'Start the launch') : doneCount ? 'Continue' : 'Start'}
             </button>
           ) : (
             <button type="button" className="btn btn-quiet btn-wide" onClick={() => setUnitId(nx.unit.id)}>Back to {nx.unit.title}, where you are now</button>
@@ -181,7 +187,10 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           <Cloud unit={unit} done={s.levelsDone} launched={launched} />
           <div className="card">
             <Speech who={launchNext ? 'priya' : 'dana'} text={launchNext
-              ? (launched ? 'It runs. If you think it can be cheaper without being worse, show me.' : unit.launchLine)
+              ? (launched
+                ? r.par ? 'Par. Nothing that passes all four costs less. Signed.'
+                  : r.bestPassed === 4 ? 'It passes all four. One design costs less and still passes. Find it and I will sign.' : 'Some checks still fail. Fix those first, then we talk about money.'
+                : unit.launchLine)
               : s.levelsDone.length === 0 ? 'Welcome to Morris. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
                 : 'Good. Every part you build stays running in Morris\'s cloud.'} />
           </div>

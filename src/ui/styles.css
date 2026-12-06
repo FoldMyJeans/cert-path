@@ -57,8 +57,11 @@ h1:focus { outline: none; }
 /* Level and game layout: diagram left, play right */
 .play { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 480px); gap: clamp(16px, 2vw, 28px); align-items: start; }
 .play > .stage { position: sticky; top: 12px; }
+.play.homeplay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; min-height: 68vh; }
+.play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); }
 @media (max-width: 1023px) {
-  .play { grid-template-columns: 1fr; }
+  .play, .play.launchplay, .play.homeplay { grid-template-columns: minmax(0, 1fr); }
+  .play.homeplay { min-height: 0; }
   .play > .stage { position: static; }
 }
 
@@ -170,6 +173,9 @@ h1:focus { outline: none; }
 .check[data-ok='false'] { background: var(--red-surface); }
 .check .why { font-size: 15px; line-height: 22px; color: var(--body); }
 .bill { font-variant-numeric: tabular-nums; }
+/* The results chart keeps readable labels on phones and scrolls sideways instead of shrinking. */
+.chartscroll { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; }
+.chartscroll > svg { min-width: 600px; }
 
 /* Dialog */
 dialog { border: 0; border-radius: 24px; padding: 0; max-width: min(640px, calc(100vw - 32px)); width: 100%; box-shadow: 0 20px 60px rgba(22, 24, 29, 0.25); }
@@ -221,4 +227,5 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .unit-tab[aria-selected="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .unit-tab[data-open="false"] .t { color: var(--locked); }
 .unit-tab:hover { border-color: var(--line-strong); }
+@media (max-width: 700px) { .unit-tab { flex: 0 0 auto; min-width: 136px; } }
 .unit-tab[aria-selected="true"]:hover { border-color: var(--ink); }

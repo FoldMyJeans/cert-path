@@ -1,4 +1,4 @@
-import { usd } from '../engine/launch';
+import { per, usd } from '../engine/launch';
 import { useEffect, useRef, useState } from 'react';
 import type { Unit } from '../engine/types';
 import type { Score } from '../engine/launch';
@@ -45,8 +45,8 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillText('checks passed on the first launch', x, 1050);
   g.fillStyle = '#C9CFD8'; g.font = font(500, 30);
   const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i]);
-  g.fillText(first.passed === 4 ? `${usd(bill)} a month. ${f.passing} of ${f.total} designs pass; ${bill === f.par ? 'this one is par.' : `par is ${usd(f.par)}.`}` : `Missed ${missed.join(' and ')} on the first try; fixed on the next.`, x, 1100);
-  g.fillText('Map update target 10 s · game price model', x, 1145);
+  g.fillText(first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; ${bill === f.par ? 'this one is par.' : `par is ${usd(f.par)}.`}` : `Missed ${missed.join(' and ')} on the first try; fixed on the next.`, x, 1100);
+  g.fillText('Bills from the game\'s price model, not quotes', x, 1145);
 
   g.fillStyle = '#2B2F37'; g.fillRect(x, 1210, W - 2 * x, 2);
   g.fillStyle = '#A3AAB5'; g.font = font(500, 26);

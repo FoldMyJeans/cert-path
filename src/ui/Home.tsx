@@ -10,6 +10,7 @@ import { fmtDay, verdict } from './Exam';
 
 export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
   const v = verdict(plan, minutesLeft(s, course), paceMinutes(s, now));
+  const allDone = s.levelsDone.length >= levelsOf(course).length && course.units.every(u => rec(s, u.id).tries > 0);
   const unit = course.units[0];
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
@@ -18,7 +19,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
     edges: before.edges.map(e => ({ ...e, tone: undefined })) };
   return (
     <div className="wrap">
-      <section className="play" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', alignItems: 'center', minHeight: '68vh' }}>
+      <section className="play homeplay">
         <div className="stack" style={{ gap: 22, maxWidth: 560 }}>
           <span className="kicker">Unofficial study game for the Google Cloud Professional Data Engineer exam</span>
           <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(34px, 4.2vw, 56px)' }}>Learn data engineering by running a company's data.</h1>
@@ -31,7 +32,14 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           ) : (
             <div className="card stack" style={{ gap: 10 }}>
               <span className="small" style={{ fontWeight: 650 }}>{course.title} · all five exam sections</span>
-              <span className="h2">{s.levelsDone.length} of {levelsOf(course).length} levels, {course.units.filter(u => rec(s, u.id).tries).length} of {course.units.length} launches</span>
+              {allDone ? (
+                <>
+                  <span className="h2">Every level and every launch is done.</span>
+                  <span className="small">{course.units.filter(u => rec(s, u.id).par).length} of {course.units.length} launches at par. On call keeps every idea fresh until exam day.</span>
+                </>
+              ) : (
+                <span className="h2">{s.levelsDone.length} of {levelsOf(course).length} levels, {course.units.filter(u => rec(s, u.id).tries).length} of {course.units.length} launches</span>
+              )}
               {oncall > 0 && <span className="small" style={{ fontWeight: 650, color: 'var(--red-text)' }}>On call: {oncall} incident{oncall === 1 ? '' : 's'} waiting</span>}
               {s.examDay && plan.status !== 'after' && <span style={{ fontSize: 13, fontWeight: 650, color: v.tone === 'good' ? 'var(--green-text)' : v.tone === 'warn' ? '#6B4A00' : 'var(--muted)' }}>Exam {fmtDay(s.examDay)}. {v.text}</span>}
               <button type="button" className="btn btn-primary" onClick={onPath}>Continue</button>

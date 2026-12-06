@@ -3,6 +3,7 @@ import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engi
 import type { Confidence } from '../engine/recall';
 import { orderFor } from '../engine/launch';
 import { Gloss } from './Gloss';
+import { define, termPattern } from '../content/glossary';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
@@ -16,6 +17,12 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
 }) {
   const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
+  // Option labels are buttons, so terms in them cannot be tapped in place. List them once below instead.
+  const terms = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const o of ordered) for (const m of o.label.matchAll(termPattern)) if (define(m[0]) && !seen.has(m[0].toLowerCase())) seen.set(m[0].toLowerCase(), m[0]);
+    return [...seen.values()];
+  }, [ordered]);
   return (
     <div className="opts" role="group" aria-label="Options">
       {ordered.map((o, i) => {
@@ -36,6 +43,7 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
           </button>
         );
       })}
+      {!committed && terms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={terms.join(', ')} /></p>}
     </div>
   );
 }
@@ -284,6 +292,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
           <>
             <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
               <b>{found} of {need} found{extra ? `, ${extra} that ${extra > 1 ? 'were' : 'was'} just detail` : ''}{found ? (ownersRight === found ? ', every owner right' : `, ${ownersRight} with the right owner`) : ''}</b>
+              {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
               {clue.verdict}
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
@@ -292,7 +301,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                 const ok = !!p.owner;
                 return (
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-                    <span style={{ marginTop: 2 }}>{ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
+                    <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
                       <strong>“{p.text}”</strong> {ok ? `decides it. That is ${concern[p.owner!]}: ${ownerName(p.owner!)}${p.alt ? ` (or ${ownerName(p.alt)})` : ''}` : 'is just detail'}{picked && !ok ? ', you picked it' : ''}{!picked && ok ? ', you missed it' : ''}{picked && ok && !ownerOk(p.id) ? `, you said ${ownerName(own[p.id])}` : ''}. {p.why}
                     </span>

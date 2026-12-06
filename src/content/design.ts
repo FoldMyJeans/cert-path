@@ -28,7 +28,7 @@ const keys: Idea = {
   attempt: {
     key: 'keys-c',
     setup: 'Morris Bank is moving card data into BigQuery. The regulator says the bank must control the encryption keys: rotate them on its own schedule, and be able to make the data unreadable by turning a key off.',
-    ask: 'What protects the datasets?',
+    ask: 'What meets the regulator with the least to buy and run?',
     before: guard('card data', 'BigQuery', 'Encryption', 'Google-managed keys', 'Regulator', 'not satisfied', 'warn'),
     options: [
       { id: 'default', label: 'Nothing extra: BigQuery encrypts all data at rest by default',
@@ -284,7 +284,7 @@ const govern: Idea = {
     ],
     correct: 'catalog',
     runnerUp: 'profile',
-    why: 'Finding the right data is search and shared meaning: a catalog with a business glossary. Profiles, quality scans and lineage describe data once you have it.',
+    why: 'Finding the right data is search and shared meaning: a catalog with a business glossary. Profiles give statistics, quality scans check rules, and lineage traces a number back to its sources. None of them tells an analyst which table to use.',
   },
   incidents: [
     { id: 'gov-lineage', from: 'theo', report: 'A board dashboard shows a wrong total. Theo needs every upstream table and job that feeds it, end to end.',
@@ -370,6 +370,7 @@ const launch: LaunchSpec = {
     theo: 'Keys the bank controls, and no card number reaches an analyst.',
   },
   budget: 5200,
+  oneOff: true,
   columns: [
     { key: 'move', title: 'Move the card history', options: [
       { id: 'cp', name: 'Copy with gcloud storage from one admin\'s desktop, over the office\'s 100 Mbps line', short: 'Desktop copy', desc: 'No setup. One machine, one slow line.', cost: 0, managed: 1 },
@@ -419,8 +420,8 @@ const launch: LaunchSpec = {
   sim: (p, v) => bankSim(p, v),
   laneAxis: 'what the regulator and the analysts get',
   lanes: [
-    { id: 'ok', label: 'Moved, live, protected', test: v => v.lane === 'ok' },
-    { id: 'exposed', label: 'Moved, not protected', test: v => v.lane === 'exposed' },
+    { id: 'ok', label: 'Moved, safe', test: v => v.lane === 'ok' },
+    { id: 'exposed', label: 'Not protected', test: v => v.lane === 'exposed' },
     { id: 'slow', label: 'Too slow', test: v => v.lane === 'slow' },
     { id: 'broken', label: 'Missing data', test: v => v.lane === 'broken' },
   ],
@@ -454,7 +455,7 @@ const peaks: Record<string, Level['peak']> = {
   },
   'design-3': {
     by: 'dana', title: 'Delivery day',
-    text: 'The appliance arrives at Google eleven days after it left. 300 TB land in Cloud Storage, checked file by file, months ahead of the nine-month upload estimate.',
+    text: 'Three weeks after the order, the appliance reaches Google. Ten business days later 300 TB sit in Cloud Storage, checked file by file, months ahead of the nine-month upload estimate.',
     sim: move('Data centre', '300 TB', 'Transfer Appliance', 'arrived', 'Cloud Storage', 'all files checked', 'good', 'Transfer complete.'),
   },
   'design-4': {
@@ -478,7 +479,7 @@ function designCloud(done: string[], launched: boolean): { title: string; sim: S
     nodes: [
       n('h', 'Freight archive', '300 TB'),
       n('m', 'Transfer Appliance', l3 ? 'delivered' : 'not used', l3 ? 'good' : undefined, !l3),
-      n('b', 'BigQuery', l1 ? 'CMEK, bank keys' : 'Google-managed keys', l1 ? 'good' : 'warn'),
+      n('b', 'BigQuery', l1 ? 'CMEK, bank keys' : 'card data', l1 ? 'good' : undefined),
       n('d', 'Sensitive Data Protection', l2 ? 'numbers replaced' : 'not set', l2 ? 'good' : undefined, !l2),
       n('c', 'Knowledge Catalog', l4 ? 'one certified table' : 'not set', l4 ? 'good' : undefined, !l4),
     ],
@@ -488,7 +489,7 @@ function designCloud(done: string[], launched: boolean): { title: string; sim: S
       e('b', 'd', l2 ? 2 : 0, l2 ? 'good' : 'idle'),
       e('b', 'c', l4 ? 2 : 0, l4 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs here now.' : undefined,
+    log: launched ? 'Your launch runs on what your levels built.' : undefined,
   };
   return [{ title: 'Morris on Google Cloud', sim: bank }];
 }

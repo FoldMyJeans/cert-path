@@ -6,7 +6,7 @@ export const cast: Record<Speaker, { name: string; role: string; fg: string; bg:
   dana: { name: 'Dana', role: 'CEO', fg: '#4338CA', bg: '#E0E7FF', wants: 'fast' },
   priya: { name: 'Priya', role: 'CFO', fg: '#9D2E6B', bg: '#F9E3EF', wants: 'cheap' },
   theo: { name: 'Theo', role: 'Security', fg: '#334155', bg: '#E2E8F0', wants: 'locked down' },
-  job: { name: 'The job', role: 'What the business needs', fg: '#16181D', bg: '#EEF1F5', wants: 'it works' },
+  job: { name: 'The job', role: 'what the business needs', fg: '#16181D', bg: '#EEF1F5', wants: 'it works' },
   ops: { name: 'On call', role: 'Morris operations', fg: '#16181D', bg: '#EEF1F5', wants: '' },
 };
 

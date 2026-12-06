@@ -152,6 +152,8 @@ export interface LaunchSpec {
   checks: { job: string; dana: string; priya: string; theo: string };
   /** Priya's monthly budget. Several designs fit under it; the cheapest of those is par. */
   budget: number;
+  /** Bills hold one-off costs (a move, a transfer), so they read as the first month, not every month. */
+  oneOff?: boolean;
   columns: LaunchColumn[];
   /** Columns that are not used for these picks (for example no writer when Pub/Sub writes itself). */
   unused(p: Picks): string[];

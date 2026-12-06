@@ -525,7 +525,7 @@ function storeCloud(done: string[], launched: boolean): { title: string; sim: Si
       e('sc', 'db', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
       e('db', 'pg', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs here now.' : undefined,
+    log: launched ? 'Your launch runs on what your levels built.' : undefined,
   };
   return [{ title: 'Morris Freight, ping history', sim: history }, { title: 'Morris Freight, parcels', sim: parcels }];
 }

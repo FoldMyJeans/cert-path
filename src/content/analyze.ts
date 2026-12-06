@@ -98,7 +98,7 @@ const rowsec: Idea = {
   facts: ['F32', 'F34', 'F35', 'F36'],
   part: 'a row-level access policy per shipper on parcels',
   attempt: {
-    setup: 'The portal opens to Morris Freight\'s 200 shippers. Each logs in with their own Google account, and Data Studio queries the parcels table with each viewer\'s own credentials. Each shipper must see only their own parcels.',
+    setup: 'The portal opens to Morris Freight\'s 200 shippers. Each logs in with their own Google account, and Data Studio queries the parcels table with each viewer\'s own credentials. Some shippers will also query parcels with their own SQL. Each shipper must see only their own parcels.',
     ask: 'What do you set on parcels?',
     before: sim([n('t', 'parcels', '200 shippers'), n('r', 'Data Studio', 'viewer\'s credentials'), n('s', 'Each shipper', 'sees everything', 'bad')], [e('t', 'r', 2), e('r', 's', 2, 'bad')]),
     options: [
@@ -499,7 +499,7 @@ function analyzeCloud(done: string[], launched: boolean): { title: string; sim: 
       e('t', 'ml', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
       e('ml', 'p', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs here now.' : undefined,
+    log: launched ? 'Your launch runs on what your levels built.' : undefined,
   };
   const kestrel: Sim = {
     nodes: [

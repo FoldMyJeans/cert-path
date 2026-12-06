@@ -14,6 +14,8 @@ export interface LaunchRecord {
   best: Picks | null;
   bestPassed: number;
   tries: number;
+  /** Some launch hit par: all four checks at the lowest passing bill. Missing on saves from before it was kept. */
+  par?: boolean;
 }
 
 export interface GameEvent {
@@ -62,7 +64,7 @@ export function fresh(): GameState {
   };
 }
 
-export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0 });
+export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0, par: false });
 
 /** This unit's launch record, empty when never launched. */
 export function rec(s: GameState, unitId: string): LaunchRecord {
@@ -184,6 +186,7 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks): { sta
         best: better ? picks : L.best,
         bestPassed: Math.max(L.bestPassed, result.passed),
         tries: L.tries + 1,
+        par: !!L.par || result.par,
       } },
       ...played(s, now),
       events: log(s, now, 'launch', { unit: unit.id, picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
