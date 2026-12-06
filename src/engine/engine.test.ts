@@ -310,10 +310,11 @@ describe('store launch solver', () => {
 
 describe('recall', () => {
   const t0 = new Date('2026-12-05T10:00:00');
-  it('a learned idea is not due at once, and comes back early when nothing is due', () => {
+  it('a learned idea is not due at once, waits out the day, and comes back early on a later day', () => {
     const m = learn('fanout', t0, true);
     expect(isDue(m, t0)).toBe(false);
-    const pick = pickIncident([m], t0);
+    expect(pickIncident([m], new Date('2026-12-05T10:10:00'))).toBeNull();
+    const pick = pickIncident([m], new Date('2026-12-06T09:00:00'));
     expect(pick?.memory.ideaId).toBe('fanout');
     expect(pick?.due).toBe(false);
   });
@@ -329,9 +330,11 @@ describe('recall', () => {
 
   it('shows a fresh wording each time', () => {
     let s = finishLevel(fresh(), t0, 'ingest-1', 'fanout', true, 2, 2, 6);
-    const first = nextIncident(s, course, t0)!;
-    s = answerIncident(s, t0, 'fanout', first.variant.id, true, 'sure');
-    const second = nextIncident(s, course, t0)!;
+    expect(nextIncident(s, course, t0)).toBeNull();
+    const t1 = new Date('2026-12-06T10:00:00'), t2 = new Date('2026-12-09T10:00:00');
+    const first = nextIncident(s, course, t1)!;
+    s = answerIncident(s, t1, 'fanout', first.variant.id, true, 'sure');
+    const second = nextIncident(s, course, t2)!;
     expect(second.variant.id).not.toBe(first.variant.id);
   });
 });

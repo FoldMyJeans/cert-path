@@ -119,6 +119,7 @@ h1:focus { outline: none; }
 }
 .diagram .dfoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .diagram .log { flex: 1; margin: 0; padding: 8px 12px; background: #F3F5F8; border-radius: 8px; color: var(--body); }
+.stage { scroll-margin-top: 12px; }
 .node { transition: transform var(--t-move) var(--ease-out); }
 svg[data-still] .node { transition: none; }
 .node rect { transition: fill var(--t-quick), stroke var(--t-quick); }

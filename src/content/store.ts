@@ -508,7 +508,7 @@ const levels: Level[] = [
 ];
 
 /** Morris's cloud for this unit: the ping history and the parcel page, dashed until built. */
-function storeCloud(done: string[], launched: boolean): { title: string; sim: Sim }[] {
+function storeCloud(done: string[], _launched: boolean): { title: string; sim: Sim }[] {
   const has = (id: string) => done.includes(id);
   const l1 = has('store-1'), l2 = has('store-2'), l3 = has('store-3'), l4 = has('store-4');
   const history: Sim = {
@@ -534,7 +534,7 @@ function storeCloud(done: string[], launched: boolean): { title: string; sim: Si
       e('sc', 'db', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
       e('db', 'pg', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs on what your levels built.' : undefined,
+    log: undefined,
   };
   return [{ title: 'Morris Freight, ping history', sim: history }, { title: 'Morris Freight, parcels', sim: parcels }];
 }

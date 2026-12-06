@@ -490,7 +490,7 @@ const levels: Level[] = [
   { id: 'analyze-4', title: 'Outside the walls', hook: 'Kestrel wants its numbers in its own project. Live is fine. Loose copies are not.', hookBy: 'theo', symptom: 'A customer asking for your data', idea: sharing, peak: peaks['analyze-4'] },
 ];
 
-function analyzeCloud(done: string[], launched: boolean): { title: string; sim: Sim }[] {
+function analyzeCloud(done: string[], _launched: boolean): { title: string; sim: Sim }[] {
   const has = (id: string) => done.includes(id);
   const l1 = has('analyze-1'), l2 = has('analyze-2'), l3 = has('analyze-3'), l4 = has('analyze-4');
   const portal: Sim = {
@@ -508,7 +508,7 @@ function analyzeCloud(done: string[], launched: boolean): { title: string; sim: 
       e('t', 'ml', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
       e('ml', 'p', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs on what your levels built.' : undefined,
+    log: undefined,
   };
   const kestrel: Sim = {
     nodes: [

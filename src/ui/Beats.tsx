@@ -48,6 +48,18 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
   );
 }
 
+/** After a run, bring the diagram into view if it scrolled away (on a phone it sits above the options). */
+export function useRevealStage(key: string, active: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!active || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * 0.6) el.scrollIntoView({ block: 'start' });
+  }, [key]);
+  return ref;
+}
+
 function useKeys(map: Record<string, () => void>, on: boolean) {
   const ref = useRef(map);
   ref.current = map;
@@ -107,9 +119,10 @@ export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: stri
   }, true);
 
   const sim: Sim = !committed ? v.before : showRight ? right.sim : chosen!.sim;
+  const stage = useRevealStage(`${committed}-${showRight}`, committed);
   return (
     <div className="play">
-      <div className="stage">
+      <div className="stage" ref={stage}>
         <Diagram sim={sim} frames={[v.before, ...v.options.map(o => o.sim)]} label={`Morris's cloud. ${sim.log ?? ''}`} version={`${committed}-${showRight}`} />
       </div>
       <div className="card stack">
@@ -174,9 +187,10 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
     enter: () => { if (!ran && pick) run(); },
   }, true);
   const sim = !ran ? a.before : showRight ? right.sim : chosen!.sim;
+  const stage = useRevealStage(`${ran}-${showRight}`, ran);
   return (
     <div className="play">
-      <div className="stage">
+      <div className="stage" ref={stage}>
         <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Morris's cloud. ${sim.log ?? ''}`} version={`${ran}-${showRight}`} />
       </div>
       <div className="card stack">

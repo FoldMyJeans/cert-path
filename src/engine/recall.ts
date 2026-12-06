@@ -1,7 +1,8 @@
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from 'ts-fsrs';
 
 // FSRS stays hidden. The player never sees intervals; ideas simply come back as incidents.
-const scheduler = fsrs({ enable_fuzz: false, request_retention: 0.9 });
+// Whole days only: an idea never comes back minutes after you saw it, which felt like repetition in play.
+const scheduler = fsrs({ enable_fuzz: false, request_retention: 0.9, enable_short_term: false });
 
 export interface Memory {
   ideaId: string;
@@ -47,7 +48,9 @@ export function isDue(m: Memory, now: Date): boolean {
  * and FSRS handles an early review correctly.
  */
 export function pickIncident(memories: Memory[], now: Date, exclude: string[] = []): { memory: Memory; due: boolean } | null {
-  const pool = memories.filter(m => !exclude.includes(m.ideaId));
+  // An idea seen today waits for another day.
+  const today = (m: Memory) => !!m.card.last_review && new Date(m.card.last_review).toDateString() === now.toDateString();
+  const pool = memories.filter(m => !exclude.includes(m.ideaId) && !today(m));
   if (!pool.length) return null;
   const due = pool.filter(m => isDue(m, now)).sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due));
   if (due.length) return { memory: due[0], due: true };

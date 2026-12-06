@@ -1,7 +1,7 @@
 import type { Sim } from '../engine/types';
 
 /** Morris's cloud, one lane per business. Every part is dashed until the level that builds it is done. */
-export function cloudSims(done: string[], launched: boolean): { market: Sim; freight: Sim } {
+export function cloudSims(done: string[], _launched: boolean): { market: Sim; freight: Sim } {
   const has = (id: string) => done.includes(id);
   const l1 = has('ingest-1'), l2 = has('ingest-2'), l3 = has('ingest-3'), l4 = has('ingest-4');
   const market: Sim = {
@@ -30,7 +30,7 @@ export function cloudSims(done: string[], launched: boolean): { market: Sim; fre
       { from: 'pings', to: 'df', flow: l2 && l3 ? 2 : 0, tone: l2 && l3 ? 'good' : 'idle' },
       { from: 'df', to: 'bq', flow: live ? 2 : 0, tone: live ? 'good' : 'idle' },
     ],
-    log: launched ? 'Your launch runs on what your levels built.' : undefined,
+    log: undefined,
   };
   return { market, freight };
 }

@@ -20,7 +20,7 @@ export function verdict(p: PacePlan, left: number, perDay: number): { text: stri
   if (p.status === 'none') return { text: 'Pick a date to see your pace.', tone: 'plain' };
   if (p.status === 'after') return { text: 'That date has passed.', tone: 'plain' };
   if (p.status === 'final') return { text: 'Final review is on. Every idea you built comes back once in On call, weakest last.', tone: 'plain' };
-  if (left === 0) return { text: 'Path done. On call carries on until the exam.', tone: 'good' };
+  if (left === 0) return { text: 'You have played every level. Until the exam, On call brings each idea back just before you would forget it, and final review covers them all in the last days.', tone: 'good' };
   if (p.status === 'nopace') return { text: `No pace yet. Play a few more days and a pace check shows here. ${p.need} min a day finishes in time.`, tone: 'plain' };
   if (p.status === 'ontrack') return { text: `On pace. At your ${perDay} min a day you finish the path before final review starts.`, tone: 'good' };
   return (p.need ?? 0) > 45
@@ -76,12 +76,15 @@ export function ExamDialog({ s, course, now, onSave, onClose }: {
         {day && p.status !== 'none' && (
           <div className="stats">
             <div><b>{p.daysLeft}</b><span>day{p.daysLeft === 1 ? '' : 's'} until the exam</span></div>
-            <div><b>{mins(left)}</b><span>left to play on this path</span></div>
-            <div><b>{p.status === 'final' || left === 0 ? '0 min' : `${p.need} min`}</b><span>a day to finish in time</span></div>
+            {left === 0
+              ? <div><b>Every level</b><span>played; On call from here</span></div>
+              : <>
+                <div><b>{mins(left)}</b><span>left to play on this path</span></div>
+                <div><b>{p.status === 'final' ? '0 min' : `${p.need} min`}</b><span>a day to finish in time</span></div>
+              </>}
           </div>
         )}
         <div className={`panel ${v.tone === 'good' ? 'panel-good' : v.tone === 'warn' ? 'panel-warn' : 'panel-plain'}`} role="status">{v.text}</div>
-        <span className="small">The plan covers the units in this preview only.</span>
         <div className="row">
           <button type="button" className="btn btn-primary" onClick={save} disabled={day === (s.examDay ?? '')}>Save</button>
           <button type="button" className="btn btn-quiet" onClick={() => ref.current?.close()}>Cancel</button>

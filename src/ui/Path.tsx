@@ -187,7 +187,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             <h2 className="h2">Morris's cloud</h2>
             <span className="small">Dashed until you build it</span>
           </div>
-          <Cloud unit={unit} done={s.levelsDone} launched={launched} />
+          <Cloud unit={unit} done={s.levelsDone} launched={launched} design={r.best ?? r.last} />
           <div className="card">
             <Speech who={launchNext ? 'priya' : 'dana'} text={launchNext
               ? (launched

@@ -481,7 +481,7 @@ const levels: Level[] = [
   { id: 'design-4', title: 'Which table?', hook: 'Three dashboards, three revenue numbers. Which one do I give the board?', hookBy: 'dana', symptom: 'Three answers to one question', idea: govern, peak: peaks['design-4'] },
 ];
 
-function designCloud(done: string[], launched: boolean): { title: string; sim: Sim }[] {
+function designCloud(done: string[], _launched: boolean): { title: string; sim: Sim }[] {
   const has = (id: string) => done.includes(id);
   const l1 = has('design-1'), l2 = has('design-2'), l3 = has('design-3'), l4 = has('design-4');
   const bank: Sim = {
@@ -498,7 +498,7 @@ function designCloud(done: string[], launched: boolean): { title: string; sim: S
       e('b', 'd', l2 ? 2 : 0, l2 ? 'good' : 'idle'),
       e('b', 'c', l4 ? 2 : 0, l4 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs on what your levels built.' : undefined,
+    log: undefined,
   };
   return [{ title: 'Morris on Google Cloud', sim: bank }];
 }

@@ -522,7 +522,7 @@ const levels: Level[] = [
   { id: 'maintain-4', title: 'Undo', hook: 'Somebody deleted three million invoices. Tell me we can get them back.', hookBy: 'theo', symptom: 'Three million rows gone', idea: recover, peak: peaks['maintain-4'] },
 ];
 
-function maintainCloud(done: string[], launched: boolean): { title: string; sim: Sim }[] {
+function maintainCloud(done: string[], _launched: boolean): { title: string; sim: Sim }[] {
   const has = (id: string) => done.includes(id);
   const l1 = has('maintain-1'), l2 = has('maintain-2'), l3 = has('maintain-3'), l4 = has('maintain-4');
   const billing: Sim = {
@@ -537,7 +537,7 @@ function maintainCloud(done: string[], launched: boolean): { title: string; sim:
       e('o', 'b', l1 ? 2 : 0, l1 ? 'good' : 'idle'),
       e('b', 'i', l1 && l2 ? 2 : 0, l1 && l2 ? 'good' : 'idle'),
     ],
-    log: launched ? 'Your launch runs on what your levels built.' : undefined,
+    log: undefined,
   };
   const safety: Sim = {
     nodes: [
