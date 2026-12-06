@@ -1,0 +1,39 @@
+import { useEffect, useRef } from 'react';
+import type { Unit } from '../engine/types';
+import type { GameState } from '../engine/game';
+import { Diagram } from './Diagram';
+
+export function Home({ s, unit, onStart, onPath }: { s: GameState; unit: Unit; onStart: () => void; onPath: () => void }) {
+  const h1 = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { h1.current?.focus(); }, []);
+  const before = unit.levels[0].idea.attempt.before;
+  const teaser = { ...before, nodes: before.nodes.map(n => (n.id === 'ship' || n.id === 'rew' ? { ...n, meter: '? orders', tone: undefined } : n)), log: undefined,
+    edges: before.edges.map(e => ({ ...e, tone: undefined })) };
+  return (
+    <div className="wrap">
+      <section className="play" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', alignItems: 'center', minHeight: '68vh' }}>
+        <div className="stack" style={{ gap: 22, maxWidth: 560 }}>
+          <span className="kicker">A study game for data engineering</span>
+          <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(34px, 4.2vw, 56px)' }}>Learn data engineering by running a company's data.</h1>
+          <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>Ottero sells, ships, banks and plays, and its data keeps breaking. You find the cause, fix it, and build the systems behind it. Every design you launch is scored against every design that could have worked.</p>
+          {!s.onboarded ? (
+            <div className="stack" style={{ gap: 10, alignItems: 'flex-start' }}>
+              <button type="button" className="btn btn-primary" style={{ minHeight: 56, fontSize: 20, padding: '0 28px' }} onClick={onStart}>Open your first incident</button>
+              <span className="small">About 2 minutes. No sign up. No cloud knowledge needed.</span>
+            </div>
+          ) : (
+            <div className="card stack" style={{ gap: 10 }}>
+              <span className="small" style={{ fontWeight: 650 }}>{unit.course} · Unit {unit.number}</span>
+              <span className="h2">{unit.title}: {s.levelsDone.length} of {unit.levels.length} levels{s.launch.tries ? `, launched ${s.launch.firstPassed} of 4` : ''}</span>
+              <button type="button" className="btn btn-primary" onClick={onPath}>Continue</button>
+            </div>
+          )}
+        </div>
+        <div className="stage" aria-hidden={false}>
+          <Diagram sim={teaser} label="Ottero Market. Checkout publishes orders. Shipping and Rewards read them. Their counts are unknown." />
+          <p className="small" style={{ margin: '10px 6px 0' }}>801 orders went in. Two apps say they each got about half. Nothing is down.</p>
+        </div>
+      </section>
+    </div>
+  );
+}

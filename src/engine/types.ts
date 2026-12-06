@@ -1,0 +1,165 @@
+// Content types. One idea per level, written in the format the game-design skill sets out.
+
+export type Owner = 'job' | 'dana' | 'priya' | 'theo';
+
+/** A picture of Ottero's cloud at one moment: what the diagram draws and what its counters say. */
+export interface Sim {
+  nodes: SimNode[];
+  edges: SimEdge[];
+  /** One line under the diagram, in the voice of a log or a dashboard. Optional. */
+  log?: string;
+}
+
+export interface SimNode {
+  id: string;
+  label: string;
+  /** Small caption under the label, for example "412 orders" or "$320 a month". */
+  meter?: string;
+  tone?: Tone;
+  /** Dashed until built: the signature motif. */
+  dashed?: boolean;
+}
+
+export interface SimEdge {
+  from: string;
+  to: string;
+  /** Packets per tick drawn on this edge. 0 means the edge is idle. */
+  flow?: number;
+  tone?: Tone;
+  label?: string;
+}
+
+export type Tone = 'good' | 'bad' | 'warn' | 'idle';
+
+export interface Choice {
+  id: string;
+  label: string;
+  /** Shown after the pick: what happened in the system. Present tense, one or two sentences. */
+  consequence: string;
+  sim: Sim;
+}
+
+/** Recall, shown as an incident. Several surface variants per idea so wording cannot be memorised. */
+export interface IncidentVariant {
+  id: string;
+  /** What is going wrong, as a report from the cast or a dashboard. The deciding constraint is under 25 words. */
+  report: string;
+  from: Owner | 'ops';
+  ask: string;
+  before: Sim;
+  options: Choice[];
+  correct: string;
+  why: string;
+}
+
+export interface Attempt {
+  /** The ask comes first. The player commits before any teaching. */
+  setup: string;
+  ask: string;
+  before: Sim;
+  options: Choice[];
+  correct: string;
+  runnerUp: string;
+  /** Why the right option beats the runner up. */
+  why: string;
+}
+
+export interface CluePhrase {
+  id: string;
+  text: string;
+  /** Owner when this phrase decides the design; null for a decoy. */
+  owner: Owner | null;
+  /** For a decider: what it rules in or out. For a decoy: why it does not decide. */
+  why: string;
+}
+
+export interface Clue {
+  /** The scenario with phrases marked as [[phraseId]]. Under 70 words. */
+  scenario: string;
+  phrases: CluePhrase[];
+  /** The design these phrases point to, said in one line after the reveal. */
+  verdict: string;
+}
+
+export interface Idea {
+  id: string;
+  /** One line: the idea itself. */
+  idea: string;
+  runnerUp: string;
+  facts: string[];
+  /** The part added to Ottero's cloud when the level is done. */
+  part: string;
+  incidents: IncidentVariant[];
+  attempt: Attempt;
+  clue: Clue;
+}
+
+export interface Level {
+  id: string;
+  title: string;
+  /** The cast line that opens the level. */
+  hook: string;
+  hookBy: Owner | 'ops';
+  idea: Idea;
+}
+
+export interface LaunchOption {
+  id: string;
+  name: string;
+  short: string;
+  desc: string;
+  /** Monthly cost in dollars, shown on the running bill. */
+  cost: number;
+  /** Rough "how managed" rank used by the bots: higher means more managed. */
+  managed?: number;
+  /** Rough "how broad" rank for access options: lower means less access. */
+  breadth?: number;
+}
+
+export interface LaunchColumn {
+  key: string;
+  title: string;
+  options: LaunchOption[];
+}
+
+export type Picks = Record<string, string | null>;
+
+export interface Verdict {
+  bill: number;
+  job: boolean;
+  jobWhy: string;
+  fast: boolean;
+  fastWhy: string;
+  /** Seconds from the end of the window to the result on the map. */
+  lagSeconds: number;
+  lag: string;
+  safe: boolean;
+  safeWhy: string;
+}
+
+export interface LaunchSpec {
+  brief: string;
+  checks: { job: string; dana: string; priya: string; theo: string };
+  columns: LaunchColumn[];
+  /** Columns that are not used for these picks (for example no writer when Pub/Sub writes itself). */
+  unused(p: Picks): string[];
+  judge(p: Picks): Verdict;
+  /** A sharper Priya line for a known costly choice. Optional. */
+  cheapHint?(p: Picks, cheapest: number): string | null;
+}
+
+export interface Unit {
+  id: string;
+  number: number;
+  title: string;
+  course: string;
+  levels: Level[];
+  launch: LaunchSpec;
+}
+
+export interface FactRow {
+  id: string;
+  claim: string;
+  source: string;
+  checked: string;
+}

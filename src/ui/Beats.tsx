@@ -1,0 +1,301 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
+import type { Confidence } from '../engine/recall';
+import { orderFor } from '../engine/launch';
+import { Diagram } from './Diagram';
+import { Avatar, cast, Check } from './Cast';
+import { useMotion } from './motion';
+
+const clock = (ms: number) => {
+  const s = Math.max(1, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer }: {
+  qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
+}) {
+  const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
+  return (
+    <div className="opts" role="group" aria-label="Options">
+      {ordered.map((o, i) => {
+        let state: string | undefined;
+        if (committed) {
+          if (o.id === pick) state = o.id === correct ? 'right' : 'wrong';
+          else if (o.id === correct && shownWrongAnswer) state = 'right';
+          else state = 'dim';
+        }
+        return (
+          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id} data-state={state} disabled={committed}
+            onClick={() => setPick(o.id)}>
+            <span className="mark" aria-hidden="true">
+              {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
+                : pick === o.id ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
+            </span>
+            <span>{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function useKeys(map: Record<string, () => void>, on: boolean) {
+  const ref = useRef(map);
+  ref.current = map;
+  useEffect(() => {
+    if (!on) return;
+    const f = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      const fn = ref.current[e.key.toLowerCase()];
+      if (fn) { e.preventDefault(); fn(); }
+    };
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  }, [on]);
+}
+
+export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string; label?: string }) {
+  const c = cast[who];
+  return (
+    <div className="speaker">
+      <Avatar who={who} size={52} />
+      <div>
+        <div className="who">{label ?? (who === 'ops' ? 'Incident report' : `${c.name}, ${c.role}`)}</div>
+        <p className="bubble">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
+
+export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: string; onDone: (correct: boolean, conf: Confidence) => void }) {
+  const { announce } = useMotion();
+  const [pick, setPick] = useState<string | null>(null);
+  const [conf, setConf] = useState<Confidence | null>(null);
+  const t0 = useRef(Date.now());
+  const [took, setTook] = useState(0);
+  const committed = conf !== null;
+  const correct = pick === v.correct;
+  const chosen = v.options.find(o => o.id === pick);
+  const right = v.options.find(o => o.id === v.correct)!;
+  const [showRight, setShowRight] = useState(false);
+
+  const commit = (c: Confidence) => {
+    if (!pick) return;
+    setConf(c);
+    setTook(Date.now() - t0.current);
+    const ok = pick === v.correct;
+    announce(ok ? `Resolved. ${chosen!.consequence}` : `Not this one. ${chosen!.consequence} The fix is: ${right.label}.`);
+  };
+  const ordered = orderFor(v.id, v.options);
+  useKeys({
+    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !committed && setPick(o.id)])),
+    s: () => !committed && commit('sure'),
+    n: () => !committed && commit('unsure'),
+  }, true);
+
+  const sim: Sim = !committed ? v.before : showRight ? right.sim : chosen!.sim;
+  return (
+    <div className="play">
+      <div className="stage">
+        <Diagram sim={sim} frames={[v.before, ...v.options.map(o => o.sim)]} label={`Ottero's cloud. ${sim.log ?? ''}`} version={`${committed}-${showRight}`} />
+      </div>
+      <div className="card stack">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <span className="chip" style={{ background: 'var(--red-surface)', borderColor: '#F5C7C2', color: 'var(--red-text)' }}>
+            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--red)' }} /> Incident
+          </span>
+          <span className="small">{why}</span>
+        </div>
+        <Speech who={v.from} text={v.report} />
+        <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}>{v.ask}</p>
+        <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={v.correct} shownWrongAnswer={committed && !correct} />
+        {!committed && (
+          <div className="stack" style={{ gap: 8 }}>
+            <span className="small">How sure are you? You answer first, then see it.</span>
+            <div className="row">
+              <button type="button" className="btn btn-primary" disabled={!pick} onClick={() => commit('sure')}>Sure</button>
+              <button type="button" className="btn btn-quiet" disabled={!pick} onClick={() => commit('unsure')}>Not sure</button>
+            </div>
+          </div>
+        )}
+        {committed && (
+          <div className="stack">
+            {correct ? (
+              <div className="panel panel-good"><b>Resolved in {clock(took)}</b>{chosen!.consequence} {v.why}</div>
+            ) : (
+              <div className="panel panel-warn">
+                <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>
+                {chosen!.consequence}
+                <span style={{ display: 'block', marginTop: 8 }}><strong>The fix:</strong> {right.label}. {v.why}</span>
+                {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
+              </div>
+            )}
+            <p className="small" style={{ margin: 0 }}>{correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Try it, then see it ----------
+
+export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a: Attempt; qkey: string; onDone: (correct: boolean) => void; runLabel?: string; title?: string }) {
+  const { announce } = useMotion();
+  const [pick, setPick] = useState<string | null>(null);
+  const [ran, setRan] = useState(false);
+  const [showRight, setShowRight] = useState(false);
+  const chosen = a.options.find(o => o.id === pick);
+  const right = a.options.find(o => o.id === a.correct)!;
+  const runner = a.options.find(o => o.id === a.runnerUp)!;
+  const correct = pick === a.correct;
+  const run = () => {
+    if (!pick) return;
+    setRan(true);
+    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not quite. ${chosen!.consequence}`);
+  };
+  const ordered = orderFor(qkey, a.options);
+  useKeys({
+    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !ran && setPick(o.id)])),
+    enter: () => { if (!ran && pick) run(); },
+  }, true);
+  const sim = !ran ? a.before : showRight ? right.sim : chosen!.sim;
+  return (
+    <div className="play">
+      <div className="stage">
+        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Ottero's cloud. ${sim.log ?? ''}`} version={`${ran}-${showRight}`} />
+      </div>
+      <div className="card stack">
+        {title && <span className="kicker">{title}</span>}
+        <p className="lead">{a.setup}</p>
+        <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}>{a.ask}</p>
+        <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />
+        {!ran && (
+          <>
+            <span className="small">Your first run is the one that counts. You see what it does either way.</span>
+            <button type="button" className="btn btn-primary btn-wide" disabled={!pick} onClick={run}>{runLabel}</button>
+          </>
+        )}
+        {ran && correct && (
+          <>
+            <div className="panel panel-good"><b>It works</b>{chosen!.consequence}<span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> {a.why}</span></div>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(true)}>Continue</button>
+          </>
+        )}
+        {ran && !correct && (
+          <>
+            <div className="panel panel-warn"><b>Not quite</b>{chosen!.consequence}</div>
+            {!showRight ? (
+              <button type="button" className="btn btn-ink btn-wide" autoFocus onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Run the fix</button>
+            ) : (
+              <>
+                <div className="panel panel-good"><b>{right.label}</b>{right.consequence}<span style={{ display: 'block', marginTop: 8 }}>{a.why}</span></div>
+                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Find the clue ----------
+
+const owners: Owner[] = ['job', 'dana', 'priya', 'theo'];
+
+export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number, total: number) => void }) {
+  const { announce } = useMotion();
+  const deciders = clue.phrases.filter(p => p.owner);
+  const need = deciders.length;
+  const [sel, setSel] = useState<string[]>([]);
+  const [own, setOwn] = useState<Record<string, Owner>>({});
+  const [checked, setChecked] = useState(false);
+  const toggle = (id: string) => {
+    if (checked) return;
+    setSel(s => (s.includes(id) ? s.filter(x => x !== id) : s.length >= need ? s : [...s, id]));
+  };
+  const ready = sel.length === need && sel.every(id => own[id]);
+  const found = sel.filter(id => clue.phrases.find(p => p.id === id)?.owner).length;
+  const ownersRight = sel.filter(id => { const p = clue.phrases.find(x => x.id === id)!; return p.owner && own[id] === p.owner; }).length;
+  const check = () => {
+    setChecked(true);
+    announce(`${found} of ${need} found. ${clue.verdict}`);
+  };
+
+  const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
+  const stateOf = (id: string) => {
+    if (!checked) return undefined;
+    const p = clue.phrases.find(x => x.id === id)!;
+    if (sel.includes(id)) return p.owner ? 'right' : 'wrong';
+    return p.owner ? 'missed' : undefined;
+  };
+  return (
+    <div className="play">
+      <div className="stage stack">
+        <div className="card stack">
+          <span className="kicker">Find the clue</span>
+          <p className="scenario">
+            {parts.map((t, i) => {
+              const m = /^\[\[(\w+)\]\]$/.exec(t);
+              if (!m) return <span key={i}>{t}</span>;
+              const p = clue.phrases.find(x => x.id === m[1])!;
+              return (
+                <button key={i} type="button" className="phrase" aria-pressed={sel.includes(p.id)} data-state={stateOf(p.id)} onClick={() => toggle(p.id)}>{p.text}</button>
+              );
+            })}
+          </p>
+        </div>
+      </div>
+      <div className="card stack">
+        {!checked ? (
+          <>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap the {need} phrase{need > 1 ? 's' : ''} that decide{need > 1 ? '' : 's'} the design. Then say whose concern each one is.</p>
+            <span className="small">{sel.length} of {need} picked{sel.length === need ? '. Tap a picked phrase to drop it.' : '.'}</span>
+            {sel.map(id => {
+              const p = clue.phrases.find(x => x.id === id)!;
+              return (
+                <div key={id} className="stack" style={{ gap: 8, paddingTop: 4 }}>
+                  <span style={{ fontWeight: 800 }}>“{p.text}” is a concern for</span>
+                  <div className="owners" role="group" aria-label={`Whose concern is ${p.text}`}>
+                    {owners.map(o => (
+                      <button key={o} type="button" className="owner" aria-pressed={own[id] === o} onClick={() => setOwn(s => ({ ...s, [id]: o }))}>
+                        <Avatar who={o} size={24} />{o === 'job' ? 'The job' : cast[o].name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            <button type="button" className="btn btn-primary btn-wide" disabled={!ready} onClick={check}>Check</button>
+          </>
+        ) : (
+          <>
+            <div className={`panel ${found === need ? 'panel-good' : 'panel-warn'}`}>
+              <b>{found} of {need} found{found === need && ownersRight === need ? ', every owner right' : found ? `, ${ownersRight} with the right owner` : ''}</b>
+              {clue.verdict}
+            </div>
+            <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
+              {clue.phrases.map(p => {
+                const picked = sel.includes(p.id);
+                const ok = !!p.owner;
+                return (
+                  <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
+                    <span style={{ marginTop: 2 }}>{ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
+                    <span style={{ fontSize: 15, lineHeight: '22px' }}>
+                      <strong>“{p.text}”</strong> {ok ? `decides it (${p.owner === 'job' ? 'the job' : cast[p.owner!].name})` : 'does not decide it'}{picked && !ok ? ', you picked it' : ''}{!picked && ok ? ', you missed it' : ''}{picked && ok && own[p.id] !== p.owner ? `, you said ${own[p.id] === 'job' ? 'the job' : cast[own[p.id]].name}` : ''}. {p.why}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(found, need)}>Continue</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

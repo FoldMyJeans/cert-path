@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Unit } from '../engine/types';
+import type { Score } from '../engine/launch';
+import { useMotion } from './motion';
+
+const W = 1080, H = 1350;
+
+function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number) {
+  const g = c.getContext('2d');
+  if (!g) return;
+  c.width = W; c.height = H;
+  g.fillStyle = '#16181D'; g.fillRect(0, 0, W, H);
+  const font = (w: number, s: number) => `${w} ${s}px Figtree, system-ui, sans-serif`;
+  const x = 88;
+  // logo: four dots, last one dashed
+  g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 14, 120); g.lineTo(x + 150, 120); g.stroke();
+  [0, 1, 2].forEach(i => { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + 14 + i * 44, 120, 14, 0, Math.PI * 2); g.fill(); });
+  g.setLineDash([8, 6]); g.strokeStyle = '#5B8EF0'; g.lineWidth = 5; g.fillStyle = '#16181D';
+  g.beginPath(); g.arc(x + 146, 120, 14, 0, Math.PI * 2); g.fill(); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#FFFFFF'; g.font = font(800, 40); g.fillText('cert path', x + 190, 134);
+
+  g.fillStyle = '#A3AAB5'; g.font = font(650, 30);
+  g.fillText('A data engineering study game · fictional company', x, 270);
+  g.fillStyle = '#FFFFFF'; g.font = font(800, 76);
+  ['I designed a live', 'truck tracking pipeline'].forEach((l, i) => g.fillText(l, x, 370 + i * 90));
+  g.fillStyle = '#C9CFD8'; g.font = font(500, 34);
+  ['400 trucks, a GPS ping every 5 seconds,', 'one average speed per truck per minute.'].forEach((l, i) => g.fillText(l, x, 570 + i * 50));
+
+  // pipeline strip
+  const parts = ['Pub/Sub', 'Dataflow', 'BigQuery'];
+  parts.forEach((p, i) => {
+    const bx = x + i * 310, by = 700;
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.beginPath(); g.roundRect(bx, by, 250, 96, 20); g.stroke();
+    g.fillStyle = '#FFFFFF'; g.font = font(800, 34); g.fillText(p, bx + 28, by + 60);
+    if (i < 2) { g.fillStyle = '#5B8EF0'; g.beginPath(); g.arc(bx + 280, by + 48, 9, 0, Math.PI * 2); g.fill(); }
+  });
+
+  // score
+  g.fillStyle = first.passed === 4 ? '#6FD39C' : '#FFFFFF'; g.font = font(800, 120);
+  g.fillText(`${first.passed} of 4`, x, 1000);
+  g.fillStyle = '#E4E8EE'; g.font = font(650, 32);
+  g.fillText('checks passed on the first launch', x, 1050);
+  g.fillStyle = '#C9CFD8'; g.font = font(500, 30);
+  const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i]);
+  g.fillText(first.passed === 4 ? `$${bill} a month, the only design of 63 that passes all four.` : `Missed ${missed.join(' and ')} on the first try; fixed on the next.`, x, 1100);
+  g.fillText('Map update target 10 s · game price model', x, 1145);
+
+  g.fillStyle = '#2B2F37'; g.fillRect(x, 1210, W - 2 * x, 2);
+  g.fillStyle = '#A3AAB5'; g.font = font(500, 26);
+  g.fillText(`${unit.course} path · Unofficial, not affiliated with Google`, x, 1262);
+}
+
+export function ShareDialog({ unit, first, bill, seat, onClose }: { unit: Unit; first: Score; bill: number; seat: string | null; onClose: () => void }) {
+  const { announce } = useMotion();
+  const ref = useRef<HTMLDialogElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const opener = useRef<Element | null>(document.activeElement);
+  const [text, setText] = useState(
+    `I designed a live truck tracking pipeline in a study game about data engineering: 400 trucks, a GPS ping every 5 seconds, one average speed per truck per minute on a live map.\n\n` +
+    `First launch: ${first.passed} of 4 checks (speed, cost, least access, and the job itself).${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
+    `Unofficial and not affiliated with Google. [game link]`,
+  );
+  const alt = `Dark card. "I designed a live truck tracking pipeline." Pub/Sub, Dataflow and BigQuery in a row. ${first.passed} of 4 checks passed on the first launch.`;
+
+  useEffect(() => {
+    const d = ref.current!;
+    d.showModal();
+    if (canvas.current) {
+      const f = document.fonts?.ready ?? Promise.resolve();
+      f.then(() => draw(canvas.current!, unit, first, bill));
+    }
+    const back = () => (opener.current as HTMLElement | null)?.focus?.();
+    return back;
+  }, [unit, first, bill]);
+
+  const [img, setImg] = useState<string | null>(null);
+  const download = () => {
+    const url = canvas.current!.toDataURL('image/png');
+    setImg(url);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cert-path-launch.png';
+    a.click();
+    announce('Image ready. If the download did not start, right-click the image and save it.');
+  };
+  const copy = async (s: string, what: string) => {
+    try { await navigator.clipboard.writeText(s); announce(`${what} copied`); } catch { announce(`Could not copy. Select the ${what.toLowerCase()} and copy it by hand.`); }
+  };
+
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="share-title" style={{ maxWidth: 'min(920px, calc(100vw - 32px))' }}>
+      <div className="stack" style={{ padding: 24 }}>
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <h2 className="h2" id="share-title">Share your launch</h2>
+          <button type="button" className="iconbtn" aria-label="Close" onClick={() => ref.current?.close()}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div className="row" style={{ alignItems: 'flex-start', gap: 20 }}>
+          <div style={{ width: 'min(324px, 100%)', flex: 'none' }}>
+            <canvas ref={canvas} width={W} height={H} style={{ width: '100%', height: 'auto', borderRadius: 14, display: img ? 'none' : 'block' }} role="img" aria-label={alt} />
+            {img && <img src={img} alt={alt} style={{ width: '100%', height: 'auto', borderRadius: 14, display: 'block' }} />}
+            {img && <p className="small" style={{ margin: '6px 0 0' }}>If no file was saved, right-click the image and choose Save image.</p>}
+          </div>
+          <div className="stack" style={{ flex: '1 1 300px' }}>
+            <button type="button" className="btn btn-primary" onClick={download}>Download image</button>
+            <label className="stack" style={{ gap: 6 }}>
+              <span style={{ fontWeight: 650 }}>Post text</span>
+              <textarea value={text} onChange={e => setText(e.target.value)} rows={8} style={{ font: 'inherit', fontSize: 15, lineHeight: '22px', padding: 12, borderRadius: 14, border: '1px solid var(--line-strong)', resize: 'vertical' }} />
+            </label>
+            <div className="row">
+              <button type="button" className="btn btn-quiet" onClick={() => copy(text, 'Post text')}>Copy post text</button>
+              <button type="button" className="btn btn-quiet" onClick={() => copy(alt, 'Alt text')}>Copy alt text</button>
+            </div>
+            <a href="https://www.linkedin.com/feed/" target="_blank" rel="noreferrer" style={{ fontWeight: 650 }}>Open LinkedIn</a>
+            <p className="small" style={{ margin: 0 }}>Nothing is uploaded. The image is made in your browser. Paste the text, attach the image, and add the alt text.</p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}

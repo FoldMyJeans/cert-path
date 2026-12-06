@@ -1,0 +1,105 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
+import type { Confidence } from '../engine/recall';
+import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
+import { Cloud } from './cloud';
+
+export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
+
+type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
+
+export function LevelScreen({ unit, level, incident, done, onIncident, onFinish, onLeave }: {
+  unit: Unit;
+  level: LevelT;
+  incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
+  done: string[];
+  onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence) => void;
+  onFinish: (r: LevelResult) => void;
+  onLeave: () => void;
+}) {
+  const beats: Beat[] = useMemo(() => (incident ? ['hook', 'incident', 'attempt', 'clue', 'done'] : ['hook', 'attempt', 'clue', 'done']), [incident]);
+  const [beat, setBeat] = useState<Beat>('hook');
+  const [attemptCorrect, setAttemptCorrect] = useState(false);
+  const [clue, setClue] = useState<[number, number]>([0, 0]);
+  const t0 = useRef(Date.now());
+  const h1 = useRef<HTMLHeadingElement>(null);
+  const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
+  useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat]);
+  const idx = level ? unit.levels.indexOf(level) + 1 : 0;
+  const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
+  const shown = beats.filter((b): b is Exclude<Beat, 'hook'> => b !== 'hook');
+  const minutes = Math.max(1, Math.round((Date.now() - t0.current) / 60000));
+
+  return (
+    <div className="wrap stack" style={{ gap: 20 }}>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <div className="row" style={{ gap: 8 }}>
+          <button type="button" className="iconbtn" aria-label="Leave the level" onClick={onLeave}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <div>
+            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}</div>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{beat === 'hook' ? level.title : labels[beat]}</h1>
+          </div>
+        </div>
+        <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
+          {shown.map(b => {
+            const on = beats.indexOf(b) < beats.indexOf(beat) ? 'done' : b === beat ? 'now' : 'later';
+            return <span key={b} className="beat" data-on={on}><i /><span>{labels[b]}</span></span>;
+          })}
+        </div>
+      </div>
+
+      {beat === 'hook' && (
+        <div className="play">
+          <div className="stage">
+            <Cloud done={done} launched={false} />
+          </div>
+          <div className="card stack">
+            <Speech who={level.hookBy} text={level.hook} />
+            <div className="panel panel-plain">
+              <b>This level</b>
+              {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find. About 6 minutes.' : 'One new idea to try, then a clue to find. About 5 minutes.'}
+            </div>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
+          </div>
+        </div>
+      )}
+
+      {beat === 'incident' && incident && (
+        <IncidentBeat
+          v={incident.variant}
+          why={incident.due ? `Back from “${incident.fromLevel.title}”, due today.` : `Back from “${incident.fromLevel.title}”. A first return soon after learning makes it stick.`}
+          onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
+        />
+      )}
+
+      {beat === 'attempt' && (
+        <AttemptBeat a={level.idea.attempt} qkey={level.idea.id} title="Try it first. Then see it." onDone={c => { setAttemptCorrect(c); next(); }} />
+      )}
+
+      {beat === 'clue' && (
+        <ClueBeat clue={level.idea.clue} onDone={(r, t) => { setClue([r, t]); next(); }} />
+      )}
+
+      {beat === 'done' && (
+        <div className="play">
+          <div className="stage">
+            <Cloud done={[...done, level.id]} launched={false} />
+          </div>
+          <div className="card stack">
+            <span className="kicker">Built into Ottero's cloud</span>
+            <p className="h2">{level.idea.part}</p>
+            <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
+            <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
+              <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run. It comes back soon as an incident.'}</li>
+              <li>Find the clue: {clue[0]} of {clue[1]} found</li>
+              <li>Time: about {minutes} min</li>
+            </ul>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

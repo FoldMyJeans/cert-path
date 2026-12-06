@@ -1,0 +1,65 @@
+import { createEmptyCard, fsrs, Rating, type Card, type Grade } from 'ts-fsrs';
+
+// FSRS stays hidden. The player never sees intervals; ideas simply come back as incidents.
+const scheduler = fsrs({ enable_fuzz: false, request_retention: 0.9 });
+
+export interface Memory {
+  ideaId: string;
+  card: Card;
+  /** Incident variant ids already shown, so the next one uses new wording. */
+  seen: string[];
+  lapses: number;
+}
+
+export type Confidence = 'sure' | 'unsure';
+
+/** Correct and sure is Good. Correct and unsure is Hard. Any miss is Again. */
+export function grade(correct: boolean, confidence: Confidence): Grade {
+  if (!correct) return Rating.Again;
+  return confidence === 'sure' ? Rating.Good : Rating.Hard;
+}
+
+export function learn(ideaId: string, now: Date, firstTryCorrect: boolean): Memory {
+  const card = createEmptyCard(now);
+  const r = scheduler.next(card, now, firstTryCorrect ? Rating.Good : Rating.Hard);
+  return { ideaId, card: r.card, seen: [], lapses: 0 };
+}
+
+export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string): Memory {
+  const r = scheduler.next(m.card, now, grade(correct, confidence));
+  return {
+    ideaId: m.ideaId,
+    card: r.card,
+    seen: m.seen.includes(variantId) ? m.seen : [...m.seen, variantId],
+    lapses: m.lapses + (correct ? 0 : 1),
+  };
+}
+
+export function isDue(m: Memory, now: Date): boolean {
+  return new Date(m.card.due).getTime() <= now.getTime();
+}
+
+/**
+ * Which idea comes back at the start of a level.
+ * Due ideas first, most overdue first. With nothing due, the idea learned longest ago returns early:
+ * a first retrieval soon after learning is the strongest single boost (the testing effect),
+ * and FSRS handles an early review correctly.
+ */
+export function pickIncident(memories: Memory[], now: Date, exclude: string[] = []): { memory: Memory; due: boolean } | null {
+  const pool = memories.filter(m => !exclude.includes(m.ideaId));
+  if (!pool.length) return null;
+  const due = pool.filter(m => isDue(m, now)).sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due));
+  if (due.length) return { memory: due[0], due: true };
+  const early = [...pool].sort((a, b) => +new Date(a.card.last_review ?? a.card.due) - +new Date(b.card.last_review ?? b.card.due));
+  return { memory: early[0], due: false };
+}
+
+/** Next unseen variant, cycling once all have been seen. */
+export function pickVariant<T extends { id: string }>(variants: T[], seen: string[]): T {
+  return variants.find(v => !seen.includes(v.id)) ?? variants[seen.length % variants.length];
+}
+
+/** Retrievability now, 0 to 1. Used for the weakest-first final review before an exam. */
+export function strength(m: Memory, now: Date): number {
+  return scheduler.retrievability(m.card, now);
+}
