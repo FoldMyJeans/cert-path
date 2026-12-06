@@ -1,4 +1,4 @@
-import type { Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
 
 // Unit 3 of the Professional Data Engineer course: keeping data.
 // Every option is the right answer somewhere in this unit, and every claim names a row in facts.ts (F15 to F26).
@@ -539,6 +539,37 @@ function storeCloud(done: string[], launched: boolean): { title: string; sim: Si
   return [{ title: 'Morris Freight, ping history', sim: history }, { title: 'Morris Freight, parcels', sim: parcels }];
 }
 
+// ---------- Change orders: one fact changes after the launch passes ----------
+
+// Coldline suits data read about once a quarter; reading it every week adds retrieval charges. Game amount, not a quote.
+const WEEKLY_COLDLINE = 420;
+const changes: ChangeOrder[] = [
+  { id: 'weekly', by: 'dana', text: 'Finance now reads all two years of scans, every Monday.',
+    dropTips: ['Nothing reads year two, and Coldline keeps it for less than BigQuery\'s long-term storage price.'],
+    brief: [['Nothing reads further back.', 'Every Monday, finance reads all two years.']],
+    checks: { job: 'Each parcel\'s latest scan is on the page, and every report, the Monday two-year one included, finds its data.' },
+    judge(p, v) {
+      if (p.old !== 'export') return v;
+      return { ...v, bill: v.bill + WEEKLY_COLDLINE, jobWhy: 'Year two now sits in Coldline and is read every Monday. Coldline suits data read about once a quarter, so every Monday adds retrieval charges.' };
+    } },
+  { id: 'support', by: 'priya', text: 'The public parcel page is gone. Only support staff look parcels up now, a few a minute, and a few seconds is fine.',
+    brief: [['Customers check "where is my parcel" up to 30,000 times a second; each check needs only that parcel\'s latest scan.', 'Support staff check one parcel\'s latest scan a few times a minute.']],
+    checks: { dana: 'A support lookup answers within a few seconds. The morning report runs in seconds.' },
+    judge(p, v) {
+      const byDate = p.layout === 'date' || p.layout === 'dateclust';
+      const reportSlow = !byDate;
+      const bqQuick = p.store === 'bq' && (p.layout === 'dateclust' || p.layout === 'parcel');
+      const lookupSlow = p.store === 'bthot' || (p.store === 'bq' && !bqQuick);
+      let fastWhy = v.fastWhy;
+      if (p.store === 'bq') fastWhy = bqQuick ? 'A query on the history table, clustered or split by parcel id, answers in a few seconds. No second database.' : 'Each lookup reads every day of scans for one parcel: far too slow.';
+      else if (p.store === 'btgood' || p.store === 'spanner' || p.store === 'sql') fastWhy = 'Lookups are quick, on a database the page no longer needs at a few a minute.';
+      if (reportSlow) fastWhy += ' And the morning report reads every scan ever kept.';
+      const fast = !lookupSlow && !reportSlow;
+      const lane = lookupSlow && reportSlow ? 'both' : lookupSlow ? 'lookup' : reportSlow ? 'report' : 'ok';
+      return { ...v, fast, fastWhy, lane };
+    } },
+];
+
 export const store: Unit = {
   id: 'store',
   number: 3,
@@ -547,6 +578,7 @@ export const store: Unit = {
   course: 'Professional Data Engineer',
   levels,
   launch,
+  changes,
   launchLine: 'Morris Freight is adding parcels. Checks every second, reports every morning, and a policy on how long we keep it.',
   cloud: storeCloud,
 };

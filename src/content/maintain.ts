@@ -1,4 +1,4 @@
-import type { Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
 
 // Unit 5 of the Professional Data Engineer course: maintaining and automating data workloads.
 // Every option is the right answer somewhere in this unit, and every claim names a row in facts.ts (F40 to F55).
@@ -550,6 +550,21 @@ function maintainCloud(done: string[], launched: boolean): { title: string; sim:
   return [{ title: 'Morris Freight, nightly billing', sim: billing }, { title: 'Safety net', sim: safety }];
 }
 
+// ---------- Change orders: one fact changes after the launch passes ----------
+
+const changes: ChangeOrder[] = [
+  { id: 'thirty', by: 'theo', text: 'Auditors now want any night\'s invoices restorable up to 30 days back.',
+    dropTips: ['The default time travel window already reaches 7 days back.'],
+    checks: { theo: 'Any night\'s invoices can be restored, up to 30 days back.' },
+    judge(p, v) {
+      let next = v;
+      if (p.undo === 'tt7') next = { ...v, safe: false, safeWhy: 'Time travel reaches 7 days at most. Nights 8 to 30 cannot be read back.' };
+      else if (p.undo === 'snap') next = { ...v, safeWhy: 'Nightly snapshots kept 30 days cover every night the auditors can ask for.' };
+      const lane = !next.job ? 'wrong' : !next.fast ? 'late' : next.safe ? 'ok' : 'noundo';
+      return { ...next, lane };
+    } },
+];
+
 export const maintain: Unit = {
   id: 'maintain',
   number: 5,
@@ -558,6 +573,7 @@ export const maintain: Unit = {
   course: 'Professional Data Engineer',
   levels,
   launch,
+  changes,
   launchLine: 'Morris Freight bills every shipper overnight. Right totals, out by seven, and a way back from a bad night.',
   cloud: maintainCloud,
 };

@@ -1,4 +1,4 @@
-import type { LaunchSpec, Picks, Verdict } from './types';
+import type { ChangeOrder, LaunchSpec, Picks, Verdict } from './types';
 
 /** Dollars with thousands separators: $6,200. */
 export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -20,6 +20,28 @@ export interface Space {
   best: Design[];
   /** The lowest bill among the designs that pass all four. */
   par: number;
+}
+
+/** The launch with one change order applied: same columns and prices, new facts, re-judged. */
+export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
+  return {
+    ...spec,
+    budget: c.budget ?? spec.budget,
+    cheapHint: spec.cheapHint && ((p, par) => {
+      const h = (c.dropTips ?? []).reduce((t, d) => t.replace(d, ''), spec.cheapHint!(p, par) ?? '').replace(/\s+/g, ' ').trim();
+      return h || null;
+    }),
+    brief: (c.brief ?? []).reduce((b, [from, to]) => b.replace(from, to), spec.brief),
+    checks: { ...spec.checks, ...c.checks },
+    twist: c.text,
+    judge: p => c.judge(p, spec.judge(p)),
+  };
+}
+
+/** How many parts differ between two designs: the size of a change. */
+export function swaps(spec: LaunchSpec, a: Picks, b: Picks): number {
+  const x = normalise(spec, a), y = normalise(spec, b);
+  return spec.columns.filter(c => (x[c.key] ?? null) !== (y[c.key] ?? null)).length;
 }
 
 /** Normalise picks: unused columns become null so two equal designs compare equal. */

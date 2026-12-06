@@ -1,9 +1,38 @@
 # cert-path (working name)
 
-A free learning game for cloud and data certifications. Pick a course, follow one path, tap Continue.
+A free learning game for the Google Cloud Professional Data Engineer exam. You run the data at Morris, a fictional company that sells, ships, banks and plays. Something breaks, you find the cause, fix it, and build the system behind it.
 
-Not mock exams. Each level is a few minutes: recall what is due, learn one idea by building it, then spot the phrase in a scenario that decides the answer. Your path builds a fictional company's cloud as you go.
+It is not a question bank. Each level takes a few minutes: recall what is due, learn one idea by fixing a live incident, then spot the phrase in a scenario that decides the answer. Each unit ends in a launch, where you design a whole pipeline from blank and it is scored against every design that could have been built.
 
-Status: planning. See [docs/vision.md](docs/vision.md).
+## Status
 
-Unofficial. Not affiliated with or endorsed by Google, Databricks, AWS, Snowflake or any other vendor. Course themes are inspired by each vendor's colours and carry no logos.
+Playable, all five exam sections. Pre-release: no real learners have used it yet.
+
+- **20 levels** in 5 units, one per exam section, each built on a live incident with at least 3 variants for spaced review.
+- **5 launches.** Each design is scored on four checks (the job, speed, budget, security) against the full space of possible designs. Par is the cheapest design that passes all four.
+- **9 change orders.** After a launch passes, the business changes one fact and your own design comes back to fix.
+- **On call**: spaced review with FSRS, scheduled to an exam date.
+- **79 source facts**, each tied to a Google Cloud doc page and a check date. See `src/content/facts.ts` and `docs/facts/`.
+- **Exam guide coverage**: every one of the guide's 19 objectives is taught somewhere. See [docs/coverage.md](docs/coverage.md).
+
+Known gaps:
+
+- Section 2 (ingesting and processing data) is about 25% of the exam but 15% of the levels.
+- No outcome data yet. The next step is real candidates, not more reviews.
+- No licence chosen yet.
+
+## Run it
+
+```
+npm install
+npm run dev
+npm test
+```
+
+`npm test` runs the content gates: every incident has three or more options, no answer sits in one slot too often, every launch beats random and rule-based guessers, every exam objective is covered, and every fact was checked against its source in the last 180 days. A stale fact fails the build on purpose.
+
+## Wording
+
+Product names follow Google's 2026 naming (for example Knowledge Catalog, Managed Service for Apache Airflow, Storage Write API). The exam guide may still use older names.
+
+Unofficial. Not affiliated with or endorsed by Google. Morris is a fictional company. Prices come from the game's own model, not quotes.

@@ -1,4 +1,4 @@
-import type { Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
 
 // Unit 4 of the Professional Data Engineer course: preparing and using data for analysis.
 // Every option is the right answer somewhere in this unit, and every claim names a row in facts.ts (F27 to F40).
@@ -520,6 +520,28 @@ function analyzeCloud(done: string[], launched: boolean): { title: string; sim: 
   return [{ title: 'Morris Freight, shipper portal', sim: portal }, { title: 'Kestrel Retail', sim: kestrel }];
 }
 
+// ---------- Change orders: one fact changes after the launch passes ----------
+
+const laneOf = (v: Verdict) => (v.lane === 'empty' ? 'empty' : !v.job ? 'noflags' : !v.fast ? 'stale' : v.safe ? 'ok' : 'leak');
+const changes: ChangeOrder[] = [
+  { id: 'hourly', by: 'priya', text: 'Shippers say an on-time rate up to an hour old is fine.',
+    checks: { dana: 'The on-time rate is never more than an hour old.' },
+    judge(p, v) {
+      if (p.serve !== 'scheduled') return v;
+      const next = { ...v, fast: true, fastWhy: 'The hourly table is never more than an hour old, which is now enough.' };
+      return { ...next, lane: laneOf(next) };
+    } },
+  { id: 'ownsql', by: 'theo', text: 'Shippers will now query the parcels table directly from their own tools. Priya raised the budget to $6,500 for it.',
+    brief: [['Some shippers also query the data with their own SQL.', 'Shippers now query the parcels table directly from their own tools.']],
+    budget: 6500,
+    checks: { priya: 'Under $6,500 a month.', theo: 'No shipper can see another shipper\'s parcels, even querying the parcels table directly.' },
+    judge(p, v) {
+      if (p.access !== 'authview' || v.lane === 'empty') return v;
+      const next = { ...v, safe: false, safeWhy: 'A view cannot filter a table that shippers query directly. To reach parcels they need read access on it, and then they see every row.' };
+      return { ...next, lane: laneOf(next) };
+    } },
+];
+
 export const analyze: Unit = {
   id: 'analyze',
   number: 4,
@@ -528,6 +550,7 @@ export const analyze: Unit = {
   course: 'Professional Data Engineer',
   levels,
   launch,
+  changes,
   launchLine: 'Morris Freight is opening a portal to its shippers. Live numbers, late flags, and nobody sees anybody else\'s parcels.',
   cloud: analyzeCloud,
 };

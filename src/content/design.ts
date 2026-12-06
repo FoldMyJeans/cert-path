@@ -1,4 +1,4 @@
-import type { Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
 
 // Exam section 1 of the Professional Data Engineer course: designing data processing systems.
 // It sits last on the path, as the capstone: the launch draws on every unit before it.
@@ -503,6 +503,30 @@ function designCloud(done: string[], launched: boolean): { title: string; sim: S
   return [{ title: 'Morris on Google Cloud', sim: bank }];
 }
 
+// ---------- Change orders: one fact changes after the launch passes ----------
+
+const laneOf = (v: Verdict) => (!v.job ? 'broken' : !v.fast ? 'slow' : v.safe ? 'ok' : 'exposed');
+const changes: ChangeOrder[] = [
+  { id: 'twomonths', by: 'dana', text: 'The history deadline moves out to two months.',
+    brief: [['within two weeks', 'within two months']],
+    checks: { dana: 'History in Google Cloud within two months. Each payment in BigQuery within the hour.' },
+    judge(p, v) {
+      if (p.move !== 'appliance') return v;
+      const fast = p.sync !== 'nightly';
+      const next = { ...v, fast, fastWhy: fast ? 'About 25 days to fill and ship, then about 10 business days to load: inside two months, and cheaper than the network.' : 'The history arrives in time, but a nightly load leaves each payment up to a day behind.' };
+      return { ...next, lane: laneOf(next) };
+    } },
+  { id: 'outside', by: 'theo', text: 'The regulator now says key material may never be stored inside Google Cloud.',
+    dropTips: ['The regulator asked for bank-controlled keys: CMEK in Cloud KMS is enough.'],
+    checks: { theo: 'Key material held outside Google Cloud, and no card number reaches an analyst.' },
+    judge(p, v) {
+      let next = v;
+      if (p.keys === 'cmek') next = { ...v, safe: false, safeWhy: 'CMEK keys live in Cloud KMS, inside Google Cloud. The new rule needs Cloud External Key Manager.' };
+      else if (p.keys === 'ekm' && v.safe) next = { ...v, safeWhy: 'With Cloud EKM the key material stays at a partner outside Google Cloud, as the rule now says.' };
+      return { ...next, lane: laneOf(next) };
+    } },
+];
+
 export const design: Unit = {
   id: 'design',
   number: 1,
@@ -511,6 +535,7 @@ export const design: Unit = {
   course: 'Professional Data Engineer',
   levels,
   launch,
+  changes,
   launchLine: 'Morris Bank is moving in. Every unit you played meets in this one: move it, feed it, lock it, and keep the card numbers out.',
   cloud: designCloud,
 };

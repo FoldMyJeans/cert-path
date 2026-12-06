@@ -53,6 +53,10 @@ export function App() {
   const levelUnit = level ? unitOfLevel(course, level.id)! : null;
   // 'launch' alone is the old Ingest route, kept so saved links still open.
   const launchUnit = route === 'launch' ? course.units[0] : route.startsWith('launch-') ? unitById(course, route.slice(7)) ?? null : null;
+  // A change order: #change-<unitId>-<changeId>. It opens once that unit's launch has passed all four.
+  const [, cu, cid] = route.startsWith('change-') ? route.split('-') : [];
+  const changeUnit = cu ? unitById(course, cu) ?? null : null;
+  const change = changeUnit?.changes?.find(c => c.id === cid) ?? null;
   const incidentRef = useRef<{ key: string; value: ReturnType<typeof makeIncident> } | null>(null);
   function makeIncident() {
     if (!level) return null;
@@ -91,6 +95,14 @@ export function App() {
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
         onLeave={() => go('path')} />
     );
+  } else if (changeUnit && change && G.rec(s, changeUnit.id).bestPassed === 4) {
+    const unit = changeUnit;
+    const own = G.rec(s, G.launchKey(unit.id, change));
+    screen = (
+      <LaunchScreen key={route} unit={unit} change={change} start={own.last ?? G.rec(s, unit.id).best ?? undefined} record={own} seat={s.seat}
+        onLaunch={p => { const r = G.launch(s, unit, clock(), p, change); setS(r.state); return r.result; }}
+        onLeave={() => go('path')} />
+    );
   } else if (route === 'oncall' && s.onboarded) {
     screen = (
       <OnCallScreen queue={shiftRef.current ?? []} events={s.events} next={O.nextDue(s, now)}
@@ -105,7 +117,7 @@ export function App() {
     screen = <Home s={s} course={course} plan={plan} now={now} oncall={O.onCallQueue(s, course, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
   }
 
-  const inPlay = route === 'start' || !!level || !!launchUnit || route === 'oncall';
+  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall';
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">

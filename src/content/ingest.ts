@@ -1,5 +1,5 @@
 import { ingestCloud } from './ingest-cloud';
-import type { Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, Idea, Level, LaunchSpec, Picks, Sim, SimEdge, SimNode, Tone, Unit, Verdict } from '../engine/types';
 
 // Unit 2 of the Professional Data Engineer course: getting data in.
 // Every option is the right answer somewhere in this unit, and every claim names a row in facts.ts.
@@ -587,6 +587,32 @@ const levels: Level[] = [
   { id: 'ingest-4', title: 'What a repeat costs', hook: 'The map job is ready to write to BigQuery. However you write it, I will be reading the bill.', hookBy: 'priya', symptom: 'A table nobody writes to yet', idea: delivery, peak: peaks['ingest-4'] },
 ];
 
+// ---------- Change orders: one fact changes after the launch passes ----------
+
+const changes: ChangeOrder[] = [
+  { id: 'norepeat', by: 'job', text: 'The averages now feed fuel-tax filings, so a ping counted twice is a filing error. No repeats, ever.',
+    dropTips: ['Exactly-once adds $30. A repeated row only redraws a dot.'],
+    brief: [['A repeated row just redraws the same dot.', 'The same averages feed fuel-tax filings, so a repeated row is a filing error.']],
+    checks: { job: 'Average speed per truck, per minute, with no ping counted twice. Billing still gets every ping.' },
+    judge(p, v) {
+      const off = new Set(launch.unused(p));
+      if (!v.job || off.has('write')) return v;
+      if (p.write === 'alo') return { ...v, job: false, jobWhy: 'At-least-once can land a ping twice now and then. Every repeat is now a wrong filing.' };
+      if (p.write === 'eo') return { ...v, jobWhy: 'Exactly-once checks each append against its offset, so no ping lands twice.' };
+      return v;
+    } },
+  { id: 'wall', by: 'dana', text: 'The map goes on the dispatch wall. Not one minute may be late, not even at 7:00.',
+    dropTips: ['Six workers sit idle most of the day; autoscaling covers rush hour for less.'],
+    checks: { dana: 'Every minute on the map within 10 seconds of ending, rush hour included.' },
+    judge(p, v) {
+      const off = new Set(launch.unused(p));
+      if (v.fast && !off.has('workers') && p.workers === 'auto')
+        return { ...v, fast: false, fastWhy: 'Autoscaling adds workers after the backlog builds, so the first minutes after 7:00 are late.', lagSeconds: 120, lag: 'first minutes after 7:00' };
+      if (v.fast && !off.has('workers') && p.workers === 'fixed6') return { ...v, fastWhy: 'Six workers are already running when rush hour starts, so not one minute is late.' };
+      return v;
+    } },
+];
+
 export const ingest: Unit = {
   id: 'ingest',
   number: 2,
@@ -595,6 +621,7 @@ export const ingest: Unit = {
   course: 'Professional Data Engineer',
   levels,
   launch,
+  changes,
   launchLine: 'Morris Freight wants the whole thing, start to finish. I will be reading the bill.',
   cloud: ingestCloud,
 };

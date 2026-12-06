@@ -178,6 +178,24 @@ export interface LaunchSpec {
   sim(p: Picks, v: Verdict | null): Sim;
 }
 
+/** One fact changes after a passed launch. The same brief is re-judged, and par moves with it. */
+export interface ChangeOrder {
+  id: string;
+  /** Who brings the change. */
+  by: Owner;
+  /** The one fact that changed, as they say it. */
+  text: string;
+  /** Check lines that now read differently. */
+  checks?: Partial<LaunchSpec['checks']>;
+  budget?: number;
+  /** Brief sentences the change makes untrue, each with what replaces it. */
+  brief?: [string, string][];
+  /** Money tips the change makes wrong, dropped word for word. */
+  dropTips?: string[];
+  /** Start from the brief's own verdict and change only what the new fact touches. */
+  judge(p: Picks, base: Verdict): Verdict;
+}
+
 export interface Unit {
   id: string;
   number: number;
@@ -187,6 +205,8 @@ export interface Unit {
   course: string;
   levels: Level[];
   launch: LaunchSpec;
+  /** Changes that come after the launch passes all four. Optional. */
+  changes?: ChangeOrder[];
   /** Who opens the launch and what they say on the path before it. */
   launchLine: string;
   /** Morris's cloud for this unit: one diagram per lane, parts dashed until their level is done. */

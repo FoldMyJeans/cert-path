@@ -1,7 +1,7 @@
-import type { Course, Picks, Unit } from './types';
+import type { ChangeOrder, Course, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
 import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
-import { score, space, type Score } from './launch';
+import { score, space, withChange, type Score } from './launch';
 
 export type Seat = 'engineer' | 'analyst' | 'manager';
 export type MotionPref = 'system' | 'reduced' | 'full';
@@ -181,17 +181,22 @@ export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: st
   };
 }
 
-export function launch(s: GameState, unit: Unit, now: Date, picks: Picks): { state: GameState; result: Score } {
-  const sp = space(unit.launch);
-  const result = score(unit.launch, sp, picks);
-  const L = rec(s, unit.id);
+/** Where a launch record lives: the unit's id, or unit:change for a change order. */
+export const launchKey = (unitId: string, change?: ChangeOrder) => (change ? `${unitId}:${change.id}` : unitId);
+
+export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change?: ChangeOrder): { state: GameState; result: Score } {
+  const spec = change ? withChange(unit.launch, change) : unit.launch;
+  const key = launchKey(unit.id, change);
+  const sp = space(spec);
+  const result = score(spec, sp, picks);
+  const L = rec(s, key);
   const firstTime = L.first === null;
   const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null));
   return {
     result,
     state: {
       ...s,
-      launches: { ...s.launches, [unit.id]: {
+      launches: { ...s.launches, [key]: {
         first: firstTime ? picks : L.first,
         firstPassed: firstTime ? result.passed : L.firstPassed,
         firstBill: firstTime ? result.v.bill : L.firstBill,
@@ -202,7 +207,7 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks): { sta
         par: !!L.par || result.par,
       } },
       ...played(s, now),
-      events: log(s, now, 'launch', { unit: unit.id, picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
+      events: log(s, now, 'launch', { unit: unit.id, change: change?.id ?? null, picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
     },
   };
 }

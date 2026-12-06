@@ -6,7 +6,7 @@ import { maintain } from '../content/maintain';
 import { design } from '../content/design';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
-import { bots, enumerate, guessRate, orderFor, randomDesign, score, seeded, space } from './launch';
+import { bots, enumerate, guessRate, orderFor, randomDesign, score, seeded, space, withChange } from './launch';
 import { learn, review, pickIncident, isDue } from './recall';
 import { fresh, finishLevel, finishOnboarding, launch, streak, answerIncident, nextIncident, backfillPar, noLaunch } from './game';
 import { pace, parseDay } from './exam';
@@ -333,6 +333,32 @@ describe('recall', () => {
     s = answerIncident(s, t0, 'fanout', first.variant.id, true, 'sure');
     const second = nextIncident(s, course, t0)!;
     expect(second.variant.id).not.toBe(first.variant.id);
+  });
+});
+
+describe('change orders', () => {
+  for (const unit of course.units) {
+    for (const c of unit.changes ?? []) {
+      it(`${unit.id}:${c.id} bites, stays solvable and beats every bot`, () => {
+        const base = space(unit.launch);
+        const spec = withChange(unit.launch, c);
+        const sp = space(spec);
+        expect(sp.best.length, 'some design passes').toBeGreaterThan(0);
+        // A change that relaxes a limit lets more designs pass; the goal is the new par, so a random design must rarely hit it.
+        expect(sp.best.filter(d => d.v.bill === sp.par).length / sp.all.length, 'par guess rate').toBeLessThan(0.05);
+        expect(guessRate(spec), 'pass guess rate').toBeLessThan(0.12);
+        for (const [name, bot] of Object.entries(bots)) expect(score(spec, sp, bot(spec, seeded(1))).passed, name).toBeLessThan(4);
+        // The old par design must stop being par: it fails a check, or something cheaper now passes.
+        for (const d of base.best.filter(d => d.v.bill === base.par)) expect(score(spec, sp, d.p).par, 'old par still par').toBe(false);
+        expect(/[–—]/.test(c.text), 'no dashes').toBe(false);
+        const hints = JSON.stringify(unit.launch.cheapHint?.toString() ?? '');
+        for (const d of c.dropTips ?? []) expect(unit.launch.cheapHint?.toString().includes(d.replace(/'/g, "\\'")) || hints.includes(d), `tip exists: ${d}`).toBe(true);
+        for (const [from, to] of c.brief ?? []) { expect(unit.launch.brief.includes(from), `brief has: ${from}`).toBe(true); expect(/[–—]/.test(to)).toBe(false); }
+      });
+    }
+  }
+  it('every unit has at least one change order', () => {
+    for (const u of course.units) expect(u.changes?.length ?? 0, u.id).toBeGreaterThan(0);
   });
 });
 

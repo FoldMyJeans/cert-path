@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LaunchSpec, Picks, Unit } from '../engine/types';
-import { complete, needed, normalise, per, sameDesign, score, space, usd, type Score } from '../engine/launch';
+import type { ChangeOrder, LaunchSpec, Picks, Unit } from '../engine/types';
+import { complete, needed, normalise, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
-import { Avatar, Check } from './Cast';
+import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
 import { ShareDialog } from './Share';
 
@@ -48,17 +48,20 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   );
 }
 
-export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
+export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start }: {
   unit: Unit;
+  /** A change order: the same brief with one fact changed, starting from the player's own design. */
+  change?: ChangeOrder;
+  start?: Picks;
   record: LaunchRecord;
   onLaunch: (p: Picks) => Score;
   onLeave: () => void;
   seat: string | null;
 }) {
-  const spec = unit.launch;
+  const spec = useMemo(() => (change ? withChange(unit.launch, change) : unit.launch), [unit, change]);
   const { reduced, announce } = useMotion();
   const sp = useMemo(() => space(spec), [spec]);
-  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, null])));
+  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, start?.[c.key] ?? null])));
   const [active, setActive] = useState<string>(spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp
@@ -119,17 +122,22 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
           <div>
-            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Launch</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>Build the whole pipeline, from blank</h1>
+            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · {change ? 'Change order' : 'Launch'}</div>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Build the whole pipeline, from blank'}</h1>
           </div>
         </div>
-        {first && <span className="chip">First launch: {first.passed} of 4{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of 4` : ''}</span>}
+        {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of 4{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of 4` : ''}</span>}
       </div>
 
       <div className="play launchplay">
         <aside className="card stack" style={{ order: 0 }}>
           <span className="kicker">{spec.kicker}</span>
-          <span className="chip" style={{ alignSelf: 'flex-start' }}>Twist: {spec.twist}</span>
+          {change ? (
+            <div className="check" style={{ background: 'var(--blue-surface)' }}>
+              <Avatar who={change.by} size={32} />
+              <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
+            </div>
+          ) : <span className="chip" style={{ alignSelf: 'flex-start' }}>Twist: {spec.twist}</span>}
           <p className="lead" style={{ color: 'var(--ink)' }}>{spec.brief}</p>
           <div className="stack" style={{ gap: 8 }}>
             {checks.map((c, i) => {
@@ -193,9 +201,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
                 <span><Dot c="#D5DAE1" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
-              <p className="small" style={{ margin: 0 }}>{result.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your first launch{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
+              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
               <div className="row">
-                {result.passed === 4 && <button type="button" className="btn btn-primary" onClick={() => setShare(true)}>Share</button>}
+                {result.passed === 4 && !change && <button type="button" className="btn btn-primary" onClick={() => setShare(true)}>Share</button>}
                 {!result.par && <button type="button" className={result.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === 4 ? 'Go for par' : 'Improve'}</button>}
                 <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
               </div>

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course, Unit } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { rec, streak, unitOpen } from '../engine/game';
+import { launchKey, rec, streak, unitOpen } from '../engine/game';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
+import { Avatar, cast } from './Cast';
 import { fmtDay } from './Exam';
 import { useMotion } from './motion';
 import type { PacePlan } from '../engine/exam';
@@ -106,9 +107,11 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           {course.units.map((u, k) => {
             const open = unitOpen(s, course, u.id);
             const finished = rec(s, u.id).tries > 0;
+            // Change orders open once the launch passes all four; point at the ones not yet at par.
+            const waiting = rec(s, u.id).bestPassed === 4 ? (u.changes ?? []).filter(c => !rec(s, launchKey(u.id, c)).par).length : 0;
             return (
               <button key={u.id} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} data-open={open} onClick={() => setUnitId(u.id)}>
-                <span className="n">Exam section {u.number}{finished ? ' · launched' : ''}</span>
+                <span className="n">Exam section {u.number}{waiting ? ` · ${waiting} change order${waiting === 1 ? '' : 's'}` : finished ? ' · launched' : ''}</span>
                 <span className="t">{u.title}</span>
                 {!open && <span className="lock">Opens after the {course.units[k - 1].title} launch</span>}
               </button>
@@ -194,6 +197,26 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               : s.levelsDone.length === 0 ? 'Welcome to Morris. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
                 : 'Good. Every part you build stays running in Morris\'s cloud.'} />
           </div>
+          {r.bestPassed === 4 && unit.changes?.length ? (
+            <div className="card stack" style={{ gap: 10 }}>
+              <div>
+                <h2 className="h2" style={{ fontSize: 20 }}>Change orders</h2>
+                <p className="small" style={{ margin: 0 }}>Your launch is live. Now the business changes one fact. Your design comes back to fix, and par moves with it.</p>
+              </div>
+              {unit.changes.map(c => {
+                const cr = rec(s, launchKey(unit.id, c));
+                const status = cr.par ? 'Par' : cr.last ? `${cr.bestPassed} of 4` : 'Not tried';
+                return (
+                  <button key={c.id} type="button" className="check changeorder" onClick={() => onOpen(`change-${unit.id}-${c.id}`)}
+                    aria-label={`Change order from ${cast[c.by].name}: ${c.text} Status: ${status}.`}>
+                    <Avatar who={c.by} size={32} />
+                    <span style={{ flex: 1, textAlign: 'left' }}>{c.text}</span>
+                    <span className="chip" data-good={cr.par || undefined}>{status}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>
