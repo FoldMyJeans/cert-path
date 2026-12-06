@@ -26,8 +26,8 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>Tycho owns a shop, a freight line, a bank and a game studio. All of it runs on data, and the data keeps breaking. You fix what breaks, then build what is missing. Every launch is ranked against every design that could have worked.</p>
           {!s.onboarded ? (
             <div className="stack" style={{ gap: 10, alignItems: 'flex-start' }}>
-              <button type="button" className="btn btn-primary" style={{ minHeight: 56, fontSize: 20, padding: '0 28px' }} onClick={onStart}>Open your first incident</button>
-              <span className="small">About 2 minutes. No sign up. No cloud knowledge needed: tap any underlined word for its meaning.</span>
+              <button type="button" className="btn btn-primary" style={{ minHeight: 56, fontSize: 20, padding: '0 28px' }} onClick={onStart}>Start playing</button>
+              <span className="small">About 6 minutes. No sign up. No data knowledge needed: a short tour of how data moves comes first.</span>
             </div>
           ) : (
             <div className="card stack" style={{ gap: 10 }}>

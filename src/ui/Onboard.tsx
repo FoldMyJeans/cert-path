@@ -6,8 +6,9 @@ import { Diagram } from './Diagram';
 import { useMotion } from './motion';
 import type { Seat } from '../engine/game';
 import { Avatar } from './Cast';
+import { Tutorial } from './Tutorial';
 
-type Step = 'find' | 'fix' | 'keep' | 'seat';
+type Step = 'learn' | 'find' | 'fix' | 'keep' | 'seat';
 
 // Dana's message. The numbers are the clue: they add up to the total, so each app saw only its share.
 const message: { t: string; num?: string }[] = [
@@ -23,7 +24,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
   onLeave: () => void;
 }) {
   const { announce } = useMotion();
-  const [step, setStep] = useState<Step>('find');
+  const [step, setStep] = useState<Step>('learn');
   const [found, setFound] = useState<string[]>([]);
   const [miss, setMiss] = useState<string | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
@@ -54,7 +55,8 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
 
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
-      {step !== 'seat' && (
+      {step === 'learn' && <Tutorial onDone={() => setStep('find')} />}
+      {step !== 'seat' && step !== 'learn' && (
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <div>
             <div className="small" style={{ fontWeight: 650 }}>Your first incident · Tycho Market</div>
