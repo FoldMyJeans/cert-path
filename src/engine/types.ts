@@ -100,6 +100,8 @@ export interface Level {
   /** The cast line that opens the level. */
   hook: string;
   hookBy: Owner | 'ops';
+  /** What is wrong, shown on the path before the level is played. Never the answer. */
+  symptom: string;
   idea: Idea;
 }
 

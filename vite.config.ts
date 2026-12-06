@@ -5,5 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // Fixed file names, so a republish to the artifact host replaces files instead of piling up hashed copies.
+  build: { rollupOptions: { output: { entryFileNames: 'assets/game.js', assetFileNames: 'assets/[name][extname]' } } },
   test: { environment: 'node', include: ['src/**/*.test.ts'] }
 });

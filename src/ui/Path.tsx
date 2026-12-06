@@ -25,7 +25,7 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <div className="small" style={{ fontWeight: 650 }}>{unit.course} · Unit {unit.number}</div>
+          <div className="small" style={{ fontWeight: 650 }}>{unit.course} · Preview unit</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: getting data in</h1>
         </div>
         <div className="row">
@@ -54,7 +54,7 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
                         : <span style={{ fontWeight: 800, fontSize: 26 }}>{i + 1}</span>}
                     </span>
                     <span className="lbl">{l.title}</span>
-                    <span className="sub">{done ? 'Built' : l.idea.part}</span>
+                    <span className="sub">{done ? l.idea.part : l.symptom}</span>
                   </button>
                 </div>
               );
@@ -86,7 +86,7 @@ export function PathScreen({ s, unit, now, onOpen }: { s: GameState; unit: Unit;
             <Speech who={nx.kind === 'launch' ? 'priya' : 'dana'} text={nx.kind === 'launch'
               ? (launched ? 'It runs. If you think it can be cheaper without being slower, show me.' : 'Ottero Freight wants the whole thing, start to finish. I will be reading the bill.')
               : doneCount === 0 ? 'Welcome to Ottero. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
-                : 'Good. Keep going. Every part you build stays running, and it will break in interesting ways.'} />
+                : 'Good. Every part you build stays running in Ottero\'s cloud.'} />
           </div>
         </div>
       </div>

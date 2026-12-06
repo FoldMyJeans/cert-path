@@ -7,7 +7,7 @@ export function Home({ s, unit, onStart, onPath }: { s: GameState; unit: Unit; o
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
   const before = unit.levels[0].idea.attempt.before;
-  const teaser = { ...before, nodes: before.nodes.map(n => (n.id === 'ship' || n.id === 'rew' ? { ...n, meter: '? orders', tone: undefined } : n)), log: undefined,
+  const teaser = { ...before, nodes: before.nodes.map(n => (n.id === 'ship' || n.id === 'rew' ? { ...n, meter: 'count unknown', tone: undefined } : n)), log: undefined,
     edges: before.edges.map(e => ({ ...e, tone: undefined })) };
   return (
     <div className="wrap">
@@ -23,7 +23,7 @@ export function Home({ s, unit, onStart, onPath }: { s: GameState; unit: Unit; o
             </div>
           ) : (
             <div className="card stack" style={{ gap: 10 }}>
-              <span className="small" style={{ fontWeight: 650 }}>{unit.course} · Unit {unit.number}</span>
+              <span className="small" style={{ fontWeight: 650 }}>{unit.course} · Preview unit</span>
               <span className="h2">{unit.title}: {s.levelsDone.length} of {unit.levels.length} levels{s.launch.tries ? `, launched ${s.launch.firstPassed} of 4` : ''}</span>
               <button type="button" className="btn btn-primary" onClick={onPath}>Continue</button>
             </div>

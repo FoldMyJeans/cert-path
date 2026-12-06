@@ -31,7 +31,7 @@ export function cloudSims(done: string[], launched: boolean): { market: Sim; fre
       { from: 'pings', to: 'df', flow: l2 && l3 ? 2 : 0, tone: l2 && l3 ? 'good' : 'idle' },
       { from: 'df', to: 'bq', flow: live ? 2 : 0, tone: live ? 'good' : 'idle' },
     ],
-    log: launched ? 'Your launch runs here now. Later units break it in new ways.' : undefined,
+    log: launched ? 'Your launch runs here now.' : undefined,
   };
   return { market, freight };
 }

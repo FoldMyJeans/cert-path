@@ -45,8 +45,8 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
   const before = idea.attempt.before;
   const findSim: Sim = {
     ...before,
-    nodes: before.nodes.map(n => (n.id === 'ship' ? { ...n, meter: found.includes('ship') ? '412 orders' : '? orders', tone: found.includes('ship') ? 'warn' : undefined }
-      : n.id === 'rew' ? { ...n, meter: found.includes('rew') ? '389 orders' : '? orders', tone: found.includes('rew') ? 'warn' : undefined } : n)),
+    nodes: before.nodes.map(n => (n.id === 'ship' ? { ...n, meter: found.includes('ship') ? '412 orders' : 'count unknown', tone: found.includes('ship') ? 'warn' : undefined }
+      : n.id === 'rew' ? { ...n, meter: found.includes('rew') ? '389 orders' : 'count unknown', tone: found.includes('rew') ? 'warn' : undefined } : n)),
     edges: before.edges.map(e => (e.from === 'sub' ? { ...e, tone: both ? 'warn' : undefined } : e)),
     log: both ? before.log : undefined,
   };
