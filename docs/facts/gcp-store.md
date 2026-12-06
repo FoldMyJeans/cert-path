@@ -27,7 +27,7 @@ Verdict key: TRUE = holds as written. PARTLY = the core is right, a detail neede
 
 ## Prices used to order the Launch bills
 
-List prices, checked 2026-12-05. The game scales them for Ottero; only their order matters.
+List prices, checked 2026-12-05. The game scales them for Morris; only their order matters.
 
 - BigQuery, US multi-region: active logical storage $0.02 per GiB a month, long-term $0.01, on-demand queries $6.25 per TiB.
 - Cloud Storage, us-central1: Standard $0.020 per GB a month, Nearline $0.010, Coldline $0.004, Archive $0.0012.

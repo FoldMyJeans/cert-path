@@ -54,7 +54,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #1
               <span style="font-size: 34px; font-weight: 800; letter-spacing: -0.02em">cert path</span>
             </div>
 
-            <span style="margin-top: 40px; font-size: 28px; line-height: 36px; font-weight: 650; color: #A3AAB5">Unit 2 launch in a study game · Ottero Freight is fictional</span>
+            <span style="margin-top: 40px; font-size: 28px; line-height: 36px; font-weight: 650; color: #A3AAB5">Unit 2 launch in a study game · Morris Freight is fictional</span>
             <span style="margin-top: 14px; font-size: 80px; line-height: 86px; font-weight: 800; letter-spacing: -0.03em">I designed a live map for 400 trucks.</span>
             <span style="margin-top: 20px; font-size: 30px; line-height: 42px; color: #C9CFD8">Each truck sends a GPS position every 5 seconds. The map shows each truck's average speed, minute by minute.</span>
 
@@ -166,7 +166,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #1
           </g>
         </svg>
         <span style="margin-top: 36px; font-size: 32px; line-height: 40px; font-weight: 650; color: #E4E8EE">{{wideLine}}</span>
-        <div style="margin-top: auto; font-size: 22px; line-height: 28px; color: #A3AAB5">Unofficial study game for Google Cloud data engineering. Ottero is fictional. Not affiliated with Google.</div>
+        <div style="margin-top: auto; font-size: 22px; line-height: 28px; color: #A3AAB5">Unofficial study game for Google Cloud data engineering. Morris is fictional. Not affiliated with Google.</div>
       </div>
     </div>
   </figure>
@@ -214,9 +214,9 @@ class Component extends DCLogic {
       theo: 'My first launch passed 3 of 4 checks. I gave Dataflow Pub/Sub Editor on the whole project. Subscriber on one subscription fixed it.'
     }[first];
     const lesson = first === 'priya' ? '' : 'The lesson: exactly-once would cost $30 a month more to stop repeats that only redraw a dot.\n\n';
-    const postText = 'I designed a live truck map for Ottero Freight, a fictional company in a study game. Pub/Sub takes GPS pings from 400 trucks, Dataflow averages each truck\'s speed per minute, and BigQuery feeds the map. In the game it updates 4 seconds after each minute ends, for $390 a month.\n\n'
+    const postText = 'I designed a live truck map for Morris Freight, a fictional company in a study game. Pub/Sub takes GPS pings from 400 trucks, Dataflow averages each truck\'s speed per minute, and BigQuery feeds the map. In the game it updates 4 seconds after each minute ends, for $390 a month.\n\n'
       + lesson + scoreLine + '\n\ncert path is a free, unofficial study game, not affiliated with Google: [game link]';
-    const alt = 'Share card from cert path, an unofficial study game. I designed a live map for 400 trucks for Ottero Freight, a fictional company. Diagram: trucks to Pub/Sub, then Dataflow streaming with 1 minute windows, then BigQuery through the Storage Write API at least once, then a live map. $390 a month in the game\'s price model. Map updates 4 seconds after each minute, target 10 seconds. ' + score + ' checks on the first launch. ' + proof;
+    const alt = 'Share card from cert path, an unofficial study game. I designed a live map for 400 trucks for Morris Freight, a fictional company. Diagram: trucks to Pub/Sub, then Dataflow streaming with 1 minute windows, then BigQuery through the Storage Write API at least once, then a live map. $390 a month in the game\'s price model. Map updates 4 seconds after each minute, target 10 seconds. ' + score + ' checks on the first launch. ' + proof;
     const act = (key, msg) => () => this.setState({ done: Object.assign({}, this.state.done, { [key]: true }), live: msg });
     const tick = on => 'font-size: 15px; font-weight: 650; color: #17733A; ' + (on ? '' : 'display: none;');
     return {
@@ -226,7 +226,7 @@ class Component extends DCLogic {
       wideLine: '$390 a month · map 4 s after each minute · ' + score + ' checks first launch',
       stepNum: 'width: 28px; height: 28px; flex: none; border-radius: 14px; background: #F6F8FB; border: 1px solid #C9CFD8; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;',
       secondary: 'height: 48px; padding: 0 22px; border-radius: 14px; border: 2px solid #16181D; background: #FFFFFF; color: #16181D; font: 800 15px Figtree, sans-serif; cursor: pointer;',
-      download: act('d', 'Image downloaded: ottero-freight-launch.png'),
+      download: act('d', 'Image downloaded: morris-freight-launch.png'),
       copyText: act('t', 'Post text copied'),
       copyAlt: act('a', 'Alt text copied'),
       close: () => this.setState({ live: 'Closed. Focus returns to Share.' }),

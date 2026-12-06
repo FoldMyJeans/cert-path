@@ -4,7 +4,7 @@ Motion explains what changed. It never decorates. If removing an animation loses
 
 ## Thesis
 - **Focal moment: the build.** When the player builds a part, its dashed outline draws into a solid line, then the link into it draws, then data flows through it. When the first packet arrives, the part tints and starts showing throughput ("1.2k rows/s"). The reward is proof the system works. There is no confetti anywhere.
-- **Continuity:** the player's system carries across screens. The pipeline on Build is the same object on Level complete and on Ottero's cloud.
+- **Continuity:** the player's system carries across screens. The pipeline on Build is the same object on Level complete and on Morris's cloud.
 - **Feedback:** every click gets an answer within 150 ms. A right pick turns green and draws its check. A wrong pick turns amber and shows its consequence. Nothing shakes and nothing buzzes.
 - **Budget:** loops run only where data flows (packets), stop when off screen, when the tab is hidden, or when the player pauses them, and never exceed 12 packets in one diagram.
 
@@ -29,7 +29,7 @@ Focus rings appear at once (0 ms), never animated. No bounce, no elastic, no spr
 |---|---|---|---|
 | Build a part (Level, Launch, Onboarding, Complete) | Solid outline draws over the dashed one, the link draws, packets start. When the first packet arrives the part tints `#E8F0FD` and keeps it, and a throughput readout appears | Outline 600 ms `--ease-draw`, link 250 ms after, packets at 850 ms, tint 250 ms on arrival | Solid crossfades over dashed in 250 ms, tint and readout appear together. Packets become static dots with a chevron mid link for direction |
 | Packets (any diagram where data flows) | Dots travel along built links | 120 px/s, linear, loop | Static dots and a direction chevron. A shared subscription shows dots on both branches with a count label instead of alternation. A dropped message is a red dot labelled "dropped" |
-| Node moves (Onboarding fix, Ottero's cloud) | Its links fade out in 100 ms, the node translates to its new place, then the links redraw | 100 ms, then 400 ms `--ease-out` translate only (never scale), then 250 ms draw | Old spot fades out and the new one fades in, 150 ms. The destination keeps a 2 px blue outline for 1 s |
+| Node moves (Onboarding fix, Morris's cloud) | Its links fade out in 100 ms, the node translates to its new place, then the links redraw | 100 ms, then 400 ms `--ease-out` translate only (never scale), then 250 ms draw | Old spot fades out and the new one fades in, 150 ms. The destination keeps a 2 px blue outline for 1 s |
 | Right pick | Border and fill to green, check draws | 150 ms colour, 250 ms check | Colour change only |
 | Wrong pick | Card to amber, consequence panel rises 8 px and fades in. The right answer's outline turns green after the consequence has been read | 150 ms colour, 250 ms panel at 150 ms, answer colour at 1000 ms | Fades only, same order |
 | Clue word found | Highlight fills from the left | 150 ms | Colour change only |

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ingest } from '../content/ingest';
 import { store } from '../content/store';
+import { analyze } from '../content/analyze';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
 import { bots, enumerate, guessRate, orderFor, randomDesign, score, seeded, space } from './launch';
@@ -158,6 +159,41 @@ for (const unit of course.units) describe(`content gates (game-design skill): ${
     for (const l of unit.levels) expect(l.peak.text.length, l.id).toBeGreaterThan(0);
     const ids = course.units.flatMap(u => u.levels.map(l => l.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('analyze launch solver', () => {
+  const an = analyze.launch;
+  const AN_PAR = { serve: 'matview', access: 'authview', creds: 'viewer', flags: 'bqml' };
+
+  it('enumerates 72 designs, 3 pass, and par is an authorized view over a materialized view', () => {
+    const sp = space(an);
+    expect(sp.all.length).toBe(72);
+    expect(sp.best.length).toBe(3);
+    expect(sp.par).toBe(200);
+    expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([AN_PAR]);
+  });
+
+  it('row policies turn off the materialized view speedup, so the level answer blows the budget', () => {
+    const s = score(an, space(an), { ...AN_PAR, access: 'rowpolicy' });
+    expect(s.marks).toEqual([true, true, false, true]);
+  });
+
+  it("owner's credentials never pass: the report filter leaks, row policies and the view show nothing", () => {
+    const sp = space(an);
+    expect(score(an, sp, { ...AN_PAR, access: 'dashfilter', creds: 'owner' }).marks[3]).toBe(false);
+    for (const access of ['rowpolicy', 'authview']) {
+      const s = score(an, sp, { ...AN_PAR, access, creds: 'owner' });
+      expect(s.marks[0]).toBe(false);
+      expect(s.marks[3]).toBe(true);
+      expect(an.judge({ ...AN_PAR, access, creds: 'owner' }).lane).toBe('empty');
+    }
+  });
+
+  it('no habit bot passes, a random clicker passes under 5%, and every design sits in one chart row', () => {
+    for (const [name, bot] of Object.entries(bots)) expect(score(an, space(an), bot(an, seeded(1))).passed, name).toBeLessThan(4);
+    expect(guessRate(an)).toBeLessThan(0.05);
+    for (const d of space(an).all) expect(an.lanes.filter(l => l.test(d.v)).length).toBe(1);
   });
 });
 

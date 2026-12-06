@@ -1,6 +1,6 @@
 import type { Sim } from '../engine/types';
 
-/** Ottero's cloud, one lane per business. Every part is dashed until the level that builds it is done. */
+/** Morris's cloud, one lane per business. Every part is dashed until the level that builds it is done. */
 export function cloudSims(done: string[], launched: boolean): { market: Sim; freight: Sim } {
   const has = (id: string) => done.includes(id);
   const l1 = has('ingest-1'), l2 = has('ingest-2'), l3 = has('ingest-3'), l4 = has('ingest-4');
@@ -38,5 +38,5 @@ export function cloudSims(done: string[], launched: boolean): { market: Sim; fre
 
 export function ingestCloud(done: string[], launched: boolean) {
   const { market, freight } = cloudSims(done, launched);
-  return [{ title: 'Ottero Market', sim: market }, { title: 'Ottero Freight', sim: freight }];
+  return [{ title: 'Morris Market', sim: market }, { title: 'Morris Freight', sim: freight }];
 }

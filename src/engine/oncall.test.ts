@@ -74,7 +74,21 @@ describe('calibration and pace', () => {
   });
 
   it('counts the minutes left on the path', () => {
-    expect(minutesLeft(fresh(), course)).toBe(8 * 7 + 2 * 6);
-    expect(minutesLeft(allLevels(), course)).toBe(6 + 4 * 7 + 6);
+    expect(minutesLeft(fresh(), course)).toBe(12 * 7 + 3 * 6);
+    expect(minutesLeft(allLevels(), course)).toBe(6 + 2 * (4 * 7 + 6));
+  });
+});
+
+describe('unit gates', () => {
+  it('a unit opens only when every earlier launch is done', async () => {
+    const { unitOpen, launch: doLaunch } = await import('./game');
+    const { store } = await import('../content/store');
+    const t = new Date('2026-12-05T10:00:00');
+    let s = fresh();
+    s = doLaunch(s, store, t, { layout: 'dateclust', store: 'btgood', old: 'export' }).state;
+    expect(unitOpen(s, course, 'store')).toBe(false);
+    expect(unitOpen(s, course, 'analyze')).toBe(false);
+    s = doLaunch(s, ingest, t, { in: 'pubsub', work: 'stream', workers: 'auto', write: 'alo', access: 'sub' }).state;
+    expect(unitOpen(s, course, 'analyze')).toBe(true);
   });
 });

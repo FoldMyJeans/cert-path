@@ -175,15 +175,15 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2 className="h2">Ottero's cloud</h2>
+            <h2 className="h2">Morris's cloud</h2>
             <span className="small">Dashed until you build it</span>
           </div>
           <Cloud unit={unit} done={s.levelsDone} launched={launched} />
           <div className="card">
             <Speech who={launchNext ? 'priya' : 'dana'} text={launchNext
               ? (launched ? 'It runs. If you think it can be cheaper without being worse, show me.' : unit.launchLine)
-              : s.levelsDone.length === 0 ? 'Welcome to Ottero. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
-                : 'Good. Every part you build stays running in Ottero\'s cloud.'} />
+              : s.levelsDone.length === 0 ? 'Welcome to Morris. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
+                : 'Good. Every part you build stays running in Morris\'s cloud.'} />
           </div>
         </div>
       </div>

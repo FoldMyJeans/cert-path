@@ -116,7 +116,7 @@ export function App() {
         </button>}
       </header>
       <main>{screen}</main>
-      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Ottero is a fictional company. Progress is kept on this device only.</footer>
+      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Morris is a fictional company. Progress is kept on this device only.</footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); setS(G.fresh()); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>

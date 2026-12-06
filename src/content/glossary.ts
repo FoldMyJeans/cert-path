@@ -22,10 +22,10 @@ export const glossary: Record<string, string> = {
   'exactly-once': 'Every row lands one time, never twice. Costs more work to guarantee.',
   'Storage Write API': 'BigQuery\'s way to write rows as they arrive.',
   'load job': 'BigQuery reads a whole file into a table in one go. Free.',
-  'Subscriber': 'A Pub/Sub role: may pull and ack messages. Nothing else.',
-  'Viewer': 'A Pub/Sub role: may see settings. Cannot read messages.',
-  'Editor': 'A Pub/Sub role: may create and delete topics and subscriptions, and read.',
-  'Admin': 'A Pub/Sub role: everything Editor can do, plus who has access.',
+  'Pub/Sub Subscriber': 'A Pub/Sub role: may pull and ack messages. Nothing else.',
+  'Pub/Sub Viewer': 'A Pub/Sub role: may see settings. Cannot read messages.',
+  'Pub/Sub Editor': 'A Pub/Sub role: may create and delete topics and subscriptions, and read.',
+  'Pub/Sub Admin': 'A Pub/Sub role: everything Editor can do, plus who has access.',
   'partition': 'A slice of a table, usually one day. A query that filters on it reads only its slices.',
   'partitioned': 'Split into slices, usually one per day, so a query reads only the days it asks for.',
   'cluster': 'Sort a table\'s rows by a column, so a filter on that column skips blocks.',
@@ -37,14 +37,27 @@ export const glossary: Record<string, string> = {
   'dry run': 'Asking BigQuery how much a query would read, without running it.',
   'Coldline': 'A Cloud Storage class for data read about once a quarter. 90 day minimum.',
   'Nearline': 'A Cloud Storage class for data read about once a month. 30 day minimum.',
-  'long-term rate': 'BigQuery storage left unchanged for 90 days costs about half. Automatic.',
+  'long-term storage': 'BigQuery storage left unchanged for 90 days is billed at about half. Automatic.',
   'expiration': 'A setting that deletes a table or partition at a set age.',
-  'least access': 'Grant only what the job needs, on only the thing it needs.',
+  'materialized view': 'A saved query result BigQuery keeps up to date, so repeated reads are small.',
+  'scheduled query': 'A query BigQuery runs on a timer, often writing its result to a table.',
+  'query cache': 'BigQuery reuses a recent result for free when the same query runs again on unchanged tables.',
+  'BI Engine': 'Memory BigQuery reserves to answer dashboard queries fast.',
+  'row-level access policy': 'A rule on a table: who may see which rows (BigQuery row-level security).',
+  'policy tag': 'A label on a column that decides who may read it.',
+  'authorized view': 'A view allowed to read tables its users cannot, so they see only what it returns.',
+  'BigQuery ML': 'Training and using models with SQL, inside BigQuery.',
+  'Agent Platform': 'Google\'s platform for building and running your own AI and ML models (formerly Vertex AI).',
+  'BigQuery sharing': 'Publishing datasets for others to subscribe to, without copying them (formerly Analytics Hub).',
+  'linked dataset': 'A read-only window onto a shared dataset. No copy is made.',
+  'Data Studio': 'Google\'s free dashboard tool (formerly Looker Studio).',
+  'least privilege': 'Grant only what the job needs, on only the thing it needs.',
 };
 
 const keys = Object.keys(glossary).sort((a, b) => b.length - a.length);
-const esc = (k: string) => k.replace(/[.*+?^${}()|[\]\/]/g, '\$&');
-export const termPattern = new RegExp(`(?<![\w-])(${keys.map(esc).join('|')})(?![\w-])`, 'gi');
+const esc = (k: string) => k.replace(/[.*+?^${}()|[\]\/]/g, '\\$&');
+// Inside a template literal a lone backslash is dropped, so \w must be written \\w to reach the RegExp.
+export const termPattern = new RegExp(`(?<![\\w-])(${keys.map(esc).join('|')})(?![\\w-])`, 'gi');
 export function define(word: string): string | undefined {
   const k = keys.find(x => x.toLowerCase() === word.toLowerCase());
   return k ? glossary[k] : undefined;

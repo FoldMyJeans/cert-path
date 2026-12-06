@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LaunchSpec, Picks, Unit } from '../engine/types';
-import { complete, needed, normalise, sameDesign, score, space, type Score } from '../engine/launch';
+import { complete, needed, normalise, sameDesign, score, space, usd, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, Check } from './Cast';
@@ -28,7 +28,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const me = dots.find(d => d.mine);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
-      aria-label={`Every one of the ${sp.all.length} designs by monthly bill and ${spec.laneAxis}. ${sp.best.length} pass all four checks; the cheapest of them, par, costs $${sp.par}. Yours is ringed.`}>
+      aria-label={`Every one of the ${sp.all.length} designs by monthly bill and ${spec.laneAxis}. ${sp.best.length} pass all four checks; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
@@ -106,9 +106,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
   const summary = result
     ? result.passed === 4
       ? result.par
-        ? `$${result.v.bill} a month: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
-        : `Passes all four at $${result.v.bill}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs $${sp.par}. That is par: find it.`
-      : `${result.passed} of 4 checks at $${result.v.bill} a month. ${sp.best.length} of ${sp.all.length} designs pass all four. Change a part and launch again.`
+        ? `${usd(result.v.bill)} a month: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
+        : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.`
+      : `${result.passed} of 4 checks at ${usd(result.v.bill)} a month. ${sp.best.length} of ${sp.all.length} designs pass all four. Change a part and launch again.`
     : null;
 
   return (
@@ -147,7 +147,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
               );
             })}
           </div>
-          <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Ottero. Their order is right; the dollar amounts are not quotes.</p>
+          <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Morris. Their order is right; the dollar amounts are not quotes.</p>
         </aside>
 
         <div className="stack">
@@ -177,7 +177,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat }: {
               </div>
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 17 }}>Monthly bill <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>${bill.toLocaleString('en-US')}</strong></span>
+              <span style={{ fontSize: 17 }}>Monthly bill <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
               <button type="button" className="btn btn-primary" disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
             </div>
           </div>

@@ -100,7 +100,7 @@ export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: stri
   return (
     <div className="play">
       <div className="stage">
-        <Diagram sim={sim} frames={[v.before, ...v.options.map(o => o.sim)]} label={`Ottero's cloud. ${sim.log ?? ''}`} version={`${committed}-${showRight}`} />
+        <Diagram sim={sim} frames={[v.before, ...v.options.map(o => o.sim)]} label={`Morris's cloud. ${sim.log ?? ''}`} version={`${committed}-${showRight}`} />
       </div>
       <div className="card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -167,7 +167,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   return (
     <div className="play">
       <div className="stage">
-        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Ottero's cloud. ${sim.log ?? ''}`} version={`${ran}-${showRight}`} />
+        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Morris's cloud. ${sim.log ?? ''}`} version={`${ran}-${showRight}`} />
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}

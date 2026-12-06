@@ -7,7 +7,7 @@ One path, one button. You pick a course, you see one winding path, you tap Conti
 - **Course**: one exam, for example Google Professional Data Engineer.
 - **Unit**: one exam section. Has a short guidebook written for the game.
 - **Level**: 5 to 8 minutes, always the same three beats:
-  1. **Recall**: what is due today (FSRS scheduling, hidden from the learner), shown as a short incident in Ottero's cloud.
+  1. **Recall**: what is due today (FSRS scheduling, hidden from the learner), shown as a short incident in Morris's cloud.
   2. **One new idea**: watch it built, fill the one missing piece, build it yourself.
   3. **Find the clue**: tap the words in a short scenario that decide the design, then pick the design.
 - **Unit end, the launch**: assemble the unit's architecture, scored on cost and speed, more than one valid answer.
@@ -47,7 +47,7 @@ Astro (content files validated at build), React islands for exercises, ts-fsrs, 
 - **Wrong answers shown, not told**: a wrong writer replays the restart and the duplicate row appears.
 - **Exam date**: designed in round 8, see docs/design-system.md. The scheduler does not change; a date adds a pace check and a final review.
 - **Share card**: designed in round 7, see docs/design-system.md.
-- **First 60 seconds**: "Fix Ottero's first outage" before any course picker. No sign up.
-- **Name**: "cert path" is a working name. Candidates: Waymark, Stepwell, Rungs, Ottero.
+- **First 60 seconds**: "Fix Morris's first outage" before any course picker. No sign up.
+- **Name**: "cert path" is a working name. Candidates: Waymark, Stepwell, Rungs, Morris.
 4. Fill Professional Data Engineer, then Associate Data Practitioner.
 5. Scrub, go public, turn on Pages.

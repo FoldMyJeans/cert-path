@@ -22,7 +22,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
         <div className="stack" style={{ gap: 22, maxWidth: 560 }}>
           <span className="kicker">Unofficial study game for the Google Cloud Professional Data Engineer exam</span>
           <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(34px, 4.2vw, 56px)' }}>Learn data engineering by running a company's data.</h1>
-          <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>Ottero sells, ships, banks and plays, and its data keeps breaking. You find the cause, fix it, and build the systems behind it. Every design you launch is scored against every design that could have worked.</p>
+          <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>Morris sells, ships, banks and plays, and its data keeps breaking. You find the cause, fix it, and build the systems behind it. Every design you launch is scored against every design that could have worked.</p>
           {!s.onboarded ? (
             <div className="stack" style={{ gap: 10, alignItems: 'flex-start' }}>
               <button type="button" className="btn btn-primary" style={{ minHeight: 56, fontSize: 20, padding: '0 28px' }} onClick={onStart}>Open your first incident</button>
@@ -39,7 +39,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           )}
         </div>
         <div className="stage" aria-hidden={false}>
-          <Diagram sim={teaser} label="Ottero Market. Checkout publishes orders. Shipping and Rewards read them. Their counts are unknown." />
+          <Diagram sim={teaser} label="Morris Market. Checkout publishes orders. Shipping and Rewards read them. Their counts are unknown." />
           <p className="small" style={{ margin: '10px 6px 0' }}>801 orders went in. Two apps say they each got about half. Nothing is down.</p>
         </div>
       </section>

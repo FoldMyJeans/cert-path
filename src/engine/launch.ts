@@ -1,5 +1,8 @@
 import type { LaunchSpec, Picks, Verdict } from './types';
 
+/** Dollars with thousands separators: $6,200. */
+export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+
 export interface Design {
   p: Picks;
   v: Verdict;
@@ -90,9 +93,9 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   const hint = spec.cheapHint?.(p, sp.par) ?? null;
   let cheapWhy: string;
   if (!works) cheapWhy = 'Money only counts once it works for Dana.';
-  else if (!within) cheapWhy = `$${v.bill} a month, over the $${spec.budget} budget.${hint ? ` ${hint}` : ''}`;
-  else if (v.bill <= sp.par) cheapWhy = `$${v.bill} a month, under $${spec.budget}. Nothing that passes all four costs less.`;
-  else cheapWhy = `$${v.bill} a month, under $${spec.budget}. Par is $${sp.par}.${hint ? ` ${hint}` : ''}`;
+  else if (!within) cheapWhy = `${usd(v.bill)} a month, over the ${usd(spec.budget)} budget.${hint ? ` ${hint}` : ''}`;
+  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} a month, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
+  else cheapWhy = `${usd(v.bill)} a month, under ${usd(spec.budget)}. Par is ${usd(sp.par)}.${hint ? ` ${hint}` : ''}`;
   const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe];
   const passed = marks.filter(Boolean).length;
   const more = sp.all.filter(d => d.v.bill > v.bill).length;

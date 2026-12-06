@@ -7,7 +7,7 @@ export const cast: Record<Speaker, { name: string; role: string; fg: string; bg:
   priya: { name: 'Priya', role: 'CFO', fg: '#9D2E6B', bg: '#F9E3EF', wants: 'cheap' },
   theo: { name: 'Theo', role: 'Security', fg: '#334155', bg: '#E2E8F0', wants: 'locked down' },
   job: { name: 'The job', role: 'What the business needs', fg: '#16181D', bg: '#EEF1F5', wants: 'it works' },
-  ops: { name: 'On call', role: 'Ottero operations', fg: '#16181D', bg: '#EEF1F5', wants: '' },
+  ops: { name: 'On call', role: 'Morris operations', fg: '#16181D', bg: '#EEF1F5', wants: '' },
 };
 
 /** Flat geometric busts: circles and one body shape. */

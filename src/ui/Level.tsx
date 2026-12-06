@@ -92,7 +92,7 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
           </div>
           <div className="card stack">
             <Speech who={level.peak.by} text={level.peak.text} />
-            <div className="panel panel-good"><b>It held</b>Your part is running in Ottero's cloud now.</div>
+            <div className="panel panel-good"><b>It held</b>Your part is running in Morris's cloud now.</div>
             <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>
             <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>

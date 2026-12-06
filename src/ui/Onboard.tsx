@@ -57,7 +57,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
       {step !== 'seat' && (
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <div>
-            <div className="small" style={{ fontWeight: 650 }}>Your first incident · Ottero Market</div>
+            <div className="small" style={{ fontWeight: 650 }}>Your first incident · Morris Market</div>
             <h1 className="h2" ref={h1} tabIndex={-1}>{step === 'find' ? 'Half the orders are missing' : step === 'fix' ? 'Fix it so both apps see every order' : 'Keep it: the same idea, somewhere else'}</h1>
           </div>
           <div className="beats" aria-label={`Step ${steps.findIndex(s => s[0] === step) + 1} of 3`}>
@@ -121,7 +121,7 @@ function SeatPick({ onSeat, onLeave, h1 }: { onSeat: (s: Seat) => void; onLeave:
     <div className="card stack" style={{ maxWidth: 760, margin: '0 auto', width: '100%' }}>
       <span className="kicker">That was the whole game, at small scale</span>
       <h1 className="h1" ref={h1} tabIndex={-1}>You found it, fixed it, and kept it.</h1>
-      <p className="lead">Every level works like that, in Ottero's cloud. Each idea comes back as an incident just before you would forget it. At the end of the unit you build a whole pipeline from blank and see how it ranks against every design that could work.</p>
+      <p className="lead">Every level works like that, in Morris's cloud. Each idea comes back as an incident just before you would forget it. At the end of the unit you build a whole pipeline from blank and see how it ranks against every design that could work.</p>
       <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>What are you aiming for?</p>
       <span className="small">Everyone plays the same path in this preview. Your answer decides which units get built next.</span>
       <div className="opts">

@@ -72,7 +72,8 @@ export function rec(s: GameState, unitId: string): LaunchRecord {
 /** A unit is finished once its launch has been tried. The next unit opens then. */
 export function unitOpen(s: GameState, course: Course, unitId: string): boolean {
   const i = course.units.findIndex(u => u.id === unitId);
-  return i <= 0 || rec(s, course.units[i - 1].id).tries > 0;
+  // Every earlier unit's launch, not only the one before: a gap never opens a later unit.
+  return i <= 0 || course.units.slice(0, i).every(u => rec(s, u.id).tries > 0);
 }
 
 export function localDay(now: Date): string {
