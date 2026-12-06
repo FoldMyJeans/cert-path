@@ -25,6 +25,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   const [beat, setBeat] = useState<Beat>('hook');
   const [attemptCorrect, setAttemptCorrect] = useState(false);
   const [clue, setClue] = useState<[number, number]>([0, 0]);
+  // Self explanation: the player says why it worked before reading the idea, then compares.
+  const [said, setSaid] = useState('');
+  const [compared, setCompared] = useState(false);
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
@@ -106,13 +109,24 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               : <div className="panel panel-info"><b>Running now, with the fix</b>Your first run missed, so this idea comes back soon as an incident.</div>}
             <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>
-            <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
+            {!compared ? (
+              <form className="stack" style={{ gap: 8 }} onSubmit={ev => { ev.preventDefault(); setCompared(true); }}>
+                <label htmlFor="explain" style={{ fontWeight: 800 }}>Why did the fix work? Say it in one line, before you read the idea.</label>
+                <textarea id="explain" className="explain" rows={2} value={said} onChange={ev => setSaid(ev.target.value)} placeholder="Type it, or just say it to yourself" />
+                <button type="submit" className="btn btn-primary btn-wide" autoFocus>Compare with the idea</button>
+              </form>
+            ) : (
+              <>
+                {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
+                <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
+              </>
+            )}
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
               <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run'}</li>
               <li>Find the clue: {clue[0]} of {clue[1]} points </li>
               <li>Time: about {minutes} min</li>
             </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>
+            {compared && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>}
           </div>
         </div>
       )}

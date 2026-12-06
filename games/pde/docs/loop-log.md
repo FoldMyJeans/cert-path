@@ -6,12 +6,9 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Judging round 1.
-2. Loop 6, Game loop: the correct answer is the longest option 60% of the time; clue decoys are office trivia. A test for both, then rewrite.
-3. Loop 7, Game loop: the Launch twist stops giving the answer away; a failed check reveals it.
-4. Loop 8, Learning: recall in the first session, a missed first run graded Again, "On the exam" names.
-5. Loop 9, Learning: self explanation on the Done step.
-6. Loop 10, Pitch: docs/pitch.md, the logic model with linked citations, the evaluation plan.
+1. Finish judging round 1: read judging/round1-*.md in the session notes folder (buyer is in: Pitch 5, all else 7 or 8; four judges were still running), then review loops 6 to 10 against it. A reviewer was still checking loops 7 to 9 when this session hit its usage limit.
+2. Loop 11, Visual and Story: the Design launch diagram (Datastream node shows twice, no links to Payments DB or BigQuery, stays dashed after launch); one name for the cloud ("Tycho's cloud" vs "Google Cloud"); share headline "I moved a bank" to "I designed"; check the share card fit in the browser.
+3. Loop 12, Game loop: at least one Try it per unit acted on the diagram, not picked from a list; then judging round 2 after loop 15.
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -77,3 +74,13 @@ Weakest: Smoothness (the first incident replayed the tutorial's own 412 and 389 
 - Reviewer (fresh context): skipped tour line, a giveaway in the Dataflow Worker line, dead code, focus lost after Connect, a note role on the panel. All fixed.
 
 Checked: 116 tests, type check, tour and first incident played in the browser.
+
+## Loops 6 to 10 (2026-12-06, committed together when the session hit its usage limit)
+
+- Loop 6, Game loop: the correct option was the strictly longest in 65 of 116 questions. Now 26 (22%), strictly shortest 18 (16%), and none longer than every other by more than 20 characters. A test holds all three. A content writer replaced 25 trivia clue decoys ("holds stand-ups at 10", "pays in euros") with tempting technical ones, most pointing at the level's runner up.
+- Loop 7, Game loop: the Launch twist is no longer named before the first launch; a chip says one fact changes an answer from the levels, and the result names the twist. Analyze 2 now teaches F33 (row policies stop materialized view and BI Engine speedups), so the hidden Analyze twist is fair.
+- Loop 8, Learning: a missed first run is graded Again, not Hard. An idea learned today can come back once the same day, never straight after it was learned and never twice, so a first session has retrieval after onboarding. Two tests.
+- Loop 9, Learning: the Done step asks why the fix worked before showing the idea, then shows "You said" beside it. Optional typing.
+- Loop 10, Pitch: games/pde/docs/pitch.md: one line, audience, competitor table, logic model with DOI citations, evaluation plan, revenue path, honest limits. Share card part names now fit their boxes.
+
+Checked: 121 tests and type check. Played in the browser: twist panel after an Ingest launch, the Done step's self explanation. Not yet: reviewer verdict on loops 7 to 9, a browser look at the share card, scores (judging round 1 incomplete).

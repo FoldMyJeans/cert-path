@@ -22,7 +22,8 @@ export function grade(correct: boolean, confidence: Confidence): Grade {
 
 export function learn(ideaId: string, now: Date, firstTryCorrect: boolean): Memory {
   const card = createEmptyCard(now);
-  const r = scheduler.next(card, now, firstTryCorrect ? Rating.Good : Rating.Hard);
+  // A missed first run is a miss: Again, so the idea comes back as soon as any review can.
+  const r = scheduler.next(card, now, firstTryCorrect ? Rating.Good : Rating.Again);
   return { ideaId, card: r.card, seen: [], lapses: 0 };
 }
 
@@ -48,9 +49,12 @@ export function isDue(m: Memory, now: Date): boolean {
  * and FSRS handles an early review correctly.
  */
 export function pickIncident(memories: Memory[], now: Date, exclude: string[] = []): { memory: Memory; due: boolean } | null {
-  // An idea seen today waits for another day.
   const today = (m: Memory) => !!m.card.last_review && new Date(m.card.last_review).toDateString() === now.toDateString();
-  const pool = memories.filter(m => !exclude.includes(m.ideaId) && !today(m));
+  // An idea reviewed today waits for another day. An idea learned today may come back once the same day,
+  // but never straight after it was learned: the newest one waits until another idea has come between.
+  const newest = memories.filter(m => today(m) && m.card.reps <= 1)
+    .sort((a, b) => +new Date(b.card.last_review!) - +new Date(a.card.last_review!))[0];
+  const pool = memories.filter(m => !exclude.includes(m.ideaId) && m !== newest && !(today(m) && m.card.reps > 1));
   if (!pool.length) return null;
   const due = pool.filter(m => isDue(m, now)).sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due));
   if (due.length) return { memory: due[0], due: true };

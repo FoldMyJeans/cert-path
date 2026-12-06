@@ -32,7 +32,20 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   parts.forEach((p, i) => {
     const bx = x + i * 310, by = 700;
     g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.beginPath(); g.roundRect(bx, by, 250, 96, 20); g.stroke();
-    g.fillStyle = '#FFFFFF'; g.font = font(800, 34); g.fillText(p, bx + 28, by + 60);
+    g.fillStyle = '#FFFFFF';
+    // Fit the part name inside its box: shrink to 24 px, then wrap onto two lines.
+    const room = 250 - 48;
+    let size = 34;
+    for (; size > 24; size -= 2) { g.font = font(800, size); if (g.measureText(p).width <= room) break; }
+    g.font = font(800, size);
+    if (g.measureText(p).width <= room) g.fillText(p, bx + 24, by + 48 + size / 3);
+    else {
+      const words = p.split(' ');
+      let cut = words.length - 1;
+      while (cut > 1 && g.measureText(words.slice(0, cut).join(' ')).width > room) cut--;
+      g.fillText(words.slice(0, cut).join(' '), bx + 24, by + 44, room);
+      g.fillText(words.slice(cut).join(' '), bx + 24, by + 44 + size + 4, room);
+    }
     if (i < 2) { g.fillStyle = '#5B8EF0'; g.beginPath(); g.arc(bx + 280, by + 48, 9, 0, Math.PI * 2); g.fill(); }
   });
 

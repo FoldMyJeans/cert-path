@@ -176,7 +176,7 @@ export interface LaunchSpec {
   outcome(v: Verdict): string;
   /** Above the brief: "New brief · Tycho Freight". */
   kicker: string;
-  /** The change since the levels, as one chip. */
+  /** The fact that changes an answer from the levels. Hidden until the first launch, then named in the result. */
   twist: string;
   /** Screen-reader label for the build diagram. */
   diagramLabel: string;

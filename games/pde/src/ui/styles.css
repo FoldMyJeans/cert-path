@@ -254,3 +254,8 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .signoff .closing { animation: rise var(--t-base) var(--ease-out) 1900ms both; }
 .builtgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 [data-motion='reduced'] .signoff .sign, [data-motion='reduced'] .signoff .closing { animation-delay: 0ms !important; }
+
+/* Self explanation box on a level's Done step */
+.explain { font: inherit; font-size: 16px; line-height: 24px; padding: 10px 12px; border: 2px solid var(--line-strong); border-radius: 12px; resize: vertical; color: var(--ink); background: var(--card); }
+.explain:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-color: var(--blue); }
+.explain::placeholder { color: var(--muted); opacity: 1; }

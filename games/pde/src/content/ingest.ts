@@ -75,15 +75,15 @@ const fanout: Idea = {
       options: [
         { id: 'retention', label: 'Retention on rewards-sub raised to 14 days', consequence: 'Unacked orders wait up to 14 days. Nothing is lost.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '14 days kept', 'good'), n('rew', 'Rewards', 'all orders', 'good')], [e('topic', 'sub', 3), e('sub', 'rew', 3, 'good')]) },
         { id: 'instances', label: 'A second Rewards instance', consequence: 'Both instances are down. Orders still expire after 7 days.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '7 days kept', 'warn'), n('rew', 'Rewards ×2', 'lost 2 days', 'bad')], [e('topic', 'sub', 3), e('sub', 'rew', 0, 'bad')]) },
-        { id: 'own', label: 'A second subscription for Rewards', consequence: 'Two subscriptions, both at the 7 day default. Both lose the same 2 days.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '7 days kept', 'warn'), n('sub2', 'rewards-sub-2', '7 days kept', 'warn'), n('rew', 'Rewards', 'lost 2 days', 'bad')], [e('topic', 'sub', 3), e('topic', 'sub2', 3), e('sub', 'rew', 0, 'bad')]) },
+        { id: 'own', label: 'A second subscription for Rewards, rewards-sub-2', consequence: 'Two subscriptions, both at the 7 day default. Both lose the same 2 days.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '7 days kept', 'warn'), n('sub2', 'rewards-sub-2', '7 days kept', 'warn'), n('rew', 'Rewards', 'lost 2 days', 'bad')], [e('topic', 'sub', 3), e('topic', 'sub2', 3), e('sub', 'rew', 0, 'bad')]) },
       ],
       correct: 'retention', why: 'Retention decides how long unacked messages wait: 7 days by default, up to 31. It is the fix for a long outage, never for a split.' },
     { id: 'fanout-deadletter', from: 'ops', report: 'One malformed order crashes Invoices every time Pub/Sub redelivers it. Invoices keeps restarting, and the orders behind it wait.',
       ask: 'What gets the bad order out of the way?',
       before: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', '1 bad order', 'bad'), n('inv', 'Invoices', 'crash loop', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]),
       options: [
-        { id: 'deadletter', label: 'A dead-letter topic on invoices-sub, after 5 delivery attempts', consequence: 'After 5 failed tries, Pub/Sub moves the bad order to the dead-letter topic. The rest flow again, and someone can inspect it later.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'flowing', 'good'), n('inv', 'Invoices', 'running', 'good'), n('dl', 'orders-dead-letter', '1 order', 'warn')], [e('topic', 'sub', 3), e('sub', 'inv', 3, 'good'), e('sub', 'dl', 1, 'warn')]) },
-        { id: 'retention', label: 'Retention on invoices-sub raised to 31 days', consequence: 'The bad order now has longer to keep crashing Invoices.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'kept 31 days', 'bad'), n('inv', 'Invoices', 'crash loop', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]) },
+        { id: 'deadletter', label: 'A dead-letter topic on invoices-sub, after 5 tries', consequence: 'After 5 failed tries, Pub/Sub moves the bad order to the dead-letter topic. The rest flow again, and someone can inspect it later.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'flowing', 'good'), n('inv', 'Invoices', 'running', 'good'), n('dl', 'orders-dead-letter', '1 order', 'warn')], [e('topic', 'sub', 3), e('sub', 'inv', 3, 'good'), e('sub', 'dl', 1, 'warn')]) },
+        { id: 'retention', label: 'Retention on invoices-sub raised from 7 days to 31', consequence: 'The bad order now has longer to keep crashing Invoices.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'kept 31 days', 'bad'), n('inv', 'Invoices', 'crash loop', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]) },
         { id: 'instances', label: 'A second Invoices instance', consequence: 'Both instances crash on the same order.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', '1 bad order', 'bad'), n('inv', 'Invoices ×2', 'both crash', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]) },
       ],
       correct: 'deadletter', why: 'A dead-letter topic takes a message the subscriber failed to handle after a set number of delivery attempts: 5 to 100, default 5. The Pub/Sub service agent needs publisher and subscriber roles to forward it.' },
@@ -91,7 +91,7 @@ const fanout: Idea = {
       ask: 'What keeps each account\'s updates in order?',
       before: sim([n('topic', 'account-updates', 'topic'), n('sub', 'balance-sub'), n('bal', 'Balances', 'out of order', 'bad')], [e('topic', 'sub', 3), e('sub', 'bal', 2, 'bad')]),
       options: [
-        { id: 'ordering', label: 'Publish with the account ID as the ordering key, on a subscription with message ordering on', consequence: 'Updates for one account arrive in the order they were published. Different accounts still flow in parallel.', sim: sim([n('topic', 'account-updates', 'key: account ID'), n('sub', 'balance-sub-ordered', 'ordering on', 'good'), n('bal', 'Balances', 'in order', 'good')], [e('topic', 'sub', 3, 'good'), e('sub', 'bal', 3, 'good')]) },
+        { id: 'ordering', label: 'The account ID as ordering key, with message ordering on', consequence: 'Updates for one account arrive in the order they were published. Different accounts still flow in parallel.', sim: sim([n('topic', 'account-updates', 'key: account ID'), n('sub', 'balance-sub-ordered', 'ordering on', 'good'), n('bal', 'Balances', 'in order', 'good')], [e('topic', 'sub', 3, 'good'), e('sub', 'bal', 3, 'good')]) },
         { id: 'single', label: 'Run one balance service instance, so nothing runs in parallel', consequence: 'Without ordering keys Pub/Sub still does not promise order. Updates can still arrive out of order, only slower.', sim: sim([n('topic', 'account-updates', 'topic'), n('sub', 'balance-sub'), n('bal', 'Balances', '1 instance, still out of order', 'bad')], [e('topic', 'sub', 3), e('sub', 'bal', 1, 'bad')]) },
         { id: 'retention', label: 'Keep acknowledged messages on balance-sub', consequence: 'Old updates can be replayed. New ones still arrive in any order.', sim: sim([n('topic', 'account-updates', 'topic'), n('sub', 'balance-sub', 'acks kept'), n('bal', 'Balances', 'out of order', 'bad')], [e('topic', 'sub', 3), e('sub', 'bal', 2, 'bad')]) },
       ],
@@ -107,12 +107,12 @@ const fanout: Idea = {
       correct: 'seek', why: 'Seeking a subscription to a past time marks later messages unacked, so acked ones are replayed, if the subscription keeps acked messages or the topic retains them. A snapshot saves a restore point before a risky release.' },
   ],
   clue: {
-    scenario: 'Tycho Play is launching a leaderboard. [[every]] must count, and [[scores]] already reads match-sub. About [[volume]] arrive on a busy night. The scores service is [[go]].',
+    scenario: 'Tycho Play is launching a leaderboard. [[every]] must count, and [[scores]] already reads match-sub. About [[volume]] arrive on a busy night, and the leaderboard will run on [[instances]].',
     phrases: [
       { id: 'every', text: 'Every match result', owner: 'job', why: 'The leaderboard needs all of them, not a share. That rules out reading match-sub with someone else.' },
       { id: 'scores', text: 'the scores service', owner: 'job', why: 'Another app already reads match-sub. A second reader there would split the results.' },
       { id: 'volume', text: '40,000 results', owner: null, why: 'Volume decides how many instances you run, not whether apps share a subscription.' },
-      { id: 'go', text: 'three years old', owner: null, why: 'Its age does not change how Pub/Sub delivers.' },
+      { id: 'instances', text: 'three instances', owner: null, why: 'Instances of one app split that app\'s subscription between them. That is fine inside the leaderboard, but it does not let two apps share one.' },
     ],
     verdict: 'A new subscription, leaderboard-sub, on the matches topic.',
   },
@@ -211,12 +211,12 @@ const leastAccess: Idea = {
       correct: 'admin', why: 'Pub/Sub Editor has no rights over access policies. Managing who can subscribe is the one job that needs Pub/Sub Admin.' },
   ],
   clue: {
-    scenario: 'Tycho Market\'s new Dataflow job [[reads]] orders from [[existing]]. It writes hourly totals to BigQuery. It is a [[streaming]], [[java]]. The team asks for Editor on the project to save time later.',
+    scenario: 'Tycho Market\'s new Dataflow job [[reads]] orders from [[existing]]. It writes hourly totals to BigQuery. It is a [[streaming]] and [[workers]]. The team asks for Editor on the project to save time later.',
     phrases: [
       { id: 'reads', text: 'only reads', owner: 'theo', why: 'Reading needs pull and ack, nothing more. That is Subscriber.' },
       { id: 'existing', text: 'totals-sub, which already exists', owner: 'theo', alt: 'job', why: 'There is no subscription to create, so no create rights. Subscriber on that one subscription.' },
       { id: 'streaming', text: 'streaming job that never stops', owner: null, why: 'Batch or streaming, reading needs the same role.' },
-      { id: 'java', text: 'written in Java', owner: null, why: 'The language does not change access.' },
+      { id: 'workers', text: 'spreads across 20 workers', owner: null, why: 'All 20 workers run as the job\'s one service account, so one grant covers them all.' },
     ],
     verdict: 'Pub/Sub Subscriber on totals-sub, and nothing on the project.',
   },
@@ -270,7 +270,7 @@ const windows: Idea = {
       before: sim([n('ev', 'game-events'), n('df', 'Dataflow job', '?', 'idle', true), n('gauge', 'Players gauge', 'empty', 'idle')], [e('ev', 'df', 3), e('df', 'gauge', 0)]),
       options: [
         { id: 'fixed', label: 'Fixed: 10 minutes', consequence: 'The figure updates every 10 minutes, not every minute.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', 'every 10 min', 'warn'), n('gauge', 'Players gauge', 'stale for 9 minutes', 'bad')], [e('ev', 'df', 3), e('df', 'gauge', 1, 'bad')]) },
-        { id: 'session', label: 'Session: 10 minute gap', consequence: 'One window per player, closing when they stop. Not a total at all.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', 'per player', 'bad'), n('gauge', 'Players gauge', 'wrong shape', 'bad')], [e('ev', 'df', 3), e('df', 'gauge', 1, 'bad')]) },
+        { id: 'session', label: 'Session: per player, closing after 10 quiet minutes', consequence: 'One window per player, closing when they stop. Not a total at all.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', 'per player', 'bad'), n('gauge', 'Players gauge', 'wrong shape', 'bad')], [e('ev', 'df', 3), e('df', 'gauge', 1, 'bad')]) },
         { id: 'sliding', label: 'Sliding: 10 minutes long, every minute', consequence: 'A fresh 10 minute count every minute.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', '10 min, every minute', 'good'), n('gauge', 'Players gauge', 'fresh each minute', 'good')], [e('ev', 'df', 3), e('df', 'gauge', 3, 'good')]) },
       ],
       correct: 'sliding', why: 'The figure covers 10 minutes but refreshes every minute, so its windows must overlap. Overlapping windows are sliding windows.' },
@@ -288,7 +288,7 @@ const windows: Idea = {
       before: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'rejected at build', 'bad')], [e('pings', 'df', 0, 'bad')]),
       options: [
         { id: 'batch', label: 'Run it as a batch job instead', consequence: 'A batch job cannot read Pub/Sub. Still rejected.', sim: sim([n('pings', 'pings-sub'), n('df', 'Batch job', 'cannot read Pub/Sub', 'bad')], [e('pings', 'df', 0, 'bad')]) },
-        { id: 'fixed', label: 'Window the pings before grouping: fixed, 1 minute', consequence: 'The job builds and emits one result per truck per minute.', sim: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good')], [e('pings', 'df', 3, 'good')]) },
+        { id: 'fixed', label: 'Fixed windows, 1 minute', consequence: 'The job builds and emits one result per truck per minute.', sim: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good')], [e('pings', 'df', 3, 'good')]) },
         { id: 'workers', label: 'Add more workers', consequence: 'Workers do not change a build error.', sim: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'rejected at build', 'bad')], [e('pings', 'df', 0, 'bad')]) },
       ],
       correct: 'fixed', why: 'An endless stream must be cut into windows (or given a trigger) before it can be grouped.' },

@@ -327,6 +327,20 @@ describe('recall', () => {
     expect(pick?.due).toBe(false);
   });
 
+  it('in a first session, an idea learned today comes back once, after another idea came between', () => {
+    const a = learn('fanout', t0, true);
+    const b = learn('least-access', new Date('2026-12-05T10:20:00'), true);
+    const at = new Date('2026-12-05T10:40:00');
+    expect(pickIncident([a], at)).toBeNull();
+    expect(pickIncident([a, b], at)?.memory.ideaId).toBe('fanout');
+    const reviewed = review(a, at, true, 'sure', 'v1');
+    expect(pickIncident([reviewed, b], new Date('2026-12-05T11:00:00'))).toBeNull();
+  });
+
+  it('a missed first run comes back sooner than a right one', () => {
+    expect(+new Date(learn('fanout', t0, false).card.due)).toBeLessThan(+new Date(learn('fanout', t0, true).card.due));
+  });
+
   it('a miss brings the idea back sooner than a sure hit', () => {
     const m = learn('fanout', t0, true);
     const later = new Date('2026-12-08T10:00:00');
