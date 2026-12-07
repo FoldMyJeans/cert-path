@@ -6,9 +6,10 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 40: check cloud save in the browser (signed out: no change; Settings shows Sign in only on the site and localhost; do not sign in with Reza's account), then log round 4 from judging/round4-*.md (buyer and game designer are in; learning, players, visual were still running).
-2. Loop 41: game designer round 4 #1 and #2: two passing capstone routes at different prices; grade change orders so the old design cannot pass unchanged.
-3. Loop 42: round 4 #4 and #5: move the fanout giveaway after Keep it, give recall its own frame, make autoscaling a quick pick; then judging round 5 on a fresh build.
+1. Loop 41: wire in the Gemini coach (shared/coach, docs/coach.md): "Why not that?" after a wrong pick, an optional "Say it back", a Settings switch with the consent text. Hidden until the App Check key lands.
+2. Loop 42: launches are solved by reading (game designer #1, players #1): options stop naming each other, two capstone routes pass at different prices, and change orders cannot pass unchanged.
+3. Loop 43: the launch map stays in view at 1024 and on phones (visual's biggest lever), then judging round 5.
+Then: New words at the start of levels 3 and 4; recall gets its own frame; the fanout giveaway moves after Keep it; autoscaling becomes a quick pick; letter key hint; a clock that can run out.
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -405,3 +406,25 @@ The main session asked for it: Google sign in, progress that follows the player,
 - The save check moved to game.ts (fromSave) so the store and the cloud share it.
 
 Checked: 152 tests, type check, build. Not yet played in the browser; no sign in was tried.
+
+## Round 4 (2026-12-07)
+
+Judged on the loop 35 build (cddbab5); usage ran out mid round, so the learning judge finished later (see below). Full notes in `judging/round4-*.md`.
+
+| Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Game designer (Opus) | 8 | 7 | 7 | 7 | 8 | 8 | 8 | 7 | 8 | 8 |
+| Buyer and hiring panel (Fable) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 7 | 8 | 7 |
+| Three players (Sonnet) | 8 | 7 | 8 | 7 | 8 | 7 | 7 | 8 | 8 | 7 |
+| Visual, motion, accessibility (Fable) | 7 | 8 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | 7 |
+
+No critical finding and no wrong fact. Lowest: Core loop, Learning, Accessibility and Pitch at 7. Shared findings: launches can be solved by reading the option text; the launch map leaves the screen at 1024 and on phones; the capstone node label was cut; recall repeats the level's question; no New words at levels 3 and 4; Theo passed empty designs; the record and pitch evidence. Already fixed by loops 36 to 38: the record page, owner scoring, the fail copy, Theo's empty pass, the cut label, the stale pitch number.
+
+## Loop 40: cloud save checked, and the ending tile (2026-12-07)
+
+- Played signed out on the dev server: Settings shows Your account with Sign in with Google and the privacy link; no Firebase code downloads; the hub summary is written to this browser. On a preview host (NAME.localhost) the block stays hidden. Nobody signed in.
+- ideasLearned counted only memories, so a save whose levels were done before memories existed read 0. It now counts the larger of levels done and ideas in memory.
+- The Maintain ending tile no longer repeats its label as its value ("Who hears: Alert to on-call", "Undo a bad night: 7-day window"). Game designer, visual and players, round 4.
+- Tests for the hub stats: the keys, the score growing with progress, change orders not counted as launches, unreadable saves.
+
+Checked: 155 tests, type check, the account block in the browser.

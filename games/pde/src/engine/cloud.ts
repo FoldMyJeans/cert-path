@@ -17,8 +17,8 @@ export function statsFor(s: GameState, now = new Date()): Record<string, number>
     levelsTotal,
     launchesDone: passed(s),
     launchesTotal: course.units.length,
-    // An idea is learned once its level is done; it only ever grows.
-    ideasLearned: s.memories?.length ?? 0,
+    // One idea per level: learned once its level is done or it is in memory. It only ever grows.
+    ideasLearned: Math.max(s.memories?.length ?? 0, s.levelsDone?.length ?? 0),
     streakDays: streak({ days: s.days ?? [], freezes: s.freezes ?? 0 }, now).count,
     daysPlayed: s.days?.length ?? 0,
     launchesAtPar: units(s).filter(r => r.par).length,

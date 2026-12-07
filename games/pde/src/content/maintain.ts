@@ -414,8 +414,8 @@ function billingSim(p: Picks, v: Verdict | null): Sim {
       n('o', or?.short ?? 'Run the steps', or ? (or.cost ? `${money(or.cost)} a month` : 'no cost') : 'not set', tone(v?.job), !or),
       n('b', 'Invoice build', sl ? sl.short : 'slots?', tone(v ? slotsOk : undefined), !sl),
       n('i', 'Invoices', v ? (v.lane === 'ok' ? 'out by 7 am' : v.lane === 'wrong' ? 'wrong totals' : v.lane === 'late' ? 'late' : 'out, no undo') : 'waiting', tone(v ? v.lane === 'ok' : undefined)),
-      n('w', wa?.short ?? 'Who hears', wa ? wa.short : 'not set', tone(v ? p.watch === 'alert' : undefined), !wa),
-      n('u', un?.short ?? 'Undo', un ? un.short : 'not set', tone(v?.safe), !un),
+      n('w', 'Who hears', wa ? wa.short : 'not set', tone(v ? p.watch === 'alert' : undefined), !wa),
+      n('u', 'Undo a bad night', un ? un.short : 'not set', tone(v?.safe), !un),
     ],
     edges: [
       e('f', 'o', on(true), v ? 'good' : 'idle'),
