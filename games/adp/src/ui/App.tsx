@@ -5,6 +5,7 @@ import * as G from '../engine/game';
 import { load, save, wipe } from '../engine/store';
 import { onCloudApply } from '../engine/cloud';
 import { AccountSettings, useAccount } from './Account';
+import { CoachSettings } from './Coach';
 import { isFresh } from '../engine/recall';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
@@ -183,6 +184,7 @@ function Settings({ s, onMotion, onReset, onClose }: { s: G.GameState; onMotion:
           <span className="small">Reduced stops moving packets and shows still dots with arrows instead.</span>
         </fieldset>
         <AccountSettings />
+        <CoachSettings />
         <div className="stack" style={{ gap: 8 }}>
           <span style={{ fontWeight: 800 }}>Progress</span>
           {!confirm

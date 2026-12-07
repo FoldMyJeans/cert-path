@@ -247,7 +247,17 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 29: cloud save and hub stats
+### Loop 30: the Gemini coach, wired and off until App Check
+
+- Asked by the main session, per docs/coach.md.
+- ui/Coach.tsx: one coach per page. "Why not that?" after a wrong pick in an incident or new case, and after a solved Try it whose first run missed (only once the why is on screen, so the coach never sees an answer the player has not been shown). "Check mine with the coach" after Say it back, when the player wrote a line. Feedback only, never scored.
+- Consent: the first ask shows CONSENT_TEXT with a switch labelled "Coach, powered by Gemini"; the same switch sits in Settings with the answers left today. A signed out player gets the module's message and a link to sign in on the Tycho home page.
+- Facts passed: only text already on screen (the consequences shown and the why).
+- Hidden while coach.enabled is false (no App Check site key yet): coach.test.ts renders every control empty when off, and labelled with the switch when the config is mocked on.
+- Browser: level 1 played through, four new cases (New case 1 of 4 ... 4 of 4), no console errors. A local edit of shared/coach/config.ts to preview the coach was refused by the permission check; the render test stands in.
+- Loop 28 play check done here: the four case level reads fine; pacing still to watch in round 1.
+
+## Loop 29: cloud save and hub stats
 
 - Asked by the main session: Google sign in, progress on every device, the hub dashboard.
 - Merged build/playable-unit (shared/cloud, shared/coach, hub, frozen preview configs). No conflicts.

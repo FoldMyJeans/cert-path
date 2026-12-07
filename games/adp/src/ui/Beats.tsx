@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckMine, WhyNot } from './Coach';
 import { CHECK_ORDER, type Attempt, type Choice, type Clue, type IncidentVariant, type Owner, type Sim } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { orderFor } from '../engine/launch';
@@ -168,6 +169,8 @@ export function IncidentBeat({ v, why, onDone, practice, fresh }: { v: IncidentV
                 {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
               </div>
             )}
+            {!correct && <WhyNot id={v.id} situation={`${v.report} ${v.ask}`} picked={chosen!.label} right={right.label}
+              facts={[chosen!.consequence, right.consequence, v.why]} />}
             <p className="small" style={{ margin: 0 }}>{practice ? 'Not scored. Same idea, new case: it shows how far the idea reaches.' : fresh && !correct ? 'Same idea, new ground. A first miss here does not count as forgetting; it comes back sooner.' : correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
@@ -190,6 +193,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const firstRight = tries[0] === a.correct;
   const right = a.options.find(o => o.id === a.correct)!;
   const runner = a.options.find(o => o.id === a.runnerUp)!;
+  const first = a.options.find(o => o.id === tries[0]);
   const left = a.options.filter(o => !tries.includes(o.id));
   const canRun = !!pick && !tries.includes(pick) && !solved;
   // Say it back: once it works, the player puts the reason in their own words before the game shows its own.
@@ -241,6 +245,10 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
           <>
             {said.trim() && <div className="panel panel-info"><b>You said</b>{said.trim()}</div>}
             <div className="panel panel-good" role="status"><b>{firstRight ? `Why, and why not “${runner.label}”` : 'Why'}</b><Gloss text={a.why} /></div>
+            {said.trim() && <CheckMine id={qkey} task={`${a.setup} ${a.ask} Why does “${right.label}” work?`} answer={said.trim()}
+              facts={[right.consequence, a.why]} />}
+            {!firstRight && first && <WhyNot id={qkey} situation={`${a.setup} ${a.ask}`} picked={first.label} right={right.label}
+              facts={[first.consequence, right.consequence, a.why]} />}
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(firstRight)}>Continue</button>
           </>
         )}
