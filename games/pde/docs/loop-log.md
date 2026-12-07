@@ -167,3 +167,13 @@ Learning judge, rounds 1 and 2: whole exam topics had no item at all. A writer a
 - Facts F83 to F94; 23 glossary lines so every new product is defined on first sight; coverage.md regenerated from coverage.ts.
 
 Reviewed: each item read for accuracy against the round 2 accuracy brief (subscriber vs viewer, insertAll naming checked live in the same pass). Checked: 123 tests, type check.
+
+## Loop 18: the map blames the part that failed (2026-12-06)
+
+Game designer and buyer, round 2: on a failed Design launch the Transfer Appliance turned green while Dana failed, and Analysts turned red while Theo passed. The capstone pointed at the wrong cause.
+- Design: each part is tinted by its own check. The appliance and the desktop copy go red and say how long they take ("about 5 weeks", "about 9 months"); Analysts goes red only when card numbers reach them.
+- Ingest: Editor or Admin on the whole project now shows on the map, on the link the job reads through, in red. Before, Theo's failed check had no mark on the map.
+- A new test walks every design of all five launches: any design failing the job, Dana or Theo shows red somewhere; any design passing all four shows none. It found the Ingest gap.
+- The bank's open conditions on the Design result are a list, not a run-on sentence ("breaks., Store:"). The ending hides "What you built" when there is nothing to show.
+
+Checked: 129 tests, type check.

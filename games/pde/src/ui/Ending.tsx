@@ -55,7 +55,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
           </div>
         </div>
       </div>
-      <section className="stack" style={{ gap: 12 }} aria-labelledby="built-title">
+      {built.length > 0 && <section className="stack" style={{ gap: 12 }} aria-labelledby="built-title">
         <h2 className="h2" id="built-title">What you built, all running</h2>
         <div className="builtgrid">
           {built.map(b => (
@@ -68,7 +68,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
             </figure>
           ))}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

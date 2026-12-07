@@ -430,14 +430,14 @@ function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
   ];
   const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
   const src = viaPubSub ? 'in' : 'pings';
-  const readLabel = viaPubSub && !off.has('access') ? (p.access === 'shared' ? 'billing-sub' : p.access === 'sub' ? 'map-sub' : p.access ? 'own sub' : undefined) : undefined;
+  const readLabel = viaPubSub && !off.has('access') ? (p.access === 'shared' ? 'billing-sub' : p.access === 'sub' ? 'map-sub' : p.access === 'editor' ? 'Editor, whole project' : p.access === 'admin' ? 'Admin, whole project' : undefined) : undefined;
   return {
     nodes,
     edges: [
       { from: 'trucks', to: 'in', flow: flow(true), tone: v ? 'good' : 'idle' },
       ...(viaPubSub ? [] : [{ from: 'trucks', to: 'pings', flow: flow(true), tone: v ? 'good' as const : 'idle' as const }]),
       { from: src, to: 'billing', flow: flow(true), tone: v ? (shared ? 'bad' : 'good') : 'idle' },
-      { from: 'in', to: 'work', flow: flow(!!v && p.in !== 'direct'), tone: v ? (p.in === 'direct' || (p.work === 'bqsub' && p.in === 'gcs') || (p.work === 'batch' && p.in === 'pubsub') || shared ? 'bad' : 'good') : 'idle', label: readLabel },
+      { from: 'in', to: 'work', flow: flow(!!v && p.in !== 'direct'), tone: v ? (p.in === 'direct' || (p.work === 'bqsub' && p.in === 'gcs') || (p.work === 'batch' && p.in === 'pubsub') || shared || !v.safe ? 'bad' : 'good') : 'idle', label: readLabel },
       { from: 'work', to: 'write', flow: flow(!!v?.job), tone: v ? (v.job ? 'good' : 'bad') : 'idle' },
       { from: 'write', to: 'map', flow: flow(!!v?.job), tone: okTone(v?.job && v?.fast) ?? 'idle', label: v ? v.lag : undefined },
     ],

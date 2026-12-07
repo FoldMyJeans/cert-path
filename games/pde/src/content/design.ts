@@ -372,7 +372,8 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
   const mv = opt('move', p.move), sy = opt('sync', p.sync), ky = opt('keys', p.keys), pi = opt('pii', p.pii);
   const tone = (b: boolean | undefined): Tone | undefined => (v ? (b ? 'good' : 'bad') : undefined);
   const on = (b: boolean) => (v ? (b ? 2 : 0) : 0);
-  const moveOk = p.move === 'sts' || p.move === 'appliance';
+  // Each part is tinted by its own check, so a failed launch points at the part that failed.
+  const moveOk = p.move === 'sts';
   const syncOk = p.sync === 'datastream';
   const keyOk = p.keys === 'cmek' || p.keys === 'ekm';
   const piiOk = p.pii === 'deid';
@@ -380,10 +381,10 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
     nodes: [
       n('h', 'Card history', '300 TB on site'),
       n('p', 'Payments DB', 'live, on site'),
-      n('m', mv?.short ?? 'Move history', mv ? (mv.cost ? `${money(mv.cost)}` : 'no extra cost') : 'not set', tone(v ? moveOk : undefined), !mv),
+      n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
       n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: 'every change', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
       n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
-      n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? v.lane === 'ok' : undefined), !pi),
+      n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? piiOk : undefined), !pi),
     ],
     edges: [
       e('h', 'm', on(true), v ? 'good' : 'idle'),

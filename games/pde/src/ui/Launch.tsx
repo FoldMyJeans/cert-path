@@ -194,9 +194,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               {result.passed === 4 && !change && onEnding && waiting.length > 0 && (
                 <div className="panel panel-warn">
                   <b>The move works. The bank has not signed yet.</b>
-                  It signs when all four conditions hold. Still open: {waiting.map((u, i) => (
-                    <span key={u.id}>{i ? ', ' : ''}<button type="button" className="linkbtn" style={{ minHeight: 0 }} onClick={() => onUnit?.(u.id)}>{u.title}: {u.condition}</button></span>
-                  ))}
+                  It signs when all four conditions hold. Still open:
+                  <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>{waiting.map(u => (
+                    <li key={u.id}><button type="button" className="linkbtn" style={{ minHeight: 0 }} onClick={() => onUnit?.(u.id)}>{u.title}: {u.condition}</button></li>
+                  ))}</ul>
                 </div>
               )}
               {result.passed === 4 && !change && unit.closing && (

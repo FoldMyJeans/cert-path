@@ -261,6 +261,14 @@ describe('design launch solver', () => {
     expect(s.whys[1]).toMatch(/two weeks/);
   });
 
+  it('the map blames the part that failed: the appliance goes red, the analysts stay green', () => {
+    const p = { ...DZ_PAR, move: 'appliance' };
+    const sim = dz.sim(p, dz.judge(p));
+    const tone = (id: string) => sim.nodes.find(n => n.id === id)?.tone;
+    expect(tone('m')).toBe('bad');
+    expect(tone('a')).toBe('good');
+  });
+
   it('Migration Service misses BigQuery, a blocked column loses the notes, default keys and raw notes fail Theo', () => {
     const sp = space(dz);
     expect(score(dz, sp, { ...DZ_PAR, sync: 'dms' }).marks[0]).toBe(false);
@@ -438,3 +446,19 @@ describe('exam pace (round 8)', () => {
     expect(pace('2026-12-04', today, 292, 44, 13).status).toBe('after');
   });
 });
+
+describe('launch maps show failure on the map', () => {
+  for (const unit of course.units) {
+    it(`${unit.id}: a failing design shows red; one passing all four shows none`, () => {
+      const sp = space(unit.launch);
+      for (const d of sp.all) {
+        const sim = unit.launch.sim(d.p, d.v);
+        const red = sim.nodes.some(n => n.tone === 'bad') || sim.edges.some(e => e.tone === 'bad');
+        if (!d.v.job || !d.v.fast || !d.v.safe) expect(red, JSON.stringify(d.p)).toBe(true);
+        // Over budget may show red on the part that costs too much; a design passing all four shows none.
+        else if (score(unit.launch, sp, d.p).passed === 4) expect(red, JSON.stringify(d.p)).toBe(false);
+      }
+    });
+  }
+});
+
