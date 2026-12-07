@@ -169,7 +169,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
                 const o = c.options.find(x => x.id === picks[c.key]);
                 return (
                   <button key={c.key} type="button" className="slot" data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
-                    aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}>
+                    aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}
+                    aria-label={`${c.title}: ${builtIn ? 'built in' : o ? o.short : 'not chosen yet'}${!change && !record.tries && spec.start?.[c.key] && spec.start[c.key] === picks[c.key] ? ', already in place' : ''}`}>
                     <span className="k">{c.title}</span>
                     <span className="v">{builtIn ? 'Built in' : o ? o.short : 'Choose'}</span>
                     {!change && !record.tries && spec.start?.[c.key] && spec.start[c.key] === picks[c.key] && <span className="sr">, already in place</span>}
@@ -181,8 +182,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
               {!change && !result && spec.asks?.[active] && <div className="panel panel-info"><b>Ask yourself</b>{spec.asks[active]}</div>}
               <div className="opts" role="group" aria-label={col.title}>
                 {col.options.map(o => (
-                  <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
-                    <span style={{ flex: 1 }}>{o.name}<small>{o.desc}</small></span>
+                  <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}
+                    aria-label={`${o.name}, ${usd(o.cost)}`} aria-describedby={`opt-${active}-${o.id}`}>
+                    <span style={{ flex: 1 }}>{o.name}<small id={`opt-${active}-${o.id}`}>{o.desc}</small></span>
                     <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>${o.cost.toLocaleString('en-US')}</span>
                   </button>
                 ))}

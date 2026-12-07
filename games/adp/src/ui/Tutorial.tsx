@@ -339,8 +339,8 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 <div className="panel panel-warn"><b>Ride 5536: minutes says N/A</b>That is text, in a column of numbers. So nothing can be added up. What do you put there?
                   {fix === null && (
                     <div className="opts" role="group" aria-label="Fix for N/A" style={{ marginTop: 10 }}>
-                      <button type="button" className="opt" onClick={() => { setFix('zero'); setFirstFix(f => f ?? 'zero'); announce(`Average ${zeroAvg} minutes.`); }}><span className="mark" aria-hidden="true" /><span>Make it 0</span></button>
-                      <button type="button" className="opt" onClick={() => { setFix('blank'); setFirstFix(f => f ?? 'blank'); announce(`Average ${blankAvg} minutes.`); }}><span className="mark" aria-hidden="true" /><span>Leave it blank</span></button>
+                      <button type="button" className="opt" aria-label="Make it 0" onClick={() => { setFix('zero'); setFirstFix(f => f ?? 'zero'); announce(`Average ${zeroAvg} minutes.`); }}><span className="mark" aria-hidden="true" /><span>Make it 0</span></button>
+                      <button type="button" className="opt" aria-label="Leave it blank" onClick={() => { setFix('blank'); setFirstFix(f => f ?? 'blank'); announce(`Average ${blankAvg} minutes.`); }}><span className="mark" aria-hidden="true" /><span>Leave it blank</span></button>
                     </div>
                   )}
                   {fix === 'zero' && <>

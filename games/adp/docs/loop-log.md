@@ -153,3 +153,16 @@ Weakest: game design (GD 1, the top critical item). Each launch column had one p
 
 Played: intake with Storage Transfer, Avro, Data Fusion and a scan passes at $145 ("costs $70 less" than par). Swapping in BigQuery Data Transfer Service says "The transfer writes rows, so Data Fusion finds no files to read". Board with a Looker dashboard and a Looker schedule passes at $960. Tests 146 pass, build clean.
 Open: nothing in Google's docs confirms whose Looker login renders a scheduled PDF. The accuracy reviewer checks it next.
+
+### Loop 16: every button says what it is (2026-12-06)
+Weakest: accessibility (GD 8, P22 4). The accessibility tree showed the launch's slots and options, the Try it options and the clue's owner buttons as bare buttons, so the judges could not tell them apart (backlog 23).
+- **Names.** Each now has a plain name:
+  - a slot: "How it reaches Ines: Looker schedule", or "not chosen yet";
+  - a launch option: its name and bill, with the description read after it;
+  - a Try it option: its letter and text, and "tried, did not work" or "the fix" once known;
+  - an owner: the name and the concern;
+  - the tour's two fixes for N/A.
+- **Tap area.** Clue phrases sit inline in a sentence, and their tap area was the text height. Each now reaches 6 px above and below the text, without spacing the lines further (P22 4, "chips are small").
+- **Second tap.** The second-tap report (backlog 22) came from the run where my live edits kept reloading the page. With no edits running, every click took on the first try. It stays open for round 1 to confirm.
+
+Played: the board launch's slots and options read with their names in the accessibility tree. Tests 146 pass.

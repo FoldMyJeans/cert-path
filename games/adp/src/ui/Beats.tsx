@@ -38,6 +38,7 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
         }
         return (
           <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id && !tried} data-state={state} disabled={committed || tried}
+            aria-label={`${String.fromCharCode(65 + i)}. ${o.label}${tried ? ', tried, did not work' : state === 'right' ? ', the fix' : ''}`}
             onClick={() => setPick(o.id)}>
             <span className="mark" aria-hidden="true">
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
@@ -317,7 +318,7 @@ export function ClueBeat({ clue, met, onDone }: { clue: Clue; met?: Owner[]; onD
                   <span style={{ fontWeight: 800 }}>“{p.text}” is a concern for</span>
                   <div className="owners" role="group" aria-label={`Whose concern is ${p.text}`}>
                     {owners.map(o => (
-                      <button key={o} type="button" className="owner" aria-pressed={own[id] === o} onClick={() => setOwn(s => ({ ...s, [id]: o }))}>
+                      <button key={o} type="button" className="owner" aria-pressed={own[id] === o} aria-label={`${cast[o].name}: ${concern(o)}`} onClick={() => setOwn(s => ({ ...s, [id]: o }))}>
                         <Avatar who={o} size={24} /><span className="owner-text"><b>{cast[o].name}</b><span>{concern(o)}</span></span>
                       </button>
                     ))}
