@@ -42,6 +42,8 @@ const runRead: Idea = {
     runnerUp: 'editor',
     why: 'A query needs the right to run a job where it runs and the right to read where the data lives. Job User on the project and Data Viewer on one dataset are predefined roles that give exactly that: least privilege. Editor also reads and deletes everything else, members included.',
   },
+  // Every player meets these as the level's new cases: they carry exam considerations no other part shows.
+  cases: ['run-read-bucket', 'run-read-uniform'],
   incidents: [
     { id: 'run-read-planner', from: 'ines', report: 'For the record, our planner Tomas runs every query in the city\'s own project, where he already holds Job User. He needs to read Tycho\'s district table.',
       ask: 'What does Tycho grant him?',
@@ -446,6 +448,8 @@ const keys: Idea = {
     runnerUp: 'csek',
     why: 'Default encryption already protects every byte at rest. When a rule says the key must be yours, CMEK puts it in Cloud KMS, where Tycho rotates, disables or destroys it. CSEK means sending the key with every request; Cloud Storage takes it, BigQuery does not.',
   },
+  // Every player meets these as the level's new cases: they carry exam considerations no other part shows.
+  cases: ['own-keys-transit'],
   incidents: [
     { id: 'own-keys-default', from: 'bea', report: 'A vendor wants $40 a month to encrypt our ride counts. No rule asks us to hold keys. Is our data even encrypted now?',
       ask: 'What do you tell Bea?',

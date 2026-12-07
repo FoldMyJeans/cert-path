@@ -14,7 +14,7 @@ const shapes: Idea = {
   id: 'three-shapes',
   idea: 'Match where data lives to its shape and how it is read: photos as files in Cloud Storage, rows you ask questions of in BigQuery, an app\'s live records in an app database.',
   runnerUp: 'Everything in BigQuery',
-  facts: ['A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13'],
+  facts: ['A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A28', 'A29', 'A30'],
   part: 'Workshop photos in a Cloud Storage bucket; rides as rows in BigQuery',
   attempt: {
     setup: 'Week 1. Three things land on your desk: the docks\' ride file, the app\'s rides, each with a list of stops, and 212 photos of damaged bikes from the workshop.',
@@ -47,6 +47,8 @@ const shapes: Idea = {
     runnerUp: 'bq',
     why: 'A photo has no rows or columns: it is unstructured, so it lives as a file in Cloud Storage while a table keeps the path. Everything in BigQuery feels tidy, but BigQuery is for rows you ask questions of. Later, an object table, a read only list of the files with their names and sizes, lets BigQuery query the photos while the files stay in the bucket.',
   },
+  // Every player meets these as the level's new cases: they carry exam considerations no other part shows.
+  cases: ['shapes-pings', 'shapes-events', 'shapes-zone', 'shapes-global'],
   incidents: [
     { id: 'shapes-members', from: 'nell', report: 'Member profiles differ: some riders have a student card, some a company plan, some neither. The phone app reads one rider at a time.',
       ask: 'Where do the profiles live?',
@@ -111,6 +113,42 @@ const shapes: Idea = {
         { id: 'dual', label: 'A dual-region', consequence: 'Two regions are safer than one, but 30 cities across a continent are still far from both.', sim: only([tile('Photo load time, Seattle', '1.2 s', { tone: 'warn' })]) },
       ],
       correct: 'multi', why: 'A multi-region spans a large area and suits content served across it. A region is cheapest; a dual-region is for choosing exactly where two copies live.' },
+    { id: 'shapes-events', from: 'ines', report: 'For the record, the app logs every tap as JSON. An unlock carries a dock, a payment an amount, a fault report a note. I want counts by type.',
+      ask: 'Where do the app events go?',
+      before: only([table('app events, as logged', ['type', 'payload'], [['unlock', '{"dock": 14, "bike": 412}'], ['pay', '{"amount": 2.40}'], ['fault', '{"bike": 88, "note": "brake squeals"}']], { foot: 'Each type of event carries its own fields. New types arrive with app updates.' })]),
+      options: [
+        { id: 'cloudsql', label: 'Cloud SQL, one column for every field any event has', consequence: 'Most cells are blank, and each new kind of event needs a new column before it can be stored.', sim: only([table('events', ['type', 'dock', 'bike', 'amount', 'note'], [['unlock', 14, 412, null, null], ['pay', null, null, 2.4, null]], { cellTone: { '0,3': 'warn', '0,4': 'warn', '1,1': 'warn', '1,2': 'warn', '1,4': 'warn' }, foot: 'Mostly blanks.' })]) },
+        { id: 'json-col', label: 'BigQuery, one row per event, the payload in a JSON column', consequence: 'Each event keeps exactly the fields it came with. Ines counts by type in SQL and reads payload.amount where she needs it.', sim: only([query('SELECT type, COUNT(*) AS events\nFROM app.events GROUP BY type', 'Read 4 MB', { tone: 'good', result: { columns: ['type', 'events'], rows: [['unlock', 1330], ['pay', 1330], ['fault', 41]] } })]) },
+        { id: 'firestore', label: 'Firestore, one document per event', consequence: 'Each event fits as a document. But Firestore serves an app one record at a time, and Ines wants questions across every event.', sim: sim([n('fs', 'Firestore', 'one document per event'), n('ines', 'Ines', 'counts by type?', 'bad')], [e('fs', 'ines', 1, 'bad')]) },
+      ],
+      correct: 'json-col', why: 'Events whose fields change from one to the next are semi-structured. A JSON column in BigQuery keeps each one as it came and still lets SQL read any field. A column per field fills with blanks and needs a new column for every new kind of event.' },
+    { id: 'shapes-stops', from: 'ines', report: 'For the record, every app ride has a list of stops, each with a station and a time. One ride must stay one row, and times must be real times.',
+      ask: 'How does the rides table hold the stops?',
+      before: only([table('app ride 7781', ['field', 'value'], [['ride_id', 7781], ['stops', 'Mill Lane 07:40, Harbour St 07:48, Quay 07:55']], { foot: 'The same two fields in every stop.' })]),
+      options: [
+        { id: 'bq', label: 'A flat rides table, one row per stop', consequence: 'Every stop is its own row. Ride 7781 is counted three times, and every count needs a fix.', sim: only([table('rides, flat', ['ride_id', 'station', 'time'], [[7781, 'Mill Lane', '07:40'], [7781, 'Harbour St', '07:48'], [7781, 'Quay', '07:55']], { rowTone: { 1: 'bad', 2: 'bad' }, foot: 'One ride, three rows.' })]) },
+        { id: 'json-col', label: 'A JSON column holding the list of stops', consequence: 'One row per ride, but a JSON column checks no types. A stop whose time says "soon" loads without a word.', sim: only([table('rides', ['ride_id', 'stops'], [[7781, '[{"station": "Mill Lane", "time": "07:40"}, ...]'], [7782, '[{"station": "Quay", "time": "soon"}]']], { cellTone: { '1,1': 'bad' }, foot: 'Stored. Nothing checked it.' })]) },
+        { id: 'nested', label: 'A repeated record column: stops, each with a station and a time', consequence: 'Ride 7781 is one row holding three stops. The load checks that every station is text and every time is a timestamp.', sim: only([table('rides', ['ride_id', 'stops (station, time)'], [[7781, 'Mill Lane 07:40; Harbour St 07:48; Quay 07:55']], { rowTone: { 0: 'good' }, foot: 'One row. Every stop typed.' })]) },
+      ],
+      correct: 'nested', why: 'The stops are a list, but every stop has the same two fields. Nested and repeated fields keep the list inside one row, with types BigQuery enforces. A JSON column also keeps one row but enforces nothing; it suits fields that change.' },
+    { id: 'shapes-zone', from: 'nell', report: 'The bookings database is being set up in one region. Riders unlock bikes through it at 3:00 too, and nobody is awake then to fix it.',
+      ask: 'Which Cloud SQL setup?',
+      before: sim([n('app', 'Phone app', 'unlocks all night'), n('db', 'Cloud SQL bookings', 'not built yet', 'idle', true)], [e('app', 'db', 1)], 'A zone is one data center area inside a region. A region has several.'),
+      options: [
+        { id: 'zonal', label: 'One zone, a single instance', consequence: 'Half the price. When its zone fails, Cloud SQL does not bring it back by itself: someone restores it by hand, at a new address.', sim: only([tile('Unlocks at 3:00, zone down', 'none', { sub: 'until someone wakes up', tone: 'bad' })]) },
+        { id: 'spanner', label: 'Spanner, multi-region', consequence: 'Copies in several regions for one city\'s bookings, and the app moves to a different database to guard against losing one zone.', sim: only([tile('Regions holding copies', '3', { sub: 'for one city', tone: 'warn' })]) },
+        { id: 'ha', label: 'High availability: a standby in a second zone of the region', consequence: 'Every write lands in both zones. If one zone fails, the standby takes over in about a minute, with nobody awake. It costs twice as much.', sim: sim([n('app', 'Phone app', 'unlocking', 'good'), n('db', 'Primary', 'zone A, down', 'warn'), n('sb', 'Standby', 'zone B, now primary', 'good')], [e('app', 'sb', 2, 'good'), e('db', 'sb', 0, 'idle')]) },
+      ],
+      correct: 'ha', why: 'A single instance lives in one zone, and Cloud SQL does not recover it from a zone outage on its own. High availability keeps a standby in a second zone of the same region and switches over in about a minute. Spanner multi-region guards against losing a whole region, which nobody asked for.' },
+    { id: 'shapes-testdb', from: 'bea', report: 'The app team wants a copy of the bookings database to try new screens on. If it is down for a morning, nobody minds. Smallest bill wins.',
+      ask: 'Which Cloud SQL setup for the test copy?',
+      before: only([tile('Test database', '?', { sub: 'used 9 to 5 on weekdays' })]),
+      options: [
+        { id: 'ha', label: 'High availability across two zones', consequence: 'A standby in a second zone, for a database nobody needs at night. The bill doubles.', sim: only([tile('Test database bill', 'twice', { sub: 'standby nobody needs', tone: 'bad' })]) },
+        { id: 'replica', label: 'One instance plus a read replica in another region', consequence: 'A second instance with its own bill, kept in step for a test copy nobody reads.', sim: only([tile('Instances to pay for', '2', { tone: 'bad' })]) },
+        { id: 'zonal', label: 'One zone, a single instance', consequence: 'Half the price of high availability. If its zone fails, the team restores it and loses a morning, which they said is fine.', sim: only([tile('Test database bill', 'lowest', { tone: 'good' })]) },
+      ],
+      correct: 'zonal', why: 'High availability costs twice a single instance and buys a switch over in about a minute. A test copy that may be down for a morning needs neither: a zonal instance, in one zone, is the cheapest right answer.' },
   ],
   clue: {
     scenario: 'The workshop takes [[photos]] of every damaged bike, about [[size]]. The photos are kept [[asis]], and the review needs [[count]] to set beside ride counts. The mechanics use [[brand]].',
@@ -221,7 +259,7 @@ const transfer: Idea = {
   id: 'name-destination',
   idea: 'Pick the transfer tool by where the data must land: files to a bucket, rows to a BigQuery table, a database to Cloud SQL, too much for the wire on a shipped device.',
   runnerUp: 'Cloud Data Fusion for a scheduled load the transfer service already does',
-  facts: ['A13', 'A14', 'A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A22'],
+  facts: ['A13', 'A14', 'A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A22', 'A31', 'A32', 'A33', 'A34'],
   part: 'BigQuery Data Transfer Service loads Google Ads spend every morning',
   attempt: {
     setup: 'Bea pays for Google Ads to sell memberships. Each morning she copies yesterday\'s ad spend into a sheet by hand, then matches it to sign ups in BigQuery.',
@@ -246,6 +284,8 @@ const transfer: Idea = {
     runnerUp: 'fusion',
     why: 'Name the destination first: a BigQuery table, on a schedule, from a source the transfer service supports. That is BigQuery Data Transfer Service. Data Fusion can do it too, but it adds a pipeline and an instance to run for a load that already exists.',
   },
+  // Every player meets these as the level's new cases: they carry exam considerations no other part shows.
+  cases: ['move-members', 'move-laptop', 'move-districts'],
   incidents: [
     { id: 'move-s3', from: 'nell', report: 'The old operator left 4 TB of ride files in an Amazon S3 bucket. We keep them as files in our own Cloud Storage bucket, copied once.',
       ask: 'What copies them?',
@@ -310,6 +350,24 @@ const transfer: Idea = {
         { id: 'regional', label: 'One region, next to BigQuery', consequence: 'The lowest storage price, no replication charge, and right next to its only reader.', sim: only([tile('Storage price', 'lowest', { tone: 'good' })]) },
       ],
       correct: 'regional', why: 'A region has the lowest storage price and no replication charge. Dual and multi regions pay for copies nobody asked for.' },
+    { id: 'move-laptop', from: 'kofi', report: 'The city sent 40 rider survey files, 30 MB, to my laptop. They belong in our private bucket, as files, today. Once only.',
+      ask: 'What copies them?',
+      before: sim([n('pc', 'Kofi\'s laptop', '40 files, 30 MB', 'warn'), n('gcs', 'Private bucket', 'empty', 'idle', true)], [e('pc', 'gcs', 0)]),
+      options: [
+        { id: 'sts', label: 'A Storage Transfer Service job', consequence: 'It is built for more than a terabyte. Reading a laptop needs its agent software installed there first, all for 30 MB.', sim: sim([n('pc', 'Kofi\'s laptop', '40 files'), n('sts', 'Storage Transfer Service', 'agent not installed', 'warn'), n('gcs', 'Private bucket', 'empty', 'bad')], [e('pc', 'sts', 0, 'warn')]) },
+        { id: 'gcloud-cp', label: 'One command: gcloud storage cp, from the laptop to the bucket', consequence: 'Kofi types one line. The 40 files are in the bucket a minute later, and nothing is left running.', sim: only([query('gcloud storage cp --recursive ./surveys gs://tycho-private/', 'Copied 40 files, 30 MB', { tone: 'good' })]) },
+        { id: 'bqload', label: 'One command: bq load, from the laptop', consequence: 'It loads files as rows into a BigQuery table. Kofi wanted the files themselves, in a bucket.', sim: sim([n('pc', 'Kofi\'s laptop'), n('bq', 'BigQuery table', 'rows, not files', 'bad')], [e('pc', 'bq', 2, 'bad')]) },
+      ],
+      correct: 'gcloud-cp', why: 'A one-off copy of a few files from your own machine to a bucket is one command at the command line: gcloud storage cp. Google points transfers under 1 TB from your own site to gcloud storage, and Storage Transfer Service at more.' },
+    { id: 'move-districts', from: 'ines', report: 'For the record, I keep a CSV on my laptop of which district each of the 60 stations sits in. I need it as a table, once.',
+      ask: 'What gets it into BigQuery?',
+      before: only([table('districts.csv', ['station', 'district'], [['Mill Lane', 'East'], ['Harbour St', 'Harbour']], { foot: '60 rows, on Ines\'s laptop.' })]),
+      options: [
+        { id: 'gcloud-cp', label: 'One command: gcloud storage cp, from the laptop', consequence: 'The file lands in a bucket, still a file. Ines asked for a table.', sim: only([tile('bikes.districts', 'no table', { sub: 'a file in a bucket', tone: 'bad' })]) },
+        { id: 'bqdts', label: 'BigQuery Data Transfer Service', consequence: 'It runs scheduled loads from sources such as Cloud Storage or Google Ads. A file on a laptop is not one of them, and this load runs once.', sim: only([tile('Transfer source', 'not supported', { sub: 'a laptop', tone: 'bad' })]) },
+        { id: 'bqload', label: 'One command: bq load, from the laptop into a table', consequence: 'One line names the file and its two columns. 60 rows land in bikes.districts, and nothing is left to run.', sim: only([query('bq load --source_format=CSV --skip_leading_rows=1 \\\n  bikes.districts ./districts.csv station:STRING,district:STRING', 'Loaded 60 rows', { tone: 'good' })]) },
+      ],
+      correct: 'bqload', why: 'A one-off file into a table is one command: bq load, which reads a local file or a gs:// path and loads it with the schema you give. A scheduled transfer is for loads that repeat from a supported source.' },
   ],
   clue: {
     scenario: 'Tycho needs [[ads]] spend [[into]] every morning, next to sign ups. The account is [[years]] and runs [[campaigns]]. [[nobody]] has time to build or run a pipeline.',

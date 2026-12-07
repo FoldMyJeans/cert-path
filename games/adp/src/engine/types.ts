@@ -145,6 +145,8 @@ export interface Idea {
   /** The part added to Tycho's cloud when the level is done. */
   part: string;
   incidents: IncidentVariant[];
+  /** Incident ids every player meets as the level's new cases, ahead of the default pick. */
+  cases?: string[];
   attempt: Attempt;
   clue: Clue;
 }

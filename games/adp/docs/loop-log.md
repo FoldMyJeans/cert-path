@@ -247,7 +247,15 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 27: night and window launches with real trade-offs (2026-12-06)
+### Loop 28: exam coverage every player is sure to meet
+
+- Weakest: coverage (backlog 7/8). Several exam considerations sat only in cases a player might never draw.
+- Fix: eight new cases (JSON column, nested and repeated fields, high availability, zonal test database, gcloud storage cp, bq load, Model Registry versions and alias). An idea can now name `cases` every player meets as new cases; newCases puts them first.
+- Test: coverage-guarantee.test.ts checks every consideration is guaranteed by Try it, a launch column or a sure new case, and that no listed gap is already covered. Gaps left: Dataproc Workflow Templates, client libraries.
+- Cost: level 1 now plays four new cases, intake 3 three. Watch pacing in round 1.
+- Not yet done: browser play check of a four case level, reviewer pass.
+
+## Loop 27: night and window launches with real trade-offs (2026-12-06)
 Weakest: game design (GD 1, the rest of backlog 1). A subagent rebuilt the last two launches on the loop 15 model:
 - **Night.** What starts the run decides which tool can order the steps. Eventarc cannot start an Airflow DAG, and an Airflow sensor only runs inside Airflow. A mismatch lands in "Parts do not connect". The steps tool also decides whether Nell can rerun one failed step: Dataform or SQL tasks in Airflow can, and SQL steps inside Workflows cannot. Three designs pass: par at $17 (Eventarc, Workflows, Dataform, an alert), and two Airflow designs at $393, whose environment bills all month. Bea's budget is $400, half a bike. Data Fusion is now $1,100, near its real Basic edition price.
 - **Window.** What the city reads decides how month ends can be kept. BigQuery cannot snapshot a view, so a view needs month end copies. How the city gets in decides who pays for its queries. Three designs pass: par at $42 (sharing, a 5:30 table, Nearline, snapshots, default keys), an authorized view at $44, and an authorized materialized view at $49. Both change orders keep at least two passing designs.

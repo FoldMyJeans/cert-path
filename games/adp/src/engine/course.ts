@@ -11,7 +11,10 @@ export const levelOfIdea = (c: Course, ideaId: string): Level | undefined => [..
  * so the player meets the idea's reach (a new product, a reversal) in the level itself, not only by luck in recall.
  */
 export function newCases(idea: Idea, n = 2): IncidentVariant[] {
-  const other = idea.incidents.filter(v => v.correct !== idea.attempt.correct);
-  return [...other, ...idea.incidents.filter(v => !other.includes(v))].slice(0, n);
+  // The idea's own must-meet cases first, then cases whose answer differs from Try it, up to at least n.
+  const must = (idea.cases ?? []).map(id => idea.incidents.find(v => v.id === id)!).filter(Boolean);
+  const other = idea.incidents.filter(v => v.correct !== idea.attempt.correct && !must.includes(v));
+  const rest = idea.incidents.filter(v => !must.includes(v) && !other.includes(v));
+  return [...must, ...other, ...rest].slice(0, Math.max(n, must.length));
 }
 export const unitById = (c: Course, id: string): Unit | undefined => c.units.find(u => u.id === id);

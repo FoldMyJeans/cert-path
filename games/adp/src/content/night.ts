@@ -459,6 +459,8 @@ const somebodyHears: Idea = {
     runnerUp: 'deadletter',
     why: 'Something must reach a person at the time it breaks. An alerting policy watches for the failure and sends it to a notification channel: email, SMS, the mobile app, Slack and more. A dead-letter topic only parks messages Pub/Sub could not deliver, and logs only help once someone looks.',
   },
+  // Every player meets these as the level's new cases: they carry exam considerations no other part shows.
+  cases: ['hears-stuck'],
   incidents: [
     { id: 'hears-why', from: 'nell', report: 'The alert woke me at 3:13: counts step failed. Before I press rerun, I want to know what actually broke. One place to look, please.',
       ask: 'Where does she look?',

@@ -197,10 +197,10 @@ describe('Try it', () => {
 });
 
 describe('new cases', () => {
-  it('every level plays two new cases of its own idea, at least one with a different answer than Try it', () => {
+  it('every level plays at least two new cases of its own idea, at least one with a different answer than Try it', () => {
     for (const l of levelsOf(course)) {
       const cases = newCases(l.idea);
-      expect(cases.length, l.id).toBe(2);
+      expect(cases.length, l.id).toBe(Math.max(2, l.idea.cases?.length ?? 0));
       expect(cases.some(c => c.correct !== l.idea.attempt.correct), l.id).toBe(true);
     }
   });

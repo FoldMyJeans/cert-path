@@ -327,7 +327,7 @@ const arima: Idea = {
   id: 'arima',
   idea: 'A number over time, guessed ahead from its own history, is a forecast: an ARIMA_PLUS model in BigQuery ML, read with ML.FORECAST.',
   runnerUp: 'LINEAR_REG',
-  facts: ['B16', 'B17', 'B18', 'B19', 'B20', 'B21'],
+  facts: ['B16', 'B17', 'B18', 'B19', 'B20', 'B21', 'B26', 'B27'],
   part: 'A forecast of tomorrow\'s rides out per station, 7 to 9',
   attempt: {
     setup: 'Gus loads the vans by gut. He wants rides out of each station, 7 to 9, tomorrow. You have three years of daily counts per station. On public holidays the morning rush vanishes.',
@@ -348,6 +348,8 @@ const arima: Idea = {
     runnerUp: 'linreg',
     why: 'ARIMA_PLUS is built for one number over time: it finds weekly rhythm, spikes and, with over a year of daily history, holidays. LINEAR_REG learns only from the columns you hand it, so with a date alone it draws a line.',
   },
+  // Every player meets these as the level's new cases: they carry exam considerations no other part shows.
+  cases: ['arima-registry', 'arima-test', 'arima-steps'],
   incidents: [
     { id: 'arima-workshop', from: 'nell', report: 'Mechanics marked every bike last year: needed the workshop that week, yes or no. I want this week\'s bikes flagged the same way.',
       ask: 'Which model?',
@@ -403,6 +405,24 @@ const arima: Idea = {
         { id: 'steps', label: 'Collect, train, evaluate, predict', consequence: 'Rows with the yes or no column, a model, a check on held back rows, then this week\'s flags.', sim: only([tile('Workshop model', '4 steps, in order', { tone: 'good' })]) },
       ],
       correct: 'steps', why: 'You cannot train without rows, and you should not act on a model you have not evaluated.' },
+    { id: 'arima-registry', from: 'ines', report: 'For the record, the dataset holds rides_fc, rides_fc_new and rides_fc_dec. Which one feeds the vans, and how did each score? Show me in one place.',
+      ask: 'What do you set up?',
+      before: only([table('depot dataset, models', ['model', 'trained', 'feeds the vans?'], [['rides_fc', 'Oct', '?'], ['rides_fc_new', 'Nov', '?'], ['rides_fc_dec', 'Dec', '?']], { cellTone: { '0,2': 'warn', '1,2': 'warn', '2,2': 'warn' } })]),
+      options: [
+        { id: 'evaluate', label: 'Run ML.EVALUATE on each of the three', consequence: 'Three scores in three separate results. Which model feeds the vans is still written down nowhere.', sim: only([tile('Feeds the vans', 'unknown', { sub: '3 scores, no record', tone: 'bad' })]) },
+        { id: 'arima', label: 'Train one fresh ARIMA_PLUS model and drop the other three', consequence: 'One model again, until next month. The old models and their scores are gone.', sim: only([tile('Versions to compare', '0', { tone: 'bad' })]) },
+        { id: 'registry', label: 'Model Registry: the three as versions of one model, an alias on the live one', consequence: 'Ines opens one model and sees versions 1 to 3, each with its evaluation, and the alias live on version 2.', sim: only([table('Model Registry: rides_forecast', ['version', 'BigQuery model', 'alias', 'mean abs error'], [[1, 'rides_fc', '', 14.1], [2, 'rides_fc_new', 'live', 11.2], [3, 'rides_fc_dec', '', 12.8]], { rowTone: { 1: 'good' } })]) },
+      ],
+      correct: 'registry', why: 'A BigQuery ML model can be registered in Agent Platform\'s Model Registry. Models registered under one model ID become its versions, an alias such as live names one of them, and each version shows its evaluation. ML.EVALUATE scores a model but records nothing about which one is in use.' },
+    { id: 'arima-replace', from: 'gus', report: 'December\'s retrain did worse than November\'s, and CREATE OR REPLACE wiped November\'s. Next month I want the old one kept, and to know which is live.',
+      ask: 'How do you train next month\'s model?',
+      before: only([query('CREATE OR REPLACE MODEL depot.rides_fc\nOPTIONS (model_type = \'ARIMA_PLUS\', ...) AS ...', 'November\'s model replaced', { tone: 'bad' })]),
+      options: [
+        { id: 'versions', label: 'A new name each month, each one a new version in Model Registry', consequence: 'January becomes the next version beside December, and both stay. If January does worse, move the alias back and forecast from December\'s model.', sim: only([query('CREATE MODEL depot.rides_fc_jan\nOPTIONS (model_type = \'ARIMA_PLUS\',\n  model_registry = \'VERTEX_AI\',\n  vertex_ai_model_id = \'rides_forecast\') AS ...', 'Read 1.3 GB', { tone: 'good' }), tile('Versions kept', 'Dec and Jan', { sub: 'alias live on Dec until Jan proves better', tone: 'good' })]) },
+        { id: 'arima', label: 'CREATE OR REPLACE MODEL again, same name', consequence: 'January replaces December. If it is worse, there is nothing to go back to.', sim: only([tile('Versions kept', '1', { sub: 'December gone', tone: 'bad' })]) },
+        { id: 'evaluate', label: 'Run ML.EVALUATE before each replace', consequence: 'ML.EVALUATE scores a model that already exists. With CREATE OR REPLACE, the new one exists only once the old one is gone.', sim: only([tile('January scored', 'after December was replaced', { tone: 'bad' })]) },
+      ],
+      correct: 'versions', why: 'CREATE OR REPLACE swaps the old model out, even its Model Registry version. Train each month under a new name and register it to one Model Registry model: each becomes a version, nothing is overwritten, and an alias names the live one.' },
   ],
   clue: {
     scenario: 'The vans need [[tomorrow]] rides out of each station, 7 to 9. You have [[history]] of daily counts, and [[holidays]]. There are [[vans]], and each station has [[docks]].',

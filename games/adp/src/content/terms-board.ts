@@ -39,6 +39,8 @@ export const termsBoard: Record<string, [string, string]> = {
   'TimesFM': ['Google\'s pretrained forecasting model, built into BigQuery.', 'board-4'],
   'ML.EVALUATE': ['Checks a model\'s guesses against what really happened.', 'board-4'],
   'ML.PREDICT': ['Runs a trained model on new rows to get its guesses.', 'board-4'],
+  'Model Registry': ['Agent Platform\'s list of your models, each with its versions and their scores. BigQuery ML models can be registered there.', 'board-4'],
+  'alias': ['In Model Registry, a name such as live that points at one version of a model. Move it to point at another.', 'board-4'],
   'large language model': ['A model trained on a vast amount of text, ready to read and write language.', 'board-5'],
   'LLM': ['Short for large language model.', 'board-5'],
   'Gemini': ['Google\'s large language model.', 'board-5'],
