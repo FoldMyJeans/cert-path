@@ -247,7 +247,17 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 34: round 1 fixes, level 1 pacing and the Bigtable reason
+### Loop 35: reviewer fixes for loops 28 to 33
+
+- Coach rule: "Why not that?" in an incident sent the right option's consequence, which the player is never shown after a miss. It now sends only the shown consequence and the why.
+- A coach failure left no way to ask again without leaving the beat; the button comes back as "Ask the coach again".
+- Every coach button now carries "Coach, powered by Gemini" beside it, so the label is there the first time it appears on a screen.
+- The cloud score counted launches against the current number of checks, so adding a check would lower it and an older cloud copy could win at sign in. The score now sums the checks each launch has passed, from the save alone.
+- Two board cases contradicted each other (all three monthly models kept, and November's wiped). The CREATE OR REPLACE case is now about the station forecast, and its ML.EVALUATE option says what really goes wrong: a score, but nothing left to compare with or go back to.
+- Data Fusion's card names the Basic edition, whose instance bills by the hour.
+- Coverage test: a consideration now counts only if it is in what the player is sure to read (the case, its right option and its why), not in a distractor; Firestore needed a line in the JSON events case's why. A new test checks every named case exists.
+
+## Loop 34: round 1 fixes, level 1 pacing and the Bigtable reason
 
 Round 1 (judges fable-product and opus-learning, reports in judging-adp/round1-*.md):
 - fable-product: Motion 7, Core loop 8, Story 7, Learning 8, Smoothness 6, Visual 7, Copy 8, Accessibility 7, Accuracy 8, Pitch 7.

@@ -62,8 +62,10 @@ function Ask<T>({ label, id, go, show }: { label: string; id: string; go: () => 
   if (!offered()) return null;
   return (
     <div className="stack coach" style={{ gap: 8 }}>
-      {state.phase === 'idle' && !needConsent && (
-        <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => { if (on) void run(go); else setNeedConsent(true); }}>{label}</button>
+      {(state.phase === 'idle' || state.phase === 'failed') && !needConsent && (
+        <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => { if (on) void run(go); else setNeedConsent(true); }}>
+          {state.phase === 'failed' ? 'Ask the coach again' : label}<span className="small coach-by"> · {LABEL}</span>
+        </button>
       )}
       {needConsent && state.phase === 'idle' && (
         <div className="panel">

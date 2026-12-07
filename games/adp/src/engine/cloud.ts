@@ -28,10 +28,14 @@ export function statsFor(s: GameState, now = new Date()): Record<string, number>
   };
 }
 
-/** Higher is further along, and only real progress raises it: levels, passed launches, reviews, days played. */
+/**
+ * Higher is further along, and only real progress raises it: levels, launch checks passed, reviews, days played.
+ * Built from stored facts only, so a content change (a launch gaining a check) can never lower it.
+ */
 export function progressScore(s: GameState): number {
   const st = statsFor(s);
-  return st.levelsDone * 100 + st.launchesDone * 300 + st.reviews + st.daysPlayed;
+  const checksPassed = Object.values(s.launches ?? {}).reduce((n, r) => n + (r?.bestPassed ?? 0), 0);
+  return st.levelsDone * 100 + checksPassed * 100 + st.reviews + st.daysPlayed;
 }
 
 let applyTo: ((s: GameState) => void) | null = null;

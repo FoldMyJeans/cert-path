@@ -59,13 +59,20 @@ function guaranteed(): Set<string> {
   const text: string[] = course.units.map(u => JSON.stringify(u.launch.columns));
   for (const l of levelsOf(course)) {
     text.push(JSON.stringify(l.idea.attempt));
-    for (const v of newCases(l.idea)) text.push(JSON.stringify(v));
+    // What the player is sure to read as the lesson: the case, its right option and its why. Distractors do not count.
+    for (const v of newCases(l.idea)) {
+      const right = v.options.find(o => o.id === v.correct)!;
+      text.push([v.report, v.ask, right.label, right.consequence, v.why].join(' '));
+    }
   }
   const all = text.join('\n');
   return new Set(Object.keys(considerations).filter(k => considerations[k].test(all)));
 }
 
 describe('exam coverage a player is sure to meet', () => {
+  it('names only cases that exist in their idea', () => {
+    for (const l of levelsOf(course)) for (const id of l.idea.cases ?? []) expect(l.idea.incidents.some(v => v.id === id), `${l.id}: ${id}`).toBe(true);
+  });
   const met = guaranteed();
   it('covers every consideration outside the known gaps', () => {
     expect(Object.keys(considerations).filter(k => !gaps.has(k) && !met.has(k))).toEqual([]);

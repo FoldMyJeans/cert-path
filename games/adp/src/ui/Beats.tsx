@@ -170,7 +170,7 @@ export function IncidentBeat({ v, why, onDone, practice, fresh }: { v: IncidentV
               </div>
             )}
             {!correct && <WhyNot id={v.id} situation={`${v.report} ${v.ask}`} picked={chosen!.label} right={right.label}
-              facts={[chosen!.consequence, right.consequence, v.why]} />}
+              facts={[chosen!.consequence, v.why]} />}
             <p className="small" style={{ margin: 0 }}>{practice ? 'Not scored. Same idea, new case: it shows how far the idea reaches.' : fresh && !correct ? 'Same idea, new ground. A first miss here does not count as forgetting; it comes back sooner.' : correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
