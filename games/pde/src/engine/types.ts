@@ -151,6 +151,8 @@ export interface Verdict {
   safeWhy: string;
   /** Which chart row the design sits in, for units whose rows are not lateness. */
   lane?: string;
+  /** Per part (column key): did this part hold? The map tints each part from this, so a change order can move the blame. */
+  parts?: Record<string, boolean>;
 }
 
 export interface LaunchSpec {

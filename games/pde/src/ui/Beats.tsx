@@ -92,7 +92,7 @@ export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string;
 
 // ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
 
-export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; onDone: (correct: boolean, conf: Confidence) => void }) {
+export function IncidentBeat({ v, why, after, today, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; /** Learned today: a right answer does not push it out. */ today?: boolean; onDone: (correct: boolean, conf: Confidence) => void }) {
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
@@ -157,7 +157,7 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
               </div>
             )}
             <WhyNot options={v.options} picked={pick!} correct={v.correct} />
-            <p className="small" style={{ margin: 0 }}>{correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
+            <p className="small" style={{ margin: 0 }}>{correct ? (today ? 'You learned this today, so it still comes back tomorrow to check it stuck.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}

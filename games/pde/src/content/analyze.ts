@@ -357,14 +357,15 @@ function portalSim(p: Picks, v: Verdict | null): Sim {
   return {
     nodes: [
       n('t', 'parcels', 'scans every second'),
-      n('s', sv?.short ?? 'Dashboard data', sv ? (v && slowed ? 'speedup off: full reads' : `$${sv.cost.toLocaleString('en-US')} a month`) : 'not built', v ? (slowed ? 'bad' : p.serve === 'scheduled' ? 'warn' : 'good') : undefined, !sv),
+      n('s', sv?.short ?? 'Dashboard data', sv ? (v && slowed ? 'speedup off: full reads' : `$${sv.cost.toLocaleString('en-US')} a month`) : 'not built', v ? (slowed || p.serve === 'scheduled' ? 'warn' : 'good') : undefined, !sv),
       n('a', ac?.short ?? 'Who sees what', ac ? (cr ? cr.short : 'credentials?') : 'not set', ok(v?.safe), !ac),
       n('m', fl?.short ?? 'Late flags', fl ? `$${fl.cost} a month` : 'not built', ok(v ? v.job : undefined), !fl),
       n('r', 'Portal', v ? (v.lane === 'ok' ? 'own rows, live' : v.lane === 'leak' ? 'shows others\' rows' : v.lane === 'empty' ? 'shows nothing' : v.lane === 'stale' ? 'up to 1 h old' : 'no late flags') : 'waiting', ok(v ? v.lane === 'ok' : undefined)),
     ],
     edges: [
       e('t', 's', flow(true), v ? 'good' : 'idle'),
-      e('s', 'a', flow(true), v ? (slowed ? 'bad' : 'good') : 'idle'),
+      // Speedup off costs money, not correctness: amber, so red stays for a failed check.
+      e('s', 'a', flow(true), v ? (slowed ? 'warn' : 'good') : 'idle'),
       e('a', 'r', flow(true), v ? (v.safe ? 'good' : 'bad') : 'idle'),
       e('t', 'm', flow(!!v?.job), v ? (v.job ? 'good' : 'bad') : 'idle'),
       e('m', 'r', flow(!!v?.job), v ? (v.job ? 'good' : 'bad') : 'idle'),

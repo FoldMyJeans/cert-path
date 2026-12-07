@@ -255,7 +255,7 @@ const lookups: Idea = {
       before: sim([n('app', 'Checkout', 'slowed', 'warn'), n('db', 'PostgreSQL orders', 'scans and sales', 'warn'), n('r', 'Sales reports', 'slow', 'warn')], [e('app', 'db', 2, 'warn'), e('db', 'r', 1, 'warn')]),
       options: [
         { id: 'cloudsql', label: 'A bigger Cloud SQL machine', consequence: 'Checkout and the big scans still share one database built for transactions. The reports still slow checkout, now at a higher price.', sim: sim([n('app', 'Checkout', 'still slowed', 'bad'), n('db', 'Cloud SQL', 'bigger, same fight', 'warn'), n('r', 'Sales reports', 'slow', 'warn')], [e('app', 'db', 2, 'bad'), e('db', 'r', 1, 'warn')]) },
-        { id: 'alloydb', label: 'AlloyDB for PostgreSQL, columnar engine on', consequence: 'The app moves as it is. The columnar engine answers the reports from memory on live orders, without slowing checkout.', sim: sim([n('app', 'Checkout', 'fast', 'good'), n('db', 'AlloyDB', 'columnar engine', 'good'), n('r', 'Sales reports', 'live, fast', 'good')], [e('app', 'db', 2, 'good'), e('db', 'r', 2, 'good')]) },
+        { id: 'alloydb', label: 'AlloyDB for PostgreSQL, columnar engine on', consequence: 'The app moves as it is. The columnar engine answers the reports from memory on live orders, and a read pool keeps them off the machine checkout uses.', sim: sim([n('app', 'Checkout', 'fast', 'good'), n('db', 'AlloyDB', 'columnar engine', 'good'), n('r', 'Sales reports', 'live, fast', 'good')], [e('app', 'db', 2, 'good'), e('db', 'r', 2, 'good')]) },
         { id: 'datastream', label: 'Datastream into BigQuery, reports run there', consequence: 'Fast reports, on a second copy fed by a second service. That is the system they did not want.', sim: sim([n('app', 'Checkout', 'fast', 'good'), n('db', 'Datastream to BigQuery', 'a second system', 'warn'), n('r', 'Sales reports', 'fast', 'good')], [e('app', 'db', 2), e('db', 'r', 2, 'warn')]) },
       ],
       correct: 'alloydb', why: 'AlloyDB is PostgreSQL-compatible, and its columnar engine runs analytics on live transactional data. Datastream into BigQuery fits when a second system is welcome.' },
@@ -397,8 +397,9 @@ function parcelSim(p: Picks, v: Verdict | null): Sim {
   const st = label('store', p.store);
   const old = label('old', p.old);
   const tone = (ok: boolean | undefined) => (v ? (ok ? 'good' as const : 'bad' as const) : undefined);
-  const lookupOk = v ? !['bq', 'bthot'].includes(p.store ?? '') : undefined;
-  const reportOk = v ? ['date', 'dateclust'].includes(p.layout ?? '') : undefined;
+  // The verdict says which part held, so a change order that moves the blame moves the red too.
+  const lookupOk = v ? (v.parts?.store ?? !['bq', 'bthot'].includes(p.store ?? '')) : undefined;
+  const reportOk = v ? (v.parts?.layout ?? ['date', 'dateclust'].includes(p.layout ?? '')) : undefined;
   const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
   return {
     nodes: [
@@ -596,7 +597,7 @@ const changes: ChangeOrder[] = [
       if (reportSlow) fastWhy += ' And the morning report reads every scan ever kept.';
       const fast = !lookupSlow && !reportSlow;
       const lane = lookupSlow && reportSlow ? 'both' : lookupSlow ? 'lookup' : reportSlow ? 'report' : 'ok';
-      return { ...v, fast, fastWhy, lane };
+      return { ...v, fast, fastWhy, lane, parts: { ...v.parts, store: !lookupSlow, layout: !reportSlow } };
     } },
 ];
 

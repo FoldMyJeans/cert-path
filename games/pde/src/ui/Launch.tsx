@@ -73,6 +73,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, start?.[c.key] ?? null])));
   const [active, setActive] = useState<string>(spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
+  // The result card shows the last fully revealed launch, so Launch again never blanks it mid reveal.
+  const [card, setCard] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp
   const [share, setShare] = useState(false);
   const [hintFor, setHintFor] = useState<Score | null>(null);
@@ -90,6 +92,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
   const pick = (id: string) => {
     if (result) setResult(null);
+    setCard(null);
     const next = { ...picks, [active]: id };
     setPicks(next);
     const gap = needed(spec, next).find(k => !next[k]);
@@ -106,19 +109,23 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     setResult(r);
     setRevealed(0);
     const missed = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i]);
-    announce(`${r.passed} of 4 checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}. ${spec.outcome(r.v)}`);
+    // The outcome is read when focus reaches the result headline, so it is not announced twice.
+    announce(`${r.passed} of 4 checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}.`);
   };
   useEffect(() => {
     if (!result) return;
-    if (revealed >= 4) {
-      // The outcome is the best moment of the unit: bring it into view and put focus on it.
-      const t = setTimeout(() => { resRef.current?.focus({ preventScroll: true }); resRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }, 0);
-      return () => clearTimeout(t);
-    }
+    if (revealed >= 4) { setCard(result); return; }
     if (reduced) { setRevealed(4); return; }
     const t = setTimeout(() => setRevealed(n => n + 1), revealed === 0 ? 700 : 250);
     return () => clearTimeout(t);
   }, [result, revealed, reduced]);
+
+  // The outcome is the best moment of the unit: once its card is on the page, bring it into view and put focus on it.
+  useEffect(() => {
+    if (!card) return;
+    resRef.current?.focus({ preventScroll: true });
+    resRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  }, [card]);
 
   const checks = [
     { who: 'job' as const, name: 'The job', text: spec.checks.job },
@@ -182,16 +189,16 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
         <div className="stack">
           <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
-          {result && revealed >= 4 && (
+          {card && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
-              <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(result.v)}</p>
+              <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(card.v)}</p>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               {!change && (
-                <div className={result.passed === 4 ? 'panel panel-good' : 'panel panel-info'}>
-                  <b>The twist</b>{spec.twist[0].toUpperCase() + spec.twist.slice(1)}. {result.passed === 4 ? 'Your design handled it.' : 'If a check failed, see whether this is why.'}
+                <div className={card.passed === 4 ? 'panel panel-good' : 'panel panel-info'}>
+                  <b>The twist</b>{spec.twist[0].toUpperCase() + spec.twist.slice(1)}. {card.passed === 4 ? 'Your design handled it.' : 'If a check failed, see whether this is why.'}
                 </div>
               )}
-              {result.passed === 4 && !change && onEnding && waiting.length > 0 && (
+              {card.passed === 4 && !change && onEnding && waiting.length > 0 && (
                 <div className="panel panel-warn">
                   <b>The move works. The bank has not signed yet.</b>
                   It signs when all four conditions hold. Still open:
@@ -200,7 +207,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                   ))}</ul>
                 </div>
               )}
-              {result.passed === 4 && !change && unit.closing && (
+              {card.passed === 4 && !change && unit.closing && (
                 <div className="stack" style={{ gap: 10 }}>
                   {unit.condition && <span className="chip" data-good="true" style={{ alignSelf: 'flex-start' }}>Bank condition met: {unit.condition}</span>}
                   <Speech who={unit.closing.by} text={unit.closing.text} />
@@ -214,14 +221,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <span><Dot c="#9AA1AC" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
-              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes all four costs less. ' : result.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
-              {result.hint && !result.par && (hintFor === result
-                ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
-                : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
+              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{card.par ? 'Par: no design that passes all four costs less. ' : card.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
+              {card.hint && !card.par && (hintFor === card
+                ? <p className="panel panel-info small" style={{ margin: 0 }}>{card.hint}</p>
+                : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(card)}>Show a money hint</button>)}
               <div className="row">
-                {result.passed === 4 && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
-                {result.passed === 4 && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
-                {!result.par && <button type="button" className={result.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === 4 ? 'Go for par' : 'Improve'}</button>}
+                {card.passed === 4 && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
+                {card.passed === 4 && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
+                {!card.par && <button type="button" className={card.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setCard(null); setActive(spec.columns[0].key); setTimeout(() => document.querySelector<HTMLElement>('.slot:not([disabled])')?.focus(), 0); }}>{card.passed === 4 ? 'Go for par' : 'Improve'}</button>}
                 <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
               </div>
             </div>

@@ -107,7 +107,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
       )}
 
       {step === 'keep' && (
-        <IncidentBeat v={keepVariant} why="Same tools, a different problem. This is how ideas come back." onDone={(c, conf) => { onKept(keepVariant.id, c, conf); setStep('seat'); }} />
+        <IncidentBeat v={keepVariant} today why="Same tools, a different problem. This is how ideas come back." onDone={(c, conf) => { onKept(keepVariant.id, c, conf); setStep('seat'); }} />
       )}
 
       {step === 'seat' && <SeatPick onSeat={onSeat} onLeave={onLeave} h1={h1} />}

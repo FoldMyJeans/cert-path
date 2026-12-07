@@ -168,7 +168,9 @@ export function nextIncident(s: GameState, course: Course, now: Date, exclude: s
   const level = levelOfIdea(course, pick.memory.ideaId);
   if (!level) return null;
   const variant = pickVariant(level.idea.incidents, pick.memory.seen);
-  return { level, variant, due: pick.due };
+  // Learned today: a right answer now is a learning step, and the idea still comes back tomorrow.
+  const today = !!pick.memory.card.last_review && new Date(pick.memory.card.last_review).toDateString() === now.toDateString();
+  return { level, variant, due: pick.due, today };
 }
 
 export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {

@@ -13,7 +13,7 @@ type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
-  incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
+  incident: { variant: IncidentVariant; due: boolean; today?: boolean; fromLevel: LevelT } | null;
   done: string[];
   /** Words this level's brief is the first to use. */
   words?: string[];
@@ -85,6 +85,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
+          today={incident.today}
           why={incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}

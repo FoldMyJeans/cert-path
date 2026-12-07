@@ -124,7 +124,9 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   // current state, so present nodes stay centred; a node that moves glides there (see .node in styles.css).
   const { pos, w, h } = useMemo(() => {
     const frame = vertical ? layout(all, true) : horiz;
-    return layout([sim], vertical, { w: frame.w, h: frame.h });
+    // Tall layouts put link labels on the link itself: keep the frame wide enough for the longest one.
+    const longest = vertical ? Math.max(0, ...all.flatMap(f => f.edges.map(e => (e.label ? e.label.length * 8.8 + 18 : 0)))) : 0;
+    return layout([sim], vertical, { w: Math.max(frame.w, longest + 8), h: frame.h });
   }, [all, sim, vertical, horiz]);
   const svgRef = useRef<SVGSVGElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -174,7 +176,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           Never shrink below MIN_SCALE either: a layout too wide for a phone scrolls sideways instead. */}
       <div className="dscroll">
       <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined}
-        style={{ maxWidth: Math.round(w * zoom), minWidth: Math.round(w * MIN_SCALE), marginInline: 'auto', display: 'block' }}>
+        style={{ maxWidth: Math.round(w * zoom), minWidth: Math.ceil(w * MIN_SCALE), marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);
           if (!a || !b || !present.has(e.from) || !present.has(e.to)) return null;
@@ -208,7 +210,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
                 <path d={vertical ? `M${mx - 7} ${my - 5} L${mx} ${my + 4} L${mx + 7} ${my - 5}` : `M${mx - 5} ${my - 7} L${mx + 4} ${my} L${mx - 5} ${my + 7}`} fill="none" stroke="#16181D" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
               )}
               {e.label && (
-                <g transform={`translate(${back ? (a.x + b.x + NW) / 2 : vertical ? mx + e.label.length * 4.4 + 20 : mx} ${back ? Math.max(a.y, b.y) + NH + 30 : vertical ? my : Math.max(a.y, b.y) + NH + 22})`}>
+                <g transform={`translate(${back ? (a.x + b.x + NW) / 2 : vertical ? Math.min(Math.max(mx, e.label.length * 4.4 + 13), w - e.label.length * 4.4 - 13) : mx} ${back ? Math.max(a.y, b.y) + NH + 30 : vertical ? my : Math.max(a.y, b.y) + NH + 22})`}>
                   {!back && !vertical && <line x1={0} x2={0} y1={-12} y2={my - (Math.max(a.y, b.y) + NH + 22)} stroke={stroke} strokeWidth={1.5} strokeDasharray="2 3" />}
                   <rect x={-e.label.length * 4.4 - 9} y={-12} width={e.label.length * 8.8 + 18} height={24} rx={12} fill="#fff" stroke={stroke} strokeWidth={1.5} />
                   <text textAnchor="middle" y={5} fontSize={14} fontWeight={650} fill={e.tone ? toneText[tone] : '#3C4350'}>{e.label}</text>

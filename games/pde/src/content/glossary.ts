@@ -175,6 +175,16 @@ export const glossary: Record<string, string> = {
   'HMAC-SHA-256': "SHA-256 mixed with a secret key, so nobody without the key can rebuild the link to the original.",
   'SaaS': "Software someone else runs and you use over the web, like an ad platform or a sales tool.",
   'Amazon S3': "Amazon's file store, its version of Cloud Storage.",
+  'brokers': "The servers that run Kafka. Apps send events to brokers and read events from them.",
+  'plugins': "Ready made building blocks, such as a source, a join or a destination, that you drop into a pipeline.",
+  'sink': "Where a pipeline writes its results, such as a BigQuery table.",
+  'logistic regression': "A simple model that predicts yes or no for each row, such as late or on time.",
+  'vector': "A list of numbers that stands for the meaning of a text. Texts that mean the same have vectors close together.",
+  'query job': "One run of a query in BigQuery. It takes a second or more to start and finish.",
+  'Oracle': "A commercial database, common in banks and large companies.",
+  'SQL Server': "Microsoft's database, common in companies' own data centres.",
+  'Redis': "An open source in memory store, very fast, that Memorystore runs for you.",
+  'read pool': "Extra AlloyDB machines that answer reads, so heavy reports stay off the main machine.",
   'par':'The cheapest design that passes all four checks. Matching it is the best possible launch.',
 };
 

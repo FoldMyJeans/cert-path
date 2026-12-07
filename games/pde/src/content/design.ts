@@ -263,7 +263,7 @@ const migrate: Idea = {
       options: [
         { id: 'pubsub', label: 'Pub/Sub, a topic per Kafka topic', consequence: 'Pub/Sub is managed and scales, but it has its own clients, not Kafka\'s. Forty apps get their messaging code rewritten.', sim: move('Kafka', '40 apps', 'Pub/Sub', '40 rewrites', 'Google Cloud', 'months away', 'warn') },
         { id: 'kafka', label: 'Managed Service for Apache Kafka', consequence: 'The same open source Kafka, with brokers run by Google. The forty apps point at the new brokers and change no code.', sim: move('Kafka', '40 apps', 'Managed Kafka', 'same clients', 'Google Cloud', 'moved', 'good') },
-        { id: 'datastream', label: 'Datastream, reading the Kafka logs', consequence: 'Datastream reads database logs from MySQL, PostgreSQL and Oracle. Kafka is not one of them.', sim: move('Kafka', 'events', 'Datastream', 'databases only', 'Google Cloud', 'nothing', 'bad') },
+        { id: 'datastream', label: 'Datastream, reading the Kafka logs', consequence: 'Datastream reads the change logs of databases such as MySQL, PostgreSQL, Oracle and SQL Server. Kafka is not a database.', sim: move('Kafka', 'events', 'Datastream', 'databases only', 'Google Cloud', 'nothing', 'bad') },
       ],
       correct: 'kafka', why: 'Managed Service for Apache Kafka runs the same open source Kafka, so apps move without code changes. Pub/Sub is Google\'s own messaging service, with its own clients.' },
     { id: 'mig-hadoop', from: 'theo', report: 'Tycho Bank runs 300 nightly jobs on its own Hadoop cluster. The data centre lease ends in March. The jobs must move as they are, with no rewrite.',
@@ -368,15 +368,13 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
   const tone = (b: boolean | undefined): Tone | undefined => (v ? (b ? 'good' : 'bad') : undefined);
   const on = (b: boolean) => (v ? (b ? 2 : 0) : 0);
   // Each part is tinted by its own check, so a failed launch points at the part that failed.
-  const moveOk = p.move === 'sts';
-  const syncOk = p.sync === 'datastream';
-  const keyOk = p.keys === 'cmek' || p.keys === 'ekm';
-  const piiOk = p.pii === 'deid';
+  const part = (k: string) => v?.parts?.[k] ?? false;
+  const moveOk = part('move'), syncOk = part('sync'), keyOk = part('keys'), piiOk = part('pii');
   return {
     nodes: [
       n('h', 'Card history', '300 TB on site'),
       n('p', 'Payments DB', 'live, on site'),
-      n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
+      n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' && !moveOk ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
       n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: 'every change', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
       n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
       n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? piiOk : undefined), !pi),
@@ -444,7 +442,8 @@ const launch: LaunchSpec = {
     else if (p.keys === 'ekm') safeWhy = 'External keys meet the rule, and go beyond it: the regulator asked for control, which CMEK gives for far less.';
     else if (p.pii === 'colpolicy') safeWhy = 'No card number reaches an analyst, because no note does.';
     const lane = !job ? 'broken' : !fast ? 'slow' : safe ? 'ok' : 'exposed';
-    return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane };
+    const parts = { move: p.move === 'sts', sync: p.sync === 'datastream', keys: p.keys === 'cmek' || p.keys === 'ekm', pii: p.pii === 'deid' };
+    return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane, parts };
   },
   kicker: 'New brief · Tycho Bank moves in',
   twist: 'the history is due in two weeks, over a live 10 Gbps Interconnect',
@@ -536,7 +535,7 @@ const changes: ChangeOrder[] = [
     judge(p, v) {
       if (p.move !== 'appliance') return v;
       const fast = p.sync !== 'nightly';
-      const next = { ...v, fast, fastWhy: fast ? 'About 25 days to fill and ship, then about 10 business days to load: inside two months, and cheaper than the network.' : 'The history arrives in time, but a nightly load leaves each payment up to a day behind.' };
+      const next = { ...v, fast, parts: { ...v.parts, move: true }, fastWhy: fast ? 'About 25 days to fill and ship, then about 10 business days to load: inside two months, and cheaper than the network.' : 'The history arrives in time, but a nightly load leaves each payment up to a day behind.' };
       return { ...next, lane: laneOf(next) };
     } },
   { id: 'outside', by: 'theo', text: 'The regulator now says key material may never be stored inside Google Cloud.',
@@ -544,7 +543,7 @@ const changes: ChangeOrder[] = [
     checks: { theo: 'Key material held outside Google Cloud, and no raw card number stored where analysts query.' },
     judge(p, v) {
       let next = v;
-      if (p.keys === 'cmek') next = { ...v, safe: false, safeWhy: 'CMEK keys live in Cloud KMS, inside Google Cloud. The new rule needs Cloud External Key Manager.' };
+      if (p.keys === 'cmek') next = { ...v, safe: false, parts: { ...v.parts, keys: false }, safeWhy: 'CMEK keys live in Cloud KMS, inside Google Cloud. The new rule needs Cloud External Key Manager.' };
       else if (p.keys === 'ekm' && v.safe) next = { ...v, safeWhy: 'With Cloud EKM the key material stays at a partner outside Google Cloud, as the rule now says.' };
       return { ...next, lane: laneOf(next) };
     } },

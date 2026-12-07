@@ -469,15 +469,16 @@ describe('exam pace (round 8)', () => {
 });
 
 describe('launch maps show failure on the map', () => {
-  for (const unit of course.units) {
-    it(`${unit.id}: a failing design shows red; one passing all four shows none`, () => {
-      const sp = space(unit.launch);
+  for (const unit of course.units) for (const c of [undefined, ...(unit.changes ?? [])]) {
+    const spec = c ? withChange(unit.launch, c) : unit.launch;
+    it(`${unit.id}${c ? ` after ${c.id}` : ''}: a failing design shows red; one passing all four shows none`, () => {
+      const sp = space(spec);
       for (const d of sp.all) {
-        const sim = unit.launch.sim(d.p, d.v);
+        const sim = spec.sim(d.p, d.v);
         const red = sim.nodes.some(n => n.tone === 'bad') || sim.edges.some(e => e.tone === 'bad');
         if (!d.v.job || !d.v.fast || !d.v.safe) expect(red, JSON.stringify(d.p)).toBe(true);
         // Over budget may show red on the part that costs too much; a design passing all four shows none.
-        else if (score(unit.launch, sp, d.p).passed === 4) expect(red, JSON.stringify(d.p)).toBe(false);
+        else if (score(spec, sp, d.p).passed === 4) expect(red, JSON.stringify(d.p)).toBe(false);
       }
     });
   }

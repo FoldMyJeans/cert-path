@@ -196,3 +196,14 @@ Players, learning judge and buyer, round 2: GroupByKey, dead-letter topic, order
 - Every Try it and incident now has three options: the answer, the runner up and the most tempting other. Cut: Viewer and Admin (Ingest 2), session windows (Ingest 3), the REST write (Ingest 4), Cloud SQL (Store 3), leave it (Store 4), masking (Analyze 2), the custom quota (Maintain 2), Datastream (Design 3), quality scans (Design 4), Editor from one incident. A test holds the rule. The slot test now allows two answers in one slot of four questions, the fewest three slots allow.
 
 Checked: 134 tests, type check; each cut checked against its level's why and setup.
+
+## Loop 21: review of loops 16 to 19 (2026-12-06)
+
+A fresh reviewer read loops 16 to 19 and found these; all fixed.
+- Change orders moved the blame but not the red: after "two months" a passing appliance design showed red; after "outside" a CMEK design failed Theo with nothing red. A verdict now carries `parts`, which part held; change orders override it, and Design and Store tint from it. Analyze's "speedup off" is amber, not red: it costs money, it does not fail a check. The map test now walks every design under every change order too (143 tests).
+- Tall diagrams put link labels on the link and reserve their width, so "Editor, whole project" no longer spills past the frame on a phone. The minimum width rounds up, so text never lands at 12.48 px.
+- Launch: Improve and Go for par move focus to the first part; Launch again keeps the last result on screen until the new one is revealed; the outcome is read once, when focus reaches it.
+- Recall copy: a right answer to an idea learned today says it still comes back tomorrow, instead of "spaced further out".
+- Content: Datastream's sources are "databases such as MySQL, PostgreSQL, Oracle and SQL Server"; AlloyDB's reports are kept off checkout by a read pool, not by the columnar engine alone. Ten glossary lines: brokers, plugins, sink, logistic regression, vector, query job, Oracle, SQL Server, Redis, read pool.
+
+Checked: 143 tests, type check; launch focus and label fit at 375 px in the browser.
