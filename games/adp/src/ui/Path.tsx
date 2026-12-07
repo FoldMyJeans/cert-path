@@ -112,7 +112,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
                 <span className="pager" aria-hidden="true" />
                 <div>
-                  <div className="t">{plan.status === 'final' ? 'Final review' : 'On call'}: {oncall} incident{oncall === 1 ? '' : 's'} waiting</div>
+                  <h2 className="t" style={{ margin: 0 }}>{plan.status === 'final' ? 'Final review' : 'On call'}: {oncall} incident{oncall === 1 ? '' : 's'} waiting</h2>
                   <div className="s">{plan.status === 'final' ? 'Every idea once before the exam, weakest last.' : 'Ideas you built, back just before you would forget them.'}</div>
                 </div>
               </div>
@@ -121,11 +121,12 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           ) : (
             <div className="oncall" data-quiet="true">
               <div>
-                <div className="t" style={{ fontSize: 15 }}>On call is quiet</div>
+                <h2 className="t" style={{ fontSize: 15, margin: 0 }}>On call is quiet</h2>
                 <div className="s">{nextDue ? `Next incident ${when(nextDue, now)}.` : 'Nothing due.'}</div>
               </div>
             </div>
           ))}
+          <h2 className="sr">Levels in {unit.title}</h2>
           <div className="path" role="list" aria-label={`Levels in ${unit.title}`}>
             {unit.levels.map((l, i) => {
               const done = s.levelsDone.includes(l.id);

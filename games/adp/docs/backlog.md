@@ -64,7 +64,7 @@ Every judge was hit by Vite error overlays from edits in progress; judges need a
 
 ## Round 1 (2026-12-07), still open
 32. The tour cleans the file before loading it (ETL), while the Intake teaches Google's advice to load first and clean inside BigQuery (ELT). Reorder the tour (Load, then Clean on the table) or bridge it in intake level 4. (opus accuracy)
-33. Long pages have one h1 and no h2 (home, path). (fable a11y)
+33. Done in loop 41: the path's On call and level list have h2 headings.
 34. On a phone the launch needs two screens of scrolling before the first pick. (fable)
 35. In the launch's 192 design chart, labels collide with the budget line. (fable visual)
 36. A buyer wants an exam style mock check; the record screen (loop 39) shows per section readiness but no timed mixed check. (fable buyer)
