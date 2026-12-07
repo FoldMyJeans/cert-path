@@ -177,3 +177,13 @@ Game designer and buyer, round 2: on a failed Design launch the Transfer Applian
 - The bank's open conditions on the Design result are a list, not a run-on sentence ("breaks., Store:"). The ending hides "What you built" when there is nothing to show.
 
 Checked: 129 tests, type check.
+
+## Loop 19: the recall promise is kept (2026-12-06)
+
+Buyer, players and learning judge, round 2: a missed first run says the idea "comes back soon", then the Path said "On call is quiet, next incident tomorrow" and two levels opened with nothing. The tour's Keep it, seconds after learning, counted as a full review, so a miss was forgotten.
+- A missed first run comes back at the start of the very next level. Other ideas learned today still wait for one level in between.
+- A right answer the same day as learning is a learning step: it keeps the schedule, so a missed idea is still due tomorrow. A same-day miss still counts. An idea comes back at most once a day (a new `shown` field; old saves fall back to the previous rule).
+- A right pick with a weak clue score (under half the points) is learned as Hard, so it returns sooner than a clean win.
+- The Path says "Your next level opens with one of your ideas, back as an incident" when one is ready, instead of "On call is quiet".
+
+Checked: 132 tests (three new recall tests), type check.

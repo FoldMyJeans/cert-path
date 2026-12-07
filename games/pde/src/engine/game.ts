@@ -186,7 +186,7 @@ export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: st
   return {
     ...s,
     levelsDone: s.levelsDone.includes(levelId) ? s.levelsDone : [...s.levelsDone, levelId],
-    memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect)],
+    memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect, clueTotal > 0 && clueRight * 2 < clueTotal)],
     minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
     ...played(s, now),
     events: log(s, now, 'level.done', { levelId, attemptCorrect, clueRight, clueTotal, minutes }),

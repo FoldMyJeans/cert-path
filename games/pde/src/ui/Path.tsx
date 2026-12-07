@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course, Unit } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { conditions as countConditions, launchKey, rec, streak, unitOpen } from '../engine/game';
+import { conditions as countConditions, launchKey, nextIncident, rec, streak, unitOpen } from '../engine/game';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
 import { Avatar, cast, type Speaker } from './Cast';
@@ -66,6 +66,9 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
   const h1 = useRef<HTMLHeadingElement>(null);
   const cur = useRef<HTMLButtonElement>(null);
   const nx = nextStep(s, course);
+  // A level opens with an idea you built when one is ready: say so, so a missed first run's promise is visible here.
+  const nxIdea = nx.kind === 'level' ? nx.unit.levels.find(l => l.id === nx.id)?.idea.id : undefined;
+  const queued = nxIdea ? nextIncident(s, course, now, [nxIdea]) : null;
   const [unitId, setUnitId] = useState(nx.unit.id);
   const unit = course.units.find(u => u.id === unitId) ?? nx.unit;
   useEffect(() => { h1.current?.focus(); cur.current?.scrollIntoView({ block: 'center' }); }, []);
@@ -158,7 +161,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             <div className="oncall" data-quiet="true">
               <div>
                 <div className="t" style={{ fontSize: 15 }}>On call is quiet</div>
-                <div className="s">{nextDue ? `Next incident ${when(nextDue, now)}.` : 'Nothing due.'}</div>
+                <div className="s">{queued ? 'Your next level opens with one of your ideas, back as an incident.' : nextDue ? `Next incident ${when(nextDue, now)}.` : 'Nothing due.'}</div>
               </div>
             </div>
           ))}

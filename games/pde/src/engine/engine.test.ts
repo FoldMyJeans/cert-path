@@ -345,6 +345,27 @@ describe('recall', () => {
     expect(pickIncident([reviewed, b], new Date('2026-12-05T11:00:00'))).toBeNull();
   });
 
+  it('a missed first run comes back at the start of the very next level, as the level says', () => {
+    const a = learn('fanout', t0, true);
+    const b = learn('least-access', new Date('2026-12-05T10:20:00'), false);
+    const at = new Date('2026-12-05T10:30:00');
+    const pick = pickIncident([a, b], at, ['windows']);
+    expect(pick?.memory.ideaId).toBe('least-access');
+    expect(pick?.due).toBe(true);
+  });
+
+  it('a right answer minutes after learning is a learning step: a missed idea is still due tomorrow', () => {
+    const m = learn('fanout', t0, false);
+    const again = review(m, new Date('2026-12-05T10:30:00'), true, 'sure', 'v1');
+    expect(again.card.due).toEqual(m.card.due);
+    expect(pickIncident([again], new Date('2026-12-05T11:00:00'))).toBeNull();
+    expect(pickIncident([again], new Date('2026-12-06T10:30:00'))?.due).toBe(true);
+  });
+
+  it('a right pick with a weak clue score is learned as Hard, not Good', () => {
+    expect(+new Date(learn('fanout', t0, true, true).card.due)).toBeLessThan(+new Date(learn('fanout', t0, true).card.due));
+  });
+
   it('a missed first run comes back sooner than a right one', () => {
     // Graded Again: due the next day. Hard would wait two.
     expect(+new Date(learn('fanout', t0, false).card.due) - +t0).toBeLessThanOrEqual(86_400_000);
