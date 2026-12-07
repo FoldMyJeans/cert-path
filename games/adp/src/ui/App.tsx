@@ -6,6 +6,7 @@ import { load, save, wipe } from '../engine/store';
 import { onCloudApply } from '../engine/cloud';
 import { AccountSettings, useAccount } from './Account';
 import { CoachSettings } from './Coach';
+import { RecordScreen } from './Record';
 import { isFresh } from '../engine/recall';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
@@ -135,6 +136,8 @@ export function App() {
         onFinish={held => { update(x => G.finishHearing(x, clock(), held, Math.max(1, Math.round((Date.now() - h.t0) / 60000)))); go('path'); }}
         onLeave={() => go('path')} />
     );
+  } else if (route === 'record' && s.onboarded) {
+    screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} />;
   } else if (route === 'path' && s.onboarded) {
     screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now).length} nextDue={O.nextDue(s, now)}
       plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;

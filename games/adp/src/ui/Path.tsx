@@ -102,6 +102,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           <span className="chip">{doneCount} of {unit.levels.length} levels{launched ? ' · launched' : ''}</span>
         </div>
       </div>
+      {s.levelsDone.length > 0 && <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => onOpen('record')}>Your record by exam section</button>}
       <Route stops={stops} built={built} here={course.units.indexOf(nx.unit)} label="The route: four stops, then City Hall"
         onPick={i => setUnitId(course.units[i].id)} locked={course.units.map(u => !unitOpen(s, course, u.id))} />
       <div className="pathwrap">

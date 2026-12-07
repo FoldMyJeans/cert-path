@@ -38,8 +38,8 @@ export function Route({ stops, built, here, label, onPick, locked, hall }: {
           return (
             <li key={s.id} data-state={state}>
               {onPick
-                ? <button type="button" className="route-stop" disabled={locked?.[i]} aria-current={i === here ? 'step' : undefined} onClick={() => onPick(i)}>{inner}<span className="sr">{state === 'built' ? ', built' : state === 'here' ? ', you are here' : ', not built yet'}</span></button>
-                : <div className="route-stop" aria-current={i === here ? 'step' : undefined}>{inner}<span className="sr">{state === 'built' ? ', built' : state === 'here' ? ', you are here' : ', not built yet'}</span></div>}
+                ? <button type="button" className="route-stop" disabled={locked?.[i]} aria-current={i === here ? 'step' : undefined} onClick={() => onPick(i)}>{inner}<span className="sr">{state === 'built' ? ', built' : state === 'here' ? ', you are here' : ', ahead on the route'}</span></button>
+                : <div className="route-stop" aria-current={i === here ? 'step' : undefined}>{inner}<span className="sr">{state === 'built' ? ', built' : state === 'here' ? ', you are here' : ', ahead on the route'}</span></div>}
             </li>
           );
         })}

@@ -374,3 +374,6 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 .skip:focus { top: 12px; }
 main:focus { outline: none; }
 .phrase[aria-pressed='true'] { outline: 2px solid var(--blue); outline-offset: 1px; font-weight: 800; }
+.record-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 15px; }
+.record-facts dt { color: var(--muted); }
+.record-facts dd { margin: 0; font-weight: 650; color: var(--ink); }

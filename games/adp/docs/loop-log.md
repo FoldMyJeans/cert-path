@@ -247,7 +247,14 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 38: old ideas mix in during a long sitting
+### Loop 39: your record by exam section
+
+- Weakest: pitch (7 from both judges). The buyer lens found no proof of exam readiness per objective.
+- New screen, from the path ("Your record by exam section"): one card per exam guide section, which is one unit each, with the section's share of the exam. For each: levels done, right on the first run, incidents held, recall now (the recall model's mean chance of remembering the section's ideas), launch. A status of Not started, Learning or Holding, and a Next hour line pointing at the heaviest section not holding.
+- Holding has a stated bar: every level and the launch done, at least as many incidents as levels held 80% of the time, recall 85% or more. The card says plainly that this counts practice in one browser and is not an exam score (the exam is 50 to 60 questions in two hours). Copy as text.
+- Built only from the save and its play log (engine/record.ts, tested). Route stops ahead now read "ahead on the route", not "not built yet" (fable copy finding).
+
+## Loop 38: old ideas mix in during a long sitting
 
 - Weakest: learning (7, opus). Finding 2: the incident picker skipped every idea seen that day, so a player who plays many levels in one sitting met no earlier idea again until another day.
 - Fix: an idea learned today and not met since may come back once as a level's opening incident, 30 minutes or more after its level. After that it waits for another day. A first miss on new ground still waits for tomorrow (it moves last_review). Memory gained `learned` (old saves simply do not get the same day return).
