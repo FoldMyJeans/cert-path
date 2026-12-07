@@ -658,7 +658,7 @@ const launch: LaunchSpec = {
     const art = v ? [tiles(
       tile('Caught of 100', caught, tone('quality'), '70 or more'),
       tile('New version after a shift', v.marks.speed?.ok ? 'in time' : 'late', tone('speed'), 'within 7 days'),
-      tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', 'under $450'))] : undefined;
+      tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', '$450 or less'))] : undefined;
     return {
       nodes,
       edges: [

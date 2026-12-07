@@ -55,7 +55,6 @@ export function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: n
     // Layers run top to bottom; nodes in a layer sit side by side.
     const w = Math.max(box?.w ?? 0, PAD * 2 + tallest * NW + (tallest - 1) * GH);
     cols.forEach((col, l) => {
-      if (!col) return;
       const rowW = col.length * NW + (col.length - 1) * GH;
       const left = (w - rowW) / 2;
       col.forEach((id, i) => pos.set(id, { id, x: left + i * (NW + GH), y: PAD + l * (NH + GV) }));
@@ -65,7 +64,6 @@ export function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: n
   }
   const h = Math.max(box?.h ?? 0, PAD * 2 + tallest * NH + (tallest - 1) * GY);
   cols.forEach((col, l) => {
-    if (!col) return;
     const colH = col.length * NH + (col.length - 1) * GY;
     const top = (h - colH) / 2;
     col.forEach((id, i) => pos.set(id, { id, x: PAD + l * (NW + GX), y: top + i * (NH + GY) }));

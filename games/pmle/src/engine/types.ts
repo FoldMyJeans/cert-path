@@ -23,6 +23,8 @@ export interface TableArt {
   cols: string[];
   /** Index of the label column, drawn apart from the feature columns. */
   label?: number;
+  /** Index of a column the model wrote (a prediction, a score, a cluster), marked so it is never mistaken for the label. */
+  pred?: number;
   rows: (string | number)[][];
   /** Per row tone, for a row that matters (a leak, a duplicate, a wrong prediction). */
   rowTones?: (Tone | null)[];

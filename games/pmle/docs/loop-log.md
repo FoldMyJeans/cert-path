@@ -48,3 +48,10 @@ Judges: Opus (learning and exam readiness), Fable (game design, product and visu
 - Diagram layout closes empty layers, so no width or height is NaN. New test lays out every diagram in the course, levels, incidents and every launch design, both ways, and fails on NaN or two nodes on one spot. It fails on the old code at serve-1.
 - Tour memo: Data, Train, Serve, Watch are now four numbered tiles (two columns, one on a phone). Train reads "Try rules on the training rows, keep what misses least. Judge it on rows held back."
 - Checked at 1440 in the frozen preview: serve-1 viewBox 802 by 226, no sideways scroll; the memo tiles.
+
+## Loop 5: tiles, prediction columns, clue copy, coach box
+- Metric tiles are toned by their own number: "Flags real 70 in 100, 30 or more" and "precision 100 in 100" no longer show red. Budget targets read "$500 or less" (the check passes at the budget). New test reads every tile in the course and every launch design (over 5,000) and fails when a tile's tone disagrees with its own target.
+- A column the model wrote is marked "prediction" in teal, never "label": the scored orders on level 1, the 2 am fraud score on serve-1, the k-means group. The tour's definition of label stays true everywhere.
+- Clue feedback in plain sentences: "“$1” decides it. It belongs to Oskar: what it costs. You found it, and gave it to the ticket." Header: "Owners right: 1 of 3".
+- The coach box is hidden from signed out players. Tour slider has a name. Reviewer nits from loop 4: dead guards gone, a hand built cycle is now a layout test case.
+- Checked in the frozen preview: lowcode-2 wrong pick shows recall red and precision green; the clue feedback above.

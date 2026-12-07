@@ -31,6 +31,16 @@ function groups(): { where: string; frames: Sim[] }[] {
 
 describe('diagram layout', () => {
   const all = groups();
+  it('lays out a cycle without NaN', () => {
+    // a to b to c and back to a lifts nodes past an empty layer: the shape that broke serve-1.
+    const n = (id: string) => ({ id, label: id });
+    const sim: Sim = { nodes: ['a', 'b', 'c', 'd'].map(n), edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }, { from: 'c', to: 'a' }] } as Sim;
+    for (const vertical of [false, true]) {
+      const { pos, w, h } = layout([sim], vertical);
+      expect(Number.isFinite(w) && Number.isFinite(h)).toBe(true);
+      for (const p of pos.values()) expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
+    }
+  });
   it('finds the diagrams', () => expect(all.length).toBeGreaterThan(60));
   it('never gives NaN and never stacks two nodes on one spot', () => {
     const bad: string[] = [];

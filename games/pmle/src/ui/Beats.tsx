@@ -325,7 +325,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
         ) : (
           <>
             <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
-              <b>{score} of {need} points: {found} found{extra ? `, minus ${extra} for ${extra > 1 ? 'picks that were' : 'a pick that was'} just detail` : ''}{found ? (ownersRight === found ? '. Every owner right' : `. ${ownersRight} with the right owner`) : ''}</b>
+              <b>{score} of {need} points: {found} found{extra ? `, minus ${extra} for ${extra > 1 ? 'picks that were' : 'a pick that was'} just detail` : ''}{found ? (ownersRight === found ? '. Every owner right' : `. Owners right: ${ownersRight} of ${found}`) : ''}</b>
               {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
               {clue.verdict}
             </div>
@@ -337,7 +337,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it. That is ${concern(p.owner!)}: ${ownerName(p.owner!)}${p.alt ? ` (or ${ownerName(p.alt)})` : ''}` : 'is just detail'}{picked && !ok ? ', you picked it' : ''}{!picked && ok ? ', you missed it' : ''}{picked && ok && !ownerOk(p.id) ? `, you said ${ownerName(own[p.id])}` : ''}. {p.why}
+                      <strong>“{p.text}”</strong> {ok ? `decides it. It belongs to ${ownerName(p.owner!)}${p.alt ? ` (or ${ownerName(p.alt)})` : ''}: ${concern(p.owner!)}.` : 'is just detail.'} <b>{ok ? (picked ? (ownerOk(p.id) ? 'You found it.' : `You found it, and gave it to ${ownerName(own[p.id])}.`) : 'You missed it.') : picked ? 'You picked it: minus one.' : ''}</b> {p.why}
                     </span>
                   </li>
                 );

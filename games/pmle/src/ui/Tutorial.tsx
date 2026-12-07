@@ -156,7 +156,7 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
             <Legend />
             <label className="stack" style={{ gap: 6 }}>
               <span style={{ fontWeight: 800 }}>Your line: late past {cut} km</span>
-              <input type="range" min={0} max={50} step={1} value={cut} className="slider"
+              <input type="range" min={0} max={50} step={1} value={cut} className="slider" aria-label="Your line, in km"
                 aria-valuetext={`${cut} km. ${mine} of 8 right.`}
                 onChange={ev => { setCut(+ev.target.value); setMoved(true); }} />
             </label>

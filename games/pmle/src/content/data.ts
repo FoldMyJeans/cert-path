@@ -646,7 +646,7 @@ const launch: LaunchSpec = {
         : p.data === 'all' ? pair(99, 58) : p.split === 'random' ? pair(86, 71)
           : lateGrid(p.split === 'time' ? 124 : caughtOf(p) * 2, p.split === 'time' ? 140 : 230, '2,500 October parcels, 200 of them late'),
       tiles(tile('Caught of 100', v.marks.quality?.ok ? String(caughtOf(p)) : 'under 75', tone('quality'), '75 or more'),
-        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', 'under $1,200')),
+        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', '$1,200 or less')),
     ] : undefined;
     return {
       nodes,

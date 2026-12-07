@@ -40,7 +40,7 @@ const batchOnline: Idea = {
         consequence: 'At 2 am every card gets a score from yesterday\'s swipes. The $2,400 swipe 6,100 km from home at 3:14 pm reads its card\'s 2 am score: low risk. 31 of 100 frauds are caught.',
         sim: sim([n('bq', 'Cards table', 'yesterday'), n('job', 'Batch job', '2 am'), n('sc', 'Scores table', 'last night', 'warn'), n('pos', 'Checkout', 'reads old score', 'bad')],
           [e('bq', 'job', 2), e('job', 'sc', 2), e('sc', 'pos', 2, 'bad')], 'The score was made before the swipe existed.',
-          [table('what the 2 am score knew', ['card', 'amount', 'merchant', 'km from home', 'score'], [['4410', 'not yet', 'not yet', 'not yet', 'low risk']], { label: 4, cellTones: { '0,1': 'idle', '0,2': 'idle', '0,3': 'idle', '0,4': 'bad' } }), fraud(31)]) },
+          [table('what the 2 am score knew', ['card', 'amount', 'merchant', 'km from home', 'score'], [['4410', 'not yet', 'not yet', 'not yet', 'low risk']], { pred: 4, cellTones: { '0,1': 'idle', '0,2': 'idle', '0,3': 'idle', '0,4': 'bad' } }), fraud(31)]) },
       { id: 'online', label: 'Deploy it to an Agent Platform online endpoint; checkout calls it per swipe',
         consequence: 'Each swipe goes to the endpoint with its own amount, merchant and place. The typical answer takes 38 ms and the slowest 1 in 20 take 61 ms. 84 of 100 frauds are caught.',
         sim: sim([n('pos', 'Checkout', '400 swipes a second'), n('ep', 'Online endpoint', 'fraud model', 'good'), n('ans', 'Answer', 'fraud or not', 'good')],
@@ -771,7 +771,7 @@ const launch: LaunchSpec = {
     const art = v ? [
       tiles(tile('Caught of 100', String(v.marks.quality?.ok ? (p.model === 'trees' ? 84 : p.model === 'dnnq' ? 86 : 87) : p.mode === 'batch' ? 31 : 55), tone('quality'), '80 or more'),
         tile('Answer in time', v.marks.speed?.ok ? 'yes' : 'no', tone('speed'), 'under 100 ms'),
-        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', 'under $2,500')),
+        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', '$2,500 or less')),
     ] : undefined;
     return {
       nodes,

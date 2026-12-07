@@ -17,9 +17,13 @@ const returns = (caught: number, alarms: number, title = HELD) => {
   return grid(title, 'return', 'kept', [caught, 400 - caught, alarms, 9600 - alarms], [good ? 'good' : 'bad', good ? undefined : 'bad', alarms > 1000 ? 'bad' : undefined, undefined]);
 };
 /** Caught and real flags as tiles, in plain words with the exam name after. */
-const rates = (caught: number, alarms: number, tone?: Tone) =>
-  tiles(tile('Returns caught (recall)', `${Math.round(caught / 4)} in 100`, tone, '70 or more'),
-    tile('Flags that were real (precision)', `${Math.round((100 * caught) / (caught + alarms))} in 100`, tone, '30 or more'));
+const rates = (caught: number, alarms: number, tone?: Tone) => {
+  // Each tile is toned by its own number against its own target, so a passing number never shows red.
+  const recall = Math.round(caught / 4), precision = Math.round((100 * caught) / (caught + alarms));
+  const own = (ok: boolean): Tone | undefined => (tone === undefined || tone === 'idle' ? tone : ok ? 'good' : 'bad');
+  return tiles(tile('Returns caught (recall)', `${recall} in 100`, own(recall >= 70), '70 or more'),
+    tile('Flags that were real (precision)', `${precision} in 100`, own(precision >= 30), '30 or more'));
+};
 const bill = (label: string, value: string, tone?: Tone, target?: string) => tiles(tile(label, value, tone, target));
 const ORDER_COLS = ['order', 'price', 'size', 'category', 'past returns', 'returned?'];
 
@@ -65,7 +69,7 @@ const modelType: Idea = {
       correct: 'forecast', why: 'A number over time, learned from its own history with seasons and holidays, is a forecast. ARIMA_PLUS finds the yearly pattern and can adjust for the holidays of a region.' },
     { id: 'model-type-groups', from: 'quality', report: 'Care wants its 80,000 patients sorted into groups for reminder letters. No column says which group anyone is in. Then what would a model learn from?',
       ask: 'Which model does Care build?',
-      before: only([table('Care patients', ['patient', 'age', 'refills a year', 'visits a year', 'group'], [['P1', 71, 12, 4, 'none'], ['P2', 29, 1, 1, 'none']], { label: 4, cellTones: { '0,4': 'idle', '1,4': 'idle' } })]),
+      before: only([table('Care patients', ['patient', 'age', 'refills a year', 'visits a year', 'group'], [['P1', 71, 12, 4, 'none'], ['P2', 29, 1, 1, 'none']], { pred: 4, cellTones: { '0,4': 'idle', '1,4': 'idle' } })]),
       options: [
         { id: 'classify', label: 'A classification model, after staff label 500 patients by hand', consequence: 'Staff argue for a week about what the groups should be, then label 500 rows to their guess.', sim: only([bill('Weeks to first letter', '4', 'warn')]) },
         { id: 'cluster', label: 'k-means: let the model find the groups', consequence: 'Six groups come out, such as older patients with monthly refills. Each patient gets a group; letters go out by group.', sim: only([table('k-means groups', ['group', 'patients', 'looks like'], [[1, '22,000', 'monthly refills, over 65'], [2, '31,000', 'one visit a year']], { rowTones: ['good', 'good'] })]) },
@@ -78,7 +82,7 @@ const modelType: Idea = {
       options: [
         { id: 'forecast', label: 'ARIMA_PLUS on daily shipping costs', consequence: 'Tomorrow\'s total cost, to the dollar. Parcel F3 still has no price.', sim: only([bill('Parcels priced', '0', 'bad')]) },
         { id: 'classify', label: 'Classification into cheap, middle and dear', consequence: 'F3 is middle. Middle runs from $9 to $25.', sim: only([bill('Price for F3', '$9 to $25', 'warn')]) },
-        { id: 'regress', label: 'Linear regression with cost as the label', consequence: 'Each parcel gets a dollar figure. F3: $12.40, within 60 cents on held back parcels.', sim: only([bill('Typical miss', '$0.60', 'good', 'under $0.40 a guess saved')]) },
+        { id: 'regress', label: 'Linear regression with cost as the label', consequence: 'Each parcel gets a dollar figure. F3: $12.40, within 60 cents on held back parcels.', sim: only([bill('Typical miss', '$0.60', 'good')]) },
       ],
       correct: 'regress', why: 'One number per row, not a series over time: that is regression. A forecast predicts a total from its own history and prices no single parcel.' },
     { id: 'model-type-logins', from: 'speed', report: 'Play wants next week\'s daily logins for 300 games by 4 pm today. Nobody will look after 300 models. Each game has 90 days of history.',
@@ -698,9 +702,9 @@ const launch: LaunchSpec = {
     if (v) {
       const r = v.marks.job?.ok ? flagRates(p) : null;
       art = [tiles(
-        tile('Returns caught', r ? `${r.caught} in 100` : 'none', tone('quality'), '70 or more'),
-        tile('Flags real', r ? `${r.real} in 100` : 'none', tone('quality'), '30 or more'),
-        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', 'under $500'))];
+        tile('Returns caught', r ? `${r.caught} in 100` : 'none', r ? (r.caught >= 70 ? 'good' : 'bad') : tone('quality'), '70 or more'),
+        tile('Flags real', r ? `${r.real} in 100` : 'none', r ? (r.real >= 30 ? 'good' : 'bad') : tone('quality'), '30 or more'),
+        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', '$500 or less'))];
     }
     return {
       nodes,
@@ -742,7 +746,7 @@ const peaks: Record<string, Level['peak']> = {
   'lowcode-1': {
     by: 'job', title: 'Monday, 6 am',
     text: 'CREATE MODEL ran for 4 minutes on 2 million orders. Monday\'s first 40,000 orders each carry a chance of coming back.',
-    sim: only([table('Monday\'s orders, scored', ['order', 'price', 'size', 'chance of return'], [['90001', '$129', 'S', 0.47], ['90002', '$22', 'M', 0.02], ['90003', '$64', 'L', 0.11]], { label: 3, rowTones: ['warn', null, null] })]),
+    sim: only([table('Monday\'s orders, scored', ['order', 'price', 'size', 'chance of return'], [['90001', '$129', 'S', 0.47], ['90002', '$22', 'M', 0.02], ['90003', '$64', 'L', 0.11]], { pred: 3, rowTones: ['warn', null, null] })]),
   },
   'lowcode-2': {
     by: 'quality', title: 'Tuesday packing',

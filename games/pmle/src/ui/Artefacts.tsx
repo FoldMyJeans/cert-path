@@ -35,14 +35,14 @@ function Table({ a }: { a: TableArt }) {
       <div className="tscroll">
         <table>
           <thead>
-            <tr>{a.cols.map((c, i) => <th key={i} scope="col" data-label={i === a.label || undefined}>{c}{i === a.label && <span className="lbl">label</span>}</th>)}</tr>
+            <tr>{a.cols.map((c, i) => <th key={i} scope="col" data-label={i === a.label || undefined}>{c}{i === a.label && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
           </thead>
           <tbody>
             {a.rows.map((r, ri) => (
               <tr key={ri} data-tone={a.rowTones?.[ri] ?? undefined}>
                 {r.map((v, ci) => {
                   const t = a.cellTones?.[`${ri},${ci}`];
-                  return <td key={ci} data-label={ci === a.label || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : v}</td>;
+                  return <td key={ci} data-label={ci === a.label || undefined} data-pred={ci === a.pred || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : v}</td>;
                 })}
               </tr>
             ))}
