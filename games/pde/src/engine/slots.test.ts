@@ -9,6 +9,18 @@ describe('answer slots in the played attempts', () => {
     const played = [{ key: firstKey, a: first.attempt }, ...rest.map(i => ({ key: i.attempt.key ?? i.id, a: i.attempt }))];
     const spots = played.map(({ key, a }) => orderFor(key, a.options).findIndex(o => o.id === a.correct));
     const counts = [0, 1, 2, 3].map(k => spots.filter(s => s === k).length);
-    expect(Math.max(...counts)).toBeLessThanOrEqual(Math.ceil(played.length / 2) - 1 || 1);
+    // Three options a question, four questions a unit: two in one slot is the fewest possible.
+    expect(Math.max(...counts)).toBeLessThanOrEqual(Math.floor(played.length / 2));
+  });
+});
+
+describe('three options at most', () => {
+  it('no Try it or incident offers more than three options (the no four-option rule)', () => {
+    const over: string[] = [];
+    for (const u of course.units) for (const l of u.levels) {
+      if (l.idea.attempt.options.length > 3) over.push(l.id);
+      for (const v of l.idea.incidents) if (v.options.length > 3) over.push(v.id);
+    }
+    expect(over).toEqual([]);
   });
 });

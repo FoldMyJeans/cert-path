@@ -187,3 +187,12 @@ Buyer, players and learning judge, round 2: a missed first run says the idea "co
 - The Path says "Your next level opens with one of your ideas, back as an incident" when one is ready, instead of "On call is quiet".
 
 Checked: 132 tests (three new recall tests), type check.
+
+## Loop 20: every word defined, three options at most (2026-12-06)
+
+Players, learning judge and buyer, round 2: GroupByKey, dead-letter topic, ordering key, seek, BigLake, Parquet, Bucket Lock and UUID appeared with no definition; nine Try its broke the no four-option rule.
+- 35 glossary lines added, among them Cloud Storage, API, SQL, IAM, Cloud EKM, CSV, PostgreSQL, the BigQuery ML functions, TimesFM, PyTorch, SHA-256 and HMAC-SHA-256. Every one is tappable wherever it appears.
+- A new test scans every level and every incident for product names and code words (CamelCase, capitals, dotted functions) and fails on any without a glossary line, apart from units and SQL keywords.
+- Every Try it and incident now has three options: the answer, the runner up and the most tempting other. Cut: Viewer and Admin (Ingest 2), session windows (Ingest 3), the REST write (Ingest 4), Cloud SQL (Store 3), leave it (Store 4), masking (Analyze 2), the custom quota (Maintain 2), Datastream (Design 3), quality scans (Design 4), Editor from one incident. A test holds the rule. The slot test now allows two answers in one slot of four questions, the fewest three slots allow.
+
+Checked: 134 tests, type check; each cut checked against its level's why and setup.
