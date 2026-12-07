@@ -62,7 +62,7 @@ export function App() {
   const incidentRef = useRef<{ key: string; value: ReturnType<typeof makeIncident> } | null>(null);
   function makeIncident() {
     if (!level) return null;
-    const pick = G.nextIncident(s, course, now, [level.idea.id]);
+    const pick = G.nextIncident(s, course, now, [level.idea.id]) ?? G.tourRecall(s, course, level.id);
     return pick ? { variant: pick.variant, due: pick.due, fromLevel: pick.level } : null;
   }
   if (level && incidentRef.current?.key !== level.id) incidentRef.current = { key: level.id, value: makeIncident() };

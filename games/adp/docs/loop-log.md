@@ -20,3 +20,6 @@ Played in the browser: home, the whole tour, level 1 (attempt, clue, done), the 
 Tests: 132 pass (content gates for all four units, course-wide term order, coverage of all 11 objectives, launch pins: intake par $75 of 192 designs, board $70 of 120, night $17 of 117, window $47 of 432). Build green. Pushed a5fa5b9 to build/adp. Artifact published.
 
 Round 0 judging started (game designer Opus, learning scientist Fable, visual designer Opus, accuracy panel Fable, novice player Haiku low).
+
+### Loop 1: no names before meaning, and level 1 opens with recall (2026-12-06)
+Weakest first: smoothness and learning. The tour's diagram showed every unbuilt part by name ("rides table", "Dashboard") before the tour had taught those words; unbuilt parts now read "Step 3, not built yet". Level 1 on tour day opened with no incident because the scheduler skips an idea learned the same day, so the design's "level 1 opens with recall of the tour" never happened; `tourRecall` now brings the tour idea back once, as level 1's incident, only on level 1 and only before it has been seen. Test added (133 pass). Played: skip the tour, level 1 opens on the dock battery incident.

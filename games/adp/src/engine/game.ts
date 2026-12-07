@@ -154,6 +154,18 @@ export function nextIncident(s: GameState, course: Course, now: Date, exclude: s
   return { level, variant, due: pick.due };
 }
 
+/**
+ * Level 1 on the day of the tour: the tour's idea comes back once, a few minutes after it was learned.
+ * One early retrieval is the strongest boost there is, and it lets level 1 open like every other level.
+ */
+export function tourRecall(s: GameState, course: Course, levelId: string) {
+  const tour = course.tour;
+  if (!tour || course.units[0]?.levels[0]?.id !== levelId) return null;
+  const m = s.memories.find(x => x.ideaId === tour.idea.id);
+  if (!m || m.seen.length) return null;
+  return { level: tour, variant: pickVariant(tour.idea.incidents, m.seen), due: false };
+}
+
 export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {
   return {
     ...s,

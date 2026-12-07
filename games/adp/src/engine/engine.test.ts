@@ -5,7 +5,7 @@ import { namedAt, glossary } from '../content/glossary';
 import { contentGates, allStrings } from './gates';
 import { space } from './launch';
 import { learn, review, pickIncident, isDue } from './recall';
-import { fresh, finishLevel, finishOnboarding, launch, streak, answerIncident, nextIncident } from './game';
+import { fresh, finishLevel, finishOnboarding, launch, streak, answerIncident, nextIncident, tourRecall } from './game';
 import { levelOfIdea, levelsOf } from './course';
 import { pace, parseDay } from './exam';
 
@@ -96,6 +96,19 @@ describe('recall', () => {
     s = answerIncident(s, t1, 'count-once', first.variant.id, true, 'sure');
     const second = nextIncident(s, course, t2)!;
     expect(second.variant.id).not.toBe(first.variant.id);
+  });
+});
+
+describe('level 1 on tour day', () => {
+  it('opens with the tour idea once, then never again the same way', () => {
+    const t = new Date('2026-12-05T10:00:00');
+    const first = course.units[0].levels[0].id;
+    let s = finishOnboarding(fresh(), t, true, 'count-once');
+    const r = tourRecall(s, course, first)!;
+    expect(r.level.id).toBe('tour');
+    expect(tourRecall(s, course, course.units[0].levels[1].id)).toBeNull();
+    s = answerIncident(s, t, 'count-once', r.variant.id, true, 'sure');
+    expect(tourRecall(s, course, first)).toBeNull();
   });
 });
 

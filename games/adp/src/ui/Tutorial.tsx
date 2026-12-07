@@ -25,7 +25,10 @@ function pipeline(upTo: number, extra: { meter?: Partial<Record<string, string>>
     ['docks', 'Docks', '60 stations'], ['file', 'Ride files', 'one a day'], ['clean', 'Clean', 'copies out'],
     ['table', 'rides table', 'one row a ride'], ['dash', 'Dashboard', 'for the city'],
   ];
-  const nodes = parts.map(([id, label, meter], i) => n(id, label, extra.meter?.[id] ?? meter, i < upTo ? (id === 'dash' && extra.stale ? 'warn' : undefined) : 'idle', i >= upTo));
+  // A part not built yet has no name: the player meets each word only once they have seen what it does.
+  const nodes = parts.map(([id, label, meter], i) => i < upTo || i === 0
+    ? n(id, label, extra.meter?.[id] ?? meter, i >= upTo ? 'idle' : id === 'dash' && extra.stale ? 'warn' : undefined, i >= upTo)
+    : n(id, `Step ${i + 1}`, 'not built yet', 'idle', true));
   const edges = parts.slice(1).map(([id], i) => e(parts[i][0], id, i + 1 < upTo && extra.flow ? 2 : 0));
   return { nodes, edges };
 }
