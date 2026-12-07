@@ -282,3 +282,13 @@ Learning judge, rounds 2 and 3: a miss got no second try ("Run the fix" played t
 - The same-day recall line no longer promises "tomorrow"; it says a right answer today does not push the idea further out.
 
 Checked: 144 tests, type check, the second try played in ingest-3 (states and focus measured), ending grid at 1440 and 800.
+
+## Loop 30: the gap incidents reach every player (2026-12-06)
+
+Learning judge, round 3 (its biggest lever): the ten incidents that close exam gaps (Firestore, Memorystore, AlloyDB, ACID, Data Fusion, CI/CD, RAG, residency, Kafka, Hadoop) sat last in their queues, so with three to five reviews before an exam most players never met them. They also arrived as "Something you fixed before broke again", and a miss counted as a lapse of an idea about something else.
+- content/teaching.ts lists every variant that brings in something the level did not teach (the ten, plus dead-letter, ordering, replay, Spanner, Bucket Lock and BigLake).
+- An idea's first showing still tests it as taught. From the second showing, teaching variants come first, one per showing, until all are met.
+- Their first showing is framed "New at Tycho: an idea you know meets something you have not seen yet", in levels and On call. A miss there does not count against the idea or move its schedule: "New to you, so this miss does not count against the idea."
+- A test walks every idea: the first pick is never a teaching variant (where a plain one exists), and every teaching variant is reached in the next showings. A second test holds the grading.
+
+Checked: 147 tests, type check.

@@ -2,6 +2,7 @@ import type { ChangeOrder, Course, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
 import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
 import { score, space, withChange, type Score } from './launch';
+import { isFresh, teaching } from '../content/teaching';
 
 export type Seat = 'engineer' | 'analyst' | 'manager';
 export type MotionPref = 'system' | 'reduced' | 'full';
@@ -179,16 +180,16 @@ export function nextIncident(s: GameState, course: Course, now: Date, exclude: s
   if (!pick) return null;
   const level = levelOfIdea(course, pick.memory.ideaId);
   if (!level) return null;
-  const variant = pickVariant(level.idea.incidents, pick.memory.seen);
+  const variant = pickVariant(level.idea.incidents, pick.memory.seen, id => teaching.has(id));
   // Learned today: a right answer now is a learning step, and the idea still comes back tomorrow.
   const today = !!pick.memory.card.last_review && new Date(pick.memory.card.last_review).toDateString() === now.toDateString();
-  return { level, variant, due: pick.due, today };
+  return { level, variant, due: pick.due, today, fresh: isFresh(variant.id, pick.memory.seen) };
 }
 
 export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {
   return {
     ...s,
-    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId) : m)),
+    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, isFresh(variantId, m.seen)) : m)),
     ...played(s, now),
     events: log(s, now, 'incident', { ideaId, variantId, correct, confidence }),
   };

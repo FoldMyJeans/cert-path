@@ -96,7 +96,7 @@ export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string;
 
 // ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
 
-export function IncidentBeat({ v, why, after, today, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; /** Learned today: a right answer does not push it out. */ today?: boolean; onDone: (correct: boolean, conf: Confidence) => void }) {
+export function IncidentBeat({ v, why, after, today, fresh, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; /** Learned today: a right answer does not push it out. */ today?: boolean; /** Brings in something never taught: a miss does not count. */ fresh?: boolean; onDone: (correct: boolean, conf: Confidence) => void }) {
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
@@ -161,7 +161,7 @@ export function IncidentBeat({ v, why, after, today, onDone }: { v: IncidentVari
               </div>
             )}
             <WhyNot options={v.options} skip={[pick!, v.correct]} />
-            <p className="small" style={{ margin: 0 }}>{correct ? (today ? 'You learned this today, so a right answer now does not push it further out. It still comes back on its first review day.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
+            <p className="small" style={{ margin: 0 }}>{correct ? (today ? 'You learned this today, so a right answer now does not push it further out. It still comes back on its first review day.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : fresh ? 'New to you, so this miss does not count against the idea. Now you have seen it; it comes back.' : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}
