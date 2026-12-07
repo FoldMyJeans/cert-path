@@ -125,7 +125,9 @@ export function missedIdeas(spec: LaunchSpec, sp: Space, raw: Picks): string[] {
   for (const c of spec.columns) {
     if (!c.ideas || off.has(c.key)) continue;
     if (sp.best.some(d => d.p[c.key] === p[c.key])) continue;
-    for (const i of c.ideas) if (!out.includes(i)) out.push(i);
+    // A wrong pick can name the idea it misses more narrowly than its column does.
+    const o = c.options.find(x => x.id === p[c.key]);
+    for (const i of o?.ideas ?? c.ideas) if (!out.includes(i)) out.push(i);
   }
   return out;
 }

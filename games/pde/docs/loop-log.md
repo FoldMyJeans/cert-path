@@ -557,3 +557,14 @@ Round 5 game designer, buyer #7 and #8.
 - The share text no longer says "Then I found par" when the first launch was already par: "At par on the first try".
 
 Checked: 167 tests (the premise stays at 50 words), type check.
+
+## Loop 54: a failed launch points at its cause and sends back the right idea (2026-12-07)
+
+Round 5 learning #7, game designer #6 and #7.
+- A wrong launch pick can now name the idea it misses, narrower than its slot: Editor or Admin on the project sends back Just enough access, not Two apps one queue; sharing billing-sub sends back the queue idea only. Store's layout sends back Partition for the wrong partition column and Cluster for date without clustering. Design's live payments feed now sends back Moving in, where Datastream is taught; before, a wrong feed sent nothing.
+- Ingest launch: when the map is late, the job that made it late (two workers at rush hour, an hourly batch) is tinted, not only the map.
+- Ingest 3's sliding window miss now shows its cost: "6 rows a minute per truck, not 1", tinted as a fault, where before it looked like a feature in amber.
+
+Not done: the autoscaling choice has no idea of its own to send back (no level teaches it as its idea), so a wrong worker pick still sends nothing.
+
+Checked: 168 tests (a new one for the per pick recall), type check.

@@ -405,7 +405,7 @@ const launch: LaunchSpec = {
       { id: 'cp', name: 'Copy with gcloud storage from one admin\'s desktop, over the office\'s 100 Mbps line', short: 'Desktop copy', desc: 'No setup. One machine, one slow line.', cost: 0, managed: 1 },
       { id: 'sts', name: 'Storage Transfer Service for on-premises data, over the Interconnect', short: 'Storage Transfer', desc: 'Agents in the data centre push over the 10 Gbps link. Billed per GB.', cost: 3750, managed: 3 },
       { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 2100, managed: 2 } ] },
-    { key: 'sync', title: 'Feed the live payments', options: [
+    { key: 'sync', title: 'Feed the live payments', ideas: ['migrate'], options: [
       { id: 'nightly', name: 'A nightly export to Cloud Storage, then a load job', short: 'Nightly load', desc: 'One batch a night.', cost: 20, managed: 1 },
       { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous, straight into tables.', cost: 400, managed: 2 },
       { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job into BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, landing as files first.', cost: 650, managed: 1 },

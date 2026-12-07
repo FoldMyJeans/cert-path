@@ -434,8 +434,8 @@ const launch: LaunchSpec = {
   // First and last options fail in every column, so no position is a winning habit.
   columns: [
     { key: 'layout', title: 'History table', ideas: ['partition', 'cluster'], options: [
-      { id: 'parcel', name: 'Partition by parcel id ranges', short: 'By parcel id', desc: 'Support lookups read one range. Anything by date reads the whole table.', cost: 700, managed: 1 },
-      { id: 'date', name: 'Partition by scan date', short: 'By scan date', desc: 'Reports read only their days. A parcel lookup reads whole days.', cost: 160, managed: 2 },
+      { id: 'parcel', name: 'Partition by parcel id ranges', short: 'By parcel id', desc: 'Support lookups read one range. Anything by date reads the whole table.', cost: 700, managed: 1, ideas: ['partition'] },
+      { id: 'date', name: 'Partition by scan date', short: 'By scan date', desc: 'Reports read only their days. A parcel lookup reads whole days.', cost: 160, managed: 2, ideas: ['cluster'] },
       { id: 'dateclust', name: 'Partition by scan date, cluster by parcel id', short: 'By date, then parcel', desc: 'Reports read their days; a parcel lookup reads a few blocks of each.', cost: 60, managed: 2 },
       { id: 'none', name: 'One table, no partitions', short: 'No partitions', desc: 'Every query reads all of it.', cost: 900, managed: 3 } ] },
     { key: 'store', title: 'Latest scans', ideas: ['lookups'], options: [

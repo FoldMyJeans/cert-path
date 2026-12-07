@@ -233,8 +233,8 @@ const windows: Idea = {
       [e('pings', 'df', 3), e('df', 'map', 0, 'idle')]),
     options: [
       { id: 'sliding', label: 'Sliding windows: 1 minute long, a new one every 10 seconds',
-        consequence: 'Each ping lands in 6 windows. Every truck gets 6 overlapping averages a minute, and the map redraws each dot 6 times.',
-        sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '6 averages a minute per truck', 'warn'), n('map', 'Live map', 'each dot 6 times a minute', 'warn')], [e('pings', 'df', 3), e('df', 'map', 3, 'warn')]) },
+        consequence: 'Each ping lands in 6 windows. Every truck gets 6 overlapping averages a minute: 6 times the rows to write and draw, for the one average the map needs.',
+        sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '6 averages a minute per truck', 'warn'), n('map', 'Live map', '6 rows a minute per truck, not 1', 'bad')], [e('pings', 'df', 3), e('df', 'map', 3, 'bad')]) },
       { id: 'fixed', label: 'Fixed windows, 1 minute',
         consequence: 'Each truck gets one average per minute: 12 pings in, one dot out.',
         sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '1 average a minute per truck', 'good'), n('map', 'Live map', 'one dot per truck per minute', 'good')], [e('pings', 'df', 3), e('df', 'map', 2, 'good')]) },
@@ -412,7 +412,7 @@ function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
     { id: 'in', label: opt('in')?.short ?? 'Messages in', meter: opt('in') ? `$${opt('in')!.cost} a month` : 'not built', dashed: !opt('in') },
     ...(viaPubSub ? [] : [{ id: 'pings', label: 'Pub/Sub pings', meter: 'already running' }]),
     { id: 'billing', label: 'Billing', meter: v && shared ? 'half the pings' : 'every ping', tone: v ? (shared ? 'bad' as const : 'good' as const) : undefined },
-    { id: 'work', label: off.has('work') ? 'Nothing' : workOpt?.id === 'stream' ? 'Streaming job' : workOpt?.short ?? 'Work on it', meter: off.has('work') ? 'no job' : workMeter, dashed: !off.has('work') && !workOpt, tone: off.has('work') ? 'idle' : undefined },
+    { id: 'work', label: off.has('work') ? 'Nothing' : workOpt?.id === 'stream' ? 'Streaming job' : workOpt?.short ?? 'Work on it', meter: off.has('work') ? 'no job' : workMeter, dashed: !off.has('work') && !workOpt, tone: off.has('work') ? 'idle' : v && workOpt && v.job && !v.fast && Number.isFinite(v.lagSeconds) ? 'bad' : undefined },
     { id: 'write', label: writeOff ? 'Built in' : opt('write')?.short ?? 'Write', meter: writeOff ? (p.in === 'direct' ? 'rows land raw' : 'the subscription writes') : opt('write') ? `$${opt('write')!.cost} a month` : 'not built', dashed: !writeOff && !opt('write'), tone: writeOff ? 'idle' : v?.twice ? 'bad' : undefined },
     { id: 'map', label: 'Live map', meter: v ? (v.twice ? 'some pings twice' : v.job ? (v.fast ? `on time, ${v.lag}` : `late, ${v.lag}`) : 'empty') : 'waiting', tone: okTone(v?.job && v?.fast) },
   ];
@@ -464,10 +464,10 @@ const launch: LaunchSpec = {
       { id: 'load', name: 'Load job every hour', short: 'Hourly load', desc: 'Free on the shared slot pool. One load per hour.', cost: 0, managed: 1 },
       { id: 'alo', name: 'Storage Write API, at-least-once', short: 'At-least-once', desc: 'Default stream, no offsets. A repeated row is possible.', cost: 30, managed: 2 } ] },
     { key: 'access', title: 'How the job reads pings', ideas: ['fanout', 'least-access'], options: [
-      { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'The subscription billing already reads.', cost: 0, breadth: 1, managed: 1 },
+      { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'The subscription billing already reads.', cost: 0, breadth: 1, managed: 1, ideas: ['fanout'] },
       { id: 'sub', name: 'New map-sub, Pub/Sub Subscriber on it', short: 'Subscriber, new map-sub', desc: 'Theo\'s team creates map-sub on the pings topic. The job gets Subscriber on it.', cost: 0, breadth: 1, managed: 2 },
-      { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'The job creates its own subscription on the pings topic.', cost: 0, breadth: 2, managed: 3 },
-      { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'The job can create subscriptions and change who has access.', cost: 0, breadth: 3, managed: 3 } ] },
+      { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'The job creates its own subscription on the pings topic.', cost: 0, breadth: 2, managed: 3, ideas: ['least-access'] },
+      { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'The job can create subscriptions and change who has access.', cost: 0, breadth: 3, managed: 3, ideas: ['least-access'] } ] },
   ],
   unused(p: Picks) {
     if (p.in === 'direct') return ['work', 'workers', 'write', 'access'];

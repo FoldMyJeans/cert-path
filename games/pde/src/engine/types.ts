@@ -130,6 +130,8 @@ export interface LaunchOption {
   managed?: number;
   /** Rough "how broad" rank for access options: lower means less access. */
   breadth?: number;
+  /** The ideas this wrong pick shows a gap in, when narrower than its column's. */
+  ideas?: string[];
 }
 
 export interface LaunchColumn {

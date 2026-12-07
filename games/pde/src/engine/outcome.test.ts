@@ -93,3 +93,17 @@ describe('change order headlines', () => {
     expect(map.meter).toBe('some pings twice');
   });
 });
+
+describe('launch recall by option', () => {
+  it('a wrong pick sends back the idea it misses, not every idea of its slot', () => {
+    const ingest = course.units.find(u => u.id === 'ingest')!;
+    const sp = space(ingest.launch);
+    const par = sp.best.find(d => d.v.bill === sp.par)!.p;
+    expect(missedIdeas(ingest.launch, sp, { ...par, access: 'editor' })).toEqual(['least-access']);
+    expect(missedIdeas(ingest.launch, sp, { ...par, access: 'shared' })).toEqual(['fanout']);
+    const design = course.units.find(u => u.id === 'design')!;
+    const dsp = space(design.launch);
+    const dpar = dsp.best.find(d => d.v.bill === dsp.par)!.p;
+    expect(missedIdeas(design.launch, dsp, { ...dpar, sync: 'nightly' })).toEqual(['migrate']);
+  });
+});
