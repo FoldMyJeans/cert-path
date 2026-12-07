@@ -86,6 +86,9 @@ export const coverage: Record<string, string[]> = {
 export const incidentCoverage: Record<string, string[]> = {
   // Unit 4
   'online-bq': ['1.1c'], 'online-tf': ['1.1c'], 'online-near': ['3.1c'], 'reg-eval': ['2.3b'], 'feat-scale': ['5.1c'], 'feat-pit': ['2.3b'], 'roll-shadow': ['6.1b'],
+  // Unit 6
+  'concept-drift-trigger': ['5.2a'], 'explain-drift': ['6.2b'], 'genai-guard-regex': ['2.1d'], 'genai-eval-continuous': ['6.2a'],
+  'skew-drift-freight': ['5.1c'], 'concept-drift-freight': ['5.1c'], 'genai-eval-computed': ['2.3b'],
 };
 
 export const objectives = (): string[] => guide.flatMap(g => Object.keys(g.objectives));

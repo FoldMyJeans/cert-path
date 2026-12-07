@@ -168,7 +168,7 @@ const conceptDrift: Idea = {
       ask: 'What changes?',
       before: only([table('Player 7710', ['last played', 'churned (14 day rule)', 'churned (30 day rule)'], [['20 days ago', 'yes', 'no']], { label: 1, cellTones: { '0,1': 'bad' } })]),
       options: [
-        { id: 'retrain', label: 'Retrain on the same labels, adding last month's rows', consequence: 'The model relearns the 14 day answer, more precisely.', sim: only([tiles(tile('Label used', '14 day rule', 'bad'))]) },
+        { id: 'retrain', label: 'Retrain on the same labels, adding last month\'s rows', consequence: 'The model relearns the 14 day answer, more precisely.', sim: only([tiles(tile('Label used', '14 day rule', 'bad'))]) },
         { id: 'cutoff', label: 'Raise the churn score threshold', consequence: 'Fewer players flagged. They are flagged by the old rule.', sim: only([tiles(tile('Label used', '14 day rule', 'bad'))]) },
         { id: 'relabel', label: 'Relabel history with the 30 day rule, then retrain', consequence: 'Player 7710 is no longer churned. The model learns the answer Play now asks for.', sim: only([tiles(tile('Label used', '30 day rule', 'good'))]) },
       ],
@@ -525,7 +525,7 @@ const genaiEval: Idea = {
   facts: ['F23', 'F24', 'F10'],
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',
   attempt: {
-    key: 'genai-eval-b',
+    key: 'genai-eval-f',
     setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to Gemini Flash Lite, at a tenth of the price per reply. Tobi has a new prompt for it. Every answer must come from Care\'s pharmacy policy pages.',
     ask: 'How do you know the cheaper one is good enough before patients see it?',
     before: only([tiles(tile('Price per reply, Pro', '$0.020', 'idle'), tile('Price per reply, Flash Lite', '$0.002', 'good'), tile('Replies checked', '0', 'warn'))]),
