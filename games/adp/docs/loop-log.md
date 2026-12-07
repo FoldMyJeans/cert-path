@@ -5,9 +5,9 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
 ## Next three loops
-1. Loop 5, visual and demo: the launch chart's clipped lane labels (backlog 14), the Ask yourself panel after the result, and the launch diagram kept in view.
-2. Loop 6, core loop: after a miss in Try it, ask again with the failed option struck (backlog 2).
-3. Loop 7, core loop: launches with real trade-offs and every failing check shown (backlog 1). Then judging round 1 on a frozen build.
+1. Loop 19, visual: the path's Continue sits below the fold (backlog 26), with the small visual items (backlog 20) and the misplaced lines (backlog 28).
+2. Loop 20, game design: land the night and window launch trade-offs (a subagent is rebuilding them on the intake and board model).
+3. Judging round 1 on a frozen build: Fable and Opus judges, the personas and the Haiku to Opus ladder. No game edits while it runs.
 
 All round 0 findings are in `docs/backlog.md`.
 
@@ -188,3 +188,16 @@ Weakest: learning (LS 6, backlog 10). The player never put an idea into words. T
 - **No cost to skip.** It is not scored, and an empty box offers "Skip, show me". Typing in it no longer triggers the letter shortcuts for the options.
 
 Played: board-1, after the partition filter works, the line "it only opens the one day and the few columns we need" sits above "Why, and why not Add LIMIT 1000". Tests 146 pass.
+
+### Loop 19: small things that break trust (2026-12-06)
+Weakest: visual and continuity (VD 8, backlog 20, 26, 27, 28). Fixes:
+- **Phone route.** The bike icon sat on top of the current stop's name. It now sits at the right edge of that row.
+- **Gus's lines.** On intake-1 Done he no longer talks about himself in the third person. His intake-1 hook asked which of three counts to believe, which the tour had just answered. It now asks where three kinds of file go.
+- **The path's Start** stays pinned at the bottom of the screen at 1280 by 760 and on a phone, so backlog 26 was already fixed (loop 4).
+
+From the loops 16 to 17 reviewer:
+- Four numbers were left on the old scale. A one day district count read 70 MB (now 0.1 MB). A week returned 33,000 rows (now about 9,300). The rain table had 2,210 rides in one hour (now 221). Intake said 1,095 daily files against 1,096 partitions.
+- A wrong pick, once committed, now says "did not work" to a screen reader too, not only once tried.
+- The clue phrase's extra tap area reached into the lines above and below it. The phrase is already a full 34 px line tall, so the extra area is gone.
+
+Tests 146 pass.

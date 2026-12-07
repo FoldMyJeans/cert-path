@@ -89,7 +89,7 @@ const shapes: Idea = {
       before: only([tile('Rides kept', '1.44 million', { sub: 'three years, as daily files' })]),
       options: [
         { id: 'bq', label: 'BigQuery tables', consequence: 'Ines writes a query and has her answer in seconds. Next week\'s question is just another query.', sim: only([query('SELECT district, month, COUNT(*) FROM bikes.rides GROUP BY district, month', 'Read 30 MB', { tone: 'good', result: { columns: ['district', 'month', 'rides'], rows: [['East', '2026-01', 3110], ['Harbour', '2026-01', 9840]] } })]) },
-        { id: 'gcs', label: 'Leave them as files in Cloud Storage', consequence: 'Kept safely, but a file answers no question until something reads it. Ines gets 1,095 files.', sim: only([tile('Ines\'s answer', 'none', { sub: '1,095 daily files', tone: 'bad' })]) },
+        { id: 'gcs', label: 'Leave them as files in Cloud Storage', consequence: 'Kept safely, but a file answers no question until something reads it. Ines gets 1,096 files.', sim: only([tile('Ines\'s answer', 'none', { sub: '1,096 daily files', tone: 'bad' })]) },
         { id: 'cloudsql', label: 'Cloud SQL', consequence: 'It answers, slowly, and every big question competes with the app taking bookings.', sim: only([tile('Booking app', 'slow', { sub: 'during Ines\'s query', tone: 'warn' })]) },
       ],
       correct: 'bq', why: 'Questions across millions of rows, asked in SQL by people who think of new ones, are BigQuery\'s job. Even Bigtable\'s docs point interactive analysis there.' },
@@ -696,7 +696,7 @@ const launch: LaunchSpec = {
 const peaks: Record<string, Level['peak']> = {
   'intake-1': {
     by: 'gus', title: 'Monday, 5:00',
-    text: 'Overnight the workshop uploads 212 photos and the docks send 1,380 rides. Photos land as files in the bucket, rides as rows. Gus\'s 5:00 count never waits on a picture.',
+    text: 'Overnight the workshop uploads 212 photos and the docks send 1,380 rides. Photos land as files in the bucket, rides as rows. My 5:00 count never waits on a picture.',
     sim: sim([n('shop', 'Workshop', '212 photos'), n('gcs', 'Cloud Storage', '212 files', 'good'), n('dock', 'Docks', '1,380 rides'), n('bq', 'BigQuery rides', '1,380 rows', 'good')],
       [e('shop', 'gcs', 3, 'good'), e('dock', 'bq', 3, 'good')], undefined, [tile('Rides by 5:00', '1,380', { fresh: 'Updated 4:12', tone: 'good' })]),
   },
@@ -724,7 +724,7 @@ const peaks: Record<string, Level['peak']> = {
 };
 
 const levels: Level[] = [
-  { id: 'intake-1', title: 'Three kinds of file', hook: '5:10, and three ride counts on my desk. Vans leave at 5:00 tomorrow. Which one do I believe?', hookBy: 'gus', symptom: 'Three files, three shapes, nowhere to put them', idea: shapes, peak: peaks['intake-1'] },
+  { id: 'intake-1', title: 'Three kinds of file', hook: 'Three kinds of file came in overnight: dock rides, app rides and workshop photos. Vans leave at 5:00. Where does each one go?', hookBy: 'gus', symptom: 'Three files, three shapes, nowhere to put them', idea: shapes, peak: peaks['intake-1'] },
   { id: 'intake-2', title: 'The file that knows its columns', hook: 'For the record, I counted 1,380 app rides last night. Your table says 4,140. Every ride is there three times.', hookBy: 'ines', symptom: 'App rides counted three times', idea: selfSchema, peak: peaks['intake-2'] },
   { id: 'intake-3', title: 'Name the destination', hook: 'I type yesterday\'s ad spend in by hand every morning. One slip and a sign up costs five bikes.', hookBy: 'bea', symptom: 'Ad spend typed in by hand', idea: transfer, peak: peaks['intake-3'] },
   { id: 'intake-4', title: 'Load first, clean inside', hook: 'For the record, I will rerun your count myself. Show me every row you dropped, and why.', hookBy: 'ines', symptom: '32 rides sent twice, 9 with N/A', idea: eltFirst, peak: peaks['intake-4'] },
