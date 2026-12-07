@@ -90,6 +90,8 @@ describe('recall', () => {
     expect(m1.lapses).toBe(0);
     expect(m1.seen).toContain(extend.id);
     expect(new Date(m1.card.due).getTime() - later.getTime()).toBe(24 * 60 * 60 * 1000);
+    // Seen today, so it does not come back the same day.
+    expect(pickIncident(s.memories, new Date('2026-12-04T15:00:00'), [course.tour!.idea.id])).toBeNull();
     s = answerIncident(s, later, idea.id, extend.id, false, 'sure', false);
     expect(s.memories.find(m => m.ideaId === idea.id)!.lapses).toBe(1);
     s = answerIncident(s, later, idea.id, 'any-recall-case', false, 'sure', true);

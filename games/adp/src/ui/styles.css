@@ -5,7 +5,6 @@
   --green: #22915A; --green-text: #17733A; --green-surface: #E3F4EA;
   --red: #E0483B; --red-text: #B3261E; --red-surface: #FFF4F2;
   --amber: #F2B21B; --amber-line: #B7860B; --amber-text: #6B4A00; --amber-surface: #FFF6E0;
-  --dana: #4338CA; --dana-bg: #E0E7FF; --priya: #9D2E6B; --priya-bg: #F9E3EF; --theo: #334155; --theo-bg: #E2E8F0;
   --t-instant: 100ms; --t-quick: 150ms; --t-base: 250ms; --t-layout: 300ms; --t-move: 400ms; --t-focal: 600ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-draw: cubic-bezier(0.65, 0, 0.35, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1);
   font-family: Figtree, system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 500; color: var(--ink);

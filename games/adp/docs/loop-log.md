@@ -219,3 +219,16 @@ Weakest: learning (LS 3, backlog 6). Recall cases often carry an idea to a produ
 - **Still counted.** A second miss on the same case is a lapse. So is any miss on a recall case.
 
 Played: with intake-1's idea due, board-3 opens on "Incident, new ground" (Firestore profiles). Missing it with "Sure" leaves lapses at 0, marks the case seen, and sets the idea due the next day. Tests 149 pass (new: the three grading cases, and no idea is all recall).
+
+### Loop 22: reviewer fixes and the last small visual items (2026-12-06)
+From the loop 21 reviewer:
+- **Same day repeat.** A first miss on new ground left the review date unchanged, so the same idea could come back in the next level the same day. A second miss there would then count as a lapse. The miss now records today as the review day, so the idea waits for tomorrow. The test checks this with the tour's idea excluded.
+- **Hearing labels.** The hearing graded new ground correctly but labelled it as a plain incident. It now shows "Incident, new ground" and the same footnote.
+
+Backlog 20, the rest:
+- Kofi's indigo was hard to tell from Ines's navy. Kofi is now olive (6.6 to 1 on his tile).
+- The PDE colour tokens left in the stylesheet are gone.
+- Path labels stay inside their card at 1024 px, measured.
+- The incident pulse no longer loops.
+
+Tests 149 pass.

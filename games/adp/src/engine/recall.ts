@@ -35,7 +35,8 @@ export function review(m: Memory, now: Date, correct: boolean, confidence: Confi
   // A first miss on new ground is neither forgetting nor a review: the memory keeps its state, no lapse is counted,
   // and the idea comes back tomorrow in another case.
   const newGround = fresh && !correct;
-  const card = newGround ? { ...m.card, due: new Date(now.getTime() + DAY) } : scheduler.next(m.card, now, grade(correct, confidence)).card;
+  // last_review moves to now, so the idea counts as seen today and waits for another day.
+  const card = newGround ? { ...m.card, due: new Date(now.getTime() + DAY), last_review: now } :scheduler.next(m.card, now, grade(correct, confidence)).card;
   return {
     ideaId: m.ideaId,
     card,

@@ -36,8 +36,10 @@ export function verdict(places: Place[], held: number, calls: number): 'renewed'
   return held >= calls - 1 ? 'renewed' : 'year';
 }
 
-export function FinaleScreen({ shift, places, onAnswer, onFinish, onLeave }: {
+export function FinaleScreen({ shift, places, freshOf, onAnswer, onFinish, onLeave }: {
   shift: ShiftCall[];
+  /** Whether a call is new ground, met for the first time: then a miss is not a lapse. */
+  freshOf?: (c: ShiftCall) => boolean;
   places: Place[];
   onAnswer: (c: ShiftCall, correct: boolean, conf: Confidence) => void;
   onFinish: (held: number) => void;
@@ -89,7 +91,7 @@ export function FinaleScreen({ shift, places, onAnswer, onFinish, onLeave }: {
       </div>
 
       {phase === 'shift' && (
-        <IncidentBeat key={c.variant.id} v={c.variant}
+        <IncidentBeat key={c.variant.id} v={c.variant} fresh={freshOf?.(c)}
           why={`The hearing is at 10:00. ${c.place} has to hold until then.`}
           onDone={(ok, conf) => {
             onAnswer(c, ok, conf);
