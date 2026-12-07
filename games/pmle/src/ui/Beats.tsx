@@ -14,8 +14,10 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [] }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
+  /** Options already run and missed: shown as wrong and not pickable again. */
+  ruledOut?: string[];
 }) {
   const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
   // Option labels are buttons, so terms in them cannot be tapped in place. List them once below instead.
@@ -28,19 +30,21 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
     <div className="opts" role="group" aria-label="Options">
       {ordered.map((o, i) => {
         let state: string | undefined;
-        if (committed) {
+        const out = ruledOut.includes(o.id);
+        if (out) state = 'wrong';
+        else if (committed) {
           if (o.id === pick) state = o.id === correct ? 'right' : 'wrong';
           else if (o.id === correct && shownWrongAnswer) state = 'right';
           else state = 'dim';
         }
         return (
-          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id} data-state={state} disabled={committed}
+          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id} data-state={state} disabled={committed || out}
             onClick={() => setPick(o.id)}>
             <span className="mark" aria-hidden="true">
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
                 : pick === o.id ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
             </span>
-            <span>{o.label}</span>
+            <span>{o.label}{out && <span className="sr"> Already run: missed.</span>}</span>
           </button>
         );
       })}
@@ -187,32 +191,47 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const [pick, setPick] = useState<string | null>(null);
   const [ran, setRan] = useState(false);
   const [showRight, setShowRight] = useState(false);
+  // After a miss the player decides again: a second pick among the rest. Only the first run counts.
+  const [retry, setRetry] = useState(false);
+  const [pick2, setPick2] = useState<string | null>(null);
+  const [ran2, setRan2] = useState(false);
   const chosen = a.options.find(o => o.id === pick);
+  const chosen2 = a.options.find(o => o.id === pick2);
   const right = a.options.find(o => o.id === a.correct)!;
   const runner = a.options.find(o => o.id === a.runnerUp)!;
   const correct = pick === a.correct;
+  const correct2 = pick2 === a.correct;
   const run = () => {
     if (!pick) return;
     setRan(true);
     announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not quite. ${chosen!.consequence}`);
   };
+  const run2 = () => {
+    if (!pick2) return;
+    setRan2(true);
+    if (pick2 !== a.correct) setShowRight(true);
+    announce(pick2 === a.correct ? `Fixed. ${chosen2!.consequence}` : `Not this one either. ${chosen2!.consequence} The fix is ${right.label}.`);
+  };
   const ordered = orderFor(qkey, a.options);
+  const picking = !ran || (retry && !ran2);
   useKeys({
-    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !ran && setPick(o.id)])),
-    enter: () => { if (!ran && pick) run(); },
-  }, true);
-  const sim = !ran ? a.before : showRight ? right.sim : chosen!.sim;
-  const stage = useRevealStage(`${ran}-${showRight}`, ran);
+    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => { if (!ran) setPick(o.id); else if (retry && !ran2 && o.id !== pick) setPick2(o.id); }])),
+    enter: () => { if (!ran && pick) run(); else if (retry && !ran2 && pick2) run2(); },
+  }, picking);
+  const sim = !ran ? a.before : ran2 ? (correct2 ? chosen2!.sim : right.sim) : showRight ? right.sim : chosen!.sim;
+  const stage = useRevealStage(`${ran}-${ran2}-${showRight}`, ran);
   return (
     <div className="play">
       <div className="stage" ref={stage}>
-        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${showRight}`} />
+        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${ran2}-${showRight}`} />
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}
         <p className="lead"><Gloss text={a.setup} /></p>
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
-        <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />
+        {retry
+          ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} />
+          : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />}
         {!ran && (
           <>
             <span className="small">Your first run is the one that counts. You see what it does either way.</span>
@@ -229,11 +248,27 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         {ran && !correct && (
           <>
             <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
-            {!showRight ? (
-              <button type="button" className="btn btn-ink btn-wide" autoFocus onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Run the fix</button>
+            {retry && !ran2 ? (
+              <>
+                <span className="small">Pick again from the other two. Your first run still counts; this one is for you.</span>
+                <button type="button" className="btn btn-primary btn-wide" disabled={!pick2} onClick={run2}>Run it again</button>
+              </>
+            ) : retry && ran2 && correct2 ? (
+              <>
+                <div className="panel panel-good"><b>Fixed on the second run</b><Gloss text={chosen2!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
+                <WhyNot options={a.options} picked={pick!} correct={a.correct} />
+                <CoachWhy facts={[a.setup, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen!.label} right={right.label} />
+                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
+              </>
+            ) : !showRight ? (
+              <div className="row">
+                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); }}>Try another</button>
+                <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
+              </div>
             ) : (
               <>
-                <div className="panel panel-good"><b>{right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
+                {ran2 && <div className="panel panel-warn"><b>Not this one either</b><Gloss text={chosen2!.consequence} /></div>}
+                <div className="panel panel-good"><b>The fix: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} picked={pick!} correct={a.correct} />
                 <CoachWhy facts={[a.setup, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen!.label} right={right.label} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
@@ -269,10 +304,12 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
   const found = sel.filter(id => phrase(id).owner).length;
   const extra = sel.length - found;
   const ownersRight = sel.filter(ownerOk).length;
-  const score = Math.max(0, found - extra);
+  // Two points per deciding phrase: one for finding it, one for naming whose concern it is. A detail picked costs one.
+  const total = need * 2;
+  const score = Math.max(0, found + ownersRight - extra);
   const check = () => {
     setChecked(true);
-    announce(`${found} of ${need} found${extra ? `, ${extra} extra` : ''}. ${clue.verdict}`);
+    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} with the right owner${extra ? `, ${extra} extra` : ''}. ${clue.verdict}`);
   };
 
   const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
@@ -303,7 +340,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
         {!checked ? (
           <>
             <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap every phrase that decides the design, and only those. Then say whose concern each one is.</p>
-            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} Each phrase that decides it scores a point. Each extra pick takes one away.</span>
+            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} Each phrase that decides it scores a point, and the right owner one more. Each extra pick takes one away.</span>
             {sel.map(id => {
               const p = clue.phrases.find(x => x.id === id)!;
               return (
@@ -324,9 +361,8 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
           </>
         ) : (
           <>
-            <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
-              <b>{score} of {need} points: {found} found{extra ? `, minus ${extra} for ${extra > 1 ? 'picks that were' : 'a pick that was'} just detail` : ''}{found ? (ownersRight === found ? '. Every owner right' : `. Owners right: ${ownersRight} of ${found}`) : ''}</b>
-              {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
+            <div className={`panel ${score === total ? 'panel-good' : 'panel-warn'}`}>
+              <b>{score} of {total} points: {found} of {need} found, {ownersRight} with the right owner{extra ? `, minus ${extra} for ${extra > 1 ? 'picks that were' : 'a pick that was'} just detail` : ''}</b>
               {clue.verdict}
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
@@ -343,7 +379,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                 );
               })}
             </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, need)}>Continue</button>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, total)}>Continue</button>
           </>
         )}
       </div>

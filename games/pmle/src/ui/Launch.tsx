@@ -149,7 +149,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Build the whole system, from blank'}</h1>
           </div>
         </div>
-        {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of {first.total}{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of ${first.total}` : ''}</span>}
+        {first && <span className="chip">Best: {Math.max(record.bestPassed, first.passed)} of {first.total}{record.bestPassed > first.passed ? ` · ${change ? 'first try' : 'first launch'} ${first.passed}` : ''}</span>}
       </div>
 
       <div className="play launchplay">
@@ -216,7 +216,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <span><Dot c="#9AA1AC" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
-              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of ${first.total}` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of ${first?.total}` : ''}.</p>
+              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
               {result.hint && !result.par && (hintFor === result
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}

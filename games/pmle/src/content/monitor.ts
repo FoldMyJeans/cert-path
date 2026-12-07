@@ -111,8 +111,8 @@ const skewDrift: Idea = {
   clue: {
     scenario: 'Tycho Care\'s no show model goes live Monday. Whether a patient came is known [[late]]. A new clinic in Harbor [[joins]], with patients the model never saw. Tobi wants each score in [[ms]], and the model trained on [[rows]].',
     phrases: [
-      { id: 'late', text: 'up to 6 weeks later', owner: 'quality', why: 'Quality can only be measured six weeks late, so the early warning has to come from the inputs.' },
-      { id: 'joins', text: 'joins on day 10', owner: 'risk', alt: 'quality', why: 'New patients unlike the training data: skew against the training data shows it within days.' },
+      { id: 'late', text: 'up to 6 weeks later', owner: 'quality', alt: 'speed', why: 'Quality can only be measured six weeks late, so the early warning has to come from the inputs.' },
+      { id: 'joins', text: 'joins on day 10', owner: 'quality', alt: 'speed', why: 'New patients unlike the training data: skew against the training data shows it within days.' },
       { id: 'ms', text: '80 ms', owner: null, why: 'How fast it answers does not decide how to watch what it reads.' },
       { id: 'rows', text: '2 million rows', owner: null, why: 'Plenty of rows. Size says nothing about when the inputs move.' },
     ],
@@ -223,7 +223,7 @@ const conceptDrift: Idea = {
     scenario: 'Tycho Market\'s review model flags fake product reviews. On March 1 Market [[policy]]. Drift on every input stays [[flat]]. Moderators label each review [[sameday]]. The model runs on [[cpu]] and costs [[price]] a month.',
     phrases: [
       { id: 'policy', text: 'changed what counts as a fake review', owner: 'job', alt: 'quality', why: 'The answer changed while the reviews did not: concept drift. Retrain on reviews labeled under the new rule.' },
-      { id: 'sameday', text: 'the same day', owner: 'quality', why: 'Fast labels can show the fall and feed the retrain.' },
+      { id: 'sameday', text: 'the same day', owner: 'speed', alt: 'quality', why: 'Fast labels can show the fall and feed the retrain.' },
       { id: 'flat', text: 'under 0.05', owner: null, why: 'Green input monitors do not say the model is right. They say the inputs did not move.' },
       { id: 'cpu', text: 'two CPUs', owner: null, why: 'Hardware does not change what counts as fake.' },
       { id: 'price', text: '$30', owner: null, why: 'The bill is small either way.' },
@@ -426,7 +426,7 @@ const explain: Idea = {
     scenario: 'Tycho Bank refuses a card limit increase. The customer [[asks]] why hers was refused, and the bank answers [[days]]. The model is [[trees]], trained on [[rows]] in BigQuery ML.',
     phrases: [
       { id: 'asks', text: 'asks', owner: 'risk', why: 'One person, one decision: a local explanation of this score, not a global ranking.' },
-      { id: 'trees', text: 'boosted trees', owner: 'quality', why: 'Trees are not differentiable: Shapley based attributions (Tree SHAP in ML.EXPLAIN_PREDICT), not integrated gradients.' },
+      { id: 'trees', text: 'boosted trees', owner: 'risk', why: 'Trees are not differentiable: Shapley based attributions (Tree SHAP in ML.EXPLAIN_PREDICT), not integrated gradients.' },
       { id: 'days', text: 'within 30 days', owner: null, why: 'A deadline for the letter, not a choice of method.' },
       { id: 'rows', text: '9 million rows', owner: null, why: 'Size does not change which question is asked.' },
     ],

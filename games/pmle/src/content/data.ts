@@ -301,9 +301,9 @@ const prepTool: Idea = {
   clue: {
     scenario: 'Freight\'s [[scans]] sit [[inbq]] and [[grows]]. Features are needed [[nightly]]. The team [[python]].',
     phrases: [
-      { id: 'scans', text: '6 TB of scans', owner: 'job', why: 'Far more than any notebook\'s memory: no pandas.' },
+      { id: 'scans', text: '6 TB of scans', owner: 'job', alt: 'cost', why: 'Far more than any notebook\'s memory: no pandas.' },
       { id: 'inbq', text: 'in BigQuery', owner: 'cost', alt: 'job', why: 'Compute where it lives: SQL, no data moved.' },
-      { id: 'nightly', text: 'once a night', owner: 'job', why: 'No stream, so no streaming pipeline.' },
+      { id: 'nightly', text: 'once a night', owner: 'speed', alt: 'job', why: 'No stream, so no streaming pipeline.' },
       { id: 'grows', text: 'grows 200 GB a month', owner: null, why: 'BigQuery handles the growth; it does not change the tool.' },
       { id: 'python', text: 'likes Python', owner: null, why: 'A taste, not a constraint. The grouping is plain SQL.' },
     ],
@@ -393,7 +393,7 @@ const pii: Idea = {
     scenario: 'The table holds [[names]]. The model must [[join]]. [[contractor]] works in it. It is [[region]] and [[size]].',
     phrases: [
       { id: 'names', text: 'driver names and phones', owner: 'risk', why: 'The model never uses them: drop them.' },
-      { id: 'join', text: 'join shifts on driver id', owner: 'quality', why: 'Keep a token that joins, not the raw id.' },
+      { id: 'join', text: 'join shifts on driver id', owner: 'risk', alt: 'quality', why: 'Who it could harm: keep a token that joins, not the raw id.' },
       { id: 'contractor', text: 'An agency contractor', owner: 'risk', why: 'People outside Tycho read the table, so nobody should be in it.' },
       { id: 'region', text: 'stored in one region', owner: null, why: 'Where it is stored does not take people out of it.' },
       { id: 'size', text: '41,000 rows', owner: null, why: 'Size does not change what must be removed.' },
@@ -483,7 +483,7 @@ const notebook: Idea = {
   clue: {
     scenario: '[[five]] share notebooks and [[nomachines]]. Yara wants [[who]]. The model [[sklearn]]. Data is [[small]].',
     phrases: [
-      { id: 'five', text: 'Five people', owner: 'job', why: 'A team that shares notebooks: sharing through IAM, not email.' },
+      { id: 'five', text: 'Five people', owner: 'risk', alt: 'cost', why: 'A team that shares notebooks: sharing through IAM, not email.' },
       { id: 'nomachines', text: 'nobody wants to manage a machine', owner: 'cost', why: 'Runtimes that start on use and stop idle, with no instance to run.' },
       { id: 'who', text: 'to know who ran each cell', owner: 'risk', why: 'Code runs with each user\'s own access, so each run has a name.' },
       { id: 'sklearn', text: 'uses scikit-learn', owner: null, why: 'Both notebooks run it.' },
@@ -573,7 +573,7 @@ const experiments: Idea = {
   clue: {
     scenario: 'Mirae runs [[six]], changing [[what]]. She needs to [[compare]]. The model is [[trees]], trained on [[size]].',
     phrases: [
-      { id: 'six', text: 'six runs a day', owner: 'quality', why: 'Fast trying: logging, not a pipeline per idea.' },
+      { id: 'six', text: 'six runs a day', owner: 'speed', why: 'Fast trying: logging, not a pipeline per idea.' },
       { id: 'compare', text: 'compare every run\'s settings and score', owner: 'quality', alt: 'job', why: 'Runs side by side: Experiments.' },
       { id: 'what', text: 'weeks of data and settings', owner: null, why: 'What changes does not pick the tool; that it changes often does.' },
       { id: 'trees', text: 'boosted trees', owner: null, why: 'Any framework logs to Experiments.' },

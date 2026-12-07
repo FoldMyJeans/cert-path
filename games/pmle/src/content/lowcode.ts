@@ -118,7 +118,7 @@ const modelType: Idea = {
     scenario: 'Market wants to know [[which]] will come back. The table has [[years]] of orders and a [[col]] column. Mirae wants it [[sql]]. Oskar notes returns are [[rate]].',
     phrases: [
       { id: 'which', text: 'which orders', owner: 'job', why: 'An answer for each row, not a total over time: rules out a forecast.' },
-      { id: 'col', text: 'returned, yes or no', owner: 'quality', why: 'There is an answer column to learn from, and it is yes or no: classification, not clustering.' },
+      { id: 'col', text: 'returned, yes or no', owner: 'job', why: 'There is an answer column to learn from, and it is yes or no: classification, not clustering.' },
       { id: 'years', text: 'two years', owner: null, why: 'How much history there is does not change the shape of the answer.' },
       { id: 'sql', text: 'in SQL', owner: null, why: 'BigQuery ML trains every one of these kinds of model in SQL.' },
       { id: 'rate', text: '4 in 100 orders', owner: null, why: 'How rare returns are matters for judging the model, not for picking its kind.' },
@@ -563,7 +563,7 @@ const pickGemini: Idea = {
     scenario: 'Market\'s assistant must answer from [[pages]] that [[monthly]]. It handles [[volume]]. Tobi wants it live [[friday]]. Support has saved [[chats]].',
     phrases: [
       { id: 'pages', text: 'its own 40 help pages', owner: 'job', why: 'The facts are Market\'s: the model must read them, so ground it.' },
-      { id: 'monthly', text: 'change every month', owner: 'quality', why: 'A tuned model keeps last month\'s rules; grounding reads this month\'s.' },
+      { id: 'monthly', text: 'change every month', owner: 'quality', alt: 'speed', why: 'A tuned model keeps last month\'s rules; grounding reads this month\'s.' },
       { id: 'friday', text: 'by Friday', owner: 'speed', why: 'Four days: no time to build and tune on training pairs.' },
       { id: 'volume', text: '6,000 questions a day', owner: null, why: 'Volume matters for the bill, not for where the facts come from.' },
       { id: 'chats', text: '2,000 past chats', owner: null, why: 'Data you could tune on is not a reason to tune.' },

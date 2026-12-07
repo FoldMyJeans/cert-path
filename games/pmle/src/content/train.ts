@@ -107,7 +107,7 @@ const modelFamily: Idea = {
     phrases: [
       { id: 'who', text: 'which players', owner: 'job', why: 'One answer per player. A time series gives one total per day, so ARIMA_PLUS is out.' },
       { id: 'yesno', text: 'yes or no', owner: 'job', why: 'A label per row: classification on a table, the home ground of boosted trees.' },
-      { id: 'sql', text: 'write SQL every day', owner: 'speed', alt: 'cost', why: 'BigQuery ML keeps the model in SQL, where the data and the people already are.' },
+      { id: 'sql', text: 'write SQL every day', owner: 'cost', alt: 'speed', why: 'BigQuery ML keeps the model in SQL, where the data and the people already are.' },
       { id: 'rows', text: '18 million rows', owner: null, why: 'BigQuery ML trains on tables this size. Size alone does not pick a deep network.' },
       { id: 'history', text: 'three years', owner: null, why: 'Long history does not make it a forecast. The question is still one answer per player.' },
     ],

@@ -222,7 +222,7 @@ const containers: Idea = {
     scenario: 'Freight\'s new model is [[torch]]. It needs [[nothing]]: rows in, a score out. Tobi has [[days]]. The team [[docker]]. Mirae trained it [[gpus]].',
     phrases: [
       { id: 'torch', text: 'a PyTorch 2.4 file', owner: 'job', why: 'PyTorch has a prebuilt inference container.' },
-      { id: 'nothing', text: 'no code around it', owner: 'job', alt: 'quality', why: 'No pre or postprocessing, so nothing calls for a custom container or routine.' },
+      { id: 'nothing', text: 'no code around it', owner: 'job', alt: 'cost', why: 'No pre or postprocessing, so nothing calls for a custom container or routine.' },
       { id: 'days', text: 'three days', owner: 'speed', why: 'Prebuilt is the fastest way to a live endpoint.' },
       { id: 'docker', text: 'knows Docker well', owner: null, why: 'Being able to build a container is not a reason to.' },
       { id: 'gpus', text: 'on four GPUs', owner: null, why: 'Training hardware does not pick the serving container.' },
@@ -315,7 +315,7 @@ const registry: Idea = {
     phrases: [
       { id: 'time', text: 'at 9:05 on Monday', owner: null, why: 'When it shipped does not change how to undo it.' },
       { id: 'alarms', text: 'false alarms doubled', owner: 'risk', why: 'Customers are being declined, so v4 must come off now.' },
-      { id: 'kept', text: 'still in Model Registry with its evaluation', owner: 'quality', why: 'The version to go back to exists, evaluated. Nothing needs rebuilding.' },
+      { id: 'kept', text: 'still in Model Registry with its evaluation', owner: 'cost', alt: 'speed', why: 'The version to go back to exists, evaluated. Nothing needs rebuilding.' },
       { id: 'follows', text: 'deploys whatever carries the champion alias', owner: 'speed', why: 'One alias move and one rerun: minutes.' },
       { id: 'files', text: 'every model file in Cloud Storage', owner: null, why: 'True, and uploading a file again is the slow way.' },
     ],

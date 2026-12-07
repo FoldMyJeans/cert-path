@@ -13,7 +13,8 @@ export const story: Story = {
     stamp: 'Week 13, Friday. The board review.',
     title: 'Six models live, and Kepler can vouch for them.',
     lines: [
-      { by: 'quality', text: 'I shipped at 84 percent and said so. Every number on that grid came from rows the model never saw.' },
+      { by: 'quality', text: 'Every number on that grid came from rows the model never saw. Where we missed, we said so first.' },
+      { by: 'speed', text: 'Six models, and every answer landed before anyone was waiting on it. I timed them all.' },
       { by: 'cost', text: '{par}' },
       { by: 'risk', text: 'Who got a worse answer this quarter? I can tell you now. That is new.' },
     ],

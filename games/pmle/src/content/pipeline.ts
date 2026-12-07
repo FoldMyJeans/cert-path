@@ -102,7 +102,7 @@ const orchestrate: Idea = {
     scenario: 'Kepler\'s returns retrain is [[steps]]. Mirae wants [[trace]]. Market\'s data team [[airflow]] for its own loads. The model is [[logreg]].',
     phrases: [
       { id: 'steps', text: 'four ML steps: pull, train, evaluate, score', owner: 'job', why: 'The whole job is ML steps, not one task in a wider data schedule.' },
-      { id: 'trace', text: 'each model traced to the orders that made it', owner: 'quality', why: 'Pipelines records every artifact in ML Metadata, and lineage follows it back.' },
+      { id: 'trace', text: 'each model traced to the orders that made it', owner: 'risk', alt: 'quality', why: 'Who it could harm: an audit needs it. Pipelines records every artifact, and lineage follows it back.' },
       { id: 'airflow', text: 'runs Airflow', owner: null, why: 'Another team\'s scheduler for its own loads. Airflow wins when the ML step is a task inside that schedule.' },
       { id: 'logreg', text: 'a logistic regression in BigQuery ML', owner: null, why: 'Pipeline steps can run BigQuery ML; the model type does not pick the orchestrator.' },
     ],
@@ -191,7 +191,7 @@ const pipelineCache: Idea = {
     scenario: 'Mirae reruns the returns pipeline [[runs]] while fixing the evaluate step. The pull reads [[snapshot]] and takes [[minutes]]. The pipeline [[yaml]] and runs [[serverless]].',
     phrases: [
       { id: 'runs', text: 'ten times a day', owner: 'cost', why: 'Each rerun pays for the pull again unless its output is reused.' },
-      { id: 'snapshot', text: 'a dated snapshot table', owner: 'quality', why: 'Same inputs, same rows: safe to reuse from the cache.' },
+      { id: 'snapshot', text: 'a dated snapshot table', owner: 'cost', alt: 'speed', why: 'Same inputs, same rows: safe to reuse from the cache.' },
       { id: 'minutes', text: '40 minutes', owner: 'speed', why: 'A cached pull returns in seconds.' },
       { id: 'yaml', text: 'is compiled to YAML', owner: null, why: 'Every pipeline is compiled before it runs. It does not decide caching.' },
       { id: 'serverless', text: 'serverlessly', owner: null, why: 'Serverless still bills each step it runs.' },
@@ -565,7 +565,7 @@ const cicdCt: Idea = {
   clue: {
     scenario: 'Kepler [[commits]]. Last month [[broke]]. The pipeline also [[sunday]]. The team [[six]] and keeps code [[github]].',
     phrases: [
-      { id: 'commits', text: 'changes pipeline code twice a week', owner: 'job', why: 'Each change needs tests and a build: CI on Cloud Build.' },
+      { id: 'commits', text: 'changes pipeline code twice a week', owner: 'cost', why: 'Each change needs tests and a build: CI on Cloud Build.' },
       { id: 'broke', text: 'an untested change broke a Sunday run', owner: 'quality', why: 'Test on the commit, not in production.' },
       { id: 'sunday', text: 'retrains itself on drift', owner: null, why: 'That is CT. It tests models, not code.' },
       { id: 'six', text: 'has six people', owner: null, why: 'Team size does not change where tests run.' },

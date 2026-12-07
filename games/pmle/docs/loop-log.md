@@ -84,3 +84,12 @@ Judges: Opus (learning and exam readiness), Fable (game design, product and visu
 - `#mock`: 15 of the game's own incidents from learned ideas, split by exam weight, interleaved, unseen wording first, no answers until the end, a 2 minute a question pace clock that never stops anyone. It never moves the recall schedule (tested). Opens once 4 ideas are learned. Last 10 results kept in an optional field, so older saves and cloud saves still load.
 - Both say plainly: practice in a game, counted in one browser, not an exam score.
 - "Ninety-nine percent" level title lost its hyphen.
+
+## Loop 10: stakes in the loop, and an ending that keeps the misses
+- Try it: after a miss the player decides again. "Try another" rules out the missed option and lets them pick from the other two; "Show me the fix" stays for those who want it. Only the first run counts. A second miss shows the fix.
+- Find the clue: owners now score. Two points per deciding phrase, one for finding it and one for the right owner; a detail picked costs one. The clue ratio feeding recall is unchanged in meaning.
+- An audit of all 96 owned phrases changed 17 so each owner is defensible ("returned, yes or no" is the ticket's, not Mirae's; "join shifts on driver id" is Yara's; "six runs a day" is Tobi's), with alt owners where two honestly fit.
+- Launch: the chip, result line and path lead with the best launch and say "Every launch teaches; try parts freely." The first launch is still shown and still the shared card.
+- Path: "Solved in your first incident" no longer shows under a level the player missed.
+- Ending: "The quarter in one grid", every model's first launch against every check, misses kept with "missed, then fixed". Tobi signs. Mirae's line no longer cites an 84 percent nobody saw.
+- Checked in the frozen preview: second pick on level 1 (ruled out option, second miss, the fix), and the ending grid from a full save.

@@ -361,3 +361,11 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 .mock-score { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .mock-bar { width: 120px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .mock-bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+
+/* Ending: the quarter in one grid. */
+.qgrid { border-collapse: collapse; width: 100%; font-size: 14px; }
+.qgrid th, .qgrid td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.qgrid thead th { font-size: 13px; color: var(--muted); font-weight: 800; }
+.qgrid td[data-ok='fixed'] { background: #FFF6E0; color: #6B4A00; }
+.qgrid td[data-ok='no'] { background: var(--red-surface); color: var(--red-text); font-weight: 700; }
+.qgrid td.qnone { color: var(--muted); }
