@@ -123,6 +123,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             {st.count} day{st.count === 1 ? '' : 's'} in a row{st.bridged ? `, ${st.bridged} bridged` : ''}
           </span>
           <span className="chip">{doneCount} of {unit.levels.length} levels{launched ? ' · launched' : ''}</span>
+          <button type="button" className="linkbtn" onClick={() => onOpen('record')}>Your record</button>
         </div>
       </div>
       {course.units.length > 1 && (

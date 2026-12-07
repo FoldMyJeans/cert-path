@@ -1,0 +1,122 @@
+import type { Course } from './types';
+import type { GameState } from './game';
+import { rec } from './game';
+import { levelOfIdea, levelsOf } from './course';
+import { calibration } from './oncall';
+import { coverage, guide } from '../content/coverage';
+
+// The player's record, built only from what the game saved as they played. It measures design judgement on
+// scenarios (choosing and justifying Google Cloud designs), not hands-on operation, and it is not a certificate.
+
+export interface SectionRow {
+  /** "1. Designing data processing systems" */
+  section: string;
+  weight: number;
+  /** Try its run for the first time in this section's levels, and how many were right on that first run. */
+  tries: number;
+  firstRight: number;
+  /** Clue points found and possible, in this section's levels. */
+  clueRight: number;
+  clueTotal: number;
+  /** Ideas from this section that came back as incidents, and how many were answered right. */
+  recalls: number;
+  recallRight: number;
+}
+
+export interface LaunchRow {
+  unitId: string;
+  title: string;
+  tries: number;
+  /** Checks passed on the first launch, 0 to 4. Null when never launched. */
+  firstPassed: number | null;
+  best: number;
+  par: boolean;
+  /** Change orders passed all four after the launch. */
+  changesPassed: number;
+  changes: number;
+}
+
+export interface PlayerRecord {
+  sections: SectionRow[];
+  launches: LaunchRow[];
+  levelsDone: number;
+  levelsTotal: number;
+  recalls: number;
+  recallRight: number;
+  /** When the player said Sure, how often they were right, in percent; null under 5 Sure answers. */
+  sureRate: number | null;
+  daysPlayed: number;
+  firstDay: string | null;
+  lastDay: string | null;
+}
+
+const sectionOf = (ideaId: string): number => Number((coverage[ideaId]?.[0] ?? '0').split('.')[0]) - 1;
+
+export function playerRecord(s: GameState, course: Course): PlayerRecord {
+  const sections: SectionRow[] = guide.map(g => ({ section: g.section, weight: g.weight, tries: 0, firstRight: 0, clueRight: 0, clueTotal: 0, recalls: 0, recallRight: 0 }));
+  const levels = levelsOf(course);
+  const seenLevel = new Set<string>();
+  let recalls = 0, recallRight = 0;
+  for (const e of s.events) {
+    const d = e.data ?? {};
+    if (e.kind === 'level.done') {
+      const id = String(d.levelId);
+      // Only the first finish counts: a replay knows the answer.
+      if (seenLevel.has(id)) continue;
+      seenLevel.add(id);
+      const level = levels.find(l => l.id === id);
+      const row = level && sections[sectionOf(level.idea.id)];
+      if (!row) continue;
+      row.tries += 1;
+      if (d.attemptCorrect) row.firstRight += 1;
+      row.clueRight += Number(d.clueRight ?? 0);
+      row.clueTotal += Number(d.clueTotal ?? 0);
+    } else if (e.kind === 'incident') {
+      recalls += 1;
+      if (d.correct) recallRight += 1;
+      const level = levelOfIdea(course, String(d.ideaId));
+      const row = level && sections[sectionOf(level.idea.id)];
+      if (!row) continue;
+      row.recalls += 1;
+      if (d.correct) row.recallRight += 1;
+    }
+  }
+  const launches: LaunchRow[] = course.units.map(u => {
+    const r = rec(s, u.id);
+    const changes = u.changes ?? [];
+    const passed = new Set(s.events.filter(e => e.kind === 'launch' && e.data?.unit === u.id && e.data?.change && e.data?.passed === 4).map(e => String(e.data!.change)));
+    return { unitId: u.id, title: u.title, tries: r.tries, firstPassed: r.tries ? r.firstPassed : null, best: r.bestPassed, par: !!r.par, changesPassed: changes.filter(c => passed.has(c.id)).length, changes: changes.length };
+  });
+  const days = [...s.days].sort();
+  return {
+    sections,
+    launches,
+    levelsDone: s.levelsDone.length,
+    levelsTotal: levels.length,
+    recalls,
+    recallRight,
+    sureRate: calibration(s.events).sureRate,
+    daysPlayed: days.length,
+    firstDay: days[0] ?? null,
+    lastDay: days[days.length - 1] ?? null,
+  };
+}
+
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : 'none yet');
+
+/** The record as plain text, for pasting into a message or an application. */
+export function recordText(r: PlayerRecord, course: Course): string {
+  const lines = [
+    `Tycho, ${course.title}: my record`,
+    `Recorded by the game in my browser as I played${r.firstDay ? (r.firstDay === r.lastDay ? `, on ${r.firstDay}` : `, ${r.firstDay} to ${r.lastDay}`) : ''}. ${r.daysPlayed} days played. Unofficial, not affiliated with Google.`,
+    `It measures design judgement on scenarios: choosing and justifying Google Cloud designs. It does not test running Google Cloud by hand.`,
+    '',
+    `Levels: ${r.levelsDone} of ${r.levelsTotal}.`,
+    ...r.sections.map(x => `${x.section} (${x.weight}% of the exam): first run right ${x.firstRight} of ${x.tries}; clue ${x.clueRight} of ${x.clueTotal} points; recall ${x.recallRight} of ${x.recalls}.`),
+    '',
+    ...r.launches.map(l => `${l.title} launch: ${l.firstPassed === null ? 'not launched' : `first launch ${l.firstPassed} of 4${l.par ? ', par reached' : ''}${l.changes ? `, change orders ${l.changesPassed} of ${l.changes}` : ''}`}.`),
+    '',
+    `Recall: ${r.recallRight} of ${r.recalls} right (${pct(r.recallRight, r.recalls)}).${r.sureRate !== null ? ` When I said Sure, I was right ${r.sureRate}% of the time.` : ''}`,
+  ];
+  return lines.join('\n');
+}

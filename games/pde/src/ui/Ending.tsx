@@ -89,6 +89,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={onShift}>Take the first shift</button>
             <button type="button" className="btn btn-quiet" onClick={onPath}>Back to the path</button>
+            <a className="btn btn-quiet" href="#record">Your record</a>
           </div>
         </div>
       </div>

@@ -364,3 +364,15 @@ Game designer, rounds 2 and 3: the Ingest launch asks for workers, but autoscali
 - Dataflow streaming shows "plus workers" in place of $0.
 
 Checked: 148 tests, type check.
+
+## Loop 36: a record a manager can read (2026-12-06)
+
+Buyer, rounds 2 and 3 (biggest lever in round 3): a hiring manager could not trust a result; the share card is a self-made image with no record behind it, and the event log was read only by On call.
+- "Your record" (#record, linked from the Path and the ending) is built only from the saved log: first-run Try it accuracy per exam guide section with the section's exam weight (the answer before the consequence was shown; replays do not count), clue points, recall accuracy on ideas that came back days later, first-launch score, best, par and change orders per unit, and how often "Sure" was right.
+- It says what it is in its first lines: recorded in this browser, the dates and days played, a measure of design judgement on scenarios, not running Google Cloud by hand, not a certificate, unofficial.
+- "Copy as text" gives a plain summary to paste into a message or an application; "Print or save as PDF" prints the tables without the game around them.
+- The log now keeps the last 3,000 events (was 400), enough for a whole course and months of On call.
+- The pitch names the record and the new design count (2 of 144).
+- A test builds a record from real game calls: a replay is ignored, sections and launches read right, and the text has no dashes and states its limits.
+
+Checked: 149 tests, type check, the screen at 1440.

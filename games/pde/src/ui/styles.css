@@ -289,3 +289,16 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 /* Skip link: hidden until focused, then the first thing a keyboard user meets. */
 .skip { position: absolute; left: 12px; top: -48px; z-index: 50; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; }
 .skip:focus { top: 12px; }
+
+/* Your record: plain tables a manager can read, and a print version without the game around it. */
+.tablescroll { overflow-x: auto; }
+.rtable { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.rtable th, .rtable td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.rtable thead th { border-top: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.rtable tbody th { font-weight: 650; min-width: 200px; }
+.rtable td .small { margin-left: 4px; }
+@media print {
+  .top, .skip, .noprint { display: none !important; }
+  body { background: #fff; }
+  .record .card { box-shadow: none; border: 1px solid #C9CFD8; break-inside: avoid; }
+}

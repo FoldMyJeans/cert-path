@@ -13,6 +13,7 @@ import { Home } from './Home';
 import { OnCallScreen } from './OnCall';
 import { ExamDialog } from './Exam';
 import { Ending } from './Ending';
+import { RecordScreen } from './Record';
 import * as O from '../engine/oncall';
 import { newWords } from '../engine/terms';
 
@@ -102,6 +103,8 @@ export function App() {
         onUnit={id => go(`launch-${id}`)}
         onLeave={() => go('path')} />
     );
+  } else if (route === 'record' && s.onboarded) {
+    screen = <RecordScreen s={s} course={course} onPath={() => go('path')} />;
   } else if (route === 'ending' && G.storyEnded(s, course)) {
     screen = <Ending s={s} course={course} onShift={() => go('oncall')} onPath={() => go('path')} />;
   } else if (changeUnit && change && G.rec(s, changeUnit.id).bestPassed === 4) {

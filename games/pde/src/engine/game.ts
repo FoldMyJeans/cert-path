@@ -122,7 +122,8 @@ export function localDay(now: Date): string {
 }
 
 function log(s: GameState, now: Date, kind: string, data?: Record<string, unknown>): GameEvent[] {
-  return [...s.events, { t: now.toISOString(), kind, data }].slice(-400);
+  // Enough for a whole course and months of On call: the record (engine/record.ts) is built from this log.
+  return [...s.events, { t: now.toISOString(), kind, data }].slice(-3000);
 }
 
 function played(s: GameState, now: Date): Pick<GameState, 'days' | 'freezes'> {
