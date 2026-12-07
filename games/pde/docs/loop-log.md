@@ -324,3 +324,12 @@ Visual judge, round 3 (its biggest lever), and players: the Ingest launch diagra
 - The chart legend's grey dot matches the darker chart grey.
 
 Checked: 147 tests, type check, layout measured at three sizes.
+
+## Loop 32: packets you can count, a tint that stays, a level that keeps its name (2026-12-06)
+
+Visual judge, rounds 2 and 3: rush hour and the ending ran 20 packets at 0.6 s trips with r=6 dots, which read as a black bar; the build tint faded back to white by 1.7 s, where docs/motion.md says the part keeps it. Visual and buyer: the level heading became "Try it" and "Done" and lost the level's name.
+- Every diagram holds at most 12 packets, rush hour included, and a link carries at most one dot per 40 units of its length (one or two on a short link). Dots are r=4.5. Trips never go under 1.2 s; rush hour runs faster within that floor. Measured on the ending: 7 to 10 packets per diagram, 1 or 2 per link.
+- A part you build tints #E8F0FD as its first packet arrives (250 ms, at 850 ms) and keeps the tint until a result colours it.
+- The level heading is always the level's name. The step sits in the line above it ("Ingest · Level 3 · Try it") and in the step bar.
+
+Checked: 147 tests, type check, packet counts in the browser.

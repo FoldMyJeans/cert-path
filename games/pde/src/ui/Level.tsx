@@ -47,8 +47,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
           <div>
-            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{beat === 'hook' ? level.title : labels[beat]}</h1>
+            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}{beat === 'hook' ? '' : ` · ${labels[beat]}`}</div>
+            {/* The level keeps its name on every step; the step sits in the line above and in the step bar. */}
+            <h1 className="h2" ref={h1} tabIndex={-1}>{level.title}</h1>
           </div>
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
