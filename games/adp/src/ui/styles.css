@@ -377,3 +377,5 @@ main:focus { outline: none; }
 .record-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 15px; }
 .record-facts dt { color: var(--muted); }
 .record-facts dd { margin: 0; font-weight: 650; color: var(--ink); }
+/* One column: the parts to pick come before the diagram they draw, so the first pick is not two screens down. */
+@media (max-width: 1023px) { .launchplay .launchdiag { order: 1; } }

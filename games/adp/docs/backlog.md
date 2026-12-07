@@ -65,8 +65,8 @@ Every judge was hit by Vite error overlays from edits in progress; judges need a
 ## Round 1 (2026-12-07), still open
 32. The tour cleans the file before loading it (ETL), while the Intake teaches Google's advice to load first and clean inside BigQuery (ELT). Reorder the tour (Load, then Clean on the table) or bridge it in intake level 4. (opus accuracy)
 33. Done in loop 41: the path's On call and level list have h2 headings.
-34. On a phone the launch needs two screens of scrolling before the first pick. (fable)
-35. In the launch's 192 design chart, labels collide with the budget line. (fable visual)
+34. Loop 42: on a phone the picker now comes before the diagram (first pick 1,755 px to 1,065 px down). The owner checks (434 px) could fold next.
+35. Done in loop 40: the budget label has its own band.
 36. A buyer wants an exam style mock check; the record screen (loop 39) shows per section readiness but no timed mixed check. (fable buyer)
 
 ## Done

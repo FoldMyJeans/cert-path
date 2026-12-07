@@ -247,7 +247,11 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 41: headings on the path
+### Loop 42: the phone launch starts sooner
+
+- Smoothness (fable, backlog 34): at 375 wide the launch stacked the brief (888 px), then the diagram (674 px), then the parts to pick, so the first pick sat 1,755 px down. In one column the picker now comes before the diagram it draws: first pick at 1,065 px. Wide screens are unchanged.
+
+## Loop 41: headings on the path
 
 - Accessibility (fable, backlog 33): the path's On call box and its level list had no headings, so a screen reader user could not jump to them. On call (busy or quiet) is now an h2, and the level list has a hidden h2 "Levels in" its unit. Home already has "How it teaches" as an h2; levels and launches carry their own headings.
 
