@@ -232,3 +232,13 @@ Visual judge, rounds 1 and 2: while building a Launch, links stayed grey and das
 - The build tint is a real colour: a new part glows blue (#E8F0FD, the spec in docs/motion.md) as its first packets arrive, then settles to its own fill. Checked by seeking the animation: white at 0, blue at 40%, the part's own colour at the end.
 
 Checked: 143 tests, type check, packet counts and tint keyframes in the browser.
+
+## Loop 25: a share card worth posting (2026-12-06)
+
+Buyer, round 2: the card led with "2 of 4", said "Missed speed and cost" when cost was "Not scored", and had no way back to the game.
+- The big line is the best true thing: "Par" when found (the cheapest design that passes all four), then "4 of 4" for a clean first launch, then the first try's score.
+- "Missed" lists only checks that failed; a cost check not scored is not a miss.
+- The card and the post text print the play link, foldmyjeans.github.io/tycho/pde.
+- The par line fits the card at every unit's longest bill (measured: 688 and 880 px of 904).
+
+Checked: 143 tests, type check, text widths measured in the browser.
