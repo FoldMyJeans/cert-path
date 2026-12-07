@@ -248,7 +248,7 @@ export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
                 <li><strong>Use:</strong> turning it into answers. Dana's dashboard.</li>
               </ol>
               <div className="panel panel-info"><b>How the game works</b>Every level is one of these four parts breaking at one of Tycho's companies. You find what broke, fix it, and the idea comes back later so you keep it.</div>
-              <Speech who="dana" text="The bank sent us a list. Four conditions, no greeting. Tycho Freight has to meet all four before the bank moves in. First, a shop with missing orders." />
+              <Speech who="dana" text="Tycho Bank, our sister company, wants to move onto Google Cloud too. It sent a list: four conditions, no greeting. Tycho Freight has to meet all four before the bank moves in. First, a shop with missing orders." />
               <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Open your first incident</button>
             </>
           )}

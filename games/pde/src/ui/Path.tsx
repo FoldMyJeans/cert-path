@@ -106,7 +106,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <div className="small" style={{ fontWeight: 650 }}>{course.title} · all five exam sections</div>
+          <div className="small" style={{ fontWeight: 650 }}>{course.title} · Part {course.units.indexOf(unit) + 1} of {course.units.length} · exam guide section {unit.number}</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: {unit.subtitle}</h1>
           {unit.clock && <p className="clock">{unit.clock} Bank conditions met: <strong>{met} of {conditions}</strong>.</p>}
           <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
@@ -136,7 +136,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             const waiting = rec(s, u.id).bestPassed === 4 ? (u.changes ?? []).filter(c => !rec(s, launchKey(u.id, c)).par).length : 0;
             return (
               <button key={u.id} id={`tab-${u.id}`} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} aria-controls="unit-panel" tabIndex={u.id === unit.id ? 0 : -1} data-open={open} onClick={() => setUnitId(u.id)}>
-                <span className="n">Exam section {u.number}{waiting ? ` · ${waiting} change order${waiting === 1 ? '' : 's'}` : finished ? ' · launched' : ''}</span>
+                <span className="n">Part {k + 1}{waiting ? ` · ${waiting} change order${waiting === 1 ? '' : 's'}` : finished ? ' · launched' : ''}</span>
                 <span className="t">{u.title}</span>
                 {!open && <span className="lock">Opens after the {course.units[k - 1].title} launch</span>}
               </button>

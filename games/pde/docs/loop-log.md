@@ -216,3 +216,11 @@ All five judges, rounds 1 and 2: the tour's last button read "Give Rewards its o
 - Find it ends on the evidence ("Every order reached one app or the other, never both"), not on the cause.
 
 Checked: 143 tests, type check.
+
+## Loop 23: journey order, and the bank introduced before its list (2026-12-06)
+
+Players, round 2: unit tabs read "Exam section 2, 3, 4, 5, 1", which confused all three; Dana's "The bank sent us a list" came before any bank was introduced.
+- Unit tabs read Part 1 to Part 5 in play order. The unit header says "Part 1 of 5 · exam guide section 2", so the exam mapping stays visible without driving the order.
+- Dana's tour line now introduces Tycho Bank as Tycho's sister company that wants to move onto Google Cloud, then its four conditions.
+
+Checked: 143 tests, type check.
