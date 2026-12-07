@@ -107,6 +107,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const launchRef = useRef<HTMLButtonElement>(null);
   const resRef = useRef<HTMLParagraphElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  // One frame for every design that could be built, so the map keeps one layout from the first pick to the last.
+  const frames = useMemo(() => {
+    const seen = new Set<string>();
+    return sp.all.map(d => spec.sim(d.p, null)).filter(f => {
+      const k = f.nodes.map(n => n.id).sort().join() + '|' + f.edges.map(e => `${e.from}>${e.to}`).sort().join();
+      return seen.has(k) ? false : (seen.add(k), true);
+    });
+  }, [spec, sp]);
   const [stick, setStick] = useState(false);
   useEffect(() => {
     const el = stageRef.current;
@@ -193,7 +201,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
         {/* While you build, the map spans the screen above the brief and the options, and stays in view while you pick
             when it is short enough to (under half the screen). Every pick lands where you can see it. */}
         <div className="launchstage" ref={stageRef} data-stick={stick && !card ? 'true' : undefined}>
-          <Diagram sim={result ? spec.sim(normalise(spec, picks), result.v) : building(spec.sim(normalise(spec, picks), null))} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+          <Diagram sim={result ? spec.sim(normalise(spec, picks), result.v) : building(spec.sim(normalise(spec, picks), null))} frames={frames} fit label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
         </div>
         <aside className="card stack launchbrief">
           <span className="kicker">{spec.kicker}</span>

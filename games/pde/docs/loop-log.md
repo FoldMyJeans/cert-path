@@ -6,9 +6,9 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 44: the launch map stays in view at 1024 and on phones (visual's biggest lever).
-2. Loop 45: launch results feed memory, the lure feedback names its real category.
-3. Loop 46: a second passing route in the Design launch at a different price (game designer #1), then judging round 5.
+1. Loop 45: launch results feed memory, the lure feedback names its real category.
+2. Loop 46: a second passing route in the Design launch at a different price (game designer #1), then judging round 5.
+3. Loop 47: a compact map strip pinned on phones during a launch, with text at the floor.
 Then: New words at the start of levels 3 and 4; recall gets its own frame; the fanout giveaway moves after Keep it; autoscaling becomes a quick pick; letter key hint; a clock that can run out.
 
 ## Loop 0: baseline judging round (2026-12-06)
@@ -460,3 +460,13 @@ Game designer, round 4 #2: launching the old design under a change order scored 
 - A test: no unit's par design is par under any of its change orders.
 
 Checked: 158 tests, type check, the two months change order launched unchanged in the browser.
+
+## Loop 44: the launch map holds still and stays in view (2026-12-07)
+
+Visual, round 4 (biggest lever): at 1024 by 768 the Ingest map flipped from wide to a tall column when the fifth part appeared, the stage grew from 203 to 537 px, stopped sticking, and the last pick was made with the map off screen.
+- The launch map is laid out once from every design that could be built, so no part ever moves while you pick.
+- On screens 600 px and wider it may shrink a little further before it turns tall (text stays at 12.7 px or more), and its height is capped at a third of the screen, so it always sticks.
+- Measured at 1024 by 768: the stage is 304 px from the first pick to the last and sticks at the top when you scroll. At 1440: Design 218, Ingest 260, Store 306 px, all sticking, text 15 px or more.
+- Phones keep the readable tall map for now: a capped map there shrank node text to about 7 px. A compact pinned strip for phones is planned.
+
+Checked: 158 tests, type check, all of the above measured in the browser.
