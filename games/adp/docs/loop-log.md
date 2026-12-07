@@ -72,3 +72,13 @@ The review of loops 4 and 5 (Sonnet) found four real issues, all fixed:
 - "The real average" wording was wrong when the copy was still in.
 - The chart scrolls below 560 px rather than shrink its labels under 11 px.
 Played intake-2: a CSV miss, then a JSON miss, then "Run the last one" gives Avro. The two missed options stay amber and disabled. Tests 134 pass.
+
+### Loop 8: access and the next step in view (2026-12-06)
+Loop 7 (launch trade-offs) is with an Opus subagent working only in the unit 1 and 2 launch blocks. Meanwhile this loop took the access and smoothness findings that live in UI files.
+- "For the record" is Ines speaking, not a data term, so Gloss skips "record" after "for the" (VD 7).
+- Definitions now open inline, not as a block that split a sentence and left a line starting with a comma.
+- The clue's Check button no longer sits disabled with no reason. A line names the phrase that still needs an owner (P22 7).
+- The path's next-step button stays on screen (sticky) however long the route (VD 5).
+- The tour's ride-number buttons are 44 px tall (VD 8).
+- The on-call pager pulses twice instead of forever.
+Checked: level intake-2's hook now glosses "table" but not "record". Tests 134 pass.

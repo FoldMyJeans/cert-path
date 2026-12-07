@@ -318,6 +318,7 @@ export function ClueBeat({ clue, met, onDone }: { clue: Clue; met?: Owner[]; onD
                 </div>
               );
             })}
+            {sel.length > 0 && !ready && (() => { const waiting = sel.find(id => !own[id])!; return <span className="small" role="status">To check, say whose concern “{phrase(waiting).text}” is.</span>; })()}
             <button type="button" className="btn btn-primary btn-wide" disabled={!ready} onClick={check}>Check</button>
             {!sel.length && <span className="small">{owners.map(o => `${cast[o].name}: ${cast[o].concern}.`).join(' ')}</span>}
           </>

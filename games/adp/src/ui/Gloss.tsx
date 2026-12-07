@@ -12,6 +12,8 @@ export function Gloss({ text }: { text: string }) {
   while ((m = termPattern.exec(text))) {
     const word = m[0];
     const key = word.toLowerCase();
+    // An idiom is not a term: "for the record" is Ines speaking, not a row of data.
+    if (key === 'record' && /for the $/i.test(text.slice(Math.max(0, m.index - 8), m.index))) continue;
     if (seen.has(key)) continue;
     seen.add(key);
     const at = m.index;

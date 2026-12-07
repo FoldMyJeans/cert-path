@@ -160,9 +160,9 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             </div>
           </div>
           {hall ? (
-            <button type="button" className="btn btn-primary btn-wide" onClick={go}>Go to City Hall</button>
+            <button type="button" className="btn btn-primary btn-wide pathgo" onClick={go}>Go to City Hall</button>
           ) : here ? (
-            <button type="button" className="btn btn-primary btn-wide" onClick={go}>
+            <button type="button" className="btn btn-primary btn-wide pathgo" onClick={go}>
               {nx.kind === 'launch' ? (launched ? (r.par ? 'Replay the launch' : r.bestPassed === total ? 'Go for par' : 'Improve your launch') : 'Start the launch') : doneCount ? 'Continue' : 'Start'}
             </button>
           ) : (
