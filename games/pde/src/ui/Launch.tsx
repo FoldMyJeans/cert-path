@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeOrder, LaunchSpec, Picks, Unit } from '../engine/types';
+import type { ChangeOrder, LaunchSpec, Picks, Sim, Unit } from '../engine/types';
 import { complete, needed, normalise, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
@@ -188,7 +188,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
         </aside>
 
         <div className="stack">
-          <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+          <Diagram sim={result ? spec.sim(normalise(spec, picks), result.v) : building(spec.sim(normalise(spec, picks), null))} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
           {card && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
               <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(card.v)}</p>
@@ -268,6 +268,15 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
       {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={sp.par} parHit={!!record.par} seat={seat} onClose={() => setShare(false)} />}
     </div>
   );
+}
+
+/**
+ * While you build, data already runs between parts you have built: one packet on each link whose two ends exist.
+ * The build answers each pick on the map; Launch then shows whether the whole design holds.
+ */
+function building(sim: Sim): Sim {
+  const built = new Set(sim.nodes.filter(n => !n.dashed && n.tone !== 'idle').map(n => n.id));
+  return { ...sim, edges: sim.edges.map(e => ((e.flow ?? 0) > 0 || !built.has(e.from) || !built.has(e.to) ? e : { ...e, flow: 1 })) };
 }
 
 /** Round dollar ticks, about five across the chart. */

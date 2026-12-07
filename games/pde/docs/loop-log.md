@@ -224,3 +224,11 @@ Players, round 2: unit tabs read "Exam section 2, 3, 4, 5, 1", which confused al
 - Dana's tour line now introduces Tycho Bank as Tycho's sister company that wants to move onto Google Cloud, then its four conditions.
 
 Checked: 143 tests, type check.
+
+## Loop 24: the Launch build moves (2026-12-06)
+
+Visual judge, rounds 1 and 2: while building a Launch, links stayed grey and dashed with no packets until Launch, and the build tint was invisible (it faded the opacity of a white fill on a white card).
+- While you build, every link whose two ends are built runs one packet. Each pick answers on the map: the running count went 2, 3, 3, 5, 5 over an Ingest build. Launch still decides whether the whole design holds; red and green arrive only then.
+- The build tint is a real colour: a new part glows blue (#E8F0FD, the spec in docs/motion.md) as its first packets arrive, then settles to its own fill. Checked by seeking the animation: white at 0, blue at 40%, the part's own colour at the end.
+
+Checked: 143 tests, type check, packet counts and tint keyframes in the browser.

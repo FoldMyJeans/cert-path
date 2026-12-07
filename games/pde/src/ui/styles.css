@@ -127,13 +127,14 @@ svg[data-still] .node { transition: none; }
 .edge path.line { transition: stroke var(--t-quick); }
 /* The build moment (docs/motion.md): the solid outline draws over the dashed one, the link draws,
    packets arrive, then the part tints. Outline 600 ms, link at 500 ms, packets at 850 ms, tint at 900 ms. */
-.node.build .solid { stroke-dasharray: 100 100; animation: draw var(--t-focal) var(--ease-draw) both, tint var(--t-base) var(--ease-out) 900ms both; }
+.node.build .solid { stroke-dasharray: 100 100; animation: draw var(--t-focal) var(--ease-draw) both, tint 800ms var(--ease-out) 900ms backwards; }
 .node.build rect.was { animation: fade var(--t-base) var(--ease-in) var(--t-focal) reverse both; }
 .edge.build { animation: none; }
 .edge.build path.line[pathLength] { stroke-dasharray: 100 100; animation: draw var(--t-base) var(--ease-draw) 500ms both; }
 .edge.build .packets { animation: fade var(--t-quick) var(--ease-out) 850ms both; }
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes tint { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+/* The tint: the new part glows blue as its first packets arrive, then settles to its own fill (no `to`, so it ends on the part's real colour). */
+@keyframes tint { from { fill: #fff; } 40% { fill: #E8F0FD; } }
 /* Reduced motion: the solid part crossfades over the dashed one, tint and readout arrive together. */
 [data-motion='reduced'] .node.build .solid { stroke-dasharray: none; animation: fade var(--t-base) linear both !important; animation-duration: var(--t-base) !important; }
 [data-motion='reduced'] .node.build rect.was { animation: fade var(--t-base) linear reverse both !important; animation-duration: var(--t-base) !important; }
