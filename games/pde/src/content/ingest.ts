@@ -453,9 +453,9 @@ const launch: LaunchSpec = {
     { key: 'work', title: 'Work on it', options: [
       { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90, managed: 1 },
       { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table as one row. No Dataflow.', cost: 20, managed: 3 },
-      { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One-minute windows. You pay for its workers.', cost: 0, managed: 2 } ] },
+      { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One minute windows. You pay for its workers.', cost: 0, price: 'plus workers', managed: 2 } ] },
     { key: 'workers', title: 'Workers', options: [
-      { id: 'auto', name: 'Horizontal Autoscaling, 2 to 6 workers', short: 'Autoscaling 2 to 6', desc: 'Adds workers when a backlog builds, removes them when it clears. The first few minutes after 7:00 run late.', cost: 240, managed: 3, breadth: 2 },
+      { id: 'auto', name: 'Horizontal Autoscaling, 2 to 6 workers', short: 'Autoscaling 2 to 6', desc: 'Adds workers when a backlog builds, removes them when it clears.', cost: 240, managed: 3, breadth: 2 },
       { id: 'fixed2', name: '2 workers, always on', short: '2 workers', desc: 'Enough for normal hours.', cost: 140, managed: 1, breadth: 1 },
       { id: 'fixed6', name: '6 workers, always on', short: '6 workers', desc: 'Enough for rush hour. Mostly idle the rest of the day.', cost: 420, managed: 2, breadth: 3 } ] },
     { key: 'write', title: 'Write to BigQuery', options: [
@@ -555,9 +555,9 @@ const peaks: Record<string, Level['peak']> = {
   },
   'ingest-3': {
     by: 'dana', title: '7:00, rush hour',
-    text: 'Rush hour: the pings triple, so each one-minute window holds 36 pings instead of 12. Still one average per truck per minute. Windows get fuller, never more frequent.',
-    sim: sim([n('trucks', 'Trucks', '3x the pings'), n('sub', 'pings-sub'), n('df', 'Fixed 1-min windows', '36 pings each', 'good'), n('map', 'Live map', '1 dot a truck a min', 'good')],
-      [e('trucks', 'sub', 4), e('sub', 'df', 4, 'good'), e('df', 'map', 2, 'good')], 'Fuller windows, same rhythm: one result per truck per minute.'),
+    text: 'Rush hour: the pings triple, so each one minute window holds 36 pings instead of 12. Still one average per truck per minute: windows get fuller, never more frequent. Dataflow keeps up with Horizontal Autoscaling. When a backlog builds it adds workers, 2 become 5, and it removes them again by 9:00. The first few minutes after 7:00 run late while the new workers start.',
+    sim: sim([n('trucks', 'Trucks', '3x the pings'), n('sub', 'pings-sub', 'backlog at 7:00', 'warn'), n('df', 'Dataflow job', '2 to 5 workers', 'good'), n('map', 'Live map', '1 dot a truck a min', 'good')],
+      [e('trucks', 'sub', 4), e('sub', 'df', 4, 'good', 'autoscaling'), e('df', 'map', 2, 'good')], 'Fuller windows, same rhythm. Autoscaling added 3 workers at 7:00 and removed them by 9:00.'),
   },
   'ingest-4': {
     by: 'priya', title: 'A restart at rush hour',

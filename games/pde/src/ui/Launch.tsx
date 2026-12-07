@@ -277,7 +277,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 {col.options.map(o => (
                   <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
                     <span style={{ flex: 1 }}>{o.name}<small>{o.desc}</small></span>
-                    <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>${o.cost.toLocaleString('en-US')}</span>
+                    <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{o.price ?? `$${o.cost.toLocaleString('en-US')}`}</span>
                   </button>
                 ))}
               </div>

@@ -355,3 +355,12 @@ Game designer, rounds 2 and 3 (biggest lever both times), with the buyer and pla
 - Tests: the coupling, the blame on the map, and the new counts.
 
 Checked: 148 tests, type check, the old par design played in the browser.
+
+## Loop 35: autoscaling is seen before it is chosen (2026-12-06)
+
+Game designer, rounds 2 and 3: the Ingest launch asks for workers, but autoscaling was never shown in a level, and the option text gave the answer ("The first few minutes after 7:00 run late"). Players, round 3: "Dataflow, streaming" showed $0, which reads as free.
+- Ingest 3's "7:00, rush hour" scene now shows Horizontal Autoscaling at work: pings-sub builds a backlog at 7:00, the Dataflow job grows from 2 to 5 workers, and they go again by 9:00; the first minutes after 7:00 run late while the new workers start (F96).
+- The autoscaling option no longer states its own weakness; the launch result and the change order still say it.
+- Dataflow streaming shows "plus workers" in place of $0.
+
+Checked: 148 tests, type check.

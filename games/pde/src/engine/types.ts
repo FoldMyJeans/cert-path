@@ -120,6 +120,8 @@ export interface Level {
 export interface LaunchOption {
   id: string;
   name: string;
+  /** Shown in place of the dollar cost, when the cost sits in another part ("plus workers"). */
+  price?: string;
   short: string;
   desc: string;
   /** Monthly cost in dollars, shown on the running bill. */
