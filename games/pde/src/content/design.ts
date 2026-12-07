@@ -23,7 +23,7 @@ const keys: Idea = {
   id: 'keys',
   idea: 'Google encrypts all data at rest by default. When a regulator wants the company to control the keys, use customer-managed encryption keys (CMEK) in Cloud KMS: the company can rotate, disable or destroy them.',
   runnerUp: 'Cloud External Key Manager',
-  facts: ['F56', 'F57', 'F58', 'F73'],
+  facts: ['F56', 'F57', 'F58', 'F73', 'F94'],
   part: 'CMEK in Cloud KMS for the bank\'s datasets',
   attempt: {
     key: 'keys-c',
@@ -91,6 +91,15 @@ const keys: Idea = {
         { id: 'vpcsc', label: 'VPC Service Controls', consequence: 'A service perimeter around the bank\'s projects blocks copies to projects outside it, even with valid credentials.', sim: guard('card data', 'inside perimeter', 'Stolen account', 'blocked', 'Outside project', 'nothing copied', 'good') },
       ],
       correct: 'vpcsc', why: 'VPC Service Controls draws a perimeter around projects and services, so data cannot move to resources outside it, even by an identity that has access.' },
+    { id: 'enc-residency', from: 'theo', report: 'Tycho Bank\'s regulator says customer data stays in the EU. Last month a developer created a dataset in the US. It must not happen again, in any project.',
+      ask: 'What stops it?',
+      before: guard('customer data', 'EU and US', 'Location rule', 'none', 'Regulator', 'not satisfied', 'bad'),
+      options: [
+        { id: 'vpcsc', label: 'VPC Service Controls around the bank\'s projects', consequence: 'The perimeter stops copies leaving the projects. It does not decide which region a new dataset is created in.', sim: guard('customer data', 'inside perimeter', 'Perimeter', 'no location rule', 'New US dataset', 'allowed', 'bad') },
+        { id: 'cmek', label: 'CMEK, with every key kept in an EU region', consequence: 'Where the keys sit does not stop someone creating a US dataset with default encryption.', sim: guard('customer data', 'EU keys', 'CMEK', 'no location rule', 'New US dataset', 'allowed', 'bad') },
+        { id: 'orgpolicy', label: 'An organization policy allowing only EU locations', consequence: 'Set once at the organization and inherited by every project. Creating a resource outside the EU is refused. Ones that already exist still need moving.', sim: guard('customer data', 'EU only', 'Organization policy', 'EU locations', 'New US dataset', 'refused', 'good', 'New dataset in US refused: outside the allowed locations.') },
+      ],
+      correct: 'orgpolicy', why: 'Data residency is about where resources are created. The resource locations constraint in an organization policy limits that for every project below it, for new resources. VPC Service Controls and CMEK guard other things.' },
   ],
   clue: {
     scenario: 'Tycho Health stores patient visits in BigQuery, [[default]]. [[regulator]] the hospital [[rotate]] and [[revoke]]. The hospital [[hardware]].',
@@ -190,7 +199,7 @@ const migrate: Idea = {
   id: 'migrate',
   idea: 'Pick the transfer by data and bandwidth: Transfer Appliance when the network would take more than a week, Storage Transfer Service when it would not, BigQuery Data Transfer Service for scheduled loads from SaaS and warehouses, Datastream for live database changes.',
   runnerUp: 'Storage Transfer Service over the network',
-  facts: ['F61', 'F62', 'F63', 'F64', 'F65'],
+  facts: ['F61', 'F62', 'F63', 'F64', 'F65', 'F90', 'F91'],
   part: 'a Transfer Appliance for the archive',
   attempt: {
     key: 'migrate-b',
@@ -250,6 +259,24 @@ const migrate: Idea = {
         { id: 'dms', label: 'Database Migration Service, replicating, then cut over', consequence: 'Cloud SQL keeps in step while shops run. The cutover takes minutes.', sim: move('PostgreSQL', 'live', 'DMS', 'continuous', 'Cloud SQL', 'cut over', 'good') },
       ],
       correct: 'dms', why: 'Database Migration Service replicates a database to Cloud SQL continuously, so the switch at the end needs only minutes of downtime.' },
+    { id: 'mig-kafka', from: 'dana', report: 'Tycho Freight\'s own data centre runs Kafka. Forty apps send and read truck events through it with Kafka clients. Move it to Google Cloud, with no app code changed.',
+      ask: 'Where does the stream go?',
+      before: move('Kafka', '40 apps', 'Move', 'not chosen', 'Google Cloud', 'empty', 'idle'),
+      options: [
+        { id: 'pubsub', label: 'Pub/Sub, a topic per Kafka topic', consequence: 'Pub/Sub is managed and scales, but it has its own clients, not Kafka\'s. Forty apps get their messaging code rewritten.', sim: move('Kafka', '40 apps', 'Pub/Sub', '40 rewrites', 'Google Cloud', 'months away', 'warn') },
+        { id: 'kafka', label: 'Managed Service for Apache Kafka', consequence: 'The same open source Kafka, with brokers run by Google. The forty apps point at the new brokers and change no code.', sim: move('Kafka', '40 apps', 'Managed Kafka', 'same clients', 'Google Cloud', 'moved', 'good') },
+        { id: 'datastream', label: 'Datastream, reading the Kafka logs', consequence: 'Datastream reads database logs from MySQL, PostgreSQL and Oracle. Kafka is not one of them.', sim: move('Kafka', 'events', 'Datastream', 'databases only', 'Google Cloud', 'nothing', 'bad') },
+      ],
+      correct: 'kafka', why: 'Managed Service for Apache Kafka runs the same open source Kafka, so apps move without code changes. Pub/Sub is Google\'s own messaging service, with its own clients.' },
+    { id: 'mig-hadoop', from: 'theo', report: 'Tycho Bank runs 300 nightly jobs on its own Hadoop cluster. The data centre lease ends in March. The jobs must move as they are, with no rewrite.',
+      ask: 'Where do the jobs run?',
+      before: move('Hadoop cluster', '300 jobs', 'Move', 'not chosen', 'Google Cloud', 'by March', 'idle'),
+      options: [
+        { id: 'bigquery', label: 'BigQuery, the jobs turned into SQL', consequence: 'A fine home for many of them, after 300 rewrites. Not by March.', sim: move('Hadoop cluster', '300 jobs', 'Rewrite to SQL', '300 rewrites', 'BigQuery', 'late', 'warn') },
+        { id: 'dataflow', label: 'Dataflow, with each job ported to Beam', consequence: 'Dataflow runs Beam pipelines. Every one of the 300 jobs gets rewritten first.', sim: move('Hadoop cluster', '300 jobs', 'Port to Beam', '300 rewrites', 'Dataflow', 'late', 'warn') },
+        { id: 'spark', label: 'Managed Service for Apache Spark clusters', consequence: 'Hadoop and Spark jobs run as they are, on clusters Google manages. The 300 jobs move without redevelopment.', sim: move('Hadoop cluster', '300 jobs', 'Managed Spark', 'unchanged', 'Google Cloud', 'by March', 'good') },
+      ],
+      correct: 'spark', why: 'Managed Service for Apache Spark (formerly Dataproc) runs open source Hadoop and Spark, so existing jobs move in without redevelopment. Dataflow and BigQuery are good homes after a rewrite.' },
   ],
   clue: {
     scenario: 'Tycho Media is moving [[video]] from its own studio into Cloud Storage. The studio\'s [[link]], and the move [[deadline]]. The files [[codec]] and [[servers]].',

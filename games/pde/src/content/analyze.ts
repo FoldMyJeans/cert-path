@@ -194,7 +194,7 @@ const bqml: Idea = {
   id: 'bqml',
   idea: 'When the data is in BigQuery and a built-in model fits, BigQuery ML trains and predicts with SQL where the data already is.',
   runnerUp: 'Custom training on Agent Platform',
-  facts: ['F37', 'F38'],
+  facts: ['F37', 'F38', 'F93'],
   part: 'a late-parcel model in BigQuery ML',
   attempt: {
     key: 'bqml-b',
@@ -244,6 +244,15 @@ const bqml: Idea = {
         { id: 'retrain', label: 'Train again with more data', consequence: 'Maybe better, still unmeasured.', sim: sim([n('m', 'Late model', 'retrained'), n('d', 'Dana', 'still no score', 'bad')], [e('m', 'd', 0, 'bad')]) },
       ],
       correct: 'evaluate', why: 'ML.EVALUATE scores a model before you trust it. ML.PREDICT uses it.' },
+    { id: 'ml-rag', from: 'dana', report: 'Tycho Freight\'s support bot should answer from 40,000 past tickets in BigQuery. A customer writing "box crushed" must reach tickets that said "parcel arrived damaged".',
+      ask: 'What finds the right tickets?',
+      before: sim([n('q', 'Customer', '"box crushed"'), n('t', 'Past tickets', '40,000'), n('b', 'Support bot', 'no match', 'bad')], [e('q', 'b', 2), e('t', 'b', 0, 'idle')]),
+      options: [
+        { id: 'custom', label: 'Custom training on Agent Platform', consequence: 'A model of their own: weeks of Python, when BigQuery can make embeddings and compare them in SQL.', sim: sim([n('q', 'Customer'), n('t', 'Past tickets'), n('b', 'Custom model', 'weeks away', 'warn')], [e('q', 'b', 2), e('t', 'b', 1, 'warn')]) },
+        { id: 'bqml', label: 'Logistic regression in BigQuery ML', consequence: 'It predicts yes or no for each row. It cannot say which old tickets mean the same thing.', sim: sim([n('q', 'Customer'), n('t', 'Past tickets'), n('b', 'Logistic regression', 'yes or no only', 'bad')], [e('q', 'b', 2), e('t', 'b', 0, 'bad')]) },
+        { id: 'vector', label: 'Embeddings of each ticket, then VECTOR_SEARCH', consequence: 'Each ticket becomes a list of numbers for its meaning. "Box crushed" lands near "arrived damaged", and Gemini writes the reply from the tickets found.', sim: sim([n('q', 'Customer', '"box crushed"'), n('t', 'Past tickets', 'embedded'), n('b', 'Support bot', '5 close tickets', 'good')], [e('q', 'b', 2, 'good'), e('t', 'b', 2, 'good')]) },
+      ],
+      correct: 'vector', why: 'Matching by meaning is a job for embeddings: AI.GENERATE_EMBEDDING turns each ticket into a vector, and VECTOR_SEARCH finds the closest. Handing those tickets to Gemini to write the reply is retrieval-augmented generation.' },
   ],
   clue: {
     scenario: 'Tycho Bank wants to flag [[fraud]] as they come in. [[history]] sits in BigQuery, each marked fraud or not, and [[rare]]. The analysts [[sql]]. The bank\'s [[ds]].',

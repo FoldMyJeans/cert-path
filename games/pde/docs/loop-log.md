@@ -156,3 +156,14 @@ Visual judge, rounds 1 and 2, top finding: diagram text rendered at 5.5 to 11.6 
 
 Checked: 123 tests, type check; rendered text measured at 1440, 1348 and 375 on level, path and launch screens (smallest 12.5 px, no page overflow); launch result focus in the browser.
 
+
+## Loop 17: coverage gaps closed with recall incidents (2026-12-06)
+
+Learning judge, rounds 1 and 2: whole exam topics had no item at all. A writer added ten incident variants, each on a fact row read on Google's docs today, each wrong option the right answer elsewhere in the course.
+- Store (lookups): Firestore for offline phone saves, Memorystore sorted sets for a live leaderboard, AlloyDB columnar engine for reports on live PostgreSQL, ACID across rows (Spanner, where Bigtable is atomic per row only).
+- Maintain (orchestrate): CI/CD for DAGs with Git and Cloud Build; Cloud Data Fusion for a team that draws pipelines.
+- Analyze (BigQuery ML): embeddings, VECTOR_SEARCH and retrieval-augmented generation.
+- Design: an organization policy for data residency; Managed Service for Apache Kafka for a lift with no code change; Hadoop jobs to Managed Service for Apache Spark.
+- Facts F83 to F94; 23 glossary lines so every new product is defined on first sight; coverage.md regenerated from coverage.ts.
+
+Reviewed: each item read for accuracy against the round 2 accuracy brief (subscriber vs viewer, insertAll naming checked live in the same pass). Checked: 123 tests, type check.

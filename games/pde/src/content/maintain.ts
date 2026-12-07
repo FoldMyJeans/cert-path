@@ -27,7 +27,7 @@ const orchestrate: Idea = {
   id: 'orchestrate',
   idea: 'When a pipeline has many steps across services, a DAG in Managed Service for Apache Airflow runs each step only after the ones it needs, retries blips, waits for files, and reruns past dates.',
   runnerUp: 'Workflows',
-  facts: ['F41', 'F42', 'F43', 'F44', 'F45', 'F29', 'F69'],
+  facts: ['F41', 'F42', 'F43', 'F44', 'F45', 'F29', 'F69', 'F92', 'F88', 'F89'],
   part: 'a nightly billing DAG in Managed Service for Apache Airflow',
   attempt: {
     key: 'orchestrate-c',
@@ -104,6 +104,24 @@ const orchestrate: Idea = {
         { id: 'airflow', label: 'A DAG in Managed Service for Apache Airflow', consequence: 'It works. Twelve SQL steps inside BigQuery do not need an Airflow environment billed all month.', sim: chain([['raw tables'], ['Airflow', 'billed all month'], ['Reports', 'untested']], 'warn') },
       ],
       correct: 'dataform', why: 'Dataform manages SQL workflows in BigQuery: dependencies between SQL files, assertions on the data, and version control. Reach for Airflow when steps span services.' },
+    { id: 'orch-cicd', from: 'dana', report: 'Engineers copy DAG files straight into the live Airflow environment. Friday\'s typo stopped billing for a night. Nobody tested it, and nobody can say who changed what.',
+      ask: 'What stops the next one?',
+      before: chain([['Engineer', 'edits live'], ['DAG', 'typo'], ['Billing', 'stopped']], 'bad'),
+      options: [
+        { id: 'retries', label: 'Retries with a delay on every task', consequence: 'A typo fails the same way on every retry.', sim: chain([['Engineer', 'edits live'], ['DAG', 'typo, retried'], ['Billing', 'stopped']], 'bad') },
+        { id: 'cicd', label: 'Git, plus Cloud Build to test and deploy', consequence: 'Every change is a commit. Cloud Build runs the DAG tests on each pull request and syncs the environment only after merge.', sim: chain([['Engineer', 'pull request'], ['Cloud Build', 'tests pass'], ['DAG', 'deployed'], ['Billing', 'runs']], 'good', 'A DAG that fails its tests never reaches the environment.') },
+        { id: 'backfill', label: 'Clear the broken night\'s run so it reruns', consequence: 'That redoes one night once the typo is fixed. The next typo goes live the same way.', sim: chain([['Engineer', 'edits live'], ['DAG', 'next typo'], ['Billing', 'stops again']], 'warn') },
+      ],
+      correct: 'cicd', why: 'CI/CD: DAGs live in Git, and Cloud Build tests each change and deploys only what passes. Retries and reruns help after a failure; they do not stop a bad change going live.' },
+    { id: 'orch-fusion', from: 'ops', report: 'Tycho Market\'s ops team must join supplier files with the stock database and load BigQuery nightly. Nobody on the team writes code. They want to draw the pipeline.',
+      ask: 'What do they build it in?',
+      before: chain([['supplier files'], ['stock database'], ['BigQuery', 'not loaded']], 'idle'),
+      options: [
+        { id: 'airflow', label: 'A DAG in Managed Service for Apache Airflow', consequence: 'It orders the steps, but every DAG and its tasks are code someone has to write.', sim: chain([['supplier files'], ['DAG', 'code to write'], ['BigQuery', 'not loaded']], 'warn') },
+        { id: 'dataform', label: 'Dataform', consequence: 'Dataform runs SQL workflows inside BigQuery. Someone still writes the SQL, and the files and stock data must be loaded first.', sim: chain([['supplier files', 'not loaded'], ['Dataform', 'SQL to write'], ['BigQuery']], 'warn') },
+        { id: 'datafusion', label: 'Cloud Data Fusion', consequence: 'They drag sources, a join and a BigQuery sink onto a canvas from ready-made plugins. It runs on Managed Service for Apache Spark, managed for them.', sim: chain([['supplier files'], ['Data Fusion', 'drawn, not coded'], ['BigQuery', 'loaded nightly']], 'good') },
+      ],
+      correct: 'datafusion', why: 'Cloud Data Fusion builds pipelines visually from ready-made plugins and runs them on managed Spark. Airflow runs code someone writes; Dataform runs SQL someone writes.' },
   ],
   clue: {
     scenario: 'Tycho Market\'s nightly stock refresh [[start]] and runs [[steps]] across Cloud Storage, Spark and BigQuery. Each [[waits]], and a supplier file [[random]]. The Spark step [[spark]].',
