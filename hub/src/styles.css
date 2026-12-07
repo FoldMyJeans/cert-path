@@ -127,8 +127,7 @@ h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08; margin: 0 0 14px; l
 .games-sec { margin-top: 8px; }
 .games-sec h2 { font-size: 22px; margin: 28px 0 14px; }
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
-.game { --accent: var(--blue); position: relative; display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; text-decoration: none; color: inherit; transition: transform var(--t-quick) var(--ease-out), box-shadow var(--t-quick), border-color var(--t-quick); overflow: hidden; }
-.game::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
+.game { --accent: var(--blue); position: relative; display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; text-decoration: none; color: inherit; transition: transform var(--t-quick) var(--ease-out), box-shadow var(--t-quick), border-color var(--t-quick); }
 .game:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(22,24,29,.09); border-color: var(--line-strong); }
 .tag { align-self: flex-start; font-size: 13px; font-weight: 650; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, white); color: color-mix(in srgb, var(--accent) 75%, black); }
 .game h3 { margin: 4px 0 0; font-size: 23px; line-height: 1.2; }
@@ -173,7 +172,7 @@ h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08; margin: 0 0 14px; l
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before { animation: none !important; transition: none !important; }
+  * { animation: none !important; transition: none !important; }
   .game:hover { transform: none; }
 }
 
