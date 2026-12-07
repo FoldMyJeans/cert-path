@@ -106,7 +106,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const unusedActive = !need.includes(active);
   const optsRef = useRef<HTMLDivElement>(null);
   const launchRef = useRef<HTMLButtonElement>(null);
-  const resRef = useRef<HTMLParagraphElement>(null);
+  const resRef = useRef<HTMLHeadingElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // One frame for every design that could be built, so the map keeps one layout from the first pick to the last.
   const frames = useMemo(() => {
@@ -181,7 +181,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   useEffect(() => {
     if (!card) return;
     resRef.current?.focus({ preventScroll: true });
-    resRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    // At once, and to the top: on a phone the result is taller than the screen, and a smooth scroll can stall
+    // in a background tab and leave the player looking at the options again.
+    resRef.current?.scrollIntoView({ block: 'start' });
   }, [card]);
 
   const checks = [
@@ -257,7 +259,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
         <div className="stack launchmain">
           {card && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
-              <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(card.v)}</p>
+              <h2 className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none', margin: 0, scrollMarginTop: 16 }}>{spec.outcome(card.v)}</h2>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               {!change && (
                 <div className={card.passed === 4 ? 'panel panel-good' : 'panel panel-info'}>

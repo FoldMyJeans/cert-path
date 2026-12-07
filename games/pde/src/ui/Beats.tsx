@@ -365,7 +365,8 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                 </div>
               );
             })}
-            <button type="button" className="btn btn-primary btn-wide" disabled={!ready} onClick={check}>Check</button>
+            <button type="button" className="btn btn-primary btn-wide" disabled={!ready} aria-describedby="check-why" onClick={check}>Check</button>
+            {!ready && <span className="small" id="check-why">{sel.length ? `Name whose concern ${sel.length === 1 ? 'it is' : 'each one is'}, then check.` : 'Tap a phrase that decides it to begin.'}</span>}
             {!sel.length && <span className="small">The job: what the result must be. Dana: how fast. Priya: what it costs. Theo: who can touch what.</span>}
           </>
         ) : (

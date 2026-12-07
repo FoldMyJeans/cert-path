@@ -629,3 +629,12 @@ Round 5 players #2 and buyer #6 (Maya and the buyer hit par first try by reading
 - Accuracy: the "straight to BigQuery" option said the Storage Write API (REST) "used to be called insertAll". Google's price list (read 2026-12-07) lists "Streaming inserts (Storage Write API (REST))" and says nothing of a rename. The option is now "Straight into BigQuery with streaming inserts", sent "with the legacy insertAll API"; facts row F9 and the glossary say the same and carry the new check date.
 
 Checked: 168 tests, type check.
+
+## Loop 59: the verdict lands in view, and Check says what it waits for (2026-12-07)
+
+Round 5 players #1 and #5, visual #4.
+- After Launch, the result headline scrolls to the top of the screen at once. On a phone the result is taller than the screen, and a centred smooth scroll could leave Sam looking at the options with the verdict 850 px above. It is now a heading (h2), not a paragraph, and keeps focus.
+- A clue's Check button no longer sits disabled with no reason: "Tap a phrase that decides it to begin", then "Name whose concern each one is, then check", tied to the button for screen readers.
+
+Measured at 375 by 812 on the Ingest launch: after Launch the verdict sat at y=8 with focus on it.
+Checked: 168 tests, type check.
