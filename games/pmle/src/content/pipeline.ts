@@ -232,9 +232,9 @@ const validate: Idea = {
     why: 'Bad data should stop the run before it trains, and say what broke. The data validation step compares the new rows with the training data. The evaluation gate is still needed, for the other failure: clean data that makes a worse model. The pipeline gets both; this week, validation is the one that names the column.',
   },
   incidents: [
-    { id: 'val-eval', from: 'quality', report: 'Sunday\'s data passed every check. returns v8 catches 69 in 100 on the held back orders; the champion catches 72. The pipeline deployed v8 anyway. Why?',
+    { id: 'val-eval', from: 'quality', report: 'Sunday\'s pipeline deployed returns v8. It catches 69 in 100 on the held back orders; the champion, v6, catches 72.',
       ask: 'What should the pipeline do?',
-      before: only([table('Sunday', ['version', 'caught in 100, held back'], [['v6, champion', 72], ['v8, deployed', 69]], { rowTones: [null, 'bad'] })]),
+      before: only([table('Sunday', ['version', 'caught in 100, held back'], [['v6, champion', 72], ['v8, deployed', 69]], { rowTones: [null, 'bad'] }), text('pipeline run', [{ k: 'validate data', v: 'passed' }, { k: 'train', v: 'done' }, { k: 'deploy', v: 'v8, always the newest' }])]),
       options: [
         { id: 'validate', label: 'Stricter data checks', consequence: 'The data was clean. A worse model can come from clean data.', sim: only([bill('Checks failed', '0', 'warn')]) },
         { id: 'evalgate', label: 'Gate the deploy on beating the champion', consequence: 'v8 is registered, not deployed. v6 stays champion at 72.', sim: only([returns(288, 641)]) },

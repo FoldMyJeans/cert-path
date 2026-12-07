@@ -51,7 +51,7 @@ const modelType: Idea = {
         sim: only([curve('returns per day', 'day', 'returns', [{ name: 'actual', pts: [221, 240, 236, 228, 251] }, { name: 'forecast', pts: [225, 236, 239, 231, 247], dashed: true }], 'The forecast follows the daily total closely and names no order.'),
           bill('Orders marked', '0', 'bad')]) },
       { id: 'cluster', label: 'Clustering: k-means on shoppers, to find the groups that return',
-        consequence: 'It finds five groups of shoppers. Group 3 returns twice as often as the rest. Order 88213 belongs to group 2. Nobody can say if it comes back.',
+        consequence: 'It finds three groups of shoppers. Group 3 returns twice as often as the rest. Order 88213 belongs to group 2. Nobody can say if it comes back.',
         sim: only([table('k-means groups', ['group', 'shoppers', 'return rate'], [[1, '41,000', '3%'], [2, '18,000', '4%'], [3, '9,000', '8%']], { rowTones: [null, 'warn', null] }), bill('Orders marked', '0', 'bad')]) },
     ],
     correct: 'classify',
@@ -357,7 +357,7 @@ const automlOrApi: Idea = {
   id: 'automl-or-api',
   idea: 'A prebuilt API when the labels you need are general ones; AutoML when the labels are your own and you have labeled examples; custom training only when neither fits, such as mixed inputs or your own model code.',
   runnerUp: 'The Vision API\'s label detection',
-  facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37'],
+  facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37', 'A45', 'A46', 'A47', 'A48'],
   part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
   attempt: {
     setup: 'Shoppers upload a photo with each return: 8,000 a week. Staff sort them by hand into Market\'s own reasons: torn seam, stain, wrong size label, fine to resell. Two years of photos are already sorted, 3,000 or more for each reason, in Cloud Storage. Kepler works in Agent Platform (formerly Vertex AI), Google Cloud\'s machine learning platform. Nobody at Market writes model code.',
@@ -434,6 +434,42 @@ const automlOrApi: Idea = {
         { id: 'automl', label: 'AutoML image classification on the photos alone', consequence: 'It trains on the 900 photos, but drops the route: 74 in 100 right.', sim: only([bill('Right, held back', '74 in 100', 'bad', '80 or more')]) },
       ],
       correct: 'transfer', why: 'A model pretrained on millions of images already sees shapes. Fine tuning it on your few labeled photos is transfer learning, and it needs far less data than training from scratch.' },
+    { id: 'api-sentiment', from: 'job', report: 'Asked: Market\'s buyers want to know which products shoppers are unhappy with, from 5,000 English reviews a week, starting next Monday. Nobody has ever labeled a review, and the support team has no time to start.',
+      ask: 'What reads the reviews?',
+      before: only([table('reviews this week', ['review', 'stars', 'labeled?'], [['The zip on the Arc jacket broke in a week', 2, 'no'], ['Love the Fjord boots, but they run small', 4, 'no'], ['Arc jacket zip again. Third one.', 1, 'no']], { rowTones: [null, null, 'warn'] })]),
+      options: [
+        { id: 'automl', label: 'AutoML text classification, once staff label 2,000 reviews', consequence: 'Three weeks of labeling before the first answer, to learn categories nobody has defined yet. Live in four weeks, not Monday.', sim: only([bill('Weeks to first answer', '4', 'bad')]) },
+        { id: 'nlapi', label: 'Natural Language API: entity sentiment on each review', consequence: 'Each review comes back with the products it names and a score from minus 1 to 1 for each. Arc jacket: minus 0.8 across 140 reviews. Live Thursday, nothing trained.', sim: only([table('entity sentiment, this week', ['product', 'reviews', 'sentiment'], [['Arc jacket', 140, -0.8], ['Fjord boots', 310, 0.4]], { rowTones: ['bad', null] })]) },
+        { id: 'custom', label: 'A sentiment model of Market\'s own, trained in PyTorch', consequence: 'An engineer Market does not have, and labeled reviews it does not have either. Months, not days.', sim: only([bill('Months to first answer', '3', 'bad')]) },
+      ],
+      correct: 'nlapi', why: 'How a text feels about the things it names is a general task: the Natural Language API returns entities and the sentiment about each, with no training. AutoML is for your own categories, once you have labeled examples.' },
+    { id: 'api-speech', from: 'ops', report: 'Care records every pharmacy phone call: 400 a day, 6 to 50 minutes each, saved as audio files in Cloud Storage. Pharmacists read the transcripts the next morning and need to see which lines the patient said. Nothing is needed during the call.',
+      ask: 'How are the calls transcribed?',
+      before: only([tiles(tile('Calls a day', '400'), tile('Shortest call', '6 min', 'warn'), tile('Read', 'next morning'), tile('Who said it', 'needed', 'warn'))]),
+      options: [
+        { id: 'stream', label: 'Speech-to-Text streaming recognition with Chirp 3, live on each call', consequence: 'Words appear live, and nobody is reading them then. Streaming does not tag speakers, so no line says who spoke: 400 of 400 transcripts.', sim: only([bill('Transcripts with speakers', '0 of 400', 'bad')]) },
+        { id: 'batch', label: 'Speech-to-Text batch recognition with Chirp 3, speakers tagged', consequence: 'Each night the day\'s files go in from the bucket. Every line is tagged speaker 1 or speaker 2. 400 transcripts are ready by 6 am.', sim: only([tiles(tile('Transcripts by 6 am', '400 of 400', 'good'), tile('Lines with a speaker', 'all', 'good'))]) },
+        { id: 'sync', label: 'Synchronous recognition, one request per recorded call', consequence: 'Synchronous requests take audio under one minute. The shortest call is six. 400 of 400 refused.', sim: only([bill('Calls refused', '400 of 400', 'bad')]) },
+      ],
+      correct: 'batch', why: 'Recorded audio longer than a minute, waiting in Cloud Storage, with nobody waiting on it, is batch recognition. Chirp 3 tags speakers in batch and synchronous requests, not in streaming. Streaming fits live captions.' },
+    { id: 'api-invoice', from: 'cost', report: 'Market pays 3,000 supplier invoices a month from 40 suppliers, each with its own layout. Staff type the supplier, invoice number, total and every line item. A Form Parser test found the total on 61 invoices in 100.',
+      ask: 'What reads the invoices?',
+      before: only([table('Form Parser test, three suppliers', ['supplier', 'key it found', 'value'], [['Lund Textiles', 'Amount due', '$4,210'], ['Okafor Ltd', 'Balance', '$880'], ['Brisa SA', 'Total a pagar', '$1,302']], { rowTones: [null, 'warn', 'warn'] })]),
+      options: [
+        { id: 'form', label: 'Keep the Form Parser and map each supplier\'s keys by hand', consequence: 'Forty mapping tables, and a new one each time a supplier changes its layout. Totals right on 90 in 100 after three weeks.', sim: only([bill('Mapping tables to keep', '40', 'bad')]) },
+        { id: 'invoice', label: 'Document AI\'s Invoice Parser, a processor for invoices', consequence: 'Every layout comes back with the same named fields: supplier name, invoice number, invoice amount and each line item. Totals right on 96 in 100, with nothing to map.', sim: only([text('Invoice Parser, Brisa SA', [{ k: 'supplier_name', v: 'Brisa SA', tone: 'good' }, { k: 'total_amount', v: '$1,302', tone: 'good' }, { k: 'line items', v: '7', tone: 'good' }])]) },
+        { id: 'automl', label: 'AutoML image classification on the scanned invoices', consequence: 'It sorts pages into kinds. It cannot read an amount off one.', sim: only([bill('Fields found', '0 of 4', 'bad')]) },
+      ],
+      correct: 'invoice', why: 'A general reader returns each page\'s own words for its keys. For a common document type, a specialized Document AI processor returns the same named fields every time: the Invoice Parser knows header fields and line items. The Form Parser fits forms with no specialized processor.' },
+    { id: 'api-glossary', from: 'quality', report: 'Market translates its 5,000 weekly reviews into English with Cloud Translation, and buyers search them by product name. Most text reads well, but in 1 review in 6 a product name comes back translated.',
+      ask: 'What do you change?',
+      before: only([table('one review', ['source', 'English', 'catalog name'], [['La veste Swift est trop courte', 'The Rapid jacket is too short', 'Swift jacket']], { cellTones: { '0,1': 'bad' } })]),
+      options: [
+        { id: 'custom', label: 'Train a custom translation model on Market\'s reviews', consequence: 'Weeks of collecting sentence pairs to fix 600 names, when the rest of each review already reads well.', sim: only([bill('Weeks to fix', '6', 'bad')]) },
+        { id: 'glossary', label: 'A glossary of the 600 catalog names in Cloud Translation', consequence: 'Each request carries the glossary, so Swift stays Swift. Reviews found by product name: 100 in 100, from the next request on.', sim: only([bill('Names kept', '100 in 100', 'good')]) },
+        { id: 'gemini', label: 'Translate with Gemini, told to leave product names alone', consequence: 'Better, not certain: 1 name in 40 still changes, and nothing tells the buyers which.', sim: only([bill('Names kept', '39 in 40', 'warn')]) },
+      ],
+      correct: 'glossary', why: 'When a general translation is right except for your own terms, a glossary fixes those terms and keeps the rest. Cloud Translation Advanced applies it on every request. A custom model is for a style the general model gets wrong everywhere.' },
   ],
   clue: {
     scenario: 'Market\'s return photos must be sorted by [[own]]. There are [[examples]]. The team [[nocode]]. Photos arrive [[volume]] and are stored [[gcs]].',
@@ -455,7 +491,7 @@ const pickGemini: Idea = {
   id: 'pick-gemini',
   idea: 'Pick the model for the task in Model Garden, prompt it first, and ground it on your own pages when the facts are yours and change. Tune it only for a task or style that prompting and grounding cannot reach.',
   runnerUp: 'Supervised tuning of Gemini on 2,000 past chats',
-  facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44'],
+  facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49'],
   part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
   attempt: {
     setup: 'Most support questions are about Market\'s own return rules: 40 help pages that change every month. A generative model writes an answer from a prompt, the text you send it. Model Garden, Agent Platform\'s model catalog, lists Gemini, open models you run yourself and partner models. A first test with Gemini Flash answers a question with a rule Market never had.',
@@ -549,15 +585,24 @@ const pickGemini: Idea = {
         { id: 'pro', label: 'Gemini Pro, told to look the order up', consequence: 'No model can reach a system it was never given. It guesses: "within 3 to 5 days".', sim: only([bill('Answers from the order system', '0', 'bad')]) },
       ],
       correct: 'tools', why: 'Live facts in your own systems come through function calling: you describe a tool, Gemini returns the call and its arguments, your code runs it and hands back the result. The model never touches the system.' },
-    { id: 'gemini-agent', from: 'ops', report: 'Asked: the assistant should take a whole return: check the order, check the rule, book a courier, email the label. Kepler writes Python and runs no servers.',
+    { id: 'gemini-agent', from: 'ops', report: 'Asked: the assistant should take a whole return: check the order, check the rule, book a courier, email the label. Kepler writes Python. Its two engineers already carry the website\'s on call.',
       ask: 'How is it built and run?',
-      before: only([tiles(tile('Steps per return', '4'), tile('Tools to call', '4'), tile('Servers Kepler runs', '0', 'warn'))]),
+      before: only([tiles(tile('Steps per return', '4'), tile('Tools to call', '4'), tile('Engineers already on call', '2'))]),
       options: [
         { id: 'prompt', label: 'One long prompt listing the four steps', consequence: 'A prompt with no tools can describe a courier booking. It cannot make one. 0 of 50 test returns booked.', sim: only([bill('Test returns done', '0 of 50', 'bad')]) },
         { id: 'gke', label: 'An agent server on a new GKE cluster', consequence: 'It works, after Kepler builds and runs a cluster for one service. Platforms on call: 2.', sim: only([bill('Clusters Kepler now runs', '1', 'warn')]) },
         { id: 'agent', label: 'ADK for the agent, hosted on Agent Runtime', consequence: 'The agent picks each next step and calls the four tools. Agent Runtime hosts and scales it. 46 of 50 test returns done end to end.', sim: only([tiles(tile('Test returns done', '46 of 50', 'good'), tile('Servers Kepler runs', '0', 'good'))]) },
       ],
       correct: 'agent', why: 'A task of several steps, each choosing the next tool, is an agent. ADK is Google\'s code first framework for agents; Agent Runtime, formerly Agent Engine, hosts and scales them, so nobody runs servers.' },
+    { id: 'gemini-chunks', from: 'quality', report: 'Market\'s assistant answers from its 40 help pages through RAG Engine, imported in chunks of 4,096 tokens. In a test of 100 questions, 14 answers quote the rule for the wrong item. Replies must stay under 2 seconds.',
+      ask: 'What do you change?',
+      before: only([text('retrieved for "how long can I return shoes?"', [{ k: 'chunk', v: 'returns page, sections 1 to 9, 4,096 tokens', tone: 'warn' }, { k: 'inside it', v: 'shoes 30 days; jackets 14 days; earbuds only if sealed' }, { k: 'reply', v: 'You have 14 days.', tone: 'bad' }])]),
+      options: [
+        { id: 'pro', label: 'Gemini Pro, to read the long chunks more carefully', consequence: 'It reads the same mixed chunk a little better: 9 answers in 100 still quote the wrong item, and replies take 3.4 seconds.', sim: only([tiles(tile('Wrong item rule', '9 in 100', 'bad'), tile('Reply time', '3.4 s', 'bad', 'under 2 s'))]) },
+        { id: 'chunks', label: 'Import the pages again with 512 token chunks', consequence: 'Each chunk now holds one or two rules, so the shoe question pulls the shoe rule. Prompts get shorter too.', sim: only([tiles(tile('Wrong item rule', '2 in 100', 'good'), tile('Reply time', '1.1 s', 'good', 'under 2 s'))]) },
+        { id: 'tune', label: 'Tune Gemini on 2,000 past support chats', consequence: 'It learns last year\'s rules and Market\'s tone. The shoe and jacket rules still blur: 12 in 100 wrong.', sim: only([tiles(tile('Wrong item rule', '12 in 100', 'bad'), tile('Reply time', '1.3 s', 'good', 'under 2 s'))]) },
+      ],
+      correct: 'chunks', why: 'Retrieval can only be as precise as its chunks. A chunk that holds a whole page matches every question about that page; smaller chunks make each embedding more precise, so the right rule comes back. A bigger model reads the same wrong context.' },
   ],
   clue: {
     scenario: 'Market\'s assistant must answer from [[pages]] that [[monthly]]. It handles [[volume]]. Tobi wants it live [[friday]]. Support has saved [[chats]].',
@@ -578,7 +623,7 @@ const geminiCost: Idea = {
   id: 'gemini-cost',
   idea: 'Gemini bills by the token. A long start that repeats goes in the cache; work nobody waits for goes in a batch; a steady, promised rate buys Provisioned Throughput; refusals at peak go to the global endpoint unless the data must stay in a region; a smaller model or shorter reply does the rest.',
   runnerUp: 'Send the questions as batch inference, at half price',
-  facts: ['A28', 'A29', 'A30', 'A31', 'A32', 'A21', 'A38', 'A39', 'A40'],
+  facts: ['A28', 'A29', 'A30', 'A31', 'A32', 'A21', 'A38', 'A39', 'A40', 'A50'],
   part: 'Context caching on the assistant\'s 30,000 tokens of help pages',
   attempt: {
     setup: 'The assistant sends the same 30,000 tokens of help pages with every question, then the 40 token question itself. A token is about four characters, and Gemini bills each one. 6,000 questions a day come one at a time from shoppers waiting in the chat.',
@@ -664,6 +709,15 @@ const geminiCost: Idea = {
         { id: 'tune', label: 'No pages: a Gemini tuned on the handbook', consequence: 'Tuning teaches a style, not 2,000 pages of rules that change each month. 64 in 100 answers match the handbook.', sim: only([bill('Answers matching the handbook', '64 in 100', 'bad')]) },
       ],
       correct: 'rag', why: 'When the source is far bigger than one answer needs, retrieve: split it into chunks, store their embeddings in a vector index, send only the nearest few. Caching suits a start sent whole every time.' },
+    { id: 'cost-stream', from: 'speed', report: 'Play\'s helper writes answers of about 300 tokens, and players read them line by line. Nothing shows until the whole answer is done, 4.2 seconds after the question, and 1 player in 5 closes the chat first. The answers are rated useful 88 times in 100.',
+      ask: 'What do you change?',
+      before: only([tiles(tile('First words after', '4.2 s', 'bad', 'under 1 s'), tile('Players who leave first', '1 in 5', 'bad'), tile('Rated useful', '88 in 100'))]),
+      options: [
+        { id: 'lite', label: 'Switch the helper to Flash-Lite for speed', consequence: 'Whole answers arrive in 1.8 seconds, still after a blank wait, and they are thinner.', sim: only([tiles(tile('First words after', '1.8 s', 'bad', 'under 1 s'), tile('Rated useful', '71 in 100', 'bad', '88 or more'))]) },
+        { id: 'stream', label: 'Stream the reply and show each chunk as it arrives', consequence: 'Same model, same answer. The first line shows after 0.6 seconds and the rest follows as it is written. 1 player in 30 leaves first.', sim: only([tiles(tile('First words after', '0.6 s', 'good', 'under 1 s'), tile('Rated useful', '88 in 100', 'good', '88 or more'))]) },
+        { id: 'pt', label: 'Provisioned Throughput reserved for the helper\'s peak hours', consequence: 'Capacity is reserved, not faster. First words still after 4.2 seconds, now at a fixed monthly fee.', sim: only([tiles(tile('First words after', '4.2 s', 'bad', 'under 1 s'))]) },
+      ],
+      correct: 'stream', why: 'When people read as text appears, the wait that matters is the first words. A streaming request returns the reply in chunks as it is written. A smaller model shortens the whole wait but costs quality; reserved capacity makes speed steady, not higher.' },
   ],
   clue: {
     scenario: 'Each of [[count]] questions is sent with [[prefix]] first. Shoppers [[wait]] for every reply. Answers are [[right]]. The pages [[change]].',
@@ -741,7 +795,7 @@ const launch: LaunchSpec = {
     const bill = launch.columns.reduce((s, c) => s + cost(c.key), 0);
     let job: Mark = { ok: true, why: 'Each new order gets a yes or no.' };
     if (p.model === 'linreg') job = { ok: false, why: 'It says 1,640 returns next week. It cannot say which orders.' };
-    else if (p.model === 'kmeans') job = { ok: false, why: 'It puts shoppers into five groups. No order is flagged.' };
+    else if (p.model === 'kmeans') job = { ok: false, why: 'It puts shoppers into three groups. No order is flagged.' };
     else if (p.model !== 'automl' && p.feat === 'query') job = { ok: false, why: 'ML.PREDICT stops at 6:00: Unrecognized name: price_band. Raw orders never carried it.' };
     let quality: Mark;
     if (!job.ok) quality = { ok: false, why: 'No order is flagged, so no return is caught.' };
@@ -797,7 +851,7 @@ const launch: LaunchSpec = {
         e('cut', 'score', flow, tone('quality') ?? 'idle'),
         e('score', 'wh', flow, tone('speed') ?? 'idle', 'flags'),
       ],
-      log: v ? (v.marks.job?.ok && v.marks.speed?.ok ? 'Every new order is flagged before it is packed.' : 'Parcels leave the warehouse unflagged.') : undefined,
+      log: v ? (v.marks.job?.ok && v.marks.speed?.ok ? 'Every new order is flagged before it is packed.' : 'Orders leave the warehouse unflagged.') : undefined,
       art,
     };
   },

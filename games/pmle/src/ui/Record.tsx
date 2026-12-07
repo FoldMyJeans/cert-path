@@ -45,6 +45,7 @@ export function RecordScreen({ s, course, now, onPath, onMock }: { s: GameState;
               <dt>Levels</dt><dd>{r.levelsDone} of {r.levelsTotal}</dd>
               <dt>Right on the first run</dt><dd>{r.levelsDone ? `${r.firstRight} of ${r.levelsDone}` : 'none yet'}</dd>
               <dt>Incidents held</dt><dd>{r.incidents ? `${r.incidentsRight} of ${r.incidents}` : 'none yet'}</dd>
+              <dt>Practice checks</dt><dd>{r.checkAsked ? `${r.checkRight} of ${r.checkAsked} right` : 'none yet'}</dd>
               <dt>Recall now</dt><dd>{r.recall === null ? 'none yet' : `${Math.round(r.recall * 100)}%`}</dd>
               <dt>Launch</dt><dd>{r.launchPassed ? 'passes every check' : r.launchTried ? 'not passing yet' : 'not tried'}</dd>
             </dl>

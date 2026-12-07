@@ -17,7 +17,7 @@ const skewDrift: Idea = {
   attempt: {
     key: 'skew-drift',
     setup: 'Week 12. Tycho Care\'s refill model went live on Agent Platform (formerly Vertex AI). Each night it flags refills likely to be missed, and a pharmacist calls those patients first. Whether a refill was really missed is known 30 days later. On December 1, Care moved most prescriptions to 90 day supplies.',
-    ask: 'You want to know this week, not next month, when the model meets something new. What do you set up?',
+    ask: 'What do you set up?',
     before: only([
       hist('days_supply: training data against this week', ['30 days', '60 days', '90 days'], { name: 'training data', v: [88, 8, 4] }, { name: 'this week', v: [41, 7, 52], tone: 'warn' }, 'In training, 4 in 100 refills were 90 day supplies. This week, 52 in 100 are.'),
       tiles(tile('Missed refills caught', 'unknown', 'idle', 'labels in 30 days'), tile('Alerts sent', '0', 'warn')),

@@ -42,7 +42,15 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
         for (const v of i.incidents) {
           expect(v.options.some(o => o.id === v.correct), v.id).toBe(true);
           expect(v.options.length, v.id).toBeGreaterThanOrEqual(3);
-          expect(words(v.report), v.id).toBeLessThanOrEqual(30);
+          // Exam items carry several facts, so a report may run longer, but it still reads in one breath.
+          expect(words(v.report), v.id).toBeLessThanOrEqual(70);
+          if (v.also) {
+            // A pick two case: four options, two different right ones, and an ask that says two.
+            expect(v.options.length, v.id).toBe(4);
+            expect(v.also, v.id).not.toBe(v.correct);
+            expect(v.options.some(o => o.id === v.also), v.id).toBe(true);
+            expect(v.ask, v.id).toMatch(/two/i);
+          }
         }
       }
     });

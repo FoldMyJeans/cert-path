@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { MotionPref } from '../engine/game';
 
 interface Ctx { reduced: boolean; announce: (text: string) => void }
@@ -22,8 +22,14 @@ export function MotionProvider({ pref, children }: { pref: MotionPref; children:
     window.addEventListener('hashchange', clear);
     return () => window.removeEventListener('hashchange', clear);
   }, []);
-  // Clearing first makes a repeated message announce again.
-  const announce = useCallback((text: string) => { setMsg(''); setTimeout(() => setMsg(text), 30); }, []);
+  // Clearing first makes a repeated message announce again. A message clears itself after it has been read,
+  // so the next step never starts with the last step's text in the status region.
+  const timers = useRef<number[]>([]);
+  const announce = useCallback((text: string) => {
+    timers.current.forEach(clearTimeout);
+    setMsg('');
+    timers.current = [window.setTimeout(() => setMsg(text), 30), window.setTimeout(() => setMsg(''), 8000)];
+  }, []);
   return (
     <MotionCtx.Provider value={{ reduced, announce }}>
       {children}

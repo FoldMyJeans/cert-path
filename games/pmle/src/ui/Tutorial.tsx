@@ -140,7 +140,9 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
               <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setGi(i => i + 1)}>Next parcel</button>
             ) : (
               <>
-                <div className="panel panel-info"><b>You just learned from examples</b>Nobody told you a rule. You saw parcels with their answers and started to see a pattern: long trips run late.</div>
+                <div className="panel panel-info"><b>You just learned from examples</b>{hits >= 4
+                  ? 'Nobody told you a rule. You saw parcels with their answers and started to see a pattern: long trips run late.'
+                  : 'Nobody told you a rule, and the answers came anyway. Look back at the late ones: most were long trips. That is a pattern, and the next step turns it into a rule.'}</div>
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Write the pattern down</button>
               </>
             )}
@@ -231,7 +233,9 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
               <>
                 <div className={`panel ${ship === 'line' ? 'panel-good' : 'panel-warn'}`}>
                   <b>Monday: your line {lineNew} of 8, the wiggly rule {wigNew} of 8</b>
-                  {ship === 'line' ? 'You shipped the plain rule. It held on parcels it never saw.' : 'The wiggly rule learned the old parcels by heart, odd ones included. New parcels have their own odd ones.'}
+                  {ship === 'line'
+                    ? `You shipped your line. It held on parcels it never saw: dispatch planned ${8 - lineNew} of 8 wrong.`
+                    : `You shipped the wiggly rule. It learned the old parcels by heart, odd ones included, and new parcels have their own odd ones: dispatch planned ${8 - wigNew} of 8 wrong.`}
                 </div>
                 <div className="panel panel-plain">
                   <b>Now the words</b>

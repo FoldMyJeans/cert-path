@@ -131,8 +131,17 @@ export interface IncidentVariant {
   before: Sim;
   options: Choice[];
   correct: string;
+  /** A second right option. The case then asks for two, as some exam questions do, and has four options. */
+  also?: string;
   why: string;
 }
+
+/** The right option ids of a case: one, or two for a pick two case. */
+export const rightIds = (v: { correct: string; also?: string }): string[] => (v.also ? [v.correct, v.also] : [v.correct]);
+/** A pick, or two picks joined, as one answer key. Order does not matter. */
+export const answerKey = (ids: string[]): string => [...ids].sort().join('+');
+/** Whether the picks are exactly the right options. */
+export const isRight = (v: { correct: string; also?: string }, ids: string[]): boolean => answerKey(ids) === answerKey(rightIds(v));
 
 export interface Attempt {
   /** Shuffle key for the option order, picked so answers spread across slots (slots.test.ts). */

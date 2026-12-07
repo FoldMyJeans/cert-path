@@ -21,14 +21,18 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
     .sort((a, b) => Number(a.all) - Number(b.all) || Number(a.works) - Number(b.works))
     .map(d => {
       const lane = lanes.findIndex(l => l.test(d.v));
-      const key = `${lane}-${Math.round(x(d.v.bill) / 13)}`;
+      // Stacks never cross the budget line: a design under budget spreads left, one over it spreads right.
+      const under = d.v.bill <= spec.budget;
+      const key = `${lane}-${under}-${Math.round(x(d.v.bill) / 13)}`;
       const k = stacks.get(key) ?? 0;
       stacks.set(key, k + 1);
-      return { d, cx: x(d.v.bill) + Math.floor(k / 4) * 11, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
+      const spread = x(d.v.bill) + (under ? -1 : 1) * Math.floor(k / 4) * 11;
+      const cx = under ? Math.max(L + 6, Math.min(spread, x(spec.budget) - 6)) : Math.max(spread, x(spec.budget) + 6);
+      return { d, cx, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
     });
   const me = dots.find(d => d.mine);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="group"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
       {lanes.map((l, i) => (
         <g key={l.id}>
@@ -44,8 +48,11 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       ))}
       {dots.map((o, i) => {
         // A hover tip on every dot: its bill and how it did. The parts stay hidden, so the chart never hands over par.
-        const tip = <title>{`${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (o.d.v.bill === sp.par ? 'par, the cheapest design that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`}</title>;
-        return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A">{tip}</circle>
+        // The tip names the design, not only its price. Passing designs are few, so each one is a tab stop.
+        const parts = spec.columns.map(c => c.options.find(x => x.id === o.d.p[c.key])?.short).filter(Boolean).join(', ');
+        const text = `${parts}. ${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (o.d.v.bill === sp.par ? 'par, the cheapest design that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`;
+        const tip = <title>{text}</title>;
+        return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" tabIndex={0} role="img" aria-label={text} className="dotfocus">{tip}</circle>
           // Shape, not only colour: passing designs are solid, working ones hollow, broken ones small.
           : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2}>{tip}</circle>
           : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#9AA1AC">{tip}</circle>;
@@ -79,6 +86,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, start?.[c.key] ?? null])));
   const [active, setActive] = useState<string>(spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
+  // The last verdict stays beside each owner while the player changes parts, so nobody fixes from memory.
+  const [prev, setPrev] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp
   const [share, setShare] = useState(false);
   const [hintFor, setHintFor] = useState<Score | null>(null);
@@ -95,7 +104,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const resRef = useRef<HTMLParagraphElement>(null);
 
   const pick = (id: string) => {
-    if (result) setResult(null);
+    if (result) { setPrev(result); setResult(null); }
     const next = { ...picks, [active]: id };
     setPicks(next);
     const gap = needed(spec, next).find(k => !next[k]);
@@ -111,7 +120,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     const r = onLaunch(normalise(spec, picks));
     setResult(r);
     setRevealed(0);
-    const missed = r.checks.filter(c => !c.ok).map(c => cast[c.owner].name);
+    // Only scored checks can be missed: a check that does not apply to this design is not a miss.
+    const missed = r.checks.filter(c => c.scored && !c.ok).map(c => cast[c.owner].name);
     announce(`${r.passed} of ${r.total} checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}. ${spec.outcome(r.v)}`);
   };
   useEffect(() => {
@@ -173,6 +183,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>
                     {shown && <div className="why" style={{ animation: 'fade 250ms both' }}>{r!.why}</div>}
+                    {!result && prev?.checks[i] && <div className="why lastwhy"><strong>Last launch, {prev.checks[i].scored ? (prev.checks[i].ok ? 'passed' : 'missed') : 'not scored'}:</strong> {prev.checks[i].why}</div>}
                   </div>
                   {shown && (r!.scored ? <Check ok={r!.ok} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
                 </div>
@@ -208,7 +219,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                   <Speech who={unit.closing.by} text={unit.closing.text} />
                 </div>
               )}
-              <span className="kicker">Every design that could be built, by {spec.oneOff ? 'first-month bill' : 'monthly bill'}</span>
+              {/* On a phone the chart folds away, so the parts to change stay near the result. */}
+              <details className="designs" open={wideScreen()}>
+              <summary className="kicker">Every design that could be built, by {spec.oneOff ? 'first-month bill' : 'monthly bill'}</summary>
+              <p className="small swipehint">Swipe the chart sideways: designs over the budget sit to the right.</p>
               <div className="chartscroll"><Chart spec={spec} mine={picks} /></div>
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes every check <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
@@ -216,15 +230,17 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <span><Dot c="#9AA1AC" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
+              </details>
               <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
               {result.hint && !result.par && (hintFor === result
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
               <div className="row">
                 {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
-                {result.passed === result.total && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
-                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus()); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
-                <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
+                {result.passed === result.total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share</button>}
+                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(spec.columns[0].key); requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus()); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
+                {/* After a pass the next unit is on the path, so that is the way on. */}
+                <button type="button" className={result.passed === result.total && !(onEnding && !waiting.length) ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
               </div>
             </div>
           )}
@@ -265,7 +281,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   );
 }
 
-/** Round dollar ticks, about five across the chart. */
+const wideScreen = () => typeof matchMedia === 'undefined' || matchMedia('(min-width: 720px)').matches;
+
 /** Split a lane name into at most two lines, at the break that makes the longer line shortest. */
 function twoLines(label: string): string[] {
   if (label.length <= 18) return [label];
@@ -278,6 +295,7 @@ function twoLines(label: string): string[] {
   return best;
 }
 
+/** Round dollar ticks, about five across the chart. */
 function ticks(max: number): number[] {
   const raw = max / 5;
   const step = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find(x => x >= raw) ?? 10000;

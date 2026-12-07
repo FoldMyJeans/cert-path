@@ -163,11 +163,11 @@ const containers: Idea = {
     why: 'Prebuilt containers exist for XGBoost, scikit-learn, TensorFlow and PyTorch, and they already answer the health and predict routes. A custom container is for a framework with none, or for code the model needs around it. Here there is neither.',
   },
   incidents: [
-    { id: 'box-lgbm', from: 'ops', report: 'deploy play-rank-v1 failed: no prebuilt container for LightGBM. Prebuilt list: TensorFlow, PyTorch, scikit-learn, XGBoost.',
-      ask: 'What serves Play\'s LightGBM model?',
-      before: only([text('deploy log', [{ v: 'framework: LightGBM 4.3' }, { v: 'ERROR: no matching prebuilt image', tone: 'bad' }])]),
+    { id: 'box-lgbm', from: 'ops', report: 'Play\'s level ranker is a LightGBM 4.3 model. It ranks levels while a player waits on the menu. Kepler has to put it on an endpoint this week.',
+      ask: 'What serves it?',
+      before: only([text('model file', [{ k: 'framework', v: 'LightGBM 4.3' }, { k: 'saved as', v: 'model.txt' }])]),
       options: [
-        { id: 'prebuilt', label: 'The prebuilt scikit-learn container', consequence: 'It cannot load a LightGBM file. The health check passes; every prediction fails.', sim: only([bill('Predictions failing', '100%', 'bad')]) },
+        { id: 'prebuilt', label: 'The prebuilt scikit-learn container', consequence: 'Prebuilt containers cover TensorFlow, PyTorch, scikit-learn and XGBoost. This one cannot load a LightGBM file. The health check passes; every prediction fails.', sim: only([bill('Predictions failing', '100%', 'bad')]) },
         { id: 'custom', label: 'A custom container with LightGBM installed', consequence: 'The server answers health checks and predictions on the routes Agent Platform sends. The model serves.', sim: only([text('deploy log', [{ v: 'health check 200 OK', tone: 'good' }, { v: 'deployed play-rank-v1', tone: 'good' }])]) },
         { id: 'batch', label: 'Skip the endpoint and score every player nightly', consequence: 'Play ranks levels while players wait. A nightly score is a day old.', sim: only([bill('Score age', 'up to 24 h', 'bad')]) },
       ],
@@ -578,11 +578,11 @@ const endpointScale: Idea = {
         { id: 'shared', label: 'A shared public endpoint', consequence: 'Reachable, but on shared infrastructure that is slower than a dedicated one.', sim: only([lat(90, 260, 'warn', 'under 300 ms')]) },
       ],
       correct: 'public', why: 'Callers on the open internet need a public endpoint, and a dedicated one is the recommended default: faster and isolated. Private is for callers inside your network.' },
-    { id: 'scale-oom', from: 'ops', report: 'fraud-dnn replica restarted: out of memory. Model loads 14 GB on a machine with 7.5 GB. Six restarts an hour.',
+    { id: 'scale-oom', from: 'ops', report: 'fraud-dnn replica restarted: out of memory. Six restarts an hour since model v3, which loads 14 GB, went out.',
       ask: 'What do you change?',
-      before: only([tiles(tile('Model in memory', '14 GB'), tile('Machine memory', '7.5 GB', 'bad'), tile('Restarts', '6 an hour', 'bad'))]),
+      before: only([tiles(tile('Model in memory', '14 GB'), tile('Machine memory', '7.5 GB'), tile('Restarts', '6 an hour', 'bad'))]),
       options: [
-        { id: 'maxreplicas', label: 'More replicas, up to 10',consequence: 'More machines, each too small. They all restart.', sim: only([bill('Restarts', '18 an hour', 'bad')]) },
+        { id: 'maxreplicas', label: 'More replicas, up to 10', consequence: 'More machines, each with 7.5 GB, each too small. They all restart.', sim: only([bill('Restarts', '18 an hour', 'bad')]) },
         { id: 'bigger-machine', label: 'A machine type with 32 GB', consequence: 'The model fits with room to spare. No restarts.', sim: only([tiles(tile('Machine memory', '32 GB', 'good'), tile('Restarts', '0', 'good'))]) },
         { id: 'gpu', label: 'Add a GPU', consequence: 'Adds GPU memory, not the machine memory the server loads into first.', sim: only([bill('Restarts', '6 an hour', 'bad')]) },
       ],
@@ -781,13 +781,18 @@ const launch: LaunchSpec = {
     const slowFeat = !!v && p.feat === 'bq' && !v.marks.speed?.ok;
     const featTone: Tone | undefined = v ? (slowFeat || !v.marks.quality?.ok ? 'bad' : 'good') : undefined;
     const scaleTone: Tone | undefined = v ? (!v.marks.speed?.ok && !slowFeat && p.mode !== 'batch' ? 'bad' : 'good') : undefined;
+    // How checkout reaches the model decides the job (a nightly batch misses it) and the network half of Yara's check;
+    // the rollout decides the other half. Every model choice passes, so the model is green on any verdict.
+    const netTone: Tone | undefined = v ? (p.mode === 'batch' || p.mode === 'public' || p.mode === 'cloudrun' ? 'bad' : 'good') : undefined;
+    const rollTone: Tone | undefined = v ? (p.roll === 'swap' || p.roll === 'ab' ? 'bad' : 'good') : undefined;
+    const modelTone: Tone | undefined = v ? 'good' : undefined;
     const nodes = [
       n('pos', 'Checkout', '40 to 900 swipes a second'),
-      n('net', m?.short ?? 'How checkout reaches it', m ? `$${m.cost.toLocaleString('en-US')} a month` : 'not built', tone('risk'), !m),
+      n('net', m?.short ?? 'How checkout reaches it', m ? `$${m.cost.toLocaleString('en-US')} a month` : 'not built', netTone, !m),
       n('feat', f?.short ?? 'Card history', f ? `$${f.cost.toLocaleString('en-US')} a month` : 'not built', featTone, !f),
-      n('model', mo?.short ?? 'Model', mo ? `$${mo.cost.toLocaleString('en-US')} a month` : 'not built', undefined, !mo),
+      n('model', mo?.short ?? 'Model', mo ? `$${mo.cost.toLocaleString('en-US')} a month` : 'not built', modelTone, !mo),
       off.has('scale') ? n('scale', 'No replicas', 'batch job', 'idle') : n('scale', s?.short ?? 'Replicas', s ? `$${s.cost.toLocaleString('en-US')} a month` : 'not built', scaleTone, !s),
-      n('roll', r?.short ?? 'New versions', r ? `$${r.cost.toLocaleString('en-US')} a month` : 'not built', undefined, !r),
+      n('roll', r?.short ?? 'New versions', r ? `$${r.cost.toLocaleString('en-US')} a month` : 'not built', rollTone, !r),
     ];
     const flow = v ? 2 : 0;
     const art = v ? [
@@ -800,9 +805,9 @@ const launch: LaunchSpec = {
       edges: [
         e('pos', 'net', flow, tone('job') ?? 'idle'),
         e('net', 'model', flow, tone('speed') ?? 'idle'),
-        e('feat', 'model', flow, featTone ?? 'idle', 'card history'),
+        e('feat', 'model', flow, featTone ?? 'idle'),
         e('scale', 'model', flow, scaleTone ?? 'idle'),
-        e('roll', 'model', flow, 'idle', 'new version'),
+        e('roll', 'model', flow, rollTone ?? 'idle', 'new version'),
       ],
       log: v ? (v.marks.job?.ok && v.marks.speed?.ok ? 'Every swipe scored at checkout, payday noon included.' : 'Some swipes go through unscored.') : undefined,
       art,

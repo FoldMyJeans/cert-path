@@ -29,6 +29,9 @@ export interface SectionRecord {
   incidentsRight: number;
   /** Mean chance of recalling this section's ideas now, 0 to 1. Null before any is learned. */
   recall: number | null;
+  /** Right and asked on this section across every practice check so far. */
+  checkRight: number;
+  checkAsked: number;
   launchPassed: boolean;
   launchTried: boolean;
   /** The unit can be played now: every earlier launch has been tried. */
@@ -55,10 +58,11 @@ export function sectionRecords(s: GameState, course: Course, now: Date): Section
     const holding = done === u.levels.length && launchPassed && inc.length >= u.levels.length
       && incidentsRight / inc.length >= HOLDING.incidentShare && (recall ?? 0) >= HOLDING.recall;
     const sec = SECTIONS[u.id] ?? { name: u.title, weight: 0 };
+    const [checkRight, checkAsked] = (s.mocks ?? []).reduce(([a, b], m) => [a + (m.bySection[u.id]?.[0] ?? 0), b + (m.bySection[u.id]?.[1] ?? 0)], [0, 0]);
     return {
       unitId: u.id, unit: u.title, section: sec.name, weight: sec.weight,
       levelsDone: done, levelsTotal: u.levels.length, firstRight,
-      incidents: inc.length, incidentsRight, recall,
+      incidents: inc.length, incidentsRight, recall, checkRight, checkAsked,
       launchPassed, launchTried: (r?.tries ?? 0) > 0, open: unitOpen(s, course, u.id),
       status: holding ? 'holding' : done || inc.length ? 'learning' : 'not started',
     };
@@ -74,7 +78,8 @@ export function nextFocus(rs: SectionRecord[]): SectionRecord | null {
 export function recordText(rs: SectionRecord[], now: Date, mock?: { right: number; total: number; minutes: number }): string {
   const lines = rs.map(r => `${r.section} (${r.weight}% of the exam): ${r.status}. Levels ${r.levelsDone} of ${r.levelsTotal}, `
     + `first run right ${r.firstRight}, incidents held ${r.incidentsRight} of ${r.incidents}, `
-    + `recall now ${r.recall === null ? 'none yet' : `${Math.round(r.recall * 100)}%`}, launch ${r.launchPassed ? 'passed' : r.launchTried ? 'not passed yet' : 'not tried'}.`);
+    + `recall now ${r.recall === null ? 'none yet' : `${Math.round(r.recall * 100)}%`}, `
+    + `practice checks ${r.checkAsked ? `${r.checkRight} of ${r.checkAsked}` : 'none yet'}, launch ${r.launchPassed ? 'passed' : r.launchTried ? 'not passed yet' : 'not tried'}.`);
   const check = mock ? [`Last practice check: ${mock.right} of ${mock.total} right in ${mock.minutes} minutes.`] : [];
   return [`Tycho ML Engineer record, ${now.toDateString()}`, ...lines, ...check, 'Practice in a game, counted in one browser. Not an exam score.'].join('\n');
 }

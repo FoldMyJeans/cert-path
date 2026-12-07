@@ -1,6 +1,7 @@
 import { CoachWhy } from './Coach';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
+import { answerKey, isRight, rightIds } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { orderFor } from '../engine/launch';
 import { Gloss } from './Gloss';
@@ -14,11 +15,21 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [] }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [], two = false }: {
+  /** pick is one id, or for a pick two case the ids joined by +. correct likewise. */
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and missed: shown as wrong and not pickable again. */
   ruledOut?: string[];
+  /** A pick two case: a tap toggles an option, and at most two stay picked. setPick gets the joined key. */
+  two?: boolean;
 }) {
+  const picks = pick ? pick.split('+') : [];
+  const rights = correct ? correct.split('+') : [];
+  const toggle = (id: string) => {
+    if (!two) return setPick(id);
+    const next = picks.includes(id) ? picks.filter(x => x !== id) : [...picks, id].slice(-2);
+    setPick(answerKey(next));
+  };
   const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
   // Option labels are buttons, so terms in them cannot be tapped in place. List them once below instead.
   const terms = useMemo(() => {
@@ -27,22 +38,23 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
     return [...seen.values()];
   }, [ordered]);
   return (
-    <div className="opts" role="group" aria-label="Options">
+    <div className="opts" role="group" aria-label={two ? 'Options: pick two' : 'Options'}>
       {ordered.map((o, i) => {
         let state: string | undefined;
         const out = ruledOut.includes(o.id);
+        const on = picks.includes(o.id);
         if (out) state = 'wrong';
         else if (committed) {
-          if (o.id === pick) state = o.id === correct ? 'right' : 'wrong';
-          else if (o.id === correct && shownWrongAnswer) state = 'right';
+          if (on) state = rights.includes(o.id) ? 'right' : 'wrong';
+          else if (rights.includes(o.id) && shownWrongAnswer) state = 'right';
           else state = 'dim';
         }
         return (
-          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id} data-state={state} disabled={committed || out}
-            onClick={() => setPick(o.id)}>
-            <span className="mark" aria-hidden="true">
+          <button key={o.id} type="button" className="opt" aria-pressed={on} data-state={state} disabled={committed || out}
+            onClick={() => toggle(o.id)}>
+            <span className="mark" aria-hidden="true" data-two={two || undefined}>
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
-                : pick === o.id ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
+                : on ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
             </span>
             <span>{o.label}{out && <span className="sr"> Already run: missed.</span>}</span>
           </button>
@@ -104,21 +116,34 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
   const t0 = useRef(Date.now());
   const [took, setTook] = useState(0);
   const committed = conf !== null;
-  const correct = pick === v.correct;
-  const chosen = v.options.find(o => o.id === pick);
+  // A pick two case holds both picks as one key, "a+b".
+  const two = !!v.also;
+  const ids = pick ? pick.split('+') : [];
+  const ready = two ? ids.length === 2 : ids.length === 1;
+  const correct = ready && isRight(v, ids);
+  const pickedOpts = ids.map(id => v.options.find(o => o.id === id)!).filter(Boolean);
+  // The one to show first: a wrong pick if there is one, since that is what went wrong.
+  const chosen = pickedOpts.find(o => !rightIds(v).includes(o.id)) ?? pickedOpts[0];
   const right = v.options.find(o => o.id === v.correct)!;
+  const rightAll = rightIds(v).map(id => v.options.find(o => o.id === id)!);
+  const fixLabel = rightAll.map(o => o.label).join(' and ');
+  const said = pickedOpts.map(o => o.consequence).join(' ');
   const [showRight, setShowRight] = useState(false);
 
   const commit = (c: Confidence) => {
-    if (!pick) return;
+    if (!ready) return;
     setConf(c);
     setTook(Date.now() - t0.current);
-    const ok = pick === v.correct;
-    announce(ok ? `Resolved. ${chosen!.consequence}` : `Not this one. ${chosen!.consequence} The fix is: ${right.label}.`);
+    announce(isRight(v, ids) ? `Resolved. ${said}` : `Not this one. ${said} The fix is: ${fixLabel}.`);
   };
   const ordered = orderFor(v.id, v.options);
+  const keyPick = (id: string) => {
+    if (!two) return setPick(id);
+    const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id].slice(-2);
+    setPick(answerKey(next));
+  };
   useKeys({
-    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !committed && setPick(o.id)])),
+    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !committed && keyPick(o.id)])),
     s: () => !committed && commit('sure'),
     n: () => !committed && commit('unsure'),
   }, true);
@@ -139,30 +164,33 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
         </div>
         <Speech who={v.from} text={v.report} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
-        <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={v.correct} shownWrongAnswer={committed && !correct} />
+        {two && !committed && <span className="chip" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked</span>}
+        <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={answerKey(rightIds(v))} shownWrongAnswer={committed && !correct} two={two} />
         {!committed && (
           <div className="stack" style={{ gap: 8 }}>
             <span className="small">How sure are you? You answer first, then see it.</span>
             <div className="row">
-              <button type="button" className="btn btn-primary" disabled={!pick} onClick={() => commit('sure')}>Sure</button>
-              <button type="button" className="btn btn-quiet" disabled={!pick} onClick={() => commit('unsure')}>Not sure</button>
+              <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => commit('sure')}>Sure</button>
+              <button type="button" className="btn btn-quiet" disabled={!ready} onClick={() => commit('unsure')}>Not sure</button>
             </div>
           </div>
         )}
         {committed && (
           <div className="stack">
             {correct ? (
-              <div className="panel panel-good"><b>Resolved in {clock(took)}</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
+              <div className="panel panel-good"><b>Resolved in {clock(took)}</b><Gloss text={`${said} ${v.why}`} /></div>
             ) : (
               <div className="panel panel-warn">
-                <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>
-                <Gloss text={chosen!.consequence} />
-                <span style={{ display: 'block', marginTop: 8 }}><strong>The fix:</strong> {right.label}. <Gloss text={v.why} /></span>
+                <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : two ? 'Not both of these' : 'Not this one'}</b>
+                {two ? pickedOpts.map(o => <span key={o.id} style={{ display: 'block' }}><strong>{o.label}:</strong> <Gloss text={o.consequence} /></span>) : <Gloss text={chosen!.consequence} />}
+                <span style={{ display: 'block', marginTop: 8 }}><strong>The fix:</strong> {fixLabel}. <Gloss text={v.why} /></span>
                 {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
               </div>
             )}
-            <WhyNot options={v.options} picked={pick!} correct={v.correct} />
-            {!correct && <CoachWhy facts={[v.report, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, v.why]} situation={`${v.report} ${v.ask}`} picked={chosen!.label} right={right.label} />}
+            {two
+              ? <WhyNotTwo options={v.options} seen={[...ids, ...rightIds(v)]} />
+              : <WhyNot options={v.options} picked={pick!} correct={v.correct} />}
+            {!correct && <CoachWhy facts={[v.report, `${chosen!.label}: ${chosen!.consequence}`, ...rightAll.map(o => `${o.label}: ${o.consequence}`), v.why]} situation={`${v.report} ${v.ask}`} picked={pickedOpts.map(o => o.label).join(' and ')} right={fixLabel} />}
             <p className="small" style={{ margin: 0 }}>{correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
@@ -173,8 +201,21 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
 }
 
 /** After an answer: what each option nobody picked would have done. Closed by default, so it costs nothing to skip. */
-function WhyNot({ options, picked, correct }: { options: Choice[]; picked: string; correct: string }) {
-  const rest = options.filter(o => o.id !== picked && o.id !== correct);
+function WhyNot({ options, picked, correct, also }: { options: Choice[]; picked: string; correct: string; also?: string | null }) {
+  // Options the player already ran (the first pick, a second pick) are not explained twice.
+  const rest = options.filter(o => o.id !== picked && o.id !== correct && o.id !== also);
+  if (!rest.length) return null;
+  return (
+    <details className="whynot">
+      <summary>Why not the {rest.length === 1 ? 'other one' : `other ${rest.length}`}?</summary>
+      {rest.map(o => <p key={o.id}><strong>{o.label}.</strong> <Gloss text={o.consequence} /></p>)}
+    </details>
+  );
+}
+
+/** The same, for a pick two case: every option neither picked nor right. */
+function WhyNotTwo({ options, seen }: { options: Choice[]; seen: string[] }) {
+  const rest = options.filter(o => !seen.includes(o.id));
   if (!rest.length) return null;
   return (
     <details className="whynot">
@@ -262,14 +303,14 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
               </>
             ) : !showRight ? (
               <div className="row">
-                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); }}>Try another</button>
+                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.opts .opt:not([disabled])')?.focus()); }}>Try another</button>
                 <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
               </div>
             ) : (
               <>
                 {ran2 && <div className="panel panel-warn"><b>Not this one either</b><Gloss text={chosen2!.consequence} /></div>}
                 <div className="panel panel-good"><b>The fix: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
-                <WhyNot options={a.options} picked={pick!} correct={a.correct} />
+                <WhyNot options={a.options} picked={pick!} correct={a.correct} also={ran2 ? pick2 : null} />
                 <CoachWhy facts={[a.setup, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen!.label} right={right.label} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>

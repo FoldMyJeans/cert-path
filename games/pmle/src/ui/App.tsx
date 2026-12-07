@@ -102,13 +102,13 @@ export function App() {
     screen = (
       <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone} words={words.get(level.id)}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
-        onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes)); go('path'); }}
+        onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.selfCheck)); go('path'); }}
         onLeave={() => go('path')} />
     );
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
     const unit = launchUnit;
     screen = (
-      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat}
+      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat} start={G.rec(s, unit.id).best ?? undefined}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
         onEnding={unit.id === course.units[course.units.length - 1].id ? () => go('ending') : undefined}
         waiting={unit.id === course.units[course.units.length - 1].id ? G.conditions(s, course).open : []}

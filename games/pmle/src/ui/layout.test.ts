@@ -65,7 +65,6 @@ describe('diagram layout', () => {
 describe('links', () => {
   it('a link that would run under a node takes a lane around it', () => {
     const bad: string[] = [];
-    let lanes = 0;
     for (const g of groups()) for (const vertical of [false, true]) {
       const frame = layout(g.frames, vertical);
       for (const sim of g.frames) {
@@ -83,11 +82,22 @@ describe('links', () => {
           if (!under) continue;
           const lane = detour(a, b, placed, vertical);
           if (lane === null) bad.push(`${g.where} ${e.from} to ${e.to}${vertical ? ' (tall)' : ''}`);
-          else { lanes++; for (const p of placed) if (p[m] >= m1 && p[m] + MS <= m2 && lane > p[c] && lane < p[c] + CS) bad.push(`${g.where} ${e.from} lane hits ${p.id}`); }
+          else { for (const p of placed) if (p[m] >= m1 && p[m] + MS <= m2 && lane > p[c] && lane < p[c] + CS) bad.push(`${g.where} ${e.from} lane hits ${p.id}`); }
         }
       }
     }
     expect([...new Set(bad)]).toEqual([]);
-    expect(lanes).toBeGreaterThan(0);
+  });
+  it('routes a link that skips a layer around the node in between', () => {
+    const n = (id: string) => ({ id, label: id });
+    const sim = { nodes: ['a', 'm', 'b'].map(n), edges: [{ from: 'a', to: 'm' }, { from: 'm', to: 'b' }, { from: 'a', to: 'b' }] } as Sim;
+    for (const vertical of [false, true]) {
+      const { pos } = layout([sim], vertical);
+      const lane = detour(pos.get('a')!, pos.get('b')!, [...pos.values()], vertical);
+      expect(lane).not.toBeNull();
+      const m = pos.get('m')!;
+      const [lo, hi] = vertical ? [m.x, m.x + 160] : [m.y, m.y + 72];
+      expect(lane! < lo || lane! > hi).toBe(true);
+    }
   });
 });

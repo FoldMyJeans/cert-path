@@ -6,7 +6,7 @@ import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
 import { define } from '../content/glossary';
 
-export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
+export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | null }
 
 type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 
@@ -28,6 +28,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   // Self explanation: the player says why it worked before reading the idea, then compares.
   const [said, setSaid] = useState('');
   const [compared, setCompared] = useState(false);
+  const [match, setMatch] = useState<'yes' | 'part' | 'no' | null>(null);
   const idea = useRef<HTMLDivElement>(null);
   useEffect(() => { if (compared) idea.current?.focus(); }, [compared]);
   const t0 = useRef(Date.now());
@@ -85,7 +86,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
-          why={incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
+          why={incident.due ? 'An idea you learned, in a new setting. Due today.' : 'An idea you learned, in a new setting. Sooner than you would expect, on purpose.'}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />
@@ -122,6 +123,19 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               <>
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
                 <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea</b>{level.idea.idea}</div>
+                <div className="stack" style={{ gap: 6 }}>
+                  <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Did your line say the same thing?' : 'Did what you said to yourself say the same thing?'}</span>
+                  <div className="row" role="group" aria-labelledby="match-q" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    {([['yes', 'Yes'], ['part', 'Partly'], ['no', 'Not really']] as const).map(([k, t]) => (
+                      <button key={k} type="button" className="btn btn-quiet" aria-pressed={match === k} onClick={() => setMatch(k)}>{t}</button>
+                    ))}
+                  </div>
+                  {match && <p className="small" role="status" style={{ margin: 0 }}>{match === 'yes'
+                    ? 'Then you can use it. The incidents will check it in new settings.'
+                    : match === 'no'
+                      ? 'Say the idea once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'
+                      : 'Say the idea once more in your own words, without looking. Saying it beats reading it twice.'}</p>}
+                </div>
               </>
             )}
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
@@ -134,7 +148,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                 <strong>Next:</strong> {idx < unit.levels.length ? `${unit.levels[idx].title}. ${unit.levels[idx].symptom}.` : `the ${unit.title} launch. Build the whole system from blank.`}
               </p>
             )}
-            {compared && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>}
+            {compared && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes, selfCheck: match })}>Continue</button>}
           </div>
         </div>
       )}

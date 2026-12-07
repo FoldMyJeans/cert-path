@@ -38,6 +38,14 @@ export function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: n
     }
     if (!moved) break;
   }
+  // A node that only feeds others sits just before the first node it feeds, not at the far left,
+  // so its link does not skip a layer and run under the nodes in between.
+  const hasIn = new Set(edges.map(([, b]) => b));
+  for (const id of ids) {
+    if (hasIn.has(id)) continue;
+    const outs = edges.filter(([a]) => a === id).map(([, b]) => layer.get(b) ?? 0);
+    if (outs.length) layer.set(id, Math.max(layer.get(id) ?? 0, Math.min(...outs) - 1));
+  }
   // Nodes with no links sit in the last layer, under the rest.
   const linked = new Set(edges.flat());
   const maxL = Math.max(0, ...[...layer.entries()].filter(([id]) => linked.has(id)).map(([, l]) => l));
@@ -52,14 +60,16 @@ export function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: n
   const tallest = Math.max(1, ...cols.map(c => c.length));
   const pos = new Map<string, Placed>();
   if (vertical) {
-    // Layers run top to bottom; nodes in a layer sit side by side.
-    const w = Math.max(box?.w ?? 0, PAD * 2 + tallest * NW + (tallest - 1) * GH);
-    cols.forEach((col, l) => {
-      const rowW = col.length * NW + (col.length - 1) * GH;
+    // Layers run top to bottom; nodes in a layer sit side by side, at most two to a row, so a phone never scrolls sideways.
+    const rows = cols.flatMap(col => Array.from({ length: Math.ceil(col.length / 2) }, (_, r) => col.slice(r * 2, r * 2 + 2)));
+    const widest = Math.min(2, tallest);
+    const w = Math.max(box?.w ?? 0, PAD * 2 + widest * NW + (widest - 1) * GH);
+    rows.forEach((row, l) => {
+      const rowW = row.length * NW + (row.length - 1) * GH;
       const left = (w - rowW) / 2;
-      col.forEach((id, i) => pos.set(id, { id, x: left + i * (NW + GH), y: PAD + l * (NH + GV) }));
+      row.forEach((id, i) => pos.set(id, { id, x: left + i * (NW + GH), y: PAD + l * (NH + GV) }));
     });
-    const h = Math.max(box?.h ?? 0, PAD * 2 + cols.length * NH + (cols.length - 1) * GV);
+    const h = Math.max(box?.h ?? 0, PAD * 2 + rows.length * NH + (rows.length - 1) * GV);
     return { pos, w, h };
   }
   const h = Math.max(box?.h ?? 0, PAD * 2 + tallest * NH + (tallest - 1) * GY);

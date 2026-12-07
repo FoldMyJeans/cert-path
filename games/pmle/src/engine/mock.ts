@@ -2,6 +2,7 @@
 // exam guide's proportions, no answers until the end, a clock that shows pace and never stops anyone.
 // It reads the save but never moves the recall schedule: it is a check, not a review.
 import type { Course, IncidentVariant, Level } from './types';
+import { isRight } from './types';
 import type { GameState } from './game';
 import { SECTIONS } from './record';
 import { seeded } from './launch';
@@ -75,7 +76,23 @@ export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_S
     q[p.id] += room;
     spare -= room;
   }
-  const picked = pools.flatMap(p => p.pool.slice(0, q[p.id]));
+  // Within a section: a new idea and a new right answer first, so no fix is asked twice while another is left.
+  const answerOf = (m: MockQuestion) => m.variant.options.find(o => o.id === m.variant.correct)?.label ?? m.variant.correct;
+  const picked = pools.flatMap(p => {
+    const out: MockQuestion[] = [];
+    const ideas = new Set<string>(), answers = new Set<string>();
+    const rules: ((m: MockQuestion) => boolean)[] = [
+      m => !ideas.has(m.level.idea.id) && !answers.has(answerOf(m)),
+      m => !answers.has(answerOf(m)),
+      () => true,
+    ];
+    for (const ok of rules) for (const m of p.pool) {
+      if (out.length >= q[p.id]) break;
+      if (out.includes(m) || !ok(m)) continue;
+      out.push(m); ideas.add(m.level.idea.id); answers.add(answerOf(m));
+    }
+    return out;
+  });
   const rng = seeded(seed);
   for (let i = picked.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -89,7 +106,7 @@ export function mockResult(paper: MockQuestion[], picks: (string | null)[], minu
   paper.forEach((m, i) => {
     const r = (bySection[m.unitId] ??= [0, 0]);
     r[1]++;
-    if (picks[i] === m.variant.correct) r[0]++;
+    if (picks[i] && isRight(m.variant, picks[i]!.split('+'))) r[0]++;
   });
   const right = Object.values(bySection).reduce((a, r) => a + r[0], 0);
   return { at: now.toISOString(), right, total: paper.length, minutes, bySection, ids: paper.map(m => m.variant.id) };

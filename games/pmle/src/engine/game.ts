@@ -180,16 +180,18 @@ export function answerIncident(s: GameState, now: Date, ideaId: string, variantI
   };
 }
 
-export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: string, attemptCorrect: boolean, clueRight: number, clueTotal: number, minutes: number): GameState {
+export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: string, attemptCorrect: boolean, clueRight: number, clueTotal: number, minutes: number,
+  /** The player's own check: did their one line say what the idea says? "no" brings the idea back as soon as a weak clue does. */
+  selfCheck?: 'yes' | 'part' | 'no' | null): GameState {
   const day = localDay(now);
   const known = s.memories.some(m => m.ideaId === ideaId);
   return {
     ...s,
     levelsDone: s.levelsDone.includes(levelId) ? s.levelsDone : [...s.levelsDone, levelId],
-    memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect, clueTotal > 0 && clueRight * 2 < clueTotal)],
+    memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect, (clueTotal > 0 && clueRight * 2 < clueTotal) || selfCheck === 'no')],
     minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
     ...played(s, now),
-    events: log(s, now, 'level.done', { levelId, attemptCorrect, clueRight, clueTotal, minutes }),
+    events: log(s, now, 'level.done', { levelId, attemptCorrect, clueRight, clueTotal, minutes, ...(selfCheck ? { selfCheck } : {}) }),
   };
 }
 

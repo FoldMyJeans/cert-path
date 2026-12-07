@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
+import { answerKey, isRight, rightIds } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { MOCK_PACE_MIN, mockPaper, mockResult, type MockQuestion, type MockResult } from '../engine/mock';
 import { SECTIONS } from '../engine/record';
@@ -36,7 +37,13 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   const h1 = useRef<HTMLHeadingElement>(null);
   const last = s.mocks?.[s.mocks.length - 1];
   const q = phase === 'asking' ? paper[i] : undefined;
-  const setPick = (id: string) => setPicks(ps => ps.map((p, k) => (k === i ? id : p)));
+  const setPick = (id: string) => setPicks(ps => ps.map((p, k) => (k === i ? id || null : p)));
+  // A pick two case: a letter toggles that option, and at most two stay picked.
+  const keyPick = (id: string) => {
+    if (!q?.variant.also) return setPick(id);
+    const cur = picks[i]?.split('+') ?? [];
+    setPick(answerKey(cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id].slice(-2)));
+  };
 
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [phase, i]);
   useEffect(() => {
@@ -45,7 +52,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
     return () => clearInterval(id);
   }, [phase]);
   // Keyboard play: the letters pick the option with that letter, as in an incident.
-  useKeys(q ? Object.fromEntries(orderFor(q.variant.id, q.variant.options).map((o, k) => [String.fromCharCode(97 + k), () => setPick(o.id)])) : {}, !!q);
+  useKeys(q ? Object.fromEntries(orderFor(q.variant.id, q.variant.options).map((o, k) => [String.fromCharCode(97 + k), () => keyPick(o.id)])) : {}, !!q);
 
   const start = (p = paper) => {
     setPaper(p);
@@ -105,7 +112,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   }
 
   if (phase === 'done' && result) {
-    const misses = paper.map((m, k) => ({ m, pick: picks[k] })).filter(x => x.pick !== x.m.variant.correct);
+    const misses = paper.map((m, k) => ({ m, pick: picks[k] })).filter(x => !x.pick || !isRight(x.m.variant, x.pick.split('+')));
     return (
       <div className="wrap stack" style={{ gap: 20 }}>
         <div className="row" style={{ gap: 8, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
@@ -138,14 +145,14 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
             <h2 className="h2" style={{ fontSize: 18 }}>The ones to look at again</h2>
             <ol className="stack" style={{ margin: 0, paddingLeft: 20, gap: 16 }}>
               {misses.map(({ m, pick }) => {
-                const chosen = m.variant.options.find(o => o.id === pick);
-                const right = m.variant.options.find(o => o.id === m.variant.correct)!;
+                const chosen = (pick?.split('+') ?? []).map(id => m.variant.options.find(o => o.id === id)!).filter(Boolean);
+                const right = rightIds(m.variant).map(id => m.variant.options.find(o => o.id === id)!);
                 return (
                   <li key={m.variant.id} className="stack" style={{ gap: 6 }}>
                     <span className="small">{SECTIONS[m.unitId].name} · {m.level.title}</span>
                     <span><Gloss text={m.variant.report} /> <strong><Gloss text={m.variant.ask} /></strong></span>
-                    <span><strong>You picked:</strong> {chosen ? <>{chosen.label}. <Gloss text={chosen.consequence} /></> : 'nothing.'}</span>
-                    <span><strong>The fix:</strong> {right.label}. <Gloss text={m.variant.why} /></span>
+                    <span><strong>You picked:</strong> {chosen.length ? chosen.map(o => <span key={o.id}>{o.label}. <Gloss text={o.consequence} /> </span>) : 'nothing.'}</span>
+                    <span><strong>The fix:</strong> {right.map(o => o.label).join(' and ')}. <Gloss text={m.variant.why} /></span>
                   </li>
                 );
               })}
@@ -191,7 +198,8 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
           </figure>
         ) : null}
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
-        <Options qkey={v.id} options={v.options} pick={picks[i]} committed={false} correct="" shownWrongAnswer={false} setPick={setPick} />
+        {v.also && <span className="chip" style={{ alignSelf: 'flex-start' }}>Pick two. {picks[i]?.split('+').length ?? 0} of 2 picked</span>}
+        <Options qkey={v.id} options={v.options} pick={picks[i]} committed={false} correct="" shownWrongAnswer={false} setPick={setPick} two={!!v.also} />
         <div className="row">
           <button type="button" className="btn btn-quiet" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
           {lastQ
