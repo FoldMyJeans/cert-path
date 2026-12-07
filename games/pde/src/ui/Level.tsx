@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
-import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
+import { AttemptBeat, ClueBeat, IncidentBeat, Speech, whyNow } from './Beats';
 import { CoachSayItBack } from './Coach';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
@@ -14,7 +14,7 @@ type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
-  incident: { variant: IncidentVariant; due: boolean; today?: boolean; fresh?: boolean; fromLevel: LevelT } | null;
+  incident: { variant: IncidentVariant; due: boolean; today?: boolean; fresh?: boolean; gap?: boolean; fromLevel: LevelT } | null;
   done: string[];
   /** Words this level's brief is the first to use. */
   words?: string[];
@@ -89,7 +89,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
           v={incident.variant}
           today={incident.today}
           fresh={incident.fresh}
-          why={incident.fresh ? 'New at Tycho: an idea you know meets something you have not seen yet.' : incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
+          gap={incident.gap}
+          why={whyNow(incident)}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />

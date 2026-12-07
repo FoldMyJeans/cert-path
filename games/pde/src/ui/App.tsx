@@ -72,7 +72,7 @@ export function App() {
   function makeIncident() {
     if (!level) return null;
     const pick = G.nextIncident(s, course, now, [level.idea.id]);
-    return pick ? { variant: pick.variant, due: pick.due, today: pick.today, fresh: pick.fresh, fromLevel: pick.level } : null;
+    return pick ? { variant: pick.variant, due: pick.due, today: pick.today, fresh: pick.fresh, gap: pick.gap, fromLevel: pick.level } : null;
   }
   if (level && incidentRef.current?.key !== level.id) incidentRef.current = { key: level.id, value: makeIncident() };
   if (!level) incidentRef.current = null;

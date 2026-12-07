@@ -6,9 +6,9 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 42: each teaching variant gets its own memory, so even a perfect player meets the gap content within weeks; a missed new idea comes back (learning #1, #2).
-2. Loop 43: launches are solved by reading (game designer #1, players #1): options stop naming each other, two capstone routes pass at different prices, and change orders cannot pass unchanged.
-3. Loop 44: the launch map stays in view at 1024 and on phones (visual's biggest lever), then judging round 5.
+1. Loop 43: launches are solved by reading (game designer #1, players #1): options stop naming each other, two capstone routes pass at different prices, and change orders cannot pass unchanged.
+2. Loop 44: the launch map stays in view at 1024 and on phones (visual's biggest lever).
+3. Loop 45: launch results feed memory, the lure feedback names its real category, then judging round 5.
 Then: New words at the start of levels 3 and 4; recall gets its own frame; the fanout giveaway moves after Keep it; autoscaling becomes a quick pick; letter key hint; a clock that can run out.
 
 ## Loop 0: baseline judging round (2026-12-06)
@@ -440,3 +440,13 @@ The main session asked for it; the shared coach is in shared/coach (docs/coach.m
 - Copy follows the hub: "A data intelligence game" on the landing kicker, the footer, the page description and the share card.
 
 Checked: 155 tests, type check. The coach itself cannot be seen until its key is set.
+
+## Loop 42: every player meets the new things (2026-12-07)
+
+Learning, round 4 (biggest lever): the 16 incident variants that bring in something new (Firestore, AlloyDB, dead-letter topics, Data Fusion and so on) rode on their idea's own schedule, so a player who never missed reached 10 of 16 in 60 days. A new thing missed on first meeting was never served again, though the game said it comes back.
+- Each idea now has a second clock for its new things. From the idea's first review on, one new thing comes back every 3 days, missed ones first, until each was met and got right once. It comes at a level's start or in On call, never the same day the idea already came back, and it leaves the idea's own spacing alone.
+- A perfect player, one level a day then On call, now meets all 16 by day 25. On call stays at 3 calls a day or fewer.
+- The copy says what is true: "Back from last time" on a second meeting; "comes back in a few days, until you get it once" after a miss; "the idea keeps its own schedule" after a right answer. The shift summary no longer calls a miss that does not count a miss. A same-day look back is no longer labelled "Due today".
+- Tests: reach in days for a perfect player; a new thing missed once comes back until right, with no lapse on the idea.
+
+Checked: 157 tests, type check, a new thing served and missed in On call in the browser.
