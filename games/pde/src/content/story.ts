@@ -1,13 +1,13 @@
 import type { Line, Owner, Story, Unit } from '../engine/types';
 
 // The story of the Professional Data Engineer course, in one place so it can be read start to end.
-// The arc: Tycho Bank will only move onto Tycho's cloud if Tycho Freight meets the bank's four conditions,
+// The arc: Tycho Bank will only move onto Google Cloud if Tycho Freight meets the bank's four conditions,
 // one per Freight launch, before the bank's data centre lease ends on 31 January. The last launch is the move.
 // Rules: every beat sits beside the action, never before it for more than two lines. A beat says what is true
 // in Tycho now, never the answer. Each cast member keeps one want: Dana fast, Priya cheap, Theo locked down.
 
 export const story: Story = {
-  premise: 'Tycho runs a shop, a freight line, a bank and a game studio on twenty years of data nobody can read. The last data engineer left on Friday. Tycho Bank will only move onto Tycho\'s cloud once Tycho Freight, already running on it, proves it holds up. You start Monday.',
+  premise: 'Tycho runs a shop, a freight line, a bank and a game studio on twenty years of data nobody can read. The last data engineer left on Friday. Tycho Bank will only move onto Google Cloud once Tycho Freight, already running there, proves it holds up. You start Monday.',
   ending: {
     stamp: '31 January, 6:00. The bank\'s old data centre goes dark.',
     title: 'Tycho Bank is live on Google Cloud.',

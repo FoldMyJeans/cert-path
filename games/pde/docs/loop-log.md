@@ -99,3 +99,13 @@ Weakest: Learning (6 from the learning judge: "Back from Just enough access" tol
 - Level and On call incidents now say only "Something you fixed before broke again" or "Due today" before the answer, and name the source level after it.
 
 Checked: 121 tests, type check.
+
+## Loop 13: the last screens a buyer sees (2026-12-06)
+
+From the round 1 buyer judge (Pitch 5, Visual 7).
+- Share card: part names shrink to fit their box, then wrap; "Storage Transfer Service" no longer runs into "Datastream". Checked in the browser.
+- The Design share headline and post say "I designed a bank's move to Google Cloud", which is what the player did, not "I moved a bank".
+- One name for the cloud: Tycho Bank moves onto Google Cloud, where Tycho Freight already runs. The Path heading, the Done panel and the diagram labels say Google Cloud; "Tycho's cloud" is gone from what the player reads.
+- Design diagram: the payments feed node no longer repeats its own name as its meter (Datastream shows "every change"). Links render after a passing launch; the dashed state the judge saw was a failing first launch, which is correct.
+
+Checked: 121 tests, type check, Design launch and share card in the browser.

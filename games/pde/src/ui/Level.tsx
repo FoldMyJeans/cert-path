@@ -108,7 +108,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
           <div className="card stack">
             <Speech who={level.peak.by} text={level.peak.text} />
             {attemptCorrect
-              ? <div className="panel panel-good"><b>It held</b>Your part is running in Tycho's cloud now.</div>
+              ? <div className="panel panel-good"><b>It held</b>Your part is running on Google Cloud now.</div>
               : <div className="panel panel-info"><b>Running now, with the fix</b>Your first run missed, so this idea comes back soon as an incident.</div>}
             <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>

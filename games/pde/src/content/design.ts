@@ -354,7 +354,7 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
       n('h', 'Card history', '300 TB on site'),
       n('p', 'Payments DB', 'live, on site'),
       n('m', mv?.short ?? 'Move history', mv ? (mv.cost ? `${money(mv.cost)}` : 'no extra cost') : 'not set', tone(v ? moveOk : undefined), !mv),
-      n('s', sy?.short ?? 'Feed payments', sy ? sy.short : 'not set', tone(v ? syncOk : undefined), !sy),
+      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: 'every change', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
       n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
       n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? v.lane === 'ok' : undefined), !pi),
     ],
@@ -436,10 +436,10 @@ const launch: LaunchSpec = {
   ],
   outcome: v => (v.lane === 'ok' ? 'The bank is moved, live and protected.' : v.lane === 'exposed' ? 'The data moved, but keys or card numbers fail the regulator.' : v.lane === 'slow' ? 'The move or the payments feed is too slow.' : 'Analysts are missing data they need.'),
   share: {
-    headline: ['I moved a bank', 'to Google Cloud'],
+    headline: ["I designed a bank's move", 'to Google Cloud'],
     sub: ['300 TB in days, payments live,', 'its own keys, no card numbers leaked.'],
     parts: ['Storage Transfer Service', 'Datastream', 'Cloud KMS'],
-    post: 'I moved a bank\'s analytics to Google Cloud in a study game about data engineering: 300 TB in days, live payments into BigQuery, bank-controlled keys, and no card number reaching an analyst.',
+    post: 'I designed the move of a bank\'s analytics to Google Cloud in a study game about data engineering: 300 TB in days, live payments into BigQuery, bank-controlled keys, and no card number reaching an analyst.',
   },
   cheapHint(p) {
     const tips: string[] = [];

@@ -95,7 +95,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
     : r.bestPassed === 4 && unit.closing ? unit.closing
     : launched && unit.condition ? { by: unit.launchBy ?? 'priya', text: `The bank still waits on this one: ${unit.condition.toLowerCase()} Improve the launch when you are ready.` }
     // Onboarding finishes the first level, so the first unit's opening shows until the second is done.
-    : (lastDone && !(isFirst && lastDone === unit.levels[0]) ? lastDone.after : undefined) ?? unit.opening ?? { by: 'dana', text: 'Every part you build stays running in Tycho\'s cloud.' };
+    : (lastDone && !(isFirst && lastDone === unit.levels[0]) ? lastDone.after : undefined) ?? unit.opening ?? { by: 'dana', text: 'Every part you build stays running on Google Cloud.' };
   const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
   // A gentle wind: nodes sway left and right of the centre line.
   const sway = [0, 60, 90, 40, -30];
@@ -198,7 +198,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2 className="h2">Tycho's cloud</h2>
+            <h2 className="h2">Tycho on Google Cloud</h2>
             <span className="small">Dashed until you build it</span>
           </div>
           <Cloud unit={unit} done={s.levelsDone} launched={launched} design={r.best ?? r.last} />
