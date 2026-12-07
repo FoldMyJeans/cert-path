@@ -434,7 +434,7 @@ const launch: LaunchSpec = {
     if (p.move === 'cp') { fast = false; fastWhy = 'At 100 Mbps, 300 TB takes about nine months, even at full speed.'; }
     else if (p.move === 'appliance') { fast = false; fastWhy = 'The appliance is the cheaper route, but it takes weeks: up to 25 days to fill and ship it, then about 10 business days to load. The deadline is two weeks.'; }
     else if (p.sync === 'nightly') { fast = false; fastWhy = 'A nightly load leaves each payment up to a day behind.'; }
-    else if (p.sync === 'dms') fastWhy = 'History moves in days. The payments copy is current, but in Cloud SQL.';
+    else if (p.sync === 'dms') { fast = false; fastWhy = 'History moves in days, but the payments copy is in Cloud SQL. No payment reaches BigQuery, within the hour or ever.'; }
     let safe = true;
     let safeWhy = 'The bank holds the keys, and analysts never see a card number.';
     if (p.keys === 'default') { safe = false; safeWhy = 'Default encryption leaves the keys with Google. The regulator wants the bank to control them.'; }

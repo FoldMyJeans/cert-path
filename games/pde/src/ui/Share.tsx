@@ -56,8 +56,8 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   const big = parHit ? 'Par' : `${first.passed} of 4`;
   const line1 = parHit ? 'the cheapest design that passes all four checks' : 'checks passed on the first launch';
   const line2 = parHit
-    ? `${usd(f.par)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass. First try ${first.passed} of 4.`
-    : first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; par is ${usd(f.par)}.`
+    ? `${usd(f.par)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs ${f.passing === 1 ? 'passes' : 'pass'}. First try ${first.passed} of 4.`
+    : first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs ${f.passing === 1 ? 'passes' : 'pass'}; par is ${usd(f.par)}.`
     : `${missed.length ? `Missed ${missed.join(' and ')} on the first try. ` : ''}Fixed on the next.`;
   g.fillStyle = parHit || first.passed === 4 ? '#6FD39C' : '#FFFFFF'; g.font = font(800, 120);
   g.fillText(big, x, 1000);

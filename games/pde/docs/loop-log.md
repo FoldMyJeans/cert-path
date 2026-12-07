@@ -588,3 +588,13 @@ Round 5 visual #2 and buyer #5, planned since round 4. At 375 px the launch map 
 
 Measured at 375 by 812 on the Design launch: the strip pinned at y=0 (117 px tall), and after each of four picks the focused option or Launch button sat at y=236 to 764, below it.
 Checked: 168 tests, type check.
+
+## Loop 57: small slips from round 5 (2026-12-07)
+
+Round 5 visual #3 and #8, players #3 and #8, buyer #7.
+- Design launch: Database Migration Service no longer passes Dana. Her check is each payment in BigQuery within the hour, and that copy lives in Cloud SQL: "No payment reaches BigQuery, within the hour or ever."
+- Ingest launch: a design that fails the job but is on time no longer reads "Live map runs 4 s late": "Live map is 4 s behind, inside Dana's 10 seconds, but the job check fails."
+- Plurals: "1 owner right" in the clue's spoken score, "1 of 63 designs passes" on the launch result and the share card.
+- The tour on a phone: after each action (Make a sale, Connect, Hook up, Save), the diagram scrolls back into view if it scrolled away, as levels already do.
+
+Checked: 168 tests, type check.

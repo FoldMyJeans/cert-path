@@ -318,7 +318,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
   const score = Math.max(0, found + ownersRight - extra);
   const check = () => {
     setChecked(true);
-    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} owners right${extra ? `, ${extra} detail picked` : ''}. ${clue.verdict}`);
+    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} ${ownersRight === 1 ? 'owner' : 'owners'} right${extra ? `, ${extra} detail picked` : ''}. ${clue.verdict}`);
   };
 
   const parts = clue.scenario.split(/(\[\[\w+\]\])/g);

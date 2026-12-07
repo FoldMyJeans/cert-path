@@ -524,7 +524,7 @@ const launch: LaunchSpec = {
     { id: 'late', label: 'Up to 1 h late', test: v => v.lagSeconds >= 3600 && Number.isFinite(v.lagSeconds) },
     { id: 'never', label: 'Never arrives', test: v => !Number.isFinite(v.lagSeconds) },
   ],
-  outcome: v => (v.twice ? (v.fast ? 'Live map is on time, but a ping can land twice: a wrong filing.' : `Live map runs ${v.lag} late, and a ping can land twice.`) : v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : `Live map runs ${v.lag} late.`),
+  outcome: v => (v.twice ? (v.fast ? 'Live map is on time, but a ping can land twice: a wrong filing.' : `Live map runs ${v.lag} late, and a ping can land twice.`) : v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : v.fast ? `Live map is ${v.lag} behind, inside Dana's 10 seconds, but the job check fails.` : `Live map runs ${v.lag} late.`),
   share: {
     headline: ['I launched a live', 'truck tracking pipeline'],
     sub: ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'],
