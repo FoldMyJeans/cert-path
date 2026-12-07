@@ -63,6 +63,7 @@ Every judge was hit by Vite error overlays from edits in progress; judges need a
 31. The window launch's keys column passes with both default and CMEK. Board.ts mentions Kofi before he is met.
 
 ## Done
+- Loops 28 to 32: items 7 and 8 (every exam consideration guaranteed but client libraries; draft case held for the round 1 pacing verdict), item 31 (the window keys column is decided by the city key change order; Kofi speaks in intake level 3 before board names him). Cloud save and the coach wired. Data Fusion priced the same in every unit.
 - Loop 3: AC findings 1 to 8 (wrong facts) fixed and verified by the panel.
 - Loop 4:
   - The tour averages now come from the live rows (GD 5, LS 1).
