@@ -356,3 +356,6 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 
 .reconcile { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .reconcile li { padding: 10px 14px; border-left: 3px solid var(--line-strong); background: var(--page); border-radius: 0 8px 8px 0; font-size: 16px; line-height: 24px; }
+
+.sayit textarea { font: inherit; font-size: 17px; line-height: 26px; padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); resize: vertical; min-height: 64px; }
+.sayit textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }

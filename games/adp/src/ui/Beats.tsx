@@ -71,7 +71,7 @@ function useKeys(map: Record<string, () => void>, on: boolean) {
   useEffect(() => {
     if (!on) return;
     const f = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey || e.altKey) return;
       // A focused button or link handles its own Enter and Space.
       if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLElement && e.target.closest('button, a, [role="button"]')) return;
       const fn = ref.current[e.key.toLowerCase()];
@@ -192,6 +192,9 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const runner = a.options.find(o => o.id === a.runnerUp)!;
   const left = a.options.filter(o => !tries.includes(o.id));
   const canRun = !!pick && !tries.includes(pick) && !solved;
+  // Say it back: once it works, the player puts the reason in their own words before the game shows its own.
+  const [said, setSaid] = useState('');
+  const [shown, setShown] = useState(false);
   const runOne = (id: string) => {
     const o = a.options.find(x => x.id === id)!;
     setPick(id);
@@ -222,16 +225,23 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
             <button type="button" className="btn btn-primary btn-wide" disabled={!pick} onClick={run}>{runLabel}</button>
           </>
         )}
-        {solved && firstRight && (
-          <>
-            <div className="panel panel-good"><b>It works</b><Gloss text={last!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(true)}>Continue</button>
-          </>
+        {solved && (
+          <div className="panel panel-good"><b>{firstRight ? 'It works' : 'That one works'}</b><Gloss text={last!.consequence} /></div>
         )}
-        {solved && !firstRight && (
+        {solved && !shown && (
+          <div className="stack sayit" style={{ gap: 8 }}>
+            <label htmlFor={`say-${qkey}`} style={{ fontWeight: 800, color: 'var(--ink)' }}>Before you see why: why did it work? One line, your words.</label>
+            <textarea id={`say-${qkey}`} rows={2} value={said} autoFocus maxLength={240} onChange={ev => setSaid(ev.target.value)}
+              onKeyDown={ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); setShown(true); } }} />
+            <span className="small">Not scored. Saying it first makes it stick.</span>
+            <button type="button" className="btn btn-primary btn-wide" onClick={() => setShown(true)}>{said.trim() ? 'Compare with mine' : 'Skip, show me'}</button>
+          </div>
+        )}
+        {solved && shown && (
           <>
-            <div className="panel panel-good"><b>That one works</b><Gloss text={last!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
+            {said.trim() && <div className="panel panel-info"><b>You said</b>{said.trim()}</div>}
+            <div className="panel panel-good" role="status"><b>{firstRight ? `Why, and why not “${runner.label}”` : 'Why'}</b><Gloss text={a.why} /></div>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(firstRight)}>Continue</button>
           </>
         )}
         {ran && !solved && (

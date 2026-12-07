@@ -180,3 +180,11 @@ From the loop 15 fact check (nothing wrong, two claims to tighten):
 - Data Fusion at $80 a game month is below any real edition. It stays as is: its order against Dataflow ($60) and SQL ($25) is right, and the bill note says the amounts are not quotes. Round 1 accuracy can overrule this.
 
 Played: board-1 shows 1,340 rides on 1 December, 1.9 GB a day, and the route sentence. Tests 146 pass.
+
+### Loop 18: say it back (2026-12-06)
+Weakest: learning (LS 6, backlog 10). The player never put an idea into words. The game told them why the answer worked, and they read it. Now, once a Try it works and before the reason shows:
+- **One line, in their words.** "Before you see why: why did it work?" with a two-line box that already has focus. Enter submits.
+- **Compare.** The button reads "Compare with mine". Their line then shows in a "You said" panel above the game's reason, so the two sit side by side.
+- **No cost to skip.** It is not scored, and an empty box offers "Skip, show me". Typing in it no longer triggers the letter shortcuts for the options.
+
+Played: board-1, after the partition filter works, the line "it only opens the one day and the few columns we need" sits above "Why, and why not Add LIMIT 1000". Tests 146 pass.
