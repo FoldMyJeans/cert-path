@@ -39,7 +39,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
     setMiss(null);
     setFound(prev => {
       const next = prev.includes(num) ? prev : [...prev, num];
-      if (next.length === 2 && prev.length === 1) announce('Found it. 412 plus 389 is 801. The two apps split the orders between them.');
+      if (next.length === 2 && prev.length === 1) announce('Found it. 412 plus 389 is 801. Every order reached one app or the other.');
       return next;
     });
   };
@@ -94,7 +94,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
             {miss && <div className="panel panel-plain">{miss}</div>}
             {both ? (
               <>
-                <div className="panel panel-info"><b>412 + 389 = 801</b>Nothing was lost. The two apps split the orders between them, because they read the same subscription.</div>
+                <div className="panel panel-info"><b>412 + 389 = 801</b>Nothing was lost. Every order reached one app or the other, never both.</div>
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setStep('fix')}>Continue</button>
               </>
             ) : <span className="small">{found.length} of 2 found</span>}

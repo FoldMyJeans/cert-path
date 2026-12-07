@@ -16,7 +16,7 @@ const checkout = (meter = 'open') => n('shop', 'Checkout', meter);
 const topic = n('topic', 'orders', 'topic');
 const shipLink = [e('shop', 'topic', 3), e('topic', 'shipsub', 3), e('shipsub', 'ship', 3, 'good')];
 const moved: SimNode[] = [checkout('every order'), topic, n('shipsub', 'shipping-sub'), n('ship', 'Shipping', 'every order', 'good'),
-  n('rewsub', 'rewards-sub'), n('rew', 'Rewards', 'every order', 'good')];
+  n('rewsub', 'receipts-sub'), n('rew', 'Receipts', 'every order', 'good')];
 const movedEdges = [...shipLink, e('topic', 'rewsub', 3), e('rewsub', 'rew', 3, 'good')];
 const stored: SimNode[] = [...moved, n('tablesub', 'table-sub'), n('table', 'orders table', 'keeping every order', 'good')];
 const monthOn: SimNode[] = [...moved, n('tablesub', 'table-sub'), n('table', 'orders table', '4,870 orders', 'good')];
@@ -26,7 +26,7 @@ const sims = {
   source0: { nodes: [checkout(), n('ship', 'Shipping', 'waiting', 'idle', true)], edges: [] } as Sim,
   source1: { nodes: [checkout('order 1042'), n('ship', 'Shipping', 'waiting', 'idle', true)], edges: [] } as Sim,
   move0: { nodes: [checkout('every order'), n('ship', 'Shipping', 'no orders yet', 'idle', true)], edges: [] } as Sim,
-  move1: { nodes: [checkout('every order'), topic, n('shipsub', 'shipping-sub'), n('ship', 'Shipping', 'every order', 'good'), n('rew', 'Rewards', 'no orders yet', 'idle', true)], edges: shipLink } as Sim,
+  move1: { nodes: [checkout('every order'), topic, n('shipsub', 'shipping-sub'), n('ship', 'Shipping', 'every order', 'good'), n('rew', 'Receipts', 'no orders yet', 'idle', true)], edges: shipLink } as Sim,
   move2: { nodes: moved, edges: movedEdges } as Sim,
   store0: { nodes: [...moved, n('table', 'orders table', 'not built', 'idle', true)], edges: movedEdges, log: 'Read orders are gone. Last month\'s orders are nowhere.' } as Sim,
   store1: { nodes: stored, edges: storedEdges } as Sim,
@@ -178,22 +178,22 @@ export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
               {linked && !rewards && (
                 <>
                   <p className="lead">Checkout now publishes each order: it sends it into a feed called <strong>orders</strong>. Shipping reads its own copy of that feed, shipping-sub.</p>
-                  <Speech who="dana" text="Rewards gives points for every order. It needs every order too. Hook it up." />
-                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setRewards(true); announce('Rewards now gets every order too.'); }}>Give Rewards its own copy, rewards-sub</button>
+                  <Speech who="dana" text="Receipts emails the customer for every order. It needs every order too. Hook it up." />
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setRewards(true); announce('Receipts now gets every order too.'); }}>Hook up Receipts</button>
                 </>
               )}
               {rewards && (
                 <>
-                  <p className="lead">Every order now lands in both copies. Shipping and Rewards each see all of them, at their own pace.</p>
+                  <p className="lead">Every order now lands in both copies. Shipping and Receipts each see all of them, at their own pace.</p>
                   <Named terms={[
                     ['Message', 'one record sent from app to app. Here, one order.'],
                     ['Topic', 'the feed the messages go into. Here, orders.'],
-                    ['Subscription', "one app's own copy of the feed. Here, shipping-sub and rewards-sub."],
+                    ['Subscription', "one app's own copy of the feed. Here, shipping-sub and receipts-sub."],
                   ]} />
                   <span className="small">Google's service for topics and subscriptions is called Pub/Sub.</span>
                 </>
               )}
-              <Done items={linked ? [['Shipping gets every order', true], ['Rewards gets every order', rewards]] : [['Shipping gets every order', false]]} />
+              <Done items={linked ? [['Shipping gets every order', true], ['Receipts gets every order', rewards]] : [['Shipping gets every order', false]]} />
               {rewards && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => next('store')}>Continue</button>}
             </>
           )}

@@ -207,3 +207,12 @@ A fresh reviewer read loops 16 to 19 and found these; all fixed.
 - Content: Datastream's sources are "databases such as MySQL, PostgreSQL, Oracle and SQL Server"; AlloyDB's reports are kept off checkout by a read pool, not by the columnar engine alone. Ten glossary lines: brokers, plugins, sink, logistic regression, vector, query job, Oracle, SQL Server, Redis, read pool.
 
 Checked: 143 tests, type check; launch focus and label fit at 375 px in the browser.
+
+## Loop 22: the tour no longer hands over the first incident (2026-12-06)
+
+All five judges, rounds 1 and 2: the tour's last button read "Give Rewards its own copy, rewards-sub", and two minutes later the first incident's answer was the same words; the Find step then named the cause before Fix it began.
+- The tour's second app is now Receipts, which emails each customer. Its button reads "Hook up Receipts", and the diagram shows receipts-sub appear. The idea is shown, not handed over as a phrase.
+- The first incident keeps Shipping and Rewards on one orders-sub, so its answer has to be carried over from Receipts to Rewards: the same idea on new names.
+- Find it ends on the evidence ("Every order reached one app or the other, never both"), not on the cause.
+
+Checked: 143 tests, type check.
