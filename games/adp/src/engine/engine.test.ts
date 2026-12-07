@@ -100,6 +100,15 @@ describe('recall', () => {
     for (const l of levelsOf(course)) expect(l.idea.incidents.every(v => v.recall), l.id).toBe(false);
   });
   const t0 = new Date('2026-12-05T10:00:00');
+  it('an idea learned in a sitting comes back once, 30 minutes or more later, then waits for another day', () => {
+    const m = learn('count-once', t0, true);
+    expect(pickIncident([m], new Date('2026-12-05T10:20:00'))).toBeNull();
+    const back = pickIncident([m], new Date('2026-12-05T10:40:00'));
+    expect(back?.memory.ideaId).toBe('count-once');
+    expect(back?.due).toBe(false);
+    const after = review(m, new Date('2026-12-05T10:40:00'), true, 'sure', 'x');
+    expect(pickIncident([after], new Date('2026-12-05T11:30:00'))).toBeNull();
+  });
   it('a learned idea is not due at once, waits out the day, and comes back early on a later day', () => {
     const m = learn('count-once', t0, true);
     expect(isDue(m, t0)).toBe(false);

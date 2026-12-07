@@ -10,6 +10,8 @@ export interface Memory {
   /** Incident variant ids already shown, so the next one uses new wording. */
   seen: string[];
   lapses: number;
+  /** When its level was finished (ISO). Lets an idea come back once later in the same sitting. */
+  learned?: string;
 }
 
 export type Confidence = 'sure' | 'unsure';
@@ -23,10 +25,12 @@ export function grade(correct: boolean, confidence: Confidence): Grade {
 export function learn(ideaId: string, now: Date, firstTryCorrect: boolean): Memory {
   const card = createEmptyCard(now);
   const r = scheduler.next(card, now, firstTryCorrect ? Rating.Good : Rating.Hard);
-  return { ideaId, card: r.card, seen: [], lapses: 0 };
+  return { ideaId, card: r.card, seen: [], lapses: 0, learned: now.toISOString() };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+/** How long after its level an idea may come back once in the same sitting. */
+const SITTING_GAP = 30 * 60 * 1000;
 
 /** A case met for the first time on new ground: a miss there shows the idea's reach, not forgetting. */
 export const isFresh = (m: Memory, v: { id: string; recall?: true }) => !v.recall && !m.seen.includes(v.id);
@@ -57,9 +61,12 @@ export function isDue(m: Memory, now: Date): boolean {
  * and FSRS handles an early review correctly.
  */
 export function pickIncident(memories: Memory[], now: Date, exclude: string[] = []): { memory: Memory; due: boolean } | null {
-  // An idea seen today waits for another day.
+  // An idea seen today waits for another day, with one exception: an idea learned today and not met since may
+  // come back once, 30 minutes or more later, so a player who plays many levels in one sitting still mixes
+  // old ideas in. A first miss on new ground moves last_review, so it still waits for tomorrow.
   const today = (m: Memory) => !!m.card.last_review && new Date(m.card.last_review).toDateString() === now.toDateString();
-  const pool = memories.filter(m => !exclude.includes(m.ideaId) && !today(m));
+  const onceMore = (m: Memory) => !!m.learned && +new Date(m.card.last_review!) === +new Date(m.learned) && now.getTime() - +new Date(m.learned) >= SITTING_GAP;
+  const pool = memories.filter(m => !exclude.includes(m.ideaId) && (!today(m) || onceMore(m)));
   if (!pool.length) return null;
   const due = pool.filter(m => isDue(m, now)).sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due));
   if (due.length) return { memory: due[0], due: true };

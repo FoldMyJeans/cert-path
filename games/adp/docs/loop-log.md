@@ -247,7 +247,13 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 37: accessibility and honest end states
+### Loop 38: old ideas mix in during a long sitting
+
+- Weakest: learning (7, opus). Finding 2: the incident picker skipped every idea seen that day, so a player who plays many levels in one sitting met no earlier idea again until another day.
+- Fix: an idea learned today and not met since may come back once as a level's opening incident, 30 minutes or more after its level. After that it waits for another day. A first miss on new ground still waits for tomorrow (it moves last_review). Memory gained `learned` (old saves simply do not get the same day return).
+- Test: learned at 10:00, nothing at 10:20, back at 10:40 (not due, early), nothing again at 11:30 after it is answered. The older same day tests still hold.
+
+## Loop 37: accessibility and honest end states
 
 From round 1 (fable findings 6, 7 and 8):
 - The launch diagram's label named nothing and said "Dashed parts are not picked yet" even when all were picked; it now reads each part and what is picked for it.
