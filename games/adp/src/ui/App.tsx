@@ -121,6 +121,7 @@ export function App() {
     const h = hearingRef.current!;
     screen = (
       <FinaleScreen shift={h.shift}
+        places={course.units.map(u => ({ place: u.title, passed: G.rec(s, u.id).bestPassed === ownersOf(u.launch).length, line: u.launch.share.headline.join(' ').replace(/^I \w+ (\w)/, (_m, c: string) => c.toUpperCase()) }))}
         onAnswer={(c, ok, conf) => { if (s.memories.some(m => m.ideaId === c.level.idea.id)) update(x => G.answerIncident(x, clock(), c.level.idea.id, c.variant.id, ok, conf)); }}
         onFinish={held => { update(x => G.finishHearing(x, clock(), held, Math.max(1, Math.round((Date.now() - h.t0) / 60000)))); go('path'); }}
         onLeave={() => go('path')} />

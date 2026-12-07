@@ -343,3 +343,10 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 .chip-slot { display: inline-block; padding: 0 8px; border-radius: 6px; border: 1.5px dashed var(--dash); color: var(--muted); }
 /* The path's one next step stays on screen however long the route, so the player never scrolls to find it. */
 .pathgo { position: sticky; bottom: 12px; z-index: 3; box-shadow: 0 6px 18px rgba(22, 24, 29, .18); }
+.route li[data-hall='renewed'] .route-hall { background: var(--green); border-color: var(--green); color: #fff; animation: rise 400ms var(--ease-out) both; }
+.route li[data-hall='probation'] .route-hall { background: var(--amber-surface); border-color: var(--amber-line); }
+.places { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.place { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--card); }
+.place[data-ok='false'] { border-color: var(--amber-line); background: var(--amber-surface); }
+.place b { display: block; font-size: 17px; color: var(--ink); }
+.place span { font-size: 14px; line-height: 20px; color: var(--body); font-weight: 600; }

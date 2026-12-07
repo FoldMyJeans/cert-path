@@ -82,3 +82,18 @@ Loop 7 (launch trade-offs) is with an Opus subagent working only in the unit 1 a
 - The tour's ride-number buttons are 44 px tall (VD 8).
 - The on-call pager pulses twice instead of forever.
 Checked: level intake-2's hook now glosses "table" but not "record". Tests 134 pass.
+
+### Loop 9: hearing day has stakes (2026-12-06)
+Weakest: story and core loop (GD 2, VD 8). The contract was always renewed, and the hearing said "you caught it" even when the player missed. Now the outcome rests on what was built and how the morning went:
+- **Three years:** every launch passes every check, and at most one morning call went wrong.
+- **One year:** the system passes, but the shift went badly. Ines: "The system holds. This morning, the people running it did not, quite."
+- **Six months on probation:** any launch still fails a check. Ines and Nell name the place to fix, and its launch is on the route.
+
+The window line only claims Ines opened her own screen when the City Window passes. A miss in the shift is now told as a miss.
+
+Visual payoff:
+- The four hearing lines are one Ines speaker with lines added beneath, not four identical headers.
+- City Hall lights green when renewed, amber on probation.
+- Monday opens with what the player built: the four places, each with its one line, or "not passing yet", above the lit route.
+
+Tests: `verdict` gets three tests (137 pass). Played: board one check short, two calls missed. The result was six months on probation for "the Depot Board", an amber City Hall, and Monday shows the board marked.

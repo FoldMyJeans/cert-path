@@ -3,7 +3,7 @@
 
 export interface Stop { id: string; title: string; sub: string; weight?: number }
 
-export function Route({ stops, built, here, label, onPick, locked }: {
+export function Route({ stops, built, here, label, onPick, locked, hall }: {
   stops: Stop[];
   /** How many stops are solid, from the start. */
   built: number;
@@ -13,6 +13,8 @@ export function Route({ stops, built, here, label, onPick, locked }: {
   onPick?: (i: number) => void;
   /** Stops that cannot be opened yet. */
   locked?: boolean[];
+  /** City Hall lights up once the contract is renewed. */
+  hall?: 'renewed' | 'probation';
 }) {
   return (
     <nav className="route" aria-label={label}>
@@ -41,12 +43,12 @@ export function Route({ stops, built, here, label, onPick, locked }: {
             </li>
           );
         })}
-        <li data-state="end">
+        <li data-state="end" data-hall={hall}>
           <div className="route-stop">
             <span className="route-dot route-hall" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 10l9-6 9 6M5 10v9M9 10v9M15 10v9M19 10v9M3 20h18" /></svg>
             </span>
-            <span className="route-text"><b>City Hall</b><span>Week 12. The city decides on the contract.</span></span>
+            <span className="route-text"><b>City Hall</b><span>{hall === 'renewed' ? 'Contract renewed for three years.' : hall === 'probation' ? 'Renewed for now, with conditions.' : 'Week 12. The city decides on the contract.'}</span></span>
           </div>
         </li>
       </ol>

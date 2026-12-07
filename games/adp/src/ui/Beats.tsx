@@ -81,14 +81,15 @@ function useKeys(map: Record<string, () => void>, on: boolean) {
   }, [on]);
 }
 
-export function Speech({ who, text, label }: { who: Owner | 'depot'; text: string; label?: string }) {
+export function Speech({ who, text, label, more }: { who: Owner | 'depot'; text: string; label?: string; /** Further lines from the same speaker, under one header. */ more?: string[] }) {
   const c = cast[who];
   return (
     <div className="speaker">
       <Avatar who={who} size={52} />
-      <div>
+      <div className="stack" style={{ gap: 8 }}>
         <div className="who">{label ?? (who === 'depot' ? 'Night log' : `${c.name}, ${c.role}`)}</div>
         <p className="bubble"><Gloss text={text} /></p>
+        {more?.map((m, k) => <p key={k} className="bubble" style={{ animation: 'rise 250ms both' }}><Gloss text={m} /></p>)}
       </div>
     </div>
   );
