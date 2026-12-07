@@ -37,4 +37,6 @@ export const factsMonitor: FactRow[] = [
   { id: 'F29', claim: 'In the Explainable AI methods table, Sampled Shapley is listed for classification and regression on tabular data; integrated gradients for tabular data and image classification; XRAI for image classification.', source: 'https://docs.cloud.google.com/vertex-ai/docs/explainable-ai/overview', checked: '2026-12-07' },
   // Agent evaluation (gen AI evaluation incidents)
   { id: 'F28', claim: 'The Gen AI evaluation service evaluates agents two ways: the final response, and the trajectory, the sequence of tool calls it took. Exact match needs the same calls in the same order as a reference; in order match allows extra calls; any order match ignores order. Single tool use checks only whether one named tool was called, and needs no reference.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-agents', checked: d },
+  // Model Armor de-identification (guard exam cases)
+  { id: 'F30', claim: 'Model Armor\'s Sensitive Data Protection screening has a basic mode, inspection only, and an advanced mode that supports both inspection and de-identification, so sensitive elements can be transformed, tokenized or redacted.', source: 'https://docs.cloud.google.com/model-armor/overview', checked: '2026-12-07' },
 ];

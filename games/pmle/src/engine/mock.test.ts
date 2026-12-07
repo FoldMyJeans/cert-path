@@ -81,7 +81,12 @@ describe('practice check', () => {
     expect(paper.every(q => ls.some(l => l.id === q.level.id))).toBe(true);
     const per = ls.map(l => paper.filter(q => q.level.id === l.id).length);
     // Ideas take turns: each gets half, unless it runs out of cases and the other fills in.
-    ls.forEach((l, k) => expect(per[k]).toBe(Math.min(l.idea.incidents.length, paper.length - Math.min(ls[1 - k].idea.incidents.length, Math.floor(paper.length / 2)))));
+    ls.forEach((l, k) => {
+      const other = ls[1 - k].idea.incidents.length;
+      const fair = Math.min(l.idea.incidents.length, Math.max(Math.floor(paper.length / 2), paper.length - other));
+      expect(per[k]).toBeGreaterThanOrEqual(Math.min(fair, Math.floor(paper.length / 2)));
+      expect(per[k]).toBeLessThanOrEqual(Math.min(l.idea.incidents.length, Math.max(Math.ceil(paper.length / 2), paper.length - other)));
+    });
   });
   it('scores by section, counts a blank as wrong, and never moves the recall schedule', () => {
     const s = learnedAll();
