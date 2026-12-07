@@ -25,7 +25,7 @@ h1:focus { outline: none; }
 .top { display: flex; align-items: center; gap: 16px; padding: 16px clamp(16px, 3vw, 40px); max-width: 1400px; margin: 0 auto; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0; }
 .top .grow { flex: 1; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--body); }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 12px; line-height: 18px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--body); }
 .iconbtn { width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); }
 .iconbtn:hover { background: #EDF0F4; }
 .wrap { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) 48px; }
@@ -59,6 +59,8 @@ h1:focus { outline: none; }
 .play > .stage { position: sticky; top: 12px; }
 .play.homeplay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; min-height: 68vh; }
 .play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); }
+/* The pipeline stays in view while the player picks parts, so every pick is seen to change it. */
+@media (min-width: 900px) and (min-height: 760px) { .launchdiag { position: sticky; top: 8px; z-index: 2; } }
 @media (max-width: 1023px) {
   .play, .play.launchplay, .play.homeplay { grid-template-columns: minmax(0, 1fr); }
   .play.homeplay { min-height: 0; }
@@ -177,7 +179,7 @@ svg[data-still] .node { transition: none; }
 .bill { font-variant-numeric: tabular-nums; }
 /* The results chart keeps readable labels on phones and scrolls sideways instead of shrinking. */
 .chartscroll { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; }
-.chartscroll > svg { min-width: 600px; }
+.chartscroll > svg { min-width: 480px; }
 
 /* Dialog */
 dialog { border: 0; border-radius: 24px; padding: 0; max-width: min(640px, calc(100vw - 32px)); width: 100%; box-shadow: 0 20px 60px rgba(22, 24, 29, 0.25); }

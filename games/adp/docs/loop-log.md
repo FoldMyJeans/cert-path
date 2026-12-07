@@ -60,3 +60,6 @@ Weakest: smoothness and accuracy. Three judges caught the same critical bug. If 
 Played: cleaning in the bad order shows 12.1 in both places, then 13.2 after the copy goes. The ask step shows 2,120 with the reason.
 All five round 0 reports are in; their 31 open findings are ranked in `docs/backlog.md`. The lowest scores are the core loop (GD 5), motion and visual (VD 5), and smoothness (P22 3, from the error overlays).
 
+
+### Loop 5: the launch chart reads whole (2026-12-06)
+Weakest: visual (VD 5). The result chart is the demo's money shot, and it cut its own lane labels to "eeks of rides missing" because they sat in a 132 px margin. Labels now sit above each lane, the plot uses the full width, and a stack of dots that would run past the right edge grows leftwards instead. The chart's minimum width is down from 600 to 480 px. Two more fixes: the "Ask yourself" question hides once a result is in, and the launch diagram stays in view (sticky) on screens at least 900 by 760, so each pick is seen to change it. The twist pill wraps instead of overflowing its 32 px height. Played: the intake launch at par shows all four lane labels whole.

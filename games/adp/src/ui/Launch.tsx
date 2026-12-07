@@ -10,9 +10,10 @@ import { ShareDialog } from './Share';
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
-  const W = 680, H = 290, L = 132, R = 28, T = 16, B = 34;
+  // Lane labels sit above each lane, so no label is ever cut by a margin, whatever its length.
+  const W = 680, L = 16, R = 16, T = 8, B = 34, lh = 76;
+  const H = T + B + lanes.length * lh;
   const maxBill = Math.max(...sp.all.map(d => d.v.bill)) + 20;
-  const lh = (H - T - B) / lanes.length;
   const x = (b: number) => L + (b / maxBill) * (W - L - R);
   const stacks = new Map<string, number>();
   const dots = sp.all
@@ -23,7 +24,9 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       const key = `${lane}-${Math.round(x(d.v.bill) / 13)}`;
       const k = stacks.get(key) ?? 0;
       stacks.set(key, k + 1);
-      return { d, cx: x(d.v.bill) + Math.floor(k / 4) * 11, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
+      // A full stack grows sideways: rightwards, or leftwards when it would run past the edge.
+      const col = Math.floor(k / 4) * 11, bx = x(d.v.bill);
+      return { d, cx: bx + col > W - R - 6 ? bx - col : bx + col, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
     });
   const me = dots.find(d => d.mine);
   return (
@@ -32,7 +35,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
-          <text x={L - 10} y={T + i * lh + lh / 2 + 4} textAnchor="end" fontSize={13} fontWeight={650} fill="#3C4350">{l.label}</text>
+          <text x={L} y={T + i * lh + 15} fontSize={13} fontWeight={650} fill="#3C4350">{l.label}</text>
         </g>
       ))}
       {ticks(maxBill).map(v => (
@@ -158,7 +161,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
         </aside>
 
         <div className="stack">
-          <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+          <div className="launchdiag"><Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} /></div>
           <div className="card stack">
             <div className="slots" role="group" aria-label="Parts of the pipeline">
               {spec.columns.map(c => {
@@ -175,7 +178,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
               })}
             </div>
             {!unusedActive && (<>
-              {!change && spec.asks?.[active] && <div className="panel panel-info"><b>Ask yourself</b>{spec.asks[active]}</div>}
+              {!change && !result && spec.asks?.[active] && <div className="panel panel-info"><b>Ask yourself</b>{spec.asks[active]}</div>}
               <div className="opts" role="group" aria-label={col.title}>
                 {col.options.map(o => (
                   <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
