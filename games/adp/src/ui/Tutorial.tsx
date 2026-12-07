@@ -360,6 +360,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                     ['Data type', 'what a column may hold: numbers, text or times. N/A is text, so it does not fit a number column.'],
                     ['Cleaning', 'fixing records so the answers are true. Clean before you count.'],
                   ]} />
+                  <p className="small" style={{ margin: 0 }}>Eight rows, so you cleaned them by hand before loading. At Tycho's full size, in the Intake, every row loads first and SQL cleans them inside BigQuery.</p>
                   <p className="lead">The same two fixes ran on the whole month. Cleaned, November had <b>39,870</b> rides. Now all three counts make sense:</p>
                   <ul className="reconcile">
                     <li><b>The app, 44,010.</b> It counted every copy the docks resent.</li>
