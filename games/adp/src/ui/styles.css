@@ -370,3 +370,7 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 .coach-by { display: inline-block; text-decoration: none; color: var(--body); font-weight: 500; }
 /* The tour's pipeline is a long chain that stacks at most widths: what it just made (record, grid, chart) shows above it. */
 .tour-pipe { order: 1; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 800; }
+.skip:focus { top: 12px; }
+main:focus { outline: none; }
+.phrase[aria-pressed='true'] { outline: 2px solid var(--blue); outline-offset: 1px; font-weight: 800; }

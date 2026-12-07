@@ -169,7 +169,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
         </aside>
 
         <div className="stack">
-          <div className="launchdiag"><Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} /></div>
+          <div className="launchdiag"><Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={`${spec.diagramLabel.replace(/ Dashed parts are not picked yet\.$/, '')} ${spec.columns.map(c => `${c.title}: ${c.options.find(o => o.id === picks[c.key])?.short ?? 'not picked yet'}`).join('. ')}.`} version={result ? `r${record.tries}` : 'build'} /></div>
           <div className="card stack">
             <div className="slots" role="group" aria-label="Parts of the pipeline">
               {spec.columns.map(c => {
@@ -220,9 +220,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
               <div className="row">
-                {result.passed === total && !change && <button type="button" className="btn btn-primary" onClick={() => setShare(true)}>Share</button>}
-                {!result.par && <button type="button" className={result.passed === total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === total ? 'Go for par' : 'Improve'}</button>}
-                <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
+                {/* The next step leads; sharing is there, never first. */}
+                {!result.par && <button type="button" className="btn btn-primary" onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === total ? 'Go for par' : 'Improve'}</button>}
+                <button type="button" className={result.par ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
+                {result.passed === total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share</button>}
               </div>
             </div>
           )}

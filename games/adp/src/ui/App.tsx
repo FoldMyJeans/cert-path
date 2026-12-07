@@ -144,7 +144,8 @@ export function App() {
 
   const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'hearing';
   return (
-    <MotionProvider pref={s.motion}>
+    <MotionProvider pref={s.motion} screen={route}>
+      <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the game</a>
       <header className="top">
         <button type="button" className="brand" onClick={() => go(s.onboarded ? 'path' : '')} aria-label="Tycho, home"><Logo />tycho</button>
         <span className="grow" />
@@ -152,7 +153,7 @@ export function App() {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
         </button>}
       </header>
-      <main>{screen}</main>
+      <main id="main" tabIndex={-1}>{screen}</main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. {account.shown && account.user ? 'Progress is kept in this browser and in your Tycho account.' : 'Progress is kept in this browser.'}{/\/adp\/(index\.html)?$/.test(location.pathname) && <> <a href="../">All Tycho games</a></>}</footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); save(f, true); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}

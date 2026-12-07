@@ -247,7 +247,18 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 36: the tour shows what it made, above the fold
+### Loop 37: accessibility and honest end states
+
+From round 1 (fable findings 6, 7 and 8):
+- The launch diagram's label named nothing and said "Dashed parts are not picked yet" even when all were picked; it now reads each part and what is picked for it.
+- The status line kept the last screen's news (a launch result read out on the path); it clears whenever the screen changes.
+- A skip link ("Skip to the game") moves focus to the main region.
+- Picked clue phrases had only a thin underline; they now carry an outline and bold weight too.
+- After a full launch, Share led the row. The next step now leads (Go for par, or Back to the path at par); Share sits last, quiet.
+- A level's end said "It held" after a missed first run. It now says "Running, after a miss" and that the idea comes back soon as an incident.
+- Checked in the browser: launch label, skip link focus, empty status on arrival.
+
+## Loop 36: the tour shows what it made, above the fold
 
 - Weakest: smoothness (6, fable). CRITICAL (fable): at 1024 by 768 the tour's pipeline stacks into a tall column of five boxes and the ride record, file grid, schema and chart land under it, so a hurried player presses Continue without seeing data.
 - Cause: the six box chain only fits side by side above about 1,600 px wide, so it stacks at most widths.

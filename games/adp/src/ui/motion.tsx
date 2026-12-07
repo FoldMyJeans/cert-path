@@ -4,7 +4,7 @@ import type { MotionPref } from '../engine/game';
 interface Ctx { reduced: boolean; announce: (text: string) => void }
 const MotionCtx = createContext<Ctx>({ reduced: false, announce: () => {} });
 
-export function MotionProvider({ pref, children }: { pref: MotionPref; children: ReactNode }) {
+export function MotionProvider({ pref, children, screen }: { pref: MotionPref; children: ReactNode; /** Changes with the screen: the status line clears, so it never reads out the last screen's news. */ screen?: string }) {
   const [system, setSystem] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [msg, setMsg] = useState('');
   useEffect(() => {
@@ -16,6 +16,7 @@ export function MotionProvider({ pref, children }: { pref: MotionPref; children:
   }, []);
   const reduced = pref === 'reduced' || (pref === 'system' && system);
   useEffect(() => { document.documentElement.dataset.motion = reduced ? 'reduced' : 'full'; }, [reduced]);
+  useEffect(() => { setMsg(''); }, [screen]);
   // Clearing first makes a repeated message announce again.
   const announce = useCallback((text: string) => { setMsg(''); setTimeout(() => setMsg(text), 30); }, []);
   return (
