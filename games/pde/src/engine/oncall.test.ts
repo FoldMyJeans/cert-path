@@ -93,3 +93,49 @@ describe('unit gates', () => {
     expect(unitOpen(s, course, 'analyze')).toBe(true);
   });
 });
+
+describe('once a day', () => {
+  it('an idea answered today leaves the queue until tomorrow, even after a failed launch brings it forward', async () => {
+    const { launch } = await import('./game');
+    const t = new Date('2026-12-01T09:00:00');
+    let s: GameState = { ...fresh(), onboarded: true };
+    for (const l of ingest.levels) s = finishLevel(s, t, l.id, l.idea.id, true, 2, 2, 4);
+    // A first launch with the job on the wrong subscription and too much access: it fails, ideas come back.
+    const bad = Object.fromEntries(ingest.launch.columns.map(c => [c.key, c.options[0].id]));
+    s = launch(s, ingest, new Date('2026-12-03T10:00:00'), bad).state;
+    const later = new Date('2026-12-03T11:00:00');
+    const first = onCallQueue(s, course, later);
+    expect(first.length).toBeGreaterThan(0);
+    for (const c of first) s = answerIncident(s, later, c.memory.ideaId, c.variant.id, true, 'sure');
+    expect(onCallQueue(s, course, new Date('2026-12-03T12:00:00'))).toEqual([]);
+  });
+
+  it('a launch on the day an idea was learned sends it back tomorrow, not today', async () => {
+    const { launch } = await import('./game');
+    const t = new Date('2026-12-01T09:00:00');
+    let s: GameState = { ...fresh(), onboarded: true };
+    for (const l of ingest.levels) s = finishLevel(s, t, l.id, l.idea.id, true, 2, 2, 4);
+    const bad = Object.fromEntries(ingest.launch.columns.map(c => [c.key, c.options[0].id]));
+    s = launch(s, ingest, new Date('2026-12-01T10:00:00'), bad).state;
+    expect(onCallQueue(s, course, new Date('2026-12-01T11:00:00'))).toEqual([]);
+    expect(onCallQueue(s, course, new Date('2026-12-02T08:00:00')).length).toBeGreaterThan(0);
+  });
+
+  it('a miss on something new waits for tomorrow instead of serving the next new thing today', () => {
+    const t = new Date('2026-12-01T09:00:00');
+    let s: GameState = { ...fresh(), onboarded: true };
+    for (const l of ingest.levels) s = finishLevel(s, t, l.id, l.idea.id, true, 2, 2, 4);
+    const day = new Date('2026-12-09T10:00:00');
+    let served = 0;
+    for (let k = 0; k < 6; k++) {
+      const q = onCallQueue(s, course, day);
+      if (!q.length) break;
+      served++;
+      s = answerIncident(s, day, q[0].memory.ideaId, q[0].variant.id, false, 'sure');
+    }
+    // Each idea at most once that day.
+    const ids = s.events.filter(e => e.kind === 'incident').map(e => e.data?.ideaId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(served).toBeLessThanOrEqual(ingest.levels.length);
+  });
+});

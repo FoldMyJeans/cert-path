@@ -113,6 +113,25 @@ export interface Score {
   safeScored: boolean;
 }
 
+/**
+ * Ideas a failed design got wrong: the slots whose pick no passing design shares, and the ideas they test.
+ * Empty when the design passes all four.
+ */
+export function missedIdeas(spec: LaunchSpec, sp: Space, raw: Picks): string[] {
+  const p = normalise(spec, raw);
+  if (score(spec, sp, p).passed === 4) return [];
+  const off = new Set(spec.unused?.(p) ?? []);
+  const out: string[] = [];
+  for (const c of spec.columns) {
+    if (!c.ideas || off.has(c.key)) continue;
+    if (sp.best.some(d => d.p[c.key] === p[c.key])) continue;
+    // A wrong pick can name the idea it misses more narrowly than its column does.
+    const o = c.options.find(x => x.id === p[c.key]);
+    for (const i of o?.ideas ?? c.ideas) if (!out.includes(i)) out.push(i);
+  }
+  return out;
+}
+
 /** How a bill reads in a sentence: "a month", or "in the first month" when it holds one-off costs. */
 export const per = (spec: LaunchSpec) => (spec.oneOff ? 'in the first month' : 'a month');
 
@@ -125,7 +144,8 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   let cheapWhy: string;
   if (!works) cheapWhy = `${usd(v.bill)} ${per(spec)}. Not scored until the job and Dana pass.`;
   else if (!within) cheapWhy = `${usd(v.bill)} ${per(spec)}, over the ${usd(spec.budget)} budget.`;
-  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
+  else if (v.bill <= sp.par && v.safe && v.safeScored !== false) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
+  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. The cheapest design that passes all four costs ${usd(sp.par)}.`;
   else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. A design that passes all four costs ${usd(v.bill - sp.par)} less.`;
   const safeScored = v.safeScored !== false;
   const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe && safeScored];

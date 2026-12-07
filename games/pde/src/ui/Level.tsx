@@ -5,6 +5,7 @@ import { AttemptBeat, ClueBeat, IncidentBeat, Speech, whyNow } from './Beats';
 import { CoachSayItBack } from './Coach';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
+import { useMotion } from './motion';
 import { define } from '../content/glossary';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
@@ -34,6 +35,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
+  // Each step starts with an empty status region, so the last step's announcement is not read again.
+  const { announce } = useMotion();
+  useEffect(() => { announce(''); }, [beat, announce]);
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
   const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };

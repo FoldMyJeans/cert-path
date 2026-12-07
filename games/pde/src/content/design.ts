@@ -183,10 +183,10 @@ const pii: Idea = {
   clue: {
     scenario: 'Tycho Media sends listener comments to a sentiment vendor. Listeners sometimes type email addresses into them, and [[noemail]]. The vendor [[needs]]. The comments [[lure]], and [[volume]].',
     phrases: [
-      { id: 'noemail', text: 'no email address may ever reach the vendor', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
+      { id: 'noemail', text: 'the vendor\'s contract bars it from holding personal data', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
       { id: 'needs', text: 'needs every word around them', owner: 'job', why: 'Blocking the column would lose the wording. De-identify just the addresses.' },
       { id: 'lure', text: 'sit in one BigQuery column', owner: null, why: 'A policy tag could lock that column, but it hides the wording along with the addresses.' },
-      { id: 'volume', text: 'about 2 million arrive a month', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
+      { id: 'volume', text: 'about 2 million arrive a month, every one to be scored', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
     ],
     verdict: 'Sensitive Data Protection de-identification of the email addresses in the text.',
   },
@@ -280,7 +280,7 @@ const migrate: Idea = {
     phrases: [
       { id: 'size', text: '80 TB', owner: 'job', why: 'A lot of data for a small link: bandwidth will decide.' },
       { id: 'link', text: 'only internet link is 50 Mbps', owner: 'job', why: '80 TB at 50 Mbps takes about five months at full speed, far past the one week line.' },
-      { id: 'deadline', text: 'must land within 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
+      { id: 'deadline', text: 'is due in 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
       { id: 'lure', text: 'can copy straight from the office\'s file servers', owner: null, why: 'It can, with transfer agents on the office machines, but at 50 Mbps it would still take about five months.' },
       { id: 'files', text: 'about 4 million files', owner: null, why: 'File count slows any copy a little. The link speed is what rules the network out.' },
     ],
@@ -346,7 +346,7 @@ const govern: Idea = {
       correct: 'profile', why: 'Data profiling reports statistics such as null percentages, uniqueness and value distributions for each column.' },
   ],
   clue: {
-    scenario: 'Tycho Retail has 2,000 tables across 60 projects, and analysts [[find]]. They [[official]]. Three teams [[meaning]]. Every table [[lure]], and most [[nightly]].',
+    scenario: 'Tycho Market has 2,000 tables across 60 projects, and analysts [[find]]. They [[official]]. Three teams [[meaning]]. Every table [[lure]], and most [[nightly]].',
     phrases: [
       { id: 'find', text: 'must find any table in minutes, not days', owner: 'dana', why: 'One search across all 60 projects: Knowledge Catalog.' },
       { id: 'official', text: 'cannot tell which of five sales tables is official', owner: 'job', why: 'An aspect in the catalog marks the official table and its owner.' },
@@ -401,20 +401,20 @@ const launch: LaunchSpec = {
   budget: 5500,
   oneOff: true,
   columns: [
-    { key: 'move', title: 'Move the card history to Cloud Storage, then load it', options: [
+    { key: 'move', title: 'Move the card history to Cloud Storage, then load it', ideas: ['migrate'], options: [
       { id: 'cp', name: 'Copy with gcloud storage from one admin\'s desktop, over the office\'s 100 Mbps line', short: 'Desktop copy', desc: 'No setup. One machine, one slow line.', cost: 0, managed: 1 },
       { id: 'sts', name: 'Storage Transfer Service for on-premises data, over the Interconnect', short: 'Storage Transfer', desc: 'Agents in the data centre push over the 10 Gbps link. Billed per GB.', cost: 3750, managed: 3 },
       { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 2100, managed: 2 } ] },
-    { key: 'sync', title: 'Feed the live payments', options: [
+    { key: 'sync', title: 'Feed the live payments', ideas: ['migrate'], options: [
       { id: 'nightly', name: 'A nightly export to Cloud Storage, then a load job', short: 'Nightly load', desc: 'One batch a night.', cost: 20, managed: 1 },
       { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous, straight into tables.', cost: 400, managed: 2 },
       { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job into BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, landing as files first.', cost: 650, managed: 1 },
       { id: 'dms', name: 'Database Migration Service, continuous replication', short: 'Migration Service', desc: 'Keeps a copy of the database in step.', cost: 250, managed: 3 } ] },
-    { key: 'keys', title: 'Encryption keys', options: [
+    { key: 'keys', title: 'Encryption keys', ideas: ['keys'], options: [
       { id: 'default', name: 'Default encryption at rest', short: 'Google-managed keys', desc: 'Encrypted, keys held by Google.', cost: 0, managed: 3 },
       { id: 'cmek', name: 'CMEK in Cloud KMS, the datasets\' default key', short: 'CMEK', desc: 'The bank rotates and can disable them.', cost: 30, managed: 2 },
       { id: 'ekm', name: 'Cloud External Key Manager, keys at a partner', short: 'External keys', desc: 'Key material never stored in Google Cloud.', cost: 700, managed: 1 } ] },
-    { key: 'pii', title: 'Card numbers in the notes', options: [
+    { key: 'pii', title: 'Card numbers in the notes', ideas: ['pii'], options: [
       { id: 'none', name: 'Trust analysts not to look', short: 'Notes as typed', desc: 'Nothing changes.', cost: 0, managed: 1 },
       { id: 'deid', name: 'Sensitive Data Protection de-identifies card numbers as the notes load', short: 'De-identified notes', desc: 'Card numbers replaced, the words kept.', cost: 300, managed: 2 },
       { id: 'remote', name: 'Sensitive Data Protection through a BigQuery remote function, at query time', short: 'De-identified at query', desc: 'Raw notes stored; every query result is cleaned.', cost: 600, managed: 1 },
@@ -434,7 +434,7 @@ const launch: LaunchSpec = {
     if (p.move === 'cp') { fast = false; fastWhy = 'At 100 Mbps, 300 TB takes about nine months, even at full speed.'; }
     else if (p.move === 'appliance') { fast = false; fastWhy = 'The appliance is the cheaper route, but it takes weeks: up to 25 days to fill and ship it, then about 10 business days to load. The deadline is two weeks.'; }
     else if (p.sync === 'nightly') { fast = false; fastWhy = 'A nightly load leaves each payment up to a day behind.'; }
-    else if (p.sync === 'dms') fastWhy = 'History moves in days. The payments copy is current, but in Cloud SQL.';
+    else if (p.sync === 'dms') { fast = false; fastWhy = 'History moves in days, but the payments copy is in Cloud SQL. No payment reaches BigQuery, within the hour or ever.'; }
     let safe = true;
     let safeWhy = 'The bank holds the keys, and analysts never see a card number.';
     if (p.keys === 'default') { safe = false; safeWhy = 'Default encryption leaves the keys with Google. The regulator wants the bank to control them.'; }

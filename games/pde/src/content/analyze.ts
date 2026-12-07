@@ -77,11 +77,11 @@ const matview: Idea = {
       correct: 'biengine', why: 'BI Engine holds the data in memory and speeds up most dashboard queries, whatever their shape. A materialized view helps one query shape.' },
   ],
   clue: {
-    scenario: 'Tycho Play\'s live leaderboard shows the all-time top score per country. [[viewers]], and [[arrive]]. It must [[fresh]]. The scores table is [[bydate]], and analysts [[lure]].',
+    scenario: 'Tycho Play\'s live leaderboard shows the all-time top score per country. [[viewers]], and [[arrive]]. It [[fresh]]. The scores table is [[bydate]], and analysts [[lure]].',
     phrases: [
       { id: 'viewers', text: '50,000 players reload it all day', owner: 'priya', why: 'The same query runs again and again. Reading the whole scores table each time is what costs.' },
       { id: 'arrive', text: 'new scores arrive every second', owner: 'job', why: 'The table always changes, so the query cache never helps.' },
-      { id: 'fresh', text: 'never be more than 5 minutes behind', owner: 'dana', why: 'That rules out a table refilled every hour.' },
+      { id: 'fresh', text: 'loses viewers once a score is 5 minutes old', owner: 'dana', why: 'That rules out a table refilled every hour.' },
       { id: 'bydate', text: 'partitioned by day', owner: null, why: 'Partitions help a query that filters on a few days. An all-time top score still reads every day.' },
       { id: 'lure', text: 'already fill a daily summary table with a scheduled query', owner: null, why: 'That suits their daily summary. A table filled on a schedule is only as fresh as its last run.' },
     ],
@@ -175,9 +175,9 @@ const rowsec: Idea = {
   clue: {
     scenario: 'Tycho Travel opens its bookings table to [[count]]. Each hotel [[ownrows]]. Hotel staff [[sql]]. The data team [[lure]].',
     phrases: [
-      { id: 'ownrows', text: 'must never see another hotel\'s bookings', owner: 'theo', why: 'Rows filtered by who is asking: a row-level access policy per hotel.' },
+      { id: 'ownrows', text: 'signed a contract that keeps its bookings from rival hotels', owner: 'theo', why: 'Rows filtered by who is asking: a row-level access policy per hotel.' },
       { id: 'sql', text: 'write their own SQL in their own tools', owner: 'job', why: 'A filter in a view guards only queries sent through the view. Here the table itself must filter.' },
-      { id: 'count', text: '300 partner hotels', owner: null, why: 'A table holds up to 400 row-level access policies, and one view could serve 300 too. The count does not choose.' },
+      { id: 'count', text: '300 partner hotels, and every one must get in', owner: null, why: 'A table holds up to 400 row-level access policies, and one view could serve 300 too. The count does not choose.' },
       { id: 'lure', text: 'must reload the table every hour', owner: null, why: 'How often the table loads does not change who sees which rows.' },
     ],
     verdict: 'A row-level access policy per hotel on the bookings table.',
@@ -384,19 +384,19 @@ const launch: LaunchSpec = {
   budget: 1000,
   // First and last options fail in every column, so no position is a winning habit.
   columns: [
-    { key: 'serve', title: 'Dashboard data', options: [
+    { key: 'serve', title: 'Dashboard data', ideas: ['matview'], options: [
       { id: 'raw', name: 'Query the parcels table on every load', short: 'Query parcels', desc: 'Each load reads today\'s scans.', cost: RAW, managed: 1 },
       { id: 'matview', name: 'A materialized view of on-time rate per shipper', short: 'Materialized view', desc: 'Kept ready, folds in new scans.', cost: 120, managed: 2 },
       { id: 'biengine', name: 'A BI Engine reservation on parcels', short: 'BI Engine', desc: 'Today\'s data in memory. On-demand, the part it serves bills no bytes.', cost: 760, managed: 2 },
       { id: 'scheduled', name: 'A scheduled query writing totals every hour', short: 'Hourly table', desc: 'A tiny table, rewritten each hour.', cost: 40, managed: 3 } ] },
-    { key: 'access', title: 'Who sees what', options: [
+    { key: 'access', title: 'Who sees what', ideas: ['rowsec'], options: [
       { id: 'rowpolicy', name: 'A row-level access policy per shipper on the data', short: 'Row policies', desc: '200 policies, shipper_id equals theirs.', cost: 0, breadth: 1, managed: 2 },
       { id: 'authview', name: 'One authorized view: rows where shipper matches SESSION_USER()', short: 'Authorized view', desc: 'Sits in its own dataset and joins a table of shipper emails. Shippers get BigQuery Job User and the view, never the data under it.', cost: 0, breadth: 1, managed: 1 },
       { id: 'dashfilter', name: 'Data Viewer for every shipper, and a shipper filter on the report', short: 'Report filter', desc: 'The report starts filtered to the shipper.', cost: 0, breadth: 3, managed: 3 } ] },
-    { key: 'creds', title: 'Report credentials', options: [
+    { key: 'creds', title: 'Report credentials', ideas: ['rowsec'], options: [
       { id: 'owner', name: 'Owner\'s Credentials', short: 'as the owner', desc: 'Every query runs as the report\'s owner.', cost: 0, managed: 3 },
       { id: 'viewer', name: 'Viewer\'s Credentials', short: 'as each viewer', desc: 'Every query runs as the shipper looking.', cost: 0, managed: 1 } ] },
-    { key: 'flags', title: 'Late flags', options: [
+    { key: 'flags', title: 'Late flags', ideas: ['bqml'], options: [
       { id: 'custom', name: 'Custom training on Agent Platform, with an always-on endpoint', short: 'Custom model', desc: 'Your own PyTorch model, served all day.', cost: 600, managed: 1 },
       { id: 'bqml', name: 'BigQuery ML logistic regression, retrained monthly', short: 'BigQuery ML', desc: 'CREATE MODEL and ML.PREDICT in SQL.', cost: 80, managed: 2 },
       { id: 'forecast', name: 'BigQuery ML ARIMA_PLUS forecast', short: 'ARIMA_PLUS', desc: 'Forecasts daily parcel counts.', cost: 40, managed: 3 } ] },

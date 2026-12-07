@@ -148,7 +148,7 @@ const cluster: Idea = {
   clue: {
     scenario: 'Tycho Market\'s orders table [[bydate]], and grows 30 GB a day. Support agents [[onecust]]. Finance [[cap]]. The customer_id column [[lure]], and orders [[keep]].',
     phrases: [
-      { id: 'bydate', text: 'must stay partitioned by order date for the daily report', owner: 'job', why: 'A table has one partition column, and date keeps it. Any more skipping has to happen inside each day.' },
+      { id: 'bydate', text: 'is partitioned by order date, which the daily report relies on', owner: 'job', why: 'A table has one partition column, and date keeps it. Any more skipping has to happen inside each day.' },
       { id: 'onecust', text: 'look up one customer on one day, 8,000 times a day', owner: 'job', why: 'A filter on customer_id inside one day: clustering by customer_id lets BigQuery skip the blocks of every other customer.' },
       { id: 'cap', text: 'wants each lookup to read a sliver of the day, not all 30 GB', owner: 'priya', why: 'Today each lookup reads the whole day. Clustered blocks cut that to the few that hold the customer.' },
       { id: 'lure', text: 'is an integer', owner: null, why: 'An integer column can be partitioned by ranges, but a table gets one partition column, and the daily report needs date.' },
@@ -274,7 +274,7 @@ const lookups: Idea = {
     phrases: [
       { id: 'fast', text: 'in under 10 ms', owner: 'dana', why: 'Single digit milliseconds rules out BigQuery and points to a key lookup store.' },
       { id: 'rate', text: 'at 200,000 a second', owner: 'job', why: 'Writes this fast need a store that scales out. Bigtable adds nodes for capacity.' },
-      { id: 'nojoin', text: 'No read ever joins or spans two rows', owner: 'job', why: 'One key in, one row out. Spanner\'s strength is transactions across rows, and paying for it here buys nothing.' },
+      { id: 'nojoin', text: 'Each read fetches one player\'s row by its key', owner: 'job', why: 'One key in, one row out. Spanner\'s strength is transactions across rows, and paying for it here buys nothing.' },
       { id: 'countries', text: 'in 40 countries', owner: null, why: 'Global reach tempts toward Spanner, but nothing here is a transaction. Bigtable can replicate across regions too.' },
       { id: 'nightly', text: 'must be summed in BigQuery each night', owner: null, why: 'That nightly sum is a separate analytics job. The profile still needs one row back in milliseconds.' },
     ],
@@ -376,7 +376,7 @@ const lifecycle: Idea = {
       correct: 'lock', why: 'A bucket retention policy blocks deleting or replacing objects until they reach the retention period. Bucket Lock makes the policy permanent: it can be lengthened, never shortened or removed.' },
   ],
   clue: {
-    scenario: 'Tycho Retail keeps till receipts in BigQuery, partitioned by sale date. The legal policy: [[policy]]. The yearly report [[yearly]]. Days older than 2 years [[lure]], and they [[longterm]].',
+    scenario: 'Tycho Market keeps till receipts in BigQuery, partitioned by sale date. The legal policy: [[policy]]. The yearly report [[yearly]]. Days older than 2 years [[lure]], and they [[longterm]].',
     phrases: [
       { id: 'policy', text: 'delete each day 3 years after its date, with no exceptions', owner: 'theo', why: 'Partition expiration drops each daily partition at a set age, by itself, every day.' },
       { id: 'yearly', text: 'must compare all 3 years in BigQuery', owner: 'job', why: 'Every day up to 3 years old must stay queryable in the table, so nothing moves out to files. The table itself must drop each day on time.' },
@@ -433,18 +433,18 @@ const launch: LaunchSpec = {
   budget: 950,
   // First and last options fail in every column, so no position is a winning habit.
   columns: [
-    { key: 'layout', title: 'History table', options: [
-      { id: 'parcel', name: 'Partition by parcel id ranges', short: 'By parcel id', desc: 'Support lookups read one range. Anything by date reads the whole table.', cost: 700, managed: 1 },
-      { id: 'date', name: 'Partition by scan date', short: 'By scan date', desc: 'Reports read only their days. A parcel lookup reads whole days.', cost: 160, managed: 2 },
+    { key: 'layout', title: 'History table', ideas: ['partition', 'cluster'], options: [
+      { id: 'parcel', name: 'Partition by parcel id ranges', short: 'By parcel id', desc: 'Support lookups read one range. Anything by date reads the whole table.', cost: 700, managed: 1, ideas: ['partition'] },
+      { id: 'date', name: 'Partition by scan date', short: 'By scan date', desc: 'Reports read only their days. A parcel lookup reads whole days.', cost: 160, managed: 2, ideas: ['cluster'] },
       { id: 'dateclust', name: 'Partition by scan date, cluster by parcel id', short: 'By date, then parcel', desc: 'Reports read their days; a parcel lookup reads a few blocks of each.', cost: 60, managed: 2 },
       { id: 'none', name: 'One table, no partitions', short: 'No partitions', desc: 'Every query reads all of it.', cost: 900, managed: 3 } ] },
-    { key: 'store', title: 'Latest scans', options: [
+    { key: 'store', title: 'Latest scans', ideas: ['lookups'], options: [
       { id: 'bq', name: 'BigQuery: query the history table', short: 'BigQuery', desc: 'No second database. Each check is a query job.', cost: 0, managed: 3 },
       { id: 'btgood', name: 'Bigtable, row key: parcel id, then reversed scan time', short: 'Bigtable, id first', desc: 'The newest scan sorts first: one short read per check. Six nodes.', cost: 600, managed: 2 },
       { id: 'spanner', name: 'Spanner, one region', short: 'Spanner', desc: 'Relational, strongly consistent, scales out.', cost: 900, managed: 2 },
       { id: 'bthot', name: 'Bigtable, row key: scan time, then parcel id', short: 'Bigtable, time first', desc: 'Rows sort by time. Six nodes.', cost: 600, managed: 2 },
       { id: 'sql', name: 'Cloud SQL for PostgreSQL, with an HA standby', short: 'Cloud SQL', desc: 'The largest machine, plus read replicas.', cost: 850, managed: 1 } ] },
-    { key: 'old', title: 'Old scans', options: [
+    { key: 'old', title: 'Old scans', ideas: ['lifecycle'], options: [
       { id: 'keep', name: 'Keep everything in BigQuery', short: 'Keep all', desc: 'Days unchanged for 90 days drop to long-term storage pricing.', cost: 260, managed: 3 },
       { id: 'expire', name: 'Partition expiration: 730 days', short: 'Expire at 2 years', desc: 'Each day is deleted at 2 years old. Year two stays in BigQuery at the long-term storage price.', cost: 200, managed: 2 },
       { id: 'export', name: 'Move each day to Coldline at 1 year old', short: 'Coldline after 1 year', desc: 'A daily export job. A lifecycle rule deletes each file a year later. Year two is never read.', cost: 170, managed: 1 },

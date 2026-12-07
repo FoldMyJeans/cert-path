@@ -25,6 +25,6 @@ return {
     // Fixed file names, so a republish to the artifact host replaces files instead of piling up hashed copies.
     rollupOptions: { output: { entryFileNames: hub ? 'assets/hub.js' : 'assets/game.js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' } }
   },
-  test: { root: __dirname, environment: 'node', include: ['games/*/src/**/*.test.ts', 'shared/**/*.test.ts', 'hub/src/**/*.test.ts'] }
+  test: { root: __dirname, environment: 'node', include: ['games/*/src/**/*.test.ts', 'shared/**/*.test.{ts,tsx}', 'hub/src/**/*.test.ts'] }
 };
 });

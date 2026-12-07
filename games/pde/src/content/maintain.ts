@@ -128,7 +128,7 @@ const orchestrate: Idea = {
     phrases: [
       { id: 'steps', text: 'seven steps, each needing the one before', owner: 'job', why: 'Many steps across services, each waiting on the last: dependencies a DAG describes.' },
       { id: 'lands', text: 'lands any time from midnight to 5 am', owner: 'dana', why: 'A fixed start time either waits too long or starts too early. The run must start on the file itself.' },
-      { id: 'rerun', text: 'must be able to rerun any past night', owner: 'job', why: 'Each DAG run covers one date, and past dates rerun by clearing or backfilling them.' },
+      { id: 'rerun', text: 'ask for any past night to be run again, as it ran then', owner: 'job', why: 'Each DAG run covers one date, and past dates rerun by clearing or backfilling them.' },
       { id: 'spark', text: 'runs on Managed Service for Apache Spark', owner: null, why: 'A DAG and Workflows can both start a job there, so where a step runs does not pick the orchestrator.' },
       { id: 'lure', text: 'likes that Workflows costs nothing while idle', owner: null, why: 'True, and an Eventarc trigger could start Workflows when the file lands. But Workflows keeps no runs by date to rerun or backfill, and the auditors need that.' },
     ],
@@ -309,12 +309,12 @@ const monitor: Idea = {
       correct: 'drain', why: 'Drain stops reading and finishes processing buffered data before the job ends. Cancel stops at once and can lose data in flight.' },
   ],
   clue: {
-    scenario: 'Tycho Retail\'s loyalty job reads receipts-sub and posts points to the loyalty app\'s API. When that API slows, the job [[noerror]]. Shoppers expect points before they leave the store, so on-call [[within]]. The job [[lure]], and receipts arrive at [[rate]].',
+    scenario: 'Tycho Market\'s loyalty job reads receipts-sub and posts points to the loyalty app\'s API. When that API slows, the job [[noerror]]. Shoppers expect points before they leave the store, so on-call [[within]]. The job [[lure]], and receipts arrive at [[rate]].',
     phrases: [
       { id: 'noerror', text: 'falls behind without writing a single error', owner: 'job', why: 'No error means no log line to match. Watch the harm itself: the age of the oldest unacked receipt.' },
-      { id: 'within', text: 'must know within 10 minutes', owner: 'dana', why: 'Nobody watches a dashboard all day. An alerting policy finds someone.' },
+      { id: 'within', text: 'has 10 minutes to act', owner: 'dana', why: 'Nobody watches a dashboard all day. An alerting policy finds someone.' },
       { id: 'lure', text: 'already sends every error to Cloud Logging', owner: null, why: 'A log alert fires on a message in the logs. A slowdown writes none.' },
-      { id: 'rate', text: '400 a minute', owner: null, why: 'The rate sets how fast the backlog grows, not what to watch.' },
+      { id: 'rate', text: '400 a minute, and none may be lost', owner: null, why: 'The rate sets how fast the backlog grows, and Pub/Sub keeps unacked receipts. Neither says what to watch.' },
     ],
     verdict: 'An alerting policy on oldest unacked message age that notifies on-call.',
   },
@@ -439,20 +439,20 @@ const launch: LaunchSpec = {
   },
   budget: 3100,
   columns: [
-    { key: 'orch', title: 'Run the steps', options: [
+    { key: 'orch', title: 'Run the steps', ideas: ['orchestrate'], options: [
       { id: 'cron', name: 'Fixed times: Spark at 4:00, a scheduled query for invoices at 5:30', short: 'Fixed times', desc: 'Each step starts on the clock.', cost: 0, managed: 2 },
       { id: 'airflow', name: 'A DAG in Managed Service for Apache Airflow', short: 'Airflow DAG', desc: 'Tasks in order, with retries. The environment runs all month.', cost: 480, managed: 3 },
       { id: 'workflows', name: 'Workflows, started at 4:00 by Cloud Scheduler', short: 'Workflows', desc: 'Calls each step and waits for it to finish. Billed per step.', cost: 5, managed: 1 } ] },
-    { key: 'slots', title: 'Slots for the invoice build', options: [
+    { key: 'slots', title: 'Slots for the invoice build', ideas: ['capacity'], options: [
       { id: 'shared', name: 'Share the analysts\' reservation', short: 'Analysts\' slots', desc: 'Competes with whatever the analysts run.', cost: 0, managed: 1 },
       { id: 'own', name: 'Its own reservation: a 50-slot baseline, autoscaling to 300 while it runs', short: 'Own reservation', desc: 'A baseline nobody else takes. Autoscaled slots are added while it runs, when available.', cost: 2600, managed: 2 },
       { id: 'batch', name: 'Batch priority in the analysts\' reservation', short: 'Batch priority', desc: 'Starts when slots are idle.', cost: 0, managed: 1 },
       { id: 'bigbase', name: 'Its own reservation: a 300-slot baseline, always on', short: '300 slots always', desc: 'Never short of slots, billed every hour.', cost: 13100, managed: 3 } ] },
-    { key: 'watch', title: 'Who hears when it fails', options: [
+    { key: 'watch', title: 'Who hears when it fails', ideas: ['monitor'], options: [
       { id: 'dashboard', name: 'A Cloud Monitoring dashboard of the run', short: 'Dashboard', desc: 'Charts for whoever looks.', cost: 0, managed: 3 },
       { id: 'alert', name: 'An alerting policy: run failed, or no invoices by 5 am, notifies on-call', short: 'Alert to on-call', desc: 'Someone is notified at night.', cost: 0, managed: 2 },
       { id: 'none', name: 'Check the invoices in the morning', short: 'Morning check', desc: 'Someone looks at 8 am.', cost: 0, managed: 1 } ] },
-    { key: 'undo', title: 'Undo a bad night', options: [
+    { key: 'undo', title: 'Undo a bad night', ideas: ['recover'], options: [
       { id: 'tt2', name: 'Time travel window cut to 2 days', short: '2-day window', desc: 'On physical storage billing, less time travel storage to pay for.', cost: 0, managed: 1 },
       { id: 'tt7', name: 'The default 7 day time travel window', short: '7-day window', desc: 'Read any moment from the last 7 days.', cost: 10, managed: 2 },
       { id: 'snap', name: 'A table snapshot each night, kept 30 days', short: 'Nightly snapshots', desc: 'Read-only copies, billed for rows that later change.', cost: 40, managed: 3 } ] },

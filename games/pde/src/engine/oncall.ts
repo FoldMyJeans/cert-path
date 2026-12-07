@@ -2,7 +2,7 @@ import type { Course, IncidentVariant, Level } from './types';
 import { levelOfIdea, levelsOf } from './course';
 import type { GameEvent, GameState } from './game';
 import { gapDue, localDay, rec, variantFor } from './game';
-import { isDue, type Memory } from './recall';
+import { isDue, shownToday, tomorrow, type Memory } from './recall';
 import { isFresh } from '../content/teaching';
 import { DAY, dayOf, pace, parseDay, type PacePlan } from './exam';
 
@@ -78,18 +78,20 @@ export function onCallQueue(s: GameState, course: Course, now: Date): Call[] {
       .map(m => toCall(m, 'final'))
       .filter((c): c is Call => !!c);
   }
+  // An idea comes back at most once a day, here as at the start of a level.
   const due = s.memories
-    .filter(m => isDue(m, now))
+    .filter(m => isDue(m, now) && !shownToday(m, now))
     .sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due))
     .map(m => toCall(m, 'due'));
   // Then the new things due on their own clock, so a player who never misses still meets every one.
-  const gaps = s.memories.filter(m => gapDue(course, m, now)).map(m => toCall(m, 'due', true));
+  const gaps = s.memories.filter(m => gapDue(course, m, now) && !shownToday(m, now)).map(m => toCall(m, 'due', true));
   return [...due, ...gaps].filter((c): c is Call => !!c);
 }
 
 /** When the next idea falls due, for a quiet On call card. Null with nothing learned. */
 export function nextDue(s: GameState, now: Date): Date | null {
-  const later = s.memories.filter(m => !isDue(m, now)).map(m => new Date(m.card.due));
+  // A due idea already shown today waits for tomorrow.
+  const later = s.memories.filter(m => !isDue(m, now) || shownToday(m, now)).map(m => (isDue(m, now) ? tomorrow(now) : new Date(m.card.due)));
   if (!later.length) return null;
   return new Date(Math.min(...later.map(d => +d)));
 }

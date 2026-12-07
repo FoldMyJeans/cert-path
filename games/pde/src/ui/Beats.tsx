@@ -9,11 +9,6 @@ import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
 import { CoachWhy } from './Coach';
 
-const clock = (ms: number) => {
-  const s = Math.max(1, Math.round(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
 function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, tried = [] }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and wrong: shown as wrong and locked while the player picks again. */
@@ -49,6 +44,7 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
         );
       })}
       {!committed && terms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={terms.join(', ')} /></p>}
+      {!committed && <p className="small keyhint" aria-hidden="true">Keys: {ordered.slice(0, -1).map((_, i) => String.fromCharCode(65 + i)).join(', ')} or {String.fromCharCode(64 + ordered.length)} to pick, Enter to go on.</p>}
     </div>
   );
 }
@@ -110,8 +106,6 @@ export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: 
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
-  const t0 = useRef(Date.now());
-  const [took, setTook] = useState(0);
   const committed = conf !== null;
   const correct = pick === v.correct;
   const chosen = v.options.find(o => o.id === pick);
@@ -121,7 +115,6 @@ export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: 
   const commit = (c: Confidence) => {
     if (!pick) return;
     setConf(c);
-    setTook(Date.now() - t0.current);
     const ok = pick === v.correct;
     announce(ok ? `Resolved. ${chosen!.consequence}` : `Not this one. ${chosen!.consequence} The fix is: ${right.label}.`);
   };
@@ -161,7 +154,7 @@ export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: 
         {committed && (
           <div className="stack">
             {correct ? (
-              <div className="panel panel-good"><b>Resolved in {clock(took)}</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
+              <div className="panel panel-good"><b>Resolved</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
             ) : (
               <div className="panel panel-warn">
                 <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>
@@ -261,7 +254,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
             <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
             {!retrying && !showRight && (
               <div className="row">
-                <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); }}>Pick again</button>
+                <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); setTimeout(() => document.querySelector<HTMLElement>('.opts .opt:not([disabled])')?.focus(), 0); }}>Pick again</button>
                 <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
               </div>
             )}
@@ -325,7 +318,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
   const score = Math.max(0, found + ownersRight - extra);
   const check = () => {
     setChecked(true);
-    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} owners right${extra ? `, ${extra} detail picked` : ''}. ${clue.verdict}`);
+    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} ${ownersRight === 1 ? 'owner' : 'owners'} right${extra ? `, ${extra} detail picked` : ''}. ${clue.verdict}`);
   };
 
   const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
@@ -379,7 +372,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
           <>
             <div className={`panel ${score === total ? 'panel-good' : 'panel-warn'}`}>
               <b>{score} of {total} points.</b>
-              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{found ? (ownersRight === found ? ', and named every owner' : `, and named the owner of ${ownersRight}`) : ''}.{extra ? ` ${extra} ${extra > 1 ? 'picks were' : 'pick was'} only detail, minus ${extra}.` : ''}</span>
+              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{found ? (ownersRight === found ? ', and named every owner' : `, and named the owner of ${ownersRight}`) : ''}.{extra ? ` ${extra} ${extra > 1 ? 'picks do' : 'pick does'} not decide it, minus ${extra}.` : ''}</span>
               <Gloss text={clue.verdict} />
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
@@ -390,7 +383,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} <Gloss text={p.why} />
+                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : p.id === 'lure' ? 'sounds like it decides it, but it does not here.' : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} <Gloss text={p.why} />
                     </span>
                   </li>
                 );

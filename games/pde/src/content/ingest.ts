@@ -39,7 +39,8 @@ const fanout: Idea = {
     ],
     correct: 'own',
     runnerUp: 'instances',
-    why: 'Readers on one subscription share its messages, like cashiers sharing one queue. An app that needs everything needs its own subscription. More instances help one app keep up; they never give it another app\'s share.',
+    // Not a word on what more instances are good for: the very next step (Keep it) asks exactly that.
+    why: 'Readers on one subscription share its messages, like cashiers sharing one queue. An app that needs everything needs its own subscription. A second Rewards instance on orders-sub would only split the orders three ways.',
   },
   incidents: [
     { id: 'fanout-bank', from: 'ops', report: 'Tycho Bank: the fraud check and the statements service read payments-sub. Each sees about half the card payments.',
@@ -109,10 +110,10 @@ const fanout: Idea = {
   clue: {
     scenario: 'Tycho Travel publishes every booking to the bookings topic, and invoicing reads bookings-sub. A new fraud screen [[every]]. Invoicing [[invoices]]. The fraud team [[lure]]. Bookings arrive [[volume]].',
     phrases: [
-      { id: 'every', text: 'must check every booking, never a sample', owner: 'job', why: 'A screen that sees half the bookings misses half the fraud. It needs a full copy of the feed.' },
+      { id: 'every', text: 'needs a copy of each booking to score', owner: 'job', why: 'A screen that sees half the bookings misses half the fraud. It needs a full copy of the feed.' },
       { id: 'invoices', text: 'must still bill all of them', owner: 'job', why: 'Readers on bookings-sub share its messages. A second app there would take half of invoicing\'s bookings.' },
       { id: 'lure', text: 'plans to run its 4 instances on bookings-sub', owner: null, why: 'Instances on one subscription split its messages, so the screen and invoicing would each see a part. More instances help one app keep up; they never give it another app\'s share.' },
-      { id: 'volume', text: 'about as fast as invoicing reads them', owner: null, why: 'Speed decides how many screen instances to run, not whether the screen needs its own subscription.' },
+      { id: 'volume', text: 'about as fast as invoicing reads them, and none may wait', owner: null, why: 'Speed and waiting decide how many screen instances to run, not whether the screen needs its own subscription.' },
     ],
     verdict: 'A new subscription, fraud-sub, on the bookings topic.',
   },
@@ -145,7 +146,7 @@ const leastAccess: Idea = {
     ],
     correct: 'sub',
     runnerUp: 'subproj',
-    why: 'Reading needs pull and ack on one subscription. The same role on the project would reach every subscription. Pub/Sub Editor is for a job that must create its own subscription, for example one that reads straight from a topic.',
+    why: 'Reading needs pull and ack on one subscription. The same role on the project would reach every subscription. Pub/Sub Editor would also let it create and delete subscriptions, which it never does.',
   },
   incidents: [
     { id: 'access-bank', from: 'theo', report: 'A ticket for the statements job, which reads payments-sub, asks for Pub/Sub Admin on the project. Reason given: "so it never breaks".',
@@ -206,10 +207,10 @@ const leastAccess: Idea = {
   clue: {
     scenario: 'Tycho Health\'s new Dataflow job reads lab results from labs-sub. It [[reads]]. The same project holds [[other]]. The team [[lure]]. The job runs on [[workers]].',
     phrases: [
-      { id: 'reads', text: 'only pulls and acks, and never creates a subscription', owner: 'job', why: 'Pull and ack on one subscription that already exists is exactly Pub/Sub Subscriber on labs-sub. Nothing to create, so no Editor.' },
-      { id: 'other', text: 'patient-notes-sub, which this job must never read', owner: 'theo', why: 'Pub/Sub Subscriber on the project could pull from every subscription in it, the patient notes included. Grant on labs-sub alone.' },
+      { id: 'reads', text: 'pulls each result and acks it', owner: 'job', why: 'Pull and ack on one subscription that already exists is exactly Pub/Sub Subscriber on labs-sub. Nothing to create, so no Editor.' },
+      { id: 'other', text: 'patient-notes-sub, with doctors\' notes outside the lab team\'s remit', owner: 'theo', why: 'Pub/Sub Subscriber on the project could pull from every subscription in it, the patient notes included. Grant on labs-sub alone.' },
       { id: 'lure', text: 'asks for Pub/Sub Subscriber on the project, in case it reads more later', owner: null, why: 'That reaches every subscription today, patient-notes-sub included. Grant what the job reads now, and add a grant when a second subscription is real.' },
-      { id: 'workers', text: 'up to 40 workers', owner: null, why: 'Every worker runs as the job\'s one service account, so one grant on labs-sub covers all 40.' },
+      { id: 'workers', text: 'up to 40 workers, and every one must reach labs-sub', owner: null, why: 'Every worker runs as the job\'s one service account, so one grant on labs-sub covers all 40.' },
     ],
     verdict: 'Pub/Sub Subscriber on labs-sub, and nothing else in Pub/Sub.',
   },
@@ -232,8 +233,8 @@ const windows: Idea = {
       [e('pings', 'df', 3), e('df', 'map', 0, 'idle')]),
     options: [
       { id: 'sliding', label: 'Sliding windows: 1 minute long, a new one every 10 seconds',
-        consequence: 'Each ping lands in 6 windows. Every truck gets 6 overlapping averages a minute, and the map redraws each dot 6 times.',
-        sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '6 averages a minute per truck', 'warn'), n('map', 'Live map', 'each dot 6 times a minute', 'warn')], [e('pings', 'df', 3), e('df', 'map', 3, 'warn')]) },
+        consequence: 'Each ping lands in 6 windows. Every truck gets 6 overlapping averages a minute: 6 times the rows to write and draw, for the one average the map needs.',
+        sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '6 averages a minute per truck', 'warn'), n('map', 'Live map', '6 rows a minute per truck, not 1', 'bad')], [e('pings', 'df', 3), e('df', 'map', 3, 'bad')]) },
       { id: 'fixed', label: 'Fixed windows, 1 minute',
         consequence: 'Each truck gets one average per minute: 12 pings in, one dot out.',
         sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '1 average a minute per truck', 'good'), n('map', 'Live map', 'one dot per truck per minute', 'good')], [e('pings', 'df', 3), e('df', 'map', 2, 'good')]) },
@@ -302,12 +303,12 @@ const windows: Idea = {
       correct: 'global', why: 'Finished data has an end, so one global window is fine. The global window only fails on an endless stream.' },
   ],
   clue: {
-    scenario: 'Tycho Market\'s ops board shows failed checkouts [[perstore]], [[fast]]. Finance adds the minutes into a daily total, so [[once]]. Checkouts peak at [[rate]]. The old board drew [[lure]].',
+    scenario: 'Tycho Market\'s ops board shows failed checkouts [[perstore]], [[fast]]. Finance adds the minutes into a daily total, where [[once]]. Checkouts peak at [[rate]]. The old board drew [[lure]].',
     phrases: [
       { id: 'perstore', text: 'as one count per store per minute', owner: 'job', why: 'Key by store, one result per minute, no overlap: fixed one minute windows.' },
       { id: 'fast', text: 'within 10 seconds of each minute closing', owner: 'dana', why: 'Results must leave as each minute closes, so the job streams. An hourly batch would be an hour late.' },
-      { id: 'once', text: 'each checkout must land in one minute only', owner: 'job', why: 'Overlapping windows would put each checkout in several counts and inflate the daily total. Fixed windows count it once.' },
-      { id: 'rate', text: '600 a second', owner: null, why: 'The rate changes how many checkouts fill each window, not the window\'s shape.' },
+      { id: 'once', text: 'a checkout in two minutes would be counted twice', owner: 'job', why: 'Overlapping windows would put each checkout in several counts and inflate the daily total. Fixed windows count it once.' },
+      { id: 'rate', text: '600 a second, and the board must keep up with every one', owner: null, why: 'The rate changes how many checkouts fill each window, not the window\'s shape.' },
       { id: 'lure', text: 'a 5 minute rolling average, redrawn every minute', owner: null, why: 'That is sliding windows, and each checkout would land in 5 of them. This board wants each minute on its own.' },
     ],
     verdict: 'A streaming job: key by store, fixed one minute windows, count.',
@@ -382,9 +383,9 @@ const delivery: Idea = {
       correct: 'eo', why: 'BigQuery primary keys are not enforced. They help the planner; they never reject a row.' },
   ],
   clue: {
-    scenario: 'Tycho Market\'s gift card job writes [[rate]] to the balances table in BigQuery. [[never]], or a customer sees the wrong balance. Tycho [[fine]]. The same rows also feed [[lure]].',
+    scenario: 'Tycho Market\'s gift card job writes [[rate]] to the balances table in BigQuery. [[never]]. Tycho [[fine]]. The same rows also feed [[lure]].',
     phrases: [
-      { id: 'never', text: 'No top up may ever land twice', owner: 'job', why: 'Here a repeat is a real error, a wrong balance, not a redrawn dot. At-least-once is ruled out.' },
+      { id: 'never', text: 'A top up written twice shows the customer the wrong balance', owner: 'job', why: 'Here a repeat is a real error, a wrong balance, not a redrawn dot. At-least-once is ruled out.' },
       { id: 'fine', text: 'pays a regulator\'s fine for every wrong balance', owner: 'priya', why: 'Exactly-once costs a little more to run. One fine costs far more.' },
       { id: 'rate', text: '3,000 rows a second', owner: null, why: 'Both write methods handle this rate. Volume does not choose the guarantee.' },
       { id: 'lure', text: 'a fraud dashboard, where a repeat changes nothing', owner: null, why: 'The dashboard could live with at-least-once, but the balances cannot, and one write serves both. The strictest reader of the table decides.' },
@@ -411,9 +412,9 @@ function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
     { id: 'in', label: opt('in')?.short ?? 'Messages in', meter: opt('in') ? `$${opt('in')!.cost} a month` : 'not built', dashed: !opt('in') },
     ...(viaPubSub ? [] : [{ id: 'pings', label: 'Pub/Sub pings', meter: 'already running' }]),
     { id: 'billing', label: 'Billing', meter: v && shared ? 'half the pings' : 'every ping', tone: v ? (shared ? 'bad' as const : 'good' as const) : undefined },
-    { id: 'work', label: off.has('work') ? 'Nothing' : workOpt?.id === 'stream' ? 'Streaming job' : workOpt?.short ?? 'Work on it', meter: off.has('work') ? 'no job' : workMeter, dashed: !off.has('work') && !workOpt, tone: off.has('work') ? 'idle' : undefined },
-    { id: 'write', label: writeOff ? 'Built in' : opt('write')?.short ?? 'Write', meter: writeOff ? (p.in === 'direct' ? 'rows land raw' : 'the subscription writes') : opt('write') ? `$${opt('write')!.cost} a month` : 'not built', dashed: !writeOff && !opt('write'), tone: writeOff ? 'idle' : undefined },
-    { id: 'map', label: 'Live map', meter: v ? (v.job ? (v.fast ? `on time, ${v.lag}` : `late, ${v.lag}`) : 'empty') : 'waiting', tone: okTone(v?.job && v?.fast) },
+    { id: 'work', label: off.has('work') ? 'Nothing' : workOpt?.id === 'stream' ? 'Streaming job' : workOpt?.short ?? 'Work on it', meter: off.has('work') ? 'no job' : workMeter, dashed: !off.has('work') && !workOpt, tone: off.has('work') ? 'idle' : v && workOpt && v.job && !v.fast && Number.isFinite(v.lagSeconds) ? 'bad' : undefined },
+    { id: 'write', label: writeOff ? 'Built in' : opt('write')?.short ?? 'Write', meter: writeOff ? (p.in === 'direct' ? 'rows land raw' : 'the subscription writes') : opt('write') ? `$${opt('write')!.cost} a month` : 'not built', dashed: !writeOff && !opt('write'), tone: writeOff ? 'idle' : v?.twice ? 'bad' : undefined },
+    { id: 'map', label: 'Live map', meter: v ? (v.twice ? 'some pings twice' : v.job ? (v.fast ? `on time, ${v.lag}` : `late, ${v.lag}`) : 'empty') : 'waiting', tone: okTone(v?.job && v?.fast) },
   ];
   const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
   const src = viaPubSub ? 'in' : 'pings';
@@ -450,7 +451,7 @@ const launch: LaunchSpec = {
       { id: 'gcs', name: 'Files to Cloud Storage', short: 'Cloud Storage', desc: 'Each truck uploads a file of pings every hour.', cost: 5, managed: 1 },
       { id: 'pubsub', name: 'The pings topic in Pub/Sub', short: 'Pub/Sub', desc: 'Trucks already publish here and billing reads billing-sub. A second subscription adds its delivery cost.', cost: 40, managed: 2 },
       { id: 'direct', name: 'Straight into BigQuery with the Storage Write API (REST)', short: 'Straight to BigQuery', desc: 'Each truck writes each ping to a table. The API used to be called insertAll.', cost: 60, managed: 3 } ] },
-    { key: 'work', title: 'Work on it', options: [
+    { key: 'work', title: 'Work on it', ideas: ['fixed-windows'], options: [
       { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90, managed: 1 },
       { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table as one row. No Dataflow.', cost: 20, managed: 3 },
       { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One minute windows. You pay for its workers.', cost: 0, price: 'plus workers', managed: 2 } ] },
@@ -458,15 +459,15 @@ const launch: LaunchSpec = {
       { id: 'auto', name: 'Horizontal Autoscaling, 2 to 6 workers', short: 'Autoscaling 2 to 6', desc: 'Adds workers when a backlog builds, removes them when it clears.', cost: 240, managed: 3, breadth: 2 },
       { id: 'fixed2', name: '2 workers, always on', short: '2 workers', desc: 'Enough for normal hours.', cost: 140, managed: 1, breadth: 1 },
       { id: 'fixed6', name: '6 workers, always on', short: '6 workers', desc: 'Enough for rush hour. Mostly idle the rest of the day.', cost: 420, managed: 2, breadth: 3 } ] },
-    { key: 'write', title: 'Write to BigQuery', options: [
+    { key: 'write', title: 'Write to BigQuery', ideas: ['alo-vs-eo'], options: [
       { id: 'eo', name: 'Storage Write API, exactly-once', short: 'Exactly-once', desc: 'Each append checked against an offset. The job does more work.', cost: 60, managed: 3 },
       { id: 'load', name: 'Load job every hour', short: 'Hourly load', desc: 'Free on the shared slot pool. One load per hour.', cost: 0, managed: 1 },
       { id: 'alo', name: 'Storage Write API, at-least-once', short: 'At-least-once', desc: 'Default stream, no offsets. A repeated row is possible.', cost: 30, managed: 2 } ] },
-    { key: 'access', title: 'How the job reads pings', options: [
-      { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'The subscription billing already reads.', cost: 0, breadth: 1, managed: 1 },
+    { key: 'access', title: 'How the job reads pings', ideas: ['fanout', 'least-access'], options: [
+      { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'The subscription billing already reads.', cost: 0, breadth: 1, managed: 1, ideas: ['fanout'] },
       { id: 'sub', name: 'New map-sub, Pub/Sub Subscriber on it', short: 'Subscriber, new map-sub', desc: 'Theo\'s team creates map-sub on the pings topic. The job gets Subscriber on it.', cost: 0, breadth: 1, managed: 2 },
-      { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'The job creates its own subscription on the pings topic.', cost: 0, breadth: 2, managed: 3 },
-      { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'The job can create subscriptions and change who has access.', cost: 0, breadth: 3, managed: 3 } ] },
+      { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'The job creates its own subscription on the pings topic.', cost: 0, breadth: 2, managed: 3, ideas: ['least-access'] },
+      { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'The job can create subscriptions and change who has access.', cost: 0, breadth: 3, managed: 3, ideas: ['least-access'] } ] },
   ],
   unused(p: Picks) {
     if (p.in === 'direct') return ['work', 'workers', 'write', 'access'];
@@ -523,7 +524,7 @@ const launch: LaunchSpec = {
     { id: 'late', label: 'Up to 1 h late', test: v => v.lagSeconds >= 3600 && Number.isFinite(v.lagSeconds) },
     { id: 'never', label: 'Never arrives', test: v => !Number.isFinite(v.lagSeconds) },
   ],
-  outcome: v => (v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : `Live map runs ${v.lag} late.`),
+  outcome: v => (v.twice ? (v.fast ? 'Live map is on time, but a ping can land twice: a wrong filing.' : `Live map runs ${v.lag} late, and a ping can land twice.`) : v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : v.fast ? `Live map is ${v.lag} behind, inside Dana's 10 seconds, but the job check fails.` : `Live map runs ${v.lag} late.`),
   share: {
     headline: ['I launched a live', 'truck tracking pipeline'],
     sub: ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'],
@@ -584,7 +585,7 @@ const changes: ChangeOrder[] = [
     judge(p, v) {
       const off = new Set(launch.unused(p));
       if (!v.job || off.has('write')) return v;
-      if (p.write === 'alo') return { ...v, job: false, jobWhy: 'At-least-once can land a ping twice now and then. Every repeat is now a wrong filing.' };
+      if (p.write === 'alo') return { ...v, job: false, twice: true, jobWhy: 'At-least-once can land a ping twice now and then. Every repeat is now a wrong filing.' };
       if (p.write === 'eo') return { ...v, jobWhy: 'Exactly-once checks each append against its offset, so no ping lands twice.' };
       return v;
     } },
