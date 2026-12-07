@@ -182,7 +182,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
             </div>
           ) : (
             // On the grid and the query steps the data is the task, so the pipeline steps aside and returns on the next step, one box more solid.
-            step === 'clean' || step === 'ask' ? null : <div>
+            step === 'clean' || step === 'ask' ? null : <div className="tour-pipe">
               <Diagram sim={sim} frames={[pipeline(5)]} key="tour" version={`${step}-${upTo}-${mapBeat}`}
                 label={`Tycho Bikes. ${sim.nodes.map(x => `${x.label}${x.dashed ? ', not built yet' : x.meter ? `: ${x.meter}` : ''}`).join('. ')}.`} />
             </div>
@@ -222,7 +222,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                             {cells.map((c, j) => (
                               <td key={j} data-null={(j === 4 && shown === null) || undefined} data-num={(j === 0 || j === 4) && typeof c === 'number' || undefined}>
                                 {j === 0 && step === 'clean' && !gone
-                                  ? <button type="button" className="rowbtn" aria-pressed={flagged} onClick={() => { setPicked(i); announce(i === COPY ? 'Ride 5531 again.' : i === BAD ? 'Ride 5536. Minutes says N/A.' : `Ride ${r.id} looks fine.`); }}>{c}<span className="sr">{bad && removed === false && i === COPY ? '' : ''}, check this row</span></button>
+                                  ? <button type="button" className="rowbtn" aria-pressed={flagged} onClick={() => { const j = i === COPY - 1 ? COPY : i; setPicked(j); announce(j === COPY ? 'Ride 5531 again.' : i === BAD ? 'Ride 5536. Minutes says N/A.' : `Ride ${r.id} looks fine.`); }}>{c}<span className="sr">{bad && removed === false && i === COPY ? '' : ''}, check this row</span></button>
                                   : c}
                               </td>
                             ))}
@@ -331,12 +331,12 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               <p className="lead">Two of these rows would give the city a wrong answer. Tap a ride number to check its row.</p>
               {picked !== null && picked !== COPY && picked !== BAD && <div className="panel panel-plain"><b>Ride {rows[picked].id} looks fine</b>A real ride with a real time. Keep looking.</div>}
               {picked === COPY && !removed && (
-                <div className="panel panel-warn"><b>Ride 5531, twice</b>Same ride, same time, same minutes as the row above. The dock lost signal and sent it again.
+                <div className="panel panel-warn"><b>Ride 5531, twice</b>Two rows, same ride, same time, same minutes. The dock lost signal and sent it again.
                   <button type="button" className="btn btn-ink" style={{ marginTop: 10 }} onClick={() => { setRemoved(true); setPicked(null); announce('Copy removed. 7 rides.'); }}>Remove the copy</button></div>
               )}
               {removed && <div className="panel panel-good"><b>Copy removed</b>The count went from 8 to 7. Every copy left in makes the count too big.</div>}
               {removed && !cleaned && <Named terms={[['Duplicate', 'the same record twice. It makes every count too big.']]} />}
-              {picked === BAD && fix !== 'blank' && (
+              {(picked === BAD || fix === 'zero') && fix !== 'blank' && (
                 <div className="panel panel-warn"><b>Ride 5536: minutes says N/A</b>That is text, in a column of numbers. So nothing can be added up. What do you put there?
                   {fix === null && (
                     <div className="opts" role="group" aria-label="Fix for N/A" style={{ marginTop: 10 }}>

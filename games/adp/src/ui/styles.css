@@ -368,3 +368,5 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 .whys { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 2px; }
 .whys li::marker { color: var(--red); }
 .coach-by { display: inline-block; text-decoration: none; color: var(--body); font-weight: 500; }
+/* The tour's pipeline is a long chain that stacks at most widths: what it just made (record, grid, chart) shows above it. */
+.tour-pipe { order: 1; }

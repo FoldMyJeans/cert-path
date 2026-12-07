@@ -247,7 +247,14 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 35: reviewer fixes for loops 28 to 33
+### Loop 36: the tour shows what it made, above the fold
+
+- Weakest: smoothness (6, fable). CRITICAL (fable): at 1024 by 768 the tour's pipeline stacks into a tall column of five boxes and the ride record, file grid, schema and chart land under it, so a hurried player presses Continue without seeing data.
+- Cause: the six box chain only fits side by side above about 1,600 px wide, so it stacks at most widths.
+- Fix: in the tour, what the step just made shows first and the pipeline under it (CSS order, reading order unchanged). Any diagram that stacks now draws its artefacts above its boxes too. Checked at 1024 by 768: the ride record sits at 142 to 310 px, the file grid at 142 to 460 px.
+- Clean step (fable): the first of the two 5531 rows said "looks fine", though it is half of the duplicate; either row now counts. After "Make it 0", checking another row hid the 0 panel and its "Leave it blank instead" button; that panel now stays until the blank is chosen.
+
+## Loop 35: reviewer fixes for loops 28 to 33
 
 - Coach rule: "Why not that?" in an incident sent the right option's consequence, which the player is never shown after a miss. It now sends only the shown consequence and the why.
 - A coach failure left no way to ask again without leaving the beat; the button comes back as "Ask the coach again".

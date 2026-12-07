@@ -174,6 +174,8 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
 
   return (
     <figure className="diagram" ref={boxRef} style={{ margin: 0 }}>
+      {/* Stacked, the pipeline runs long: the record, grid or chart it made comes first, so it is seen without scrolling. */}
+      {vertical && <Artefacts art={sim.art} />}
       {/* Small diagrams would otherwise scale up to fill the card: cap the zoom so nodes keep one size everywhere. */}
       {sim.nodes.length > 0 && <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined} data-vertical={vertical || undefined}
         style={{ maxWidth: Math.round(w * 1.15), marginInline: 'auto', display: 'block' }}>
@@ -258,7 +260,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           );
         })}
       </svg>}
-      <Artefacts art={sim.art} />
+      {!vertical && <Artefacts art={sim.art} />}
       {(sim.log || (hasFlow && !reduced)) && <div className="dfoot">
       {sim.log ? <figcaption className="log mono">{sim.log}</figcaption> : <span style={{ flex: 1 }} />}
       {hasFlow && !reduced && (
