@@ -69,10 +69,11 @@ export function nextFocus(rs: SectionRecord[]): SectionRecord | null {
 }
 
 /** Plain text for copying into a message or a plan. */
-export function recordText(rs: SectionRecord[], now: Date): string {
+export function recordText(rs: SectionRecord[], now: Date, mock?: { right: number; total: number; minutes: number }): string {
   const lines = rs.map(r => `${r.section} (${r.weight}% of the exam): ${r.status}. Levels ${r.levelsDone} of ${r.levelsTotal}, `
     + `first run right ${r.firstRight}, incidents held ${r.incidentsRight} of ${r.incidents}, `
     + `recall now ${r.recall === null ? 'none yet' : `${Math.round(r.recall * 100)}%`}, launch ${r.launchPassed ? 'passed' : r.launchTried ? 'not passed yet' : 'not tried'}.`);
-  return [`Tycho ADP record, ${now.toDateString()}`, ...lines, 'Practice in a game, counted in one browser. Not an exam score.'].join('\n');
+  const check = mock ? [`Last practice check: ${mock.right} of ${mock.total} right in ${mock.minutes} minutes.`] : [];
+  return [`Tycho ADP record, ${now.toDateString()}`, ...lines, ...check, 'Practice in a game, counted in one browser. Not an exam score.'].join('\n');
 }
 

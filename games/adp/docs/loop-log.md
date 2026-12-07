@@ -247,6 +247,13 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
+### Loop 46: a practice check shaped like the exam
+
+- Pitch and learning (round 1 buyer, backlog 36): the record screen now opens a practice check. 12 questions from learned ideas, the sections reached mixed and weighted 30/27/18/25 as the exam guide weights them (a thin section passes its spare questions on), unseen wording first, ideas taking turns, cases from the last check last. Words only, no answers until Finish, Back and numbered jumps, a blank counts wrong, and a clock at the exam's pace of about 2 minutes a question that never stops anyone. The result shows each section, the time against pace, and every miss with its report, the pick's consequence, the fix and why.
+- It never moves the recall schedule (tested): it is a check, not a review. The last result shows on the record and in Copy as text.
+- Reviewer (Sonnet): no serious bugs; fixed an empty paper crash path, a repeat check that asked the same cases, the tour idea counted toward opening it, copy that claimed all four sections when only some were reached, an unverifiable claim about exam diagrams, and a timer label that changed every second.
+- Played at 1024 and 375 wide on the dev server. 178 tests pass, tsc clean.
+
 ### Loop 45: the longest option is no longer the answer
 
 - Learning and accuracy (round 1 aside, both judges): across the 153 questions the right option was the longest 69% of the time, and in 79 it was more than 1.3 times the longest wrong one, so a player could pass by length alone. A writer (Opus) rewrote 169 labels in the four units: long right labels lost detail their consequence already gives, short wrong labels gained their own specifics (a time, a scope, a target) in the same shape. Now the right option is longest in 31%, shortest in 20%, and never more than 1.22 times the longest wrong one.

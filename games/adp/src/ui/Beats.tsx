@@ -14,7 +14,7 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, struck }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, struck }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and missed: marked, and not pickable again. */
   struck?: string[];

@@ -67,7 +67,7 @@ Every judge was hit by Vite error overlays from edits in progress; judges need a
 33. Done in loop 41: the path's On call and level list have h2 headings.
 34. Loop 42: on a phone the picker now comes before the diagram (first pick 1,755 px to 1,065 px down). The owner checks (434 px) could fold next.
 35. Done in loop 40: the budget label has its own band.
-36. A buyer wants an exam style mock check; the record screen (loop 39) shows per section readiness but no timed mixed check. (fable buyer)
+36. Done in loop 46: the practice check (record screen). Was: a buyer wants an exam style mock check; the record screen (loop 39) shows per section readiness but no timed mixed check. (fable buyer)
 
 ## Done
 - Loops 28 to 32: items 7 and 8 (every exam consideration guaranteed but client libraries; draft case held for the round 1 pacing verdict), item 31 (the window keys column is decided by the city key change order; Kofi speaks in intake level 3 before board names him). Cloud save and the coach wired. Data Fusion priced the same in every unit.

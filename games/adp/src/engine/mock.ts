@@ -1,0 +1,102 @@
+// The practice check: an exam shaped sitting drawn from what the player has learned. Mixed sections in the
+// exam guide's proportions, no answers until the end, a clock that shows pace and never stops anyone.
+// It reads the save but never moves the recall schedule: it is a check, not a review.
+import type { Course, IncidentVariant, Level } from './types';
+import type { GameState } from './game';
+import { SECTIONS } from './record';
+import { seeded } from './launch';
+
+export const MOCK_SIZE = 12;
+/** The exam gives two hours for 50 to 60 questions: about two minutes each. */
+export const MOCK_PACE_MIN = 2;
+/** Learned ideas needed before a check means anything. */
+export const MOCK_MIN_IDEAS = 4;
+
+export interface MockQuestion { unitId: string; level: Level; variant: IncidentVariant }
+
+export interface MockResult {
+  at: string;
+  right: number;
+  total: number;
+  minutes: number;
+  /** Right and asked, by unit id. Sections not reached yet are absent. */
+  bySection: Record<string, [number, number]>;
+  /** The cases asked, so the next check draws others first. */
+  ids?: string[];
+}
+
+/** How many of n questions each section gets: the exam weights, largest remainder, among the sections given. */
+export function quotas(n: number, unitIds: string[]): Record<string, number> {
+  const total = unitIds.reduce((a, id) => a + SECTIONS[id].weight, 0);
+  const raw = unitIds.map(id => ({ id, x: (n * SECTIONS[id].weight) / total }));
+  const out: Record<string, number> = Object.fromEntries(raw.map(r => [r.id, Math.floor(r.x)]));
+  let left = n - raw.reduce((a, r) => a + Math.floor(r.x), 0);
+  for (const r of [...raw].sort((a, b) => (b.x % 1) - (a.x % 1) || SECTIONS[b.id].weight - SECTIONS[a.id].weight)) {
+    if (left-- <= 0) break;
+    out[r.id]++;
+  }
+  return out;
+}
+
+/**
+ * The paper. Each section's share comes from its learned ideas, one variant per idea per round,
+ * wording the player has not seen first. A section with too few cases passes its spare questions on.
+ * Sections are interleaved, as on the exam, in an order fixed by the seed.
+ */
+export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_SIZE): MockQuestion[] {
+  const learned = new Set(s.memories.map(m => m.ideaId));
+  const lastAsked = new Set(s.mocks?.[s.mocks.length - 1]?.ids ?? []);
+  const seenOf = (ideaId: string) => s.memories.find(m => m.ideaId === ideaId)?.seen ?? [];
+  const pools = course.units
+    .filter(u => SECTIONS[u.id])
+    .map(u => {
+      const levels = u.levels.filter(l => learned.has(l.idea.id));
+      // Unseen wording first for every idea, then seen, and cases the last check asked go last, so another check is
+      // another check. Ideas take turns so one idea never fills a section.
+      const queues = levels.map(l => {
+        const seen = seenOf(l.idea.id);
+        const rank = (id: string) => (lastAsked.has(id) ? 2 : 0) + (seen.includes(id) ? 1 : 0);
+        return [...l.idea.incidents].sort((a, b) => rank(a.id) - rank(b.id)).map(v => ({ unitId: u.id, level: l, variant: v }));
+      });
+      const pool: MockQuestion[] = [];
+      for (let k = 0; queues.some(q => q.length > k); k++) for (const q of queues) if (q[k]) pool.push(q[k]);
+      return { id: u.id, pool };
+    })
+    .filter(p => p.pool.length);
+  if (!pools.length) return [];
+  const size = Math.min(n, pools.reduce((a, p) => a + p.pool.length, 0));
+  const q = quotas(size, pools.map(p => p.id));
+  // Spare questions from a thin section go to the others, biggest weight first.
+  let spare = 0;
+  for (const p of pools) if (q[p.id] > p.pool.length) { spare += q[p.id] - p.pool.length; q[p.id] = p.pool.length; }
+  for (const p of [...pools].sort((a, b) => SECTIONS[b.id].weight - SECTIONS[a.id].weight)) {
+    const room = Math.min(spare, p.pool.length - q[p.id]);
+    q[p.id] += room;
+    spare -= room;
+  }
+  const picked = pools.flatMap(p => p.pool.slice(0, q[p.id]));
+  const rng = seeded(seed);
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [picked[i], picked[j]] = [picked[j], picked[i]];
+  }
+  return picked;
+}
+
+export function mockResult(paper: MockQuestion[], picks: (string | null)[], minutes: number, now: Date): MockResult {
+  const bySection: Record<string, [number, number]> = {};
+  paper.forEach((m, i) => {
+    const r = (bySection[m.unitId] ??= [0, 0]);
+    r[1]++;
+    if (picks[i] === m.variant.correct) r[0]++;
+  });
+  const right = Object.values(bySection).reduce((a, r) => a + r[0], 0);
+  return { at: now.toISOString(), right, total: paper.length, minutes, bySection, ids: paper.map(m => m.variant.id) };
+}
+
+/** Learned ideas a check can draw on: those in a level of an exam section (the tour's idea is not). */
+export const mockIdeas = (s: GameState, course: Course) =>
+  s.memories.filter(m => course.units.some(u => SECTIONS[u.id] && u.levels.some(l => l.idea.id === m.ideaId))).length;
+
+/** Whether a check can be offered yet. */
+export const mockOpen = (s: GameState, course: Course) => mockIdeas(s, course) >= MOCK_MIN_IDEAS;

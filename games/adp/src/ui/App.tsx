@@ -6,7 +6,9 @@ import { load, save, wipe } from '../engine/store';
 import { onCloudApply } from '../engine/cloud';
 import { AccountSettings, useAccount } from './Account';
 import { CoachSettings } from './Coach';
+import { MockScreen } from './Mock';
 import { RecordScreen } from './Record';
+import { mockOpen } from '../engine/mock';
 import { isFresh } from '../engine/recall';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
@@ -136,8 +138,10 @@ export function App() {
         onFinish={held => { update(x => G.finishHearing(x, clock(), held, Math.max(1, Math.round((Date.now() - h.t0) / 60000)))); go('path'); }}
         onLeave={() => go('path')} />
     );
+  } else if (route === 'mock' && s.onboarded && mockOpen(s, course)) {
+    screen = <MockScreen s={s} course={course} onFinish={r => update(x => G.finishMock(x, clock(), r))} onLeave={() => go('record')} />;
   } else if (route === 'record' && s.onboarded) {
-    screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} />;
+    screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (route === 'path' && s.onboarded) {
     screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now).length} nextDue={O.nextDue(s, now)}
       plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;
@@ -145,7 +149,7 @@ export function App() {
     screen = <Home s={s} course={course} plan={plan} now={now} oncall={O.onCallQueue(s, course, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
   }
 
-  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'hearing';
+  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'hearing' || route === 'mock';
   return (
     <MotionProvider pref={s.motion} screen={route}>
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the game</a>

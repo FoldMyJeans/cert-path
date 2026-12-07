@@ -383,3 +383,15 @@ main:focus { outline: none; }
 .chartscroll .dot { animation: fade 250ms ease-out both; }
 .chartscroll .ring { animation: rise 250ms ease-out 600ms both; transform-box: fill-box; }
 [data-motion='reduced'] .chartscroll .dot, [data-motion='reduced'] .chartscroll .ring { animation: none; }
+/* Practice check: numbered questions to jump between, answered ones filled; section bars on the result. */
+.mock-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.mock-dot { min-width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--card); font-weight: 700; cursor: pointer; color: var(--body); }
+.mock-dot[data-done] { background: var(--blue-surface); border-color: #C7D7F8; color: var(--blue-text); }
+.mock-dot[aria-current='step'] { border-color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--ink); }
+.mock-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mock-clock b { color: var(--ink); font-size: 18px; }
+.mock-section { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.mock-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.mock-score { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mock-bar { width: 120px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.mock-bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }

@@ -2,6 +2,7 @@ import type { ChangeOrder, Course, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
 import { isFresh, learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
 import { score, space, withChange, type Score } from './launch';
+import type { MockResult } from './mock';
 
 export type MotionPref = 'system' | 'reduced' | 'full';
 
@@ -43,6 +44,8 @@ export interface GameState {
   events: GameEvent[];
   /** Hearing day, the finale: how many of its incidents held. Missing until played. */
   hearing?: { held: number; at: string };
+  /** Practice checks taken, newest last, at most 10 kept. Missing until one is taken. */
+  mocks?: MockResult[];
 }
 
 export function fresh(): GameState {
@@ -259,6 +262,18 @@ export function finishHearing(s: GameState, now: Date, held: number, minutes: nu
     minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
     ...played(s, now),
     events: log(s, now, 'hearing.done', { held }),
+  };
+}
+
+/** A practice check counts as play time and a day played. It never touches the recall schedule. */
+export function finishMock(s: GameState, now: Date, r: MockResult): GameState {
+  const day = localDay(now);
+  return {
+    ...s,
+    mocks: [...(s.mocks ?? []), r].slice(-10),
+    minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + r.minutes },
+    ...played(s, now),
+    events: log(s, now, 'mock.done', { right: r.right, total: r.total }),
   };
 }
 

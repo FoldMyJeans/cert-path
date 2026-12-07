@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
 import type { GameState } from '../engine/game';
+import { MOCK_MIN_IDEAS, MOCK_SIZE, mockIdeas, mockOpen } from '../engine/mock';
 import { HOLDING, nextFocus, recordText, sectionRecords, type SectionStatus } from '../engine/record';
 
 const chip: Record<SectionStatus, { bg: string; fg: string }> = {
@@ -10,14 +11,14 @@ const chip: Record<SectionStatus, { bg: string; fg: string }> = {
 };
 
 /** Your record by exam section: what you did here, from this browser's save. Its limits said plainly. */
-export function RecordScreen({ s, course, now, onPath }: { s: GameState; course: Course; now: Date; onPath: () => void }) {
+export function RecordScreen({ s, course, now, onPath, onMock }: { s: GameState; course: Course; now: Date; onPath: () => void; onMock?: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
   const rs = useMemo(() => sectionRecords(s, course, now), [s, course, now]);
   const focus = nextFocus(rs);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(recordText(rs, now)); setCopied(true); } catch { setCopied(false); }
+    try { await navigator.clipboard.writeText(recordText(rs, now, s.mocks?.[s.mocks.length - 1])); setCopied(true); } catch { setCopied(false); }
   };
   return (
     <div className="stack record-screen" style={{ maxWidth: 880, margin: '0 auto' }}>
@@ -46,6 +47,22 @@ export function RecordScreen({ s, course, now, onPath }: { s: GameState; course:
           </li>
         ))}
       </ul>
+      {onMock && (() => {
+        const last = s.mocks?.[s.mocks.length - 1];
+        return (
+          <div className="card stack" style={{ gap: 8 }}>
+            <h2 className="h2" style={{ fontSize: 18 }}>Practice check</h2>
+            {mockOpen(s, course) ? (
+              <>
+                <p style={{ margin: 0 }}>{MOCK_SIZE} questions in the exam's shape: the sections you have reached, mixed and weighted as the exam weights them, words only, answers at the end, with the exam's pace on the clock. {last ? `Last time: ${last.right} of ${last.total}, ${new Date(last.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}.` : ''}</p>
+                <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={onMock}>Take a practice check</button>
+              </>
+            ) : (
+              <p style={{ margin: 0 }}>Opens once you have learned {MOCK_MIN_IDEAS} ideas: it draws only on what you have met. You have {mockIdeas(s, course)}.</p>
+            )}
+          </div>
+        );
+      })()}
       <div className="panel panel-plain small">
         <b>What this is, and is not</b>
         Holding means every level and the launch are done, at least as many incidents as levels held {Math.round(HOLDING.incidentShare * 100)}% of the time, and the recall model puts your chance of remembering its ideas now at {Math.round(HOLDING.recall * 100)}% or more.
