@@ -357,3 +357,10 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 
 .sayit textarea { font: inherit; font-size: 17px; line-height: 26px; padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); resize: vertical; min-height: 64px; }
 .sayit textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+
+.how { margin: 8px 0 40px; display: grid; gap: 14px; }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: how; }
+.how-steps li { counter-increment: how; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; font-size: 16px; line-height: 24px; color: var(--body); }
+.how-steps li::before { content: counter(how); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 14px; background: var(--blue-surface); color: var(--blue-text); font-weight: 800; font-size: 14px; margin-bottom: 10px; }
+.how-steps b { color: var(--ink); }
+@media (max-width: 760px) { .how-steps { grid-template-columns: 1fr; } }

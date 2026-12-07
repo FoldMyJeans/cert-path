@@ -235,3 +235,6 @@ Tests 149 pass.
 
 ### Loop 23: the email column has a reason (2026-12-06)
 Weakest: smoothness (P22 8, backlog 29). The tour's grid shows rider emails from the first step, and nothing says why. A careful player wonders if they should do something about them. One line under the grid on the cleaning step now says the column is personal, that nothing here needs it, and that the City Window decides who may see it. This sets up unit 4's privacy work without asking the beginner to act on it now.
+
+### Loop 24: the landing page says how it teaches (2026-12-06)
+Weakest: pitch readiness (10). The landing page told the story well, but a buyer could not tell in 30 seconds how this differs from a quiz app. A "How it teaches" row now sits under the hero, for new players only. It has three cards: try it first, build the whole thing, keep it. Under them: 21 levels across the four sections of the exam guide, weighted like the exam, and about 3 hours to the end. Both numbers come from the course, not hand typed. It lines up with the hero at 1280 px and stacks on a phone.
