@@ -1,0 +1,310 @@
+// Content types for the Professional Machine Learning Engineer game. One idea per level.
+
+/**
+ * Who owns a concern. Checks at a launch and phrases in Find the clue belong to one of these.
+ * The ids are roles, so the cast can be renamed without touching content: see ui/Cast.tsx.
+ */
+export type Owner = 'job' | 'quality' | 'speed' | 'cost' | 'risk';
+
+/** Launch checks are scored in this order. Cost is computed by the engine from the bill and the budget. */
+export const CHECK_ORDER: Owner[] = ['job', 'quality', 'speed', 'cost', 'risk'];
+
+/** One story beat: who says it, and the line. Short, beside the action, never the answer. */
+export interface Line { by: Owner | 'ops'; text: string }
+
+export type Tone = 'good' | 'bad' | 'warn' | 'idle';
+
+// ---------- Artefacts: what an ML engineer looks at besides the system diagram ----------
+
+/** A small data table. The label column (the answer the model learns) is marked. */
+export interface TableArt {
+  kind: 'table';
+  title: string;
+  cols: string[];
+  /** Index of the label column, drawn apart from the feature columns. */
+  label?: number;
+  rows: (string | number)[][];
+  /** Per row tone, for a row that matters (a leak, a duplicate, a wrong prediction). */
+  rowTones?: (Tone | null)[];
+  /** Per cell tone, keyed "row,col". */
+  cellTones?: Record<string, Tone>;
+  note?: string;
+}
+
+/** A line chart: training curves, a metric over time, latency over load. */
+export interface CurveArt {
+  kind: 'curve';
+  title: string;
+  x: string;
+  y: string;
+  series: { name: string; pts: number[]; tone?: Tone; dashed?: boolean }[];
+  /** A vertical marker, for example "best epoch" or "deploy". Index into pts. */
+  mark?: { at: number; label: string };
+  /** A horizontal target line, in y units. */
+  target?: { y: number; label: string };
+  /** One sentence for screen readers: what the chart shows. */
+  says: string;
+}
+
+/** A row of numbers with targets: precision, recall, p95 latency, the bill. */
+export interface TilesArt {
+  kind: 'tiles';
+  tiles: { label: string; value: string; tone?: Tone; target?: string }[];
+}
+
+/** Two distributions side by side: training data against what the model sees now. */
+export interface HistArt {
+  kind: 'hist';
+  title: string;
+  bins: string[];
+  a: { name: string; v: number[] };
+  b?: { name: string; v: number[]; tone?: Tone };
+  says: string;
+}
+
+/** A two by two confusion grid: what the model said against what was true. */
+export interface GridArt {
+  kind: 'grid';
+  title: string;
+  /** The positive class, for example "fraud". */
+  pos: string;
+  neg: string;
+  /** [true positive, false negative, false positive, true negative] */
+  cells: [number, number, number, number];
+  tones?: [Tone?, Tone?, Tone?, Tone?];
+}
+
+/** A short text artefact: a prompt and a reply, a log, a config, a model card line. */
+export interface TextArt {
+  kind: 'text';
+  title: string;
+  lines: { k?: string; v: string; tone?: Tone }[];
+}
+
+export type Artefact = TableArt | CurveArt | TilesArt | HistArt | GridArt | TextArt;
+
+/** A picture of Tycho's ML systems at one moment: the diagram, plus the artefacts beside it. */
+export interface Sim {
+  nodes: SimNode[];
+  edges: SimEdge[];
+  /** One line under the diagram, in the voice of a log or a dashboard. Optional. */
+  log?: string;
+  art?: Artefact[];
+}
+
+export interface SimNode {
+  id: string;
+  label: string;
+  /** Small caption under the label, for example "AUC 0.91" or "$320 a month". */
+  meter?: string;
+  tone?: Tone;
+  /** Dashed until built: the signature motif. */
+  dashed?: boolean;
+}
+
+export interface SimEdge {
+  from: string;
+  to: string;
+  /** Packets per tick drawn on this edge. 0 means the edge is idle. */
+  flow?: number;
+  tone?: Tone;
+  label?: string;
+}
+
+export interface Choice {
+  id: string;
+  label: string;
+  /** Shown after the pick: what happened in the system. Present tense, one or two sentences. */
+  consequence: string;
+  sim: Sim;
+}
+
+/** Recall, shown as an incident. Several surface variants per idea so wording cannot be memorised. */
+export interface IncidentVariant {
+  id: string;
+  /** What is going wrong, as a report from the cast or a dashboard. */
+  report: string;
+  from: Owner | 'ops';
+  ask: string;
+  before: Sim;
+  options: Choice[];
+  correct: string;
+  why: string;
+}
+
+export interface Attempt {
+  /** Shuffle key for the option order, picked so answers spread across slots (slots.test.ts). */
+  key?: string;
+  /** The ask comes first. The player commits before any teaching. */
+  setup: string;
+  ask: string;
+  before: Sim;
+  options: Choice[];
+  correct: string;
+  runnerUp: string;
+  /** Why the right option beats the runner up. */
+  why: string;
+}
+
+export interface CluePhrase {
+  id: string;
+  text: string;
+  /** Also accepted as owner, when the phrase honestly fits two concerns. */
+  alt?: Owner;
+  /** Owner when this phrase decides the design; null for a decoy. */
+  owner: Owner | null;
+  /** For a decider: what it rules in or out. For a decoy: why it does not decide. */
+  why: string;
+}
+
+export interface Clue {
+  /** The scenario with phrases marked as [[phraseId]]. Under 70 words. */
+  scenario: string;
+  phrases: CluePhrase[];
+  /** The design these phrases point to, said in one line after the reveal. */
+  verdict: string;
+}
+
+export interface Idea {
+  id: string;
+  /** One line: the idea itself. */
+  idea: string;
+  runnerUp: string;
+  facts: string[];
+  /** The part added to Tycho's systems when the level is done. */
+  part: string;
+  incidents: IncidentVariant[];
+  attempt: Attempt;
+  clue: Clue;
+}
+
+export interface Level {
+  id: string;
+  title: string;
+  /** The cast line that opens the level. */
+  hook: string;
+  hookBy: Owner | 'ops';
+  /** What is wrong, shown on the path before the level is played. Never the answer. */
+  symptom: string;
+  idea: Idea;
+  /** The level ends at a peak: the part just built under real load, and holding. */
+  peak: { by: Owner | 'ops'; title: string; text: string; sim: Sim };
+  /** What is true at Tycho now, said on the Path after the level, in the voice of whoever asked. */
+  after?: Line;
+}
+
+export interface LaunchOption {
+  id: string;
+  name: string;
+  short: string;
+  desc: string;
+  /** Monthly cost in dollars, shown on the running bill. */
+  cost: number;
+  /** Rough "how managed" rank used by the bots: higher means more managed. */
+  managed?: number;
+  /** Rough "how careful" rank used by the bots: higher means more guard rails. */
+  care?: number;
+}
+
+export interface LaunchColumn {
+  key: string;
+  title: string;
+  options: LaunchOption[];
+}
+
+export type Picks = Record<string, string | null>;
+
+export interface Mark { ok: boolean; why: string }
+
+export interface Verdict {
+  bill: number;
+  /** One mark per owner the launch scores, except cost, which the engine works out from bill and budget. */
+  marks: Partial<Record<Owner, Mark>>;
+  /** Which chart row the design sits in. */
+  lane?: string;
+}
+
+export interface LaunchSpec {
+  brief: string;
+  /** What each owner checks, in their own voice. Cost is always present. */
+  checks: Partial<Record<Owner, string>> & { cost: string };
+  /** The monthly budget. Several designs fit under it; the cheapest that passes everything is par. */
+  budget: number;
+  /** Bills hold one-off costs (a training run), so they read as the first month, not every month. */
+  oneOff?: boolean;
+  columns: LaunchColumn[];
+  /** Columns that are not used for these picks. */
+  unused(p: Picks): string[];
+  judge(p: Picks): Verdict;
+  /** Why a passing design is above par, for a known costly choice. Optional. */
+  cheapHint?(p: Picks, par: number): string | null;
+  /** The share card and post for this launch. Two short lines each. */
+  share: { headline: [string, string]; sub: [string, string]; parts: string[]; post: string };
+  /** Rows of the results chart, top to bottom. Each design sits in the first row whose test it passes. */
+  lanes: { id: string; label: string; test(v: Verdict): boolean }[];
+  /** What the chart rows measure, for its screen-reader label. */
+  laneAxis: string;
+  /** One line after a launch: the outcome in the world. */
+  outcome(v: Verdict): string;
+  /** Above the brief: "New brief · Tycho Market". */
+  kicker: string;
+  /** The fact that changes an answer from the levels. Hidden until the first launch, then named in the result. */
+  twist: string;
+  /** Screen-reader label for the build diagram. */
+  diagramLabel: string;
+  /** The build diagram for these picks; v is null until launched. */
+  sim(p: Picks, v: Verdict | null): Sim;
+}
+
+/** One fact changes after a passed launch. The same brief is re-judged, and par moves with it. */
+export interface ChangeOrder {
+  id: string;
+  by: Owner;
+  text: string;
+  checks?: Partial<LaunchSpec['checks']>;
+  budget?: number;
+  brief?: [string, string][];
+  dropTips?: string[];
+  judge(p: Picks, base: Verdict): Verdict;
+}
+
+export interface Unit {
+  id: string;
+  number: number;
+  title: string;
+  /** Shown after the title on the path. */
+  subtitle: string;
+  /** The exam guide section this unit follows, for example "Section 1". */
+  section?: string;
+  course: string;
+  levels: Level[];
+  launch: LaunchSpec;
+  changes?: ChangeOrder[];
+  launchLine: string;
+  launchBy?: Owner;
+  clock?: string;
+  opening?: Line;
+  /** The review condition this unit's launch proves. */
+  condition?: string;
+  closing?: Line;
+  /** Tycho's systems for this unit: one diagram per lane, parts dashed until their level is done. */
+  cloud(done: string[], launched: boolean): { title: string; sim: Sim }[];
+}
+
+export interface Course {
+  id: string;
+  title: string;
+  units: Unit[];
+}
+
+export interface Story {
+  premise: string;
+  ending: { stamp: string; title: string; lines: Line[]; close: string };
+}
+
+export interface FactRow {
+  id: string;
+  claim: string;
+  source: string;
+  checked: string;
+}

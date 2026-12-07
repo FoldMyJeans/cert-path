@@ -1,0 +1,23 @@
+// Terms this unit names first: term to [plain definition, level id].
+export const termsMonitor: Record<string, [string, string]> = {
+  'Model Monitoring': ['The Agent Platform service that compares a live model\'s inputs with its training data and with earlier weeks, and emails when they move too far.', 'monitor-1'],
+  'alert threshold': ['How far a feature may move before Model Monitoring sends an alert. 0.3 by default.', 'monitor-1'],
+  'sampling rate': ['The share of live requests a monitor looks at. A tenth is cheaper and usually shows the same shift.', 'monitor-1'],
+  'concept drift': ['The inputs look the same, but the right answer for them changed. Only labels can show it.', 'monitor-2'],
+  'continuous evaluation': ['Joining true answers to a live model\'s predictions as they arrive, and scoring it again and again.', 'monitor-2'],
+  'slice': ['One group of rows, such as one channel or one age band, scored on its own.', 'monitor-3'],
+  'proxy': ['A column that gives away another one, like a delivery depot that gives away a neighborhood.', 'monitor-3'],
+  'equal opportunity': ['A fairness check: the share of real positives caught is the same in each group. Also called recall difference.', 'monitor-3'],
+  'feature attribution': ['How much one feature moved one prediction away from a baseline score.', 'monitor-4'],
+  'sampled Shapley': ['A way to share out a score among features by trying them in many orders. For trees and other models without gradients.', 'monitor-4'],
+  'integrated gradients': ['A fast way to share out a score among features, for neural networks. Suits low contrast images.', 'monitor-4'],
+  'XRAI': ['An image explanation that marks the regions of a photo that drove the answer.', 'monitor-4'],
+  'Model Armor': ['A Google Cloud service that screens prompts and replies for injection, jailbreaks, harmful content and sensitive data.', 'monitor-5'],
+  'prompt injection': ['A message written to make a model ignore its instructions, for example to reveal data it should not.', 'monitor-5'],
+  'jailbreak': ['A message that tries to talk a model out of its safety rules.', 'monitor-5'],
+  'safety filters': ['Gemini settings that block replies scored as hate, harassment, sexual or dangerous content above a chosen level.', 'monitor-5'],
+  'Gen AI evaluation service': ['Agent Platform\'s service for scoring generative models and prompts on a set of questions.', 'monitor-6'],
+  'computation-based metrics': ['Scores computed by a formula against a reference answer, like ROUGE word overlap or exact match.', 'monitor-6'],
+  'model-based metrics': ['Scores given by an LLM judge following a rubric, for answers with no single right wording.', 'monitor-6'],
+  'grounding': ['Whether every sentence of a reply is supported by the source it was meant to come from.', 'monitor-6'],
+};

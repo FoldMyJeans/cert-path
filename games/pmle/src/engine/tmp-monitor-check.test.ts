@@ -1,0 +1,27 @@
+import { it } from 'vitest';
+import { monitor } from '../content/monitor';
+import { orderFor } from './launch';
+import type { Choice } from './types';
+it('report', () => {
+  const ideas = monitor.levels.map(l => l.idea);
+  const att = ideas.map(i => orderFor(i.attempt.key ?? i.id, i.attempt.options).findIndex(o => o.id === i.attempt.correct));
+  console.log('attempt slots', att.join(','));
+  const all = ideas.flatMap(i => [{ k: i.id, q: i.attempt }, ...i.incidents.map(v => ({ k: v.id, q: v }))]).map(({ k, q }) => orderFor(k, q.options).findIndex(o => o.id === q.correct));
+  console.log('all slots', [0,1,2,3].map(s => all.filter(x => x === s).length).join(','));
+  const items = ideas.flatMap(i => [{ id: i.id, options: i.attempt.options as Choice[], correct: i.attempt.correct }, ...i.incidents.map(v => ({ id: v.id, options: v.options as Choice[], correct: v.correct }))]);
+  const len = (o: Choice) => o.label.length;
+  const longest = items.filter(q => { const c = len(q.options.find(o => o.id === q.correct)!); return q.options.every(o => o.id === q.correct || len(o) < c); });
+  const shortest = items.filter(q => { const c = len(q.options.find(o => o.id === q.correct)!); return q.options.every(o => o.id === q.correct || len(o) > c); });
+  const far = items.filter(q => { const c = len(q.options.find(o => o.id === q.correct)!); return c - Math.max(...q.options.filter(o => o.id !== q.correct).map(len)) > 20; });
+  console.log('longest', longest.length, '/', items.length, longest.map(q=>q.id).join(' '));
+  console.log('shortest', shortest.length, shortest.map(q=>q.id).join(' '));
+  console.log('far', far.map(q => q.id).join(' '));
+  const stop = new Set('a an the of to on in for and or with its it is are be by from as at that this each every one no not new your their own'.split(' '));
+  const words = (s: string) => new Set((s.toLowerCase().match(/[a-z0-9_]+/g) ?? []).filter(w => w.length > 2 && !stop.has(w)));
+  const qs = ideas.flatMap(i => [{ id: i.id, text: `${i.attempt.setup} ${i.attempt.ask}`, idea: i.idea, options: i.attempt.options as Choice[], correct: i.attempt.correct }, ...i.incidents.map(v => ({ id: v.id, text: `${v.report} ${v.ask}`, idea: i.idea, options: v.options as Choice[], correct: v.correct }))]);
+  const bot = (ref: (q: typeof qs[number]) => string) => qs.filter(q => { const r = words(ref(q)); const sc = q.options.map(o => [...words(o.label)].filter(w => r.has(w)).length); const top = q.options.filter((_, i) => sc[i] === Math.max(...sc)); return top.length === 1 && top[0].id === q.correct; });
+  const chance = qs.reduce((s, q) => s + 1 / q.options.length, 0) / qs.length;
+  const b1 = bot(q => q.text), b2 = bot(q => q.idea);
+  console.log('chance', chance.toFixed(3), 'textbot', (b1.length/qs.length).toFixed(3), b1.map(q=>q.id).join(' '));
+  console.log('ideabot', (b2.length/qs.length).toFixed(3), b2.map(q=>q.id).join(' '));
+});

@@ -1,0 +1,173 @@
+import type { Artefact, CurveArt, GridArt, HistArt, TableArt, TextArt, TilesArt, Tone } from '../engine/types';
+import { Gloss } from './Gloss';
+
+// What an ML engineer reads besides the system diagram: a few rows, a training curve, the numbers that matter,
+// two distributions, a confusion grid. Each one is real markup or a labelled chart, so a screen reader gets it all.
+
+const stroke: Record<Tone, string> = { good: '#22915A', bad: '#E0483B', warn: '#B7860B', idle: '#767C85' };
+const text: Record<Tone, string> = { good: '#17733A', bad: '#B3261E', warn: '#6B4A00', idle: '#5A6270' };
+const fill: Record<Tone, string> = { good: '#E3F4EA', bad: '#FFF4F2', warn: '#FFF6E0', idle: '#F6F8FB' };
+
+export function Artefacts({ art, version }: { art?: Artefact[]; version?: string | number }) {
+  if (!art?.length) return null;
+  return (
+    <div className="arts" data-n={art.length}>
+      {art.map((a, i) => <ArtCard key={`${version ?? ''}-${i}-${a.kind}`} a={a} />)}
+    </div>
+  );
+}
+
+function ArtCard({ a }: { a: Artefact }) {
+  switch (a.kind) {
+    case 'table': return <Table a={a} />;
+    case 'curve': return <Curve a={a} />;
+    case 'tiles': return <Tiles a={a} />;
+    case 'hist': return <Hist a={a} />;
+    case 'grid': return <Grid a={a} />;
+    case 'text': return <Text a={a} />;
+  }
+}
+
+function Table({ a }: { a: TableArt }) {
+  return (
+    <figure className="art art-table">
+      <figcaption className="art-title">{a.title}</figcaption>
+      <div className="tscroll">
+        <table>
+          <thead>
+            <tr>{a.cols.map((c, i) => <th key={i} scope="col" data-label={i === a.label || undefined}>{c}{i === a.label && <span className="lbl">label</span>}</th>)}</tr>
+          </thead>
+          <tbody>
+            {a.rows.map((r, ri) => (
+              <tr key={ri} data-tone={a.rowTones?.[ri] ?? undefined}>
+                {r.map((v, ci) => {
+                  const t = a.cellTones?.[`${ri},${ci}`];
+                  return <td key={ci} data-label={ci === a.label || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : v}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {a.note && <p className="art-note"><Gloss text={a.note} /></p>}
+    </figure>
+  );
+}
+
+function Curve({ a }: { a: CurveArt }) {
+  const W = 320, H = 150, L = 34, R = 10, T = 12, B = 26;
+  const all = a.series.flatMap(s => s.pts).concat(a.target ? [a.target.y] : []);
+  const lo = Math.min(0, ...all), hi = Math.max(...all) * 1.08 || 1;
+  const n = Math.max(...a.series.map(s => s.pts.length));
+  const x = (i: number) => L + (i / Math.max(1, n - 1)) * (W - L - R);
+  const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  return (
+    <figure className="art art-curve">
+      <figcaption className="art-title">{a.title}</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${a.title}. ${a.says}`}>
+        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#C9CFD8" />
+        <line x1={L} x2={L} y1={T} y2={H - B} stroke="#C9CFD8" />
+        <text x={L} y={H - 8} fontSize={12} fill="#5A6270">{a.x}</text>
+        <text x={4} y={T + 4} fontSize={12} fill="#5A6270">{a.y}</text>
+        {a.target && <>
+          <line x1={L} x2={W - R} y1={y(a.target.y)} y2={y(a.target.y)} stroke="#9D2E6B" strokeDasharray="4 4" />
+          <text x={W - R} y={y(a.target.y) - 4} textAnchor="end" fontSize={12} fontWeight={700} fill="#9D2E6B">{a.target.label}</text>
+        </>}
+        {a.mark && <>
+          <line x1={x(a.mark.at)} x2={x(a.mark.at)} y1={T} y2={H - B} stroke="#16181D" strokeDasharray="2 3" />
+          <text x={x(a.mark.at) + 4} y={T + 10} fontSize={12} fontWeight={700} fill="#16181D">{a.mark.label}</text>
+        </>}
+        {a.series.map((s, si) => (
+          <polyline key={si} className="trace" pathLength={100} points={s.pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none"
+            stroke={stroke[s.tone ?? 'idle']} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '5 4' : undefined} style={{ animationDelay: `${si * 120}ms` }} />
+        ))}
+      </svg>
+      <ul className="legend">
+        {a.series.map((s, i) => <li key={i}><span className="swatch" style={{ borderColor: stroke[s.tone ?? 'idle'], borderStyle: s.dashed ? 'dashed' : 'solid' }} />{s.name}</li>)}
+      </ul>
+    </figure>
+  );
+}
+
+function Tiles({ a }: { a: TilesArt }) {
+  return (
+    <div className="art art-tiles" role="list">
+      {a.tiles.map((t, i) => (
+        <div key={i} className="tile" role="listitem" data-tone={t.tone}>
+          <span className="tile-label">{t.label}</span>
+          <span className="tile-value">{t.value}</span>
+          {t.target && <span className="tile-target">{t.target}</span>}
+          {t.tone && t.tone !== 'idle' && <span className="sr">{t.tone === 'good' ? 'on target' : t.tone === 'bad' ? 'off target' : 'near the limit'}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Hist({ a }: { a: HistArt }) {
+  const W = 320, H = 140, L = 8, B = 30, T = 10;
+  const max = Math.max(...a.a.v, ...(a.b?.v ?? [])) || 1;
+  const bw = (W - L * 2) / a.bins.length;
+  const h = (v: number) => (v / max) * (H - T - B);
+  const bt = a.b?.tone ?? 'warn';
+  return (
+    <figure className="art art-hist">
+      <figcaption className="art-title">{a.title}</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${a.title}. ${a.says}`}>
+        {a.bins.map((label, i) => {
+          const x0 = L + i * bw;
+          const w = a.b ? bw / 2 - 3 : bw - 6;
+          return (
+            <g key={i}>
+              <rect className="bar" x={x0 + 3} y={H - B - h(a.a.v[i])} width={w} height={h(a.a.v[i])} rx={3} fill="#9AA1AC" />
+              {a.b && <rect className="bar" x={x0 + bw / 2} y={H - B - h(a.b.v[i])} width={w} height={h(a.b.v[i])} rx={3} fill={stroke[bt]} />}
+              <text x={x0 + bw / 2} y={H - 12} textAnchor="middle" fontSize={12} fill="#5A6270">{label}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul className="legend">
+        <li><span className="swatch fillsw" style={{ background: '#9AA1AC' }} />{a.a.name}</li>
+        {a.b && <li><span className="swatch fillsw" style={{ background: stroke[bt] }} />{a.b.name}</li>}
+      </ul>
+    </figure>
+  );
+}
+
+function Grid({ a }: { a: GridArt }) {
+  const [tp, fn, fp, tn] = a.cells;
+  const tone = (i: number) => a.tones?.[i];
+  const cell = (v: number, i: number, what: string) => (
+    <td data-tone={tone(i)}><span className="gv">{v.toLocaleString('en-US')}</span><span className="gk">{what}</span></td>
+  );
+  return (
+    <figure className="art art-grid">
+      <figcaption className="art-title">{a.title}</figcaption>
+      <table>
+        <thead>
+          <tr><td /><th scope="col">Model said {a.pos}</th><th scope="col">Model said {a.neg}</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Really {a.pos}</th>{cell(tp, 0, 'caught')}{cell(fn, 1, 'missed')}</tr>
+          <tr><th scope="row">Really {a.neg}</th>{cell(fp, 2, 'false alarm')}{cell(tn, 3, 'rightly left')}</tr>
+        </tbody>
+      </table>
+    </figure>
+  );
+}
+
+function Text({ a }: { a: TextArt }) {
+  return (
+    <figure className="art art-text">
+      <figcaption className="art-title">{a.title}</figcaption>
+      <dl className="mono">
+        {a.lines.map((l, i) => (
+          <div key={i} data-tone={l.tone}>{l.k && <dt>{l.k}</dt>}<dd>{l.v}</dd></div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
+export const toneFill = fill;
+export const toneText = text;

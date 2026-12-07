@@ -1,0 +1,44 @@
+import type { FactRow } from '../engine/types';
+
+// Unit 2, The data (Tycho Freight). Every row was read on the cited page on the check date.
+const D = '2026-12-06';
+const BP = 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/bp-tabular';
+const GLM = 'https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-glm';
+const SDP_T = 'https://docs.cloud.google.com/sensitive-data-protection/docs/transformations-reference';
+
+export const factsData: FactRow[] = [
+  // Leakage and skew
+  { id: 'B1', claim: 'Data leakage is training data that holds predictive information not available when you ask for a prediction. It can give excellent evaluation metrics and poor results on real data.', source: BP, checked: D },
+  { id: 'B2', claim: 'Leakage also happens when the same data is used in more than one split. Rows from one date, or from one user, belong in one split only.', source: BP, checked: D },
+  { id: 'B9', claim: 'Training-serving skew happens when training data is generated differently from the data sent for predictions, for example a 10 day average in training and a one month average at serving.', source: BP, checked: D },
+  // Splits and rare classes
+  { id: 'B3', claim: 'When the pattern in the data shifts over time, split by a time column: the earliest rows train and the most recent rows test.', source: BP, checked: D },
+  { id: 'B4', claim: 'AutoML tabular training splits rows at random by default, 80 percent training and 10 percent each for validation and test. A manual split uses a split column; a chronological split uses a time column.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/train-model', checked: D },
+  { id: 'B5', claim: 'In BigQuery ML, DATA_SPLIT_METHOD defaults to AUTO_SPLIT. RANDOM shuffles rows; SEQ sorts by DATA_SPLIT_COL and puts the smaller values in training. The split column is excluded from the features.', source: GLM, checked: D },
+  { id: 'B6', claim: 'In BigQuery ML, AUTO_CLASS_WEIGHTS = TRUE weights each class in inverse proportion to how often it appears. The default is FALSE, unweighted.', source: GLM, checked: D },
+  { id: 'B7', claim: 'Too few rows of one class degrades a model. Google suggests at least 100 rows per class, and a manual split so every set gets enough rows of the rare outcome.', source: BP, checked: D },
+  { id: 'B8', claim: 'For AutoML classification, area under the ROC curve is the default goal for two classes. Area under the precision recall curve optimizes for the less common class.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/train-model', checked: D },
+  // Preprocessing tools and where data lives
+  { id: 'B10', claim: 'BigQuery ML lets you preprocess features directly in SQL, either inside the TRANSFORM clause or before creating the model.', source: 'https://docs.cloud.google.com/bigquery/docs/preprocess-overview', checked: D },
+  { id: 'B11', claim: 'BigQuery DataFrames offers more than 750 pandas and scikit-learn APIs, converted to SQL and run in BigQuery, so terabytes are processed without moving data to the client.', source: 'https://docs.cloud.google.com/bigquery/docs/bigquery-dataframes-introduction', checked: D },
+  { id: 'B12', claim: 'In a notebook, the %%bigquery cell magic runs a query and returns the results as a pandas DataFrame.', source: 'https://docs.cloud.google.com/bigquery/docs/bigquery-storage-python-pandas', checked: D },
+  { id: 'B13', claim: 'Dataflow is a fully managed service for unified stream and batch processing at scale. It runs Apache Beam pipelines and autoscales its workers.', source: 'https://docs.cloud.google.com/dataflow/docs/overview', checked: D },
+  { id: 'B14', claim: 'Managed Service for Apache Spark runs Spark as serverless batch workloads or on clusters. Clusters support migrating on-premises Hadoop or Spark clusters to Google Cloud.', source: 'https://docs.cloud.google.com/managed-spark/docs/concepts/overview', checked: D },
+  { id: 'B15', claim: 'AutoML tabular training data comes from a BigQuery table or view, or CSV files: 1,000 to 100,000,000 rows, at most 100 GB.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/prepare-data', checked: D },
+  { id: 'B16', claim: 'Image training data is listed in a CSV or JSON Lines import file of Cloud Storage paths and labels. The minimum is 10 images per label; about 1,000 are recommended.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/classification/prepare-data', checked: D },
+  // Personal data
+  { id: 'B17', claim: 'Sensitive Data Protection discovers, classifies and de-identifies sensitive data. It inspects BigQuery tables and Cloud Storage buckets, and its discovery service profiles data across a project, folder or organization.', source: 'https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview', checked: D },
+  { id: 'B18', claim: 'Sensitive Data Protection transformations: redaction, masking and bucketing cannot be reversed. Deterministic encryption gives the same token for the same value and can be reversed with the key. Cryptographic hashing keeps joins but cannot be reversed.', source: SDP_T, checked: D },
+  { id: 'B19', claim: 'BigQuery column-level access control uses policy tags. Reading a tagged column needs the Fine-Grained Reader role; a user without it who runs SELECT * gets an error naming the columns.', source: 'https://docs.cloud.google.com/bigquery/docs/column-level-security-intro', checked: D },
+  // Notebooks
+  { id: 'B20', claim: 'Agent Platform Workbench instances are Jupyter notebook environments with JupyterLab, TensorFlow and PyTorch preinstalled. They shut down when idle by default, support CMEK and a chosen VPC network, and can run CPU only or with GPUs.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/introduction', checked: D },
+  { id: 'B21', claim: 'A Workbench instance gives access either to a single user or through a service account, can be created with no external IP address, and has idle shutdown settable from 10 to 1,440 minutes.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create', checked: D },
+  { id: 'B22', claim: 'Colab Enterprise provisions runtimes when needed, from a default or a runtime template, shares notebooks through IAM, shuts idle runtimes down, and runs notebook code with the user\'s own access.', source: 'https://docs.cloud.google.com/colab/docs/introduction', checked: D },
+  { id: 'B23', claim: 'Google suggests Colab Enterprise when the priority is collaboration without managing infrastructure, and Workbench when the priority is control and customization, including instances built from a custom container.', source: 'https://docs.cloud.google.com/vertex-ai/docs/workbench/notebook-solution', checked: D },
+  { id: 'B24', claim: 'Model Garden is a library to discover, test, customize and deploy models from Google and partners, including open models. Tunable models can be fine-tuned with a custom notebook or pipeline.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models', checked: D },
+  // Experiments, lineage, evaluation
+  { id: 'B25', claim: 'Experiments on Agent Platform tracks and compares runs: model architectures, hyperparameters and training environments. An experiment holds experiment runs and pipeline runs, and a managed TensorBoard stores time series metrics.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/experiments/intro-vertex-ai-experiments', checked: D },
+  { id: 'B26', claim: 'Agent Platform ML Metadata records artifacts, executions and their links as a graph, so you can see a model\'s lineage, rerun a workflow with the same artifacts and parameters, and audit it.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/ml-metadata/introduction', checked: D },
+  { id: 'B27', claim: 'Agent Platform Pipelines runs Kubeflow Pipelines or TFX pipelines serverless, and stores every parameter and artifact a run uses or makes in ML Metadata.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction', checked: D },
+  { id: 'B28', claim: 'The Gen AI evaluation service scores model replies with computation-based metrics, which usually need ground truth, or model-based metrics that use an LLM as a judge, and compares model versions.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview', checked: D },
+];
