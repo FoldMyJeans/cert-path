@@ -199,7 +199,7 @@ export const gapDue = (course: Course, m: Memory, now: Date) => !isDue(m, now) &
 export function variantFor(course: Course, m: Memory, gap: boolean): IncidentVariant | null {
   const level = levelOfIdea(course, m.ideaId);
   if (!level) return null;
-  return (gap && pendingNew(course, m)[0]) || pickVariant(level.idea.incidents, m.seen, id => teaching.has(id));
+  return (gap && pendingNew(course, m)[0]) || pickVariant(level.idea.incidents, m.seen, id => teaching.has(id), level.idea.attempt.correct);
 }
 
 /** What the next level opens with. Null when nothing has been learned yet. */

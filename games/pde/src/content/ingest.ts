@@ -39,7 +39,8 @@ const fanout: Idea = {
     ],
     correct: 'own',
     runnerUp: 'instances',
-    why: 'Readers on one subscription share its messages, like cashiers sharing one queue. An app that needs everything needs its own subscription. More instances help one app keep up; they never give it another app\'s share.',
+    // Not a word on what more instances are good for: the very next step (Keep it) asks exactly that.
+    why: 'Readers on one subscription share its messages, like cashiers sharing one queue. An app that needs everything needs its own subscription. A second Rewards instance on orders-sub would only split the orders three ways.',
   },
   incidents: [
     { id: 'fanout-bank', from: 'ops', report: 'Tycho Bank: the fraud check and the statements service read payments-sub. Each sees about half the card payments.',

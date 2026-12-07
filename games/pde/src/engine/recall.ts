@@ -115,8 +115,9 @@ export function pickIncident(memories: Memory[], now: Date, exclude: string[] = 
  * Next variant. Unseen first, and among those one whose answer differs from the last one shown,
  * so the same fix never comes back twice in a row. Once all are seen, the one shown longest ago.
  */
-export function pickVariant<T extends { id: string; correct?: string }>(variants: T[], seen: string[], teaches: (id: string) => boolean = () => false): T {
-  const last = variants.find(v => v.id === seen[seen.length - 1]);
+export function pickVariant<T extends { id: string; correct?: string }>(variants: T[], seen: string[], teaches: (id: string) => boolean = () => false, taught?: string): T {
+  // Before any showing, the level's own Try it counts as the last one: the first recall should not have its answer.
+  const last: { correct?: string } | undefined = variants.find(v => v.id === seen[seen.length - 1]) ?? (taught ? { correct: taught } : undefined);
   // The first showing tests the idea as taught. From the second on, variants that bring in something new come
   // first, so every player meets them in the few reviews before an exam instead of only the most patient ones.
   const all = variants.filter(v => !seen.includes(v.id));

@@ -6,10 +6,10 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 48: act on the lowest round 5 dimension (round 5 is being judged on loop 45's build).
-2. Loop 49: a second passing route in the Design launch at a different price (game designer round 4 #1).
-3. Loop 50: a compact map strip pinned on phones during a launch, with text at the floor.
-Then: recall incidents with frames of their own; the fanout giveaway moves after Keep it; autoscaling as a quick pick; letter key hint; a clock that can run out; exam weighting (Section 2).
+1. Loop 49: act on the lowest round 5 dimension (round 5 is being judged on loop 45's build).
+2. Loop 50: a second passing route in the Design launch at a different price (game designer round 4 #1).
+3. Loop 51: a compact map strip pinned on phones during a launch, with text at the floor.
+Then: autoscaling as a quick pick; letter key hint; a clock that can run out; exam weighting (Section 2).
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -499,3 +499,11 @@ Buyer, players and learning, rounds 3 and 4: levels 3 and 4 had no New words lis
 - Ingest 3 now opens with windows, sliding, fixed and global; Ingest 4 with the Storage Write API, exactly-once, at-least-once and load job. Words left out by the cap keep their tap-to-define line under the options.
 
 Checked: 159 tests (the four-word cap holds for all 20 levels), type check, Ingest 3 in the browser.
+
+## Loop 48: no answer given away, no answer repeated (2026-12-07)
+
+Game designer, rounds 3 and 4 #4: the first incident's Fix feedback said "More instances help one app keep up" one step before Keep it asked exactly that, and the first recall of an idea could repeat its Try it, answer and all.
+- The Fix feedback now says only why another instance does not help here ("would only split the orders three ways"). What instances are for is left to Keep it to ask.
+- An idea's first recall treats the level's own Try it as the last showing, so it never has the same answer. Before: 3 of 20 ideas came back first with their Try it's answer (Just enough access among them). Now: none. The first recall is still a plain variant, never a new thing.
+
+Checked: 159 tests, type check, all 20 first recalls counted in the browser.
