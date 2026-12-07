@@ -264,7 +264,7 @@ const transform: Idea = {
     ask: 'How do today\'s orders get the same features?',
     before: only([
       table('what the model learned from, and what arrives today', ['path', 'price_band', 'returns_scaled', 'price', 'past returns'], [['training query', '$20 to $50', 0.8, 'dropped', 'dropped'], ['today, 6:00', 'missing', 'missing', '$34', 2]], { cellTones: { '1,1': 'bad', '1,2': 'bad' } }),
-      text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns, TABLE market.orders_today)' }, { v: 'Error: Unrecognized name: price_band', tone: 'bad' }, { k: 'orders unscored', v: '3,400', tone: 'bad' }]),
+      text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns, TABLE market.orders_today)' }, { v: 'Error: Column price_band is not found in the input data to the PREDICT function', tone: 'bad' }, { k: 'orders unscored', v: '3,400', tone: 'bad' }]),
     ]),
     options: [
       { id: 'transform', label: 'Put both steps in a TRANSFORM clause in CREATE MODEL',
@@ -340,7 +340,7 @@ const transform: Idea = {
       correct: 'cross', why: 'A linear model adds one weight per value, so it cannot learn that size matters for shoes and not for coats. A feature cross turns each pair into its own value, with its own weight.' },
     { id: 'transform-two', from: 'quality', report: 'Market\'s boosted tree returns model: 0.99 on training orders, 0.61 on held back orders. Its training query bucketized price by where training orders fell, and kept every column of the orders table. This morning the 6:00 scheduled query sent today\'s raw orders to ML.PREDICT.',
       ask: 'Which two changes do you make?',
-      before: only([text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns, TABLE market.orders_today)' }, { v: 'Error: Unrecognized name: price_band', tone: 'bad' }]),
+      before: only([text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns, TABLE market.orders_today)' }, { v: 'Error: Column price_band is not found in the input data to the PREDICT function', tone: 'bad' }]),
         table('ML.FEATURE_IMPORTANCE', ['feature', 'importance'], [['order_id', 0.58], ['price_band', 0.17], ['past_returns', 0.12]])]),
       options: [
         { id: 'transform', label: 'Move the price bands into a TRANSFORM clause', consequence: 'ML.PREDICT now takes raw orders and cuts bands with training\'s own edges, so the 6:00 run scores 3,400 orders. Held back stays 0.61: order_id still leads.', sim: only([bill('Problems fixed', '1 of 2', 'warn')]) },
@@ -418,7 +418,7 @@ const automlOrApi: Idea = {
         { id: 'custom', label: 'A custom image model', consequence: 'The same labeling problem, plus model code.', sim: only([bill('Weeks to first screen', '8', 'bad')]) },
       ],
       correct: 'api', why: 'Explicit content is a general label, not Play\'s own, and there are no labeled examples. That is what a prebuilt API is for: SafeSearch is part of the Vision API.' },
-    { id: 'automl-mixed', from: 'quality', report: 'Freight\'s damage model should use the parcel photo together with its weight, route and handler history, as in the row below. 40,000 parcels are labeled, and Mirae writes PyTorch.',
+    { id: 'automl-mixed', from: 'quality', report: 'Freight\'s damage model should use the parcel photo together with its weight, route and handler history, as in the row below. 40,000 parcels are labeled, and Kepler\'s team writes Python and SQL.',
       ask: 'How is the damage model built?',
       before: only([table('one parcel', ['photo', 'kg', 'route', 'handlers', 'damaged?'], [['p-77.jpg', 9, 'LYS to OSL', 4, '?']], { label: 4 })]),
       options: [
@@ -449,11 +449,11 @@ const automlOrApi: Idea = {
       ask: 'What reads the reviews?',
       before: only([table('reviews this week', ['review', 'stars', 'labeled?'], [['The zip on the Arc jacket broke in a week', 2, 'no'], ['Love the Fjord boots, but they run small', 4, 'no'], ['Arc jacket zip again. Third one.', 1, 'no']])]),
       options: [
-        { id: 'automl', label: 'AutoML text classification, once staff label 2,000 reviews', consequence: 'Three weeks of labeling before the first answer, to learn categories nobody has defined yet. Live in four weeks, not Monday.', sim: only([bill('Weeks to first answer', '4', 'bad')]) },
+        { id: 'tune', label: 'Tune Gemini on 2,000 reviews, once staff label them', consequence: 'Three weeks of labeling before the first answer, to learn categories nobody has defined yet. Live in four weeks, not Monday.', sim: only([bill('Weeks to first answer', '4', 'bad')]) },
         { id: 'nlapi', label: 'Natural Language API: entity sentiment on each review', consequence: 'Each review comes back with the products it names and a score from minus 1 to 1 for each. Arc jacket: minus 0.8 across 140 reviews. Live Thursday, nothing trained.', sim: only([table('entity sentiment, this week', ['product', 'reviews', 'sentiment'], [['Arc jacket', 140, -0.8], ['Fjord boots', 310, 0.4]], { rowTones: ['bad', null] })]) },
         { id: 'custom', label: 'A sentiment model of Market\'s own, trained in PyTorch', consequence: 'An engineer Market does not have, and labeled reviews it does not have either. Months, not days.', sim: only([bill('Months to first answer', '3', 'bad')]) },
       ],
-      correct: 'nlapi', why: 'How a text feels about the things it names is a general task: the Natural Language API returns entities and the sentiment about each, with no training. AutoML is for your own categories, once you have labeled examples.' },
+      correct: 'nlapi', why: 'How a text feels about the things it names is a general task: the Natural Language API returns entities and the sentiment about each, with no training. Tuning is for your own categories, once you have labeled examples.' },
     { id: 'api-speech', from: 'ops', report: 'Care records every pharmacy phone call: 400 a day, 6 to 50 minutes each, saved as audio files in Cloud Storage. Pharmacists read the transcripts the next morning and need to see which lines the patient said. Nothing is needed during the call.',
       ask: 'How are the calls transcribed?',
       before: only([tiles(tile('Calls a day', '400'), tile('Shortest call', '6 min'), tile('Read', 'next morning'), tile('Who said it', 'needed'))]),
@@ -487,10 +487,10 @@ const automlOrApi: Idea = {
       options: [
         { id: 'sync', label: 'Speech-to-Text synchronous recognition, one request per call', consequence: 'Synchronous requests take audio under one minute. The shortest call is six, so 400 of 400 are refused.', sim: only([bill('Calls transcribed', '0 of 400', 'bad')]) },
         { id: 'batch', label: 'Speech-to-Text batch recognition on each night\'s recordings', consequence: 'Every call is a transcript by morning. On its own that is 2,800 transcripts a week for pharmacists to read.', sim: only([bill('Drugs ranked', 'none yet', 'warn')]) },
-        { id: 'automl', label: 'AutoML text classification of complaints by drug', consequence: 'It learns from labeled examples, and there are none: staff would label for weeks first. It also needs text, and the calls are audio.', sim: only([bill('Weeks to first list', '5', 'bad')]) },
+        { id: 'docsent', label: 'Natural Language API document sentiment on each transcript', consequence: 'One score per call, from minus 1 to 1. A call that praises metformin and blames atorvastatin gives both drugs the same 0.1, so no drug can be ranked.', sim: only([bill('Drugs ranked', '0', 'bad')]) },
         { id: 'nlapi', label: 'Natural Language API entity sentiment on each transcript', consequence: 'Each drug a text names gets a score from minus 1 to 1, with nothing trained. It reads text, so on its own it has nothing to read.', sim: only([table('entity sentiment, last week', ['drug', 'calls', 'sentiment'], [['atorvastatin', 90, -0.7], ['metformin', 140, 0.1]])]) },
       ],
-      correct: 'batch', also: 'nlapi', why: 'Two general tasks, two prebuilt APIs, chained. Recorded calls over a minute with nobody waiting are batch recognition. How a text feels about each thing it names is entity sentiment. Neither needs a label, which is what rules out AutoML.' },
+      correct: 'batch', also: 'nlapi', why: 'Two general tasks, two prebuilt APIs, chained. Recorded calls over a minute with nobody waiting are batch recognition. How a text feels about each thing it names is entity sentiment. Document sentiment gives one score per call; entity sentiment gives one per drug named.' },
   ],
   clue: {
     scenario: 'Market\'s return photos must be sorted by [[own]]. There are [[examples]]. The team [[nocode]]. Photos arrive [[volume]] and are stored [[gcs]].',
@@ -526,8 +526,8 @@ const pickGemini: Idea = {
         consequence: 'Two weeks to clean the chats into question and answer pairs. It learns Market\'s tone and last year\'s rules. The March change is in no chat, so it is not in the model.',
         sim: only([tiles(tile('Days to live', '16', 'bad', 'by Friday'), tile('Answers matching this month\'s pages', '71 in 100', 'bad'))]) },
       { id: 'pro', label: 'Gemini Pro, told "answer only with Market\'s real rules"',
-        consequence: 'Longer, surer answers. It still has never seen page 12, so it invents a rule that sounds right. Each answer costs six times as much.',
-        sim: only([text('Gemini Pro reply', [{ k: 'reply', v: 'Opened audio items can be returned within 21 days.', tone: 'bad' }]), bill('Cost per answer', '6 times Flash', 'warn')]) },
+        consequence: 'Longer, surer answers. It still has never seen page 12, so it invents a rule that sounds right. Each answer costs more.',
+        sim: only([text('Gemini Pro reply', [{ k: 'reply', v: 'Opened audio items can be returned within 21 days.', tone: 'bad' }]), bill('Cost per answer', 'higher than Flash', 'warn')]) },
     ],
     correct: 'ground',
     runnerUp: 'tune',
@@ -575,8 +575,8 @@ const pickGemini: Idea = {
       before: only([table('reviews', ['review', 'tag'], [['"Runs small, order up"', 'size'], ['"Seam split after a wash"', 'quality']], { label: 1 })]),
       options: [
         { id: 'bqtune', label: 'Tune Gemini in BigQuery on the tagged reviews', consequence: 'The tuned model is trained on prompt and tag columns, and ML.EVALUATE compares it with the base: 91 in 100 right.', sim: only([tiles(tile('Base Gemini', '78 in 100'), tile('Tuned in BigQuery', '91 in 100', 'good'))]) },
-        { id: 'pro', label: 'Send the same prompt to Gemini Pro instead of Flash', consequence: '81 in 100, at several times the price per review.', sim: only([bill('Right', '81 in 100', 'warn')]) },
-        { id: 'automl', label: 'Export to AutoML on Agent Platform', consequence: 'The analysts leave SQL for a console they do not use.', sim: only([bill('Analysts who can rerun it', '0', 'bad')]) },
+        { id: 'pro', label: 'Send the same prompt to Gemini Pro instead of Flash', consequence: '81 in 100, at a higher price per review.', sim: only([bill('Right', '81 in 100', 'warn')]) },
+        { id: 'console', label: 'Supervised tuning of Gemini in the Agent Platform console', consequence: 'It tunes, in a console the analysts do not use, and nobody can rerun it from SQL.', sim: only([bill('Analysts who can rerun it', '0', 'bad')]) },
       ],
       correct: 'bqtune', why: 'A labeled task the base model half gets is a tuning case, and BigQuery can tune Gemini in SQL: CREATE MODEL on the labeled rows, then evaluate tuned against base.' },
     { id: 'gemini-pro', from: 'cost', report: 'Bank analysts ask questions across 300 page loan agreements, several reasoning steps each. Flash gets 7 in 10 right. A wrong answer costs a $2,000 review. 40 questions a day.',
@@ -667,13 +667,13 @@ const geminiCost: Idea = {
     why: '99 in 100 tokens of every request are the same pages. Caching bills those at a tenth and keeps answers live. Batch halves the price of work nobody waits for, but shoppers are waiting.',
   },
   incidents: [
-    { id: 'cost-nightly', from: 'cost', report: 'Market summarizes 50,000 reviews each night for buyers who read them at 9 am. Live calls cost $60 a night, and Oskar wants it under $40.',
+    { id: 'cost-nightly', from: 'cost', report: 'Market summarizes 50,000 reviews each night for buyers who read them at 9 am. Live calls cost $60 a night, and Oskar wants it under $40. Buyers rate 85 in 100 summaries useful today.',
       ask: 'How are the summaries made?',
       before: only([tiles(tile('Reviews a night', '50,000'), tile('Read at', '9 am'), tile('Live calls', '$60 a night', 'warn'))]),
       options: [
         { id: 'cache', label: 'Cache the instructions and keep the live calls', consequence: 'The instructions are 200 tokens, too short to cache. $60 a night.', sim: only([bill('A night', '$60', 'bad')]) },
         { id: 'batch', label: 'One batch inference job at 10 pm', consequence: 'Half price, done well before 9 am.', sim: only([bill('A night', '$30', 'good')]) },
-        { id: 'lite', label: 'Live calls to Flash-Lite', consequence: 'Cheaper, and the summaries lose the detail buyers read for.', sim: only([bill('Summaries buyers rated useful', '61 in 100', 'bad')]) },
+        { id: 'lite', label: 'Live calls to Flash-Lite', consequence: 'Cheaper, and the summaries lose the detail buyers read for.', sim: only([bill('Summaries buyers rated useful', '61 in 100', 'bad', '85')]) },
       ],
       correct: 'batch', why: 'Nobody waits until 9 am, so the work can be a batch job: half the live price, and most jobs finish within 24 hours.' },
     { id: 'cost-router', from: 'speed', report: 'Market\'s search box sorts each query into size, delivery or other, 200 a second. The page waits 300 ms. Gemini Pro takes 2 seconds.',
@@ -682,7 +682,7 @@ const geminiCost: Idea = {
       options: [
         { id: 'lite', label: 'Gemini Flash-Lite', consequence: 'Three labels, one word out: 180 ms, at the lowest price per token.', sim: only([bill('Answers in', '180 ms', 'good', 'under 300 ms')]) },
         { id: 'pro', label: 'Gemini Pro with Provisioned Throughput', consequence: 'Reserved capacity makes Pro steady, not fast. Still 2 seconds.', sim: only([bill('Answers in', '2.0 s', 'bad', 'under 300 ms')]) },
-        { id: 'cache', label: 'Gemini Pro, with its sorting instructions in the context cache', consequence: 'The instructions are short, so little is cached. Pro still thinks for 1.9 seconds before its one word.', sim: only([bill('Answers in', '1.9 s', 'bad', 'under 300 ms')]) },
+        { id: 'cache', label: 'Gemini Pro, with its sorting instructions in the context cache', consequence: 'The instructions are too short to cache at all. Pro still thinks for 1.9 seconds before its one word.', sim: only([bill('Answers in', '1.9 s', 'bad', 'under 300 ms')]) },
       ],
       correct: 'lite', why: 'A simple sort at high volume needs the smallest, fastest model. Flash-Lite models are built for the lowest cost and latency.' },
     { id: 'cost-refusals', from: 'ops', report: 'gemini-flash us-central1, 20:00: 429 RESOURCE_EXHAUSTED on 3 percent of requests, for 40 minutes a day.',
@@ -694,7 +694,7 @@ const geminiCost: Idea = {
         { id: 'lite', label: 'Switch to Flash-Lite', consequence: 'Cheaper answers, the same busy region.', sim: only([bill('429s at 8 pm', '510', 'bad')]) },
       ],
       correct: 'global', why: 'The global endpoint serves from any region with capacity, for fewer 429 errors and higher availability. With no residency rule, it costs nothing to use.' },
-    { id: 'cost-eu', from: 'risk', report: 'Care\'s EU clinics see the same 429 errors at 8 pm. Patient messages must be processed inside the EU.',
+    { id: 'cost-eu', from: 'risk', report: 'Care\'s EU clinics see the same 429 errors at 8 pm, for about 40 minutes a night. Patient messages must be processed inside the EU, and Care pays only for what it uses.',
       ask: 'What stops the refusals?',
       before: only([text('error log, 20:00', [{ v: '429 RESOURCE_EXHAUSTED x 310', tone: 'bad' }, { k: 'region', v: 'europe-west4' }, { k: 'residency rule', v: 'EU only' }])]),
       options: [
@@ -712,13 +712,13 @@ const geminiCost: Idea = {
         { id: 'cache', label: 'Context caching on the dispute instructions', consequence: 'Cheaper requests, the same shared capacity.', sim: only([bill('Refused', '0.4 in 100', 'bad', '0')]) },
       ],
       correct: 'pt', why: 'A steady load with a promise to keep is what Provisioned Throughput is for: a fixed fee, a reserved rate, a predictable experience.' },
-    { id: 'cost-long', from: 'cost', report: 'Play\'s assistant writes 900 token replies. Players read the first two lines. Each reply token is billed. Half a cent a reply; the chat earns a fifth of a cent.',
+    { id: 'cost-long', from: 'cost', report: 'Play\'s assistant writes 900 token replies. Players read the first two lines. Each reply token is billed. Half a cent a reply; the chat earns a tenth of a cent.',
       ask: 'What cuts the reply bill?',
       before: only([text('a reply', [{ k: 'tokens', v: '900' }, { k: 'read by players', v: 'first 2 lines' }])]),
       options: [
         { id: 'cache', label: 'Cache the replies with context caching', consequence: 'Each reply is new, so nothing repeats to cache.', sim: only([bill('A reply', '0.5 cents', 'bad')]) },
         { id: 'short', label: 'Ask for two sentences; cap max output tokens', consequence: 'Replies average 70 tokens. Players read the same two lines.', sim: only([bill('A reply', '0.05 cents', 'good')]) },
-        { id: 'lite', label: 'Switch to Flash-Lite, at a lower price per token', consequence: 'Cheaper tokens, and still 900 of them: 0.25 cents a reply, against a fifth of a cent earned.', sim: only([bill('A reply', '0.25 cents', 'bad')]) },
+        { id: 'lite', label: 'Switch to Flash-Lite, at a lower price per token', consequence: 'Cheaper tokens, and still 900 of them: about 0.2 cents a reply, against a tenth of a cent earned.', sim: only([bill('A reply', 'about 0.2 cents', 'bad')]) },
       ],
       correct: 'short', why: 'Tokens nobody reads are still billed and still take time to write. Ask for less, and cap the length.' },
     { id: 'cost-chunks', from: 'cost', report: 'Freight\'s driver assistant answers from a 2,000 page handbook: 900,000 tokens. Drivers ask 3,000 questions a day. Each answer needs about two pages of it.',
@@ -828,7 +828,7 @@ const launch: LaunchSpec = {
     let job: Mark = { ok: true, why: 'Each new order gets a yes or no.' };
     if (p.model === 'linreg') job = { ok: false, why: 'It says 1,640 returns next week. It cannot say which orders.' };
     else if (p.model === 'kmeans') job = { ok: false, why: 'It puts shoppers into three groups. No order is flagged.' };
-    else if (p.model !== 'automl' && p.feat === 'query') job = { ok: false, why: 'ML.PREDICT stops at 6:00: Unrecognized name: price_band. Raw orders never carried it.' };
+    else if (p.model !== 'automl' && p.feat === 'query') job = { ok: false, why: 'ML.PREDICT stops at 6:00: column price_band is not found in the input data. Raw orders never carried it.' };
     let quality: Mark;
     if (!job.ok) quality = { ok: false, why: 'No order is flagged, so no return is caught.' };
     else {
@@ -948,7 +948,7 @@ const levels: Level[] = [
     after: { by: 'job', text: 'Asked: which orders come back. Each new order now carries a chance of return. Coat sales have their own forecast.' } },
   { id: 'lowcode-2', title: 'Ninety six percent', hook: '96 percent right on 10,000 held back orders, and 264 of 400 returns missed. How are both true?', hookBy: 'quality', symptom: '96 percent right, most returns missed', idea: threshold, peak: peaks['lowcode-2'],
     after: { by: 'quality', text: '72 in 100 caught at a cutoff of 0.25, and 31 in 100 calls real. Same held back orders. Would 0.27 be better? One more run.' } },
-  { id: 'lowcode-3', title: 'Missing at six', hook: 'ml.predict market.returns 06:00: Unrecognized name: price_band. 3,400 orders unscored.', hookBy: 'ops', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
+  { id: 'lowcode-3', title: 'Missing at six', hook: 'ml.predict market.returns 06:00: Column price_band is not found in the input data. 3,400 orders unscored.', hookBy: 'ops', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
     after: { by: 'ops', text: 'ml.predict market.returns_v2 06:00: 3,412 rows in, 3,412 scored. Bands from TRANSFORM.' } },
   { id: 'lowcode-4', title: 'Torn seam or wrong size', hook: 'Asked: sort the photos of returned items, so refunds go out in a day, not a week.', hookBy: 'job', symptom: '8,000 return photos a week, sorted by hand', idea: automlOrApi, peak: peaks['lowcode-4'],
     after: { by: 'job', text: 'Asked: sort return photos. 8,000 a week now sort into Market\'s own four reasons; refunds go out the next day.' } },
