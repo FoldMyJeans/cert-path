@@ -138,10 +138,10 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                 </div>
               </>
             )}
-            <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
-              <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run'}</li>
-              <li>Find the clue: {clue[0]} of {clue[1]} points </li>
-              <li>Time: about {minutes} min</li>
+            <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
+              <li className="chip" data-good={attemptCorrect || undefined}>Try it: {attemptCorrect ? 'right first run' : 'missed first run'}</li>
+              <li className="chip" data-good={clue[0] === clue[1] || undefined}>Clue: {clue[0]} of {clue[1]} points</li>
+              <li className="chip">About {minutes} min</li>
             </ul>
             {compared && (
               <p className="small" style={{ margin: 0 }}>

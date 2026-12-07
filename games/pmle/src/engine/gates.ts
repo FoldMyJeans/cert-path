@@ -62,6 +62,18 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
       }
     });
 
+    it('writes no hyphenated words in case copy', () => {
+      // Product names keep their own spelling; everything else is written as separate words.
+      // Resource names (tables, buckets, endpoints, packages) are names, not prose, and keep their hyphens.
+      const ok = /^(scikit-learn|e-mail|X-rays?|Speech-to-Text|k-means|all-reduce|multi-region|de-identif\w*|cloudml-hypertune|jupyterlab-git|gemini-[\w-]+|care-[\w-]+|fraud-[\w-]+|returns-weekly|market-returns-photos|workbench-freight|loan-\w+|rec-b|play-cheat)$/i;
+      const hy = /\b[A-Za-z]+(?:-[A-Za-z]+)+\b/g;
+      for (const i of ideas) for (const v of [i.attempt, ...i.incidents]) {
+        const copy = [('report' in v ? v.report : v.setup), v.ask, v.why, ...v.options.flatMap(o => [o.label, o.consequence])].join(' ');
+        const bad = (copy.match(hy) ?? []).filter(w => !ok.test(w));
+        expect(bad, 'id' in v ? v.id : i.id).toEqual([]);
+      }
+    });
+
     it('does not always put the answer in the same place', () => {
       const qs = ideas.flatMap(i => [{ key: i.id, q: i.attempt }, ...i.incidents.map(v => ({ key: v.id, q: v }))]);
       const spots = qs.map(({ key, q }) => orderFor(key, q.options).findIndex(o => o.id === q.correct));

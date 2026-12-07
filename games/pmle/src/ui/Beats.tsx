@@ -101,7 +101,7 @@ export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string;
       <Avatar who={who} size={52} />
       <div>
         <div className="who">{label ?? (who === 'ops' ? 'Incident report' : `${c.name}, ${c.role}`)}</div>
-        <p className="bubble"><Gloss text={text} /></p>
+        <p className="bubble" data-long={text.split(/\s+/).length > 40 || undefined}><Gloss text={text} /></p>
       </div>
     </div>
   );

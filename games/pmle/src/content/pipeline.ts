@@ -173,10 +173,10 @@ const pipelineCache: Idea = {
       before: only([tiles(tile('Pipelines Freight has written', '0'), tile('Due', 'Friday'))]),
       options: [
         { id: 'kfp', label: 'Write the three steps with the Kubeflow Pipelines SDK', consequence: 'Flexible, and the team learns the SDK first: ready in 10 days, for steps Google already ships.', sim: only([bill('Days', '10', 'bad', 'by Friday')]) },
-        { id: 'template', label: 'A Google template from the Template Gallery', consequence: 'A Google-authored tabular pipeline runs on Freight\'s table on Wednesday.', sim: only([bill('Days', '2', 'good', 'by Friday')]) },
+        { id: 'template', label: 'A Google template from the Template Gallery', consequence: 'A Google authored tabular pipeline runs on Freight\'s table on Wednesday.', sim: only([bill('Days', '2', 'good', 'by Friday')]) },
         { id: 'component', label: 'Prebuilt components to wire up', consequence: 'Good parts, and still a pipeline to design.', sim: only([bill('Days', '6', 'warn', 'by Friday')]) },
       ],
-      correct: 'template', why: 'The Template Gallery holds Google-authored pipelines that create runs as they are. Nothing to write for a standard job.' },
+      correct: 'template', why: 'The Template Gallery holds Google authored pipelines that create runs as they are. Nothing to write for a standard job.' },
     { id: 'cache-share', from: 'job', report: 'Asked: Bank\'s team runs Kepler\'s pipeline for their churn model, pinned to a version they have tested, and moves to Kepler\'s fixes when they choose.',
       ask: 'How does Bank get it?',
       before: only([tiles(tile('Teams using it', '2'), tile('Kepler fixes a month', '3'))]),
@@ -351,7 +351,7 @@ const validate: Idea = {
 const PATHS = ['path', 'returns, last 90 days', 'score'];
 const samePrep: Idea = {
   id: 'same-prep',
-  idea: 'Two copies of a feature drift apart, and the model is judged on one and used on the other: training-serving skew. Define each feature once: in TRANSFORM for a row\'s own columns, in one shared preprocessing function for a request\'s own fields, in Feature Store for anything built from other rows.',
+  idea: 'Two copies of a feature drift apart, and the model is judged on one and used on the other: training serving skew. Define each feature once: in TRANSFORM for a row\'s own columns, in one shared preprocessing function for a request\'s own fields, in Feature Store for anything built from other rows.',
   runnerUp: 'One shared Python function for training and the endpoint',
   facts: ['E15', 'E16', 'E17', 'E26'],
   part: 'Returns in the last 90 days, defined once in a feature table that training and checkout both read',
@@ -402,7 +402,7 @@ const samePrep: Idea = {
       before: only([table('parcel from April', ['source', 'depot delay rate'], [['as of April', '6%'], ['as of today, used in training', '14%']], { rowTones: [null, 'bad'] })]),
       options: [
         { id: 'transform', label: 'Scale each depot\'s delay rate in TRANSFORM before training', consequence: 'A scaled wrong number is still the wrong number.', sim: only([bill('Held back against live', '0.91 against 0.77', 'bad')]) },
-        { id: 'featurestore', label: 'Point-in-time values from Feature Store', consequence: 'April parcels get April\'s 6 percent. Held back falls to 0.84, live is 0.83: two numbers that agree.', sim: only([tiles(tile('Held back', '0.84'), tile('Live', '0.83', 'good'))]) },
+        { id: 'featurestore', label: 'Point in time values from Feature Store', consequence: 'April parcels get April\'s 6 percent. Held back falls to 0.84, live is 0.83: two numbers that agree.', sim: only([tiles(tile('Held back', '0.84'), tile('Live', '0.83', 'good'))]) },
         { id: 'shared', label: 'Share the rate code between paths', consequence: 'Both paths compute today\'s rate. Training still sees the future.', sim: only([bill('Values from after the parcel', 'yes', 'bad')]) },
       ],
       correct: 'featurestore', why: 'Training must see each feature as it stood at the row\'s own moment. Feature Store reads values at a point in time for training, so no row learns from its future.' },
@@ -415,7 +415,7 @@ const samePrep: Idea = {
         { id: 'dataflow', label: 'A weekly Dataflow job that compares the scored rows with the training rows in Python', consequence: 'It finds the same shifts, from a new service with workers billed each week and Python to maintain.', sim: only([bill('New services', '1', 'warn', '0')]) },
       ],
       correct: 'bqskew', why: 'ML.VALIDATE_DATA_SKEW compares serving rows with a BigQuery ML model\'s own training statistics. A weekly query is the cheap skew check.' },
-    { id: 'prep-post', from: 'risk', report: 'Fraud\'s cutoff, 0.62, was picked on held back swipes. The app team hard-coded 0.5. Same model, two decision rules. Who is declined by which?',
+    { id: 'prep-post', from: 'risk', report: 'Fraud\'s cutoff, 0.62, was picked on held back swipes. The app team hard coded 0.5. Same model, two decision rules. Who is declined by which?',
       ask: 'Where should the cutoff live?',
       before: only([table('one swipe, score 0.55', ['path', 'cutoff', 'decision'], [['evaluation', 0.62, 'approve'], ['app', 0.5, 'decline']], { rowTones: [null, 'bad'] })]),
       options: [
@@ -438,7 +438,7 @@ const samePrep: Idea = {
       before: only([table('a 12 kg parcel, weight band', ['path', 'band'], [['training', '10 to 15 kg'], ['nightly scoring view', '5 to 10 kg']]), table('the same parcel, shipped April 9', ['source', 'depot delay rate'], [['read by training', '14%'], ['true on April 9', '6%']])]),
       options: [
         { id: 'transform', label: 'Move the weight bands into TRANSFORM', consequence: 'Training\'s edges travel with the model, so the parcel reads 10 to 15 kg on both paths. Training still reads today\'s depot rates: held back 0.89, live 0.79.', sim: only([tiles(tile('Held back', '0.89'), tile('Live', '0.79', 'bad', '0.83 or more'))]) },
-        { id: 'featurestore', label: 'Point-in-time depot rates from Feature Store', consequence: 'April parcels learn from April\'s 6 percent. The nightly view still cuts its own bands: held back 0.85, live 0.78.', sim: only([tiles(tile('Held back', '0.85'), tile('Live', '0.78', 'bad', '0.83 or more'))]) },
+        { id: 'featurestore', label: 'Point in time depot rates from Feature Store', consequence: 'April parcels learn from April\'s 6 percent. The nightly view still cuts its own bands: held back 0.85, live 0.78.', sim: only([tiles(tile('Held back', '0.85'), tile('Live', '0.78', 'bad', '0.83 or more'))]) },
         { id: 'shared', label: 'One shared Python function for both paths', consequence: 'Scoring runs in SQL, so the path gains a second language, and training still reads today\'s rates: live 0.76.', sim: only([tiles(tile('Languages on the path', '2'), tile('Live', '0.76', 'bad', '0.83 or more'))]) },
         { id: 'bqskew', label: 'A weekly ML.VALIDATE_DATA_SKEW query', consequence: 'Each Monday it flags the weight band at 0.41, over 0.3, and changes neither path: live stays 0.74.', sim: only([bill('Live', '0.74', 'bad', '0.83 or more')]) },
       ],
@@ -640,11 +640,11 @@ const cicdCt: Idea = {
       ask: 'What changes in the release?',
       before: only([run('fraud pipeline, Friday', [['change', 'deployed to production', 'bad'], ['Saturday', 'fraud v9 trained on bank.swipes_test', 'bad']])]),
       options: [
-        { id: 'stages', label: 'Deploy to test, then pre-production, first', consequence: 'In test the run reads bank.swipes_test and a reviewer sees it. Production never gets the change.', sim: only([bill('Reached production', 'no', 'good')]) },
+        { id: 'stages', label: 'Deploy to test, then staging, first', consequence: 'In test the run reads bank.swipes_test and a reviewer sees it. Production never gets the change.', sim: only([bill('Reached production', 'no', 'good')]) },
         { id: 'validate', label: 'A data validation step after the pull', consequence: 'bank.swipes_test has the same columns and plausible values: 0 anomalies. The wrong table passes.', sim: only([bill('Anomalies found', '0', 'bad')]) },
         { id: 'evalgate', label: 'Trust the evaluation gate', consequence: 'The test table is small and easy. v9 scored well on it.', sim: only([bill('Gate', 'passed v9', 'bad')]) },
       ],
-      correct: 'stages', why: 'CD deploys the training pipeline, which then deploys models, so it goes to a test environment and then pre-production first.' },
+      correct: 'stages', why: 'CD deploys the training pipeline, which then deploys models, so it goes to a test environment and then staging first.' },
     { id: 'ci-trigger', from: 'speed', report: 'Play builds from laptops: gcloud builds submit, when someone remembers. Last Tuesday\'s fix shipped Friday. I told the studio Wednesday.',
       ask: 'What starts the build?',
       before: only([tiles(tile('Fix merged', 'Tuesday'), tile('Fix shipped', 'Friday', 'bad', 'Wednesday'))]),
@@ -693,13 +693,13 @@ const cicdCt: Idea = {
       correct: 'cloudbuild', why: 'A build trigger tests each push within minutes, Cloud Build runs each step in a container on Google\'s machines, and Artifact Registry keeps the image under its commit. Team size does not change it.' },
     { id: 'ci-exam-bank', exam: true, from: 'risk', report: 'Tycho Bank\'s fraud pipeline retrains and deploys the fraud model by itself each week. Cloud Build already tests each commit and pushes the step images to Artifact Registry. Last Friday a tested change pointed the pull step at a staging table, went straight to the production pipeline, and Saturday\'s run deployed a model trained on it. The bank\'s change policy is shown below. About ten commits arrive each week.',
       ask: 'What should you do?',
-      before: only([text('change policy, rule 9', [{ k: '9.1', v: 'A pipeline change runs in a test project, then pre-production, before production' }, { k: '9.2', v: 'A named approver releases each change to production' }]), run('fraud pipeline', [['Fri 16:02', 'tests passed, deployed to production', 'warn'], ['Sat 02:40', 'fraud v9 trained on bank.swipes_staging', 'bad']])]),
+      before: only([text('change policy, rule 9', [{ k: '9.1', v: 'A pipeline change runs in a test project, then staging, before production' }, { k: '9.2', v: 'A named approver releases each change to production' }]), run('fraud pipeline', [['Fri 16:02', 'tests passed, deployed to production', 'warn'], ['Sat 02:40', 'fraud v9 trained on bank.swipes_staging', 'bad']])]),
       options: [
-        { id: 'stages', label: 'Have Cloud Build deploy to test, then pre-production, then production after approval', consequence: 'Friday\'s change runs in test against the staging table. The approver sees it, and production never gets it.', sim: only([bill('Reached production', 'no', 'good')]) },
+        { id: 'stages', label: 'Have Cloud Build deploy to test, then staging, then production after approval', consequence: 'Friday\'s change runs in test against the staging table. The approver sees it, and production never gets it.', sim: only([bill('Reached production', 'no', 'good')]) },
         { id: 'validate', label: 'Add a data validation step after the pull that checks the source table', consequence: 'The staging table has the same columns and plausible values: 0 anomalies, and changes still go straight to production.', sim: only([bill('Rule 9.1 met', 'no', 'bad')]) },
         { id: 'approve', label: 'Require approval on the Cloud Build trigger, then deploy straight to production', consequence: 'A person signs off each build, which meets 9.2, but each change still runs first in production.', sim: only([bill('Rule 9.1 met', 'no', 'bad')]) },
       ],
-      correct: 'stages', why: 'CD deploys the training pipeline itself, and that pipeline then deploys models, so a change goes to test and pre-production first, with an approval before production. Data checks and the gate judge rows and models, not pipeline code.' },
+      correct: 'stages', why: 'CD deploys the training pipeline itself, and that pipeline then deploys models, so a change goes to test and staging first, with an approval before production. Data checks and the gate judge rows and models, not pipeline code.' },
   ],
   clue: {
     scenario: 'Kepler [[commits]]. Last month [[broke]]. The pipeline also [[sunday]]. The team [[six]] and keeps code [[github]].',

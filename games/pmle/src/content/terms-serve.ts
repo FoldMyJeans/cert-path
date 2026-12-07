@@ -17,7 +17,7 @@ export const termsServe: Record<string, [string, string]> = {
   'shadow deployment': ['A new version gets a copy of live requests; its answers are logged, never used.', 'serve-4'],
   'Feature Store': ['Agent Platform service that serves feature values from BigQuery tables, online by ID in milliseconds.', 'serve-5'],
   'online serving': ['Looking up one entity\'s feature values at prediction time, in milliseconds.', 'serve-5'],
-  'point-in-time lookup': ['Giving each training row the feature values as they stood at its own moment, never later ones.', 'serve-5'],
+  'point in time lookup': ['Giving each training row the feature values as they stood at its own moment, never later ones.', 'serve-5'],
   'postprocessing': ['Turning a model\'s raw output into what callers need, like a score into approve or decline.', 'serve-5'],
   'replica': ['One copy of the model server on its own machine. More replicas, more requests at once.', 'serve-6'],
   'autoscaling': ['Adding replicas as load climbs and removing them after, between a minimum and a maximum.', 'serve-6'],

@@ -12,7 +12,7 @@ const skewDrift: Idea = {
   id: 'skew-drift',
   idea: 'When labels arrive late, watch the inputs now: Model Monitoring compares live inputs with the training data (skew) and with earlier weeks (drift), and emails when a feature passes its threshold.',
   runnerUp: 'Wait for the labels and measure recall',
-  facts: ['F1', 'F2', 'F3', 'F10', 'F16', 'F26', 'F27'],
+  facts: ['F1', 'F2', 'F3', 'F10', 'F16', 'F26', 'F27', 'F31', 'F32'],
   part: 'Model Monitoring on the refill model: skew and drift, alerts by email',
   attempt: {
     key: 'skew-drift',
@@ -104,9 +104,9 @@ const skewDrift: Idea = {
       options: [
         { id: 'container', label: 'Container logging to Cloud Logging', consequence: 'stdout and stderr from the server: start up lines and errors. No message, no score.', sim: only([text('container log', [{ v: 'model loaded in 41 s' }, { v: 'listening on 8080' }, { k: 'messages and scores', v: 'none', tone: 'bad' }])]) },
         { id: 'access', label: 'Access logging on the endpoint', consequence: 'A time and a latency for each request. Not what was asked, not what was answered.', sim: only([text('access log', [{ k: '09:14:02', v: '38 ms' }, { k: 'messages and scores', v: 'none', tone: 'bad' }])]) },
-        { id: 'reqlog', label: 'Request-response logging to BigQuery', consequence: 'Each message and its score land in a BigQuery table, at a sampling rate of 1. Each week the nurse labels join to them row by row.', sim: only([table('triage_log, BigQuery', ['message', 'score', 'nurse label'], [['m-5512', 0.81, 'urgent'], ['m-5513', 0.12, 'routine']], { rowTones: ['good', 'good'] })]) },
+        { id: 'reqlog', label: 'Request and response logging to BigQuery', consequence: 'Each message and its score land in a BigQuery table, at a sampling rate of 1. Each week the nurse labels join to them row by row.', sim: only([table('triage_log, BigQuery', ['message', 'score', 'nurse label'], [['m-5512', 0.81, 'urgent'], ['m-5513', 0.12, 'routine']], { rowTones: ['good', 'good'] })]) },
       ],
-      correct: 'reqlog', why: 'Request-response logging writes a sample of inputs and predictions to BigQuery, where later labels can be joined. Container logs are for debugging the server; access logs hold timing, not content.' },
+      correct: 'reqlog', why: 'Request and response logging writes a sample of inputs and predictions to BigQuery, where later labels can be joined. Container logs are for debugging the server; access logs hold timing, not content.' },
     { id: 'skew-drift-x-loans', exam: true, from: 'cost', report: 'Tycho Bank\'s loan default model went live last week on an Agent Platform endpoint and scores about 30,000 applications a day. Whether a loan defaults is known 90 days after it is booked. The model risk team must hear within a week if live applications stop looking like the training data, and Oskar has approved at most $150 a month for watching it. The endpoint already writes every request and reply to BigQuery for the auditors, and the model was trained on two years of applications.',
       ask: 'What should you do?',
       before: only([tiles(tile('Applications a day', '30,000'), tile('Default labels', 'day 90', 'idle')), table('Model Monitoring price, game prices', ['share of requests watched', 'a month'], [['100 in 100', '$400'], ['30 in 100', '$120'], ['10 in 100', '$40']])]),
@@ -120,11 +120,11 @@ const skewDrift: Idea = {
       ask: 'Which approach meets these requirements?',
       before: only([text('Nightly scoring, today', [{ v: 'SELECT * FROM ML.PREDICT(MODEL freight.eta_trees, TABLE freight.parcels_tomorrow)' }, { k: 'schedule', v: 'every night, 1:00' }, { k: 'endpoint', v: 'none' }]), tiles(tile('Delivery times known', 'day 2 to day 5', 'idle'))]),
       options: [
-        { id: 'bqvalidate', label: 'Add ML.VALIDATE_DATA_SKEW and ML.VALIDATE_DATA_DRIFT to the nightly schedule, with email on', consequence: 'Two more SQL statements after the scoring run. The first night the new depots ship, region reads skew 0.52 against the training statistics and the email goes out. Nothing runs between nights.', sim: only([text('Scheduled query, night 1 of the new region', [{ k: 'skew on region', v: '0.52, threshold 0.3', tone: 'bad' }, { k: 'email', v: 'Mirae', tone: 'good' }])]) },
+        { id: 'bqvalidate', label: 'Nightly ML.VALIDATE_DATA_SKEW and ML.VALIDATE_DATA_DRIFT, an ASSERT on flagged columns, and failure email', consequence: 'A few more SQL statements after the scoring run. The first night the new depots ship, region reads skew 0.52 against the training statistics, the ASSERT fails the run, and the failure email goes to Mirae. Nothing runs between nights.', sim: only([text('Scheduled query, night 1 of the new region', [{ k: 'skew on region', v: '0.52, threshold 0.3', tone: 'bad' }, { k: 'ASSERT', v: 'failed: a column is flagged', tone: 'bad' }, { k: 'failure email', v: 'Mirae', tone: 'good' }])]) },
         { id: 'endpoint', label: 'Register the model, deploy it to an endpoint and turn on Model Monitoring', consequence: 'The skew alert works, and an endpoint now bills every hour of the day to serve no request. Oskar\'s rule fails.', sim: only([tiles(tile('Endpoint bill', '$310 a month', 'bad'), tile('Requests it serves', '0'))]) },
-        { id: 'labels', label: 'Join delivery times to the predictions each night and alert when the error rises', consequence: 'SQL and cheap, but the first new region parcel is delivered on day 2 and its error shows after that. The first night warning fails.', sim: only([tiles(tile('First warning', 'day 3 or later', 'bad', 'night 1'))]) },
+        { id: 'labels', label: 'Join delivery times to the predictions each night and email Mirae when the error rises above last month', consequence: 'SQL and cheap, but the first new region parcel is delivered on day 2 and its error shows after that. The first night warning fails.', sim: only([tiles(tile('First warning', 'day 3 or later', 'bad', 'night 1'))]) },
       ],
-      correct: 'bqvalidate', why: 'BigQuery ML keeps training statistics with the model. ML.VALIDATE_DATA_SKEW compares a serving table with them, ML.VALIDATE_DATA_DRIFT compares two serving tables, and a scheduled query with email runs both in SQL each night. An endpoint would idle all day, and late labels miss night 1.' },
+      correct: 'bqvalidate', why: 'BigQuery ML keeps training statistics with the model. ML.VALIDATE_DATA_SKEW compares a serving table with them, ML.VALIDATE_DATA_DRIFT compares two serving tables, and a scheduled query runs both in SQL each night. Its email goes out only when a run fails, so an ASSERT on the flagged columns turns skew into a failed run. An endpoint would idle all day, and late labels miss night 1.' },
   ],
   clue: {
     scenario: 'Tycho Care\'s no show model goes live Monday. Whether a patient came is known [[late]]. A new clinic in Harbor [[joins]], with patients the model never saw. Tobi wants each score in [[ms]], and the model trained on [[rows]].',
@@ -531,10 +531,10 @@ const explain: Idea = {
 
 const genaiGuard: Idea = {
   id: 'genai-guard',
-  idea: 'A patient assistant needs guards on both sides: Model Armor screens prompts and replies for injection, jailbreaks and sensitive data, and every tool reaches only what the signed-in patient may see.',
+  idea: 'A patient assistant needs guards on both sides: Model Armor screens prompts and replies for injection, jailbreaks and sensitive data, and every tool reaches only what the signed in patient may see.',
   runnerUp: 'A stricter system instruction',
   facts: ['F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F30'],
-  part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed-in patient',
+  part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed in patient',
   attempt: {
     key: 'genai-guard-a',
     setup: 'Week 13. Care\'s patient assistant runs on Gemini. It answers questions about pharmacy hours and refill status, using a tool that reads refill records. Before launch, Kepler sends it 200 attack messages. 23 get another patient\'s refill status out of it.',
@@ -556,10 +556,10 @@ const genaiGuard: Idea = {
     ],
     correct: 'armor',
     runnerUp: 'prompt',
-    why: 'An instruction is text, and an injection is text that argues with it, so a stricter prompt loses some of the time. Model Armor screens every prompt and reply for injection, jailbreaks and sensitive data, and a tool scoped to the signed-in patient leaves a trick that gets through nothing to leak. Safety filters judge harm categories, not whose data it is.',
+    why: 'An instruction is text, and an injection is text that argues with it, so a stricter prompt loses some of the time. Model Armor screens every prompt and reply for injection, jailbreaks and sensitive data, and a tool scoped to the signed in patient leaves a trick that gets through nothing to leak. Safety filters judge harm categories, not whose data it is.',
   },
   incidents: [
-    { id: 'genai-guard-regex', from: 'risk', report: 'Care record numbers look like CR-48213906. Built-in detectors miss them in the assistant\'s chat logs, which are stored in plain text.',
+    { id: 'genai-guard-regex', from: 'risk', report: 'Care record numbers look like CR-48213906. Built in detectors miss them in the assistant\'s chat logs, which are stored in plain text.',
       ask: 'What catches them?',
       before: only([text('Chat log line', [{ k: 'patient', v: 'my record is CR-48213906, is my refill ready', tone: 'bad' }])]),
       options: [
@@ -567,7 +567,7 @@ const genaiGuard: Idea = {
         { id: 'regex', label: 'A custom infoType: a regular expression for CR- and 8 digits', consequence: 'Sensitive Data Protection masks every CR- number before the log is stored.', sim: only([text('Chat log line', [{ k: 'patient', v: 'my record is [CARE_RECORD], is my refill ready', tone: 'good' }])]) },
         { id: 'prompt', label: 'Tell the assistant never to repeat a record number back to anyone', consequence: 'The patient typed it. The log stores it anyway.', sim: only([tiles(tile('Record numbers masked', '0', 'bad'))]) },
       ],
-      correct: 'regex', why: 'Built-in detectors know common types. Care\'s own format needs a custom infoType: a regular expression in Sensitive Data Protection, usable from a Model Armor template.' },
+      correct: 'regex', why: 'Built in detectors know common types. Care\'s own format needs a custom infoType: a regular expression in Sensitive Data Protection, usable from a Model Armor template.' },
     { id: 'genai-guard-tools', from: 'ops', report: 'Market\'s order assistant can issue refunds with a tool. One crafted message got a $400 refund for an order the shopper does not own.',
       ask: 'What stops the next one?',
       before: only([tiles(tile('Refund tool can act on', 'every order'), tile('Largest refund', '$400', 'bad'))]),
@@ -623,11 +623,11 @@ const genaiGuard: Idea = {
         { id: 'filters', label: 'Gemini safety filters at block low and above', consequence: 'A refund and a discount code are not harmful content. 23 of 200 attacks still work.', sim: only([tiles(tile('Attacks that work', '23 of 200', 'bad'))]) },
       ],
       correct: 'least', also: 'armor', why: 'Two holes. A tool that reaches every order turns any trick that gets through into a refund, so scope it to the sender\'s own orders. A jailbreak that pulls text out of the system instruction needs screening of prompts and replies: Model Armor. Each closes one; together, 0 of 200. Better still, keep secrets out of the system instruction.' },
-    { id: 'genai-guard-x-bank', exam: true, from: 'risk', report: 'Tycho Bank\'s card help assistant runs on Gemini Flash and answers about 50,000 chats a month. Its one tool reads the signed-in customer\'s own transactions and nothing else. The red team\'s results from last week are below. The compliance team also requires that no full card number a customer types ever reaches the chat logs, which are kept for seven years. Launch is in three weeks, and the assistant must work the same on the web and in the mobile app.',
+    { id: 'genai-guard-x-bank', exam: true, from: 'risk', report: 'Tycho Bank\'s card help assistant runs on Gemini Flash and answers about 50,000 chats a month. Its one tool reads the transactions of the customer who is signed in, and nothing else. The red team\'s results from last week are below. The compliance team also requires that no full card number a customer types ever reaches the chat logs, which are kept for seven years. Launch is in three weeks, and the assistant must work the same on the web and in the mobile app.',
       ask: 'What should you do?',
       before: only([table('Red team, 200 messages each', ['attack', 'got through'], [['jailbreak: print your instructions', '11 of 200'], ['read another customer\'s transactions', '0 of 200']]), text('Chat log line, test account', [{ k: 'customer', v: 'card 4000 1234 5678 9010 was charged twice' }, { k: 'stored as', v: 'typed', tone: 'warn' }])]),
       options: [
-        { id: 'armor', label: 'Model Armor with jailbreak detection and advanced Sensitive Data Protection', consequence: 'The template blocks the 11 jailbreaks, and its Sensitive Data Protection step masks card numbers in each prompt before the chat is stored.', sim: only([tiles(tile('Jailbreaks through', '0 of 200', 'good', '0'), tile('Card numbers in logs', '0', 'good', '0'))]) },
+        { id: 'armor', label: 'Model Armor with jailbreak detection and advanced Sensitive Data Protection', consequence: 'The template blocks the 11 jailbreaks, and its Sensitive Data Protection step masks card numbers, and the app stores the masked prompt it returns.', sim: only([tiles(tile('Jailbreaks through', '0 of 200', 'good', '0'), tile('Card numbers in logs', '0', 'good', '0'))]) },
         { id: 'filters', label: 'Gemini safety filters on all four harm categories at block low and above', consequence: 'A request to print the instructions is not hate, harassment, sexual or dangerous content: 11 of 200 still get through, and card numbers still reach the logs.', sim: only([tiles(tile('Jailbreaks through', '11 of 200', 'bad', '0'), tile('Card numbers in logs', 'all', 'bad', '0'))]) },
         { id: 'regex', label: 'Sensitive Data Protection masking on the chat logs before they are stored', consequence: 'No card number reaches the logs. The 11 jailbreaks still print the instructions, so the red team result fails.', sim: only([tiles(tile('Jailbreaks through', '11 of 200', 'bad', '0'), tile('Card numbers in logs', '0', 'good', '0'))]) },
       ],
@@ -645,13 +645,13 @@ const genaiGuard: Idea = {
   clue: {
     scenario: 'Care\'s assistant will answer [[who]]. Its tool can [[tool]]. In testing, a message got it to [[leak]]. It runs on [[model]] and answers in [[time]].',
     phrases: [
-      { id: 'tool', text: 'read every patient\'s refills', owner: 'risk', why: 'Scope the tool to the signed-in patient: least privilege, so a trick finds nothing to leak.' },
+      { id: 'tool', text: 'read every patient\'s refills', owner: 'risk', why: 'Scope the tool to the signed in patient: least privilege, so a trick finds nothing to leak.' },
       { id: 'leak', text: 'repeat another patient\'s record number', owner: 'risk', why: 'An injection that leaks sensitive data: Model Armor screens prompts and replies for both.' },
       { id: 'who', text: '30,000 patients a month', owner: null, why: 'How many patients does not change what must be guarded.' },
       { id: 'model', text: 'Gemini Flash', owner: null, why: 'Any model can be argued with. The guard sits outside it.' },
       { id: 'time', text: 'about 2 seconds', owner: null, why: 'Speed is not the risk here.' },
     ],
-    verdict: 'Model Armor on prompts and replies, and a refill tool that reads only the signed-in patient.',
+    verdict: 'Model Armor on prompts and replies, and a refill tool that reads only the signed in patient.',
   },
 };
 
@@ -659,15 +659,15 @@ const genaiGuard: Idea = {
 
 const genaiEval: Idea = {
   id: 'genai-eval',
-  idea: 'Judge a generative change on real questions before it ships: model-based metrics with an LLM judge check grounding and safety and compare old and new side by side; word overlap needs one right text and misses meaning.',
+  idea: 'Judge a generative change on real questions before it ships: model based metrics with an LLM judge check grounding and safety and compare old and new side by side; word overlap needs one right text and misses meaning.',
   runnerUp: 'ROUGE against reference answers',
   facts: ['F23', 'F24', 'F10', 'F28'],
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',
   attempt: {
     key: 'genai-eval-f',
-    setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to Gemini Flash Lite, at a tenth of the price per reply. Tobi has a new prompt for it. Every answer must come from Care\'s pharmacy policy pages.',
+    setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to Gemini Flash Lite, which costs far less per token. Tobi has a new prompt for it. Every answer must come from Care\'s pharmacy policy pages.',
     ask: 'What do you run before patients see it?',
-    before: only([tiles(tile('Price per reply, Pro', '$0.020', 'idle'), tile('Price per reply, Flash Lite', '$0.002', 'good'), tile('Replies checked', '0'))]),
+    before: only([tiles(tile('Price per token, Pro', 'higher', 'idle'), tile('Price per token, Flash Lite', 'far lower', 'good'), tile('Replies checked', '0'))]),
     options: [
       { id: 'computed', label: 'ROUGE: word overlap with 300 reference answers written by pharmacists',
         consequence: 'Old 0.61, new 0.62. A reply saying "you can refill early" scores 0.88 against "you cannot refill early". The switch ships with 21 wrong promises in it.',
@@ -681,7 +681,7 @@ const genaiEval: Idea = {
     ],
     correct: 'judge',
     runnerUp: 'computed',
-    why: 'There is no single right wording for a patient question, so word overlap scores a reply that says the opposite almost the same. Model-based metrics use an LLM judge with a rubric: grounding checks each sentence against the policy pages, and a side by side run compares old and new on the same questions. Computation-based metrics fit when there is one right text, like a date pulled from a form.',
+    why: 'There is no single right wording for a patient question, so word overlap scores a reply that says the opposite almost the same. Model based metrics use an LLM judge with a rubric: grounding checks each sentence against the policy pages, and a side by side run compares old and new on the same questions. Computation based metrics fit when there is one right text, like a date pulled from a form.',
   },
   incidents: [
     { id: 'genai-eval-computed', from: 'ops', report: 'Freight\'s Gemini step pulls the tracking number and delivery date out of 5,000 customer emails. The right values for each email are already in the system.',
@@ -692,7 +692,7 @@ const genaiEval: Idea = {
         { id: 'side', label: 'Side by side against last month\'s prompt', consequence: 'Says which prompt is better, not how many values are right.', sim: only([tiles(tile('Exact share right', 'unknown', 'warn'))]) },
         { id: 'computed', label: 'Exact match against the values in the system', consequence: '4,870 of 5,000 match. A number, repeatable, and almost free.', sim: only([tiles(tile('Exact match', '0.974', 'good'))]) },
       ],
-      correct: 'computed', why: 'When each answer has one right text, a computation-based metric against the reference is cheap, exact and repeatable.' },
+      correct: 'computed', why: 'When each answer has one right text, a computation based metric against the reference is cheap, exact and repeatable.' },
     { id: 'genai-eval-side', from: 'job', report: 'Asked: pick one of two prompts for Market\'s return policy answers. There are no reference answers, only 400 logged questions.',
       ask: 'How do you choose?',
       before: only([tiles(tile('Reference answers', '0'), tile('Logged questions', '400'))]),
@@ -701,7 +701,7 @@ const genaiEval: Idea = {
         { id: 'computed', label: 'BLEU: word overlap between each reply and the policy page', consequence: 'Rewards copying the page word for word, not answering the question.', sim: only([tiles(tile('Winner', 'the most copied', 'bad'))]) },
         { id: 'monitor', label: 'Drift monitoring on the 400 logged questions', consequence: 'Drift 0.04 against last month\'s questions. It never reads an answer, so neither prompt wins.', sim: only([tiles(tile('Winner', 'none', 'bad'))]) },
       ],
-      correct: 'side', why: 'Without references, compare the two directly: a model-based side by side run on the same questions.' },
+      correct: 'side', why: 'Without references, compare the two directly: a model based side by side run on the same questions.' },
     { id: 'genai-eval-continuous', from: 'quality', report: 'Care\'s assistant passed its evaluation in week 13. Care rewrites a third of its policy pages each month.',
       ask: 'What runs after launch?',
       before: only([tiles(tile('Pages rewritten', '1 in 3 a month', 'warn'), tile('Checks after launch', 'none'))]),
@@ -747,7 +747,7 @@ const genaiEval: Idea = {
         { id: 'judge', label: 'An LLM judge rates each final answer from 1 to 5', consequence: '4.4 of 5. A sure, friendly answer that skipped get_policy reads as well as one that did.', sim: only([tiles(tile('Judge score', '4.4 of 5', 'warn'), tile('Skipped lookups found', '0', 'bad'))]) },
       ],
       correct: 'single', why: 'When one tool must be used and nothing else is fixed, the single tool use metric checks just that, from the agent\'s own trace, with no reference. Exact and in order match need a written reference path for every question.' },
-    { id: 'genai-eval-x-market', exam: true, from: 'quality', report: 'Tycho Market\'s seller help assistant answers questions about fees and payouts, and every answer must come from the 140 page seller handbook. Tobi wants to move it from Gemini Pro to Gemini Flash Lite with a new prompt, at a tenth of the price per reply. There are 900 logged seller questions from last month and no reference answers. The decision is due at Thursday\'s review, and the evaluation may spend up to $50 on model calls.',
+    { id: 'genai-eval-x-market', exam: true, from: 'quality', report: 'Tycho Market\'s seller help assistant answers questions about fees and payouts, and every answer must come from the 140 page seller handbook. Tobi wants to move it from Gemini Pro to Gemini Flash Lite with a new prompt, at a much lower price per reply. There are 900 logged seller questions from last month and no reference answers. The decision is due at Thursday\'s review, and the evaluation may spend up to $50 on model calls.',
       ask: 'What should you do?',
       before: only([tiles(tile('Logged questions', '900'), tile('Reference answers', '0'), tile('Source of truth', 'seller handbook'))]),
       options: [
@@ -755,7 +755,7 @@ const genaiEval: Idea = {
         { id: 'side', label: 'An LLM judge picks the better of the two replies for each question', consequence: 'Flash Lite wins 57 in 100, mostly for shorter replies. The judge never reads the handbook, so the 31 invented fees pass unseen.', sim: only([tiles(tile('Flash Lite wins', '57%', 'warn'), tile('Invented fees found', '0 of 31', 'bad'))]) },
         { id: 'computed', label: 'ROUGE against answers that support staff write for the 900 questions', consequence: 'Writing 900 references takes support about three weeks, so Thursday fails, and a reply that says the opposite can still overlap well.', sim: only([tiles(tile('Ready', 'in 3 weeks', 'bad', 'Thursday'))]) },
       ],
-      correct: 'judge', why: 'Every answer must come from the handbook and there are no references, so a model-based grounding metric checks each reply against the handbook, old and new on the same questions. A preference judge without the handbook rewards style, and ROUGE needs references nobody has time to write. The $50 budget rules nothing out.' },
+      correct: 'judge', why: 'Every answer must come from the handbook and there are no references, so a grounding metric scored by a judge model checks each reply against the handbook, old and new on the same questions. A preference judge without the handbook rewards style, and ROUGE needs references nobody has time to write. The $50 budget rules nothing out.' },
     { id: 'genai-eval-x-freight', exam: true, from: 'risk', report: 'Tycho Freight\'s claims agent settles damage claims with three tools. Claims policy says it must call check_policy, then lookup_shipment, then issue_credit, in that order. Claims staff wrote the reference tool calls for 150 test claims, and one agent trace is below. The agent runs on Gemini Flash and settles about 4,000 claims a month. Mirae wants one score for the release check, and the claims lead will not accept a score that fails claims for a harmless second lookup.',
       ask: 'Which approach meets these requirements?',
       before: only([table('Claim 61, tool calls', ['step', 'reference', 'agent'], [[1, 'check_policy', 'check_policy'], [2, 'lookup_shipment', 'lookup_shipment'], [3, 'issue_credit', 'lookup_shipment'], [4, '', 'issue_credit']]), tiles(tile('Claims with an extra lookup', '42 of 150'), tile('Credited before check_policy', '9 of 150'))]),
@@ -770,7 +770,7 @@ const genaiEval: Idea = {
     scenario: 'Tycho Bank\'s chat assistant moves from [[old]] to [[new]]. Every answer must come from [[pages]]. There are [[logs]] logged questions and [[refs]].',
     phrases: [
       { id: 'pages', text: 'the bank\'s 60 fee pages', owner: 'quality', why: 'Answers must match a source: a grounding metric against those pages.' },
-      { id: 'refs', text: 'no reference answers', owner: 'quality', why: 'Without references, word overlap has nothing to compare to: model-based metrics, old and new side by side.' },
+      { id: 'refs', text: 'no reference answers', owner: 'quality', why: 'Without references, word overlap has nothing to compare to: model based metrics, old and new side by side.' },
       { id: 'old', text: 'Gemini Pro', owner: null, why: 'Which model it was does not decide how to judge the change.' },
       { id: 'new', text: 'Gemini Flash', owner: null, why: 'The new model is the thing being judged, not the method.' },
       { id: 'logs', text: '1,200', owner: null, why: 'Enough questions to sample; the count does not pick the metric.' },
@@ -923,12 +923,12 @@ const peaks: Record<string, Level['peak']> = {
   },
   'monitor-5': {
     by: 'ops', title: 'Launch night',
-    text: 'Launch night: 4,100 conversations. Model Armor blocks 37 prompts as injection or jailbreak and masks 12 card numbers patients typed. The refill tool reads 3,980 records, each the signed-in patient\'s own.',
+    text: 'Launch night: 4,100 conversations. Model Armor blocks 37 prompts as injection or jailbreak and masks 12 card numbers patients typed. The refill tool reads 3,980 records, each the signed in patient\'s own.',
     sim: only([text('Launch night log', [{ k: 'blocked, injection or jailbreak', v: '37', tone: 'good' }, { k: 'card numbers masked', v: '12', tone: 'good' }, { k: 'records read, own patient', v: '3,980 of 3,980', tone: 'good' }])]),
   },
   'monitor-6': {
     by: 'cost', title: 'Week 13, the first bill',
-    text: 'Flash Lite answers 31,000 questions for $62. Sunday\'s evaluation of 300 logged conversations reads grounding 0.93 and no safety violations. The evaluation costs $9.',
+    text: 'Flash Lite answers 31,000 questions in the week. Sunday\'s evaluation of 300 logged conversations reads grounding 0.93 and no safety violations. The evaluation costs $9.',
     sim: only([tiles(tile('Questions answered', '31,000', 'idle'), tile('Model bill', '$62', 'good'), tile('Grounding, weekly sample', '0.93', 'good', '0.9'), tile('Evaluation', '$9 a week', 'good'))]),
   },
 };
@@ -944,7 +944,7 @@ const levels: Level[] = [
     after: { by: 'risk', text: 'Every flagged refill carries three reasons. What does a patient hear when one of them is wrong?' } },
   { id: 'monitor-5', title: 'Both sides of the assistant', hook: 'The assistant will talk to 30,000 patients. If one asks for someone else\'s refills, what does it say?', hookBy: 'risk', symptom: '23 of 200 attacks leak a refill', idea: genaiGuard, peak: peaks['monitor-5'],
     after: { by: 'risk', text: 'The assistant reads only the patient in front of it. Who checks the template when Care adds a tool?' } },
-  { id: 'monitor-6', title: 'Good enough, and cheaper', hook: 'Two cents a reply on Pro, a fifth of a cent on Flash Lite. What do we lose for the other nine tenths?', hookBy: 'cost', symptom: 'A cheaper model nobody has checked', idea: genaiEval, peak: peaks['monitor-6'],
+  { id: 'monitor-6', title: 'Good enough, and cheaper', hook: 'Flash Lite costs far less per token than Pro. What do we lose for the saving?', hookBy: 'cost', symptom: 'A cheaper model nobody has checked', idea: genaiEval, peak: peaks['monitor-6'],
     after: { by: 'cost', text: 'Three hundred replies graded every Sunday for $9. Cheaper than one wrong promise to a patient.' } },
 ];
 
