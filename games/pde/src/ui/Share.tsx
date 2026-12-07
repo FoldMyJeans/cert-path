@@ -52,7 +52,7 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   });
 
   // score: lead with the best thing that is true. Par first, then a clean first launch, then the first try.
-  const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i] && (i !== 2 || first.costScored));
+  const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i] && (i !== 2 || first.costScored) && (i !== 3 || first.safeScored));
   const big = parHit ? 'Par' : `${first.passed} of 4`;
   const line1 = parHit ? 'the cheapest design that passes all four checks' : 'checks passed on the first launch';
   const line2 = parHit

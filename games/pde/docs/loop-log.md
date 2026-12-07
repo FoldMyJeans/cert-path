@@ -384,3 +384,15 @@ Game designer, rounds 2 and 3: "Owners are practice: they do not change your sco
 - The level summary, the weak clue check (under half) and the record all read the new total, so a player who finds phrases but guesses owners now comes back to that idea.
 
 Checked: 149 tests, type check, a clue played in the browser (2 of 2 phrases, 1 owner right, 1 detail: 2 of 4).
+
+## Loop 38: the result says what failed (2026-12-06)
+
+Buyer, rounds 3 and 4: "The move or the payments feed is too slow" when the game knows which, and the job line said the notes were clean while Theo said the live notes were not. Players, round 3: Theo passed designs that built nothing he could judge. Game designer, round 4: the feed option named the answer ("a Dataflow job that de-identifies card numbers").
+- Under a failed launch the summary names only the checks that were scored and missed: "Missed: Dana and Theo."
+- Theo is "Not scored" when no job reads the pings (Ingest, straight to BigQuery or a BigQuery subscription), as Priya is before the job works. No more free tick.
+- Headlines name the failing part: "The 300 TB move misses the two weeks", "The payments copy runs a day behind", "Google still holds the keys", "card numbers reach analysts"; Ingest says how late the map is, or that it has gaps, or that it stays blank.
+- The feed option is "Datastream into Cloud Storage, then a Dataflow job into BigQuery": a job that can change each row, not a promise to clean. The result says the rest.
+- The job line no longer claims clean notes when Datastream writes the live ones raw. The capstone node reads "cleaned on the way" or "raw card numbers", short enough not to be cut.
+- The Pub/Sub access clue says "nothing else in Pub/Sub", not "nothing on the project".
+
+Checked: 152 tests (3 new: Theo unscored, Design headlines, no green headline on a failing Ingest design), type check, every headline per unit counted in the browser.

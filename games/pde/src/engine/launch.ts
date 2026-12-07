@@ -109,6 +109,8 @@ export interface Score {
   hint: string | null;
   /** Priya's check counts only once the design works. */
   costScored: boolean;
+  /** Theo's check counts only once the design builds something he can judge. */
+  safeScored: boolean;
 }
 
 /** How a bill reads in a sentence: "a month", or "in the first month" when it holds one-off costs. */
@@ -125,7 +127,8 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   else if (!within) cheapWhy = `${usd(v.bill)} ${per(spec)}, over the ${usd(spec.budget)} budget.`;
   else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
   else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. A design that passes all four costs ${usd(v.bill - sp.par)} less.`;
-  const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe];
+  const safeScored = v.safeScored !== false;
+  const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe && safeScored];
   const passed = marks.filter(Boolean).length;
   const more = sp.all.filter(d => d.v.bill > v.bill).length;
   return {
@@ -137,6 +140,7 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
     cheaperThan: Math.round((more / sp.all.length) * 100),
     hint: works ? hint : null,
     costScored: works,
+    safeScored,
   };
 }
 

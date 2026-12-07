@@ -374,7 +374,7 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
       n('h', 'Card history', v && moveOk ? '300 TB, moved' : '300 TB on site'),
       n('p', 'Payments DB', 'live, on site'),
       n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' && !moveOk ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
-      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: v && !syncOk ? 'card numbers as typed' : 'every change', dsflow: 'every change, cleaned', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
+      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: v && !syncOk ? 'raw card numbers' : 'every change', dsflow: v && syncOk ? 'cleaned on the way' : 'every change', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
       n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
       n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? piiOk : undefined), !pi),
     ],
@@ -408,7 +408,7 @@ const launch: LaunchSpec = {
     { key: 'sync', title: 'Feed the live payments', options: [
       { id: 'nightly', name: 'A nightly export to Cloud Storage, then a load job', short: 'Nightly load', desc: 'One batch a night.', cost: 20, managed: 1 },
       { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous. Rows land as they are.', cost: 400, managed: 2 },
-      { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job that de-identifies card numbers and writes BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, cleaned on the way in.', cost: 650, managed: 1 },
+      { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job into BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, with a job in between that can change each row.', cost: 650, managed: 1 },
       { id: 'dms', name: 'Database Migration Service, continuous replication', short: 'Migration Service', desc: 'Keeps a copy of the database in step.', cost: 250, managed: 3 } ] },
     { key: 'keys', title: 'Encryption keys', options: [
       { id: 'default', name: 'Default encryption at rest', short: 'Google-managed keys', desc: 'Encrypted, keys held by Google.', cost: 0, managed: 3 },
@@ -428,6 +428,7 @@ const launch: LaunchSpec = {
     if (p.sync === 'dms') { job = false; jobWhy = 'Database Migration Service keeps a copy of the database in Cloud SQL. Nothing reaches BigQuery.'; }
     else if (p.pii === 'colpolicy') { job = false; jobWhy = 'The policy tag hides every word of the notes. Analysts cannot read the disputes they need.'; }
     else if (p.pii === 'none') jobWhy = 'Analysts read the notes, card numbers and all.';
+    else if (p.sync === 'datastream' && p.pii === 'deid') jobWhy = 'History and payments both land in BigQuery, and analysts can read every note.';
     let fast = true;
     let fastWhy = 'Over the 10 Gbps Interconnect, 300 TB moves in three or four days, and Datastream brings each payment in minutes after it happens.';
     if (p.move === 'cp') { fast = false; fastWhy = 'At 100 Mbps, 300 TB takes about nine months, even at full speed.'; }
@@ -459,7 +460,7 @@ const launch: LaunchSpec = {
     { id: 'slow', label: 'Too slow', test: v => v.lane === 'slow' },
     { id: 'broken', label: 'Missing data', test: v => v.lane === 'broken' },
   ],
-  outcome: v => (v.lane === 'ok' ? 'The bank is moved, live and protected.' : v.lane === 'exposed' ? 'The data moved, but keys or card numbers fail the regulator.' : v.lane === 'slow' ? 'The move or the payments feed is too slow.' : 'Analysts are missing data they need.'),
+  outcome: v => (v.lane === 'ok' ? 'The bank is moved, live and protected.' : v.lane === 'exposed' ? (v.parts?.keys === false ? 'The data moved, but Google still holds the keys.' : 'The data moved, but card numbers reach analysts.') : v.lane === 'slow' ? (v.parts?.move === false ? 'The 300 TB move misses the two weeks.' : 'The payments copy runs a day behind.') : 'Analysts are missing data they need.'),
   share: {
     headline: ["I designed a bank's move", 'to Google Cloud'],
     sub: ['300 TB in days, payments live,', 'its own keys, no card numbers leaked.'],

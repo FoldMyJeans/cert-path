@@ -211,7 +211,7 @@ const leastAccess: Idea = {
       { id: 'lure', text: 'asks for Pub/Sub Subscriber on the project, in case it reads more later', owner: null, why: 'That reaches every subscription today, patient-notes-sub included. Grant what the job reads now, and add a grant when a second subscription is real.' },
       { id: 'workers', text: 'up to 40 workers', owner: null, why: 'Every worker runs as the job\'s one service account, so one grant on labs-sub covers all 40.' },
     ],
-    verdict: 'Pub/Sub Subscriber on labs-sub, and nothing on the project.',
+    verdict: 'Pub/Sub Subscriber on labs-sub, and nothing else in Pub/Sub.',
   },
 };
 
@@ -504,13 +504,13 @@ const launch: LaunchSpec = {
     else if (!job && fast) { fast = false; fastWhy = 'Nothing makes the per-minute averages, so none arrive.'; lagSeconds = Infinity; lag = 'never'; }
     let safe = true;
     let safeWhy = 'Subscriber on map-sub only. billing-sub is untouched.';
-    if (p.in === 'direct') safeWhy = 'No Dataflow job, so no Pub/Sub access to grant.';
-    else if (p.work === 'bqsub') safeWhy = 'No Dataflow job. Pub/Sub writes to the table itself.';
+    let safeScored = true;
+    if (p.in === 'direct' || p.work === 'bqsub') { safe = false; safeScored = false; safeWhy = 'No Dataflow job reads the pings, so there is no access to judge yet.'; }
     else if (p.in === 'gcs') safeWhy = 'Files in: Dataflow needs read access to the bucket, not Pub/Sub.';
     else if (p.access === 'shared') safeWhy = 'Subscriber on one subscription is narrow. The trouble is sharing it.';
     else if (p.access === 'editor') { safe = false; safeWhy = 'Editor lets the job make its own subscription, and also delete topics. A new map-sub with Subscriber on it is narrower.'; }
     else if (p.access === 'admin') { safe = false; safeWhy = 'Admin can also change who has access to every topic. Reading needs only Subscriber.'; }
-    return { bill, job, jobWhy, fast, fastWhy, lagSeconds, lag, safe, safeWhy };
+    return { bill, job, jobWhy, fast, fastWhy, lagSeconds, lag, safe, safeWhy, safeScored };
   },
   kicker: 'New brief · Tycho Freight',
   twist: 'billing already reads billing-sub, and rush hour triples the load',
@@ -523,7 +523,7 @@ const launch: LaunchSpec = {
     { id: 'late', label: 'Up to 1 h late', test: v => v.lagSeconds >= 3600 && Number.isFinite(v.lagSeconds) },
     { id: 'never', label: 'Never arrives', test: v => !Number.isFinite(v.lagSeconds) },
   ],
-  outcome: v => `Live map is ${v.job && v.fast ? 'green' : 'not on time'}.`,
+  outcome: v => (v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : `Live map runs ${v.lag} late.`),
   share: {
     headline: ['I launched a live', 'truck tracking pipeline'],
     sub: ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'],

@@ -8,6 +8,17 @@ import { useMotion } from './motion';
 import { ShareDialog } from './Share';
 import { Speech } from './Beats';
 
+/** Priya is scored once the job works; Theo once there is something to judge. */
+const scored = (r: Score, i: number) => (i === 2 ? r.costScored : i === 3 ? r.safeScored : true);
+
+/** Names only the checks that were scored and missed: "Missed: Dana and Theo." */
+function failNote(r: Score) {
+  const names = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i] && scored(r, i));
+  if (!names.length) return '';
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `Missed: ${list}.`;
+}
+
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
@@ -126,7 +137,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     const r = onLaunch(normalise(spec, picks));
     setResult(r);
     setRevealed(0);
-    const missed = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i]);
+    const missed = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i] && scored(r, i));
     // The outcome is read when focus reaches the result headline, so it is not announced twice.
     announce(`${r.passed} of 4 checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}.`);
   };
@@ -158,7 +169,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
       ? result.par
         ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
         : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.`
-      : `${result.passed} of 4 checks at ${usd(result.v.bill)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass all four. Change a part and launch again.`
+      : `${result.passed} of 4 checks at ${usd(result.v.bill)} ${per(spec)}. ${failNote(result)} Change a part and launch again.`
     : null;
 
   return (
@@ -195,14 +206,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             {checks.map((c, i) => {
               const shown = result && revealed > i;
               return (
-                <div key={c.who} className="check" data-ok={shown && (i !== 2 || result!.costScored) ? String(result!.marks[i]) : undefined}>
+                <div key={c.who} className="check" data-ok={shown && scored(result!, i) ? String(result!.marks[i]) : undefined}>
                   <Avatar who={c.who} size={32} />
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>
                     {shown && <div className="why" style={{ animation: 'fade 250ms both' }}>{result!.whys[i]}</div>}
                   </div>
-                  {shown && (i !== 2 || result!.costScored ? <Check ok={result!.marks[i]} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
+                  {shown && (scored(result!, i) ? <Check ok={result!.marks[i]} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
                 </div>
               );
             })}
