@@ -115,7 +115,7 @@ const batchOnline: Idea = {
       ask: 'How do the scans get scored?',
       before: only([tiles(tile('Scan events', '5,000 a second'), tile('Score needed within', '1 minute', 'warn'), tile('Caller waiting', 'none'))]),
       options: [
-        { id: 'batch', label: 'A nightly batch job over the day\'s scans', consequence: 'Scores land at 3 am for parcels that left at noon. Dispatch reroutes nothing in time.', sim: only([bill('Score after the scan', 'up to 15 hours', 'bad', '1 minute')]) },
+        { id: 'batch', label: 'A nightly batch job over the day\'s scans', consequence: 'Scores land at 3 am for parcels that left at noon. Dispatch reroutes nothing in time.', sim: only([bill('Score after the scan', 'up to 27 hours', 'bad', '1 minute')]) },
         { id: 'stream', label: 'A Dataflow streaming job that runs the model itself', consequence: 'Each scan is read from Pub/Sub as it arrives, scored by RunInference inside the pipeline, and written to the dispatch table. 9 seconds from scan to score.', sim: sim([n('ps', 'Pub/Sub', '5,000 scans a second'), n('df', 'Dataflow streaming', 'RunInference', 'good'), n('bq', 'Dispatch table', '9 s after the scan', 'good')], [e('ps', 'df', 3, 'good'), e('df', 'bq', 3, 'good')]) },
         { id: 'bqml', label: 'ML.PREDICT in a query scheduled every hour', consequence: 'Scores arrive up to an hour late, and each run scans the growing table again.', sim: only([bill('Score after the scan', 'up to 60 minutes', 'bad', '1 minute')]) },
       ],

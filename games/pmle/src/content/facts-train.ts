@@ -57,4 +57,6 @@ export const factsTrain: FactRow[] = [
   // Retrieval by meaning (fine tune incident)
   { id: 'C40', claim: 'Embeddings turn text, images and video into vectors; the closer two vectors are, the more similar their inputs.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-embedding-models', checked: d },
   { id: 'C41', claim: 'Vector Search on Agent Platform finds similar items by their embeddings in milliseconds, even with billions of items in the index.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/quickstart', checked: d },
+  // Structured output (fine tune incident)
+  { id: 'C42', claim: 'Structured output makes the reply follow a schema. Set a response schema and the JSON reply type (application/json) together to guarantee valid JSON.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output', checked: d },
 ];

@@ -288,7 +288,7 @@ const prepTool: Idea = {
         { id: 'pandas', label: 'Read all 200,000 into a notebook first', consequence: 'Memory fills at photo 30,000, and nothing needed it.', sim: only([bill('Kernel', 'restarted', 'bad')]) },
       ],
       correct: 'gcs-csv', why: 'Unstructured data lives in Cloud Storage. Image training reads a CSV or JSON Lines import file listing each file\'s path and label.' },
-    { id: 'prep-tool-tft', from: 'quality', report: 'Freight\'s TensorFlow model needs each feature scaled with means over 9.8 billion scan rows, 6 TB, and a vocabulary of 400,000 depot codes. Serving must use the same numbers.',
+    { id: 'prep-tool-tft', from: 'quality', report: 'Freight\'s TensorFlow model needs each feature scaled with means and spreads over 9.8 billion scan rows, 6 TB, and a vocabulary of 400,000 depot codes. Serving must match.',
       ask: 'What computes the transform?',
       before: only([tiles(tile('Scan rows', '9.8 billion'), tile('Depot codes', '400,000'), tile('Used by', 'training and serving', 'warn'))]),
       options: [

@@ -58,5 +58,6 @@ export const termsTrain: Record<string, [string, string]> = {
   'z scores': ['Values minus the training mean, divided by the training spread. Most land between minus 3 and 3.', 'train-4'],
   'system instruction': ['Standing rules a model reads before every prompt: its role, the format to use, what not to do.', 'train-8'],
   'temperature': ['How random a generative model\'s word picks are. 0 takes the likeliest every time; higher values vary more.', 'train-8'],
+  'response schema': ['A list of the fields a reply must have and their types, sent with the request. Gemini\'s reply then follows it.', 'train-8'],
   'JSON': ['A plain text format for data: names and values inside curly braces.', 'train-8'],
 };

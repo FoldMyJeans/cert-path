@@ -96,7 +96,7 @@ const modelFamily: Idea = {
       ask: 'How should the network read the level?',
       before: only([table('one player', ['player', 'last level', 'levels in the game'], [['P-2231', '399,812', '400,000']], { cellTones: { '0,1': 'warn' } })]),
       options: [
-        { id: 'onehot', label: 'One hot: one yes or no column per level', consequence: '400,000 columns, almost all zero. The first layer alone holds 51 million weights, and levels played a few times teach nothing. AUC 0.79.', sim: T(tile('Input columns', '400,000', 'bad'), tile('Held back AUC', '0.79', 'bad', '0.80')) },
+        { id: 'onehot', label: 'One hot: one yes or no column per level', consequence: '400,000 columns, almost all zero. The first layer of 128 units alone holds 51 million weights, and levels played a few times teach nothing. AUC 0.79.', sim: T(tile('Input columns', '400,000', 'bad'), tile('Held back AUC', '0.79', 'bad', '0.80')) },
         { id: 'embed', label: 'An embedding: 32 learned numbers per level', consequence: 'Each level becomes 32 numbers learned in training, and similar levels end up close. Rare levels share one unknown slot. AUC 0.86.', sim: T(tile('Input numbers', '32', 'good'), tile('Held back AUC', '0.86', 'good', '0.80')) },
         { id: 'drop', label: 'Drop the level column, since it is an ID', consequence: 'What a player just played was the strongest signal. AUC 0.76.', sim: T(tile('Held back AUC', '0.76', 'bad', '0.80')) },
       ],
@@ -407,8 +407,8 @@ const trainFail: Idea = {
       before: only([table('two input columns, raw', ['column', 'smallest', 'largest'], [['days played', 0, '3,000'], ['lifetime coins', 0, '40,000,000']], { cellTones: { '1,2': 'warn' } })]),
       options: [
         { id: 'lowerlr', label: 'Lower the learning rate tenfold', consequence: 'Smaller steps, and coins still swamp days. Loss settles after three times the steps, at AUC 0.79.', sim: T(tile('Steps to settle', '3 times', 'bad'), tile('Held back AUC', '0.79', 'bad', '0.80')) },
-        { id: 'scale', label: 'Z scores, with means from training rows', consequence: 'Both columns now sit near 0, within a few units. Loss falls smoothly and held back AUC reaches 0.84 in a third of the steps.', sim: T(tile('Held back AUC', '0.84', 'good', '0.80'), tile('Live AUC', '0.84', 'good')) },
-        { id: 'scaleall', label: 'Z scores, with means from all rows, test too', consequence: 'Training is just as smooth. But the test rows helped set the means: held back 0.86, live 0.83.', sim: T(tile('Held back AUC', '0.86', 'warn'), tile('Live AUC', '0.83', 'bad')) },
+        { id: 'scale', label: 'Z scores, with means from training rows', consequence: 'Coins logged first, then both columns z scored: they sit near 0, within a few units. Loss falls smoothly and held back AUC reaches 0.84 in a third of the steps.', sim: T(tile('Held back AUC', '0.84', 'good', '0.80'), tile('Live AUC', '0.84', 'good')) },
+        { id: 'scaleall', label: 'Z scores, with means from all rows, test too', consequence: 'Training is just as smooth. But the test rows helped set the means: held back 0.85, live 0.84.', sim: T(tile('Held back AUC', '0.85', 'warn'), tile('Live AUC', '0.84', 'bad')) },
       ],
       correct: 'scale', why: 'One step size serves every input, so a column in the millions swamps one in the thousands. Scale each to a z score with means from training rows only, then apply those to test rows and serving. Trees split on order, so they do not care.' },
   ],
@@ -698,7 +698,7 @@ const fineTune: Idea = {
   id: 'fine-tune',
   idea: 'Start with a prompt. Ground it on your own pages when facts change. Tune only when a style or task still fails and you have hundreds of rated examples: supervised, parameter-efficient tuning of Gemini, or LoRA on an open model from Model Garden.',
   runnerUp: 'Ground it on the help pages',
-  facts: ['C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C40', 'C41'],
+  facts: ['C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C40', 'C41', 'C42'],
   part: 'A tuned adapter on the Play support helper',
   attempt: {
     setup: 'Play\'s support helper runs on Gemini. Replies must read like Play: two short lines, the game\'s own slang, never a refund promise. The prompt holds the rules and 12 sample replies, yet 1 reply in 5 still breaks the style. Support staff have rated 3,000 past replies as good.',
@@ -773,11 +773,11 @@ const fineTune: Idea = {
       before: only([text('a reply today', [{ v: 'Sure! This sounds like a billing issue, and a refund may apply.', tone: 'bad' }, { k: 'the desk expects', v: '{"topic": "billing", "refund": "yes"}' }]), tiles(tile('Replies the desk can read', '80 in 100', 'bad', '99 in 100'))]),
       options: [
         { id: 'tune', label: 'Supervised tuning on 2,000 formatted replies', consequence: 'Two weeks to gather and tune for what the prompt can do: 99 in 100 readable, 14 days later.', sim: T(tile('Days to fix', '14', 'bad'), tile('Readable', '99 in 100')) },
-        { id: 'fewshot', label: 'A system instruction and three examples', consequence: 'The system instruction names the two fields for every turn; three examples show a question and its JSON. 99 in 100 readable, today.', sim: T(tile('Days to fix', '0', 'good'), tile('Readable', '99 in 100', 'good')) },
+        { id: 'schema', label: 'A response schema, reply type JSON', consequence: 'The request carries the two fields and their types. Every reply comes back as that JSON object. 100 in 100 readable, today.', sim: T(tile('Days to fix', '0', 'good'), tile('Readable', '100 in 100', 'good')) },
         { id: 'pro', label: 'Gemini Pro instead of Flash', consequence: 'Better prose, still prose. 84 in 100 readable, at six times the price.', sim: T(tile('Readable', '84 in 100', 'bad')) },
       ],
-      correct: 'fewshot', why: 'Format and tone are what a prompt teaches best: a system instruction sets the rules for every turn, and a few examples show the shape. Tune only when that still fails.' },
-    { id: 'fine-tune-temp', from: 'quality', report: 'Play tags 5,000 support messages a day into 6 topics with Gemini 2.5 Flash at temperature 1.0. Asked twice, the same message gets a different topic 1 time in 8.',
+      correct: 'schema', why: 'When code reads the reply, give Gemini a response schema and the JSON reply type: the output follows the schema. Examples in a prompt teach tone and shape, not a guarantee. Tune only when that still fails.' },
+    { id: 'fine-tune-temp', from: 'quality', report: 'Play tags 5,000 support messages a day into 6 topics with Gemini 3.5 Flash at temperature 1.0. Asked twice, the same message gets a different topic 1 time in 8.',
       ask: 'What makes the tags steady?',
       before: only([table('one message, asked twice', ['try', 'topic'], [[1, 'billing'], [2, 'account']], { rowTones: [null, 'bad'] })]),
       options: [

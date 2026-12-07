@@ -93,3 +93,9 @@ Judges: Opus (learning and exam readiness), Fable (game design, product and visu
 - Path: "Solved in your first incident" no longer shows under a level the player missed.
 - Ending: "The quarter in one grid", every model's first launch against every check, misses kept with "missed, then fixed". Tobi signs. Mirae's line no longer cites an 84 percent nobody saw.
 - Checked in the frozen preview: second pick on level 1 (ruled out option, second miss, the fix), and the ending grid from a full save.
+
+## Loop 11: accuracy review of the 22 new incidents
+An Opus accuracy reviewer checked every new incident against current docs (report: judging-pmle/loop8-accuracy.md). 13 problems, all fixed by a subagent:
+- Critical: the temperature case named Gemini 2.5 Flash, retired October 20, 2026; now Gemini 3.5 Flash, and the old names gate catches "Gemini 2.5". The JSON case taught few shot prompting where a response schema with the JSON reply type is what guarantees the format; the right answer is now the schema (fact C42, term "response schema").
+- Major: the MAE against RMSE numbers could not happen as told; now consistent (customs risk is foreseeable by route, not by parcel). The vocabulary case now exports the tf.Transform graph with each model version for online serving.
+- Minor: a shortfall, not any miss, empties a cash machine; MAPE weighs products by percent miss; transfer learning is sourced to the ML glossary and early layers know edges and textures; nightly batch waits up to 27 hours; scaling needs means and spreads; the embedding weight count names its 128 unit layer; Agent Runtime's earlier name wording; cache storage is billed by the hour too.

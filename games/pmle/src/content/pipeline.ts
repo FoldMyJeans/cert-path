@@ -374,10 +374,10 @@ const samePrep: Idea = {
       before: only([table('category "trail runners"', ['path', 'vocabulary', 'index'], [['training, v9', 'built this week', 2_311], ['serving', 'copied in March', 'unknown']], { rowTones: [null, 'bad'] })]),
       options: [
         { id: 'copy', label: 'Copy the newest vocabulary into the container monthly', consequence: 'Right for a month. Then a new category reads as unknown again, until someone remembers.', sim: only([bill('Orders read as unknown', 'back to 3 in 100', 'warn')]) },
-        { id: 'mlt', label: 'The MLTransform artifacts saved with each version', consequence: 'Each run\'s MLTransform saves its vocabulary and means beside the model version. Serving reads that version\'s files. No category is unknown.', sim: only([table('category "trail runners"', ['path', 'index'], [['training, v9', 2_311], ['serving, v9', 2_311]], { rowTones: ['good', 'good'] })]) },
+        { id: 'mlt', label: 'The tf.Transform graph exported with each model version', consequence: 'Training saves its transform, vocabulary included, inside the model version. Serving runs it before the model. No category is unknown.', sim: only([table('category "trail runners"', ['path', 'index'], [['training, v9', 2_311], ['serving, v9', 2_311]], { rowTones: ['good', 'good'] })]) },
         { id: 'dropcat', label: 'Drop the category column from the model', consequence: 'No category, no unknowns, and no signal: returns caught fall from 72 to 66 in 100.', sim: only([returns(264, 590)]) },
       ],
-      correct: 'mlt', why: 'A vocabulary and the means are part of the model. MLTransform saves them in write mode while training and applies the same files in read mode at serving, so each version serves with its own transform.' },
+      correct: 'mlt', why: 'A vocabulary and the means are part of the model. tf.Transform exports them with each version, so serving applies exactly what training computed. In a Dataflow job, MLTransform does the same in read mode.' },
   ],
   clue: {
     scenario: 'Checkout needs [[count]] for each shopper within [[ms]]. Training computes it [[sql]]. The checkout service is [[java]], and Kepler [[python]].',

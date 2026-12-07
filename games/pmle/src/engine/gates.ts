@@ -14,7 +14,7 @@ export function allStrings(o: unknown, out: string[] = []): string[] {
 }
 
 /** Old product names the game must not use except to say what a thing was called. */
-const OLD_NAMES = /\b(Cloud Composer|Dataproc|Vertex AI|Agent Builder|Cloud Skills Boost|Looker Studio|Cloud Functions|Analytics Hub|Dataplex)\b/;
+const OLD_NAMES = /\b(Cloud Composer|Dataproc|Vertex AI|Agent Builder|Cloud Skills Boost|Looker Studio|Cloud Functions|Analytics Hub|Dataplex|[Gg]emini[ -]2\.5)\b/i;
 
 /** Every artefact in a unit, wherever it sits: attempts, options, incidents, peaks, the launch build. */
 export function allArt(o: unknown, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
