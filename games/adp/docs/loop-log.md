@@ -238,3 +238,8 @@ Weakest: smoothness (P22 8, backlog 29). The tour's grid shows rider emails from
 
 ### Loop 24: the landing page says how it teaches (2026-12-06)
 Weakest: pitch readiness (10). The landing page told the story well, but a buyer could not tell in 30 seconds how this differs from a quiz app. A "How it teaches" row now sits under the hero, for new players only. It has three cards: try it first, build the whole thing, keep it. Under them: 21 levels across the four sections of the exam guide, weighted like the exam, and about 3 hours to the end. Both numbers come from the course, not hand typed. It lines up with the hero at 1280 px and stacks on a phone.
+
+### Loop 25: every failing reason on its own line (2026-12-06)
+Weakest: core loop readability (GD 1, follow up to loop 15). Since loop 15 a failing mark lists all its reasons, but three of them ran together as one paragraph in the narrow check card. A failing mark with two or more reasons is now a short list with red markers. A passing mark, a single reason and Bea's bill line stay as text.
+Also measured exam coverage per consideration (backlog 7, updated): what a player is sure to meet in a Try it, a launch column or a level's two new cases. Six considerations have no content, and eight more are only in optional cases. A test guarding this lands with the content now being written.
+Played: the intake launch with an office script, CSV, Dataflow and no checks shows Ines's three reasons and Nell's two as separate lines.

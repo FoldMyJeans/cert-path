@@ -364,3 +364,6 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 .how-steps li::before { content: counter(how); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 14px; background: var(--blue-surface); color: var(--blue-text); font-weight: 800; font-size: 14px; margin-bottom: 10px; }
 .how-steps b { color: var(--ink); }
 @media (max-width: 760px) { .how-steps { grid-template-columns: 1fr; } }
+
+.whys { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.whys li::marker { color: var(--red); }

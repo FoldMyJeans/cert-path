@@ -150,7 +150,13 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>
-                    {shown && <div className="why" style={{ animation: 'fade 250ms both' }}>{result!.whys[i]}</div>}
+                    {shown && (() => {
+                      // A failing mark lists every reason; two or more read as a list, not one long paragraph.
+                      const parts = result!.marks[i] || c.who === 'bea' ? [] : result!.whys[i].split(/(?<=\.)\s+(?=[A-Z])/);
+                      return parts.length > 1
+                        ? <ul className="why whys" style={{ animation: 'fade 250ms both' }}>{parts.map((p, k) => <li key={k}>{p}</li>)}</ul>
+                        : <div className="why" style={{ animation: 'fade 250ms both' }}>{result!.whys[i]}</div>;
+                    })()}
                   </div>
                   {shown && (c.who !== 'bea' || result!.costScored ? <Check ok={result!.marks[i]} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
                 </div>
