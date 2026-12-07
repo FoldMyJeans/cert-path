@@ -95,6 +95,16 @@ export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_S
     }
     return out;
   });
+  // About one in eight asks for two answers, as part of the exam does. Swap in pick two cases from the same
+  // section, on ideas the paper does not hold yet, while any are left.
+  const twosWanted = Math.round(picked.length / 8);
+  const spareTwos = pools.flatMap(p => p.pool).filter(m => m.variant.also && !picked.includes(m) && !lastAsked.has(m.variant.id));
+  for (const t of spareTwos) {
+    if (picked.filter(m => m.variant.also).length >= twosWanted) break;
+    if (picked.some(m => m.level.idea.id === t.level.idea.id && m.variant.also)) continue;
+    const out = picked.findIndex(m => m.unitId === t.unitId && !m.variant.also && !picked.some(o => o !== m && o.level.idea.id === t.level.idea.id));
+    if (out >= 0) picked[out] = t;
+  }
   const rng = seeded(seed);
   for (let i = picked.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));

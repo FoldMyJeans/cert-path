@@ -50,6 +50,12 @@ describe('practice check', () => {
     expect(full).toHaveLength(MOCK_FULL);
     expect(new Set(full.map(q => q.variant.id)).size).toBe(MOCK_FULL);
   });
+  it('asks for two answers in about one case in eight', () => {
+    const full = mockPaper(learnedAll(), course, 9, MOCK_FULL);
+    expect(full.filter(q => q.variant.also).length).toBeGreaterThanOrEqual(Math.min(6, Math.round(MOCK_FULL / 8)));
+    const short = mockPaper(learnedAll(), course, 3);
+    expect(short.filter(q => q.variant.also).length).toBeGreaterThanOrEqual(2);
+  });
   it('scores a pick two case only when both picks are right', () => {
     const two = course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents.map(v => ({ unitId: u.id, level: l, variant: v })))).find(q => q.variant.also);
     expect(two, 'at least one pick two case').toBeTruthy();
@@ -71,7 +77,7 @@ describe('practice check', () => {
   it('scores by section, counts a blank as wrong, and never moves the recall schedule', () => {
     const s = learnedAll();
     const paper = mockPaper(s, course, 3);
-    const picks = paper.map((q, i) => (i === 0 ? null : q.variant.correct));
+    const picks = paper.map((q, i) => (i === 0 ? null : [q.variant.correct, q.variant.also].filter(Boolean).join('+')));
     const r = mockResult(paper, picks, 25, now);
     expect(r.right).toBe(MOCK_SIZE - 1);
     expect(Object.values(r.bySection).reduce((a, x) => a + x[1], 0)).toBe(MOCK_SIZE);
