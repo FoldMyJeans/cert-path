@@ -95,6 +95,18 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const optsRef = useRef<HTMLDivElement>(null);
   const launchRef = useRef<HTMLButtonElement>(null);
   const resRef = useRef<HTMLParagraphElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stick, setStick] = useState(false);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const fit = () => setStick(el.offsetHeight < window.innerHeight * 0.5);
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', fit);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
+  }, []);
 
   const pick = (id: string) => {
     if (result) setResult(null);
@@ -165,7 +177,12 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
       </div>
 
       <div className="play launchplay">
-        <aside className="card stack" style={{ order: 0 }}>
+        {/* While you build, the map spans the screen above the brief and the options, and stays in view while you pick
+            when it is short enough to (under half the screen). Every pick lands where you can see it. */}
+        <div className="launchstage" ref={stageRef} data-stick={stick && !card ? 'true' : undefined}>
+          <Diagram sim={result ? spec.sim(normalise(spec, picks), result.v) : building(spec.sim(normalise(spec, picks), null))} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+        </div>
+        <aside className="card stack launchbrief">
           <span className="kicker">{spec.kicker}</span>
           {change ? (
             <div className="check" style={{ background: 'var(--blue-surface)' }}>
@@ -193,8 +210,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Tycho. Their order is right; the dollar amounts are not quotes.</p>
         </aside>
 
-        <div className="stack">
-          <Diagram sim={result ? spec.sim(normalise(spec, picks), result.v) : building(spec.sim(normalise(spec, picks), null))} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+        <div className="stack launchmain">
           {card && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
               <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(card.v)}</p>
@@ -227,7 +243,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes all four <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
                 <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget or breaks Theo's rule</span>
-                <span><Dot c="#9AA1AC" /> late or broken</span>
+                <span><Dot c="#77808C" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
               <p className="small" style={{ margin: 0 }}>{(base ?? start) ? `You changed ${swaps(spec, (base ?? start)!, picks)} of ${spec.columns.length} parts from your design. ` : ''}{card.par ? 'Par: no design that passes all four costs less. ' : card.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>

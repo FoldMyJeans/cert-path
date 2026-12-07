@@ -292,3 +292,35 @@ Learning judge, round 3 (its biggest lever): the ten incidents that close exam g
 - A test walks every idea: the first pick is never a teaching variant (where a plain one exists), and every teaching variant is reached in the next showings. A second test holds the grading.
 
 Checked: 147 tests, type check.
+
+## Judging round 3 (after loop 25, 2026-12-06)
+
+Five judges on the frozen build of loop 25, each on its own origin and from a fresh save. Notes in `judging/round3-*.md`. Loops 26 to 30 landed while they played, so some findings were already fixed when they arrived (the clock, the ending climax, the second try, the change order counter, the clipped ending cards).
+
+| Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Game designer (Opus) | 8 | 7 | 7 | 7 | 8 | 7 | 8 | 7 | 8 | 8 |
+| Learning scientist and PDE holder (Opus) | 7 | 7 | 7 | 7 | 8 | 7 | 8 | 7 | 9 | 7 |
+| Buyer and hiring panel (Fable) | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 7 | 8 | 7 |
+| Three players (Sonnet) | 8 | 7 | 8 | 7 | 8 | 7 | 7 | 7 | 7 | 7 |
+| Visual, motion, accessibility (Fable) | 7 | 8 | 7 | 8 | 7 | 7 | 8 | 7 | 8 | 7 |
+
+Up on Motion, Smoothness and Visual; no 6 left. The learning judge checked 26 claims against live docs and found none wrong. Still under 9 everywhere except that.
+
+Shared findings, by how many judges raised them:
+- Core loop (four judges): the launch adds up separate slot answers, one winner per slot, and is solvable from the visible prices; the clue game grades nouns and decoys are bare numbers (the clue rewrite answers this).
+- Launch layout (visual, players): the tall Ingest diagram scrolls away while you build, at 1440 too; on a phone the verdict is above the view.
+- Learning: gap incidents last in queue (loop 30), no second try (loop 29), launches never feed memory, Ingest 3 and 4 have no "New words" list, feedback gives away the next question.
+- Story: the clock has no teeth (loop 26), the ending is thin (loop 28), the ending map shows the old design and "300 TB on site" (loop 29 shows the live design).
+- Pitch: no pilot data, no price, no verifiable results page for a hiring manager.
+- Small: level h1 reads "Try it" and "Done"; the rush bead chain; the tint does not keep its blue; a $0 Dataflow option; Theo passes when nothing is built.
+
+## Loop 31: the Launch build stays in view (2026-12-06)
+
+Visual judge, round 3 (its biggest lever), and players: the Ingest launch diagram took its tall layout even at 1440 (318 by 507 px in the right column), so the options started at y=868 and every pick built a part above the viewport. On a phone the diagram was fully off screen by the last pick.
+- The launch map now spans the full width above the brief and the options. With the room, it takes its wide layout: 316 px tall at 1440, 271 px at 1024.
+- While you build, the map sticks to the top whenever it takes under half the screen, on a band of page colour, so options scroll under it. After Launch it lets go, and the result card sits beside the brief, under the map.
+- Measured on the Ingest launch: at 1440x900 the options start at y=591 with the map on screen; at 1024x768 at y=615; at 375 the map (260 px) sticks once reached, leaving about 550 px for parts and options, with no sideways page scroll.
+- The chart legend's grey dot matches the darker chart grey.
+
+Checked: 147 tests, type check, layout measured at three sizes.

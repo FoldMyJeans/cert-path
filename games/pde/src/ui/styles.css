@@ -58,10 +58,17 @@ h1:focus { outline: none; }
 /* Level and game layout: diagram left, play right */
 .play { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 480px); gap: clamp(16px, 2vw, 28px); align-items: start; }
 .play > .stage { position: sticky; top: 12px; }
+/* Launch: a short map sticks to the top while you pick, on a band of page colour so the rest scrolls under it cleanly. */
+.launchstage[data-stick='true'] { position: sticky; top: 0; z-index: 3; align-self: start; background: var(--page); padding: 8px 0; margin: -8px 0; }
+.launchstage[data-stick='true'] .diagram { box-shadow: 0 8px 16px -12px rgba(22, 24, 29, 0.25); }
 .play.homeplay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; min-height: 68vh; }
-.play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); }
+.play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); grid-template-areas: 'stage stage' 'brief main'; }
+.launchplay > .launchstage { grid-area: stage; }
+.launchplay > .launchbrief { grid-area: brief; }
+.launchplay > .launchmain { grid-area: main; }
 @media (max-width: 1023px) {
   .play, .play.launchplay, .play.homeplay { grid-template-columns: minmax(0, 1fr); }
+  .play.launchplay { grid-template-areas: 'brief' 'stage' 'main'; }
   .play.homeplay { min-height: 0; }
   .play > .stage { position: static; }
 }
