@@ -527,3 +527,15 @@ Round 5 learning #1 and #2, the learning judge's biggest lever. A failed launch 
 - On call no longer says "spaced further out" for a same-day right answer: "You met it earlier today, so it comes back tomorrow to count."
 
 Checked: 165 tests (three new: the judge's endless shift, a launch on a learning day, a run of misses on new things), reach still 16 of 16 by day 25, type check, On call opened in the browser.
+
+## Loop 51: clues you cannot solve from the wording (2026-12-07)
+
+Round 5 game designer #2 and #3. Deciding phrases leaned on "never", "must" and "only" (29 of 53, against 8 of 40 decoys), so a player could score a clue by tapping the absolutes. And Ingest 2's explanation named the case an On call card asks about.
+- 13 deciding phrases rewritten as plain facts ("A top up written twice shows the customer the wrong balance", "signed a contract that keeps its bookings from rival hotels", "is due in 3 months"). 
+- 5 decoys now carry an absolute ("600 a second, and the board must keep up with every one", "400 a minute, and none may be lost"), with their why saying why that still does not decide.
+- Now 16 of 53 deciding phrases and 12 of 40 decoys carry an absolute, about 30% each. A test holds the two rates within 10 points.
+- Ingest 2's why no longer says what Pub/Sub Editor is for: "Editor would also let it create and delete subscriptions, which it never does." The On call card that asks when Editor is right stays a real question.
+
+Not done: a second passing route in the Design launch. Every honest second route needs Sensitive Data Protection to clean BigQuery tables in place, and its de-identify action works on Cloud Storage only, so it would be a wrong fact. Kept on the list in case the brief itself can change.
+
+Checked: 166 tests, type check, all 20 clue scenarios printed and read with their phrases in place.

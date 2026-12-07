@@ -77,11 +77,11 @@ const matview: Idea = {
       correct: 'biengine', why: 'BI Engine holds the data in memory and speeds up most dashboard queries, whatever their shape. A materialized view helps one query shape.' },
   ],
   clue: {
-    scenario: 'Tycho Play\'s live leaderboard shows the all-time top score per country. [[viewers]], and [[arrive]]. It must [[fresh]]. The scores table is [[bydate]], and analysts [[lure]].',
+    scenario: 'Tycho Play\'s live leaderboard shows the all-time top score per country. [[viewers]], and [[arrive]]. It [[fresh]]. The scores table is [[bydate]], and analysts [[lure]].',
     phrases: [
       { id: 'viewers', text: '50,000 players reload it all day', owner: 'priya', why: 'The same query runs again and again. Reading the whole scores table each time is what costs.' },
       { id: 'arrive', text: 'new scores arrive every second', owner: 'job', why: 'The table always changes, so the query cache never helps.' },
-      { id: 'fresh', text: 'never be more than 5 minutes behind', owner: 'dana', why: 'That rules out a table refilled every hour.' },
+      { id: 'fresh', text: 'loses viewers once a score is 5 minutes old', owner: 'dana', why: 'That rules out a table refilled every hour.' },
       { id: 'bydate', text: 'partitioned by day', owner: null, why: 'Partitions help a query that filters on a few days. An all-time top score still reads every day.' },
       { id: 'lure', text: 'already fill a daily summary table with a scheduled query', owner: null, why: 'That suits their daily summary. A table filled on a schedule is only as fresh as its last run.' },
     ],
@@ -175,9 +175,9 @@ const rowsec: Idea = {
   clue: {
     scenario: 'Tycho Travel opens its bookings table to [[count]]. Each hotel [[ownrows]]. Hotel staff [[sql]]. The data team [[lure]].',
     phrases: [
-      { id: 'ownrows', text: 'must never see another hotel\'s bookings', owner: 'theo', why: 'Rows filtered by who is asking: a row-level access policy per hotel.' },
+      { id: 'ownrows', text: 'signed a contract that keeps its bookings from rival hotels', owner: 'theo', why: 'Rows filtered by who is asking: a row-level access policy per hotel.' },
       { id: 'sql', text: 'write their own SQL in their own tools', owner: 'job', why: 'A filter in a view guards only queries sent through the view. Here the table itself must filter.' },
-      { id: 'count', text: '300 partner hotels', owner: null, why: 'A table holds up to 400 row-level access policies, and one view could serve 300 too. The count does not choose.' },
+      { id: 'count', text: '300 partner hotels, and every one must get in', owner: null, why: 'A table holds up to 400 row-level access policies, and one view could serve 300 too. The count does not choose.' },
       { id: 'lure', text: 'must reload the table every hour', owner: null, why: 'How often the table loads does not change who sees which rows.' },
     ],
     verdict: 'A row-level access policy per hotel on the bookings table.',

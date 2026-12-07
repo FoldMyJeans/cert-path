@@ -53,3 +53,14 @@ describe('no keyword matching passes', () => {
   it('matching the question wording does no better than chance', () => expect(bot(q => q.text)).toBeLessThanOrEqual(chance + 0.05));
   it('matching the idea, once learned, does no better than chance', () => expect(bot(q => q.idea)).toBeLessThanOrEqual(chance + 0.05));
 });
+
+describe('clue wording', () => {
+  it('deciding phrases do not give themselves away with absolutes more often than decoys do', () => {
+    const abs = /\b(never|ever|always|must|only|every|no)\b/i;
+    let dec = 0, decAbs = 0, lure = 0, lureAbs = 0;
+    for (const u of course.units) for (const l of u.levels) for (const p of l.idea.clue.phrases) {
+      if (p.owner) { dec++; if (abs.test(p.text)) decAbs++; } else { lure++; if (abs.test(p.text)) lureAbs++; }
+    }
+    expect(decAbs / dec).toBeLessThanOrEqual(lureAbs / lure + 0.1);
+  });
+});

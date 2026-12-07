@@ -183,10 +183,10 @@ const pii: Idea = {
   clue: {
     scenario: 'Tycho Media sends listener comments to a sentiment vendor. Listeners sometimes type email addresses into them, and [[noemail]]. The vendor [[needs]]. The comments [[lure]], and [[volume]].',
     phrases: [
-      { id: 'noemail', text: 'no email address may ever reach the vendor', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
+      { id: 'noemail', text: 'the vendor\'s contract bars it from holding personal data', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
       { id: 'needs', text: 'needs every word around them', owner: 'job', why: 'Blocking the column would lose the wording. De-identify just the addresses.' },
       { id: 'lure', text: 'sit in one BigQuery column', owner: null, why: 'A policy tag could lock that column, but it hides the wording along with the addresses.' },
-      { id: 'volume', text: 'about 2 million arrive a month', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
+      { id: 'volume', text: 'about 2 million arrive a month, every one to be scored', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
     ],
     verdict: 'Sensitive Data Protection de-identification of the email addresses in the text.',
   },
@@ -280,7 +280,7 @@ const migrate: Idea = {
     phrases: [
       { id: 'size', text: '80 TB', owner: 'job', why: 'A lot of data for a small link: bandwidth will decide.' },
       { id: 'link', text: 'only internet link is 50 Mbps', owner: 'job', why: '80 TB at 50 Mbps takes about five months at full speed, far past the one week line.' },
-      { id: 'deadline', text: 'must land within 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
+      { id: 'deadline', text: 'is due in 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
       { id: 'lure', text: 'can copy straight from the office\'s file servers', owner: null, why: 'It can, with transfer agents on the office machines, but at 50 Mbps it would still take about five months.' },
       { id: 'files', text: 'about 4 million files', owner: null, why: 'File count slows any copy a little. The link speed is what rules the network out.' },
     ],

@@ -148,7 +148,7 @@ const cluster: Idea = {
   clue: {
     scenario: 'Tycho Market\'s orders table [[bydate]], and grows 30 GB a day. Support agents [[onecust]]. Finance [[cap]]. The customer_id column [[lure]], and orders [[keep]].',
     phrases: [
-      { id: 'bydate', text: 'must stay partitioned by order date for the daily report', owner: 'job', why: 'A table has one partition column, and date keeps it. Any more skipping has to happen inside each day.' },
+      { id: 'bydate', text: 'is partitioned by order date, which the daily report relies on', owner: 'job', why: 'A table has one partition column, and date keeps it. Any more skipping has to happen inside each day.' },
       { id: 'onecust', text: 'look up one customer on one day, 8,000 times a day', owner: 'job', why: 'A filter on customer_id inside one day: clustering by customer_id lets BigQuery skip the blocks of every other customer.' },
       { id: 'cap', text: 'wants each lookup to read a sliver of the day, not all 30 GB', owner: 'priya', why: 'Today each lookup reads the whole day. Clustered blocks cut that to the few that hold the customer.' },
       { id: 'lure', text: 'is an integer', owner: null, why: 'An integer column can be partitioned by ranges, but a table gets one partition column, and the daily report needs date.' },
@@ -274,7 +274,7 @@ const lookups: Idea = {
     phrases: [
       { id: 'fast', text: 'in under 10 ms', owner: 'dana', why: 'Single digit milliseconds rules out BigQuery and points to a key lookup store.' },
       { id: 'rate', text: 'at 200,000 a second', owner: 'job', why: 'Writes this fast need a store that scales out. Bigtable adds nodes for capacity.' },
-      { id: 'nojoin', text: 'No read ever joins or spans two rows', owner: 'job', why: 'One key in, one row out. Spanner\'s strength is transactions across rows, and paying for it here buys nothing.' },
+      { id: 'nojoin', text: 'Each read fetches one player\'s row by its key', owner: 'job', why: 'One key in, one row out. Spanner\'s strength is transactions across rows, and paying for it here buys nothing.' },
       { id: 'countries', text: 'in 40 countries', owner: null, why: 'Global reach tempts toward Spanner, but nothing here is a transaction. Bigtable can replicate across regions too.' },
       { id: 'nightly', text: 'must be summed in BigQuery each night', owner: null, why: 'That nightly sum is a separate analytics job. The profile still needs one row back in milliseconds.' },
     ],
