@@ -172,6 +172,14 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               </div>
             </div>
           ))}
+          {/* The next step sits above the path, in view without scrolling to its end. */}
+          {here ? (
+            <button type="button" className="btn btn-primary btn-wide" onClick={go}>
+              {nx.kind === 'launch' ? (launched ? (r.par ? 'Replay the launch' : r.cleared ? 'Go for par' : 'Improve your launch') : 'Start the launch') : doneCount ? 'Continue' : 'Start'}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-quiet btn-wide" onClick={() => setUnitId(nx.unit.id)}>Back to {nx.unit.title}, where you are now</button>
+          )}
           <div className="path" role="list" aria-label={`Levels in ${unit.title}`}>
             {unit.levels.map((l, i) => {
               const done = s.levelsDone.includes(l.id);
@@ -206,13 +214,6 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               </button>
             </div>
           </div>
-          {here ? (
-            <button type="button" className="btn btn-primary btn-wide" onClick={go}>
-              {nx.kind === 'launch' ? (launched ? (r.par ? 'Replay the launch' : r.cleared ? 'Go for par' : 'Improve your launch') : 'Start the launch') : doneCount ? 'Continue' : 'Start'}
-            </button>
-          ) : (
-            <button type="button" className="btn btn-quiet btn-wide" onClick={() => setUnitId(nx.unit.id)}>Back to {nx.unit.title}, where you are now</button>
-          )}
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>

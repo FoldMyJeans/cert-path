@@ -32,4 +32,7 @@ export const factsPipeline: FactRow[] = [
   { id: 'E24', claim: 'Cloud Build runs a build as ordered steps, each in its own container. A build trigger starts a build when code changes in a connected repository, and built images are pushed to Artifact Registry.', source: 'https://docs.cloud.google.com/build/docs/overview', checked: C },
   { id: 'E25', claim: 'Artifact Registry stores container images and packages in one place and integrates with Cloud Build and other CI/CD systems.', source: 'https://docs.cloud.google.com/artifact-registry/docs/overview', checked: C },
   { id: 'E26', claim: 'MLTransform in a Dataflow pipeline saves its preprocessing artifacts, such as vocabulary files computed with tensorflow_transform, in write mode; in read mode the same artifacts are applied to new data, so training and inference share one transform.', source: 'https://docs.cloud.google.com/dataflow/docs/notebooks/compute_and_apply_vocab', checked: C },
+  // Exam length cases (loop 14)
+  { id: 'E27', claim: 'A Cloud Build trigger can require approval: its builds stay pending until a user with the Cloud Build Approver role approves them, and a rejected build does not start.', source: 'https://docs.cloud.google.com/build/docs/securing-builds/gate-builds-on-approval', checked: '2026-12-07' },
+  { id: 'E28', claim: 'Colab Enterprise can run a notebook on a recurring schedule; after each run the executed notebook is stored as an IPYNB file in a Cloud Storage bucket.', source: 'https://docs.cloud.google.com/colab/docs/schedule-notebook-run', checked: '2026-12-07' },
 ];

@@ -65,7 +65,13 @@ h1:focus { outline: none; }
   .play, .play.launchplay, .play.homeplay { grid-template-columns: minmax(0, 1fr); }
   .play.homeplay { min-height: 0; }
   .play > .stage { position: static; }
+  .launchpin { position: sticky; top: 0; z-index: 3; background: var(--page); padding-block: 4px; box-shadow: 0 6px 8px -8px rgba(22, 24, 29, 0.35); }
+  .launchpin svg { max-height: 34vh; }
 }
+.phoneverdicts { display: grid; list-style: none; margin: 0; padding: 0; gap: 6px; font-size: 15px; line-height: 22px; }
+.phoneverdicts li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
+.phoneverdicts li svg { margin-top: 2px; }
+@media (min-width: 1024px) { .phoneverdicts { display: none; } }
 
 /* Beat stepper */
 .beats { display: flex; gap: 6px; align-items: center; }
@@ -147,9 +153,9 @@ svg[data-still] .node { transition: none; }
 .phrase:hover { background: #E2E6EC; }
 .phrase[aria-pressed='true'] { background: var(--blue); color: #fff; box-shadow: none; }
 .phrase[aria-pressed='true']::before { content: '\2713\00a0'; }
-.phrase[data-state='right'] { background: var(--green-surface); box-shadow: inset 0 -2px 0 var(--green); }
-.phrase[data-state='wrong'] { background: var(--amber-surface); box-shadow: inset 0 -2px 0 var(--amber-line); }
-.phrase[data-state='missed'] { background: transparent; box-shadow: inset 0 -2px 0 var(--green); outline: 2px dashed var(--green); outline-offset: 1px; }
+.phrase[data-state='right'] { color: var(--ink); background: var(--green-surface); box-shadow: inset 0 -2px 0 var(--green); }
+.phrase[data-state='wrong'] { color: var(--ink); background: var(--amber-surface); box-shadow: inset 0 -2px 0 var(--amber-line); }
+.phrase[data-state='missed'] { color: var(--ink); background: transparent; box-shadow: inset 0 -2px 0 var(--green); outline: 2px dashed var(--green); outline-offset: 1px; }
 .owners { display: flex; gap: 6px; flex-wrap: wrap; }
 .owner { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--card); cursor: pointer; font-size: 15px; font-weight: 650; display: inline-flex; align-items: center; gap: 6px; }
 .owner[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -254,7 +260,7 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .signoff .sign { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); animation: rise var(--t-base) var(--ease-out) calc(400ms + var(--i) * 450ms) both; }
 .signoff .signed { align-self: center; font-size: 13px; font-weight: 800; color: var(--green-text); border: 1.5px solid var(--green); border-radius: 999px; padding: 2px 10px; }
 .signoff .closing { animation: rise var(--t-base) var(--ease-out) 1900ms both; }
-.builtgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.builtgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 14px; }
 [data-motion='reduced'] .signoff .sign, [data-motion='reduced'] .signoff .closing { animation-delay: 0ms !important; }
 
 /* Self explanation box on a level's Done step */

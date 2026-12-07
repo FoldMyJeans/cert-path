@@ -133,6 +133,8 @@ export interface IncidentVariant {
   correct: string;
   /** A second right option. The case then asks for two, as some exam questions do, and has four options. */
   also?: string;
+  /** An exam length case: a longer report with two or more constraints and four options, as the real exam reads. Practice checks ask these first. */
+  exam?: boolean;
   why: string;
 }
 

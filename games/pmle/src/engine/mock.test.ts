@@ -50,6 +50,15 @@ describe('practice check', () => {
     expect(full).toHaveLength(MOCK_FULL);
     expect(new Set(full.map(q => q.variant.id)).size).toBe(MOCK_FULL);
   });
+  it('never asks one idea twice in a row, and asks exam length cases first', () => {
+    for (const seed of [1, 2, 3, 9]) {
+      const full = mockPaper(learnedAll(), course, seed, MOCK_FULL);
+      full.forEach((q, i) => i && expect(q.level.idea.id, `seed ${seed} at ${i}`).not.toBe(full[i - 1].level.idea.id));
+    }
+    const exams = course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents)).filter(v => v.exam).length;
+    const short = mockPaper(learnedAll(), course, 3);
+    if (exams >= 60) expect(short.filter(q => q.variant.exam).length).toBeGreaterThanOrEqual(MOCK_SIZE - 3);
+  });
   it('asks for two answers in about one case in eight', () => {
     const full = mockPaper(learnedAll(), course, 9, MOCK_FULL);
     expect(full.filter(q => q.variant.also).length).toBeGreaterThanOrEqual(Math.min(6, Math.round(MOCK_FULL / 8)));

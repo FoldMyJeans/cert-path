@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { Course } from '../engine/types';
 import { levelsOf } from '../engine/course';
 import { conditions, rec, storyEnded } from '../engine/game';
@@ -9,6 +9,8 @@ import { minutesLeft, paceMinutes } from '../engine/oncall';
 import { fmtDay, verdict } from './Exam';
 import { story } from '../content/story';
 import { SECTIONS } from '../engine/record';
+import { normalise, score, space, usd, per } from '../engine/launch';
+import { Diagram } from './Diagram';
 
 export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
   const v = verdict(plan, minutesLeft(s, course), paceMinutes(s, now));
@@ -61,13 +63,13 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           <p className="small" style={{ margin: '10px 6px 0' }}>Every failure in machine learning is two numbers that should agree, and do not. The game teaches you to ask which two, and why.</p>
         </div>
       </section>
-      <HowItWorks course={course} />
+      <HowItWorks course={course} onStart={s.onboarded ? onPath : onStart} started={s.onboarded} />
     </div>
   );
 }
 
 /** Below the fold: what one session looks like, what it covers, and how it differs from reading or flashcards. */
-function HowItWorks({ course }: { course: Course }) {
+function HowItWorks({ course, onStart, started }: { course: Course; onStart: () => void; started: boolean }) {
   const levels = levelsOf(course).length;
   const cases = course.units.reduce((n, u) => n + u.levels.reduce((m, l) => m + l.idea.incidents.length, 0), 0);
   const designs = course.units.length;
@@ -80,11 +82,12 @@ function HowItWorks({ course }: { course: Course }) {
         <li><b>Launch the whole thing</b>Each unit ends with a build from blank. Your design is scored by the team and ranked against every design that could be built.</li>
         <li><b>Meet it again on call</b>Ideas come back as new incidents, spaced out by how sure you were, until they hold.</li>
       </ol>
+      <LaunchStill course={course} />
       <div className="howgrid">
         <div className="card stack" style={{ gap: 10 }}>
           <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>What it covers</h3>
-          <p style={{ margin: 0 }}>All six sections of the exam guide, weighted as the exam weights them: {levels} levels, {designs} launches and {cases} on call cases.</p>
-          <ul className="howlist">{course.units.filter(u => SECTIONS[u.id]).map(u => <li key={u.id}><span>{SECTIONS[u.id].name}</span><span className="small">{SECTIONS[u.id].weight}%</span></li>)}</ul>
+          <p style={{ margin: 0 }}>All six sections of the exam guide, weighted as the exam guide weights them: {levels} levels, {designs} launches and {cases} on call cases.</p>
+          <ul className="howlist">{course.units.filter(u => SECTIONS[u.id]).map(u => <li key={u.id}><span>{SECTIONS[u.id].name}</span><span className="small">about {SECTIONS[u.id].weight}%</span></li>)}</ul>
         </div>
         <div className="card stack" style={{ gap: 10 }}>
           <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>Why a game, not notes</h3>
@@ -97,6 +100,32 @@ function HowItWorks({ course }: { course: Course }) {
           <p className="small" style={{ margin: 0 }}>Free while it is in playtest. Not affiliated with Google, and not an exam dump: every case is written for this game.</p>
         </div>
       </div>
+      <div className="row" style={{ gap: 12 }}>
+        <button type="button" className="btn btn-primary" onClick={onStart}>{started ? 'Back to the path' : 'Start playing'}</button>
+        {!started && <span className="small">The tour takes three minutes. Your progress stays in this browser.</span>}
+      </div>
     </section>
+  );
+}
+
+/** One real launch, as a first try leaves it: what a unit builds up to, without handing over its par. */
+function LaunchStill({ course }: { course: Course }) {
+  const unit = course.units.find(u => u.id === 'serve') ?? course.units[0];
+  const spec = unit.launch;
+  const { sim, res, sp } = useMemo(() => {
+    const picks = normalise(spec, Object.fromEntries(spec.columns.map(c => [c.key, c.options[0].id])));
+    const sp = space(spec);
+    const res = score(spec, sp, picks);
+    return { sim: spec.sim(picks, res.v), res, sp };
+  }, [spec]);
+  return (
+    <figure className="card stack howstill" style={{ gap: 10, margin: 0 }}>
+      <figcaption className="stack" style={{ gap: 4 }}>
+        <span className="kicker">A launch, from a first try</span>
+        <strong style={{ fontSize: 18 }}>{unit.title}: {res.passed} of {res.total} checks pass at {usd(res.v.bill)} {per(spec)}.</strong>
+        <span className="small">{sp.best.length} of {sp.all.length} possible designs pass every check. The team says which check failed and why; you change parts and launch again until you find the cheapest that holds.</span>
+      </figcaption>
+      <Diagram sim={sim} compact label={`${unit.title} launch, a first try: ${res.passed} of ${res.total} checks pass.`} />
+    </figure>
   );
 }

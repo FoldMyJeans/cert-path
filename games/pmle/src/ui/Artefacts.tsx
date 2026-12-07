@@ -62,6 +62,8 @@ function Curve({ a }: { a: CurveArt }) {
   const x = (i: number) => L + (i / Math.max(1, n - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const top = Math.max(...all);
+  // Two lines in one tone would read as one: a later line that matches an earlier one is drawn dashed.
+  const series = a.series.map((s, i) => (!s.dashed && a.series.slice(0, i).some(p => (p.tone ?? 'idle') === (s.tone ?? 'idle') && !p.dashed) ? { ...s, dashed: true } : s));
   return (
     <figure className="art art-curve">
       <figcaption className="art-title">{a.title}</figcaption>
@@ -79,14 +81,14 @@ function Curve({ a }: { a: CurveArt }) {
           <line x1={x(a.mark.at)} x2={x(a.mark.at)} y1={T} y2={H - B} stroke="#16181D" strokeDasharray="2 3" />
           <text x={x(a.mark.at) + 4} y={T + 10} fontSize={12} fontWeight={700} fill="#16181D">{a.mark.label}</text>
         </>}
-        {a.series.map((s, si) => (
+        {series.map((s, si) => (
           <polyline key={si} className="trace" pathLength={100} points={s.pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none"
             stroke={stroke[s.tone ?? 'idle']} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '5 4' : undefined} style={{ animationDelay: `${si * 120}ms` }} />
         ))}
       </svg>
       <p className="art-axes">Up: {a.y}. Across: {a.x}.</p>
       <ul className="legend">
-        {a.series.map((s, i) => <li key={i}><span className="swatch" style={{ borderColor: stroke[s.tone ?? 'idle'], borderStyle: s.dashed ? 'dashed' : 'solid' }} />{s.name}</li>)}
+        {series.map((s, i) => <li key={i}><span className="swatch" style={{ borderColor: stroke[s.tone ?? 'idle'], borderStyle: s.dashed ? 'dashed' : 'solid' }} />{s.name}</li>)}
       </ul>
     </figure>
   );

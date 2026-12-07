@@ -145,7 +145,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
             </ul>
             {compared && (
               <p className="small" style={{ margin: 0 }}>
-                <strong>Next:</strong> {idx < unit.levels.length ? `${unit.levels[idx].title}. ${unit.levels[idx].symptom}.` : `the ${unit.title} launch. Build the whole system from blank.`}
+                <strong>Next:</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the ${unit.title} launch. Build the whole system from blank.`}
               </p>
             )}
             {compared && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes, selfCheck: match })}>Continue</button>}

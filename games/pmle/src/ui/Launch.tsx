@@ -8,7 +8,8 @@ import { useMotion } from './motion';
 import { ShareDialog } from './Share';
 import { Speech } from './Beats';
 
-function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
+/** reveal: par is found, so every dot may name its parts. Before that only the player's own dot does, so the chart never hands over par. */
+function Chart({ spec, mine, reveal }: { spec: LaunchSpec; mine: Picks; reveal: boolean }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
   const W = 680, H = 300, L = 150, R = 28, T = 30, B = 34;
@@ -47,10 +48,9 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
         <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v >= 1000 ? `${v / 1000}k` : v}</text>
       ))}
       {dots.map((o, i) => {
-        // A hover tip on every dot: its bill and how it did. The parts stay hidden, so the chart never hands over par.
-        // The tip names the design, not only its price. Passing designs are few, so each one is a tab stop.
-        const parts = spec.columns.map(c => c.options.find(x => x.id === o.d.p[c.key])?.short).filter(Boolean).join(', ');
-        const text = `${parts}. ${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (o.d.v.bill === sp.par ? 'par, the cheapest design that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`;
+        // A hover tip on every dot: its bill and how it did. Passing designs are few, so each one is a tab stop.
+        const parts = o.mine || reveal ? spec.columns.map(c => c.options.find(x => x.id === o.d.p[c.key])?.short).filter(Boolean).join(', ') + '. ' : '';
+        const text = `${parts}${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (o.d.v.bill === sp.par ? 'par, the cheapest design that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`;
         const tip = <title>{text}</title>;
         return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" tabIndex={0} role="img" aria-label={text} className="dotfocus">{tip}</circle>
           // Shape, not only colour: passing designs are solid, working ones hollow, broken ones small.
@@ -196,11 +196,20 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
         </aside>
 
         <div className="stack">
-          <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+          {/* On a narrow screen the diagram stays pinned while parts are picked below it. */}
+          <div className={result ? undefined : 'launchpin'}>
+            <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+          </div>
           {result && revealed >= checks.length && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
               <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(result.v)}</p>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
+              {/* On a phone the cast sits far above, so their verdicts repeat here, one line each. */}
+              <ul className="phoneverdicts" aria-hidden="true">
+                {result.checks.map((r, i) => (
+                  <li key={checks[i].who} data-ok={r.scored ? String(r.ok) : undefined}>{r.scored ? <Check ok={r.ok} size={18} /> : <span style={{ width: 18 }} />} <span><strong>{checks[i].name}:</strong> {r.scored ? r.why : 'not scored'}</span></li>
+                ))}
+              </ul>
               {!change && (
                 <div className={result.passed === result.total ? 'panel panel-good' : 'panel panel-info'}>
                   <b>The twist</b>{spec.twist[0].toUpperCase() + spec.twist.slice(1)}. {result.passed === result.total ? 'Your design handled it.' : 'If a check failed, see whether this is why.'}
@@ -223,9 +232,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               )}
               {/* On a phone the chart folds away, so the parts to change stay near the result. */}
               <details className="designs" open={wideScreen()}>
-              <summary className="kicker">Every design that could be built, by {spec.oneOff ? 'first-month bill' : 'monthly bill'}</summary>
+              <summary className="kicker">Every design that could be built, by {spec.oneOff ? 'first month bill' : 'monthly bill'}</summary>
               <p className="small swipehint">Swipe the chart sideways: designs over the budget sit to the right.</p>
-              <div className="chartscroll"><Chart spec={spec} mine={picks} /></div>
+              <div className="chartscroll"><Chart spec={spec} mine={picks} reveal={record.par || !!result?.par} /></div>
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes every check <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
                 <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget{ownersOf(spec).includes('risk') ? ` or fails ${cast.risk.name}'s check` : ''}</span>

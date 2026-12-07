@@ -142,7 +142,7 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
               <>
                 <div className="panel panel-info"><b>You just learned from examples</b>{hits >= 4
                   ? 'Nobody told you a rule. You saw parcels with their answers and started to see a pattern: long trips run late.'
-                  : 'Nobody told you a rule, and the answers came anyway. Look back at the late ones: most were long trips. That is a pattern, and the next step turns it into a rule.'}</div>
+                  : 'Nobody told you a rule, and some answers were still guesses. Look back at the late ones: most were long trips. That is a pattern, and the next step turns it into a rule.'}</div>
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Write the pattern down</button>
               </>
             )}

@@ -186,7 +186,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
           <div>{kicker}<h1 className="h2" ref={h1} tabIndex={-1}>Question {i + 1} of {paper.length}</h1></div>
         </div>
         <span className="mock-clock small">
-          <span className="sr">{Math.floor(elapsed / 60000)} minutes taken, of a {pace} minute pace.</span>
+          <span className="sr">{mins(Math.floor(elapsed / 60000))} taken, of a {pace} minute pace.</span>
           <span aria-hidden="true"><b>{mmss(elapsed)}</b> of {pace}:00</span>
         </span>
       </div>
@@ -205,13 +205,13 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
           </figure>
         ) : null}
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
-        {v.also && <span className="chip" style={{ alignSelf: 'flex-start' }}>Pick two. {picks[i]?.split('+').length ?? 0} of 2 picked</span>}
+        {v.also && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {picks[i]?.split('+').length ?? 0} of 2 picked</span>}
         <Options qkey={v.id} options={v.options} pick={picks[i]} committed={false} correct="" shownWrongAnswer={false} setPick={setPick} two={!!v.also} />
         <div className="row">
           <button type="button" className="btn btn-quiet" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
           {lastQ
             ? <button type="button" className="btn btn-primary" onClick={finish}>Finish and see answers</button>
-            : <button type="button" className="btn btn-primary" onClick={() => setI(i + 1)}>{picks[i] === null ? 'Skip for now' : 'Next'}</button>}
+            : <button type="button" className={picks[i] === null ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setI(i + 1)}>{picks[i] === null ? 'Skip for now' : 'Next'}</button>}
         </div>
         <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer.</p>
         {lastQ && blank > 0 && <p className="small" style={{ margin: 0 }}>{blank} left blank. A blank counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>}

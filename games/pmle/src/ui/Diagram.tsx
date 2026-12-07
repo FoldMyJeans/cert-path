@@ -215,7 +215,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush }: DiagramPr
           Never shrink below MIN_SCALE either: a layout too wide for a phone scrolls sideways instead. */}
       <div className="dscroll">
       <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined}
-        style={{ maxWidth: Math.round(w * zoom), minWidth: Math.round(w * MIN_SCALE), marginInline: 'auto', display: 'block' }}>
+        style={{ maxWidth: Math.round(w * zoom), minWidth: compact ? 0 : Math.round(w * MIN_SCALE), width: compact ? '100%' : undefined, marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);
           if (!a || !b || !present.has(e.from) || !present.has(e.to)) return null;

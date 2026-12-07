@@ -567,9 +567,9 @@ const endpointScale: Idea = {
       options: [
         { id: 'minreplicas', label: 'Keep min 2 so the first call is fast', consequence: 'Fast for 30 calls, idle for 167 hours a week.', sim: only([bill('Bill', '$410 a month', 'bad')]) },
         { id: 'maxreplicas', label: 'Min 1, max 4: one warm replica, more on demand', consequence: 'Half the idle bill: one replica still runs 167 hours a week for 30 calls.', sim: only([bill('Bill', '$205 a month', 'bad')]) },
-        { id: 'zero', label: 'Min 0: scale to zero when idle', consequence: 'The first Tuesday call waits about a minute for a replica. The rest of the week nothing runs or bills.', sim: only([bill('Bill', '$18 a month', 'good')]) },
+        { id: 'zero', label: 'Min 0: scale to zero when idle (Preview)', consequence: 'The first Tuesday call waits about a minute for a replica. The rest of the week nothing runs or bills.', sim: only([bill('Bill', '$18 a month', 'good')]) },
       ],
-      correct: 'zero', why: 'A minimum above zero buys a fast first answer. Nobody here needs one, so the endpoint can scale to zero and bill only while it serves.' },
+      correct: 'zero', why: 'A minimum above zero buys a fast first answer. Nobody here needs one, so the endpoint can scale to zero, a Preview setting, and bill only while it serves.' },
     { id: 'scale-psc', from: 'risk', report: 'Card systems sit on Tycho\'s own network, linked to Google Cloud by Interconnect. Today they call the fraud endpoint at its public address, with the card number in each request.',
       ask: 'Which endpoint does checkout call?',
       before: sim([n('pos', 'Card systems', 'Tycho network'), n('net', 'Public internet', 'card numbers'), n('ep', 'Fraud endpoint', 'public')], [e('pos', 'net', 2), e('net', 'ep', 2)]),
@@ -778,7 +778,7 @@ const launch: LaunchSpec = {
       { id: 'dnnq', name: 'Deep network quantized to 8 bits, CPU replicas', short: 'Network 8 bit, CPU', desc: 'Catches 86 in 100 on held back swipes.', cost: 350, managed: 1, care: 2 } ] },
     { key: 'scale', title: 'Replicas', options: [
       { id: 'auto', name: 'Autoscaling, min 2, max 20', short: 'Autoscale 2 to 20', desc: 'Adds replicas past 60 percent CPU, removes them after.', cost: 700, managed: 3, care: 2 },
-      { id: 'zero', name: 'Autoscaling, min 0, max 20', short: 'Scale to zero', desc: 'No replicas when idle. The first request waits for one to start.', cost: 150, managed: 2, care: 0 },
+      { id: 'zero', name: 'Autoscaling, min 0, max 20', short: 'Scale to zero', desc: 'A Preview setting. No replicas when idle. The first request waits for one to start.', cost: 150, managed: 2, care: 0 },
       { id: 'small', name: 'Autoscaling, min 2, max 4', short: 'Autoscale 2 to 4', desc: 'Enough for the night and an ordinary lunch.', cost: 300, managed: 1, care: 1 },
       { id: 'fixed', name: '20 replicas, always on', short: '20 always on', desc: 'Ready for payday noon all day and all night.', cost: 2600, managed: 1, care: 3 } ] },
     { key: 'roll', title: 'How a new version goes live', options: [

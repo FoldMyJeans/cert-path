@@ -164,7 +164,7 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
         </div>
         <Speech who={v.from} text={v.report} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
-        {two && !committed && <span className="chip" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked</span>}
+        {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked</span>}
         <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={answerKey(rightIds(v))} shownWrongAnswer={committed && !correct} two={two} />
         {!committed && (
           <div className="stack" style={{ gap: 8 }}>
