@@ -309,7 +309,7 @@ const monitor: Idea = {
       correct: 'drain', why: 'Drain stops reading and finishes processing buffered data before the job ends. Cancel stops at once and can lose data in flight.' },
   ],
   clue: {
-    scenario: 'Tycho Retail\'s loyalty job reads receipts-sub and posts points to the loyalty app\'s API. When that API slows, the job [[noerror]]. Shoppers expect points before they leave the store, so on-call [[within]]. The job [[lure]], and receipts arrive at [[rate]].',
+    scenario: 'Tycho Market\'s loyalty job reads receipts-sub and posts points to the loyalty app\'s API. When that API slows, the job [[noerror]]. Shoppers expect points before they leave the store, so on-call [[within]]. The job [[lure]], and receipts arrive at [[rate]].',
     phrases: [
       { id: 'noerror', text: 'falls behind without writing a single error', owner: 'job', why: 'No error means no log line to match. Watch the harm itself: the age of the oldest unacked receipt.' },
       { id: 'within', text: 'has 10 minutes to act', owner: 'dana', why: 'Nobody watches a dashboard all day. An alerting policy finds someone.' },

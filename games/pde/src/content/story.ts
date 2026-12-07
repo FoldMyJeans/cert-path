@@ -7,7 +7,7 @@ import type { Line, Owner, Story, Unit } from '../engine/types';
 // in Tycho now, never the answer. Each cast member keeps one want: Dana fast, Priya cheap, Theo locked down.
 
 export const story: Story = {
-  premise: 'Tycho runs a shop, a freight line, a bank and a game studio on twenty years of data nobody can read. The last data engineer left on Friday. Tycho Bank will only move onto Google Cloud once Tycho Freight, already running there, proves it holds up. You start Monday.',
+  premise: 'Tycho runs a shop, a freight line, a bank, a game studio, hotels, hospitals and a media arm, all on twenty years of data nobody can read. The last data engineer left Friday. Tycho Bank moves onto Google Cloud only once Tycho Freight proves it holds up. You start Monday.',
   ending: {
     stamp: '31 January, 6:00. The bank\'s old data centre goes dark.',
     title: 'Tycho Bank is live on Google Cloud.',

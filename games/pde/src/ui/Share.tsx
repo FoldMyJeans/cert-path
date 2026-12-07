@@ -81,7 +81,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
   const opener = useRef<Element | null>(document.activeElement);
   const [text, setText] = useState(
     `${unit.launch.share.post}\n\n` +
-    `First launch: ${first.passed} of 4 checks (the job, speed, cost, least privilege).${parHit ? ' Then I found par: the cheapest design that passes all four.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
+    `First launch: ${first.passed} of 4 checks (the job, speed, cost, least privilege).${first.par ? ' At par on the first try: the cheapest design that passes all four.' : parHit ? ' Then I found par: the cheapest design that passes all four.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
     `Play it free: ${PLAY_URL}
 Unofficial and not affiliated with Google.`,
   );

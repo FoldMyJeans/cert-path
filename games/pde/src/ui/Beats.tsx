@@ -9,11 +9,6 @@ import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
 import { CoachWhy } from './Coach';
 
-const clock = (ms: number) => {
-  const s = Math.max(1, Math.round(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
 function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, tried = [] }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and wrong: shown as wrong and locked while the player picks again. */
@@ -111,8 +106,6 @@ export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: 
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
-  const t0 = useRef(Date.now());
-  const [took, setTook] = useState(0);
   const committed = conf !== null;
   const correct = pick === v.correct;
   const chosen = v.options.find(o => o.id === pick);
@@ -122,7 +115,6 @@ export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: 
   const commit = (c: Confidence) => {
     if (!pick) return;
     setConf(c);
-    setTook(Date.now() - t0.current);
     const ok = pick === v.correct;
     announce(ok ? `Resolved. ${chosen!.consequence}` : `Not this one. ${chosen!.consequence} The fix is: ${right.label}.`);
   };
@@ -162,7 +154,7 @@ export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: 
         {committed && (
           <div className="stack">
             {correct ? (
-              <div className="panel panel-good"><b>Resolved in {clock(took)}</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
+              <div className="panel panel-good"><b>Resolved</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
             ) : (
               <div className="panel panel-warn">
                 <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>

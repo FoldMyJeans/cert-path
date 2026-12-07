@@ -376,7 +376,7 @@ const lifecycle: Idea = {
       correct: 'lock', why: 'A bucket retention policy blocks deleting or replacing objects until they reach the retention period. Bucket Lock makes the policy permanent: it can be lengthened, never shortened or removed.' },
   ],
   clue: {
-    scenario: 'Tycho Retail keeps till receipts in BigQuery, partitioned by sale date. The legal policy: [[policy]]. The yearly report [[yearly]]. Days older than 2 years [[lure]], and they [[longterm]].',
+    scenario: 'Tycho Market keeps till receipts in BigQuery, partitioned by sale date. The legal policy: [[policy]]. The yearly report [[yearly]]. Days older than 2 years [[lure]], and they [[longterm]].',
     phrases: [
       { id: 'policy', text: 'delete each day 3 years after its date, with no exceptions', owner: 'theo', why: 'Partition expiration drops each daily partition at a set age, by itself, every day.' },
       { id: 'yearly', text: 'must compare all 3 years in BigQuery', owner: 'job', why: 'Every day up to 3 years old must stay queryable in the table, so nothing moves out to files. The table itself must drop each day on time.' },

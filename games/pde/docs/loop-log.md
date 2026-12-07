@@ -548,3 +548,12 @@ Round 5 buyer #3, #4 and #5.
 - Ingest's "no repeats" change order, launched on an at-least-once design: the headline said "Live map runs 4 s late" and the map node said "empty", though the map was on time. The verdict now marks the repeat failure: "Live map is on time, but a ping can land twice: a wrong filing", the map reads "some pings twice" and the write part is tinted.
 
 Checked: 167 tests (a new one for the change order headline), type check, the Record page read in the browser.
+
+## Loop 53: one company, and no speed clock (2026-12-07)
+
+Round 5 game designer, buyer #7 and #8.
+- The premise now names every Tycho the clues use: "a shop, a freight line, a bank, a game studio, hotels, hospitals and a media arm". Tycho Retail is folded into Tycho Market (till receipts, the loyalty job and the 2,000 tables are all the shop's).
+- "Resolved in 0:05" is now "Resolved": a level never rewarded speed anywhere else, and the clock read as if it did.
+- The share text no longer says "Then I found par" when the first launch was already par: "At par on the first try".
+
+Checked: 167 tests (the premise stays at 50 words), type check.
