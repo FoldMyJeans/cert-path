@@ -30,3 +30,8 @@ Playtest artifact: published from `dist/pmle/` (Firebase bundle left out; sign i
 - Coach: "Why not mine?" after a wrong try and a wrong incident answer, asks Gemini with the setup, each option's consequence and the why. Consent first, signed in players only, answer read out through aria live. On or off in Settings.
 - Fixed "Opens after the The data launch" on the unit tabs.
 - Checked in the frozen preview at desktop and 375 px: portraits on the launch board, coach switch in Settings.
+
+## Loop 3: coach review fixes
+- Reviewer on loop 2 found: no retry after a failed coach answer; the coach was sent every option's consequence, including ones the player never opened; consent read once and cached.
+- Now: "Try again" after a busy, offline or error failure (sign in link only when signed out); the coach gets only the setup, the player's pick, the right one and why; consent and the daily count are read on every render.
+- Checked in the frozen preview: a wrong try on level 1, then the fix, shows the coach box with the consent text under the explanation.

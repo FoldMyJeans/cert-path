@@ -158,7 +158,7 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
               </div>
             )}
             <WhyNot options={v.options} picked={pick!} correct={v.correct} />
-            {!correct && <CoachWhy facts={[v.report, ...v.options.map(o => `${o.label}: ${o.consequence}`), v.why]} situation={`${v.report} ${v.ask}`} picked={chosen!.label} right={right.label} />}
+            {!correct && <CoachWhy facts={[v.report, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, v.why]} situation={`${v.report} ${v.ask}`} picked={chosen!.label} right={right.label} />}
             <p className="small" style={{ margin: 0 }}>{correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
@@ -235,7 +235,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
               <>
                 <div className="panel panel-good"><b>{right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} picked={pick!} correct={a.correct} />
-                <CoachWhy facts={[a.setup, ...a.options.map(o => `${o.label}: ${o.consequence}`), a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen!.label} right={right.label} />
+                <CoachWhy facts={[a.setup, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen!.label} right={right.label} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
