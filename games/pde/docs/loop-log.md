@@ -638,3 +638,13 @@ Round 5 players #1 and #5, visual #4.
 
 Measured at 375 by 812 on the Ingest launch: after Launch the verdict sat at y=8 with focus on it.
 Checked: 168 tests, type check.
+
+## Loop 60: plain words where a first timer lands (2026-12-07)
+
+Round 5 players #7 and #8.
+- Ingest 3's "no windows" miss no longer explains itself in Beam terms (GroupByKey, global window, trigger) before any is defined: "With no windows, an endless stream never ends, so there is never a moment to group it. Dataflow refuses it at build." The later On call card that names GroupByKey keeps its tappable terms.
+- The tour line "Read orders are gone" read like a typo: "Once an order is read, it leaves the queue."
+- A wrong Try it run says "Not this one", as incidents do, instead of "Not quite" over a consequence that can sound like success; once the fix or a second run is shown, that panel is labelled "Your first pick".
+- Checked that levels 3 and 4 already open with New words (loop 47, after the judged build): windows, sliding, fixed and global window; Storage Write API, exactly-once, at-least-once, load job.
+
+Checked: 168 tests, type check.

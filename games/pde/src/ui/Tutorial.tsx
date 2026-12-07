@@ -28,7 +28,7 @@ const sims = {
   move0: { nodes: [checkout('every order'), n('ship', 'Shipping', 'no orders yet', 'idle', true)], edges: [] } as Sim,
   move1: { nodes: [checkout('every order'), topic, n('shipsub', 'shipping-sub'), n('ship', 'Shipping', 'every order', 'good'), n('rew', 'Receipts', 'no orders yet', 'idle', true)], edges: shipLink } as Sim,
   move2: { nodes: moved, edges: movedEdges } as Sim,
-  store0: { nodes: [...moved, n('table', 'orders table', 'not built', 'idle', true)], edges: movedEdges, log: 'Read orders are gone. Last month\'s orders are nowhere.' } as Sim,
+  store0: { nodes: [...moved, n('table', 'orders table', 'not built', 'idle', true)], edges: movedEdges, log: 'Once an order is read, it leaves the queue. Last month\'s orders are nowhere.' } as Sim,
   store1: { nodes: stored, edges: storedEdges } as Sim,
   use0: { nodes: monthOn, edges: storedEdges } as Sim,
   use1: { nodes: [...monthOn, n('dash', 'Dashboard', 'Dana checks it daily', 'good')], edges: [...storedEdges, e('table', 'dash', 1, 'good')] } as Sim,

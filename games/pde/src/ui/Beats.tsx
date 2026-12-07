@@ -205,7 +205,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const run = () => {
     if (!pick) return;
     setRan(true);
-    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not quite. ${chosen!.consequence}`);
+    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not this one. ${chosen!.consequence}`);
   };
   const run2 = () => {
     if (!pick2) return;
@@ -251,7 +251,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         )}
         {ran && !correct && (
           <>
-            <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
+            <div className="panel panel-warn"><b>{showRight || ran2 ? 'Your first pick' : 'Not this one'}</b><Gloss text={chosen!.consequence} /></div>
             {!retrying && !showRight && (
               <div className="row">
                 <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); setTimeout(() => document.querySelector<HTMLElement>('.opts .opt:not([disabled])')?.focus(), 0); }}>Pick again</button>
