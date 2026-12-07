@@ -5,9 +5,9 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
 ## Next three loops
-1. Loop 19, visual: the path's Continue sits below the fold (backlog 26), with the small visual items (backlog 20) and the misplaced lines (backlog 28).
-2. Loop 20, game design: land the night and window launch trade-offs (a subagent is rebuilding them on the intake and board model).
-3. Judging round 1 on a frozen build: Fable and Opus judges, the personas and the Haiku to Opus ladder. No game edits while it runs.
+1. Loop 26, game design: land the night and window launch trade-offs from the subagent. Check them, play them, and turn the neutral-voice clue test on for all four units.
+2. Loop 27, learning: land the coverage writer's new cases (Model Registry, gcloud, bq, semi-structured, zonal), commit the coverage guarantee test, and reorder incidents so the optional-only considerations land in each level's new cases.
+3. Judging round 1 on a frozen tree (brief in judging-adp/round1-brief.md): Fable and Opus judges, three players, and the Haiku to Opus ladder. No game edits while it runs.
 
 All round 0 findings are in `docs/backlog.md`.
 
