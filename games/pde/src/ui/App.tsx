@@ -108,7 +108,7 @@ export function App() {
     const unit = changeUnit;
     const own = G.rec(s, G.launchKey(unit.id, change));
     screen = (
-      <LaunchScreen key={route} unit={unit} change={change} start={own.last ?? G.rec(s, unit.id).best ?? undefined} record={own} seat={s.seat}
+      <LaunchScreen key={route} unit={unit} change={change} start={own.last ?? G.rec(s, unit.id).best ?? undefined} base={G.rec(s, unit.id).best ?? undefined} record={own} seat={s.seat}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p, change); setS(r.state); return r.result; }}
         onLeave={() => go('path')} />
     );

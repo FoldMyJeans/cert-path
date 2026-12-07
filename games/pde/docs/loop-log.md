@@ -271,3 +271,14 @@ Game designer, round 2: the ending was a static diagram and three signed lines; 
 - The results chart labels the par dot "Par", and broken designs are a darker grey.
 
 Checked: 144 tests, type check, the ending at 1440 with a seeded save (five cards, stamps and dimmed rack after the animations finish).
+
+## Loop 29: a second try, and round 3's bugs (2026-12-06)
+
+Learning judge, rounds 2 and 3: a miss got no second try ("Run the fix" played the answer), and "Why not the others?" listed the runner up again after the panel had just explained it. Game designer, round 3: after a change order's second try the result read "You changed 0 of 4 parts". Buyer and game designer, round 3: the ending's "What you built" cards clipped their diagrams, and the hero map showed the base design after the player passed a change order.
+- After a wrong first run: "Pick again" or "Show me the fix". Picking again locks the wrong option, plays the second pick's own consequence, then the fix if that missed too. Only the first run is graded; the screen says so.
+- The why-not panel leaves out the runner up whenever the panel above already explained it, and leaves out every option already run.
+- Change orders count changed parts against the passed design, not the last try.
+- The ending's hero map is the design live now: the latest launch of the last unit that passed all four, change orders included. "What you built" cards are at least 520 px wide (one column below that), so no diagram scrolls sideways (measured at 1440 and 800).
+- The same-day recall line no longer promises "tomorrow"; it says a right answer today does not push the idea further out.
+
+Checked: 144 tests, type check, the second try played in ingest-3 (states and focus measured), ending grid at 1440 and 800.

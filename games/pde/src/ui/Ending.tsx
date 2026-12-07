@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { Course } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { rec, slack, SLACK_DAYS } from '../engine/game';
-import { normalise } from '../engine/launch';
+import { normalise, withChange } from '../engine/launch';
+import type { Picks } from '../engine/types';
 import { story, priyaEnding } from '../content/story';
 import { Diagram } from './Diagram';
 import { Avatar, cast } from './Cast';
@@ -31,7 +32,13 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
     const p = r.best ?? r.last;
     return p ? { u, r, sim: u.launch.sim(normalise(u.launch, p), u.launch.judge(normalise(u.launch, p))) } : null;
   }).filter(x => x !== null);
-  const last = built[built.length - 1];
+  // The hero map is the design that is live now: the latest launch of the last unit that passed all four, change orders included.
+  const lastUnit = course.units[course.units.length - 1];
+  const liveEvent = [...s.events].reverse().find(e => e.kind === 'launch' && e.data?.unit === lastUnit.id && e.data?.passed === 4);
+  const liveChange = lastUnit.changes?.find(c => c.id === liveEvent?.data?.change);
+  const liveSpec = liveChange ? withChange(lastUnit.launch, liveChange) : lastUnit.launch;
+  const livePicks = (liveEvent?.data?.picks as Picks | undefined) ?? built[built.length - 1]?.r.best ?? built[built.length - 1]?.r.last ?? null;
+  const live = livePicks ? (() => { const p = normalise(liveSpec, livePicks); const v = liveSpec.judge(p); return { sim: liveSpec.sim(p, v), outcome: liveSpec.outcome(v) }; })() : null;
   const conds = course.units.filter(u => u.condition);
 
   return (
@@ -64,7 +71,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
       </ol>
       <div className="play">
         <div className="stage">
-          {last && <Diagram sim={last.sim} rush label={`Tycho Bank, live on the design you launched. ${last.u.launch.outcome(last.u.launch.judge(normalise(last.u.launch, last.r.best ?? last.r.last!)))}`} />}
+          {live && <Diagram sim={live.sim} rush label={`Tycho Bank, live on the design you launched. ${live.outcome}`} />}
         </div>
         <div className="card stack signoff" aria-label="Sign off">
           <span className="kicker">Sign off</span>

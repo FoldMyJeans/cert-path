@@ -54,11 +54,13 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   );
 }
 
-export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit, spare }: {
+export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, base, onEnding, waiting = [], onUnit, spare }: {
   unit: Unit;
   /** A change order: the same brief with one fact changed, starting from the player's own design. */
   change?: ChangeOrder;
   start?: Picks;
+  /** The passed design a change order starts from: "you changed N parts" counts against this, not the last try. */
+  base?: Picks;
   record: LaunchRecord;
   onLaunch: (p: Picks) => Score;
   onLeave: () => void;
@@ -228,7 +230,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <span><Dot c="#9AA1AC" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
-              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{card.par ? 'Par: no design that passes all four costs less. ' : card.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
+              <p className="small" style={{ margin: 0 }}>{(base ?? start) ? `You changed ${swaps(spec, (base ?? start)!, picks)} of ${spec.columns.length} parts from your design. ` : ''}{card.par ? 'Par: no design that passes all four costs less. ' : card.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>
               {card.hint && !card.par && (hintFor === card
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{card.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(card)}>Show a money hint</button>)}

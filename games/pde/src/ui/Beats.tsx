@@ -13,8 +13,10 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer }: {
+function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, tried = [] }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
+  /** Options already run and wrong: shown as wrong and locked while the player picks again. */
+  tried?: string[];
 }) {
   const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
   // Option labels are buttons, so terms in them cannot be tapped in place. List them once below instead.
@@ -27,13 +29,15 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
     <div className="opts" role="group" aria-label="Options">
       {ordered.map((o, i) => {
         let state: string | undefined;
+        const wasTried = tried.includes(o.id);
         if (committed) {
           if (o.id === pick) state = o.id === correct ? 'right' : 'wrong';
+          else if (wasTried) state = 'wrong';
           else if (o.id === correct && shownWrongAnswer) state = 'right';
           else state = 'dim';
-        }
+        } else if (wasTried) state = 'wrong';
         return (
-          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id} data-state={state} disabled={committed}
+          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id} data-state={state} disabled={committed || wasTried}
             onClick={() => setPick(o.id)}>
             <span className="mark" aria-hidden="true">
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
@@ -156,8 +160,8 @@ export function IncidentBeat({ v, why, after, today, onDone }: { v: IncidentVari
                 {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
               </div>
             )}
-            <WhyNot options={v.options} picked={pick!} correct={v.correct} />
-            <p className="small" style={{ margin: 0 }}>{correct ? (today ? 'You learned this today, so it still comes back tomorrow to check it stuck.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
+            <WhyNot options={v.options} skip={[pick!, v.correct]} />
+            <p className="small" style={{ margin: 0 }}>{correct ? (today ? 'You learned this today, so a right answer now does not push it further out. It still comes back on its first review day.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}
@@ -167,8 +171,8 @@ export function IncidentBeat({ v, why, after, today, onDone }: { v: IncidentVari
 }
 
 /** After an answer: what each option nobody picked would have done. Closed by default, so it costs nothing to skip. */
-function WhyNot({ options, picked, correct }: { options: Choice[]; picked: string; correct: string }) {
-  const rest = options.filter(o => o.id !== picked && o.id !== correct);
+function WhyNot({ options, skip }: { options: Choice[]; skip: string[] }) {
+  const rest = options.filter(o => !skip.includes(o.id));
   if (!rest.length) return null;
   return (
     <details className="whynot">
@@ -185,32 +189,50 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const [pick, setPick] = useState<string | null>(null);
   const [ran, setRan] = useState(false);
   const [showRight, setShowRight] = useState(false);
+  // After a miss: one more pick from what is left, before the answer is shown. Only the first run is graded.
+  const [retrying, setRetrying] = useState(false);
+  const [pick2, setPick2] = useState<string | null>(null);
+  const [ran2, setRan2] = useState(false);
   const chosen = a.options.find(o => o.id === pick);
+  const chosen2 = a.options.find(o => o.id === pick2);
   const right = a.options.find(o => o.id === a.correct)!;
   const runner = a.options.find(o => o.id === a.runnerUp)!;
   const correct = pick === a.correct;
+  const correct2 = pick2 === a.correct;
   const run = () => {
     if (!pick) return;
     setRan(true);
     announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not quite. ${chosen!.consequence}`);
   };
+  const run2 = () => {
+    if (!pick2) return;
+    setRan2(true);
+    announce(pick2 === a.correct ? `It works. ${chosen2!.consequence}` : `Not that one either. ${chosen2!.consequence} The fix: ${right.label}. ${right.consequence}`);
+  };
   const ordered = orderFor(qkey, a.options);
+  const picking2 = retrying && !ran2;
   useKeys({
-    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !ran && setPick(o.id)])),
-    enter: () => { if (!ran && pick) run(); },
+    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => {
+      if (!ran) setPick(o.id);
+      else if (picking2 && o.id !== pick) setPick2(o.id);
+    }])),
+    enter: () => { if (!ran && pick) run(); else if (picking2 && pick2) run2(); },
   }, true);
-  const sim = !ran ? a.before : showRight ? right.sim : chosen!.sim;
-  const stage = useRevealStage(`${ran}-${showRight}`, ran);
+  const sim = !ran ? a.before : showRight ? right.sim : ran2 ? chosen2!.sim : chosen!.sim;
+  const version = `${ran}-${showRight}-${ran2}`;
+  const stage = useRevealStage(version, ran);
   return (
     <div className="play">
       <div className="stage" ref={stage}>
-        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${showRight}`} />
+        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={version} />
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}
         <p className="lead"><Gloss text={a.setup} /></p>
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
-        <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />
+        {retrying
+          ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} tried={[pick!]} />
+          : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />}
         {!ran && (
           <>
             <span className="small">Your first run is the one that counts. You see what it does either way.</span>
@@ -220,19 +242,37 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         {ran && correct && (
           <>
             <div className="panel panel-good"><b>It works</b><Gloss text={chosen!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
-            <WhyNot options={a.options} picked={pick!} correct={a.correct} />
+            <WhyNot options={a.options} skip={[pick!, a.runnerUp]} />
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(true)}>Continue</button>
           </>
         )}
         {ran && !correct && (
           <>
             <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
-            {!showRight ? (
-              <button type="button" className="btn btn-ink btn-wide" autoFocus onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Run the fix</button>
-            ) : (
+            {!retrying && !showRight && (
+              <div className="row">
+                <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); }}>Pick again</button>
+                <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
+              </div>
+            )}
+            {picking2 && (
               <>
-                <div className="panel panel-good"><b>{right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
-                <WhyNot options={a.options} picked={pick!} correct={a.correct} />
+                <span className="small">Pick again from what is left. Your score keeps the first run; this one is for you.</span>
+                <button type="button" className="btn btn-primary btn-wide" disabled={!pick2} onClick={run2}>Run it again</button>
+              </>
+            )}
+            {ran2 && correct2 && (
+              <>
+                <div className="panel panel-good"><b>It works</b><Gloss text={chosen2!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
+                <WhyNot options={a.options} skip={[pick!, pick2!, a.runnerUp]} />
+                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
+              </>
+            )}
+            {(showRight || (ran2 && !correct2)) && (
+              <>
+                {ran2 && <div className="panel panel-warn"><b>Not that one either</b><Gloss text={chosen2!.consequence} /></div>}
+                <div className="panel panel-good"><b>The fix: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
+                <WhyNot options={a.options} skip={[pick!, a.correct, ...(pick2 ? [pick2] : [])]} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
