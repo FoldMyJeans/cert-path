@@ -14,10 +14,12 @@ describe('intake launch', () => {
 
   it('pins the design space and par', () => {
     expect(sp.all.length).toBe(192);
-    expect(sp.best.length).toBe(3);
+    expect(sp.best.length).toBe(2);
     expect(sp.par).toBe(75);
     expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([par]);
-    expect(sp.best.map(d => d.v.bill).sort((a, b) => a - b)).toEqual([75, 90, 145]);
+    expect(sp.best.map(d => d.v.bill).sort((a, b) => a - b)).toEqual([75, 90]);
+    // Data Fusion's instance bills all month, so it can never fit Bea's budget.
+    expect(sp.best.some(d => d.p.clean === 'fusion')).toBe(false);
   });
 
   it('every runner up differs from par in two or more parts', () => {
@@ -39,7 +41,7 @@ describe('intake launch', () => {
   it('change order: the auditor moves par to the kept files', () => {
     const c = withChange(spec, intake.changes![0]);
     const cs = space(c);
-    expect(cs.best.length).toBe(2);
+    expect(cs.best.length).toBe(1);
     expect(cs.par).toBe(90);
   });
 });

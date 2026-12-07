@@ -667,7 +667,7 @@ const launch: LaunchSpec = {
     { key: 'clean', title: 'Clean the rows', options: [
       { id: 'dataflow', name: 'A Dataflow job reads the bucket and cleans', short: 'Dataflow job', desc: 'Code someone writes in Java or Python. It reads the night\'s files from your bucket, drops repeats, fixes N/A and loads only clean rows.', cost: 60, managed: 1 },
       { id: 'sql', name: 'SQL on a raw table in BigQuery', short: 'SQL on the raw table', desc: 'A saved SQL query reads the raw table and writes the clean one: repeats out, N/A left blank. The raw table stays. Anyone can read and rerun the SQL.', cost: 25, managed: 2 },
-      { id: 'fusion', name: 'Cloud Data Fusion reads the bucket, Wrangler cleans', short: 'Data Fusion', desc: 'Click cleaning steps in a visual tool, no code. The pipeline reads the night\'s files from your bucket and loads only clean rows. Runs on its own instance.', cost: 80, managed: 3 },
+      { id: 'fusion', name: 'Cloud Data Fusion reads the bucket, Wrangler cleans', short: 'Data Fusion', desc: 'Click cleaning steps in a visual tool, no code. The pipeline reads the night\'s files from your bucket and loads only clean rows. Its instance bills by the hour all month.', cost: 1100, managed: 3 },
       { id: 'loadsql', name: 'A nightly load from the bucket, then SQL', short: 'Bucket load, then SQL', desc: 'A scheduled load copies the night\'s files from your bucket into a raw table, free. Then the same saved SQL writes the clean table.', cost: 25, managed: 2 },
     ] },
     { key: 'check', title: 'Check every night', options: [
