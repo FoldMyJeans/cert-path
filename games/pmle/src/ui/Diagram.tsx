@@ -22,7 +22,7 @@ const toneText: Record<Tone, string> = { good: '#17733A', bad: '#B3261E', warn: 
 interface Placed { id: string; x: number; y: number }
 
 /** Layered layout from the union of every state a question can show, so nodes never jump between states. */
-function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: number }): { pos: Map<string, Placed>; w: number; h: number } {
+export function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: number }): { pos: Map<string, Placed>; w: number; h: number } {
   const ids: string[] = [];
   const edges: [string, string][] = [];
   for (const f of frames) {
@@ -42,12 +42,14 @@ function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: number }
   const linked = new Set(edges.flat());
   const maxL = Math.max(0, ...[...layer.entries()].filter(([id]) => linked.has(id)).map(([, l]) => l));
   for (const id of ids) if (!linked.has(id)) layer.set(id, maxL);
-  const cols: string[][] = [];
+  const sparse: string[][] = [];
   for (const id of ids) {
     const l = layer.get(id)!;
-    (cols[l] ??= []).push(id);
+    (sparse[l] ??= []).push(id);
   }
-  const tallest = Math.max(...cols.map(c => c?.length ?? 0));
+  // A layer can be empty (a cycle pushes nodes up); close the gaps so no width or height is NaN.
+  const cols = Array.from(sparse, c => c ?? []).filter(c => c.length);
+  const tallest = Math.max(1, ...cols.map(c => c.length));
   const pos = new Map<string, Placed>();
   if (vertical) {
     // Layers run top to bottom; nodes in a layer sit side by side.

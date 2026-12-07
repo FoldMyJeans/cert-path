@@ -379,11 +379,11 @@ const automlOrApi: Idea = {
       ask: 'What comes first?',
       before: only([table('labeled photos per reason', ['reason', 'photos'], [['torn seam', '3,400'], ['stain', '3,100'], ['counterfeit', '40']], { rowTones: [null, null, 'bad'] })]),
       options: [
-        { id: 'automl', label: 'Train AutoML now with all five reasons', consequence: 'Google sets 100 photos per label as the minimum. Counterfeit is under it.', sim: only([bill('Counterfeit photos', '40 of 100 needed', 'bad')]) },
+        { id: 'automl', label: 'Train AutoML now with all five reasons', consequence: 'It trains: 40 is over the floor of 10 per label. On held back photos it finds 21 in 100 fakes and calls the rest torn seams.', sim: only([bill('Fakes found', '21 in 100', 'bad')]) },
         { id: 'label', label: 'Label more counterfeit photos first, then train', consequence: 'The returns desk tags suspected fakes for six weeks: 1,100 photos. AutoML then finds 83 in 100 fakes.', sim: only([bill('Counterfeit photos', '1,100', 'good')]) },
         { id: 'api', label: 'Vision API label detection on each returned item', consequence: 'It says "handbag". Real or fake is not a label it knows.', sim: only([bill('Fakes found', '0', 'bad')]) },
       ],
-      correct: 'label', why: 'AutoML is still right, but not yet: it needs at least 100 examples per label and does far better near 1,000. The work is labeling.' },
+      correct: 'label', why: 'AutoML is still right, but not yet. It will train on as few as 10 photos per label, yet it does well only near 1,000. The work is labeling.' },
   ],
   clue: {
     scenario: 'Market\'s return photos must be sorted by [[own]]. There are [[examples]]. The team [[nocode]]. Photos arrive [[volume]] and are stored [[gcs]].',

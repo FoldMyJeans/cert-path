@@ -333,3 +333,11 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
   .top .narrow { display: inline; }
   .top { gap: 6px; }
 }
+
+/* Tour memo: the four stages of every model, as numbered tiles. */
+.loopmap { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.loopmap li { display: grid; grid-template-columns: 32px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--page); }
+.loopmap li strong { font-size: 17px; line-height: 24px; color: var(--ink); align-self: center; }
+.loopmap li span:last-child { grid-column: 2; font-size: 14px; line-height: 20px; color: var(--body); }
+.loopnum { grid-row: span 2; width: 32px; height: 32px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 520px) { .loopmap { grid-template-columns: 1fr; } }

@@ -252,7 +252,7 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
           <div className="stage card stack">
             <span className="kicker">Every model, every level</span>
             <ol className="loopmap">
-              {[['Data', 'Examples with answers. Bad rows make bad models.'], ['Train', 'Try rules, keep what misses least on held back rows.'], ['Serve', 'Answer new rows, fast enough, cheap enough.'], ['Watch', 'The world changes. Notice before the customers do.']].map(([t, d], i) => (
+              {[['Data', 'Examples with answers. Bad rows make bad models.'], ['Train', 'Try rules on the training rows, keep what misses least. Judge it on rows held back.'], ['Serve', 'Answer new rows, fast enough, cheap enough.'], ['Watch', 'The world changes. Notice before the customers do.']].map(([t, d], i) => (
                 <li key={t}><span className="loopnum">{i + 1}</span><strong>{t}</strong><span>{d}</span></li>
               ))}
             </ol>

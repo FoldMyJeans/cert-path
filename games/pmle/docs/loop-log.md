@@ -35,3 +35,16 @@ Playtest artifact: published from `dist/pmle/` (Firebase bundle left out; sign i
 - Reviewer on loop 2 found: no retry after a failed coach answer; the coach was sent every option's consequence, including ones the player never opened; consent read once and cached.
 - Now: "Try again" after a busy, offline or error failure (sign in link only when signed out); the coach gets only the setup, the player's pick, the right one and why; consent and the daily count are read on every render.
 - Checked in the frozen preview: a wrong try on level 1, then the fix, shows the coach box with the consent text under the explanation.
+- Playtest artifact republished, version 1796667784-e76c.
+
+## Judging round 1 (after loop 3)
+Judges: Opus (learning and exam readiness), Fable (game design, product and visual, edtech buyer), Haiku low effort (a 22 year old with no ML). Reports: judging-pmle/round1-*.md in the notes folder.
+- Opus: 7 7 7 7 7 7 7 7 8 7, exam readiness 6. Fable: 6 7 7 7 6 6 8 7 7 7. Haiku: 5 7 7 6 5 7 5 6 n/a 6.
+- Critical: the AutoML image minimum was taught as 100 per label (it is 10, about 1,000 recommended); the serve-1 diagram drew with a NaN width at 1440; the tour memo list had no styles.
+- Common themes: terms used before they are defined in levels (ARIMA_PLUS, k-means, SQL, cutoff); passing metric tiles tinted red; a predicted column marked LABEL; clue feedback copy hard to follow; the coach box shown to signed out players; exam gaps (regression metrics, the parts of RAG, agents, streaming serving, transfer learning, feature basics, multiple select practice).
+
+## Loop 4: the three criticals
+- AutoML fact A18 and the counterfeit incident now teach a floor of 10 photos per label and about 1,000 for good results: 40 photos trains, but finds only 21 in 100 fakes. Source moved to the image data requirements page.
+- Diagram layout closes empty layers, so no width or height is NaN. New test lays out every diagram in the course, levels, incidents and every launch design, both ways, and fails on NaN or two nodes on one spot. It fails on the old code at serve-1.
+- Tour memo: Data, Train, Serve, Watch are now four numbered tiles (two columns, one on a phone). Train reads "Try rules on the training rows, keep what misses least. Judge it on rows held back."
+- Checked at 1440 in the frozen preview: serve-1 viewBox 802 by 226, no sideways scroll; the memo tiles.
