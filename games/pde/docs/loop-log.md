@@ -662,4 +662,12 @@ Checked: 169 tests (a new one for the second showing), reach test, type check.
 Round 5 visual #7. "What you built, all running" put four of five maps in their tall phone layout (318 px wide) inside 565 px boxes: half-empty cards, 687 px tall each.
 - One card per launch, full width, and each map may fit itself as the launch map does. At 1440 by 900 every map now draws in its wide layout (Ingest 1159 by 260, Store 630 by 300, the rest 922 to 1159 by 218), and each card is 400 to 480 px tall.
 
-Checked: 168+ tests, type check, the ending measured and looked at in the browser.
+Checked: 169 tests, type check, the ending measured and looked at in the browser.
+
+## Loop 63: the first pick no longer moves the page (2026-12-07)
+
+Round 5 visual #5. On the Design launch the stage grew from 264 to 316 px on the first pick, because the row holding Pause flow only appeared once something flowed, and the slots jumped 52 px under the pointer.
+- A diagram that changes as you build keeps its footer row from the start, with an invisible placeholder where Pause flow will be.
+
+Measured at 1440 by 900: the stage stays 316 px and the slots stay at y=499 across the first pick.
+Checked: 169 tests, type check. Also noted: the players' "recall is the level question reworded" (round 5 #6) was judged on loop 45; loop 48 already makes each first recall a variant with a different answer (Ingest 3 now opens with the topic-reading Editor case, Ingest 4 with the lobby's sliding windows).

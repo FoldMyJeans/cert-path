@@ -261,7 +261,9 @@ export function Diagram({ sim, frames, label, version, compact, rush, fit }: Dia
         })}
       </svg>
       </div>
-      {(sim.log || (hasFlow && !reduced)) && <div className="dfoot">
+      {/* With frames (a diagram that changes as you build), the footer row is kept even before anything flows,
+          so the first flow does not push everything below it down. */}
+      {(sim.log || (!reduced && (hasFlow || !!frames))) && <div className="dfoot">
       {sim.log ? <figcaption className="log mono">{sim.log}</figcaption> : <span style={{ flex: 1 }} />}
       {hasFlow && !reduced && (
         <button type="button" className="iconbtn" aria-pressed={paused} onClick={() => setPaused(p => !p)} aria-label={paused ? 'Play flow' : 'Pause flow'} title={paused ? 'Play flow' : 'Pause flow'}>
@@ -270,6 +272,7 @@ export function Diagram({ sim, frames, label, version, compact, rush, fit }: Dia
             : <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>}
         </button>
       )}
+      {!hasFlow && !reduced && <span className="iconbtn" aria-hidden="true" style={{ visibility: 'hidden' }} />}
       </div>}
     </figure>
   );
