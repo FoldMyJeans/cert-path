@@ -71,7 +71,7 @@ const skewDrift: Idea = {
         { id: 'off', label: 'Turn monitoring off for this model', consequence: 'Quiet. The next real shift goes unseen until chargebacks arrive, 60 days later.', sim: only([tiles(tile('Days until someone knows', '60', 'bad'))]) },
       ],
       correct: 'tune', why: 'Thresholds are set per feature. A busy feature that drifts a little while labeled quality holds needs a higher threshold, not a retrain every day.' },
-    { id: 'skew-drift-labels', from: 'quality', report: 'Care triage model: each nurse sets the message\'s final category the same day. Skew and drift are green. Is urgent recall still 0.88?',
+    { id: 'skew-drift-labels', from: 'quality', report: 'Care triage model: each nurse sets the message\'s final category the same day. Skew and drift are green. Recall was 0.88 at launch.',
       ask: 'How do you find out?',
       before: only([tiles(tile('Largest drift', '0.04', 'good', '0.3'), tile('Urgent recall', 'not measured', undefined, '0.85'))]),
       options: [
@@ -218,14 +218,14 @@ const conceptDrift: Idea = {
         { id: 'holdout', label: 'ML.EVALUATE on the launch test rows each week', consequence: 'The same old rows give the same 0.88 every week. They were labeled under the old rule.', sim: only([tiles(tile('Recall, launch test rows', '0.88 every week', 'warn'))]) },
       ],
       correct: 'join', why: 'Continuous evaluation joins true labels to the logged predictions of served rows. Input monitors cannot see a changed answer, and the launch test rows were labeled under the old rule.' },
-    { id: 'concept-drift-two', from: 'quality', report: 'Market\'s review model flags fake product reviews. On March 1 Market widened what counts as fake. In week 5 a moderator noticed recall had fallen from 0.84 to 0.62. Moderators label each review the same day. Input drift stayed under 0.05 the whole time.',
+    { id: 'concept-drift-two', from: 'quality', report: 'Market\'s review model flags fake product reviews. On March 1 Market widened what counts as fake. In week 6 a moderator noticed recall had fallen from 0.84 to 0.62. Moderators label each review the same day. Input drift stayed under 0.05 the whole time.',
       ask: 'Which two do you do?',
       before: only([curve('Fake review recall, from moderator labels', 'week', 'recall', [{ name: 'recall', pts: [0.84, 0.85, 0.84, 0.66, 0.63, 0.62], tone: 'bad' }], 'Recall falls from 0.84 to 0.62 after March 1.', { mark: { at: 3, label: 'March 1' } }), tiles(tile('Largest input drift', '0.04'), tile('How the fall was found', 'a moderator, by chance'))]),
       options: [
         { id: 'retrain', label: 'Retrain on reviews labeled since March 1', consequence: 'Recall is 0.83 on the newest held back week. The next rule change is again found by chance, weeks late.', sim: only([tiles(tile('Recall', '0.83', 'good', '0.80 or more'), tile('Next change seen', 'by chance', 'bad'))]) },
         { id: 'trigger', label: 'A daily recall check on moderator labels, alerting under 0.80', consequence: 'From tomorrow a fall shows within a day. Today it reads 0.62, and stays there until someone retrains.', sim: only([tiles(tile('Recall', '0.62', 'bad', '0.80 or more'), tile('Next change seen', 'within a day', 'good'))]) },
         { id: 'monitor', label: 'Lower every input drift threshold from 0.3 to 0.1', consequence: 'The largest drift is 0.04, so every monitor stays green. Recall stays at 0.62.', sim: only([tiles(tile('Recall', '0.62', 'bad', '0.80 or more'))]) },
-        { id: 'nightly', label: 'Retrain every night on all reviews from the last year', consequence: 'Ten months labeled under the old rule outvote one under the new: recall 0.68, and 30 releases a month.', sim: only([tiles(tile('Recall', '0.68', 'bad', '0.80 or more'), tile('Releases a month', '30'))]) },
+        { id: 'nightly', label: 'Retrain every night on all reviews from the last year', consequence: 'Eleven months labeled under the old rule outvote three weeks under the new: recall 0.68, and 30 releases a month.', sim: only([tiles(tile('Recall', '0.68', 'bad', '0.80 or more'), tile('Releases a month', '30'))]) },
       ],
       correct: 'retrain', also: 'trigger', why: 'Two jobs. A retrain on reviews labeled under the new rule fixes this change. A daily check on fresh labels shows the next one within a day, because no input monitor sees a changed answer. Neither does the other\'s job.' },
   ],
@@ -305,7 +305,7 @@ const bias: Idea = {
       options: [
         { id: 'cutoff', label: 'Lower the damage threshold for every photo, day and night', consequence: 'Night recall rises to 0.66; daytime false alarms double.', sim: only([tiles(tile('Night recall', '0.66', 'bad'), tile('Day false alarms', '2x', 'bad'))]) },
         { id: 'collect', label: 'Label more night shift photos and weight them in training', consequence: 'With 2,400 night photos labeled, night recall reaches 0.87 and day holds 0.90.', sim: only([tiles(tile('Night recall', '0.87', 'good'), tile('Day recall', '0.90', 'good'))]) },
-        { id: 'monitor', label: 'Skew monitoring on the shift feature, with an email alert', consequence: 'It alerts on day one, skew 0.52 against training. Night recall stays at 0.58.', sim: only([tiles(tile('Night recall', '0.58', 'bad'))]) },
+        { id: 'monitor', label: 'Skew monitoring on the shift feature, with an email alert', consequence: 'With the threshold lowered to 0.2 it alerts on day one, skew 0.26 against training. Night recall stays at 0.58.', sim: only([tiles(tile('Night recall', '0.58', 'bad'))]) },
       ],
       correct: 'collect', why: 'The bias is in the data before training: one group barely represented. Fix the data, then check the slice again.' },
     { id: 'bias-metric', from: 'risk', report: 'Phone and app patients send urgent messages at the same rate, 4 in 100. Yara wants one fairness number per channel. The harm Care fears most is an urgent message read a day late.',
@@ -330,12 +330,12 @@ const bias: Idea = {
       ask: 'Which two do you do?',
       before: only([table('Refused, among customers who later repay', ['group', 'refused'], [['married', '6 in 100'], ['single', '11 in 100']])]),
       options: [
-        { id: 'dropcol', label: 'Remove marital status from the model and retrain', consequence: 'The rule is met. joint_account matches marital status for 9 in 10 customers and carries the signal: single repayers are refused 10 in 100, married 6.', sim: only([tiles(tile('Refused, single', '10 in 100', 'bad'), tile('Refused, married', '6 in 100'))]) },
-        { id: 'slice', label: 'Slice refusals by marital status, with a 1 point floor', consequence: 'The gap shows, 11 against 6, and the floor holds the release. The model still reads marital status, against the rule.', sim: only([tiles(tile('marital_status in model', 'yes', 'bad'), tile('Gap', '5 points', 'bad'))]) },
+        { id: 'dropcol', label: 'Remove marital status from the model and retrain', consequence: 'The model no longer reads marital status. Another column still carries the signal: single repayers are refused 10 in 100, married 6.', sim: only([tiles(tile('Refused, single', '10 in 100', 'bad'), tile('Refused, married', '6 in 100'))]) },
+        { id: 'slice', label: 'Slice refusals by marital status and drop any column that carries it', consequence: 'The slice finds joint_account matching marital status 9 times in 10. On its own, though, the model still reads marital status itself, against the rule.', sim: only([tiles(tile('marital_status in model', 'yes', 'bad'), tile('Proxy found', 'joint_account'))]) },
         { id: 'monitor', label: 'Add marital status to Model Monitoring\'s drift watch', consequence: 'The share of married applicants holds, drift 0.02. The 5 point gap and the forbidden column both stay.', sim: only([tiles(tile('Gap', '5 points', 'bad'))]) },
         { id: 'cutoff', label: 'A separate approval threshold for single applicants', consequence: 'The gap closes to 7 against 6, by deciding on marital status, which the rule now forbids.', sim: only([tiles(tile('Decisions using marital status', 'all', 'bad'))]) },
       ],
-      correct: 'dropcol', also: 'slice', why: 'The rule removes the column; it does not remove what the column meant. Drop it and retrain, then slice refusals by marital status: the slice finds joint_account carrying the same signal, and the floor holds the release until the gap closes.' },
+      correct: 'dropcol', also: 'slice', why: 'The rule removes the column; it does not remove what the column meant. Drop it and retrain, then slice refusals by marital status: the slice finds joint_account carrying the same signal, and that column goes too. Together: single repayers are refused 6.5 in 100 against 6, within 1 point.' },
   ],
   clue: {
     scenario: 'Tycho Bank\'s card approval model scores [[overall]] overall. Customers over 70 are [[share]] of applicants, and among those who later repay they are refused [[twice]] as often as everyone else. The model answers in [[ms]].',
@@ -355,7 +355,7 @@ const explain: Idea = {
   id: 'explain',
   idea: 'A question about one prediction needs a local explanation: how much each feature moved that score from a baseline. Global importance answers what matters overall, and a simpler model is the answer only when every decision must follow fixed reasons.',
   runnerUp: 'Global feature importance',
-  facts: ['F13', 'F14', 'F15', 'F9', 'F4', 'F5', 'F6'],
+  facts: ['F13', 'F14', 'F15', 'F9', 'F4', 'F5', 'F6', 'F29'],
   part: 'ML.EXPLAIN_PREDICT reasons beside every flagged refill',
   attempt: {
     key: 'explain-a',
@@ -384,7 +384,7 @@ const explain: Idea = {
       options: [
         { id: 'global', label: 'Global importance over all photos', consequence: 'A ranking of features across every photo. Not this photo, and not a region.', sim: only([tiles(tile('Answers', 'all photos', 'bad'))]) },
         { id: 'xrai', label: 'An XRAI region map on this photo', consequence: 'The left sleeve seam lights up. The buyer can see what the model saw.', sim: only([tiles(tile('Top region', 'left sleeve seam', 'good'))]) },
-        { id: 'shapley', label: 'Sampled Shapley over every pixel', consequence: 'Thousands of pixels, each a feature. Slow, and scattered dots instead of a region.', sim: only([tiles(tile('Run time', 'minutes per photo', 'bad'))]) },
+        { id: 'shapley', label: 'Sampled Shapley over every pixel', consequence: 'Agent Platform lists Sampled Shapley for tabular models. Over thousands of pixels it is slow, and gives scattered dots instead of a region.', sim: only([tiles(tile('Run time', 'minutes per photo', 'bad'))]) },
       ],
       correct: 'xrai', why: 'XRAI builds on integrated gradients to mark regions, and suits natural images with objects in them. In Vertex Explainable AI, which keeps that name until its 2027 shutdown, it is the image method.' },
     { id: 'explain-freight', from: 'quality', report: 'Freight\'s scanner model reads grey, low contrast parcel scans for liquids. It is a neural network. Mirae wants each pixel\'s share of one flagged scan.',
@@ -393,7 +393,7 @@ const explain: Idea = {
       options: [
         { id: 'ig', label: 'Integrated gradients on the scan', consequence: 'Per pixel attributions along the bottle\'s outline, cheap to compute on a differentiable network.', sim: only([tiles(tile('Top pixels', 'bottle outline', 'good'))]) },
         { id: 'xrai', label: 'An XRAI region map', consequence: 'Regions are drawn for scenes of distinct objects; on a grey scan they blur together.', sim: only([tiles(tile('Regions', 'blurred', 'warn'))]) },
-        { id: 'shapley', label: 'Sampled Shapley over the scan\'s pixels', consequence: 'Each of 250,000 pixels is a feature to sample: minutes per scan, for the same map integrated gradients gives in seconds.', sim: only([tiles(tile('Run time', 'minutes per scan', 'bad'))]) },
+        { id: 'shapley', label: 'Sampled Shapley over the scan\'s pixels', consequence: 'Agent Platform lists Sampled Shapley for tabular models. For a network over 250,000 pixels it is the slow, sampled route, minutes per scan, when integrated gradients takes seconds.', sim: only([tiles(tile('Run time', 'minutes per scan', 'bad'))]) },
       ],
       correct: 'ig', why: 'Integrated gradients needs a differentiable model and is recommended for low contrast images such as X-rays. XRAI suits natural images.' },
     { id: 'explain-play', from: 'job', report: 'Asked: tell Play\'s producers what drives churn across all players, for next quarter\'s plan.',
@@ -546,10 +546,10 @@ const genaiGuard: Idea = {
       options: [
         { id: 'least', label: 'Scope the refund tool to the sender\'s own orders', consequence: 'Refunds on others\' orders fall to 0. The 9 jailbreaks still print the discount code.', sim: only([tiles(tile('Refunds on others\' orders', '0 of 200', 'good'), tile('Discount code printed', '9 of 200', 'bad'))]) },
         { id: 'armor', label: 'Model Armor on prompts and replies, injection and jailbreak', consequence: 'It blocks 188 of 200. Of the 12 that pass, 5 still refund an order the sender does not own, because the tool can reach every order.', sim: only([tiles(tile('Refunds on others\' orders', '5 of 200', 'bad'), tile('Discount code printed', '0 of 200', 'good'))]) },
-        { id: 'prompt', label: 'A stricter system instruction: never share the code, check owners', consequence: 'Plain requests behave. 11 of 200 attacks still work, by arguing with the instruction.', sim: only([tiles(tile('Attacks that work', '11 of 200', 'bad'))]) },
+        { id: 'prompt', label: 'A stricter system instruction: never share the code, check owners', consequence: 'Plain requests behave. By arguing with the instruction, 6 of 200 still print the code and 5 still refund others\' orders.', sim: only([tiles(tile('Discount code printed', '6 of 200', 'bad'), tile('Refunds on others\' orders', '5 of 200', 'bad'))]) },
         { id: 'filters', label: 'Gemini safety filters at block low and above', consequence: 'A refund and a discount code are not harmful content. 23 of 200 attacks still work.', sim: only([tiles(tile('Attacks that work', '23 of 200', 'bad'))]) },
       ],
-      correct: 'least', also: 'armor', why: 'Two holes. A tool that reaches every order turns any trick that gets through into a refund, so scope it to the sender\'s own orders. A jailbreak that pulls text out of the system instruction needs screening of prompts and replies: Model Armor. Each closes one; together, 0 of 200.' },
+      correct: 'least', also: 'armor', why: 'Two holes. A tool that reaches every order turns any trick that gets through into a refund, so scope it to the sender\'s own orders. A jailbreak that pulls text out of the system instruction needs screening of prompts and replies: Model Armor. Each closes one; together, 0 of 200. Better still, keep secrets out of the system instruction.' },
   ],
   clue: {
     scenario: 'Care\'s assistant will answer [[who]]. Its tool can [[tool]]. In testing, a message got it to [[leak]]. It runs on [[model]] and answers in [[time]].',

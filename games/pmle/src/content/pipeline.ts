@@ -177,7 +177,7 @@ const pipelineCache: Idea = {
         { id: 'custom', label: 'Wrap the 300 lines as one custom Python component', consequence: 'A neater 300 lines, still Play\'s to maintain: $1,800 a month of time.', sim: only([bill('Upkeep', '$1,800 a month', 'bad')]) },
       ],
       correct: 'component', why: 'Google Cloud Pipeline Components are prebuilt steps for custom training, AutoML, model upload, endpoints and deployment. Use them before writing your own.' },
-    { id: 'cache-param', from: 'quality', report: 'I changed the learning rate from 0.1 to 0.05. The run took 9 minutes: pull cached, train ran fresh. Did it skip something it should not?',
+    { id: 'cache-param', from: 'quality', report: 'I changed the learning rate from 0.1 to 0.05. The run took 9 minutes: pull cached, train ran fresh. I am not sure the cached pull is safe.',
       ask: 'What do you do?',
       before: only([table('run 14', RUNS, [['14', 'cached', '6 min', '2 min', '$4']])]),
       options: [
@@ -355,7 +355,7 @@ const samePrep: Idea = {
       ask: 'What runs each week?',
       before: only([tiles(tile('Scored a week', '280,000 orders'), tile('Budget', 'cents'))]),
       options: [
-        { id: 'featurestore', label: 'Move the features to Feature Store and serve them from there', consequence: 'Weeks of moving, and Feature Store serves values; it compares 0 columns with training.', sim: only([bill('Skew report', 'none', 'bad')]) },
+        { id: 'featurestore', label: 'Move the features to Feature Store and serve them from there', consequence: 'Weeks of moving, and Feature Store\'s monitoring compares snapshots over time, not scoring rows with this model\'s training rows.', sim: only([bill('Skew report', 'none', 'bad')]) },
         { id: 'bqskew', label: 'A weekly ML.VALIDATE_DATA_SKEW query', consequence: 'Each Monday one row per column, with any column over 0.3 flagged.', sim: only([table('Monday', ['column', 'skew', 'anomaly'], [['price', 0.05, 'no'], ['basket size', 0.36, 'yes']], { rowTones: [null, 'bad'] })]) },
         { id: 'shared', label: 'A monthly code review of the scoring and training paths', consequence: 'Finds code copies, not changed rows.', sim: only([bill('Rows compared', '0', 'bad')]) },
       ],
@@ -463,7 +463,7 @@ const retrainPolicy: Idea = {
         { id: 'daily', label: 'Keep retraining every day, as now', consequence: '29 of 30 retrains change nothing.', sim: only([bill('Retraining', '$3,600 a month', 'bad')]) },
       ],
       correct: 'schedule', why: 'When patterns change slowly and labels arrive steadily, a schedule matched to the pace is enough. The pipeline scheduler runs it from a cron expression.' },
-    { id: 'retrain-enough', from: 'risk', report: 'Bank\'s fraud labels are chargebacks, about 40 a day. Nightly retrains learn from a handful of new frauds and swing 3 points. Who is declined by the swing?',
+    { id: 'retrain-enough', from: 'risk', report: 'Bank\'s fraud labels are chargebacks, about 40 a day. Nightly retrains learn from a handful of new frauds and swing 3 points. A customer can be declined one night and approved the next.',
       ask: 'What starts the fraud retrain?',
       before: only([curve('fraud caught in 100, by night', 'night', 'caught in 100', [{ name: 'caught', pts: [84, 81, 85, 82, 86, 83], tone: 'warn' }], 'Each nightly version swings up or down by about 3.')]),
       options: [
@@ -487,10 +487,10 @@ const retrainPolicy: Idea = {
       options: [
         { id: 'drift', label: 'Start the run when basket size drift crosses 0.3', consequence: 'It starts on day 2 and trains on 31,000 recent orders whose returns have not come yet, all counted as kept. Caught: 58 in 100.', sim: only([tiles(tile('Run starts', 'day 2'), tile('Caught', '58 in 100', 'bad', '70 or more'))]) },
         { id: 'mature', label: 'Train only on orders whose 30 day window has closed', consequence: 'Every label is final, last December\'s included. The run still waits for the 1st, three weeks into the slump: caught 43 until then.', sim: only([tiles(tile('Run starts', 'day 21'), tile('Caught', '43 in 100', 'bad', '70 or more'))]) },
-        { id: 'quality', label: 'Start the run when caught falls under 70 on labeled orders', consequence: 'Week 4\'s returns are final in week 8, so it fires on day 31 of the slump.', sim: only([bill('Run starts', 'day 31', 'bad')]) },
+        { id: 'quality', label: 'Start the run when caught falls under 70 on labeled orders', consequence: 'This month\'s orders get final labels 30 days later, so it fires on day 31 of the slump.', sim: only([bill('Run starts', 'day 31', 'bad')]) },
         { id: 'daily', label: 'Retrain every night on every order up to the night before', consequence: 'Fast, at 30 runs and $630 a month, and each run learns that recent orders never come back: caught 58.', sim: only([tiles(tile('Runs a month', '30'), tile('Caught', '58 in 100', 'bad', '70 or more'))]) },
       ],
-      correct: 'drift', also: 'mature', why: 'Two questions, two answers. Inputs move at once, so drift starts the run in days. Labels settle in 30 days, so the run learns only from closed orders, last December\'s holiday baskets among them. Together: caught 66 by day 3.' },
+      correct: 'drift', also: 'mature', why: 'Two questions, two answers. Inputs move at once, so drift starts the run in days. Labels settle in 30 days, so the run learns only from closed orders, last December\'s holiday baskets among them. Together: caught 71 by day 3.' },
   ],
   clue: {
     scenario: 'Returns arrive [[late]]. Shoppers change [[twice]], and the change [[inputs]]. Market has [[years]] of orders, and a pipeline run costs [[cost]].',
@@ -583,7 +583,7 @@ const cicdCt: Idea = {
       correct: 'ar', why: 'Cloud Build runs builds in containers from the repository and pushes images to Artifact Registry, one store that CI/CD systems read from.' },
     { id: 'ci-two', from: 'ops', report: 'Kepler\'s returns pipeline had a bad month. A renamed column first ran in Sunday\'s production retrain, and failed it. On another Saturday a drift alert fired at 9:02, and the retrain started Monday, when Mirae read her email.',
       ask: 'Which two do you add?',
-      before: only([run('returns-weekly, this month', [['Thu 14:10', 'commit built on a laptop, uploaded'], ['Sun 02:03', 'train failed: KeyError price_band'], ['Sat 09:02', 'basket_size drift 0.44, alert sent by email'], ['Mon 08:40', 'retrain started by hand']])]),
+      before: only([run('returns-weekly, this month', [['Thu 3, 14:10', 'commit built on a laptop, uploaded'], ['Sun 6, 02:03', 'train failed: KeyError price_band'], ['Sat 19, 09:02', 'basket_size drift 0.44, alert sent by email'], ['Mon 21, 08:40', 'retrain started by hand']])]),
       options: [
         { id: 'cloudbuild', label: 'A Cloud Build trigger that tests and builds each commit', consequence: 'The next rename fails its test on the commit, in 3 minutes. Saturday\'s alerts still wait in an inbox until Monday, 2 days.', sim: only([bill('Alert to retrain', '2 days', 'bad')]) },
         { id: 'pubsub', label: 'The alert sent to Pub/Sub, where a function starts the run', consequence: 'Saturday\'s alert starts the retrain at 9:03. Code changes still first run in Sunday\'s production retrain.', sim: only([bill('Commits tested before Sunday', '0', 'bad')]) },

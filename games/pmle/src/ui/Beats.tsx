@@ -181,7 +181,7 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
               <div className="panel panel-good"><b>Resolved in {clock(took)}</b><Gloss text={`${said} ${v.why}`} /></div>
             ) : (
               <div className="panel panel-warn">
-                <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : two ? 'Not both of these' : 'Not this one'}</b>
+                <b>{two ? (conf === 'sure' ? 'Sure, and not both right. Worth a second look.' : 'Not both right') : conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>
                 {two ? pickedOpts.map(o => <span key={o.id} style={{ display: 'block' }}><strong>{o.label}:</strong> <Gloss text={o.consequence} /></span>) : <Gloss text={chosen!.consequence} />}
                 <span style={{ display: 'block', marginTop: 8 }}><strong>The fix:</strong> {fixLabel}. <Gloss text={v.why} /></span>
                 {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
