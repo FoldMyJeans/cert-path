@@ -11,9 +11,9 @@ import { tile } from '../content/kit';
 
 // The first screen. The story in two lines, one button, and the problem itself on the right: three counts that disagree.
 const counts = [
-  tile('Gus, from the van logs', '41,200', { sub: 'rides in October' }),
-  tile('Bea, from payments', '38,950', { sub: 'rides in October' }),
-  tile('The app', '44,010', { sub: 'rides in October' }),
+  tile('Gus, from the van logs', '41,200', { sub: 'rides in November' }),
+  tile('Bea, from payments', '38,950', { sub: 'rides in November' }),
+  tile('The app', '44,010', { sub: 'rides in November' }),
 ];
 
 export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
