@@ -6,7 +6,7 @@ import { contentGates, allStrings } from './gates';
 import { space } from './launch';
 import { learn, review, pickIncident, isDue } from './recall';
 import { fresh, finishLevel, finishOnboarding, launch, streak, answerIncident, nextIncident, tourRecall } from './game';
-import { levelOfIdea, levelsOf } from './course';
+import { levelOfIdea, levelsOf, newCases } from './course';
 import { pace, parseDay } from './exam';
 
 // Course wide checks. Each unit's own launch is pinned in its unit-<id>.test.ts.
@@ -163,3 +163,20 @@ describe('Try it', () => {
     for (const l of [course.tour!, ...levelsOf(course)]) expect(l.idea.attempt.options.length, l.id).toBeLessThanOrEqual(3);
   });
 });
+
+describe('new cases', () => {
+  it('every level plays two new cases of its own idea, at least one with a different answer than Try it', () => {
+    for (const l of levelsOf(course)) {
+      const cases = newCases(l.idea);
+      expect(cases.length, l.id).toBe(2);
+      expect(cases.some(c => c.correct !== l.idea.attempt.correct), l.id).toBe(true);
+    }
+  });
+  it('marks the cases seen, so recall brings back wordings the player has not met', () => {
+    const l = levelsOf(course)[0];
+    const ids = newCases(l.idea).map(c => c.id);
+    const s = finishLevel(fresh(), new Date('2026-12-07T10:00:00'), l.id, l.idea.id, true, 1, 1, 6, ids);
+    expect(s.memories.find(m => m.ideaId === l.idea.id)!.seen).toEqual(ids);
+  });
+});
+

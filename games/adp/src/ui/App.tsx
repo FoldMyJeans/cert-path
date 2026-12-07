@@ -92,7 +92,7 @@ export function App() {
       <LevelScreen key={level.id} unit={levelUnit!} level={level}
         met={course.units.slice(0, course.units.indexOf(levelUnit!) + 1).flatMap(u => Object.keys(u.launch.checks) as Owner[])} incident={incidentRef.current?.value ?? null} done={s.levelsDone}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
-        onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes)); go('path'); }}
+        onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.cases)); go('path'); }}
         onLeave={() => go('path')} />
     );
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {

@@ -175,13 +175,14 @@ export function answerIncident(s: GameState, now: Date, ideaId: string, variantI
   };
 }
 
-export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: string, attemptCorrect: boolean, clueRight: number, clueTotal: number, minutes: number): GameState {
+export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: string, attemptCorrect: boolean, clueRight: number, clueTotal: number, minutes: number, cases: string[] = []): GameState {
   const day = localDay(now);
   const known = s.memories.some(m => m.ideaId === ideaId);
   return {
     ...s,
     levelsDone: s.levelsDone.includes(levelId) ? s.levelsDone : [...s.levelsDone, levelId],
-    memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect)],
+    // The level's new cases count as seen, so recall brings back wordings the player has not met yet.
+    memories: known ? s.memories : [...s.memories, { ...learn(ideaId, now, attemptCorrect), seen: cases }],
     minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
     ...played(s, now),
     events: log(s, now, 'level.done', { levelId, attemptCorrect, clueRight, clueTotal, minutes }),

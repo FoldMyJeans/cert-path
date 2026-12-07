@@ -4,10 +4,11 @@ import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
+import { newCases } from '../engine/course';
 
-export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
+export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; cases: string[] }
 
-type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
+type Beat = 'hook' | 'incident' | 'attempt' | 'cases' | 'clue' | 'done';
 
 export function LevelScreen({ unit, level, incident, done, met, onIncident, onFinish, onLeave }: {
   unit: Unit;
@@ -20,16 +21,20 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
   onFinish: (r: LevelResult) => void;
   onLeave: () => void;
 }) {
-  const beats: Beat[] = useMemo(() => (incident ? ['hook', 'incident', 'attempt', 'clue', 'done'] : ['hook', 'attempt', 'clue', 'done']), [incident]);
+  const cases = useMemo(() => newCases(level.idea), [level]);
+  const [caseAt, setCaseAt] = useState(0);
+  const beats: Beat[] = useMemo(() => [
+    'hook', ...(incident ? ['incident' as const] : []), 'attempt', ...(cases.length ? ['cases' as const] : []), 'clue', 'done',
+  ], [incident, cases]);
   const [beat, setBeat] = useState<Beat>('hook');
   const [attemptCorrect, setAttemptCorrect] = useState(false);
   const [clue, setClue] = useState<[number, number]>([0, 0]);
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
-  useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat]);
+  useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat, caseAt]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
-  const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
+  const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', cases: 'New cases', clue: 'Find the clue', done: 'Done' };
   const shown = beats.filter((b): b is Exclude<Beat, 'hook'> => b !== 'hook');
   const minutes = Math.max(1, Math.round((Date.now() - t0.current) / 60000));
 
@@ -63,7 +68,7 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
             <Speech who={level.hookBy} text={level.hook} />
             <div className="panel panel-plain">
               <b>This level</b>
-              {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find.' : 'One new idea to try, then a clue to find.'}
+              {incident ? 'An incident from an earlier idea, then one new idea to try, two new cases of it, and a clue to find.' : 'One new idea to try, two new cases of it, then a clue to find.'}
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
           </div>
@@ -80,6 +85,13 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
 
       {beat === 'attempt' && (
         <AttemptBeat a={level.idea.attempt} qkey={level.idea.attempt.key ?? level.idea.id} title="Try it first. Then see it." onDone={c => { setAttemptCorrect(c); next(); }} />
+      )}
+
+      {beat === 'cases' && cases[caseAt] && (
+        <IncidentBeat key={cases[caseAt].id} v={cases[caseAt]} practice
+          why={`Same idea, new case, ${caseAt + 1} of ${cases.length}.`}
+          onDone={() => { if (caseAt + 1 < cases.length) setCaseAt(caseAt + 1); else next(); }}
+        />
       )}
 
       {beat === 'clue' && (
@@ -103,7 +115,7 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
               <li>Find the clue: {clue[0]} of {clue[1]} points (an extra pick costs one)</li>
               <li>Time: about {minutes} min</li>
             </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes, cases: cases.map(c => c.id) })}>Continue</button>
           </div>
         </div>
       )}

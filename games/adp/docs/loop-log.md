@@ -123,3 +123,11 @@ Weakest: motion (VD 5). The focal moment in docs/motion.md was never built, and 
 
 It happens only on the change, never on first paint. With reduced motion, the part simply changes. Packets also no longer flow on the tour's last step, where the point is that nobody loaded yesterday's file.
 Checked in the intake launch: picking BigQuery Data Transfer Service draws one `rect.draw` (0.6 s), which clears after the draw. Tests 137 pass.
+
+### Loop 13: the same idea, two new cases (2026-12-06)
+Weakest: learning (LS 6). Each level taught its idea on one incident, and the player never saw how far the idea reaches (backlog LS 2, GD 6). Try it now leads to a "New cases" beat:
+- **Two of the level's own incidents, played unscored.** At least one of them has a different right answer from Try it, so the idea is shown working, and not one answer remembered.
+- **Blue "New case" chip**, so it reads as practice and not as a new problem to fear. The footnote says it is not scored.
+- **Recall knows.** The cases a player saw are stored on the idea, so a later recall picks a case they have not met.
+
+Played intake-2: after Avro passes, the first new case opens under a blue "New case" chip with three options. Tests 139 pass (new: two cases per level, one with a different answer; seen cases recorded).
