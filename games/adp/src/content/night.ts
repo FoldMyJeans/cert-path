@@ -351,6 +351,8 @@ const stepsOrder: Idea = {
     runnerUp: 'airflow',
     why: 'A few calls in order is what Workflows does: serverless, a YAML file, billed per step, and an Eventarc trigger on the bucket can start it directly. Managed Airflow also runs them in order, but it is built for batch pipelines with backfills and reruns, billed for its capacity all month. Save it for many steps across many products.',
   },
+  // Every player meets these as the level's new cases: they carry exam considerations no other part shows.
+  cases: ['steps-order-planners'],
   incidents: [
     { id: 'steps-order-rebuild', from: 'ines', report: 'For the record, the city wants the last 200 nights rebuilt with the new district map. The night run is now 30 steps across five products.',
       ask: 'What runs it now?',

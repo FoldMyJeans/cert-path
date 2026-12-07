@@ -30,7 +30,7 @@ const considerations: Record<string, RegExp> = {
   'Dataflow job UI': /job (UI|page|graph)/i,
   'Cloud Logging': /Cloud Logging|Logs Explorer/,
   'Cloud Monitoring': /Cloud Monitoring|alerting polic/i,
-  'Dataproc Workflow Templates': /Workflow Template/,
+  'Dataproc Workflow Templates': /workflow template/i,
   'Workflows': /\bWorkflows\b/,
   'Pub/Sub': /Pub\/Sub/,
   'Eventarc': /Eventarc/,
@@ -52,7 +52,7 @@ const considerations: Record<string, RegExp> = {
 
 // Known gaps, shrinking loop by loop. A name here that is now covered fails the test, so the list stays honest.
 const gaps = new Set<string>([
-  'Dataproc Workflow Templates', 'client libraries',
+  'client libraries',
 ]);
 
 function guaranteed(): Set<string> {

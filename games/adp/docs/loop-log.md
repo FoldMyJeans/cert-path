@@ -247,7 +247,13 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 31: one price for Data Fusion
+### Loop 32: workflow templates reach every player
+
+- Weakest: coverage. The Spark workflow template case (steps-order-planners) existed but only some players drew it, and the coverage test's pattern was case sensitive, so it read as a gap.
+- Fix: night level 4 names it as a must-meet new case; the pattern now ignores case. Its answer differs from Try it, so it carries the idea to new ground.
+- Gap left: client libraries. Held until round 1 says whether four new cases in a level drag, since the natural home (intake level 3) already has three.
+
+## Loop 31: one price for Data Fusion
 
 - Weakest: accuracy. The Intake priced Data Fusion at $80 a month; The Night Run prices it at $1,100, and a real Basic instance bills by the hour all month (cloud.google.com/data-fusion/pricing). The cheap price had made Data Fusion one of three passing Intake designs.
 - Fix: $1,100 in the Intake too, and its card now says the instance bills by the hour all month. The Intake launch has two passing designs ($75 par, $90 with the files kept in a bucket); the auditor's change order leaves one. A test pins that Data Fusion never fits Bea's budget.
