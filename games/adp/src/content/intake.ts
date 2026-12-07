@@ -608,8 +608,8 @@ const launch: LaunchSpec = {
   ],
   asks: {
     move: 'Nobody is up at 2:00. Who keeps this running if it breaks? That is what Nell checks.',
-    format: 'Think back to level 2: which file brings its own column types, so nothing is guessed?',
-    clean: 'Ines reruns your count from the raw rows. After your clean, do the raw rows still exist?',
+    format: 'Think back to level 2. When a file loads at 2:00 with nobody awake, what does BigQuery have to guess?',
+    clean: 'If Ines finds a mistake in your clean next month, what can you rerun it from?',
     check: 'Think back to level 5: who finds a bad night, and how long after it happens?',
   },
   unused: () => [],

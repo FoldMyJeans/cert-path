@@ -98,7 +98,7 @@ export function App() {
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
     const unit = launchUnit;
     screen = (
-      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)}
+      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} start={G.rec(s, unit.id).last ?? undefined}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
         onLeave={() => go('path')} />
     );

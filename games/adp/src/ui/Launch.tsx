@@ -62,8 +62,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
   const sp = useMemo(() => space(spec), [spec]);
   const total = ownersOf(spec).length;
   const every = everyOf(total);
-  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, start?.[c.key] ?? spec.start?.[c.key] ?? null])));
-  const [active, setActive] = useState<string>(() => spec.columns.find(c => !(start?.[c.key] ?? spec.start?.[c.key]))?.key ?? spec.columns[0].key);
+  // The unit's own start parts only seed a fresh launch, never a change order or a design the player already made.
+  const seed = change || start ? start : spec.start;
+  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, seed?.[c.key] ?? null])));
+  const [active, setActive] = useState<string>(() => spec.columns.find(c => !seed?.[c.key])?.key ?? spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp
   const [share, setShare] = useState(false);
@@ -120,7 +122,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
           </button>
           <div>
             <div className="small" style={{ fontWeight: 650 }}>{unit.title} · {change ? 'Change order' : 'Launch'}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : `Build ${unit.title}`}</h1>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Pick one part for each step.'}</h1>
           </div>
         </div>
         {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of {total}{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of ${total}` : ''}</span>}
