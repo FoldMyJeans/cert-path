@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { course } from '../content/course';
+import { facts } from '../content/facts';
+import { namedAt, glossary } from '../content/glossary';
+import { contentGates, allStrings } from './gates';
+import { space } from './launch';
+import { learn, review, pickIncident, isDue } from './recall';
+import { fresh, finishLevel, finishOnboarding, launch, streak, answerIncident, nextIncident } from './game';
+import { levelOfIdea, levelsOf } from './course';
+import { pace, parseDay } from './exam';
+
+// Course wide checks. Each unit's own launch is pinned in its unit-<id>.test.ts.
+
+for (const u of course.units) contentGates(u, facts);
+
+describe('the course as a whole', () => {
+  const all = [course.tour!, ...levelsOf(course)];
+  it('has a tour, four units in exam order, and unique level, idea and incident ids', () => {
+    expect(course.tour).toBeDefined();
+    expect(course.units.map(u => u.number)).toEqual([1, 2, 3, 4]);
+    const ids = (xs: string[]) => expect(new Set(xs).size, xs.join()).toBe(xs.length);
+    ids(all.map(l => l.id));
+    ids(all.map(l => l.idea.id));
+    ids(all.flatMap(l => l.idea.incidents.map(v => v.id)));
+  });
+
+  it('the tour idea comes back like a level idea', () => {
+    expect(levelOfIdea(course, course.tour!.idea.id)?.id).toBe('tour');
+    for (const v of course.tour!.idea.incidents) expect(v.options.some(o => o.id === v.correct), v.id).toBe(true);
+    for (const s of allStrings(course.tour)) expect(s, s).not.toMatch(/[–—]/);
+  });
+
+  it('checks arrive one owner at a time: each launch adds at most one new owner', () => {
+    const seen = new Set<string>();
+    for (const u of course.units) {
+      const owners = Object.keys(u.launch.checks);
+      const fresh = owners.filter(o => !seen.has(o));
+      if (u !== course.units[0]) expect(fresh.length, u.id).toBeLessThanOrEqual(1);
+      owners.forEach(o => seen.add(o));
+    }
+    expect(seen.size).toBe(5);
+  });
+
+  it('every glossary term is named in the tour or in a real level', () => {
+    const levelIds = new Set(all.map(l => l.id));
+    for (const [t, at] of Object.entries(namedAt)) expect(levelIds.has(at), `${t} at ${at}`).toBe(true);
+    for (const [t, d] of Object.entries(glossary)) expect(d, t).not.toMatch(/[–—]/);
+  });
+
+  it('no level uses a term before the level that names it', () => {
+    const order = new Map(all.map((l, i) => [l.id, i]));
+    const late: string[] = [];
+    all.forEach((l, i) => {
+      const text = [l.hook, l.symptom, l.idea.attempt.setup, l.idea.attempt.ask, ...l.idea.attempt.options.map(o => o.label)].join(' ');
+      for (const [t, at] of Object.entries(namedAt)) {
+        if ((order.get(at) ?? 0) <= i) continue;
+        const re = new RegExp(`(?<![\\w-])${t.replace(/[.*+?^${}()|[\]\/]/g, '\\$&')}(?![\\w-])`, 'i');
+        if (re.test(text)) late.push(`${l.id} uses "${t}" (named at ${at})`);
+      }
+    });
+    expect(late).toEqual([]);
+  });
+
+  it('every launch has a finite par', () => {
+    for (const u of course.units) expect(Number.isFinite(space(u.launch).par), u.id).toBe(true);
+  });
+});
+
+describe('recall', () => {
+  const t0 = new Date('2026-12-05T10:00:00');
+  it('a learned idea is not due at once, waits out the day, and comes back early on a later day', () => {
+    const m = learn('count-once', t0, true);
+    expect(isDue(m, t0)).toBe(false);
+    expect(pickIncident([m], new Date('2026-12-05T10:10:00'))).toBeNull();
+    const pick = pickIncident([m], new Date('2026-12-06T09:00:00'));
+    expect(pick?.memory.ideaId).toBe('count-once');
+    expect(pick?.due).toBe(false);
+  });
+
+  it('a miss brings the idea back sooner than a sure hit', () => {
+    const m = learn('count-once', t0, true);
+    const later = new Date('2026-12-08T10:00:00');
+    const hit = review(m, later, true, 'sure', 'v1');
+    const miss = review(m, later, false, 'sure', 'v1');
+    expect(+new Date(miss.card.due)).toBeLessThan(+new Date(hit.card.due));
+    expect(miss.lapses).toBe(1);
+  });
+
+  it('the tour seeds a memory that opens a later level with fresh wording each time', () => {
+    let s = finishOnboarding(fresh(), t0, true, 'count-once');
+    expect(s.onboarded).toBe(true);
+    expect(nextIncident(s, course, t0)).toBeNull();
+    const t1 = new Date('2026-12-06T10:00:00'), t2 = new Date('2026-12-09T10:00:00');
+    const first = nextIncident(s, course, t1)!;
+    expect(first.level.id).toBe('tour');
+    s = answerIncident(s, t1, 'count-once', first.variant.id, true, 'sure');
+    const second = nextIncident(s, course, t2)!;
+    expect(second.variant.id).not.toBe(first.variant.id);
+  });
+});
+
+describe('game state', () => {
+  it('scores the first launch and keeps the best', () => {
+    const t = new Date('2026-12-05T10:00:00');
+    const u = course.units[0];
+    const sp = space(u.launch);
+    const par = sp.best.find(d => d.v.bill === sp.par)!.p;
+    const miss = sp.all.find(d => !d.all4)!.p;
+    let s = fresh();
+    s = launch(s, u, t, miss).state;
+    s = launch(s, u, t, par).state;
+    expect(s.launches[u.id].firstPassed).toBeLessThan(Object.keys(u.launch.checks).length);
+    expect(s.launches[u.id].bestPassed).toBe(Object.keys(u.launch.checks).length);
+    expect(s.launches[u.id].par).toBe(true);
+    expect(s.launches[u.id].tries).toBe(2);
+  });
+
+  it('finishing a level learns its idea once', () => {
+    const l = course.units[0].levels[0];
+    const t = new Date('2026-12-05T10:00:00');
+    let s = finishLevel(fresh(), t, l.id, l.idea.id, true, 2, 2, 6);
+    s = finishLevel(s, t, l.id, l.idea.id, true, 2, 2, 6);
+    expect(s.memories.filter(m => m.ideaId === l.idea.id).length).toBe(1);
+    expect(s.levelsDone).toEqual([l.id]);
+  });
+
+  it('counts days in a row, bridges one missed day with a freeze, and never goes negative', () => {
+    const s = { days: ['2026-12-01', '2026-12-02', '2026-12-04'], freezes: 1 };
+    expect(streak(s, new Date('2026-12-04T09:00:00')).count).toBe(3);
+    expect(streak(s, new Date('2026-12-05T09:00:00')).count).toBe(3);
+    expect(streak({ ...s, freezes: 0 }, new Date('2026-12-04T09:00:00')).count).toBe(1);
+    expect(streak({ days: [], freezes: 1 }, new Date('2026-12-04T09:00:00')).count).toBe(0);
+  });
+});
+
+describe('exam pace', () => {
+  const today = parseDay('2026-12-05')!;
+  it('matches the board variants', () => {
+    expect(pace(null, today, 292, 44, 13).status).toBe('none');
+    expect(pace('2027-01-30', today, 292, 44, 13).status).toBe('ontrack');
+    expect(pace('2026-12-21', today, 292, 44, 13).status).toBe('behind');
+    expect(pace('2027-01-30', today, 292, 44, 0).status).toBe('nopace');
+    expect(pace('2026-12-08', today, 292, 44, 13).status).toBe('final');
+    expect(pace('2026-12-04', today, 292, 44, 13).status).toBe('after');
+  });
+});
