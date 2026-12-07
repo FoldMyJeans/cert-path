@@ -35,6 +35,13 @@ function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: number }
     }
     if (!moved) break;
   }
+  // A source sits just before its nearest target, so its link never runs through the column in between.
+  const hasIn = new Set(edges.map(([, b]) => b));
+  for (const id of ids) {
+    if (hasIn.has(id)) continue;
+    const outs = edges.filter(([a]) => a === id).map(([, b]) => layer.get(b) ?? 0);
+    if (outs.length) layer.set(id, Math.max(layer.get(id) ?? 0, Math.min(...outs) - 1));
+  }
   // Nodes with no links sit in the last layer, under the rest.
   const linked = new Set(edges.flat());
   const maxL = Math.max(0, ...[...layer.entries()].filter(([id]) => linked.has(id)).map(([, l]) => l));

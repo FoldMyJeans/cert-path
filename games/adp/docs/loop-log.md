@@ -5,8 +5,8 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
 ## Next three loops
-1. Loop 26, game design: land the night and window launch trade-offs from the subagent. Check them, play them, and turn the neutral-voice clue test on for all four units.
-2. Loop 27, learning: land the coverage writer's new cases (Model Registry, gcloud, bq, semi-structured, zonal), commit the coverage guarantee test, and reorder incidents so the optional-only considerations land in each level's new cases.
+1. Loop 27, game design: land the night and window launch trade-offs from the subagent. Check them, play them, and turn the neutral-voice clue test on for all four units.
+2. Loop 28, learning: land the coverage writer's new cases (Model Registry, gcloud, bq, semi-structured, zonal), commit the coverage guarantee test, and reorder incidents so the optional-only considerations land in each level's new cases.
 3. Judging round 1 on a frozen tree (brief in judging-adp/round1-brief.md): Fable and Opus judges, three players, and the Haiku to Opus ladder. No game edits while it runs.
 
 All round 0 findings are in `docs/backlog.md`.
@@ -243,3 +243,6 @@ Weakest: pitch readiness (10). The landing page told the story well, but a buyer
 Weakest: core loop readability (GD 1, follow up to loop 15). Since loop 15 a failing mark lists all its reasons, but three of them ran together as one paragraph in the narrow check card. A failing mark with two or more reasons is now a short list with red markers. A passing mark, a single reason and Bea's bill line stay as text.
 Also measured exam coverage per consideration (backlog 7, updated): what a player is sure to meet in a Try it, a launch column or a level's two new cases. Six considerations have no content, and eight more are only in optional cases. A test guarding this lands with the content now being written.
 Played: the intake launch with an office script, CSV, Dataflow and no checks shows Ines's three reasons and Nell's two as separate lines.
+
+### Loop 26: no link runs through a box (2026-12-06)
+Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
