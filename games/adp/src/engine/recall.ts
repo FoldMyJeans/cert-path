@@ -26,14 +26,22 @@ export function learn(ideaId: string, now: Date, firstTryCorrect: boolean): Memo
   return { ideaId, card: r.card, seen: [], lapses: 0 };
 }
 
-export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string): Memory {
-  const r = scheduler.next(m.card, now, grade(correct, confidence));
+const DAY = 24 * 60 * 60 * 1000;
+
+/** A case met for the first time on new ground: a miss there shows the idea's reach, not forgetting. */
+export const isFresh = (m: Memory, v: { id: string; recall?: true }) => !v.recall && !m.seen.includes(v.id);
+
+export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string, fresh = false): Memory {
+  // A first miss on new ground is neither forgetting nor a review: the memory keeps its state, no lapse is counted,
+  // and the idea comes back tomorrow in another case.
+  const newGround = fresh && !correct;
+  const card = newGround ? { ...m.card, due: new Date(now.getTime() + DAY) } : scheduler.next(m.card, now, grade(correct, confidence)).card;
   return {
     ideaId: m.ideaId,
-    card: r.card,
+    card,
     // Most recent last, so the oldest seen variant is first in line once all have been shown.
     seen: [...m.seen.filter(x => x !== variantId), variantId],
-    lapses: m.lapses + (correct ? 0 : 1),
+    lapses: m.lapses + (correct || newGround ? 0 : 1),
   };
 }
 

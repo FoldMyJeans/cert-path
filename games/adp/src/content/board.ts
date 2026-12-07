@@ -39,7 +39,7 @@ const readLess: Idea = {
     why: 'BigQuery reads by partition and by column, and bills what it reads. A filter on started_at skips 1,095 days, and naming 3 columns skips 6. LIMIT only cuts the rows handed back, after everything was read.',
   },
   incidents: [
-    { id: 'read-less-week', from: 'bea', report: 'Another report maps last week\'s routes. It filters on ride_day, the text copy of the date, so it reads three years of routes. Every morning.',
+    { id: 'read-less-week', recall: true, from: 'bea', report: 'Another report maps last week\'s routes. It filters on ride_day, the text copy of the date, so it reads three years of routes. Every morning.',
       ask: 'What fixes the bill?',
       before: only([query('SELECT start_station, route\nFROM bikes.rides\nWHERE ride_day >= \'2026-11-23\'', 'Read 2.0 TB', { tone: 'bad' })]),
       options: [
@@ -152,7 +152,7 @@ const oneMeasure: Idea = {
     why: 'A LookML measure is written once, in one place, and Looker writes the SQL for every tile from it. Three BigQuery views are still three definitions, so they drift the same way three queries did.',
   },
   incidents: [
-    { id: 'one-measure-rule', from: 'ines', report: 'For the record, from Monday the contract counts a station as empty below 2 bikes, not at 0. Your board has 14 tiles.',
+    { id: 'one-measure-rule', recall: true, from: 'ines', report: 'For the record, from Monday the contract counts a station as empty below 2 bikes, not at 0. Your board has 14 tiles.',
       ask: 'How many places change?',
       before: only([tile('Tiles using stations with bikes', '14', { tone: 'warn', sub: 'rule changes Monday' })]),
       options: [
@@ -385,7 +385,7 @@ const arima: Idea = {
         { id: 'arima', label: 'Retrain the model', consequence: 'A new model, still never checked.', sim: only([tile('Forecast, last month', '?', { tone: 'bad' })]) },
       ],
       correct: 'evaluate', why: 'A model project goes collect, train, evaluate, then predict. Evaluation compares guesses with what really happened before anyone acts on a guess.' },
-    { id: 'arima-tyres', from: 'bea', report: 'The workshop orders tyres weekly. I want next month\'s tyre use, week by week, from two years of weekly counts. Fewer spare tyres, more bikes.',
+    { id: 'arima-tyres', recall: true, from: 'bea', report: 'The workshop orders tyres weekly. I want next month\'s tyre use, week by week, from two years of weekly counts. Fewer spare tyres, more bikes.',
       ask: 'Which model?',
       before: only([table('Tyres used per week', ['week', 'tyres'], [['W45', 38], ['W46', 41], ['W47', 36], ['W1 next', null]], { cellTone: { '3,1': 'warn' } })]),
       options: [

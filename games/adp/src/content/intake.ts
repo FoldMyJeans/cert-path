@@ -84,7 +84,7 @@ const shapes: Idea = {
         { id: 'firestore', label: 'Firestore', consequence: 'Flexible documents, but bookings and payments are tidy linked records. The shape no longer fits the data.', sim: sim([n('db', 'Firestore', 'linked records as documents', 'warn')], []) },
       ],
       correct: 'spanner', why: 'Bookings still look like Cloud SQL\'s job. One fact changed: several regions, and no stop when one fails. Spanner\'s multi-region setup replicates with strong consistency at 99.999% availability.' },
-    { id: 'shapes-ines', from: 'ines', report: 'For the record, I want rides per district per month for three years, and next week I will ask questions you have not thought of.',
+    { id: 'shapes-ines', recall: true, from: 'ines', report: 'For the record, I want rides per district per month for three years, and next week I will ask questions you have not thought of.',
       ask: 'Where do three years of rides go?',
       before: only([tile('Rides kept', '1.44 million', { sub: 'three years, as daily files' })]),
       options: [
@@ -156,7 +156,7 @@ const selfSchema: Idea = {
     why: 'Avro is self-describing: the column types travel inside the file, so BigQuery never guesses, and it is Google\'s preferred load format. JSON lines keep the list of stops, but auto-detect guesses types from a sample of up to 500 rows, so one odd value later can stop the load. CSV cannot hold a list at all.',
   },
   incidents: [
-    { id: 'schema-pay', from: 'bea', report: 'The payments CSV loads with auto-detect. Last night no amount in the first 500 rows had cents, then 4.50 broke the load. No revenue today.',
+    { id: 'schema-pay', recall: true, from: 'bea', report: 'The payments CSV loads with auto-detect. Last night no amount in the first 500 rows had cents, then 4.50 broke the load. No revenue today.',
       ask: 'What should the payments system export?',
       before: only([table('payments, guessed', ['row', 'amount'], [[1, 2], [499, 3], [612, '4.50']], { cellTone: { '2,1': 'bad' }, foot: 'amount guessed as whole numbers' }), tile('Revenue, yesterday', 'none', { sub: 'load failed', tone: 'bad' })]),
       options: [
@@ -192,7 +192,7 @@ const selfSchema: Idea = {
         { id: 'csv', label: 'CSV', consequence: 'No schema inside and no column layout. They must guess every type.', sim: only([tile('Planners open the file', 'types lost', { tone: 'bad' })]) },
       ],
       correct: 'parquet', why: 'Parquet is the open, column-oriented format widely used with Hadoop tools, and it carries its own schema. Avro also carries a schema, but it is not column-oriented.' },
-    { id: 'schema-dock', from: 'gus', report: 'The dock maker\'s new export can be CSV, JSON lines or Avro. Twice this month auto-detect guessed a column wrong and my 5:00 count was missing.',
+    { id: 'schema-dock', recall: true, from: 'gus', report: 'The dock maker\'s new export can be CSV, JSON lines or Avro. Twice this month auto-detect guessed a column wrong and my 5:00 count was missing.',
       ask: 'Which export do you ask for?',
       before: only([tile('Dock rides at 5:00', 'missing', { sub: 'twice this month', tone: 'bad' })]),
       options: [
@@ -357,7 +357,7 @@ const eltFirst: Idea = {
     why: 'Load first, clean inside: the raw rows stay, and the cleaning is SQL anyone can read and rerun. That is ELT, which Google recommends for most teams. Cleaning before loading throws away the evidence Ines needs, and a Dataflow job adds code someone must keep running.',
   },
   incidents: [
-    { id: 'elt-vans', from: 'gus', report: 'Van logs spell one station three ways: Mill Ln, Mill Lane, MILL LANE. The spelling list changes weekly. I want last month refixed by 6:00.',
+    { id: 'elt-vans', recall: true, from: 'gus', report: 'Van logs spell one station three ways: Mill Ln, Mill Lane, MILL LANE. The spelling list changes weekly. I want last month refixed by 6:00.',
       ask: 'How do you set up the cleaning?',
       before: only([table('van logs', ['van', 'station'], [[3, 'Mill Ln'], [3, 'Mill Lane'], [5, 'MILL LANE']], { cellTone: { '0,1': 'warn', '2,1': 'warn' } })]),
       options: [
@@ -455,7 +455,7 @@ const qualityRules: Idea = {
     why: 'Rules you pick, run on a schedule, with an email when one fails: a data quality scan, with no code. A Dataflow job can check rows too, but someone writes and keeps it. A profile describes the data; it does not judge it.',
   },
   incidents: [
-    { id: 'dq-payments', from: 'bea', report: 'Two payments of minus $4.50 slipped into last week\'s revenue. Amounts must be above zero and each payment_id must appear once. Tell me that morning.',
+    { id: 'dq-payments', recall: true, from: 'bea', report: 'Two payments of minus $4.50 slipped into last week\'s revenue. Amounts must be above zero and each payment_id must appear once. Tell me that morning.',
       ask: 'What catches it next time?',
       before: only([table('payments', ['payment_id', 'amount'], [['p-7001', '4.50'], ['p-7002', '-4.50']], { cellTone: { '1,1': 'bad' } })]),
       options: [

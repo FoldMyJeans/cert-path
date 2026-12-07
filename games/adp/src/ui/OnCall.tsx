@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Confidence } from '../engine/recall';
+import { isFresh, type Confidence } from '../engine/recall';
 import type { Call } from '../engine/oncall';
 import { calibration } from '../engine/oncall';
 import type { GameEvent } from '../engine/game';
@@ -95,7 +95,7 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       {header}
-      <IncidentBeat key={c.variant.id + i} v={c.variant}
+      <IncidentBeat key={c.variant.id + i} v={c.variant} fresh={isFresh(c.memory, c.variant)}
         why={c.why === 'final' ? `Final review: “${c.level.title}”. Weakest ideas come last.` : `Back from “${c.level.title}”, due today.`}
         onDone={(correct, conf) => { onAnswer(c, correct, conf); setAnswers(a => [...a, { call: c, correct, conf }]); setI(n => n + 1); }} />
     </div>

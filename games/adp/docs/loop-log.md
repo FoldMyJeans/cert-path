@@ -211,3 +211,11 @@ Weakest: game design (GD 4, backlog 4). Find the clue asks whose concern each ph
 The player infers the owner from what each person cares about. A new test checks that no scenario names the owner of one of its phrases. It catches night-1 ("Bea"), which the night and window subagent is fixing in its files, so the test is committed with that work.
 
 Tests 146 pass on the content (the new test waits for night and window).
+
+### Loop 21: new ground is not forgetting (2026-12-06)
+Weakest: learning (LS 3, backlog 6). Recall cases often carry an idea to a product the level never taught. For example, "where do the profiles live" in intake-1's recall wants Firestore. A miss there was logged as a lapse, as if the player had forgotten the idea. Now:
+- **Recall or new ground.** A case whose answer repeats Try it in kind is tagged `recall`: eight in intake and board. Every other case is new ground.
+- **First miss on new ground.** It counts no lapse and leaves the memory as it was. The idea comes back tomorrow in another case. The incident chip reads "Incident, new ground", and after a miss it says so: "A first miss here does not count as forgetting; it comes back sooner."
+- **Still counted.** A second miss on the same case is a lapse. So is any miss on a recall case.
+
+Played: with intake-1's idea due, board-3 opens on "Incident, new ground" (Firestore profiles). Missing it with "Sure" leaves lapses at 0, marks the case seen, and sets the idea due the next day. Tests 149 pass (new: the three grading cases, and no idea is all recall).

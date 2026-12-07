@@ -99,6 +99,8 @@ export interface IncidentVariant {
   options: Choice[];
   correct: string;
   why: string;
+  /** Same answer as the level's Try it: plain recall. Untagged cases carry the idea to new ground (a new product or setting), and a first miss there is not a lapse. */
+  recall?: true;
 }
 
 export interface Attempt {

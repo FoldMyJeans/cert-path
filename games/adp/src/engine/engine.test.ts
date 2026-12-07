@@ -15,6 +15,18 @@ for (const u of course.units) contentGates(u, facts);
 
 describe('the course as a whole', () => {
   const all = [course.tour!, ...levelsOf(course)];
+  it('writes clue scenarios in a neutral voice: no scenario names the owner of one of its phrases', () => {
+    for (const l of levelsOf(course)) {
+      const c = l.idea.clue;
+      // Night and window join when their launch rebuild lands.
+      if (!c || !/^(intake|board)-/.test(l.id)) continue;
+      for (const p of c.phrases) {
+        if (!p.owner) continue;
+        const name = p.owner[0].toUpperCase() + p.owner.slice(1);
+        expect(new RegExp(`\\b${name}\\b`).test(c.scenario), `${l.id}: names ${name}`).toBe(false);
+      }
+    }
+  });
   it('has a tour, four units in exam order, and unique level, idea and incident ids', () => {
     expect(course.tour).toBeDefined();
     expect(course.units.map(u => u.number)).toEqual([1, 2, 3, 4]);
@@ -67,6 +79,25 @@ describe('the course as a whole', () => {
 });
 
 describe('recall', () => {
+  it('counts a first miss on new ground as Hard, not a lapse; a recall case or a second meeting does count', () => {
+    const now = new Date('2026-12-01T09:00:00');
+    const later = new Date('2026-12-04T09:00:00');
+    const idea = levelsOf(course)[0].idea;
+    const extend = idea.incidents.find(v => !v.recall)!;
+    let s = finishLevel(finishOnboarding(fresh(), now, true, course.tour!.idea.id), now, levelsOf(course)[0].id, idea.id, true, 3, 3, 5, []);
+    s = answerIncident(s, later, idea.id, extend.id, false, 'sure', false);
+    const m1 = s.memories.find(m => m.ideaId === idea.id)!;
+    expect(m1.lapses).toBe(0);
+    expect(m1.seen).toContain(extend.id);
+    expect(new Date(m1.card.due).getTime() - later.getTime()).toBe(24 * 60 * 60 * 1000);
+    s = answerIncident(s, later, idea.id, extend.id, false, 'sure', false);
+    expect(s.memories.find(m => m.ideaId === idea.id)!.lapses).toBe(1);
+    s = answerIncident(s, later, idea.id, 'any-recall-case', false, 'sure', true);
+    expect(s.memories.find(m => m.ideaId === idea.id)!.lapses).toBe(2);
+  });
+  it('tags as recall only cases whose answer matches Try it in kind, and never every case of an idea', () => {
+    for (const l of levelsOf(course)) expect(l.idea.incidents.every(v => v.recall), l.id).toBe(false);
+  });
   const t0 = new Date('2026-12-05T10:00:00');
   it('a learned idea is not due at once, waits out the day, and comes back early on a later day', () => {
     const m = learn('count-once', t0, true);

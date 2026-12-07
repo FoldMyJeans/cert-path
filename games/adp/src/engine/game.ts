@@ -1,6 +1,6 @@
 import type { ChangeOrder, Course, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
-import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
+import { isFresh, learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
 import { score, space, withChange, type Score } from './launch';
 
 export type MotionPref = 'system' | 'reduced' | 'full';
@@ -166,12 +166,14 @@ export function tourRecall(s: GameState, course: Course, levelId: string) {
   return { level: tour, variant: pickVariant(tour.idea.incidents, m.seen), due: false };
 }
 
-export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {
+export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence, recall = false): GameState {
+  const m0 = s.memories.find(m => m.ideaId === ideaId);
+  const fresh = !!m0 && isFresh(m0, { id: variantId, recall: recall || undefined });
   return {
     ...s,
-    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId) : m)),
+    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, fresh) : m)),
     ...played(s, now),
-    events: log(s, now, 'incident', { ideaId, variantId, correct, confidence }),
+    events: log(s, now, 'incident', { ideaId, variantId, correct, confidence, fresh }),
   };
 }
 

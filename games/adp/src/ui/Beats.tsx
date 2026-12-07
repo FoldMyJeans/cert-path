@@ -98,7 +98,7 @@ export function Speech({ who, text, label, more }: { who: Owner | 'depot'; text:
 
 // ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
 
-export function IncidentBeat({ v, why, onDone, practice }: { v: IncidentVariant; why: string; onDone: (correct: boolean, conf: Confidence) => void; /** A new case inside a level: not scored, so a miss only teaches. */ practice?: boolean }) {
+export function IncidentBeat({ v, why, onDone, practice, fresh }: { v: IncidentVariant; why: string; onDone: (correct: boolean, conf: Confidence) => void; /** A new case inside a level: not scored, so a miss only teaches. */ practice?: boolean; /** A recall case on new ground, met for the first time: a miss is not a lapse. */ fresh?: boolean }) {
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
@@ -134,7 +134,7 @@ export function IncidentBeat({ v, why, onDone, practice }: { v: IncidentVariant;
       <div className="card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <span className="chip" style={practice ? { background: 'var(--blue-surface)', borderColor: '#C7D7F8', color: 'var(--blue-text)' } : { background: 'var(--red-surface)', borderColor: '#F5C7C2', color: 'var(--red-text)' }}>
-            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: practice ? 'var(--blue)' : 'var(--red)' }} /> {practice ? 'New case' : 'Incident'}
+            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: practice ? 'var(--blue)' : 'var(--red)' }} /> {practice ? 'New case' : fresh ? 'Incident, new ground' : 'Incident'}
           </span>
           <span className="small">{why}</span>
         </div>
@@ -168,7 +168,7 @@ export function IncidentBeat({ v, why, onDone, practice }: { v: IncidentVariant;
                 {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
               </div>
             )}
-            <p className="small" style={{ margin: 0 }}>{practice ? 'Not scored. Same idea, new case: it shows how far the idea reaches.' : correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
+            <p className="small" style={{ margin: 0 }}>{practice ? 'Not scored. Same idea, new case: it shows how far the idea reaches.' : fresh && !correct ? 'Same idea, new ground. A first miss here does not count as forgetting; it comes back sooner.' : correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}

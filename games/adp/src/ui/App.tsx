@@ -3,6 +3,7 @@ import { course } from '../content/course';
 import { levelsOf, unitById, unitOfLevel } from '../engine/course';
 import * as G from '../engine/game';
 import { load, save, wipe } from '../engine/store';
+import { isFresh } from '../engine/recall';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
 import { Tutorial } from './Tutorial';
@@ -63,7 +64,8 @@ export function App() {
   function makeIncident() {
     if (!level) return null;
     const pick = G.nextIncident(s, course, now, [level.idea.id]) ?? G.tourRecall(s, course, level.id);
-    return pick ? { variant: pick.variant, due: pick.due, fromLevel: pick.level } : null;
+    const m = pick && s.memories.find(x => x.ideaId === pick.level.idea.id);
+    return pick ? { variant: pick.variant, due: pick.due, fromLevel: pick.level, fresh: !!m && isFresh(m, pick.variant) } : null;
   }
   if (level && incidentRef.current?.key !== level.id) incidentRef.current = { key: level.id, value: makeIncident() };
   if (!level) incidentRef.current = null;
@@ -91,7 +93,7 @@ export function App() {
     screen = (
       <LevelScreen key={level.id} unit={levelUnit!} level={level}
         met={course.units.slice(0, course.units.indexOf(levelUnit!) + 1).flatMap(u => Object.keys(u.launch.checks) as Owner[])} incident={incidentRef.current?.value ?? null} done={s.levelsDone}
-        onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
+        onIncident={(idea, v, c, conf, recall) => update(x => G.answerIncident(x, clock(), idea, v, c, conf, recall))}
         onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.cases)); go('path'); }}
         onLeave={() => go('path')} />
     );
@@ -113,7 +115,7 @@ export function App() {
   } else if (route === 'oncall' && s.onboarded) {
     screen = (
       <OnCallScreen queue={shiftRef.current ?? []} events={s.events} next={O.nextDue(s, now)}
-        onAnswer={(c, ok, conf) => update(x => G.answerIncident(x, clock(), c.memory.ideaId, c.variant.id, ok, conf))}
+        onAnswer={(c, ok, conf) => update(x => G.answerIncident(x, clock(), c.memory.ideaId, c.variant.id, ok, conf, !!c.variant.recall))}
         onFinish={(n, m) => { update(x => G.finishOnCall(x, clock(), n, m)); go('path'); }}
         onLeave={() => go('path')} />
     );
@@ -122,7 +124,7 @@ export function App() {
     screen = (
       <FinaleScreen shift={h.shift}
         places={course.units.map(u => ({ place: u.title, passed: G.rec(s, u.id).bestPassed === ownersOf(u.launch).length, line: u.launch.share.headline.join(' ').replace(/^I \w+ (\w)/, (_m, c: string) => c.toUpperCase()) }))}
-        onAnswer={(c, ok, conf) => { if (s.memories.some(m => m.ideaId === c.level.idea.id)) update(x => G.answerIncident(x, clock(), c.level.idea.id, c.variant.id, ok, conf)); }}
+        onAnswer={(c, ok, conf) => { if (s.memories.some(m => m.ideaId === c.level.idea.id)) update(x => G.answerIncident(x, clock(), c.level.idea.id, c.variant.id, ok, conf, !!c.variant.recall)); }}
         onFinish={held => { update(x => G.finishHearing(x, clock(), held, Math.max(1, Math.round((Date.now() - h.t0) / 60000)))); go('path'); }}
         onLeave={() => go('path')} />
     );

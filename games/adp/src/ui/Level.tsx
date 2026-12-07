@@ -15,9 +15,9 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
   /** The cast the player has met so far: the clue only offers these. */
   met?: Owner[];
   level: LevelT;
-  incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
+  incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT; fresh?: boolean } | null;
   done: string[];
-  onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence) => void;
+  onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence, recall: boolean) => void;
   onFinish: (r: LevelResult) => void;
   onLeave: () => void;
 }) {
@@ -77,9 +77,9 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
 
       {beat === 'incident' && incident && (
         <IncidentBeat
-          v={incident.variant}
+          v={incident.variant} fresh={incident.fresh}
           why={incident.due ? `Back from “${incident.fromLevel.title}”, due today.` : `Back from “${incident.fromLevel.title}”. Sooner than you would expect. That is on purpose.`}
-          onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
+          onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf, !!incident.variant.recall); next(); }}
         />
       )}
 
