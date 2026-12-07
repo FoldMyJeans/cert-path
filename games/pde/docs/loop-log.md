@@ -568,3 +568,13 @@ Round 5 learning #7, game designer #6 and #7.
 Not done: the autoscaling choice has no idea of its own to send back (no level teaches it as its idea), so a wrong worker pick still sends nothing.
 
 Checked: 168 tests (a new one for the per pick recall), type check.
+
+## Loop 55: nothing you can pick hides under the pinned map (2026-12-07)
+
+Round 5 visual #1 and #5, its biggest lever. At 1440 by 900, pressing Improve after a result left the slot row at y=40 and three of four options under the pinned map (WCAG 2.4.11, focus not obscured).
+- While the map is pinned, the page's scroll padding is the map's height, so every focus move and keyboard Tab keeps the focused part below it.
+- After a pick and after Improve, the next slot, option or the Launch button is focused and scrolled fully into view, at once rather than smoothly (a smooth scroll can stall in a background tab and leave it hidden).
+- A stable scrollbar gutter: a wrong run that makes the page taller no longer shifts the diagram sideways.
+
+Measured in the browser at 1440 by 900, scrolled to the bottom before each pick: every focused option and the Launch button sat at y=374 to 402 with the map ending at 358; after Improve from scrollY 600 the focused slot sat below the map.
+Checked: 168 tests, type check.

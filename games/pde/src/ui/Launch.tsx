@@ -127,7 +127,26 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     window.addEventListener('resize', fit);
     return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
   }, []);
+  // While the map is pinned, the page scrolls as if its top were below the map, so a focused slot, option or
+  // Launch button never sits under it (WCAG 2.4.11).
+  useEffect(() => {
+    const el = stageRef.current, root = document.documentElement;
+    if (!el || !stick || card) { root.style.scrollPaddingTop = ''; return; }
+    const pad = () => { root.style.scrollPaddingTop = `${el.offsetHeight + 16}px`; };
+    pad();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(pad) : null;
+    ro?.observe(el);
+    return () => { ro?.disconnect(); root.style.scrollPaddingTop = ''; };
+  }, [stick, card]);
 
+  /** Focus an element and bring it fully into view, below the pinned map. */
+  const show = (el: HTMLElement | null | undefined) => {
+    if (!el) return;
+    const st = stageRef.current;
+    if (st?.dataset.stick === 'true') document.documentElement.style.scrollPaddingTop = `${st.offsetHeight + 16}px`;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest' });
+  };
   const pick = (id: string) => {
     if (result) setResult(null);
     setCard(null);
@@ -139,7 +158,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     announce(`${col.title}: ${chosen.short}. ${gapCol ? `Next: ${gapCol.title}.` : 'Every part is chosen. Ready to launch.'}`);
     if (gap) setActive(gap);
     // The clicked option leaves the page when the next column opens, so focus moves on with it.
-    setTimeout(() => (gap ? optsRef.current?.querySelector<HTMLElement>('button') : launchRef.current)?.focus(), 0);
+    setTimeout(() => show(gap ? optsRef.current?.querySelector<HTMLElement>('button') : launchRef.current), 0);
   };
 
   const go = () => {
@@ -278,7 +297,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="row">
                 {card.passed === 4 && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
                 {card.passed === 4 && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
-                {!card.par && <button type="button" className={card.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setCard(null); setActive(spec.columns[0].key); setTimeout(() => document.querySelector<HTMLElement>('.slot:not([disabled])')?.focus(), 0); }}>{card.passed === 4 ? 'Go for par' : 'Improve'}</button>}
+                {!card.par && <button type="button" className={card.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setCard(null); setActive(spec.columns[0].key); setTimeout(() => show(document.querySelector<HTMLElement>('.slot:not([disabled])')), 0); }}>{card.passed === 4 ? 'Go for par' : 'Improve'}</button>}
                 <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
               </div>
             </div>

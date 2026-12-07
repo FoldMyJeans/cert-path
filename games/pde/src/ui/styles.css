@@ -13,6 +13,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); }
+/* A scrollbar that appears mid level (a wrong run makes the page taller) must not shift the diagram sideways. */
+html { scrollbar-gutter: stable; }
 body { min-height: 100vh; }
 button { font: inherit; color: inherit; }
 a { color: var(--blue-text); }
