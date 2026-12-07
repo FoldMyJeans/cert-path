@@ -32,10 +32,11 @@ export function learn(ideaId: string, now: Date, firstTryCorrect: boolean, weakC
 
 const sameDay = (iso: string | Date | undefined, now: Date) => !!iso && new Date(iso).toDateString() === now.toDateString();
 
-export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string): Memory {
+export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string, fresh = false): Memory {
   // Minutes after learning, a right answer proves little about tomorrow: it keeps the schedule as it was,
   // so a missed first run is still due tomorrow. A miss the same day is still a miss.
-  const step = sameDay(m.card.last_review, now) && correct;
+  // A fresh variant brings in something never taught: a miss there is a first meeting, not a lapse.
+  const step = (sameDay(m.card.last_review, now) && correct) || (fresh && !correct);
   const card = step ? m.card : scheduler.next(m.card, now, grade(correct, confidence)).card;
   return {
     ideaId: m.ideaId,
@@ -43,7 +44,7 @@ export function review(m: Memory, now: Date, correct: boolean, confidence: Confi
     shown: now.toISOString(),
     // Most recent last, so the oldest seen variant is first in line once all have been shown.
     seen: [...m.seen.filter(x => x !== variantId), variantId],
-    lapses: m.lapses + (correct ? 0 : 1),
+    lapses: m.lapses + (correct || fresh ? 0 : 1),
   };
 }
 
@@ -81,9 +82,14 @@ export function pickIncident(memories: Memory[], now: Date, exclude: string[] = 
  * Next variant. Unseen first, and among those one whose answer differs from the last one shown,
  * so the same fix never comes back twice in a row. Once all are seen, the one shown longest ago.
  */
-export function pickVariant<T extends { id: string; correct?: string }>(variants: T[], seen: string[]): T {
+export function pickVariant<T extends { id: string; correct?: string }>(variants: T[], seen: string[], teaches: (id: string) => boolean = () => false): T {
   const last = variants.find(v => v.id === seen[seen.length - 1]);
-  const unseen = variants.filter(v => !seen.includes(v.id));
+  // The first showing tests the idea as taught. From the second on, variants that bring in something new come
+  // first, so every player meets them in the few reviews before an exam instead of only the most patient ones.
+  const all = variants.filter(v => !seen.includes(v.id));
+  const plain = all.filter(v => !teaches(v.id));
+  const fresh = all.filter(v => teaches(v.id));
+  const unseen = seen.length === 0 ? (plain.length ? plain : all) : fresh.length ? fresh : all;
   if (unseen.length) return unseen.find(v => !last || v.correct !== last.correct) ?? unseen[0];
   return variants.find(v => v.id === seen[0]) ?? variants[0];
 }

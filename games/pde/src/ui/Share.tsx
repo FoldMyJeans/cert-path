@@ -6,6 +6,8 @@ import { useMotion } from './motion';
 import { drawMark, MARK_ON } from './mark';
 
 const W = 1080, H = 1350;
+/** Where the card sends people back to. */
+export const PLAY_URL = 'https://foldmyjeans.github.io/tycho/pde/';
 
 interface Field { passing: number; total: number; par: number }
 
@@ -49,19 +51,27 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
     if (i < 2) { g.fillStyle = '#5B8EF0'; g.beginPath(); g.arc(bx + 280, by + 48, 9, 0, Math.PI * 2); g.fill(); }
   });
 
-  // score
-  g.fillStyle = first.passed === 4 ? '#6FD39C' : '#FFFFFF'; g.font = font(800, 120);
-  g.fillText(`${first.passed} of 4`, x, 1000);
+  // score: lead with the best thing that is true. Par first, then a clean first launch, then the first try.
+  const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i] && (i !== 2 || first.costScored));
+  const big = parHit ? 'Par' : `${first.passed} of 4`;
+  const line1 = parHit ? 'the cheapest design that passes all four checks' : 'checks passed on the first launch';
+  const line2 = parHit
+    ? `${usd(f.par)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass. First try ${first.passed} of 4.`
+    : first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; par is ${usd(f.par)}.`
+    : `${missed.length ? `Missed ${missed.join(' and ')} on the first try. ` : ''}Fixed on the next.`;
+  g.fillStyle = parHit || first.passed === 4 ? '#6FD39C' : '#FFFFFF'; g.font = font(800, 120);
+  g.fillText(big, x, 1000);
   g.fillStyle = '#E4E8EE'; g.font = font(650, 32);
-  g.fillText('checks passed on the first launch', x, 1050);
+  g.fillText(line1, x, 1050, W - 2 * x);
   g.fillStyle = '#C9CFD8'; g.font = font(500, 30);
-  const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i]);
-  g.fillText(first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; ${bill === f.par ? 'this one is par.' : `par is ${usd(f.par)}.`}` : `Missed ${missed.join(' and ')} on the first try. ${parHit ? 'Then found par.' : 'Fixed on the next.'}`, x, 1100);
+  g.fillText(line2, x, 1100, W - 2 * x);
   g.fillText('Bills from the game\'s price model, not quotes', x, 1145);
 
   g.fillStyle = '#2B2F37'; g.fillRect(x, 1210, W - 2 * x, 2);
   g.fillStyle = '#A3AAB5'; g.font = font(500, 26);
   g.fillText(`${unit.course} path · Unofficial, not affiliated with Google`, x, 1262);
+  g.fillStyle = '#FFFFFF'; g.font = font(650, 28);
+  g.fillText(`Play free: ${PLAY_URL.replace('https://', '')}`, x, 1306);
 }
 
 export function ShareDialog({ unit, first, bill, passing, total, par, parHit, seat, onClose }: { unit: Unit; first: Score; bill: number; passing: number; total: number; par: number; parHit: boolean; seat: string | null; onClose: () => void }) {
@@ -72,9 +82,10 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
   const [text, setText] = useState(
     `${unit.launch.share.post}\n\n` +
     `First launch: ${first.passed} of 4 checks (the job, speed, cost, least privilege).${parHit ? ' Then I found par: the cheapest design that passes all four.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
-    `Unofficial and not affiliated with Google.`,
+    `Play it free: ${PLAY_URL}
+Unofficial and not affiliated with Google.`,
   );
-  const alt = `Dark card. "${unit.launch.share.headline.join(' ')}." ${unit.launch.share.parts.join(', ')} in a row. ${first.passed} of 4 checks passed on the first launch.`;
+  const alt = `Dark card. "${unit.launch.share.headline.join(' ')}." ${unit.launch.share.parts.join(', ')} in a row. ${parHit ? 'Par: the cheapest design that passes all four checks.' : `${first.passed} of 4 checks passed on the first launch.`}`;
 
   useEffect(() => {
     const d = ref.current!;

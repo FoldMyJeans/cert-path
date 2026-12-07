@@ -102,15 +102,15 @@ const keys: Idea = {
       correct: 'orgpolicy', why: 'Data residency is about where resources are created. The resource locations constraint in an organization policy limits that for every project below it, for new resources. VPC Service Controls and CMEK guard other things.' },
   ],
   clue: {
-    scenario: 'Tycho Health stores patient visits in BigQuery, [[default]]. [[regulator]] the hospital [[rotate]] and [[revoke]]. The hospital [[hardware]].',
+    scenario: 'Tycho Health stores patient visits in BigQuery, [[default]]. Its regulator says the hospital [[control]], and [[inside]]. Finance [[cost]]. The hospital [[lure]].',
     phrases: [
-      { id: 'regulator', text: 'Its regulator requires that', owner: 'theo', why: 'A rule about keys, not just encryption.' },
-      { id: 'rotate', text: 'rotates the keys itself', owner: 'theo', why: 'Rotation on the company\'s schedule needs keys it manages: CMEK.' },
-      { id: 'revoke', text: 'can make the data unreadable on demand', owner: 'theo', alt: 'job', why: 'Disabling a CMEK key does exactly that.' },
-      { id: 'default', text: 'encrypted at rest by Google', owner: null, why: 'True of all data in BigQuery. Google holds those default keys, so the hospital cannot rotate or disable them.' },
-      { id: 'hardware', text: 'already keeps some keys on its own hardware', owner: null, why: 'That makes Cloud External Key Manager possible, not required. The rule asks for control, and CMEK gives it.' },
+      { id: 'control', text: 'must rotate and disable its own keys', owner: 'theo', why: 'Keys the hospital controls: CMEK in Cloud KMS. Disabling one makes the data unreadable.' },
+      { id: 'inside', text: 'does not require the keys to sit outside Google', owner: 'theo', why: 'No rule keeps the keys outside Google, so Cloud External Key Manager is not required. Cloud KMS will do.' },
+      { id: 'cost', text: 'wants no key partner to pay for or run', owner: 'priya', why: 'Cloud External Key Manager needs an outside key partner. CMEK in Cloud KMS needs no partner.' },
+      { id: 'default', text: 'already encrypted at rest by Google', owner: null, why: 'True of all BigQuery data. Google holds those default keys, so the hospital cannot rotate or disable them.' },
+      { id: 'lure', text: 'already keeps some keys on its own hardware', owner: null, why: 'That makes Cloud External Key Manager possible, not required. The rule asks for control, and CMEK gives it.' },
     ],
-    verdict: 'Customer-managed encryption keys in Cloud KMS.',
+    verdict: 'CMEK: keys the hospital manages in Cloud KMS.',
   },
 };
 
@@ -181,15 +181,14 @@ const pii: Idea = {
       correct: 'deid', why: 'Deterministic encryption and format-preserving encryption give the same token for the same input and can be reversed with the key. Cryptographic hashing keeps the grouping but can never be re-identified.' },
   ],
   clue: {
-    scenario: 'Tycho Travel sends [[reviews]] to a sentiment vendor. Guests [[passports]]. The vendor [[needs]]. The reviews [[langs]] and [[column]].',
+    scenario: 'Tycho Media sends listener comments to a sentiment vendor. Listeners sometimes type email addresses into them, and [[noemail]]. The vendor [[needs]]. The comments [[lure]], and [[volume]].',
     phrases: [
-      { id: 'reviews', text: 'hotel review text', owner: 'job', why: 'Free text: the sensitive values sit inside sentences.' },
-      { id: 'passports', text: 'sometimes type passport numbers in their reviews', owner: 'theo', why: 'Values to find and replace inside the text.' },
-      { id: 'needs', text: 'needs the wording, not the numbers', owner: 'job', alt: 'theo', why: 'Blocking the column would lose the wording. De-identify just the numbers.' },
-      { id: 'langs', text: 'come in six languages', owner: null, why: 'Language does not change the design.' },
-      { id: 'column', text: 'sit in one BigQuery column', owner: null, why: 'A policy tag could lock that column, but it hides the wording along with the numbers.' },
+      { id: 'noemail', text: 'no email address may ever reach the vendor', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
+      { id: 'needs', text: 'needs every word around them', owner: 'job', why: 'Blocking the column would lose the wording. De-identify just the addresses.' },
+      { id: 'lure', text: 'sit in one BigQuery column', owner: null, why: 'A policy tag could lock that column, but it hides the wording along with the addresses.' },
+      { id: 'volume', text: 'about 2 million arrive a month', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
     ],
-    verdict: 'Sensitive Data Protection de-identification of the passport numbers in the text.',
+    verdict: 'Sensitive Data Protection de-identification of the email addresses in the text.',
   },
 };
 
@@ -215,8 +214,6 @@ const migrate: Idea = {
         sim: move('Data centre', '300 TB', 'Transfer Appliance', 'shipped', 'Cloud Storage', 'done in weeks', 'good', 'No upload over the 100 Mbps link.') },
       { id: 'bqdts', label: 'BigQuery Data Transfer Service', consequence: 'It schedules loads into BigQuery from SaaS apps, other clouds and warehouses, not file servers in a data centre.',
         sim: move('Data centre', '300 TB', 'BigQuery DTS', 'no such source', 'Cloud Storage', 'empty', 'bad') },
-      { id: 'datastream', label: 'Datastream', consequence: 'Datastream streams database changes. These are files.',
-        sim: move('Data centre', '300 TB files', 'Datastream', 'databases only', 'Cloud Storage', 'empty', 'bad') },
     ],
     correct: 'appliance',
     runnerUp: 'sts',
@@ -265,7 +262,7 @@ const migrate: Idea = {
       options: [
         { id: 'pubsub', label: 'Pub/Sub, a topic per Kafka topic', consequence: 'Pub/Sub is managed and scales, but it has its own clients, not Kafka\'s. Forty apps get their messaging code rewritten.', sim: move('Kafka', '40 apps', 'Pub/Sub', '40 rewrites', 'Google Cloud', 'months away', 'warn') },
         { id: 'kafka', label: 'Managed Service for Apache Kafka', consequence: 'The same open source Kafka, with brokers run by Google. The forty apps point at the new brokers and change no code.', sim: move('Kafka', '40 apps', 'Managed Kafka', 'same clients', 'Google Cloud', 'moved', 'good') },
-        { id: 'datastream', label: 'Datastream, reading the Kafka logs', consequence: 'Datastream reads database logs from MySQL, PostgreSQL and Oracle. Kafka is not one of them.', sim: move('Kafka', 'events', 'Datastream', 'databases only', 'Google Cloud', 'nothing', 'bad') },
+        { id: 'datastream', label: 'Datastream, reading the Kafka logs', consequence: 'Datastream reads the change logs of databases such as MySQL, PostgreSQL, Oracle and SQL Server. Kafka is not a database.', sim: move('Kafka', 'events', 'Datastream', 'databases only', 'Google Cloud', 'nothing', 'bad') },
       ],
       correct: 'kafka', why: 'Managed Service for Apache Kafka runs the same open source Kafka, so apps move without code changes. Pub/Sub is Google\'s own messaging service, with its own clients.' },
     { id: 'mig-hadoop', from: 'theo', report: 'Tycho Bank runs 300 nightly jobs on its own Hadoop cluster. The data centre lease ends in March. The jobs must move as they are, with no rewrite.',
@@ -279,13 +276,13 @@ const migrate: Idea = {
       correct: 'spark', why: 'Managed Service for Apache Spark (formerly Dataproc) runs open source Hadoop and Spark, so existing jobs move in without redevelopment. Dataflow and BigQuery are good homes after a rewrite.' },
   ],
   clue: {
-    scenario: 'Tycho Media is moving [[video]] from its own studio into Cloud Storage. The studio\'s [[link]], and the move [[deadline]]. The files [[codec]] and [[servers]].',
+    scenario: 'Tycho Media is moving [[size]] of raw footage from a regional office to Cloud Storage. The office\'s [[link]], and the footage [[deadline]]. Storage Transfer Service [[lure]]. The footage is [[files]].',
     phrases: [
-      { id: 'video', text: '600 TB of video', owner: 'job', why: 'A lot of data: bandwidth will decide.' },
-      { id: 'link', text: 'internet link is 200 Mbps', owner: 'dana', why: 'Months over that link: well past a week.' },
-      { id: 'deadline', text: 'must finish this quarter', owner: 'dana', alt: 'job', why: 'The network cannot meet it. Ship the data.' },
-      { id: 'codec', text: 'are in ProRes', owner: null, why: 'The format does not change how it moves.' },
-      { id: 'servers', text: 'sit on the studio\'s file servers', owner: null, why: 'Storage Transfer Service can copy from file servers, but at 200 Mbps it would still take months.' },
+      { id: 'size', text: '80 TB', owner: 'job', why: 'A lot of data for a small link: bandwidth will decide.' },
+      { id: 'link', text: 'only internet link is 50 Mbps', owner: 'job', why: '80 TB at 50 Mbps takes about five months at full speed, far past the one week line.' },
+      { id: 'deadline', text: 'must land within 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
+      { id: 'lure', text: 'can copy straight from the office\'s file servers', owner: null, why: 'It can, with transfer agents on the office machines, but at 50 Mbps it would still take about five months.' },
+      { id: 'files', text: 'about 4 million files', owner: null, why: 'File count slows any copy a little. The link speed is what rules the network out.' },
     ],
     verdict: 'Transfer Appliance: ship the data instead of uploading it.',
   },
@@ -314,9 +311,6 @@ const govern: Idea = {
       { id: 'catalog', label: 'Knowledge Catalog search and a business glossary',
         consequence: 'Analysts search "orders", see the glossary term and the table a trusted-data aspect marks as official, with its owner, and use that one.',
         sim: guard('3,000 tables', 'cataloged', 'Knowledge Catalog', 'search, glossary', 'Analysts', 'find it', 'good', 'Search "orders": 1 table marked trusted, owner Sales Ops.') },
-      { id: 'quality', label: 'Data quality scans on every table',
-        consequence: 'Rules check the data. They do not say which of three orders tables people should use.',
-        sim: guard('3,000 tables', 'scanned', 'Quality scans', 'rules pass', 'Analysts', 'still guessing', 'warn') },
     ],
     correct: 'catalog',
     runnerUp: 'profile',
@@ -352,15 +346,15 @@ const govern: Idea = {
       correct: 'profile', why: 'Data profiling reports statistics such as null percentages, uniqueness and value distributions for each column.' },
   ],
   clue: {
-    scenario: 'Tycho Retail has [[sprawl]]. [[nobody]], and [[meaning]]. The tables [[format]] and [[region]].',
+    scenario: 'Tycho Retail has 2,000 tables across 60 projects, and analysts [[find]]. They [[official]]. Three teams [[meaning]]. Every table [[lure]], and most [[nightly]].',
     phrases: [
-      { id: 'sprawl', text: '900 tables in 25 projects', owner: 'job', why: 'Too many to know by heart: data needs to be searchable.' },
-      { id: 'nobody', text: 'Nobody knows which customers table is official', owner: 'job', alt: 'theo', why: 'An aspect in the catalog marks the official table and its owner.' },
-      { id: 'meaning', text: 'teams define "active customer" differently', owner: 'job', why: 'A business glossary gives one shared definition.' },
-      { id: 'format', text: 'are all in BigQuery', owner: null, why: 'Where they live does not fix finding them.' },
-      { id: 'region', text: 'sit in the US', owner: null, why: 'Location does not change it.' },
+      { id: 'find', text: 'must find any table in minutes, not days', owner: 'dana', why: 'One search across all 60 projects: Knowledge Catalog.' },
+      { id: 'official', text: 'cannot tell which of five sales tables is official', owner: 'job', why: 'An aspect in the catalog marks the official table and its owner.' },
+      { id: 'meaning', text: 'count an active customer three ways, and the board needs one', owner: 'job', why: 'A business glossary gives one shared definition, linked to the tables that hold it.' },
+      { id: 'lure', text: 'already has data profiling: null counts and value ranges', owner: null, why: 'Profiles say what a table holds. They do not make it findable, mark the official one, or define a term.' },
+      { id: 'nightly', text: 'refresh nightly', owner: null, why: 'Freshness is a quality question. The gap here is finding and trusting the right table.' },
     ],
-    verdict: 'Knowledge Catalog search with a business glossary.',
+    verdict: 'Knowledge Catalog search, an aspect marking the official table, and a business glossary.',
   },
 };
 
@@ -373,16 +367,14 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
   const tone = (b: boolean | undefined): Tone | undefined => (v ? (b ? 'good' : 'bad') : undefined);
   const on = (b: boolean) => (v ? (b ? 2 : 0) : 0);
   // Each part is tinted by its own check, so a failed launch points at the part that failed.
-  const moveOk = p.move === 'sts';
-  const syncOk = p.sync === 'datastream';
-  const keyOk = p.keys === 'cmek' || p.keys === 'ekm';
-  const piiOk = p.pii === 'deid';
+  const part = (k: string) => v?.parts?.[k] ?? false;
+  const moveOk = part('move'), syncOk = part('sync'), keyOk = part('keys'), piiOk = part('pii');
   return {
     nodes: [
-      n('h', 'Card history', '300 TB on site'),
+      n('h', 'Card history', v && moveOk ? '300 TB, moved' : '300 TB on site'),
       n('p', 'Payments DB', 'live, on site'),
-      n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
-      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: 'every change', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
+      n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' && !moveOk ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
+      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: v && !syncOk ? 'card numbers as typed' : 'every change', dsflow: 'every change, cleaned', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
       n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
       n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? piiOk : undefined), !pi),
     ],
@@ -399,14 +391,14 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
 // Game prices: first month. Storage Transfer Service bills agent transfers per GB (about $3,750 for 300 TB); a Transfer Appliance is about $2,100 with shipping.
 // Twist over the levels: the appliance is cheaper, but the history is due in two weeks. Only the network over the Interconnect makes it.
 const launch: LaunchSpec = {
-  brief: 'Tycho Bank moves its analytics to Google Cloud. 300 TB of card history sits in its data centre, which now has a 10 Gbps Cloud Interconnect to Google. The history must be in Google Cloud within two weeks. The payments database there stays live and must feed BigQuery. The regulator wants bank-controlled keys. Customers type card numbers into free-text dispute notes, and analysts read those notes.',
+  brief: 'Tycho Bank moves its analytics to Google Cloud. 300 TB of card history sits in its data centre, which now has a 10 Gbps Cloud Interconnect to Google. The history must be in Google Cloud within two weeks. The payments database there stays live and must feed BigQuery. The regulator wants bank-controlled keys. Customers type card numbers into free-text dispute notes, in the history and in new payments every day, and analysts read those notes.',
   checks: {
     job: 'All card history and live payments in BigQuery, and analysts can read the dispute notes.',
     dana: 'History in Google Cloud within two weeks. Each payment in BigQuery within the hour.',
-    priya: 'Under $5,200 for the first month.',
+    priya: 'Under $5,500 for the first month.',
     theo: 'Keys the bank controls, and no raw card number is stored where analysts query.',
   },
-  budget: 5200,
+  budget: 5500,
   oneOff: true,
   columns: [
     { key: 'move', title: 'Move the card history to Cloud Storage, then load it', options: [
@@ -415,7 +407,8 @@ const launch: LaunchSpec = {
       { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 2100, managed: 2 } ] },
     { key: 'sync', title: 'Feed the live payments', options: [
       { id: 'nightly', name: 'A nightly export to Cloud Storage, then a load job', short: 'Nightly load', desc: 'One batch a night.', cost: 20, managed: 1 },
-      { id: 'datastream', name: 'Datastream from the payments database into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous.', cost: 400, managed: 2 },
+      { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous. Rows land as they are.', cost: 400, managed: 2 },
+      { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job that de-identifies card numbers and writes BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, cleaned on the way in.', cost: 650, managed: 1 },
       { id: 'dms', name: 'Database Migration Service, continuous replication', short: 'Migration Service', desc: 'Keeps a copy of the database in step.', cost: 250, managed: 3 } ] },
     { key: 'keys', title: 'Encryption keys', options: [
       { id: 'default', name: 'Default encryption at rest', short: 'Google-managed keys', desc: 'Encrypted, keys held by Google.', cost: 0, managed: 3 },
@@ -436,7 +429,7 @@ const launch: LaunchSpec = {
     else if (p.pii === 'colpolicy') { job = false; jobWhy = 'The policy tag hides every word of the notes. Analysts cannot read the disputes they need.'; }
     else if (p.pii === 'none') jobWhy = 'Analysts read the notes, card numbers and all.';
     let fast = true;
-    let fastWhy = 'Over the 10 Gbps Interconnect, 300 TB moves in three or four days, and Datastream brings each payment in soon after it happens.';
+    let fastWhy = 'Over the 10 Gbps Interconnect, 300 TB moves in three or four days, and Datastream brings each payment in minutes after it happens.';
     if (p.move === 'cp') { fast = false; fastWhy = 'At 100 Mbps, 300 TB takes about nine months, even at full speed.'; }
     else if (p.move === 'appliance') { fast = false; fastWhy = 'The appliance is the cheaper route, but it takes weeks: up to 25 days to fill and ship it, then about 10 business days to load. The deadline is two weeks.'; }
     else if (p.sync === 'nightly') { fast = false; fastWhy = 'A nightly load leaves each payment up to a day behind.'; }
@@ -446,10 +439,14 @@ const launch: LaunchSpec = {
     if (p.keys === 'default') { safe = false; safeWhy = 'Default encryption leaves the keys with Google. The regulator wants the bank to control them.'; }
     else if (p.pii === 'none') { safe = false; safeWhy = 'Card numbers in the notes reach every analyst who reads them.'; }
     else if (p.pii === 'remote') { safe = false; safeWhy = 'Query results are cleaned, but the raw card numbers stay stored in the notes table, in reach of every query and export.'; }
+    // The coupling: load-time de-identification cleans what loads. Datastream straight into BigQuery writes each new
+    // payment's notes as typed, so the live feed must go through a job that can clean it on the way.
+    else if (p.sync === 'datastream' && p.pii !== 'colpolicy') { safe = false; safeWhy = 'The history was cleaned as it loaded, but Datastream writes each new payment straight into BigQuery, card numbers as typed. Nothing cleans the live notes.'; }
     else if (p.keys === 'ekm') safeWhy = 'External keys meet the rule, and go beyond it: the regulator asked for control, which CMEK gives for far less.';
     else if (p.pii === 'colpolicy') safeWhy = 'No card number reaches an analyst, because no note does.';
     const lane = !job ? 'broken' : !fast ? 'slow' : safe ? 'ok' : 'exposed';
-    return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane };
+    const parts = { move: p.move === 'sts', sync: p.sync === 'dsflow' || (p.sync === 'datastream' && p.pii !== 'deid'), keys: p.keys === 'cmek' || p.keys === 'ekm', pii: p.pii === 'deid' };
+    return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane, parts };
   },
   kicker: 'New brief · Tycho Bank moves in',
   twist: 'the history is due in two weeks, over a live 10 Gbps Interconnect',
@@ -466,7 +463,7 @@ const launch: LaunchSpec = {
   share: {
     headline: ["I designed a bank's move", 'to Google Cloud'],
     sub: ['300 TB in days, payments live,', 'its own keys, no card numbers leaked.'],
-    parts: ['Storage Transfer Service', 'Datastream', 'Cloud KMS'],
+    parts: ['Storage Transfer Service', 'Datastream and Dataflow', 'Cloud KMS'],
     post: 'I designed the move of a bank\'s analytics to Google Cloud in a study game about data engineering: 300 TB in days, live payments into BigQuery, bank-controlled keys, and no card number reaching an analyst.',
   },
   cheapHint(p) {
@@ -541,7 +538,7 @@ const changes: ChangeOrder[] = [
     judge(p, v) {
       if (p.move !== 'appliance') return v;
       const fast = p.sync !== 'nightly';
-      const next = { ...v, fast, fastWhy: fast ? 'About 25 days to fill and ship, then about 10 business days to load: inside two months, and cheaper than the network.' : 'The history arrives in time, but a nightly load leaves each payment up to a day behind.' };
+      const next = { ...v, fast, parts: { ...v.parts, move: true }, fastWhy: fast ? 'About 25 days to fill and ship, then about 10 business days to load: inside two months, and cheaper than the network.' : 'The history arrives in time, but a nightly load leaves each payment up to a day behind.' };
       return { ...next, lane: laneOf(next) };
     } },
   { id: 'outside', by: 'theo', text: 'The regulator now says key material may never be stored inside Google Cloud.',
@@ -549,7 +546,7 @@ const changes: ChangeOrder[] = [
     checks: { theo: 'Key material held outside Google Cloud, and no raw card number stored where analysts query.' },
     judge(p, v) {
       let next = v;
-      if (p.keys === 'cmek') next = { ...v, safe: false, safeWhy: 'CMEK keys live in Cloud KMS, inside Google Cloud. The new rule needs Cloud External Key Manager.' };
+      if (p.keys === 'cmek') next = { ...v, safe: false, parts: { ...v.parts, keys: false }, safeWhy: 'CMEK keys live in Cloud KMS, inside Google Cloud. The new rule needs Cloud External Key Manager.' };
       else if (p.keys === 'ekm' && v.safe) next = { ...v, safeWhy: 'With Cloud EKM the key material stays at a partner outside Google Cloud, as the rule now says.' };
       return { ...next, lane: laneOf(next) };
     } },

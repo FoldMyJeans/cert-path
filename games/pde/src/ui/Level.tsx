@@ -13,7 +13,7 @@ type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
-  incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
+  incident: { variant: IncidentVariant; due: boolean; today?: boolean; fresh?: boolean; fromLevel: LevelT } | null;
   done: string[];
   /** Words this level's brief is the first to use. */
   words?: string[];
@@ -47,8 +47,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
           <div>
-            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{beat === 'hook' ? level.title : labels[beat]}</h1>
+            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}{beat === 'hook' ? '' : ` · ${labels[beat]}`}</div>
+            {/* The level keeps its name on every step; the step sits in the line above and in the step bar. */}
+            <h1 className="h2" ref={h1} tabIndex={-1}>{level.title}</h1>
           </div>
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
@@ -85,7 +86,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
-          why={incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
+          today={incident.today}
+          fresh={incident.fresh}
+          why={incident.fresh ? 'New at Tycho: an idea you know meets something you have not seen yet.' : incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />

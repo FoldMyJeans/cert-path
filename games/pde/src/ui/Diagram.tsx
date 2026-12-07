@@ -14,6 +14,8 @@ const PAD = 12;
 /** The node box as a path, starting top centre, for the outline draw. */
 const BOX = `M${NW / 2} 0H${NW - 14}A14 14 0 0 1 ${NW} 14V${NH - 14}A14 14 0 0 1 ${NW - 14} ${NH}H14A14 14 0 0 1 0 ${NH - 14}V14A14 14 0 0 1 14 0Z`;
 
+/** The tint a part keeps once you have built it and data flows through it (docs/motion.md). */
+const BUILT_FILL = '#E8F0FD';
 const toneFill: Record<Tone, string> = { good: '#E3F4EA', bad: '#FFF4F2', warn: '#FFF6E0', idle: '#F6F8FB' };
 const toneStroke: Record<Tone, string> = { good: '#22915A', bad: '#E0483B', warn: '#B7860B', idle: '#C9CFD8' };
 const toneText: Record<Tone, string> = { good: '#17733A', bad: '#B3261E', warn: '#6B4A00', idle: '#5A6270' };
@@ -116,6 +118,10 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   const sh = shape(sim);
   if (!build.current || build.current.shape !== sh) build.current = { shape: sh, sim, built: builtSince(build.current?.sim ?? null, sim) };
   const built = build.current.built;
+  // A part you built keeps its blue tint for as long as this diagram lives, until a result colours it.
+  const tinted = useRef(new Set<string>());
+  built.forEach(id => tinted.current.add(id));
+  const plainFill = (id: string) => (tinted.current.has(id) ? BUILT_FILL : '#fff');
   const all = useMemo(() => [sim, ...(frames ?? [])], [sim, frames]);
   const [boxW, setBoxW] = useState(0);
   const horiz = useMemo(() => layout(all, false), [all]);
@@ -124,7 +130,9 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   // current state, so present nodes stay centred; a node that moves glides there (see .node in styles.css).
   const { pos, w, h } = useMemo(() => {
     const frame = vertical ? layout(all, true) : horiz;
-    return layout([sim], vertical, { w: frame.w, h: frame.h });
+    // Tall layouts put link labels on the link itself: keep the frame wide enough for the longest one.
+    const longest = vertical ? Math.max(0, ...all.flatMap(f => f.edges.map(e => (e.label ? e.label.length * 8.8 + 18 : 0)))) : 0;
+    return layout([sim], vertical, { w: Math.max(frame.w, longest + 8), h: frame.h });
   }, [all, sim, vertical, horiz]);
   const svgRef = useRef<SVGSVGElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -163,7 +171,8 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   // Share the packet budget across every flowing link, at least one each, so the newest link never sits dead.
   const want = sim.edges.map(e => (e.flow ?? 0) * (rush ? 2 : 1));
   const wanted = want.reduce((x, y) => x + y, 0);
-  const budget = rush ? 20 : 12;
+  // Never more than 12 packets in one diagram (docs/motion.md). Rush hour shows as more of that budget, not more dots.
+  const budget = 12;
   const share = (f: number) => (f <= 0 ? 0 : wanted <= budget ? f : Math.max(1, Math.floor((f * budget) / wanted)));
   // Zoom up to 1.15 but keep a tall layout under a screenful, never below MIN_SCALE.
   const zoom = Math.max(MIN_SCALE, Math.min(1.15, (compact ? 300 : 460) / (h + labelRoom)));
@@ -174,7 +183,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           Never shrink below MIN_SCALE either: a layout too wide for a phone scrolls sideways instead. */}
       <div className="dscroll">
       <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined}
-        style={{ maxWidth: Math.round(w * zoom), minWidth: Math.round(w * MIN_SCALE), marginInline: 'auto', display: 'block' }}>
+        style={{ maxWidth: Math.round(w * zoom), minWidth: Math.ceil(w * MIN_SCALE), marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);
           if (!a || !b || !present.has(e.from) || !present.has(e.to)) return null;
@@ -187,18 +196,20 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
               ? `M${x1} ${y1} C${x1} ${y1 + GV / 2} ${x2} ${y2 - GV / 2} ${x2} ${y2}`
               : `M${x1} ${y1} C${x1 + GX / 2} ${y1} ${x2 - GX / 2} ${y2} ${x2} ${y2}`;
           const tone = e.tone ?? 'idle';
-          const flow = share(want[i]);
+          const len = Math.hypot(x2 - x1, y2 - y1) + 20;
+          // Dots at least 40 units apart, so a short link carries one or two separate packets, never a bead chain.
+          const flow = Math.min(share(want[i]), Math.max(1, Math.floor(len / 40)));
           const stroke = e.tone ? toneStroke[tone] : '#2F6FEB';
           const idle = (e.flow ?? 0) === 0;
           const id = `e-${uid}-${i}`;
-          const len = Math.hypot(x2 - x1, y2 - y1) + 20;
-          const dur = Math.min(4, Math.max(1.2, len / 120)) / (rush ? 2 : 1);
+          // 120 units a second, each trip 1.2 to 4 s; rush hour is faster but never under the 1.2 s floor.
+          const dur = Math.max(1.2, Math.min(4, len / 120) / (rush ? 1.5 : 1));
           const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
           return (
             <g key={`${e.from}-${e.to}`} className={built.has(e.to) || built.has(e.from) ? 'edge build' : 'edge'}>
               <path id={id} className="line" pathLength={idle ? undefined : 100} d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />
               {!reduced && flow > 0 && <g className="packets">{Array.from({ length: flow }).map((_, k) => (
-                <circle key={k} r={6} fill={tone === 'bad' ? '#E0483B' : '#16181D'}>
+                <circle key={k} r={4.5} fill={tone === 'bad' ? '#E0483B' : '#16181D'}>
                   <animateMotion dur={`${dur}s`} begin={`${(-dur * k) / Math.max(flow, 1)}s`} repeatCount="indefinite" rotate="auto">
                     <mpath href={`#${id}`} />
                   </animateMotion>
@@ -208,7 +219,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
                 <path d={vertical ? `M${mx - 7} ${my - 5} L${mx} ${my + 4} L${mx + 7} ${my - 5}` : `M${mx - 5} ${my - 7} L${mx + 4} ${my} L${mx - 5} ${my + 7}`} fill="none" stroke="#16181D" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
               )}
               {e.label && (
-                <g transform={`translate(${back ? (a.x + b.x + NW) / 2 : vertical ? mx + e.label.length * 4.4 + 20 : mx} ${back ? Math.max(a.y, b.y) + NH + 30 : vertical ? my : Math.max(a.y, b.y) + NH + 22})`}>
+                <g transform={`translate(${back ? (a.x + b.x + NW) / 2 : vertical ? Math.min(Math.max(mx, e.label.length * 4.4 + 13), w - e.label.length * 4.4 - 13) : mx} ${back ? Math.max(a.y, b.y) + NH + 30 : vertical ? my : Math.max(a.y, b.y) + NH + 22})`}>
                   {!back && !vertical && <line x1={0} x2={0} y1={-12} y2={my - (Math.max(a.y, b.y) + NH + 22)} stroke={stroke} strokeWidth={1.5} strokeDasharray="2 3" />}
                   <rect x={-e.label.length * 4.4 - 9} y={-12} width={e.label.length * 8.8 + 18} height={24} rx={12} fill="#fff" stroke={stroke} strokeWidth={1.5} />
                   <text textAnchor="middle" y={5} fontSize={14} fontWeight={650} fill={e.tone ? toneText[tone] : '#3C4350'}>{e.label}</text>
@@ -229,8 +240,8 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
               {built.has(n.id) && <rect className="was" width={NW} height={NH} rx={14} fill="#fff" stroke="#767C85" strokeWidth={2} strokeDasharray="7 5" />}
               {built.has(n.id)
                 // A path, not a rect: pathLength on a rect is not honoured everywhere, and the outline would stay dashed.
-                ? <path className="solid" pathLength={100} d={BOX} fill={tone ? toneFill[tone] : '#fff'} stroke={tone ? toneStroke[tone] : '#16181D'} strokeWidth={tone && tone !== 'idle' ? 2.5 : 2} />
-                : <rect className="solid" width={NW} height={NH} rx={14} fill={n.dashed ? '#fff' : tone ? toneFill[tone] : '#fff'}
+                ? <path className="solid" pathLength={100} d={BOX} fill={tone ? toneFill[tone] : plainFill(n.id)} stroke={tone ? toneStroke[tone] : '#16181D'} strokeWidth={tone && tone !== 'idle' ? 2.5 : 2} />
+                : <rect className="solid" width={NW} height={NH} rx={14} fill={n.dashed ? '#fff' : tone ? toneFill[tone] : plainFill(n.id)}
                   stroke={n.dashed ? '#767C85' : tone ? toneStroke[tone] : '#16181D'} strokeWidth={n.dashed ? 2 : tone && tone !== 'idle' ? 2.5 : 2}
                   strokeDasharray={n.dashed ? '7 5' : undefined} />}
               {label.map((l, i) => (

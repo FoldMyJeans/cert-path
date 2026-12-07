@@ -13,6 +13,7 @@ import { Home } from './Home';
 import { OnCallScreen } from './OnCall';
 import { ExamDialog } from './Exam';
 import { Ending } from './Ending';
+import { RecordScreen } from './Record';
 import * as O from '../engine/oncall';
 import { newWords } from '../engine/terms';
 
@@ -65,7 +66,7 @@ export function App() {
   function makeIncident() {
     if (!level) return null;
     const pick = G.nextIncident(s, course, now, [level.idea.id]);
-    return pick ? { variant: pick.variant, due: pick.due, fromLevel: pick.level } : null;
+    return pick ? { variant: pick.variant, due: pick.due, today: pick.today, fresh: pick.fresh, fromLevel: pick.level } : null;
   }
   if (level && incidentRef.current?.key !== level.id) incidentRef.current = { key: level.id, value: makeIncident() };
   if (!level) incidentRef.current = null;
@@ -95,20 +96,22 @@ export function App() {
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
     const unit = launchUnit;
     screen = (
-      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat}
+      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat} spare={G.slack(s, course).days}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
         onEnding={unit.id === course.units[course.units.length - 1].id ? () => go('ending') : undefined}
         waiting={unit.id === course.units[course.units.length - 1].id ? G.conditions(s, course).open : []}
         onUnit={id => go(`launch-${id}`)}
         onLeave={() => go('path')} />
     );
+  } else if (route === 'record' && s.onboarded) {
+    screen = <RecordScreen s={s} course={course} onPath={() => go('path')} />;
   } else if (route === 'ending' && G.storyEnded(s, course)) {
     screen = <Ending s={s} course={course} onShift={() => go('oncall')} onPath={() => go('path')} />;
   } else if (changeUnit && change && G.rec(s, changeUnit.id).bestPassed === 4) {
     const unit = changeUnit;
     const own = G.rec(s, G.launchKey(unit.id, change));
     screen = (
-      <LaunchScreen key={route} unit={unit} change={change} start={own.last ?? G.rec(s, unit.id).best ?? undefined} record={own} seat={s.seat}
+      <LaunchScreen key={route} unit={unit} change={change} start={own.last ?? G.rec(s, unit.id).best ?? undefined} base={G.rec(s, unit.id).best ?? undefined} record={own} seat={s.seat}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p, change); setS(r.state); return r.result; }}
         onLeave={() => go('path')} />
     );
@@ -129,6 +132,7 @@ export function App() {
   const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall';
   return (
     <MotionProvider pref={s.motion}>
+      <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the game</a>
       <header className="top">
         <button type="button" className="brand" onClick={() => go(s.onboarded ? 'path' : '')} aria-label="Tycho, home"><Logo />tycho</button>
         <span className="grow" />
@@ -136,7 +140,7 @@ export function App() {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
         </button>}
       </header>
-      <main>{screen}</main>
+      <main id="main" tabIndex={-1} style={{ outline: 'none' }}>{screen}</main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device only.</footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); setS(G.fresh()); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}

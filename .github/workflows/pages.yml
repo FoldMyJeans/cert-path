@@ -1,6 +1,6 @@
 # Builds and publishes to the gh-pages branch, which GitHub Pages serves.
 # Two separate games share one site:
-#   /tycho/       landing page (site/)
+#   /tycho/       the hub (hub/): landing page, Google sign in, player dashboard
 #   /tycho/pde/   Professional Data Engineer game (games/pde), deployed from build/playable-unit
 #   /tycho/adp/   Associate Data Practitioner game (games/adp), deployed from build/adp
 #   /tycho/pmle/  Professional Machine Learning Engineer game (games/pmle), deployed from build/pmle
@@ -47,10 +47,11 @@ jobs:
           cd out
           for f in ${{ steps.own.outputs.folders }}; do
             if [ "$f" = site ]; then
-              # The landing page owns the root files only, never the game folders.
+              # The hub owns the root files and the root assets folder, never the game folders.
               find . -maxdepth 1 -type f ! -name .nojekyll -delete
               rm -rf assets
               find ../dist -maxdepth 1 -type f -exec cp {} . \;
+              if [ -d ../dist/assets ]; then cp -r ../dist/assets assets; fi
             elif [ -d "../dist/$f" ]; then
               rm -rf "$f" && cp -r "../dist/$f" "$f"
             fi

@@ -22,9 +22,11 @@ You run the data of a company that cannot read its own data, and every exam idea
 | AWS SimuLearn | Simulated customer conversations, then labs | Yes, framed as consulting | Yes | No | AWS only |
 | Practice exam banks | Timed question sets | Indirectly | No | No | Yes, as questions |
 
-The gap Tycho fills: the exam rewards picking the right service under a constraint (cheapest that meets the deadline, least access that still runs). Labs teach clicking; quizzes teach recognising wording. Tycho trains the trade off itself, and checks it with a design space solver instead of an answer key: "2 of 108 designs pass all four checks, and one costs least" is a fact the game computes.
+The gap Tycho fills: the exam rewards picking the right service under a constraint (cheapest that meets the deadline, least access that still runs). Labs teach clicking; quizzes teach recognising wording. Tycho trains the trade off itself, and checks it with a design space solver instead of an answer key: "2 of 144 designs pass all four checks, and one costs least" is a fact the game computes.
 
 What it does not do: no real console, no typed SQL or IAM bindings. A player who finishes has practised design judgement, not operations. Labs (Google Skills) remain the complement.
+
+What a manager or trainer can read: every player has a record page ("Your record", on the Path and the ending), built only from the game's own log of play. It shows first-run accuracy per exam guide section (the answer given before the consequence was shown; replays do not count), clue points, first-launch scores and par per unit, change orders passed, recall accuracy on ideas that came back days later, and how often the player's "Sure" was right. It copies as text and prints to PDF. It says plainly what it is: recorded in the player's browser, a measure of design judgement, not a certificate, unofficial.
 
 ## Why it should work (logic model)
 

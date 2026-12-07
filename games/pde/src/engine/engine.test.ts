@@ -236,14 +236,28 @@ describe('maintain launch solver', () => {
 
 describe('design launch solver', () => {
   const dz = design.launch;
-  const DZ_PAR = { move: 'sts', sync: 'datastream', keys: 'cmek', pii: 'deid' };
+  const DZ_PAR = { move: 'sts', sync: 'dsflow', keys: 'cmek', pii: 'deid' };
 
-  it('enumerates 108 designs, 2 pass, and par is Storage Transfer over the Interconnect', () => {
+  it('enumerates 144 designs, 2 pass, and par is Storage Transfer over the Interconnect', () => {
     const sp = space(dz);
-    expect(sp.all.length).toBe(108);
+    expect(sp.all.length).toBe(144);
     expect(sp.best.length).toBe(2);
-    expect(sp.par).toBe(4480);
+    expect(sp.par).toBe(4730);
     expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([DZ_PAR]);
+  });
+
+  it('two parts decide together: Datastream straight into BigQuery leaves the live notes raw, whatever cleans the history', () => {
+    const sp = space(dz);
+    const s = score(dz, sp, { ...DZ_PAR, sync: 'datastream' });
+    expect(s.v.bill).toBeLessThan(sp.par);
+    expect(s.marks[3]).toBe(false);
+    expect(s.whys[3]).toMatch(/live notes/);
+    // The map blames the feed, not the cleaning step that did its own job.
+    const p = { ...DZ_PAR, sync: 'datastream' };
+    const sim = dz.sim(p, dz.judge(p));
+    const tone = (id: string) => sim.nodes.find(n => n.id === id)?.tone;
+    expect(tone('s')).toBe('bad');
+    expect(tone('a')).toBe('good');
   });
 
   it('cleaning at query time fails Theo: the raw card numbers are still stored', () => {
@@ -469,15 +483,16 @@ describe('exam pace (round 8)', () => {
 });
 
 describe('launch maps show failure on the map', () => {
-  for (const unit of course.units) {
-    it(`${unit.id}: a failing design shows red; one passing all four shows none`, () => {
-      const sp = space(unit.launch);
+  for (const unit of course.units) for (const c of [undefined, ...(unit.changes ?? [])]) {
+    const spec = c ? withChange(unit.launch, c) : unit.launch;
+    it(`${unit.id}${c ? ` after ${c.id}` : ''}: a failing design shows red; one passing all four shows none`, () => {
+      const sp = space(spec);
       for (const d of sp.all) {
-        const sim = unit.launch.sim(d.p, d.v);
+        const sim = spec.sim(d.p, d.v);
         const red = sim.nodes.some(n => n.tone === 'bad') || sim.edges.some(e => e.tone === 'bad');
         if (!d.v.job || !d.v.fast || !d.v.safe) expect(red, JSON.stringify(d.p)).toBe(true);
         // Over budget may show red on the part that costs too much; a design passing all four shows none.
-        else if (score(unit.launch, sp, d.p).passed === 4) expect(red, JSON.stringify(d.p)).toBe(false);
+        else if (score(spec, sp, d.p).passed === 4) expect(red, JSON.stringify(d.p)).toBe(false);
       }
     });
   }

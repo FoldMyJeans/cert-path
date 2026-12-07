@@ -124,15 +124,15 @@ const orchestrate: Idea = {
       correct: 'datafusion', why: 'Cloud Data Fusion builds pipelines visually from ready-made plugins and runs them on managed Spark. Airflow runs code someone writes; Dataform runs SQL someone writes.' },
   ],
   clue: {
-    scenario: 'Tycho Market\'s nightly stock refresh [[start]] and runs [[steps]] across Cloud Storage, Spark and BigQuery. Each [[waits]], and a supplier file [[random]]. The Spark step [[spark]].',
+    scenario: 'Tycho Bank\'s nightly statement run has [[steps]], across Cloud Storage, BigQuery and email. A card network\'s settlement file [[lands]]. Auditors [[rerun]]. One step [[spark]], and Priya [[lure]].',
     phrases: [
-      { id: 'steps', text: 'six steps', owner: 'job', why: 'Many steps across services: a pipeline to orchestrate, not one query.' },
-      { id: 'waits', text: 'step needs the one before it to succeed', owner: 'job', alt: 'dana', why: 'Dependencies between tasks are what a DAG describes.' },
-      { id: 'random', text: 'lands at a random time each night', owner: 'job', alt: 'dana', why: 'Fixed times cannot wait for it. A sensor can.' },
-      { id: 'start', text: 'starts at 1 am', owner: null, why: 'A start time is the easy part: Cloud Scheduler or a DAG\'s own schedule both handle it. Waiting on the file is the hard part.' },
-      { id: 'spark', text: 'runs on Managed Service for Apache Spark', owner: null, why: 'Airflow and Workflows can both start a Spark job, so where a step runs does not pick the orchestrator.' },
+      { id: 'steps', text: 'seven steps, each needing the one before', owner: 'job', why: 'Many steps across services, each waiting on the last: dependencies a DAG describes.' },
+      { id: 'lands', text: 'lands any time from midnight to 5 am', owner: 'dana', why: 'A fixed start time either waits too long or starts too early. The run must start on the file itself.' },
+      { id: 'rerun', text: 'must be able to rerun any past night', owner: 'job', why: 'Each DAG run covers one date, and past dates rerun by clearing or backfilling them.' },
+      { id: 'spark', text: 'runs on Managed Service for Apache Spark', owner: null, why: 'A DAG and Workflows can both start a job there, so where a step runs does not pick the orchestrator.' },
+      { id: 'lure', text: 'likes that Workflows costs nothing while idle', owner: null, why: 'True, and an Eventarc trigger could start Workflows when the file lands. But Workflows keeps no runs by date to rerun or backfill, and the auditors need that.' },
     ],
-    verdict: 'A DAG in Managed Service for Apache Airflow, with a sensor for the supplier file.',
+    verdict: 'A DAG in Managed Service for Apache Airflow, with a sensor for the settlement file.',
   },
 };
 
@@ -159,9 +159,6 @@ const capacity: Idea = {
       { id: 'batch', label: 'Run the invoice build at batch priority',
         consequence: 'Batch queries wait for idle slots. On busy nights there are none, so invoices finish later still.',
         sim: slots('One reservation', '500 slots', 'Invoice build', 'queued, done 10 am', 'bad', '80 analysts', 'busy all night', 'warn') },
-      { id: 'quota', label: 'A custom quota on the analysts\' query usage per day',
-        consequence: 'The quota caps bytes scanned on on-demand pricing. It does not share out slots in a reservation.',
-        sim: slots('One reservation', '500 slots', 'Invoice build', 'done 8:40 am', 'bad', '80 analysts', 'unchanged', 'warn') },
     ],
     correct: 'reservation',
     runnerUp: 'ondemand',
@@ -224,15 +221,15 @@ const capacity: Idea = {
       correct: 'enterprise', why: 'Editions set features, not only price. Standard edition has no BigQuery ML, BI Engine, CMEK or fine-grained security such as row-level access policies. Enterprise edition has them.' },
   ],
   clue: {
-    scenario: 'Tycho Bank\'s [[risk]]. It was [[tuned]] last month, and it shares a reservation with [[analysts]], who [[night]]. The bank [[edition]].',
+    scenario: 'Tycho Health\'s bed plan [[deadline]]. It shares one Enterprise edition reservation with [[night]]. Since last month\'s tuning it [[tuned]]. Finance [[fixed]], and the analysts [[lure]].',
     phrases: [
-      { id: 'risk', text: 'risk report must finish by 6 am', owner: 'dana', why: 'A deadline is what a reservation of its own protects.' },
-      { id: 'analysts', text: '60 analysts', owner: 'job', why: 'Other work in the same reservation competes for the slots.' },
-      { id: 'night', text: 'often run big queries overnight', owner: 'dana', alt: 'job', why: 'The competition lands right when the report runs.' },
-      { id: 'tuned', text: 'tuned to read half as much', owner: null, why: 'A lighter query still waits when the analysts hold every slot.' },
-      { id: 'edition', text: 'runs BigQuery Enterprise edition', owner: null, why: 'The edition sets features. Inside one shared reservation, the analysts still take the slots.' },
+      { id: 'deadline', text: 'must finish by 5 am for the ward rounds', owner: 'dana', why: 'A deadline is what a reservation of its own, with baseline slots, protects.' },
+      { id: 'night', text: '40 analysts who run heavy queries overnight', owner: 'job', why: 'Other work in the same reservation takes the slots right when the plan runs.' },
+      { id: 'fixed', text: 'needs the analysts\' bill to stay the same every month', owner: 'priya', why: 'On-demand bills by bytes scanned, so it moves every month. The analysts stay on a reservation with a fixed baseline.' },
+      { id: 'tuned', text: 'reads 40% less', owner: null, why: 'A lighter query still waits when the analysts hold every slot.' },
+      { id: 'lure', text: 'could move to on-demand in an afternoon', owner: null, why: 'Quick, and it would free the slots, but on-demand bills per TiB scanned, so their bill would swing every month.' },
     ],
-    verdict: 'A reservation of its own for the risk report, with a baseline, and the project assigned to it.',
+    verdict: 'A reservation of its own for the bed plan, with a baseline, and its project assigned to it.',
   },
 };
 
@@ -312,13 +309,12 @@ const monitor: Idea = {
       correct: 'drain', why: 'Drain stops reading and finishes processing buffered data before the job ends. Cancel stops at once and can lose data in flight.' },
   ],
   clue: {
-    scenario: 'Tycho Play\'s match stream [[stalls]] some nights, and [[nobody]]. Old messages [[lost]]. The pipeline [[logs]] and carries [[rate]].',
+    scenario: 'Tycho Retail\'s loyalty job reads receipts-sub and posts points to the loyalty app\'s API. When that API slows, the job [[noerror]]. Shoppers expect points before they leave the store, so on-call [[within]]. The job [[lure]], and receipts arrive at [[rate]].',
     phrases: [
-      { id: 'stalls', text: 'stalls without an error', owner: 'job', why: 'No error means no log line to alert on. Watch the backlog itself.' },
-      { id: 'nobody', text: 'nobody watches screens at 3 am', owner: 'dana', why: 'A dashboard needs a viewer. An alert finds one.' },
-      { id: 'lost', text: 'are lost after 7 days', owner: 'job', alt: 'dana', why: 'A stall must be caught long before retention runs out.' },
-      { id: 'logs', text: 'writes 50,000 log lines an hour', owner: null, why: 'Plenty of logs, but a stall writes no error for a log alert to catch.' },
-      { id: 'rate', text: '3,000 messages a second', owner: null, why: 'The rate sets how fast the backlog grows, not what to watch.' },
+      { id: 'noerror', text: 'falls behind without writing a single error', owner: 'job', why: 'No error means no log line to match. Watch the harm itself: the age of the oldest unacked receipt.' },
+      { id: 'within', text: 'must know within 10 minutes', owner: 'dana', why: 'Nobody watches a dashboard all day. An alerting policy finds someone.' },
+      { id: 'lure', text: 'already sends every error to Cloud Logging', owner: null, why: 'A log alert fires on a message in the logs. A slowdown writes none.' },
+      { id: 'rate', text: '400 a minute', owner: null, why: 'The rate sets how fast the backlog grows, not what to watch.' },
     ],
     verdict: 'An alerting policy on oldest unacked message age that notifies on-call.',
   },
@@ -391,15 +387,15 @@ const recover: Idea = {
       correct: 'promote', why: 'High availability covers a zone. For a region, promote a cross-region replica. Replication is asynchronous, so a little recent data can be lost.' },
   ],
   clue: {
-    scenario: 'At Tycho Market, [[yesterday]] an analyst [[overwrote]] the prices table. The dataset [[window]] and [[billing]]. The last table snapshot [[snapshot]].',
+    scenario: 'At Tycho Bank, a script ran [[when]] and set every credit limit to zero. The dataset [[window]] and [[billing]]. The bank [[keep]]. A table snapshot [[lure]].',
     phrases: [
-      { id: 'yesterday', text: 'yesterday afternoon', owner: 'job', why: 'Inside the time travel window: read the table as it was.' },
-      { id: 'overwrote', text: 'accidentally overwrote', owner: 'theo', alt: 'job', why: 'An overwrite is a change time travel can undo.' },
-      { id: 'window', text: 'keeps the default 7 day time travel window', owner: 'job', why: 'One day back is well within it.' },
+      { id: 'when', text: 'two days ago at 11 am', owner: 'job', why: 'Two days back is inside the window: read the table as it was a minute before the script.' },
+      { id: 'window', text: 'already keeps the default 7 day time travel window', owner: 'job', why: 'Seven days of history, so the moment before the script is still readable.' },
+      { id: 'keep', text: 'must lose none of the 9,000 limit changes made this week before the script', owner: 'job', why: 'Time travel returns the table as it was just before the script, so every change up to then stays.' },
       { id: 'billing', text: 'uses physical storage billing', owner: null, why: 'Physical billing charges for the bytes time travel keeps. It does not change what you can read back.' },
-      { id: 'snapshot', text: 'was taken 5 days ago', owner: null, why: 'Restoring it would lose 4 days of good changes. Time travel goes back to just before the overwrite.' },
+      { id: 'lure', text: 'from last Sunday sits ready', owner: null, why: 'Restoring it would undo this week\'s 9,000 good changes. Time travel goes back to just before the script.' },
     ],
-    verdict: 'Time travel: read the table as it was before the overwrite and write it back.',
+    verdict: 'Time travel: read the limits table as it was before the script and write it back.',
   },
 };
 

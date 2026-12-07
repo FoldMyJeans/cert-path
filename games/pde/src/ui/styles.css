@@ -58,10 +58,17 @@ h1:focus { outline: none; }
 /* Level and game layout: diagram left, play right */
 .play { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 480px); gap: clamp(16px, 2vw, 28px); align-items: start; }
 .play > .stage { position: sticky; top: 12px; }
+/* Launch: a short map sticks to the top while you pick, on a band of page colour so the rest scrolls under it cleanly. */
+.launchstage[data-stick='true'] { position: sticky; top: 0; z-index: 3; align-self: start; background: var(--page); padding: 8px 0; margin: -8px 0; }
+.launchstage[data-stick='true'] .diagram { box-shadow: 0 8px 16px -12px rgba(22, 24, 29, 0.25); }
 .play.homeplay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; min-height: 68vh; }
-.play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); }
+.play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); grid-template-areas: 'stage stage' 'brief main'; }
+.launchplay > .launchstage { grid-area: stage; }
+.launchplay > .launchbrief { grid-area: brief; }
+.launchplay > .launchmain { grid-area: main; }
 @media (max-width: 1023px) {
   .play, .play.launchplay, .play.homeplay { grid-template-columns: minmax(0, 1fr); }
+  .play.launchplay { grid-template-areas: 'brief' 'stage' 'main'; }
   .play.homeplay { min-height: 0; }
   .play > .stage { position: static; }
 }
@@ -127,13 +134,14 @@ svg[data-still] .node { transition: none; }
 .edge path.line { transition: stroke var(--t-quick); }
 /* The build moment (docs/motion.md): the solid outline draws over the dashed one, the link draws,
    packets arrive, then the part tints. Outline 600 ms, link at 500 ms, packets at 850 ms, tint at 900 ms. */
-.node.build .solid { stroke-dasharray: 100 100; animation: draw var(--t-focal) var(--ease-draw) both, tint var(--t-base) var(--ease-out) 900ms both; }
+.node.build .solid { stroke-dasharray: 100 100; animation: draw var(--t-focal) var(--ease-draw) both, tint var(--t-base) var(--ease-out) 850ms backwards; }
 .node.build rect.was { animation: fade var(--t-base) var(--ease-in) var(--t-focal) reverse both; }
 .edge.build { animation: none; }
 .edge.build path.line[pathLength] { stroke-dasharray: 100 100; animation: draw var(--t-base) var(--ease-draw) 500ms both; }
 .edge.build .packets { animation: fade var(--t-quick) var(--ease-out) 850ms both; }
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes tint { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+/* The tint: the new part glows blue as its first packets arrive, then settles to its own fill (no `to`, so it ends on the part's real colour). */
+@keyframes tint { from { fill: #fff; } }
 /* Reduced motion: the solid part crossfades over the dashed one, tint and readout arrive together. */
 [data-motion='reduced'] .node.build .solid { stroke-dasharray: none; animation: fade var(--t-base) linear both !important; animation-duration: var(--t-base) !important; }
 [data-motion='reduced'] .node.build rect.was { animation: fade var(--t-base) linear reverse both !important; animation-duration: var(--t-base) !important; }
@@ -199,7 +207,8 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 [data-motion='reduced'] *, [data-motion='reduced'] *::before, [data-motion='reduced'] *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 
 /* Glossary terms */
-.term { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+/* Inline term buttons keep the line's height but reach a 24 px target (WCAG 2.5.8) through vertical padding. */
+.term { font: inherit; color: inherit; background: none; border: 0; padding: 3px 0; margin: -3px 0; min-height: 24px; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
 .term[aria-expanded='true'] { text-decoration-style: solid; text-decoration-color: var(--blue); }
 .term:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
 .def { display: block; margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: var(--blue-surface, #EEF2FF); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; }
@@ -248,10 +257,22 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 
 /* Story: the clock on the Path, and the sign off at the end */
 .clock { margin: 6px 0 0; font-size: 15px; line-height: 22px; font-weight: 650; color: var(--body); }
-.signoff .sign { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); animation: rise var(--t-base) var(--ease-out) calc(400ms + var(--i) * 450ms) both; }
+.signoff .sign { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); animation: rise var(--t-base) var(--ease-out) calc(2600ms + var(--i) * 450ms) both; }
 .signoff .signed { align-self: center; font-size: 13px; font-weight: 800; color: var(--green-text); border: 1.5px solid var(--green); border-radius: 999px; padding: 2px 10px; }
-.signoff .closing { animation: rise var(--t-base) var(--ease-out) 1900ms both; }
-.builtgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.signoff .closing { animation: rise var(--t-base) var(--ease-out) 4100ms both; }
+/* The climax: the bank's conditions stamp Met one by one, then the old data centre powers down, then the sign off. */
+.conds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1023px) { .conds { grid-template-columns: repeat(2, minmax(0, 1fr)); } .conds .dark { grid-column: 1 / -1; } }
+.cond { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); animation: rise var(--t-base) var(--ease-out) calc(200ms + var(--i) * 350ms) both; }
+.cond .met { align-self: flex-start; margin-top: auto; font-size: 13px; font-weight: 800; color: var(--green-text); border: 2px solid var(--green); border-radius: 8px; padding: 1px 10px; transform: rotate(-4deg); animation: stamp 320ms var(--ease-out) calc(350ms + var(--i) * 350ms) both; }
+@keyframes stamp { from { opacity: 0; transform: rotate(-4deg) scale(1.8); } 70% { opacity: 1; transform: rotate(-4deg) scale(0.94); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+.cond.dark { background: var(--page); }
+.cond .rack { animation: dim 700ms var(--ease-in) 2000ms both; }
+.cond .led { animation: ledoff 1ms linear calc(1750ms + var(--k) * 90ms) both; }
+@keyframes dim { from { opacity: 1; } to { opacity: 0.35; } }
+@keyframes ledoff { to { fill: #3C4350; } }
+[data-motion='reduced'] .cond, [data-motion='reduced'] .cond .met, [data-motion='reduced'] .cond .rack, [data-motion='reduced'] .cond .led { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+.builtgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
 [data-motion='reduced'] .signoff .sign, [data-motion='reduced'] .signoff .closing { animation-delay: 0ms !important; }
 
 /* Self explanation box on a level's Done step */
@@ -264,3 +285,20 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .whynot summary { cursor: pointer; font-weight: 800; color: var(--blue-text); min-height: 24px; }
 .whynot summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 .whynot p { margin: 8px 0 0; color: var(--body); }
+
+/* Skip link: hidden until focused, then the first thing a keyboard user meets. */
+.skip { position: absolute; left: 12px; top: -48px; z-index: 50; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+/* Your record: plain tables a manager can read, and a print version without the game around it. */
+.tablescroll { overflow-x: auto; }
+.rtable { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.rtable th, .rtable td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.rtable thead th { border-top: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.rtable tbody th { font-weight: 650; min-width: 200px; }
+.rtable td .small { margin-left: 4px; }
+@media print {
+  .top, .skip, .noprint { display: none !important; }
+  body { background: #fff; }
+  .record .card { box-shadow: none; border: 1px solid #C9CFD8; break-inside: avoid; }
+}

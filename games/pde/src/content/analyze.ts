@@ -77,13 +77,13 @@ const matview: Idea = {
       correct: 'biengine', why: 'BI Engine holds the data in memory and speeds up most dashboard queries, whatever their shape. A materialized view helps one query shape.' },
   ],
   clue: {
-    scenario: 'Tycho Play\'s live leaderboard shows the all-time top score per country. [[viewers]] reload it all day, and [[arrive]]. It must [[fresh]]. The scores table is [[bydate]], and analysts [[nightly]].',
+    scenario: 'Tycho Play\'s live leaderboard shows the all-time top score per country. [[viewers]], and [[arrive]]. It must [[fresh]]. The scores table is [[bydate]], and analysts [[lure]].',
     phrases: [
-      { id: 'viewers', text: '50,000 players', owner: 'priya', why: 'The same query runs again and again. Reading a full table each time is what costs.' },
-      { id: 'arrive', text: 'new scores arrive every second', owner: 'job', alt: 'priya', why: 'The table always changes, so the cache never helps.' },
-      { id: 'fresh', text: 'never be more than a few minutes behind', owner: 'dana', why: 'That rules out an hourly table.' },
+      { id: 'viewers', text: '50,000 players reload it all day', owner: 'priya', why: 'The same query runs again and again. Reading the whole scores table each time is what costs.' },
+      { id: 'arrive', text: 'new scores arrive every second', owner: 'job', why: 'The table always changes, so the query cache never helps.' },
+      { id: 'fresh', text: 'never be more than 5 minutes behind', owner: 'dana', why: 'That rules out a table refilled every hour.' },
       { id: 'bydate', text: 'partitioned by day', owner: null, why: 'Partitions help a query that filters on a few days. An all-time top score still reads every day.' },
-      { id: 'nightly', text: 'already fill a daily summary table with a scheduled query', owner: null, why: 'That suits their daily summary. A table filled on a schedule is only as fresh as its last run.' },
+      { id: 'lure', text: 'already fill a daily summary table with a scheduled query', owner: null, why: 'That suits their daily summary. A table filled on a schedule is only as fresh as its last run.' },
     ],
     verdict: 'A materialized view of the top score per country.',
   },
@@ -111,9 +111,6 @@ const rowsec: Idea = {
       { id: 'rowpolicy', label: 'A row-level access policy for each shipper: shipper_id equals theirs',
         consequence: 'Every query a shipper runs returns only their rows, whatever SQL they write. One table, one policy per shipper.',
         sim: sim([n('t', 'parcels', '200 row policies', 'good'), n('r', 'Data Studio', 'as each viewer'), n('s', 'Each shipper', 'own rows', 'good')], [e('t', 'r', 2, 'good'), e('r', 's', 2, 'good')]) },
-      { id: 'mask', label: 'Dynamic data masking on the shipper_id column',
-        consequence: 'Masking swaps a column\'s values for stand-ins. Every shipper still sees every parcel, with shipper_id hashed.',
-        sim: sim([n('t', 'parcels'), n('r', 'Column masked', 'shipper_id'), n('s', 'Each shipper', 'sees all rows', 'bad')], [e('t', 'r', 2), e('r', 's', 2, 'bad')]) },
     ],
     correct: 'rowpolicy',
     runnerUp: 'authview',
@@ -176,15 +173,14 @@ const rowsec: Idea = {
       correct: 'biglake', why: 'BigLake tables delegate access through a connection, so users need rights on the table, not the bucket. That lets row-level and column-level security cover files in Cloud Storage, including Parquet and Iceberg.' },
   ],
   clue: {
-    scenario: 'Tycho Market opens its sales table to [[stores]]. Each [[ownrows]], and they [[sql]] in their own tools. The table [[size]] and [[eu]].',
+    scenario: 'Tycho Travel opens its bookings table to [[count]]. Each hotel [[ownrows]]. Hotel staff [[sql]]. The data team [[lure]].',
     phrases: [
-      { id: 'ownrows', text: 'store manager may see only their store\'s rows', owner: 'theo', why: 'Rows filtered by who is asking: a row-level access policy.' },
-      { id: 'sql', text: 'write their own SQL', owner: 'theo', alt: 'job', why: 'A filter in a dashboard would not protect anything. The table itself must filter.' },
-      { id: 'stores', text: '150 store managers', owner: 'job', why: 'Too many for a view each to be easy, and within the 400 policies a table can hold.' },
-      { id: 'size', text: 'holds 3 TB', owner: null, why: 'Size does not change who may see which rows.' },
-      { id: 'eu', text: 'is refreshed hourly', owner: null, why: 'How often it loads does not change who sees which rows.' },
+      { id: 'ownrows', text: 'must never see another hotel\'s bookings', owner: 'theo', why: 'Rows filtered by who is asking: a row-level access policy per hotel.' },
+      { id: 'sql', text: 'write their own SQL in their own tools', owner: 'job', why: 'A filter in a view guards only queries sent through the view. Here the table itself must filter.' },
+      { id: 'count', text: '300 partner hotels', owner: null, why: 'A table holds up to 400 row-level access policies, and one view could serve 300 too. The count does not choose.' },
+      { id: 'lure', text: 'must reload the table every hour', owner: null, why: 'How often the table loads does not change who sees which rows.' },
     ],
-    verdict: 'A row-level access policy per store on the sales table.',
+    verdict: 'A row-level access policy per hotel on the bookings table.',
   },
 };
 
@@ -255,15 +251,15 @@ const bqml: Idea = {
       correct: 'vector', why: 'Matching by meaning is a job for embeddings: AI.GENERATE_EMBEDDING turns each ticket into a vector, and VECTOR_SEARCH finds the closest. Handing those tickets to Gemini to write the reply is retrieval-augmented generation.' },
   ],
   clue: {
-    scenario: 'Tycho Bank wants to flag [[fraud]] as they come in. [[history]] sits in BigQuery, each marked fraud or not, and [[rare]]. The analysts [[sql]]. The bank\'s [[ds]].',
+    scenario: 'Tycho Media wants to flag subscribers likely to cancel within 30 days. [[history]], each marked stayed or cancelled, and [[rare]]. The analysts [[sql]], and the head of retention [[friday]]. The data science team [[lure]].',
     phrases: [
-      { id: 'fraud', text: 'card payments likely to be fraud', owner: 'job', why: 'A yes or no for each payment: a classification model, not a forecast.' },
-      { id: 'history', text: 'Five years of payments', owner: 'job', alt: 'priya', why: 'Labelled data already in BigQuery: train where it lives.' },
-      { id: 'sql', text: 'write SQL, not Python', owner: 'job', why: 'BigQuery ML is SQL. Custom training needs code.' },
-      { id: 'rare', text: 'only 1 in 500 is fraud', owner: null, why: 'BigQuery ML can give the rare fraud rows more weight with one training option. No custom code needed.' },
-      { id: 'ds', text: 'data science team trains its own models in Python on Agent Platform', owner: null, why: 'Their tools suit their work. This model\'s data and its analysts both live in SQL.' },
+      { id: 'history', text: 'Three years of subscribers already sit in BigQuery', owner: 'job', why: 'Labelled data already in BigQuery: train where it lives, with no export.' },
+      { id: 'sql', text: 'write SQL, not Python', owner: 'job', why: 'BigQuery ML trains and predicts in SQL. Custom training needs code.' },
+      { id: 'friday', text: 'wants the first flags by Friday', owner: 'dana', why: 'A built-in model trains in SQL within hours. Exporting the data and writing training code takes far longer.' },
+      { id: 'rare', text: 'only 1 in 20 cancels', owner: null, why: 'BigQuery ML can give the rare class more weight with one training option. No custom code needed.' },
+      { id: 'lure', text: 'trains its own PyTorch models on Agent Platform', owner: null, why: 'Their tools suit their work. This model\'s data and its analysts both live in SQL.' },
     ],
-    verdict: 'Logistic regression in BigQuery ML. ML.PREDICT flags each payment.',
+    verdict: 'Logistic regression in BigQuery ML. ML.PREDICT flags each subscriber.',
   },
 };
 
@@ -334,14 +330,13 @@ const sharing: Idea = {
       correct: 'subpays', why: 'In BigQuery sharing the publisher pays to store the data and the subscriber pays for the queries it runs.' },
   ],
   clue: {
-    scenario: 'Tycho Play sells match stats to [[studios]]. Each studio [[own]], and the stats [[current]]. [[noexport]]. The stats are [[size]], all in [[onedataset]].',
+    scenario: 'Tycho Market shares sales stats with [[outside]]. The stats [[current]], and [[noexport]]. Each brand\'s analysts [[lure]], and each brand [[pay]].',
     phrases: [
-      { id: 'studios', text: 'game studios outside Tycho', owner: 'theo', why: 'Other organizations: a listing, not a grant inside your own.' },
-      { id: 'current', text: 'must always be current', owner: 'dana', why: 'That rules out nightly copies.' },
-      { id: 'noexport', text: 'No studio may export them', owner: 'theo', why: 'A listing can set data egress restrictions that block copy and export. A grant cannot.' },
-      { id: 'own', text: 'queries from its own project', owner: null, why: 'True of every option. It does not decide.' },
-      { id: 'size', text: 'about 200 GB', owner: null, why: 'Size does not change how to share.' },
-      { id: 'onedataset', text: 'one dataset', owner: null, why: 'A grant and a listing can each cover one dataset, so this does not choose between them.' },
+      { id: 'outside', text: '12 supplier brands, each in its own organization', owner: 'job', why: 'The data goes to other organizations, so the controls must hold inside projects Tycho does not run.' },
+      { id: 'current', text: 'must be current to the minute', owner: 'dana', why: 'That rules out a copy on any schedule. A listing\'s linked dataset is always current.' },
+      { id: 'noexport', text: 'no brand may copy or export them', owner: 'theo', why: 'A listing can set data egress restrictions that block copy and export. A plain grant cannot.' },
+      { id: 'lure', text: 'already have Google accounts Tycho could grant roles to', owner: null, why: 'A grant of BigQuery Data Viewer would be live too, but nothing in it stops a brand copying the data out.' },
+      { id: 'pay', text: 'must pay for its own queries', owner: null, why: 'True of a listing and of a grant: queries bill the project that runs them. It does not choose.' },
     ],
     verdict: 'A BigQuery sharing listing with data egress restrictions.',
   },
@@ -360,14 +355,15 @@ function portalSim(p: Picks, v: Verdict | null): Sim {
   return {
     nodes: [
       n('t', 'parcels', 'scans every second'),
-      n('s', sv?.short ?? 'Dashboard data', sv ? (v && slowed ? 'speedup off: full reads' : `$${sv.cost.toLocaleString('en-US')} a month`) : 'not built', v ? (slowed ? 'bad' : p.serve === 'scheduled' ? 'warn' : 'good') : undefined, !sv),
+      n('s', sv?.short ?? 'Dashboard data', sv ? (v && slowed ? 'speedup off: full reads' : `$${sv.cost.toLocaleString('en-US')} a month`) : 'not built', v ? (slowed || p.serve === 'scheduled' ? 'warn' : 'good') : undefined, !sv),
       n('a', ac?.short ?? 'Who sees what', ac ? (cr ? cr.short : 'credentials?') : 'not set', ok(v?.safe), !ac),
       n('m', fl?.short ?? 'Late flags', fl ? `$${fl.cost} a month` : 'not built', ok(v ? v.job : undefined), !fl),
       n('r', 'Portal', v ? (v.lane === 'ok' ? 'own rows, live' : v.lane === 'leak' ? 'shows others\' rows' : v.lane === 'empty' ? 'shows nothing' : v.lane === 'stale' ? 'up to 1 h old' : 'no late flags') : 'waiting', ok(v ? v.lane === 'ok' : undefined)),
     ],
     edges: [
       e('t', 's', flow(true), v ? 'good' : 'idle'),
-      e('s', 'a', flow(true), v ? (slowed ? 'bad' : 'good') : 'idle'),
+      // Speedup off costs money, not correctness: amber, so red stays for a failed check.
+      e('s', 'a', flow(true), v ? (slowed ? 'warn' : 'good') : 'idle'),
       e('a', 'r', flow(true), v ? (v.safe ? 'good' : 'bad') : 'idle'),
       e('t', 'm', flow(!!v?.job), v ? (v.job ? 'good' : 'bad') : 'idle'),
       e('m', 'r', flow(!!v?.job), v ? (v.job ? 'good' : 'bad') : 'idle'),

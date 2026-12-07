@@ -120,6 +120,8 @@ export interface Level {
 export interface LaunchOption {
   id: string;
   name: string;
+  /** Shown in place of the dollar cost, when the cost sits in another part ("plus workers"). */
+  price?: string;
   short: string;
   desc: string;
   /** Monthly cost in dollars, shown on the running bill. */
@@ -151,6 +153,8 @@ export interface Verdict {
   safeWhy: string;
   /** Which chart row the design sits in, for units whose rows are not lateness. */
   lane?: string;
+  /** Per part (column key): did this part hold? The map tints each part from this, so a change order can move the blame. */
+  parts?: Record<string, boolean>;
 }
 
 export interface LaunchSpec {

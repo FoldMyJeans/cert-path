@@ -77,15 +77,15 @@ const partition: Idea = {
       correct: 'partdate', why: 'A table can have up to 10,000 partitions. Daily partitions cover over 27 years; hourly ones run out in about 14 months.' },
   ],
   clue: {
-    scenario: 'Tycho Bank keeps 3 years of card payments in BigQuery, about [[size]]. Every morning the fraud report [[yesterday]] and [[sorts]]. The table [[nopart]]. The report returns [[rows]].',
+    scenario: 'Tycho Play keeps 5 years of game events in one BigQuery table with no partitions, [[size]]. The weekly report [[filter]] and [[lure]], and it ends in [[limit]]. Finance [[cap]].',
     phrases: [
-      { id: 'yesterday', text: 'reads only yesterday\'s payments', owner: 'priya', alt: 'job', why: 'A filter on one date can skip every other day, once the table is split by date.' },
-      { id: 'nopart', text: 'has no partitions', owner: 'priya', why: 'With no partitions, every run reads all 3 years.' },
-      { id: 'size', text: '40 GB a day', owner: 'job', why: 'Each day is big enough to be its own partition. Under about 10 GB a day, clustering would fit better.' },
-      { id: 'sorts', text: 'sorts them by card number', owner: null, why: 'Sorting happens after the rows are read. Only a filter lets a layout skip data, and this filter is on date.' },
-      { id: 'rows', text: 'about 2,000 rows', owner: null, why: 'BigQuery bills the bytes a query reads, not the rows it returns.' },
+      { id: 'size', text: 'about 60 GB a day', owner: 'job', why: 'Each day is big enough to be its own partition. Under about 10 GB a day, clustering alone would fit better.' },
+      { id: 'filter', text: 'reads only the last 7 days', owner: 'job', why: 'A filter on date skips every other day, once the table is split by date.' },
+      { id: 'cap', text: 'caps each run at 1 TB read', owner: 'priya', why: 'Today each run reads all 5 years, about 110 TB. Seven daily partitions are about 420 GB, inside the cap.' },
+      { id: 'lure', text: 'must also filter on game_id', owner: null, why: 'Seven days already fit under the cap. Clustering by game_id could trim more, but the date decides.' },
+      { id: 'limit', text: 'LIMIT 100', owner: null, why: 'LIMIT trims the rows returned, not the bytes read.' },
     ],
-    verdict: 'Partition the payments table by payment date.',
+    verdict: 'Partition the events table by event date.',
   },
 };
 
@@ -146,15 +146,15 @@ const cluster: Idea = {
       correct: 'cluster', why: 'A table takes up to four clustering columns. Order matters: put the column queries filter on most first.' },
   ],
   clue: {
-    scenario: 'Tycho Bank\'s payments table is [[bydate]] and [[size]]. Card numbers [[integers]]. Fraud analysts [[onecard]], thousands of times a day, and their project [[ondemand]].',
+    scenario: 'Tycho Market\'s orders table [[bydate]], and grows 30 GB a day. Support agents [[onecust]]. Finance [[cap]]. The customer_id column [[lure]], and orders [[keep]].',
     phrases: [
-      { id: 'bydate', text: 'already partitioned by payment date', owner: 'job', why: 'Date holds the one partition column. Any more skipping has to happen inside each day.' },
-      { id: 'onecard', text: 'look up one card number on one day', owner: 'priya', alt: 'dana', why: 'Clustering on card number lets BigQuery skip blocks inside each day.' },
-      { id: 'size', text: 'gains 40 GB a day', owner: null, why: 'Size says partitioning was worth it. That is already done.' },
-      { id: 'integers', text: 'are stored as integers', owner: null, why: 'An integer column can be partitioned by ranges, but a table gets one partition column, and date already has it.' },
-      { id: 'ondemand', text: 'pays on-demand prices', owner: null, why: 'Clustering cuts what each lookup reads under any pricing. On-demand only makes the saving show on the bill.' },
+      { id: 'bydate', text: 'must stay partitioned by order date for the daily report', owner: 'job', why: 'A table has one partition column, and date keeps it. Any more skipping has to happen inside each day.' },
+      { id: 'onecust', text: 'look up one customer on one day, 8,000 times a day', owner: 'job', why: 'A filter on customer_id inside one day: clustering by customer_id lets BigQuery skip the blocks of every other customer.' },
+      { id: 'cap', text: 'wants each lookup to read a sliver of the day, not all 30 GB', owner: 'priya', why: 'Today each lookup reads the whole day. Clustered blocks cut that to the few that hold the customer.' },
+      { id: 'lure', text: 'is an integer', owner: null, why: 'An integer column can be partitioned by ranges, but a table gets one partition column, and the daily report needs date.' },
+      { id: 'keep', text: 'are kept 3 years', owner: null, why: 'Age sets an expiration, not how rows sit inside one day.' },
     ],
-    verdict: 'Keep the date partitions and cluster by card number.',
+    verdict: 'Keep the date partitions and cluster by customer_id.',
   },
 };
 
@@ -178,9 +178,6 @@ const lookups: Idea = {
       { id: 'spanner', label: 'Spanner',
         consequence: 'Checks are fast and it scales out. You pay for relational tables, joins and transactions that this page never uses.',
         sim: sim([n('sc', 'Scanners', '40M scans an hour'), n('db', 'Spanner', 'relational, unused', 'warn'), n('pg', 'Parcel page', 'under 10 ms', 'good')], [e('sc', 'db', 3), e('db', 'pg', 3, 'good')]) },
-      { id: 'cloudsql', label: 'Cloud SQL for PostgreSQL',
-        consequence: 'One primary takes every write and grows only by getting a bigger machine. At 40 million scans an hour it is near its limit.',
-        sim: sim([n('sc', 'Scanners', '40M scans an hour'), n('db', 'Cloud SQL', 'one primary, near limit', 'bad'), n('pg', 'Parcel page', 'at risk at peak', 'warn')], [e('sc', 'db', 3, 'bad'), e('db', 'pg', 2, 'warn')]) },
       { id: 'bigtable', label: 'Bigtable, row key starting with the parcel id',
         consequence: 'Each check reads the newest row under that parcel id in a few milliseconds. Adding nodes adds capacity for reads and writes.',
         sim: sim([n('sc', 'Scanners', '40M scans an hour'), n('db', 'Bigtable', 'key: parcel id', 'good'), n('pg', 'Parcel page', 'under 10 ms', 'good')], [e('sc', 'db', 3, 'good'), e('db', 'pg', 3, 'good')]) },
@@ -258,7 +255,7 @@ const lookups: Idea = {
       before: sim([n('app', 'Checkout', 'slowed', 'warn'), n('db', 'PostgreSQL orders', 'scans and sales', 'warn'), n('r', 'Sales reports', 'slow', 'warn')], [e('app', 'db', 2, 'warn'), e('db', 'r', 1, 'warn')]),
       options: [
         { id: 'cloudsql', label: 'A bigger Cloud SQL machine', consequence: 'Checkout and the big scans still share one database built for transactions. The reports still slow checkout, now at a higher price.', sim: sim([n('app', 'Checkout', 'still slowed', 'bad'), n('db', 'Cloud SQL', 'bigger, same fight', 'warn'), n('r', 'Sales reports', 'slow', 'warn')], [e('app', 'db', 2, 'bad'), e('db', 'r', 1, 'warn')]) },
-        { id: 'alloydb', label: 'AlloyDB for PostgreSQL, columnar engine on', consequence: 'The app moves as it is. The columnar engine answers the reports from memory on live orders, without slowing checkout.', sim: sim([n('app', 'Checkout', 'fast', 'good'), n('db', 'AlloyDB', 'columnar engine', 'good'), n('r', 'Sales reports', 'live, fast', 'good')], [e('app', 'db', 2, 'good'), e('db', 'r', 2, 'good')]) },
+        { id: 'alloydb', label: 'AlloyDB for PostgreSQL, columnar engine on', consequence: 'The app moves as it is. The columnar engine answers the reports from memory on live orders, and a read pool keeps them off the machine checkout uses.', sim: sim([n('app', 'Checkout', 'fast', 'good'), n('db', 'AlloyDB', 'columnar engine', 'good'), n('r', 'Sales reports', 'live, fast', 'good')], [e('app', 'db', 2, 'good'), e('db', 'r', 2, 'good')]) },
         { id: 'datastream', label: 'Datastream into BigQuery, reports run there', consequence: 'Fast reports, on a second copy fed by a second service. That is the system they did not want.', sim: sim([n('app', 'Checkout', 'fast', 'good'), n('db', 'Datastream to BigQuery', 'a second system', 'warn'), n('r', 'Sales reports', 'fast', 'good')], [e('app', 'db', 2), e('db', 'r', 2, 'warn')]) },
       ],
       correct: 'alloydb', why: 'AlloyDB is PostgreSQL-compatible, and its columnar engine runs analytics on live transactional data. Datastream into BigQuery fits when a second system is welcome.' },
@@ -273,13 +270,13 @@ const lookups: Idea = {
       correct: 'spanner', why: 'ACID means all or nothing: the coins leave only if the item arrives. Bigtable is atomic for one row only. Spanner keeps ACID across rows and servers, and scales out.' },
   ],
   clue: {
-    scenario: 'Tycho Play shows each player\'s latest score [[fast]] on their profile, to players [[countries]]. Scores arrive [[rate]]. [[nojoin]]. Season totals [[nightly]].',
+    scenario: 'Tycho Play shows each player\'s latest score on their profile [[fast]], to players [[countries]]. Scores arrive [[rate]]. [[nojoin]]. Season totals [[nightly]].',
     phrases: [
-      { id: 'fast', text: 'in under 10 ms', owner: 'dana', why: 'Single-digit milliseconds rules out BigQuery.' },
-      { id: 'rate', text: '200,000 a second', owner: 'job', why: 'Writes this fast need a store that scales out, not one primary.' },
-      { id: 'nojoin', text: 'Nothing is ever joined', owner: 'job', alt: 'priya', why: 'No relational queries, so Spanner\'s strengths would go unused.' },
-      { id: 'countries', text: 'in 40 countries', owner: null, why: 'Bigtable can replicate across regions too. Reach alone is no reason to pay for Spanner\'s transactions.' },
-      { id: 'nightly', text: 'are summed in BigQuery each night', owner: null, why: 'That nightly sum is a separate analytics job. The profile still needs one row back in milliseconds.' },
+      { id: 'fast', text: 'in under 10 ms', owner: 'dana', why: 'Single digit milliseconds rules out BigQuery and points to a key lookup store.' },
+      { id: 'rate', text: 'at 200,000 a second', owner: 'job', why: 'Writes this fast need a store that scales out. Bigtable adds nodes for capacity.' },
+      { id: 'nojoin', text: 'No read ever joins or spans two rows', owner: 'job', why: 'One key in, one row out. Spanner\'s strength is transactions across rows, and paying for it here buys nothing.' },
+      { id: 'countries', text: 'in 40 countries', owner: null, why: 'Global reach tempts toward Spanner, but nothing here is a transaction. Bigtable can replicate across regions too.' },
+      { id: 'nightly', text: 'must be summed in BigQuery each night', owner: null, why: 'That nightly sum is a separate analytics job. The profile still needs one row back in milliseconds.' },
     ],
     verdict: 'Bigtable, with the player id first in the row key.',
   },
@@ -308,9 +305,6 @@ const lifecycle: Idea = {
       { id: 'tableexp', label: 'Set pings to expire in 730 days',
         consequence: 'In 2 years the whole table is deleted, today\'s pings included. Table expiration beats partition expiration.',
         sim: sim([n('t', 'pings', 'whole table expires', 'bad'), n('r', 'Quarterly report', 'loses it all', 'bad'), n('o', 'Days past 2 years', 'still here', 'bad')], [e('t', 'r', 2, 'bad'), e('t', 'o', 1, 'bad')]) },
-      { id: 'leave', label: 'Leave it: old days already cost half',
-        consequence: 'Long-term storage pricing makes old days cheaper to keep. It never deletes them, so 26-month-old pings break Theo\'s policy.',
-        sim: sim([n('t', 'pings', 'long-term storage'), n('r', 'Quarterly report', 'last 12 months', 'good'), n('o', 'Days past 2 years', 'kept forever', 'bad')], [e('t', 'r', 2, 'good'), e('t', 'o', 1, 'bad')]) },
     ],
     correct: 'expire',
     runnerUp: 'coldline',
@@ -382,15 +376,14 @@ const lifecycle: Idea = {
       correct: 'lock', why: 'A bucket retention policy blocks deleting or replacing objects until they reach the retention period. Bucket Lock makes the policy permanent: it can be lengthened, never shortened or removed.' },
   ],
   clue: {
-    scenario: 'Tycho Market keeps orders in BigQuery, [[bydate]]. [[policy]]. The [[yearly]] compares this year with last. Old days [[longterm]], and [[region]].',
+    scenario: 'Tycho Retail keeps till receipts in BigQuery, partitioned by sale date. The legal policy: [[policy]]. The yearly report [[yearly]]. Days older than 2 years [[lure]], and they [[longterm]].',
     phrases: [
-      { id: 'policy', text: 'Legal says delete orders after 3 years', owner: 'theo', why: 'Partition expiration drops each partition at a set age. A fixed age limit enforces itself.' },
-      { id: 'bydate', text: 'partitioned by order date', owner: 'job', alt: 'theo', why: 'Daily partitions can each expire on their own date.' },
-      { id: 'yearly', text: 'yearly report', owner: 'job', why: 'Last year must stay queryable in BigQuery, so moving it out to files hurts.' },
-      { id: 'longterm', text: 'already bill at the long-term storage price', owner: null, why: 'Long-term storage makes old days cheaper to keep. It never deletes them.' },
-      { id: 'region', text: 'the dataset is in the EU', owner: null, why: 'Location does not change how expiration works.' },
+      { id: 'policy', text: 'delete each day 3 years after its date, with no exceptions', owner: 'theo', why: 'Partition expiration drops each daily partition at a set age, by itself, every day.' },
+      { id: 'yearly', text: 'must compare all 3 years in BigQuery', owner: 'job', why: 'Every day up to 3 years old must stay queryable in the table, so nothing moves out to files. The table itself must drop each day on time.' },
+      { id: 'lure', text: 'are read only by that report', owner: null, why: 'Rarely read data tempts toward Coldline, but this report reads it in BigQuery, and files in Coldline would need their own delete rule. The policy is about deleting on time.' },
+      { id: 'longterm', text: 'already bill at the long-term storage price', owner: null, why: 'Long-term storage roughly halves the price of old days. It never deletes them.' },
     ],
-    verdict: 'Partition expiration of 1,095 days on orders.',
+    verdict: 'Partition expiration of 1,095 days on the receipts table.',
   },
 };
 
@@ -403,8 +396,9 @@ function parcelSim(p: Picks, v: Verdict | null): Sim {
   const st = label('store', p.store);
   const old = label('old', p.old);
   const tone = (ok: boolean | undefined) => (v ? (ok ? 'good' as const : 'bad' as const) : undefined);
-  const lookupOk = v ? !['bq', 'bthot'].includes(p.store ?? '') : undefined;
-  const reportOk = v ? ['date', 'dateclust'].includes(p.layout ?? '') : undefined;
+  // The verdict says which part held, so a change order that moves the blame moves the red too.
+  const lookupOk = v ? (v.parts?.store ?? !['bq', 'bthot'].includes(p.store ?? '')) : undefined;
+  const reportOk = v ? (v.parts?.layout ?? ['date', 'dateclust'].includes(p.layout ?? '')) : undefined;
   const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
   return {
     nodes: [
@@ -602,7 +596,7 @@ const changes: ChangeOrder[] = [
       if (reportSlow) fastWhy += ' And the morning report reads every scan ever kept.';
       const fast = !lookupSlow && !reportSlow;
       const lane = lookupSlow && reportSlow ? 'both' : lookupSlow ? 'lookup' : reportSlow ? 'report' : 'ok';
-      return { ...v, fast, fastWhy, lane };
+      return { ...v, fast, fastWhy, lane, parts: { ...v.parts, store: !lookupSlow, layout: !reportSlow } };
     } },
 ];
 

@@ -81,6 +81,19 @@
         "--strictPort"
       ],
       "port": 5184
+    },
+    {
+      "name": "tycho-hub",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "hub",
+        "--port",
+        "5185",
+        "--strictPort"
+      ],
+      "port": 5185
     }
   ]
 }
