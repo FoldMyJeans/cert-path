@@ -26,6 +26,19 @@
         "--strictPort"
       ],
       "port": 5180
+    },
+    {
+      "name": "tycho-pmle",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "pmle",
+        "--port",
+        "5181",
+        "--strictPort"
+      ],
+      "port": 5181
     }
   ]
 }

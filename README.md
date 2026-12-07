@@ -1,11 +1,12 @@
 # Tycho
 
-Two free, separate learning games, one per Google Cloud data exam. Play either one first; neither needs the other.
+Three free, separate learning games, one per Google Cloud data or machine learning exam. Play either one first; neither needs the other.
 
 | Game | Folder | Play |
 |---|---|---|
 | Associate Data Practitioner | `games/adp` | https://foldmyjeans.github.io/tycho/adp/ (in progress) |
 | Professional Data Engineer | `games/pde` | https://foldmyjeans.github.io/tycho/pde/ |
+| Professional Machine Learning Engineer | `games/pmle` | https://foldmyjeans.github.io/tycho/pmle/ (in progress) |
 
 The landing page at https://foldmyjeans.github.io/tycho/ lets you pick one. Shared research and the quality bar are in `docs/` (see `docs/rubric.md`).
 
@@ -37,8 +38,8 @@ Known gaps:
 
 ```
 npm install
-npm run dev:pde     # or dev:adp
-npm test            # tests for both games
+npm run dev:pde     # or dev:adp, dev:pmle
+npm test            # tests for every game
 npm run build       # landing page plus every game, into dist/
 ```
 

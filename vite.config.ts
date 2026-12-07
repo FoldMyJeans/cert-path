@@ -2,12 +2,14 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 
-// Two separate games live in games/<id>. The Vite mode picks which one to serve or build:
-//   npm run dev:pde / build:pde  ->  games/pde, built to dist/pde
-//   npm run dev:adp / build:adp  ->  games/adp, built to dist/adp
+// Separate games live in games/<id>. The Vite mode picks which one to serve or build:
+//   npm run dev:pde  / build:pde   ->  games/pde,  built to dist/pde
+//   npm run dev:adp  / build:adp   ->  games/adp,  built to dist/adp
+//   npm run dev:pmle / build:pmle  ->  games/pmle, built to dist/pmle
 // The landing page (site/) is copied to the dist root by scripts/build-site.mjs.
 export default defineConfig(({ mode }) => {
-const game = mode === 'adp' ? 'adp' : 'pde';
+const GAMES = ['pde', 'adp', 'pmle'];
+const game = GAMES.includes(mode) ? mode : 'pde';
 return {
   root: resolve(__dirname, 'games', game),
   // base './' so each built game works from any folder, including an artifact host.
