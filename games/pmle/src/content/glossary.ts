@@ -32,7 +32,7 @@ export const glossary: Record<string, string> = Object.fromEntries(Object.entrie
 export const namedAt: Record<string, string> = Object.fromEntries(Object.entries(terms).map(([k, [, at]]) => [k, at]));
 
 const keys = Object.keys(glossary).sort((a, b) => b.length - a.length);
-const esc = (k: string) => k.replace(/[.*+?^${}()|[\]\/]/g, '\$&');
+const esc = (k: string) => k.replace(/[.*+?^${}()|[\]\/]/g, '\\$&');
 // Inside a template literal a lone backslash is dropped, so \w must be written \w to reach the RegExp.
 export const termPattern = new RegExp(`(?<![\\w-])(${keys.map(esc).join('|')})(?![\\w-])`, 'gi');
 export function define(word: string): string | undefined {

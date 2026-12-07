@@ -26,4 +26,7 @@ export const termsServe: Record<string, [string, string]> = {
   'quantization': ['Storing a model\'s numbers with fewer bits, like 8 instead of 32: smaller and faster, a little less exact.', 'serve-7'],
   'distillation': ['Training a small student model to copy a big teacher model\'s answers.', 'serve-7'],
   'edge': ['Running the model on the device itself, such as a phone or scanner, with no network needed.', 'serve-7'],
+  'Docker': ['A tool that packs code and everything it needs into a container that runs the same anywhere.', 'serve-2'],
+  'XGBoost': ['A popular open source library for boosted trees.', 'serve-2'],
+  'replicas': ['Copies of the model on separate machines behind one endpoint. Each one is billed while it runs.', 'serve-6'],
 };

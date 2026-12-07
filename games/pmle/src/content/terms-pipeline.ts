@@ -1,6 +1,6 @@
 // Terms this unit names first: term to [plain definition, level id].
 export const termsPipeline: Record<string, [string, string]> = {
-  'pipeline': ['A set of steps, such as pull, train, evaluate and score, that run in order as one job, the same way every time.', 'pipeline-1'],
+  'pipeline': ['A set of steps, such as pull, train, evaluate and score, that run in order as one job, the same way every time.', 'data-3'],
   'Agent Platform Pipelines': ['Agent Platform\'s serverless service for running ML pipelines, recording every input and output of each run.', 'pipeline-1'],
   'Kubeflow Pipelines SDK': ['The Python library most Agent Platform pipelines are written in. Each step becomes a component.', 'pipeline-1'],
   'component': ['One step of a pipeline, packed in a container with its inputs and outputs named.', 'pipeline-1'],
@@ -17,11 +17,11 @@ export const termsPipeline: Record<string, [string, string]> = {
   'Google Cloud Pipeline Components': ['Prebuilt pipeline steps from Google for training, uploading and deploying models.', 'pipeline-2'],
   'data validation': ['A pipeline step that compares new rows with the training data, columns, ranges and missing values, and stops the run if they break.', 'pipeline-3'],
   'evaluation gate': ['A pipeline step that deploys a new model only if it beats the current one on the same held back rows.', 'pipeline-3'],
-  'champion': ['The model version in production now, which a new version must beat.', 'pipeline-3'],
+  'champion': ['The model version in production now, which a new version must beat.', 'serve-3'],
   'schema': ['The columns a table should have, with their names and types.', 'pipeline-3'],
   'training-serving skew': ['The same input turned into different feature values in training and at prediction, so the live model sees numbers it never learned.', 'pipeline-4'],
   'feature table': ['A table that holds one definition of each feature value, read by training and serving alike.', 'pipeline-4'],
-  'drift': ['Live inputs moving away from what they were, such as baskets growing in the holidays.', 'pipeline-5'],
+  'drift': ['Live inputs moving away from what they were, such as baskets growing in the holidays.', 'pipeline-3'],
   'Pub/Sub': ['Google Cloud\'s message service: one system publishes a message, another reacts to it.', 'pipeline-5'],
   'CI': ['Continuous integration: every code change is tested and built automatically.', 'pipeline-6'],
   'CD': ['Continuous delivery: the tested pipeline is deployed automatically, to test before production.', 'pipeline-6'],

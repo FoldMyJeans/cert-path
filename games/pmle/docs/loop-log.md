@@ -55,3 +55,11 @@ Judges: Opus (learning and exam readiness), Fable (game design, product and visu
 - Clue feedback in plain sentences: "“$1” decides it. It belongs to Oskar: what it costs. You found it, and gave it to the ticket." Header: "Owners right: 1 of 3".
 - The coach box is hidden from signed out players. Tour slider has a name. Reviewer nits from loop 4: dead guards gone, a hand built cycle is now a layout test case.
 - Checked in the frozen preview: lowcode-2 wrong pick shows recall red and precision green; the clue feedback above.
+
+## Loop 6: every word defined where it first appears
+- 38 new glossary terms, each tappable from the level that first uses it: SQL, BigQuery, CREATE MODEL, logistic and linear regression, k-means, ARIMA_PLUS, forecast, cutoff, false alarm, accuracy, ML.EVALUATE, ML.ROC_CURVE, ROC AUC, ML.PREDICT, API, Cloud Storage, PyTorch, Gemini, tokens, leakage, scikit-learn, epochs, CSV, TensorFlow, Docker, XGBoost, replicas, skew, ML.EXPLAIN_PREDICT, ML.GLOBAL_EXPLAIN, Tree SHAP and more.
+- Nine terms were defined later than first used (class weights at data-2 but used in lowcode-2; drift, champion, pipeline, CMEK, GPUs, boosted trees, time split, token); each now names its first level. "token" carries both senses (Gemini billing, de-identified id).
+- The glossary pattern did not escape dots (its escape string dropped the backslash), so "ML.EVALUATE" could match other text; fixed.
+- New test, engine/jargon.test.ts: no term named after its first use; a list of beginner hard words must be defined wherever a level uses them; every code name (ML.X, ARIMA_PLUS) must be defined.
+- Reviewer nits on loop 5: tile tones use exact ratios like the grid beside them; the tile test asserts how many tiles it really compared; the coach box checks for a signed in user, not a status.
+- Checked in the frozen preview: level 1 shows BigQuery, SQL, CREATE MODEL, ARIMA_PLUS, logistic regression and k-means as tappable terms.

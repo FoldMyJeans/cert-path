@@ -1,6 +1,6 @@
 // Terms this unit names first: term to [plain definition, level id].
 export const termsTrain: Record<string, [string, string]> = {
-  'boosted trees': ['Many small decision trees, each fixing the last one\'s mistakes. Strong on rows and columns.', 'train-1'],
+  'boosted trees': ['Many small decision trees, each fixing the last one\'s mistakes. Strong on rows and columns.', 'data-6'],
   'deep network': ['A model of many layers of simple units. It learns its own features from images, text or very wide data.', 'train-1'],
   'DNN': ['Deep neural network: a deep network.', 'train-1'],
   'large language model': ['A huge network trained on text that reads and writes language from a prompt. Gemini is one.', 'train-1'],
@@ -20,7 +20,7 @@ export const termsTrain: Record<string, [string, string]> = {
   'grid search': ['Trying every combination of a fixed list of settings, once each.', 'train-3'],
   'Vizier': ['Agent Platform Vizier: Google\'s optimization service behind hyperparameter tuning.', 'train-3'],
   'GPU': ['A chip with thousands of small cores for the matrix math networks run on.', 'train-4'],
-  'GPUs': ['Chips with thousands of small cores for the matrix math networks run on.', 'train-4'],
+  'GPUs': ['Chips with thousands of small cores for the matrix math networks run on.', 'train-2'],
   'TFRecord': ['A file format that stores training rows as compact records, fast to read in parallel.', 'train-4'],
   'prefetch': ['Load the next batch while the chips work on this one, so they never wait.', 'train-4'],
   'NaN': ['Not a number: what a value becomes after a division by zero or an overflow. It spreads through the loss.', 'train-4'],
@@ -49,4 +49,7 @@ export const termsTrain: Record<string, [string, string]> = {
   'LoRA': ['Low-Rank Adaptation: a common parameter-efficient way to tune an open model.', 'train-8'],
   'QLoRA': ['LoRA on a compressed base model. Far less GPU memory, a little slower.', 'train-8'],
   'full fine-tuning': ['Tuning every weight of a model. Most compute to tune and to serve.', 'train-8'],
+  'epochs': ['Passes over all the training rows. Each pass is one epoch.', 'train-2'],
+  'CSV': ['A plain text table: one row per line, commas between the columns.', 'train-4'],
+  'TensorFlow': ['Google\'s open source library for building and training neural networks.', 'train-6'],
 };

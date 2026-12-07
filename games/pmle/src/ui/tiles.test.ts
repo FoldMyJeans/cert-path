@@ -12,6 +12,7 @@ it('metric tiles are toned by their own number against their own target', () => 
   };
   for (const u of course.units) { walk(u, u.id); for (const d of enumerate(u.launch)) walk(u.launch.sim(d.p, d.v), `${u.id}.launch`); }
   const seen = new Set<string>();
+  let checked = 0;
   for (const { where, t } of tiles) {
     if (!t.target || !t.tone) continue;
     const tg: string = t.target; if (/^(under|over|about|none)/.test(t.value)) continue; const v = num(t.value); if (!v) continue;
@@ -21,10 +22,11 @@ it('metric tiles are toned by their own number against their own target', () => 
     else if ((m = tg.match(/^(.*?) or (?:less|fewer)$/)) || (m = tg.match(/^at most (.*)$/))) { tn = num(m[1]); if (tn) ok = v.n <= tn.n; }
     if (ok === null || !tn) continue;
     if (tn.u && v.u && tn.u !== v.u && !(tn.u === 'in' || v.u === 'in')) continue;
+    checked++;
     const bad = ok ? t.tone === 'bad' : t.tone === 'good';
     const key = `${where.split('.').slice(0, 3).join('.')} | ${t.label}: ${t.value} vs ${tg} tone ${t.tone}`;
     if (bad) seen.add(key);
   }
-  expect(tiles.length).toBeGreaterThan(1000);
+  expect(checked).toBeGreaterThan(500);
   expect([...seen]).toEqual([]);
 });

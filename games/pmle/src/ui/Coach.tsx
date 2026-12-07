@@ -11,9 +11,9 @@ export const coach = createCoach();
 export function CoachWhy({ facts, situation, picked, right }: { facts: string[]; situation: string; picked: string; right: string }) {
   const { state, run } = useCoachRequest<string>();
   const [, redraw] = useState(0);
-  const { status } = useCloud(cloud);
+  const { status, user } = useCloud(cloud);
   // Signed in players only: a signed out player never sees the box, so the moment after a miss stays about the miss.
-  if (!coach.enabled || status === 'off' || status === 'signed-out' || status === 'signing-in' || status === 'popup-blocked') return null;
+  if (!coach.enabled || status === 'off' || !user) return null;
   const consent = coach.consented(); // read each render, so turning the coach off in Settings takes effect here too
   const ask = () => run(() => coach.why({ facts, situation, picked, right, persona: { name: 'Mirae', role: 'research scientist', wants: 'right on data it never saw' } }));
   return (

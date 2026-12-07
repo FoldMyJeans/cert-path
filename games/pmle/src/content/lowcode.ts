@@ -21,8 +21,9 @@ const rates = (caught: number, alarms: number, tone?: Tone) => {
   // Each tile is toned by its own number against its own target, so a passing number never shows red.
   const recall = Math.round(caught / 4), precision = Math.round((100 * caught) / (caught + alarms));
   const own = (ok: boolean): Tone | undefined => (tone === undefined || tone === 'idle' ? tone : ok ? 'good' : 'bad');
-  return tiles(tile('Returns caught (recall)', `${recall} in 100`, own(recall >= 70), '70 or more'),
-    tile('Flags that were real (precision)', `${precision} in 100`, own(precision >= 30), '30 or more'));
+  // Tones use the exact ratios, as the grid beside them does; the rounded numbers are for display only.
+  return tiles(tile('Returns caught (recall)', `${recall} in 100`, own(caught >= 280), '70 or more'),
+    tile('Flags that were real (precision)', `${precision} in 100`, own(caught / (caught + alarms) >= 0.3), '30 or more'));
 };
 const bill = (label: string, value: string, tone?: Tone, target?: string) => tiles(tile(label, value, tone, target));
 const ORDER_COLS = ['order', 'price', 'size', 'category', 'past returns', 'returned?'];
