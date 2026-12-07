@@ -94,7 +94,7 @@ const scheduleSql: Idea = {
       correct: 'schedq', why: 'Same shape as the station counts: one statement, a fixed time, nothing to wait for. A scheduled query.' },
   ],
   clue: {
-    scenario: 'Bea wants a weekly table of rental income per district, built from [[one]] over last week\'s rentals and ready [[mon]]. The rentals table holds [[rows]]. She will not pay for [[server]]. Her report goes to [[bank]].',
+    scenario: 'The finance office needs a weekly table of rental income per district, built from [[one]] over last week\'s rentals and ready [[mon]]. The rentals table holds [[rows]]. The budget does not cover [[server]]. The report goes to [[bank]].',
     phrases: [
       { id: 'one', text: 'one SQL statement', owner: 'nell', why: 'One statement needs nothing to put steps in order. BigQuery can run it on a schedule by itself.' },
       { id: 'mon', text: 'every Monday by 7:00', owner: 'gus', why: 'A fixed time with nothing to wait for. A clock is enough.' },
@@ -194,7 +194,7 @@ const fileEvent: Idea = {
       correct: 'event', why: 'An unannounced file in your own bucket is exactly what an event trigger is for.' },
   ],
   clue: {
-    scenario: 'The member app exports sign ups to the bucket members-in [[when]]. Each export is [[size]]. Gus wants new members able to ride [[fast]]. Nell wants [[nocheck]]. The app team [[team]].',
+    scenario: 'The member app exports sign ups to the bucket members-in [[when]]. Each export is [[size]]. New members must be able to ride [[fast]], with [[nocheck]]. The app team [[team]].',
     phrases: [
       { id: 'when', text: 'whenever its own nightly job finishes', owner: 'ines', alt: 'gus', why: 'No fixed time, so any clock guesses. Load before it lands and the count is wrong.' },
       { id: 'fast', text: 'within minutes of the file landing', owner: 'gus', why: 'The landing itself must start the load.' },
@@ -302,7 +302,7 @@ const sqlHome: Idea = {
       correct: 'dataflow', why: 'Load first and clean inside means the numbers are stored first. When something must never land, clean it on the way in: that is ETL, and Dataflow does it.' },
   ],
   clue: {
-    scenario: 'The revenue report is [[five]], each built on the last, over tables [[inbq]]. It runs [[nightly]]. Bea\'s team knows SQL, but [[nobeam]]. The report goes to [[board]].',
+    scenario: 'The revenue report is [[five]], each built on the last, over tables [[inbq]]. It runs [[nightly]]. The finance team knows SQL, but [[nobeam]]. The report goes to [[board]].',
     phrases: [
       { id: 'five', text: 'five SQL steps', owner: 'ines', why: 'Steps that build on each other must run in order, or a step reads a half built table.' },
       { id: 'inbq', text: 'already in BigQuery', owner: 'bea', why: 'Nothing needs to leave BigQuery, so nothing should pay to move it out and back.' },
@@ -408,7 +408,7 @@ const stepsOrder: Idea = {
       correct: 'airflow', why: 'Many batch pipelines in Python, with backfills and reruns: the case Managed Airflow is built for. One environment replaces twelve.' },
   ],
   clue: {
-    scenario: 'When a rider reports a broken bike, [[three]]: book the workshop, tell the nearest van, text the rider. Reports come [[day]]. Bea wants to [[pay]]. Nell wants [[nopy]]. The workshop system is [[old]].',
+    scenario: 'When a rider reports a broken bike, [[three]]: book the workshop, tell the nearest van, text the rider. Reports come [[day]]. The budget says [[pay]], and the office wants [[nopy]]. The workshop system is [[old]].',
     phrases: [
       { id: 'three', text: 'three calls must happen in order', owner: 'ines', why: 'Steps in order need something that runs them in order and stops on a failure.' },
       { id: 'pay', text: 'pay only when a report comes in', owner: 'bea', why: 'An Airflow environment bills between reports. Workflows bills per step run.' },
@@ -516,7 +516,7 @@ const somebodyHears: Idea = {
       correct: 'channel', why: 'The policy was right; the channel was wrong. A policy can notify several channels, and Google suggests pairing SMS with another one.' },
   ],
   clue: {
-    scenario: 'The weekly parts order [[fails]] about once a month. When it does, the workshop [[short]]. Bea wants [[told]]. The error [[logged]] each time. The order is [[size]].',
+    scenario: 'The weekly parts order [[fails]] about once a month. When it does, the workshop [[short]]. What is needed: [[told]]. The error [[logged]] each time. The order is [[size]].',
     phrases: [
       { id: 'fails', text: 'fails quietly', owner: 'nell', why: 'Quiet is the problem. Nothing reaches a person.' },
       { id: 'told', text: 'the workshop lead texted the night it happens', owner: 'gus', why: 'A person and a time: an alerting policy with an SMS channel.' },
@@ -532,9 +532,25 @@ const somebodyHears: Idea = {
 
 // Game prices, monthly, scaled for Tycho Bikes. Real prices depend on usage and region.
 // Run times are game numbers: the last file lands as late as 4:10; the counts take 22 minutes in BigQuery.
-const START_AT: Record<string, number> = { clock2: 120, event: 250, poll: 255, clock445: 285 };
-const RUN_MIN: Record<string, number> = { dataform: 22, dataflow: 30, fusion: 32 };
+// Data Fusion's Basic edition bills its instance by the hour all month, and the Spark cluster for each run on top
+// (cloud.google.com/data-fusion/pricing), so it sits above an Airflow environment here.
+const START_AT: Record<string, number> = { clock2: 120, event: 250, sensor: 255, clock445: 285 };
+const RUN_MIN: Record<string, number> = { dataform: 22, bqsteps: 22, dataflow: 30, fusion: 32 };
 const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+
+// The coupling, two ways.
+// 1. What starts it must be able to start the steps tool. Eventarc delivers to Workflows, Cloud Run functions,
+//    Cloud Run services and GKE (C7, C10); it has no Airflow destination, and Google's own guide puts a Cloud Run
+//    function in between to start a DAG (docs.cloud.google.com/composer/docs/composer-3/triggering-with-gcf).
+//    An Airflow sensor is a task inside a DAG, so it starts nothing outside Airflow.
+// 2. Who reruns one failed SQL step. Dataform reruns one action and the ones after it under any steps tool (C14).
+//    SQL run as steps inside the tool itself: Airflow clears the failed task, but Workflows has no restart from a
+//    failed step; a new execution starts at the top (docs.cloud.google.com/workflows/docs/reference/executions/rest/v1/projects.locations.workflows.executions).
+// Three designs pass: Eventarc, Workflows and Dataform (par), or an Airflow sensor and DAG with either kind of SQL step.
+const STARTS: Record<string, string[]> = { event: ['workflows', 'script'], sensor: ['airflow'] };
+/** What starts it can start the steps tool. Clocks start anything; the steps tool's own clocks need no start. */
+const linked = (p: Picks) => p.order === 'timers' || !p.start || !p.order || !STARTS[p.start] || STARTS[p.start].includes(p.order);
+const TOOL: Record<string, string> = { workflows: 'a workflow', script: 'a Cloud Run function', airflow: 'an Airflow DAG' };
 
 function timing(p: Picks): { ready: string; complete: boolean; onTime: boolean } {
   if (p.order === 'timers') return { ready: '4:30', complete: false, onTime: true };
@@ -543,16 +559,23 @@ function timing(p: Picks): { ready: string; complete: boolean; onTime: boolean }
   return { ready: hm(end), complete: p.start !== 'clock2', onTime: end < 300 };
 }
 
+const AIRFLOW_TIP = 'An Airflow environment is billed all month for three steps. Eventarc can start a workflow for $2.';
+
 function nellMark(p: Picks, big: boolean): Mark {
-  if (p.order === 'timers') return { ok: false, why: 'Separate clocks for each step, and none of them knows whether the step before it worked.' };
-  if (p.order === 'script') return { ok: false, why: 'Every step lives in one function\'s code. When step 2 breaks at 3:00, someone has to read that code to rerun it.' };
-  if (p.order === 'airflow' && !big) return { ok: false, why: 'An Airflow environment billed all month and a Python DAG, for three steps a night. More parts than the job.' };
-  if (p.order === 'workflows' && big) return { ok: false, why: 'Thirty steps and rebuilds of past nights: Workflows has no backfill, so each past night is a run someone starts and checks by hand.' };
-  if (p.transform === 'dataflow') return { ok: false, why: 'The counts are SQL. As Beam code in Dataflow, they need someone who writes Beam, and Nell does not.' };
-  if (p.tell === 'logs') return { ok: false, why: 'The error waits in Cloud Logging until someone reads it. Nobody is told at 3:00.' };
-  if (p.tell === 'deadletter') return { ok: false, why: 'A dead-letter topic parks messages Pub/Sub could not deliver. It tells nobody, and a failed step is not one of those messages.' };
-  const how = p.order === 'airflow' ? 'clears the failed task in Airflow' : p.transform === 'fusion' ? 'reruns the pipeline from Data Fusion' : 'reruns the failed Dataform step and the ones after it';
-  return { ok: true, why: `Four managed parts and no code to babysit. Her phone buzzes on a failure, and she ${how} herself.` };
+  // Every reason Nell fails, as short sentences.
+  const chores: string[] = [];
+  if (p.order === 'timers') chores.push('Separate clocks for each step, and none of them knows whether the step before it worked.');
+  if (p.order === 'script') chores.push('Every step lives in one function\'s code. To rerun step 2, someone has to read that code.');
+  if (p.order === 'workflows' && big) chores.push('Workflows has no backfill, so each past night is a run someone starts and checks by hand.');
+  if (p.transform === 'dataflow') chores.push('The counts are SQL. As Beam code in Dataflow, they need someone who writes Beam.');
+  if (p.transform === 'bqsteps' && p.order === 'workflows') chores.push('Workflows cannot restart from a failed step. Each rerun starts at the top: the load and all four counts again.');
+  if (p.tell === 'logs') chores.push('The error waits in Cloud Logging until someone reads it. Nobody is told at 3:00.');
+  if (p.tell === 'deadletter') chores.push('A dead-letter topic parks Pub/Sub messages that could not be delivered. It tells nobody, and a failed step is not one of them.');
+  if (chores.length) return { ok: false, why: chores.join(' ') };
+  const how = p.transform === 'dataform' ? 'reruns the failed Dataform step and the ones after it'
+    : p.order === 'airflow' ? 'clears the failed task in Airflow' : 'reruns the pipeline from Data Fusion';
+  const what = p.order === 'airflow' && !big ? 'A whole Airflow environment for three steps, but nothing to babysit.' : 'Managed parts and nothing to babysit.';
+  return { ok: true, why: `${what} Her phone buzzes on a failure, and she ${how} herself.` };
 }
 
 const launch: LaunchSpec = {
@@ -560,25 +583,27 @@ const launch: LaunchSpec = {
   checks: {
     ines: 'For the record: every step runs in order, and only on the whole night\'s files.',
     gus: 'Plan on the tablets before 5:00. Every night, the late file nights too.',
-    nell: 'Fewest parts. A phone buzzes when it breaks, I rerun the failed step myself, and nothing needs code or a server I have to babysit.',
-    bea: 'Under $100 a month, in game prices. An eighth of a bike.',
+    nell: 'Fewest parts. A phone buzzes when it breaks, I rerun just the failed step myself, and nothing needs code or a server I have to babysit.',
+    bea: 'Under $400 a month, in game prices. Half a bike.',
   },
-  budget: 100,
+  budget: 400,
+  // Option order is fixed so the canvas does not jump, and set so neither first nor last is a winning habit.
   columns: [
     { key: 'start', title: 'What starts it', options: [
-      { id: 'clock2', name: 'Cloud Scheduler at 2:00', short: 'Clock at 2:00', desc: 'Starts the run at 2:00 every night.', cost: 1, managed: 2 },
-      { id: 'event', name: 'Eventarc on every file, with a first step that counts them', short: 'Each file, all in', desc: 'Each file that lands starts the run. Its first step stops at once unless every file is in, so the last file\'s run goes on.', cost: 2, managed: 3 },
-      { id: 'poll', name: 'Cloud Scheduler every 5 minutes from 1:00', short: 'Check every 5 min', desc: 'Starts the run every 5 minutes; it stops at once unless every file is in.', cost: 6, managed: 1 },
-      { id: 'clock445', name: 'Cloud Scheduler at 4:45', short: 'Clock at 4:45', desc: 'Starts after the latest file has ever landed.', cost: 1, managed: 2 } ] },
+      { id: 'clock2', name: 'A clock at 2:00', short: 'Clock at 2:00', desc: 'Cloud Scheduler, or the DAG\'s own schedule in Airflow, starts the run at 2:00 every night.', cost: 1, managed: 2 },
+      { id: 'event', name: 'Eventarc on every file, with a first step that counts them', short: 'Each file, all in', desc: 'Each file that lands sends an event. Eventarc hands it to a service that listens for events, such as a workflow or a Cloud Run function, and that run\'s first step stops at once unless every file is in.', cost: 2, managed: 3 },
+      { id: 'sensor', name: 'An Airflow sensor from 1:00', short: 'Airflow sensor', desc: 'The DAG starts at 1:00 on its own schedule. Its first task checks every 5 minutes and lets the next task go once every file is in.', cost: 0, managed: 2 },
+      { id: 'clock445', name: 'A clock at 4:45', short: 'Clock at 4:45', desc: 'Cloud Scheduler, or the DAG\'s own schedule, starts the run after the latest file has ever landed.', cost: 1, managed: 2 } ] },
     { key: 'order', title: 'Steps in order', options: [
-      { id: 'workflows', name: 'Workflows', short: 'Workflows', desc: 'A short YAML file lists the steps. Serverless, billed per step run.', cost: 2, managed: 2 },
+      { id: 'workflows', name: 'Workflows', short: 'Workflows', desc: 'A short YAML file lists the steps. Serverless, billed per step run. A rerun is a new run, from the first step.', cost: 2, managed: 2 },
       { id: 'timers', name: 'Each step on its own clock', short: 'One clock per step', desc: 'Load at 3:00, counts at 3:30, plan at 4:00.', cost: 0, managed: 1 },
-      { id: 'airflow', name: 'Managed Service for Apache Airflow (was Cloud Composer)', short: 'Managed Airflow', desc: 'A Python DAG in an environment billed for its capacity all month.', cost: 380, managed: 3 },
+      { id: 'airflow', name: 'Managed Service for Apache Airflow (was Cloud Composer)', short: 'Managed Airflow', desc: 'A Python DAG in an environment billed for its capacity all month. A failed task can be cleared and rerun on its own.', cost: 380, managed: 3 },
       { id: 'script', name: 'One Cloud Run function that runs every step in code', short: 'One function, in code', desc: 'You write the order, the waits and the error handling yourself.', cost: 3, managed: 1 } ] },
     { key: 'transform', title: 'Rebuild the counts', options: [
       { id: 'dataflow', name: 'Dataflow batch job', short: 'Dataflow', desc: 'The four SQL steps rewritten in Apache Beam. Workers start each night.', cost: 45, managed: 2 },
-      { id: 'dataform', name: 'Dataform', short: 'Dataform', desc: 'The four SQL steps as files that reference each other. You pay for the BigQuery queries.', cost: 12, managed: 2 },
-      { id: 'fusion', name: 'Cloud Data Fusion', short: 'Data Fusion', desc: 'The steps drawn as a visual pipeline. Each run starts a Spark cluster.', cost: 260, managed: 3 } ] },
+      { id: 'dataform', name: 'Dataform', short: 'Dataform', desc: 'The four SQL steps as files that reference each other. Dataform can rerun one step and the ones after it. You pay for the BigQuery queries.', cost: 12, managed: 2 },
+      { id: 'fusion', name: 'Cloud Data Fusion', short: 'Data Fusion', desc: 'The steps drawn as a visual pipeline. The instance bills all month, and each run starts a Spark cluster.', cost: 1100, managed: 3 },
+      { id: 'bqsteps', name: 'Four BigQuery query steps in the steps tool', short: 'SQL steps in the tool', desc: 'Each SQL statement is its own step in the tool that runs the night, one after another. No Dataform. You pay for the same queries.', cost: 12, managed: 2 } ] },
     { key: 'tell', title: 'When a step fails', options: [
       { id: 'alert', name: 'Alerting policy in Cloud Monitoring, SMS and app to Nell', short: 'Alert to Nell', desc: 'Fires on a failed run and buzzes Nell\'s phone.', cost: 1, managed: 2 },
       { id: 'deadletter', name: 'A dead-letter topic', short: 'Dead-letter topic', desc: 'Failures are parked in a topic.', cost: 1, managed: 2 },
@@ -592,20 +617,29 @@ const launch: LaunchSpec = {
     const cost = (k: string) => (off.has(k) ? 0 : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0);
     const bill = cost('start') + cost('order') + cost('transform') + cost('tell');
     const t = timing(p);
-    let ines: Mark = { ok: true, why: p.start === 'clock445' ? 'Every file is in by 4:45, and the steps run in order.' : 'The run goes on only once every file is in, and each step waits for the one before.' };
-    if (p.order === 'timers') ines = { ok: false, why: 'Each step starts on its clock, done or not. The night the load runs long, the counts read a half loaded table.' };
-    else if (p.start === 'clock2') ines = { ok: false, why: 'The run starts at 2:00, files in or not. On a 4:10 night it counts half of them.' };
-    let gus: Mark = { ok: t.onTime, why: t.onTime ? `Ready by ${t.ready} on the latest night, before the vans.` : `Starts 4:45 and is ready at ${t.ready}. The vans have gone.` };
-    if (p.order === 'timers') gus = { ok: true, why: 'Ready by 4:30 every night, on whatever was there.' };
-    else if (p.start === 'clock2') gus = { ok: true, why: `Ready by ${t.ready}, hours before the vans.` };
-    const lane = ines.ok ? (gus.ok ? 'ready' : 'late') : gus.ok ? 'partial' : 'wrong';
+    const joined = linked(p);
+
+    // Every reason Ines fails, and every reason Gus fails.
+    const wrong: string[] = [];
+    const late: string[] = [];
+    if (!joined && p.start === 'event') wrong.push(`Eventarc cannot start ${TOOL[p.order ?? '']} by itself, so the file events start nothing.`);
+    else if (!joined) wrong.push(`An Airflow sensor is a task inside a DAG, and the steps run in ${TOOL[p.order ?? '']}. Nothing starts them.`);
+    if (p.order === 'timers') wrong.push('Each step starts on its clock, done or not. The night the load runs long, the counts read a half loaded table.');
+    else if (p.start === 'clock2') wrong.push('The run starts at 2:00, files in or not. On a 4:10 night it counts half of them.');
+    if (!joined) late.push('Nothing runs, so no plan reaches the tablets.');
+    else if (!t.onTime) late.push(`Starts 4:45 and is ready at ${t.ready}. The vans have gone.`);
+
+    const ines: Mark = wrong.length ? { ok: false, why: wrong.join(' ') }
+      : { ok: true, why: p.start === 'clock445' ? 'Every file is in by 4:45, and the steps run in order.' : 'The run goes on only once every file is in, and each step waits for the one before.' };
+    const gus: Mark = late.length ? { ok: false, why: late.join(' ') }
+      : { ok: true, why: p.order === 'timers' ? 'Ready by 4:30 every night, on whatever was there.' : p.start === 'clock2' ? `Ready by ${t.ready}, hours before the vans.` : `Ready by ${t.ready} on the latest night, before the vans.` };
+    const lane = !joined ? 'none' : ines.ok ? (gus.ok ? 'ready' : 'late') : gus.ok ? 'partial' : 'wrong';
     return { bill, marks: { ines, gus, nell: nellMark(p, false) }, lane };
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.start === 'poll') tips.push('Checking every 5 minutes costs more than letting each file start the run.');
-    if (p.transform === 'fusion') tips.push('Data Fusion starts a Spark cluster each night for SQL that BigQuery runs in place.');
-    if (p.order === 'airflow') tips.push('An Airflow environment is billed all month for three steps.');
+    if (p.transform === 'fusion') tips.push('Data Fusion keeps an instance all month and starts a Spark cluster each night, for SQL that BigQuery runs in place.');
+    if (p.order === 'airflow') tips.push(AIRFLOW_TIP);
     return tips.length ? tips.join(' ') : null;
   },
   share: {
@@ -619,9 +653,11 @@ const launch: LaunchSpec = {
     { id: 'partial', label: 'Before 5:00, files missing', test: v => v.lane === 'partial' },
     { id: 'late', label: 'Every file, after 5:00', test: v => v.lane === 'late' },
     { id: 'wrong', label: 'Late and files missing', test: v => v.lane === 'wrong' },
+    { id: 'none', label: 'Parts do not connect', test: v => v.lane === 'none' },
   ],
   laneAxis: 'when the van plan is ready, and whether it used every file',
-  outcome: v => (v.lane === 'ready' ? 'The van plan is on the tablets before 5:00, built on every file.' : v.lane === 'late' ? 'The van plan arrives after the vans leave.' : 'The van plan is on time but built on missing files.'),
+  outcome: v => (v.lane === 'ready' ? 'The van plan is on the tablets before 5:00, built on every file.' : v.lane === 'late' ? 'The van plan arrives after the vans leave.'
+    : v.lane === 'none' ? 'Nothing starts the run, so no van plan is made.' : v.lane === 'wrong' ? 'The van plan is late and built on missing files.' : 'The van plan is on time but built on missing files.'),
   kicker: 'Week 9 · The Night Run',
   twist: 'you are away all week',
   diagramLabel: 'The Night Run. Dashed parts are not picked yet.',
@@ -631,7 +667,7 @@ const launch: LaunchSpec = {
     const box = (k: string, empty: string, okFor?: boolean) => {
       if (off.has(k)) return { label: 'Own clocks', meter: 'set per step', dashed: false, tone: 'idle' as Tone };
       const o = opt(k);
-      return { label: o?.short ?? empty, meter: o ? `$${o.cost} a month` : 'not picked', dashed: !o, tone: v && okFor !== undefined ? ((okFor ? 'good' : 'bad') as Tone) : undefined };
+      return { label: o?.short ?? empty, meter: o ? `$${o.cost.toLocaleString('en-US')} a month` : 'not picked', dashed: !o, tone: v && okFor !== undefined ? ((okFor ? 'good' : 'bad') as Tone) : undefined };
     };
     const t = timing(p);
     const ok = (o: 'ines' | 'gus' | 'nell') => v?.marks[o]?.ok;
@@ -640,6 +676,7 @@ const launch: LaunchSpec = {
     const x = box('transform', 'Rebuild the counts', ok('nell'));
     const w = box('tell', 'When a step fails', ok('nell'));
     const ready = v?.lane === 'ready';
+    const ran = !v || v.lane !== 'none';
     return {
       nodes: [
         { id: 'files', label: 'Night files', meter: 'last lands 1:00 to 4:10' },
@@ -647,17 +684,17 @@ const launch: LaunchSpec = {
         { id: 'order', ...o },
         { id: 'transform', ...x },
         { id: 'tell', ...w },
-        { id: 'plan', label: 'Van plan', meter: v ? `ready ${t.ready}` : 'vans 5:00', tone: v ? (ready ? 'good' : 'bad') : undefined },
+        { id: 'plan', label: 'Van plan', meter: v ? (ran ? `ready ${t.ready}` : 'never made') : 'vans 5:00', tone: v ? (ready ? 'good' : 'bad') : undefined },
       ],
       edges: [
         { from: 'files', to: 'start', flow: v ? 2 : 0, tone: v ? 'good' : 'idle' },
-        { from: 'start', to: 'order', flow: v ? 2 : 0, tone: v ? (ok('ines') ? 'good' : 'bad') : 'idle' },
-        { from: 'order', to: 'transform', flow: v ? 2 : 0, tone: v ? (ok('ines') ? 'good' : 'bad') : 'idle' },
-        { from: 'transform', to: 'plan', flow: v ? 2 : 0, tone: v ? (ready ? 'good' : 'bad') : 'idle' },
+        { from: 'start', to: 'order', flow: v && ran ? 2 : 0, tone: v ? (ok('ines') ? 'good' : 'bad') : 'idle' },
+        { from: 'order', to: 'transform', flow: v && ran ? 2 : 0, tone: v ? (ok('ines') ? 'good' : 'bad') : 'idle' },
+        { from: 'transform', to: 'plan', flow: v && ran ? 2 : 0, tone: v ? (ready ? 'good' : 'bad') : 'idle' },
         { from: 'order', to: 'tell', flow: v ? 1 : 0, tone: v ? (ok('nell') ? 'good' : 'warn') : 'idle', label: 'on failure' },
       ],
       log: v ? (ready ? 'Wednesday 3:12 a step fails. Nell hears, reruns, and the plan is out before 5:00.' : undefined) : undefined,
-      art: v ? [plan(t.complete ? `ready ${t.ready}` : `ready ${t.ready}, files missing`, ready ? 'good' : 'bad')] : undefined,
+      art: v ? [plan(!ran ? 'no plan tonight' : t.complete ? `ready ${t.ready}` : `ready ${t.ready}, files missing`, ready ? 'good' : 'bad')] : undefined,
     };
   },
 };
@@ -712,7 +749,7 @@ const changes: ChangeOrder[] = [
   { id: 'backfill', by: 'ines', text: 'The city wants any past night rebuilt on request, and the run grows to 30 steps across five products.',
     brief: [['Three steps follow, in order: load the files, rebuild the counts in SQL, send the plan to the van tablets.', 'Thirty steps across five products follow, in order, and the city can ask for any past night to be rebuilt.']],
     budget: 500,
-    dropTips: ['An Airflow environment is billed all month for three steps.'],
+    dropTips: [AIRFLOW_TIP],
     checks: {
       nell: 'Thirty steps and rebuilds on request: I want a tool made for that, a buzz when it breaks, and a rerun I can press myself.',
       bea: 'Under $500 a month, in game prices. Under one bike.',

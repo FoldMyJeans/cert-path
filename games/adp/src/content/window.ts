@@ -99,7 +99,7 @@ const runRead: Idea = {
       correct: 'jobuser-viewer', why: 'Basic roles cover every service. Two predefined roles, one on the project and one on the dataset, give her rides and nothing else.' },
   ],
   clue: {
-    scenario: 'Ines\'s planner Tomas will [[runs]] each morning. He reads only [[district]] and must [[nothing]] in members. He works [[evenings]] on [[laptop]].',
+    scenario: 'The city planner Tomas will [[runs]] each morning. He reads only [[district]] and must [[nothing]] in members. He works [[evenings]] on [[laptop]].',
     phrases: [
       { id: 'runs', text: 'run his queries in Tycho\'s project', owner: 'ines', why: 'His jobs start in tycho-bikes, so he needs Job User there.' },
       { id: 'district', text: 'the district dataset', owner: 'ines', alt: 'kofi', why: 'The data he needs lives in one dataset: Data Viewer there, not on the project.' },
@@ -189,7 +189,7 @@ const policyTag: Idea = {
       correct: 'policy-tag', why: 'The tag already exists. Putting it on one more column closes that column for everyone without access, and no query has to move.' },
   ],
   clue: {
-    scenario: 'Gus\'s planners query the rides table every morning with [[saved]]. It holds [[email]], which only [[support]] may read. Rides land [[fast]], and the table is [[size]].',
+    scenario: 'Depot planners query the rides table every morning with [[saved]]. It holds [[email]], which only [[support]] may read. Rides land [[fast]], and the table is [[size]].',
     phrases: [
       { id: 'saved', text: '40 saved queries', owner: 'nell', why: 'A view means changing 40 queries and keeping them in step. A tag changes none.' },
       { id: 'email', text: 'rider_email', owner: 'kofi', why: 'One personal column to close for everyone else: a policy tag on it.' },
@@ -298,7 +298,7 @@ const coldClass: Idea = {
       correct: 'retention-lock', why: 'A retention policy blocks deletes and replacements until files reach an age. Locked, nobody can remove or shorten it.' },
   ],
   clue: {
-    scenario: 'Dock files older than a month are read [[monthly]], when Ines rechecks one. The [[rule]] deletes raw files at 2 years. The bucket holds [[size]] from [[docks]].',
+    scenario: 'Dock files older than a month are read [[monthly]], when the city rechecks one. The [[rule]] deletes raw files at 2 years. The bucket holds [[size]] from [[docks]].',
     phrases: [
       { id: 'monthly', text: 'about once a month', owner: 'bea', why: 'Once a month is Nearline: cheaper to keep than Standard, cheaper to read than Archive.' },
       { id: 'rule', text: 'city\'s rule', owner: 'kofi', alt: 'ines', why: 'A lifecycle rule deletes at 2 years, so nothing with rider details is kept longer.' },
@@ -404,7 +404,7 @@ const undo: Idea = {
       correct: 'pitr', why: 'Copies kept in step copy mistakes too. Point-in-time recovery rebuilds the database as it was a moment before, from automated backups.' },
   ],
   clue: {
-    scenario: 'At 2:00 a step [[deleted]] from the rides table. It is [[since]]. Ines checks at noon. The table is [[size]] and lives in [[place]].',
+    scenario: 'At 2:00 a step [[deleted]] from the rides table. It is [[since]]. The city checks at noon. The table is [[size]] and lives in [[place]].',
     phrases: [
       { id: 'deleted', text: 'deleted rows by mistake', owner: 'ines', why: 'A mistake inside BigQuery, not a lost place: undo, not a replica.' },
       { id: 'since', text: 'two hours later', owner: 'gus', alt: 'ines', why: 'Well inside 7 days, so time travel still holds the table as it was.' },
@@ -653,34 +653,59 @@ const levels: Level[] = [
 // ---------- Launch: The City Window, from blank, all five checks ----------
 
 // Game prices: monthly, scaled for Tycho Bikes. Real prices depend on volume and region.
+
+// The coupling, two ways.
+// 1. How the city gets in decides who pays for a live view. Through BigQuery sharing the city pays for its own queries
+//    and Tycho pays for storage (D35), so an authorized view that scans rides on every query costs Tycho nothing. When
+//    the query runs in Tycho's project or with Tycho's login (grants, a dashboard, an export script), Tycho pays the scans.
+// 2. What the city reads decides how month ends are kept. A table snapshot needs a table: BigQuery cannot snapshot a
+//    view or a materialized view (docs.cloud.google.com/bigquery/docs/table-snapshots-intro). A view's month ends are
+//    saved by a query into new tables, each billed in full; a snapshot is billed only for data that changed (D21).
+// Three designs pass: the 5:30 table with snapshots (par), or an authorized view, plain or materialized, with month end copies.
+// A materialized view returns fresh data, and its automatic refresh is billed to the project where it resides
+// (docs.cloud.google.com/bigquery/docs/materialized-views-intro).
+const VIEWS = new Set(['authview', 'authmv']);
+const SCANS = 20;
+/** The live view's scans land on Tycho's bill unless the city runs its own queries through BigQuery sharing. */
+const tychoScans = (p: Picks) => p.hide === 'authview' && !!p.share && p.share !== 'sharing';
+/** The month end step can work on what the city reads. */
+const kept = (p: Picks) => !p.hide || !p.undo || (p.undo === 'snapshot' ? !VIEWS.has(p.hide) : p.undo === 'monthcopy' ? VIEWS.has(p.hide) : true);
+
+const MV_TIP = 'Tycho pays for the materialized view\'s refreshes. Through BigQuery sharing, a plain authorized view costs Tycho nothing, because the city pays for its own queries.';
+const COPY_TIP = 'Twelve saved copies are each billed in full. A snapshot of the 5:30 table is billed only for rows that changed.';
+const KEY_TIP = 'No rule asks for Tycho\'s own key yet. Default encryption is free.';
+
 const launch: LaunchSpec = {
-  brief: 'Ines wants to run her own query on trips in every district, from the city\'s own project. Rides land in the rides table all day, and the rides carry names, emails, rider ids and exact times. The city checks once, at 6:00. Her team of 30 changes every month. The hearing will ask for the district table as it stood at each month end, for a year. Raw dock files are read nightly for a month, then about once a month, and the city\'s rule deletes them at 2 years. No rule asks Tycho to hold its own keys. Prices are game prices, monthly.',
+  brief: 'Ines wants to run her own query on trips in every district, from the city\'s own project. Rides land in the rides table all day, and the rides carry names, emails, rider ids and exact times. The city checks once, at 6:00. Her team of 30 changes every month. The hearing will ask for the district table as it stood at each month end, for a year. Raw dock files are read nightly for a month, then about once a month. The city\'s rule deletes them at 2 years. No rule asks Tycho to hold its own keys. Prices are game prices, monthly.',
   checks: {
     ines: 'For the record: I run my own query on every district, and I can see any month end from the last year.',
     gus: 'The city\'s 6:00 check has last night\'s rides in it.',
     nell: 'Fewest parts. Nothing a person must run, babysit or keep in step by hand.',
-    bea: 'Under $70 a month. That is a bike a year.',
+    bea: 'No more than $50 a month.',
     kofi: 'Who else can see this? No rider singled out, no copies we cannot call back, nothing kept past 2 years.',
   },
-  budget: 70,
+  budget: 50,
+  // Option order is fixed so the canvas does not jump, and set so neither first nor last is a winning habit.
   columns: [
     { key: 'share', title: 'How the city gets in', options: [
-      { id: 'export', name: 'A nightly CSV export, link emailed to the city', short: 'Nightly CSV', desc: 'A script exports after the night run and emails a link at about 6:40.', cost: 10, managed: 1, breadth: 1 },
+      { id: 'export', name: 'A nightly CSV export, link emailed to the city', short: 'Nightly CSV', desc: 'A script exports after the night run and emails a link at about 6:40. The export runs in Tycho\'s project.', cost: 10, managed: 1, breadth: 1 },
       { id: 'grant', name: 'Data Viewer for each city planner, plus Job User in tycho-bikes', short: 'Direct grants', desc: 'Planners query in Tycho\'s project. Tycho pays for their queries and keeps the list of 30.', cost: 45, managed: 2, breadth: 3 },
-      { id: 'sharing', name: 'A private BigQuery sharing listing the city subscribes to', short: 'BigQuery sharing', desc: 'A read-only linked dataset in the city\'s project. The city pays for its own queries.', cost: 5, managed: 3, breadth: 2 },
-      { id: 'dashboard', name: 'A Data Studio dashboard, shared with the city', short: 'Dashboard', desc: 'Tiles by district, refreshed each morning. It reads the data as Tycho.', cost: 25, managed: 3, breadth: 2 } ] },
+      { id: 'sharing', name: 'A private BigQuery sharing listing the city subscribes to', short: 'BigQuery sharing', desc: 'A read-only linked dataset in the city\'s project, with copying turned off. The city pays for its own queries; Tycho pays to store the data.', cost: 5, managed: 3, breadth: 2 },
+      { id: 'dashboard', name: 'A Data Studio dashboard, shared with the city', short: 'Dashboard', desc: 'Tiles by district, refreshed each morning. It reads the data with Tycho\'s login, so Tycho pays for its queries.', cost: 25, managed: 3, breadth: 2 } ] },
     { key: 'hide', title: 'What the city can see', options: [
       { id: 'full', name: 'The rides table as it is', short: 'Whole rides table', desc: 'Every column, nothing to build.', cost: 0, managed: 3, breadth: 3 },
       { id: 'tag', name: 'rides, with policy tags on rider_name and rider_email', short: 'Rides, names tagged', desc: 'The two columns are closed to the city. Rider ids and exact times stay.', cost: 4, managed: 2, breadth: 2 },
-      { id: 'agg', name: 'A table of trips by district and hour, built by a scheduled query at 5:30', short: 'Table built at 5:30', desc: 'No rider columns at all. Rebuilt once a day.', cost: 6, managed: 2, breadth: 1 },
-      { id: 'authview', name: 'An authorized view of trips by district and hour', short: 'Authorized view', desc: 'No rider columns at all. Reads rides live each time it is queried.', cost: 14, managed: 1, breadth: 1 } ] },
+      { id: 'authmv', name: 'An authorized materialized view of trips by district and hour', short: 'Materialized view', desc: 'No rider columns at all. BigQuery keeps the result up to date in the background, and the project that holds the view pays for each refresh.', cost: 5, managed: 2, breadth: 1 },
+      { id: 'agg', name: 'A table of trips by district and hour, built by a scheduled query at 5:30', short: 'Table built at 5:30', desc: 'No rider columns at all. At 5:30 a scheduled query adds last night\'s trips. Tycho pays for that query.', cost: 6, managed: 2, breadth: 1 },
+      { id: 'authview', name: 'An authorized view of trips by district and hour', short: 'Authorized view', desc: 'No rider columns at all, and nothing stored. It reads rides live each time it is queried, and whoever runs the query pays for the scan.', cost: 0, managed: 1, breadth: 1 } ] },
     { key: 'old', title: 'Raw dock files', options: [
       { id: 'standard', name: 'Keep every file in Standard', short: 'All in Standard', desc: 'No rule. Nothing moves, nothing is deleted.', cost: 80, managed: 3, breadth: 2 },
       { id: 'nearline', name: 'Lifecycle rule: Nearline at 30 days, delete at 2 years', short: 'Nearline, delete at 2 y', desc: 'Cheaper to keep after a month, a small fee for each read.', cost: 30, managed: 2, breadth: 1 },
       { id: 'archive', name: 'Lifecycle rule: Archive at 30 days, delete at 2 years', short: 'Archive, delete at 2 y', desc: 'Cheapest to keep, the highest fee for each read.', cost: 42, managed: 2, breadth: 1 } ] },
     { key: 'undo', title: 'Month ends for the hearing', options: [
       { id: 'timetravel', name: 'Time travel only', short: 'Time travel', desc: 'Built in. Any moment of the last 7 days.', cost: 0, managed: 3, breadth: 1 },
-      { id: 'snapshot', name: 'A table snapshot at each month end, kept 12 months', short: 'Month end snapshots', desc: 'A scheduled snapshot of the district table on the last day of each month.', cost: 6, managed: 2, breadth: 1 },
+      { id: 'snapshot', name: 'A table snapshot of what the city reads, at each month end, kept 12 months', short: 'Month end snapshots', desc: 'A scheduled snapshot on the last day of each month. Billed only for rows that change after it.', cost: 1, managed: 2, breadth: 1 },
+      { id: 'monthcopy', name: 'A month end copy of the view, kept 12 months', short: 'Month end view copies', desc: 'On the last day of each month a scheduled query saves what the view shows into a new table. Each copy is billed in full.', cost: 9, managed: 2, breadth: 1 },
       { id: 'replica', name: 'A replica of the dataset in a second region', short: 'Second region replica', desc: 'A copy kept in step, in another region.', cost: 35, managed: 2, breadth: 2 } ] },
     { key: 'keys', title: 'Keys', options: [
       { id: 'default', name: 'Google default encryption', short: 'Default keys', desc: 'AES-256 at rest with Google\'s keys. Free.', cost: 0, managed: 3, breadth: 1 },
@@ -690,37 +715,54 @@ const launch: LaunchSpec = {
   unused: () => [],
   judge(p: Picks): Verdict {
     const cost = (k: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0;
-    const bill = launch.columns.reduce((s, c) => s + cost(c.key), 0);
-    const mark = (ok: boolean, why: string): Mark => ({ ok, why });
+    const bill = launch.columns.reduce((s, c) => s + cost(c.key), 0) + (tychoScans(p) ? SCANS : 0);
+    const mark = (fails: string[], ok: string): Mark => (fails.length ? { ok: false, why: fails.join(' ') } : { ok: true, why: ok });
+    const view = VIEWS.has(p.hide ?? '');
 
-    let ines = mark(true, 'Ines queries every district herself and pulls any month end from a snapshot.');
-    if (p.share === 'export') ines = mark(false, 'A file is not a query. Ines counts yesterday\'s copy, not the table.');
-    else if (p.share === 'dashboard') ines = mark(false, 'Ines sees Tycho\'s tiles. She cannot run a query of her own.');
-    else if (p.undo === 'timetravel') ines = mark(false, 'Time travel reaches back 7 days. The hearing asks for month ends a year back.');
-    else if (p.undo === 'replica') ines = mark(false, 'A replica holds today\'s table, mistakes included, not each month end.');
+    // Every reason each owner fails, as short sentences.
+    const ines: string[] = [];
+    if (p.share === 'export') ines.push('A file is not a query. Ines counts yesterday\'s copy, not the table.');
+    else if (p.share === 'dashboard') ines.push('Ines sees Tycho\'s tiles. She cannot run a query of her own.');
+    if (p.undo === 'timetravel') ines.push('Time travel reaches back 7 days. The hearing asks for month ends a year back.');
+    else if (p.undo === 'replica') ines.push('A replica holds today\'s table, mistakes included, not each month end.');
+    else if (!kept(p) && p.undo === 'snapshot') ines.push('BigQuery cannot snapshot a view, so no month end is kept.');
+    else if (!kept(p)) ines.push('The month end copy saves a view, and the city reads a table. There is no view to copy, so no month end is kept.');
 
-    let gus = mark(true, p.hide === 'agg' ? 'The table is built at 5:30, after the night run, so 6:00 has last night\'s rides.' : 'The city reads rides as they land, so 6:00 has last night in it.');
-    if (p.share === 'export') gus = mark(false, 'The CSV goes out at about 6:40. The 6:00 check opens yesterday\'s file.');
+    const gus: string[] = [];
+    if (p.share === 'export') gus.push('The CSV goes out at about 6:40. The 6:00 check opens yesterday\'s file.');
 
-    let nell = mark(true, 'Every part is managed. Nobody runs a script or keeps a list by hand.');
-    if (p.share === 'export') nell = mark(false, 'A script exports and a mailer sends, every night. Someone babysits both.');
-    else if (p.share === 'grant') nell = mark(false, 'Tycho adds and removes 30 city planners by hand, every month.');
-    else if (p.keys === 'csek') nell = mark(false, 'BigQuery does not take customer-supplied keys. The design cannot be built as drawn.');
+    const nell: string[] = [];
+    if (p.share === 'export') nell.push('A script exports and a mailer sends, every night. Someone babysits both.');
+    else if (p.share === 'grant') nell.push('Tycho adds and removes 30 city planners by hand, every month.');
+    if (p.keys === 'csek') nell.push('BigQuery does not take customer-supplied keys. The design cannot be built as drawn.');
 
-    let kofi = mark(true, 'No rider column leaves Tycho, nothing is copied out, and raw files go at 2 years.');
-    if (p.hide === 'full') kofi = mark(false, 'Names and emails go to the city. Ines sent that back once already.');
-    else if (p.hide === 'tag') kofi = mark(false, 'Names are closed, but rider ids and exact times still single out the nurse who rides home at 2:00.');
-    else if (p.share === 'export') kofi = mark(false, 'A file in 30 inboxes is forwarded and never called back. Who else can see this?');
-    else if (p.old === 'standard') kofi = mark(false, 'Raw files with rider details are kept past the 2 years the city\'s rule allows.');
+    const kofi: string[] = [];
+    if (p.hide === 'full') kofi.push('Names and emails go to the city. Ines sent that back once already.');
+    else if (p.hide === 'tag') kofi.push('Names are closed, but rider ids and exact times still single out the nurse who rides home at 2:00.');
+    if (p.share === 'export') kofi.push('A file in 30 inboxes is forwarded and never called back.');
+    if (p.old === 'standard') kofi.push('Raw files with rider details are kept past the 2 years the city\'s rule allows.');
 
+    const month = p.undo === 'monthcopy' ? 'a saved copy of each month end' : 'a snapshot of each month end';
+    const fresh = p.hide === 'agg' ? 'The table is built at 5:30, after the night run, so 6:00 has last night\'s rides.'
+      : view ? 'The view reads rides as they land, so 6:00 has last night in it.' : 'The city reads rides as they land, so 6:00 has last night in it.';
     const lane = p.hide === 'full' ? 'names' : p.hide === 'tag' ? 'traced' : p.share === 'export' ? 'copies' : p.old === 'standard' ? 'kept' : 'none';
-    return { bill, marks: { ines, gus, nell, kofi }, lane };
+    return {
+      bill,
+      marks: {
+        ines: mark(ines, `Ines queries every district herself and pulls ${month}.`),
+        gus: mark(gus, fresh),
+        nell: mark(nell, 'Every part is managed. Nobody runs a script or keeps a list by hand.'),
+        kofi: mark(kofi, 'No rider column leaves Tycho, nothing can be copied out, and raw files go at 2 years.'),
+      },
+      lane,
+    };
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.hide === 'authview') tips.push('A live view costs more than a table built at 5:30, and a 6:00 check does not need live.');
+    if (p.hide === 'authmv') tips.push(MV_TIP);
+    if (p.undo === 'monthcopy') tips.push(COPY_TIP);
     if (p.old === 'archive') tips.push('Archive is cheaper to keep but dearer to read, and Ines rereads a month every month. Nearline is $12 less.');
-    if (p.keys === 'cmek') tips.push('No rule asks for Tycho\'s own key yet. Default encryption is free.');
+    if (p.keys === 'cmek') tips.push(KEY_TIP);
     return tips.length ? tips.join(' ') : null;
   },
   kicker: 'Week 12 · The City Window',
@@ -749,15 +791,17 @@ function windowSim(p: Picks, v: Verdict | null): Sim {
   const tone = (ok: boolean | undefined): Tone | undefined => (v ? (ok ? 'good' : 'bad') : undefined);
   const node = (id: string, k: string, empty: string, meter: string | undefined, ok?: boolean) =>
     n(id, opt(k)?.short ?? empty, opt(k) ? meter ?? `$${opt(k)!.cost} a month` : 'not built', tone(ok), !opt(k));
+  const view = VIEWS.has(p.hide ?? '');
+  const monthOk = kept(p) && (p.undo === 'snapshot' || p.undo === 'monthcopy');
   const flow = (on: boolean) => (v && on ? 2 : 0);
   const cityOk = v?.marks.ines?.ok && v?.marks.gus?.ok;
   return {
     nodes: [
       node('raw', 'old', 'Raw dock files', undefined, v?.marks.kofi?.ok || p.old !== 'standard'),
       n('rides', 'rides table', opt('keys') ? opt('keys')!.short : 'keys not set', tone(p.keys !== 'csek'), !opt('keys')),
-      node('hide', 'hide', 'What the city sees', undefined, p.hide === 'agg' || p.hide === 'authview'),
+      node('hide', 'hide', 'What the city sees', tychoScans(p) ? `$${SCANS} in scans, on Tycho` : p.hide === 'authview' ? 'scans on the city\'s bill' : undefined, p.hide === 'agg' || view),
       node('share', 'share', 'How the city gets in', undefined, p.share === 'sharing'),
-      node('undo', 'undo', 'Month ends', undefined, p.undo === 'snapshot'),
+      node('undo', 'undo', 'Month ends', v && !kept(p) ? 'nothing kept' : undefined, monthOk),
       n('city', 'Ines, city project', v ? (cityOk ? 'own query, every district' : 'cannot check') : 'waiting', tone(cityOk)),
     ],
     edges: [
@@ -765,7 +809,7 @@ function windowSim(p: Picks, v: Verdict | null): Sim {
       e('rides', 'hide', flow(!!opt('hide')), v ? 'good' : 'idle'),
       e('hide', 'share', flow(!!opt('share')), tone(v?.marks.kofi?.ok) ?? 'idle'),
       e('share', 'city', flow(!!cityOk), tone(cityOk) ?? 'idle'),
-      e('rides', 'undo', flow(p.undo === 'snapshot'), tone(p.undo === 'snapshot') ?? 'idle'),
+      e('hide', 'undo', flow(monthOk), tone(monthOk) ?? 'idle'),
     ],
   };
 }
@@ -775,20 +819,34 @@ function windowSim(p: Picks, v: Verdict | null): Sim {
 const changes: ChangeOrder[] = [
   { id: 'city-key', by: 'kofi', text: 'The city\'s new rule: Tycho holds the key to the shared data and can turn it off the day the contract ends.',
     brief: [['No rule asks Tycho to hold its own keys.', 'The city\'s new rule: Tycho holds the key to the shared data and can turn it off when the contract ends.']],
-    checks: { kofi: 'Who else can see this? No rider singled out, nothing copied out, nothing kept past 2 years, and the key is ours to turn off.' },
-    dropTips: ['No rule asks for Tycho\'s own key yet. Default encryption is free.'],
+    budget: 60,
+    checks: {
+      kofi: 'Who else can see this? No rider singled out, nothing copied out, nothing kept past 2 years, and the key is ours to turn off.',
+      bea: 'No more than $60 a month, key included.',
+    },
+    dropTips: [KEY_TIP],
     judge(p, v) {
-      if (p.keys === 'default') return { ...v, marks: { ...v.marks, kofi: { ok: false, why: v.marks.kofi?.ok ? 'Google\'s default keys stay Google\'s. Tycho cannot turn them off when the contract ends.' : v.marks.kofi!.why } } };
-      if (p.keys === 'cmek' && v.marks.kofi?.ok) return { ...v, marks: { ...v.marks, kofi: { ok: true, why: 'Tycho\'s own key in Cloud KMS. Disable it and the shared data goes dark.' } } };
+      const kofi = v.marks.kofi!;
+      if (p.keys === 'default') {
+        const why = 'Google\'s default keys stay Google\'s. Tycho cannot turn them off when the contract ends.';
+        return { ...v, marks: { ...v.marks, kofi: { ok: false, why: kofi.ok ? why : `${kofi.why} ${why}` } } };
+      }
+      if (p.keys === 'cmek' && kofi.ok) return { ...v, marks: { ...v.marks, kofi: { ok: true, why: 'Tycho\'s own key in Cloud KMS. Disable it and the shared data goes dark.' } } };
       return v;
     } },
   { id: 'rush-live', by: 'gus', text: 'From 7:00 to 9:00 the city now checks every 15 minutes, on rides as they land.',
     brief: [['The city checks once, at 6:00.', 'From 7:00 to 9:00 the city checks every 15 minutes, on rides as they land.']],
     checks: { gus: 'From 7:00 to 9:00, every 15 minute check has the rides that just landed.' },
-    dropTips: ['A live view costs more than a table built at 5:30, and a 6:00 check does not need live.'],
+    // The month end copy tip points at the 5:30 table, which no longer passes.
+    dropTips: [COPY_TIP],
     judge(p, v) {
-      if (p.hide === 'agg' && v.marks.gus?.ok) return { ...v, marks: { ...v.marks, gus: { ok: false, why: 'The table is built once, at 5:30. At 8:15 the city sees nothing since 5:30.' } } };
-      if (p.hide === 'authview' && v.marks.gus?.ok) return { ...v, marks: { ...v.marks, gus: { ok: true, why: 'The view reads rides each time, so 8:15 has the rides from 8:10.' } } };
+      const gus = v.marks.gus!;
+      if (p.hide === 'agg') {
+        const why = 'The table is built once, at 5:30. At 8:15 the city sees nothing since 5:30.';
+        return { ...v, marks: { ...v.marks, gus: { ok: false, why: gus.ok ? why : `${gus.why} ${why}` } } };
+      }
+      if (gus.ok && p.hide === 'authview') return { ...v, marks: { ...v.marks, gus: { ok: true, why: 'The view reads rides each time, so 8:15 has the rides from 8:10.' } } };
+      if (gus.ok && p.hide === 'authmv') return { ...v, marks: { ...v.marks, gus: { ok: true, why: 'A materialized view returns fresh data, so 8:15 has the rides from 8:10.' } } };
       return v;
     } },
 ];

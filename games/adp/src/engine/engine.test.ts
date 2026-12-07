@@ -18,8 +18,7 @@ describe('the course as a whole', () => {
   it('writes clue scenarios in a neutral voice: no scenario names the owner of one of its phrases', () => {
     for (const l of levelsOf(course)) {
       const c = l.idea.clue;
-      // Night and window join when their launch rebuild lands.
-      if (!c || !/^(intake|board)-/.test(l.id)) continue;
+      if (!c) continue;
       for (const p of c.phrases) {
         if (!p.owner) continue;
         const name = p.owner[0].toUpperCase() + p.owner.slice(1);
