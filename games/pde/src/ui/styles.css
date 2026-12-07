@@ -259,3 +259,9 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .explain { font: inherit; font-size: 16px; line-height: 24px; padding: 10px 12px; border: 2px solid var(--dash); border-radius: 12px; resize: vertical; color: var(--ink); background: var(--card); }
 .explain:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-color: var(--blue); }
 .explain::placeholder { color: var(--muted); opacity: 1; }
+
+/* "Why not the others?" after an answer */
+.whynot { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 15px; line-height: 22px; }
+.whynot summary { cursor: pointer; font-weight: 800; color: var(--blue-text); min-height: 24px; }
+.whynot summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+.whynot p { margin: 8px 0 0; color: var(--body); }

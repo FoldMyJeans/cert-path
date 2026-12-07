@@ -109,3 +109,11 @@ From the round 1 buyer judge (Pitch 5, Visual 7).
 - Design diagram: the payments feed node no longer repeats its own name as its meter (Datastream shows "every change"). Links render after a passing launch; the dashed state the judge saw was a failing first launch, which is correct.
 
 Checked: 121 tests, type check, Design launch and share card in the browser.
+
+## Loop 14: every term defined, every wrong option explained (2026-12-06)
+
+From the round 1 learning judge (Learning 6, Smoothness 7).
+- Window labels in Ingest 3 incidents now read "Fixed windows", "Sliding windows", "Session windows", and each has a glossary line, so the terms list under the options defines them before the pick. insertAll has a line too.
+- After any Try it or incident, "Why not the other 2?" opens to show what each unpicked wrong option would have done. Closed by default; the runner up is still explained in the main panel.
+
+Checked: 121 tests, type check, Ingest 3 played in the browser.

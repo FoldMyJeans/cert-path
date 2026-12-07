@@ -156,12 +156,25 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
                 {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
               </div>
             )}
+            <WhyNot options={v.options} picked={pick!} correct={v.correct} />
             <p className="small" style={{ margin: 0 }}>{correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+/** After an answer: what each option nobody picked would have done. Closed by default, so it costs nothing to skip. */
+function WhyNot({ options, picked, correct }: { options: Choice[]; picked: string; correct: string }) {
+  const rest = options.filter(o => o.id !== picked && o.id !== correct);
+  if (!rest.length) return null;
+  return (
+    <details className="whynot">
+      <summary>Why not the {rest.length === 1 ? 'other one' : `other ${rest.length}`}?</summary>
+      {rest.map(o => <p key={o.id}><strong>{o.label}.</strong> <Gloss text={o.consequence} /></p>)}
+    </details>
   );
 }
 
@@ -207,6 +220,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         {ran && correct && (
           <>
             <div className="panel panel-good"><b>It works</b><Gloss text={chosen!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
+            <WhyNot options={a.options} picked={pick!} correct={a.correct} />
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(true)}>Continue</button>
           </>
         )}
@@ -218,6 +232,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
             ) : (
               <>
                 <div className="panel panel-good"><b>{right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
+                <WhyNot options={a.options} picked={pick!} correct={a.correct} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
