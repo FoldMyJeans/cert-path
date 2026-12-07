@@ -31,21 +31,21 @@ const shapes: Idea = {
         consequence: 'Each photo becomes a cell of raw bytes. No question in SQL can tell a cracked frame from a good one, and every query that touches the column reads 212 photos.',
         sim: sim([n('shop', 'Workshop photos', '212 photos'), n('bq', 'BigQuery rides table', '848 MB of photo bytes', 'bad')], [e('shop', 'bq', 2, 'bad')],
           'A table full of pictures nobody can query.',
-          [rides('rides, with photo column', [[5530, 'Mill Lane', '0x89504E47...'], [5531, 'Harbour St', '0xFFD8FFE0...']], { cellTone: { '0,2': 'bad', '1,2': 'bad' }, foot: 'The minutes column is gone; a photo sits where a number should be.' })]) },
+          [table('rides, with a photo column', ['ride_id', 'station', 'photo'], [[5530, 'Mill Lane', '0x89504E47...'], [5531, 'Harbour St', '0xFFD8FFE0...']], { cellTone: { '0,2': 'bad', '1,2': 'bad' }, foot: 'Raw bytes. No query can see a crack in them.' })]) },
       { id: 'gcs', label: 'A Cloud Storage bucket, one file per photo',
         consequence: 'Each photo is stored as it is, as a file. The repairs table holds a path to it. Ride counts never touch a picture.',
         sim: sim([n('shop', 'Workshop photos', '212 photos'), n('gcs', 'Cloud Storage bucket', '212 files', 'good'), n('bq', 'BigQuery repairs table', 'photo_path column', 'good')],
           [e('shop', 'gcs', 2, 'good'), e('gcs', 'bq', 1, 'good', 'path')], 'Pictures as files, facts as rows.',
           [table('repairs', ['bike', 'station', 'photo_path'], [[412, 'Mill Lane', 'gs://tycho-workshop/bike_0412_crack.jpg']], { rowTone: { 0: 'good' } })]) },
-      { id: 'cloudsql', label: 'A table in a Cloud SQL database',
-        consequence: 'Cloud SQL is built for an app\'s day to day records. The photos fit, fill its disk, and nobody\'s count gets easier.',
+      { id: 'cloudsql', label: 'A table in the database the app keeps its records in',
+        consequence: 'That database is Cloud SQL, built for an app\'s day to day records. The photos fit, fill its disk, and nobody\'s count gets easier.',
         sim: sim([n('shop', 'Workshop photos', '212 photos'), n('sql', 'Cloud SQL', 'disk 80% full', 'warn')], [e('shop', 'sql', 2, 'warn')],
           'A database for app records, holding pictures.',
           [tile('Cloud SQL disk', '80%', { sub: 'photos: 848 MB', tone: 'warn' })]) },
     ],
     correct: 'gcs',
     runnerUp: 'bq',
-    why: 'A photo has no rows or columns: it is unstructured, so it lives as a file in Cloud Storage while a table keeps the path. Everything in BigQuery feels tidy, but BigQuery is for rows you ask questions of. Later, an object table can list the photos for BigQuery while the files stay in the bucket.',
+    why: 'A photo has no rows or columns: it is unstructured, so it lives as a file in Cloud Storage while a table keeps the path. Everything in BigQuery feels tidy, but BigQuery is for rows you ask questions of. Later, an object table, a read only list of the files with their names and sizes, lets BigQuery query the photos while the files stay in the bucket.',
   },
   incidents: [
     { id: 'shapes-members', from: 'nell', report: 'Member profiles differ: some riders have a student card, some a company plan, some neither. The phone app reads one rider at a time.',
@@ -86,7 +86,7 @@ const shapes: Idea = {
       correct: 'spanner', why: 'Bookings still look like Cloud SQL\'s job. One fact changed: several regions, and no stop when one fails. Spanner\'s multi-region setup replicates with strong consistency at 99.999% availability.' },
     { id: 'shapes-ines', from: 'ines', report: 'For the record, I want rides per district per month for three years, and next week I will ask questions you have not thought of.',
       ask: 'Where do three years of rides go?',
-      before: only([tile('Rides kept', '1.5 million', { sub: 'three years, as daily files' })]),
+      before: only([tile('Rides kept', '1.44 million', { sub: 'three years, as daily files' })]),
       options: [
         { id: 'bq', label: 'BigQuery tables', consequence: 'Ines writes a query and has her answer in seconds. Next week\'s question is just another query.', sim: only([query('SELECT district, month, COUNT(*) FROM bikes.rides GROUP BY district, month', 'Read 30 MB', { tone: 'good', result: { columns: ['district', 'month', 'rides'], rows: [['East', '2026-01', 3110], ['Harbour', '2026-01', 9840]] } })]) },
         { id: 'gcs', label: 'Leave them as files in Cloud Storage', consequence: 'Kept safely, but a file answers no question until something reads it. Ines gets 1,095 files.', sim: only([tile('Ines\'s answer', 'none', { sub: '1,095 daily files', tone: 'bad' })]) },
@@ -185,7 +185,7 @@ const selfSchema: Idea = {
       correct: 'csv', why: 'Avro is the usual answer, but this file is edited by a person in a spreadsheet. A small flat list with no nesting is what CSV is for; give the load a fixed schema so nothing is guessed.' },
     { id: 'schema-planners', from: 'ines', report: 'For the record, our planners\' Hadoop tools read one column-oriented format. Send three years of trips in it, schema included.',
       ask: 'Which format do you send?',
-      before: only([tile('Trips to send', '1.5 million', { sub: 'three years' })]),
+      before: only([tile('Trips to send', '1.44 million', { sub: 'three years' })]),
       options: [
         { id: 'parquet', label: 'Parquet', consequence: 'Column-oriented, carries its schema, and the planners\' Hadoop tools open it.', sim: only([tile('Planners open the file', 'yes', { tone: 'good' })]) },
         { id: 'avro', label: 'Avro', consequence: 'Carries its schema, but it is not the column-oriented format their tools read.', sim: only([tile('Planners open the file', 'no', { tone: 'bad' })]) },
@@ -597,7 +597,7 @@ const launch: LaunchSpec = {
   columns: [
     { key: 'move', title: 'Bring the dock files in', options: [
       { id: 'script', name: 'A copy script on the office PC', short: 'Office PC script', desc: 'A script on the office PC copies the night\'s files from S3 at 2:00 and loads their rows into a raw table. Free, as long as the PC is on and someone fixes the script when it stops.', cost: 0, managed: 1 },
-      { id: 'bqdts', name: 'BigQuery Data Transfer Service from Amazon S3', short: 'BigQuery Data Transfer', desc: 'A managed transfer reads the night\'s files from S3 and loads the rows straight into a raw table in BigQuery, on a schedule. The destination is a table; no files are kept.', cost: 20, managed: 3 },
+      { id: 'bqdts', name: 'BigQuery Data Transfer Service from Amazon S3', short: 'BigQuery Data Transfer', desc: 'A managed transfer reads the night\'s files from S3 and loads the rows straight into a raw table in BigQuery, on a schedule. The destination is a table. No copy of the files is kept in Google Cloud.', cost: 20, managed: 3 },
       { id: 'appliance', name: 'Transfer Appliance', short: 'Transfer Appliance', desc: 'Google ships a storage device; you copy files onto it and post it back, and Google puts them in your bucket. Built for hundreds of terabytes over a slow line, not for one night of rides.', cost: 600, managed: 1 },
       { id: 'sts', name: 'Storage Transfer Service to your bucket', short: 'Storage Transfer', desc: 'Copies the night\'s files from S3 into your Cloud Storage bucket on a schedule, and keeps them exactly as they came. It loads nothing into a table.', cost: 35, managed: 2 },
     ] },
@@ -740,8 +740,8 @@ const changes: ChangeOrder[] = [
     judge(p, v) {
       const ines = v.marks.ines!;
       if (p.move === 'bqdts') {
-        const why = 'No dock files were kept for the auditor.';
-        return { ...v, lane: v.lane === 'same' ? 'blind' : v.lane, marks: { ...v.marks, ines: { ok: false, why: ines.ok ? 'The count matches, but the transfer kept rows, not files. The auditor wants the original dock files.' : `${ines.why} ${why}` } } };
+        const why = 'No copy of the dock files was kept in Google Cloud for the auditor.';
+        return { ...v, lane: v.lane === 'same' ? 'blind' : v.lane, marks: { ...v.marks, ines: { ok: false, why: ines.ok ? 'The count matches, but the transfer kept rows, not files. No copy of the dock files is kept in Google Cloud for the auditor.' : `${ines.why} ${why}` } } };
       }
       return v;
     } },

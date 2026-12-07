@@ -166,3 +166,17 @@ Weakest: accessibility (GD 8, P22 4). The accessibility tree showed the launch's
 - **Second tap.** The second-tap report (backlog 22) came from the run where my live edits kept reloading the page. With no edits running, every click took on the first try. It stays open for round 1 to confirm.
 
 Played: the board launch's slots and options read with their names in the accessibility tree. Tests 146 pass.
+
+### Loop 17: one set of numbers (2026-12-06)
+Weakest: accuracy and story continuity (backlog 27, 30, 9). The rides table had three sizes. It read 30 MB in one place and 140 GB for the same two columns in another, and a day held 5,020 rides when the month held 39,870. Now one model holds everywhere:
+- **The rides table.** About 1,330 rides a day and 1.44 million in three years, matching the cleaned November. Its 2.1 TB is almost all one column, route, a GPS point for every second of a ride. The board's first level now says so.
+- **What follows.** Three small columns of one day read 0.2 MB, two small columns of three years read 30 MB, and a week of routes reads 13 GB. A missed partition filter on routes reads 2.0 TB. "LIMIT 1000" keeps 1,000 of 1,340 rides.
+- **The photo column.** Its header now reads photo, not minutes.
+- **Object table.** It is defined where it is named.
+- **Untaught names.** Intake-1 offered "A table in a Cloud SQL database" before Cloud SQL was taught. It now says what the database does and names it in the result.
+
+From the loop 15 fact check (nothing wrong, two claims to tighten):
+- BigQuery Data Transfer Service leaves the S3 originals in place. The game now says no copy is kept in Google Cloud.
+- Data Fusion at $80 a game month is below any real edition. It stays as is: its order against Dataflow ($60) and SQL ($25) is right, and the bill note says the amounts are not quotes. Round 1 accuracy can overrule this.
+
+Played: board-1 shows 1,340 rides on 1 December, 1.9 GB a day, and the route sentence. Tests 146 pass.
