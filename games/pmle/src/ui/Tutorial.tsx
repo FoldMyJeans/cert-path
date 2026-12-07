@@ -130,10 +130,10 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
             <p className="lead" aria-live="off" style={{ fontWeight: 800, color: 'var(--ink)' }}>Right so far: {hits} of {guesses.length}</p>
           </div>
           <div className="card stack">
-            <Speech who="quality" text={gi === 0 ? 'Tycho Freight wants to know which parcels will be late, before they leave. Guess this one. You only see distance and weather.' : hits >= 3 ? 'You are getting better. On what, exactly?' : 'Each answer teaches you something. Keep guessing.'} />
+            <Speech who="quality" text={gi === 0 ? 'Tycho Freight wants to know which parcels will be late, before they leave. Guess this one. You only see distance and weather.' : hits >= 4 ? 'More right than wrong now. What are you going on?' : 'Each answer teaches you something. Keep guessing.'} />
             {!answered ? (
               <div className="row">
-                <button type="button" className="btn btn-primary" onClick={() => guess(true)}>Late</button>
+                <button type="button" className="btn btn-primary" autoFocus={gi > 0} onClick={() => guess(true)}>Late</button>
                 <button type="button" className="btn btn-quiet" onClick={() => guess(false)}>On time</button>
               </div>
             ) : gi < guessParcels.length - 1 ? (

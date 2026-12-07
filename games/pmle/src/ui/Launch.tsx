@@ -11,7 +11,7 @@ import { Speech } from './Beats';
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
-  const W = 680, H = 290, L = 132, R = 28, T = 16, B = 34;
+  const W = 680, H = 300, L = 150, R = 28, T = 30, B = 34;
   const maxBill = Math.max(...sp.all.map(d => d.v.bill)) + 20;
   const lh = (H - T - B) / lanes.length;
   const x = (b: number) => L + (b / maxBill) * (W - L - R);
@@ -33,20 +33,26 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
-          <text x={L - 10} y={T + i * lh + lh / 2 + 4} textAnchor="end" fontSize={13} fontWeight={650} fill="#3C4350">{l.label}</text>
+          {/* Lane names wrap to two lines inside the gutter, so none is clipped at any width. */}
+          <text x={L - 10} y={T + i * lh + lh / 2 + 4 - (twoLines(l.label).length - 1) * 8} textAnchor="end" fontSize={13} fontWeight={650} fill="#3C4350">
+            {twoLines(l.label).map((t, j) => <tspan key={j} x={L - 10} dy={j ? 16 : 0}>{t}</tspan>)}
+          </text>
         </g>
       ))}
       {ticks(maxBill).map(v => (
         <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v >= 1000 ? `${v / 1000}k` : v}</text>
       ))}
-      {dots.map((o, i) => (
-        o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" />
+      {dots.map((o, i) => {
+        // A hover tip on every dot: its bill and how it did. The parts stay hidden, so the chart never hands over par.
+        const tip = <title>{`${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (o.d.v.bill === sp.par ? 'par, the cheapest design that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`}</title>;
+        return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A">{tip}</circle>
           // Shape, not only colour: passing designs are solid, working ones hollow, broken ones small.
-          : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2} />
-          : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#9AA1AC" />
-      ))}
-      <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T} y2={H - B} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
-      <text x={x(spec.budget) - 6} y={H - B - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="#334155">Oskar's budget</text>
+          : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2}>{tip}</circle>
+          : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#9AA1AC">{tip}</circle>;
+      })}
+      <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T - 4} y2={H - B} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
+      {/* The budget label sits above the lanes, clear of every dot. */}
+      <text x={x(spec.budget)} y={T - 10} textAnchor={x(spec.budget) > W - 90 ? 'end' : 'middle'} fontSize={12} fontWeight={700} fill="#334155">Oskar's budget {usd(spec.budget)}</text>
       {me && <circle cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
     </svg>
   );
@@ -206,7 +212,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="chartscroll"><Chart spec={spec} mine={picks} /></div>
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes every check <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
-                <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget or fails Yara's check</span>
+                <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget{ownersOf(spec).includes('risk') ? ` or fails ${cast.risk.name}'s check` : ''}</span>
                 <span><Dot c="#9AA1AC" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
@@ -217,7 +223,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="row">
                 {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
                 {result.passed === result.total && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
-                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
+                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); setTimeout(() => document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])')?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
                 <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
               </div>
             </div>
@@ -260,6 +266,15 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 }
 
 /** Round dollar ticks, about five across the chart. */
+/** Split a lane name into at most two lines of about 18 characters. */
+function twoLines(label: string): string[] {
+  if (label.length <= 18) return [label];
+  const words = label.split(' ');
+  let a = '';
+  while (words.length && (a + ' ' + words[0]).trim().length <= 18) a = (a + ' ' + words.shift()).trim();
+  return [a || words.shift()!, words.join(' ')].filter(Boolean);
+}
+
 function ticks(max: number): number[] {
   const raw = max / 5;
   const step = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find(x => x >= raw) ?? 10000;

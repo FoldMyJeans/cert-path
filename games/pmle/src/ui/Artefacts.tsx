@@ -55,20 +55,22 @@ function Table({ a }: { a: TableArt }) {
 }
 
 function Curve({ a }: { a: CurveArt }) {
-  const W = 320, H = 150, L = 34, R = 10, T = 12, B = 26;
+  const W = 320, H = 150, L = 40, R = 10, T = 12, B = 12;
   const all = a.series.flatMap(s => s.pts).concat(a.target ? [a.target.y] : []);
   const lo = Math.min(0, ...all), hi = Math.max(...all) * 1.08 || 1;
   const n = Math.max(...a.series.map(s => s.pts.length));
   const x = (i: number) => L + (i / Math.max(1, n - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const top = Math.max(...all);
   return (
     <figure className="art art-curve">
       <figcaption className="art-title">{a.title}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${a.title}. ${a.says}`}>
         <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#C9CFD8" />
         <line x1={L} x2={L} y1={T} y2={H - B} stroke="#C9CFD8" />
-        <text x={L} y={H - 8} fontSize={12} fill="#5A6270">{a.x}</text>
-        <text x={4} y={T + 4} fontSize={12} fill="#5A6270">{a.y}</text>
+        {/* Axis names sit under the chart; here, the numbers at the ends of the up axis. */}
+        <text x={L - 4} y={y(top) + 4} textAnchor="end" fontSize={12} fill="#5A6270">{fmt(top)}</text>
+        <text x={L - 4} y={H - B} textAnchor="end" fontSize={12} fill="#5A6270">{fmt(lo)}</text>
         {a.target && <>
           <line x1={L} x2={W - R} y1={y(a.target.y)} y2={y(a.target.y)} stroke="#9D2E6B" strokeDasharray="4 4" />
           <text x={W - R} y={y(a.target.y) - 4} textAnchor="end" fontSize={12} fontWeight={700} fill="#9D2E6B">{a.target.label}</text>
@@ -82,11 +84,19 @@ function Curve({ a }: { a: CurveArt }) {
             stroke={stroke[s.tone ?? 'idle']} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '5 4' : undefined} style={{ animationDelay: `${si * 120}ms` }} />
         ))}
       </svg>
+      <p className="art-axes">Up: {a.y}. Across: {a.x}.</p>
       <ul className="legend">
         {a.series.map((s, i) => <li key={i}><span className="swatch" style={{ borderColor: stroke[s.tone ?? 'idle'], borderStyle: s.dashed ? 'dashed' : 'solid' }} />{s.name}</li>)}
       </ul>
     </figure>
   );
+}
+
+/** A short axis number: 0.31, 12, 1,400, 2.5k. */
+function fmt(v: number): string {
+  if (Math.abs(v) >= 10000) return `${Math.round(v / 1000)}k`;
+  if (Math.abs(v) >= 100) return Math.round(v).toLocaleString('en-US');
+  return String(Number(v.toPrecision(2)));
 }
 
 function Tiles({ a }: { a: TilesArt }) {

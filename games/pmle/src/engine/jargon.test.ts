@@ -11,7 +11,8 @@ const MUST_DEFINE = ['SQL', 'BigQuery', 'CREATE MODEL', 'logistic regression', '
 
 const order = ['tour', ...course.units.flatMap(u => u.levels.map(l => l.id))];
 const at = (id: string) => order.indexOf(id);
-const has = (text: string, w: string) => new RegExp(`(?<![\w-])${w.replace(/[.*+?^${}()|[\]\/]/g, '\$&')}(?![\w-])`, 'i').test(text);
+const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\/]/g, (m) => '\\' + m);
+const has = (text: string, w: string) => new RegExp(String.raw`(?<![\w-])` + esc(w) + String.raw`(?![\w-])`, 'i').test(text);
 
 describe('jargon', () => {
   it('every glossary term is named no later than the first level that uses it', () => {

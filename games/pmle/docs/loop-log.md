@@ -63,3 +63,10 @@ Judges: Opus (learning and exam readiness), Fable (game design, product and visu
 - New test, engine/jargon.test.ts: no term named after its first use; a list of beginner hard words must be defined wherever a level uses them; every code name (ML.X, ARIMA_PLUS) must be defined.
 - Reviewer nits on loop 5: tile tones use exact ratios like the grid beside them; the tile test asserts how many tiles it really compared; the coach box checks for a signed in user, not a status.
 - Checked in the frozen preview: level 1 shows BigQuery, SQL, CREATE MODEL, ARIMA_PLUS, logistic regression and k-means as tappable terms.
+
+## Loop 7: the design chart, small charts, focus
+- Design chart: lane names wrap to two lines inside a wider gutter, so "Flagged before packing" is never clipped; "Oskar's budget $500" sits above the lanes, clear of the dots; every dot has a hover tip with its bill and how it did (never its parts, so the chart does not hand over par); the legend names Yara's check only in launches she judges.
+- Small charts: at least 320 px wide (two side by side only when both fit), capped at 480 px; the up axis shows its top and bottom numbers; axis names moved under the chart in plain text ("Up: loss. Across: epoch, 4 to 40.").
+- Focus: after "Next parcel" in the tour, focus goes to "Late"; after "Improve" in a launch, to the first part. Tour line "You are getting better" became "More right than wrong now" and needs 4 right.
+- Loop 6 review: the jargon test's own word match had the same lost backslash as the glossary; fixed. Its wording notes (forecast meaning a weather feed in unit 2, token sense order, ROC AUC and A/B test wording) wait for the content writer to finish.
+- Checked at 1440 in the frozen preview: the lowcode launch chart and the train-2 loss curve (394 px wide).
