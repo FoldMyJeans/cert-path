@@ -344,3 +344,14 @@ Round 2 and 3, four judges: the clue step re-asked the Try it in the same settin
 - The Path opens at the top with its heading in view and scrolls only if the next step would be below the screen.
 
 Checked: 147 tests, type check, all 20 scenarios read with their phrases filled in.
+
+## Loop 34: the capstone needs two parts to agree (2026-12-06)
+
+Game designer, rounds 2 and 3 (biggest lever both times), with the buyer and players: the Design launch added up separate slot answers, one winner per slot, and was solvable from the visible prices.
+- The live payments feed and the card-number cleaning now decide together. De-identifying as the notes load cleans what loads; Datastream straight into BigQuery writes each new payment's notes as typed (it offers only merge or append-only writes, F95). So the cheapest pairing, and the one each level would suggest on its own, fails Theo: "The history was cleaned as it loaded, but Datastream writes each new payment straight into BigQuery, card numbers as typed."
+- A new feed option passes: Datastream into Cloud Storage, then a Dataflow job that de-identifies card numbers and writes BigQuery ($650). The brief says the notes arrive "in the history and in new payments every day", so the clue is there to read.
+- The map blames the feed (red, "card numbers as typed") and keeps the cleaning step green. When the history moves, its node reads "300 TB, moved" instead of "on site".
+- 144 designs, 2 pass; par is $4,730 (Storage Transfer, Datastream and Dataflow, CMEK, load-time de-identification). The budget is $5,500 so the External Key Manager design still passes above par, and the "outside" change order still has an answer. No habit bot passes; a random clicker passes under 1%.
+- Tests: the coupling, the blame on the map, and the new counts.
+
+Checked: 148 tests, type check, the old par design played in the browser.

@@ -371,10 +371,10 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
   const moveOk = part('move'), syncOk = part('sync'), keyOk = part('keys'), piiOk = part('pii');
   return {
     nodes: [
-      n('h', 'Card history', '300 TB on site'),
+      n('h', 'Card history', v && moveOk ? '300 TB, moved' : '300 TB on site'),
       n('p', 'Payments DB', 'live, on site'),
       n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' && !moveOk ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
-      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: 'every change', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
+      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: v && !syncOk ? 'card numbers as typed' : 'every change', dsflow: 'every change, cleaned', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
       n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
       n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? piiOk : undefined), !pi),
     ],
@@ -391,14 +391,14 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
 // Game prices: first month. Storage Transfer Service bills agent transfers per GB (about $3,750 for 300 TB); a Transfer Appliance is about $2,100 with shipping.
 // Twist over the levels: the appliance is cheaper, but the history is due in two weeks. Only the network over the Interconnect makes it.
 const launch: LaunchSpec = {
-  brief: 'Tycho Bank moves its analytics to Google Cloud. 300 TB of card history sits in its data centre, which now has a 10 Gbps Cloud Interconnect to Google. The history must be in Google Cloud within two weeks. The payments database there stays live and must feed BigQuery. The regulator wants bank-controlled keys. Customers type card numbers into free-text dispute notes, and analysts read those notes.',
+  brief: 'Tycho Bank moves its analytics to Google Cloud. 300 TB of card history sits in its data centre, which now has a 10 Gbps Cloud Interconnect to Google. The history must be in Google Cloud within two weeks. The payments database there stays live and must feed BigQuery. The regulator wants bank-controlled keys. Customers type card numbers into free-text dispute notes, in the history and in new payments every day, and analysts read those notes.',
   checks: {
     job: 'All card history and live payments in BigQuery, and analysts can read the dispute notes.',
     dana: 'History in Google Cloud within two weeks. Each payment in BigQuery within the hour.',
-    priya: 'Under $5,200 for the first month.',
+    priya: 'Under $5,500 for the first month.',
     theo: 'Keys the bank controls, and no raw card number is stored where analysts query.',
   },
-  budget: 5200,
+  budget: 5500,
   oneOff: true,
   columns: [
     { key: 'move', title: 'Move the card history to Cloud Storage, then load it', options: [
@@ -407,7 +407,8 @@ const launch: LaunchSpec = {
       { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 2100, managed: 2 } ] },
     { key: 'sync', title: 'Feed the live payments', options: [
       { id: 'nightly', name: 'A nightly export to Cloud Storage, then a load job', short: 'Nightly load', desc: 'One batch a night.', cost: 20, managed: 1 },
-      { id: 'datastream', name: 'Datastream from the payments database into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous.', cost: 400, managed: 2 },
+      { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous. Rows land as they are.', cost: 400, managed: 2 },
+      { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job that de-identifies card numbers and writes BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, cleaned on the way in.', cost: 650, managed: 1 },
       { id: 'dms', name: 'Database Migration Service, continuous replication', short: 'Migration Service', desc: 'Keeps a copy of the database in step.', cost: 250, managed: 3 } ] },
     { key: 'keys', title: 'Encryption keys', options: [
       { id: 'default', name: 'Default encryption at rest', short: 'Google-managed keys', desc: 'Encrypted, keys held by Google.', cost: 0, managed: 3 },
@@ -428,7 +429,7 @@ const launch: LaunchSpec = {
     else if (p.pii === 'colpolicy') { job = false; jobWhy = 'The policy tag hides every word of the notes. Analysts cannot read the disputes they need.'; }
     else if (p.pii === 'none') jobWhy = 'Analysts read the notes, card numbers and all.';
     let fast = true;
-    let fastWhy = 'Over the 10 Gbps Interconnect, 300 TB moves in three or four days, and Datastream brings each payment in soon after it happens.';
+    let fastWhy = 'Over the 10 Gbps Interconnect, 300 TB moves in three or four days, and Datastream brings each payment in minutes after it happens.';
     if (p.move === 'cp') { fast = false; fastWhy = 'At 100 Mbps, 300 TB takes about nine months, even at full speed.'; }
     else if (p.move === 'appliance') { fast = false; fastWhy = 'The appliance is the cheaper route, but it takes weeks: up to 25 days to fill and ship it, then about 10 business days to load. The deadline is two weeks.'; }
     else if (p.sync === 'nightly') { fast = false; fastWhy = 'A nightly load leaves each payment up to a day behind.'; }
@@ -438,10 +439,13 @@ const launch: LaunchSpec = {
     if (p.keys === 'default') { safe = false; safeWhy = 'Default encryption leaves the keys with Google. The regulator wants the bank to control them.'; }
     else if (p.pii === 'none') { safe = false; safeWhy = 'Card numbers in the notes reach every analyst who reads them.'; }
     else if (p.pii === 'remote') { safe = false; safeWhy = 'Query results are cleaned, but the raw card numbers stay stored in the notes table, in reach of every query and export.'; }
+    // The coupling: load-time de-identification cleans what loads. Datastream straight into BigQuery writes each new
+    // payment's notes as typed, so the live feed must go through a job that can clean it on the way.
+    else if (p.sync === 'datastream' && p.pii !== 'colpolicy') { safe = false; safeWhy = 'The history was cleaned as it loaded, but Datastream writes each new payment straight into BigQuery, card numbers as typed. Nothing cleans the live notes.'; }
     else if (p.keys === 'ekm') safeWhy = 'External keys meet the rule, and go beyond it: the regulator asked for control, which CMEK gives for far less.';
     else if (p.pii === 'colpolicy') safeWhy = 'No card number reaches an analyst, because no note does.';
     const lane = !job ? 'broken' : !fast ? 'slow' : safe ? 'ok' : 'exposed';
-    const parts = { move: p.move === 'sts', sync: p.sync === 'datastream', keys: p.keys === 'cmek' || p.keys === 'ekm', pii: p.pii === 'deid' };
+    const parts = { move: p.move === 'sts', sync: p.sync === 'dsflow' || (p.sync === 'datastream' && p.pii !== 'deid'), keys: p.keys === 'cmek' || p.keys === 'ekm', pii: p.pii === 'deid' };
     return { bill, job, jobWhy, fast, fastWhy, lagSeconds: 0, lag: '', safe, safeWhy, lane, parts };
   },
   kicker: 'New brief · Tycho Bank moves in',
@@ -459,7 +463,7 @@ const launch: LaunchSpec = {
   share: {
     headline: ["I designed a bank's move", 'to Google Cloud'],
     sub: ['300 TB in days, payments live,', 'its own keys, no card numbers leaked.'],
-    parts: ['Storage Transfer Service', 'Datastream', 'Cloud KMS'],
+    parts: ['Storage Transfer Service', 'Datastream and Dataflow', 'Cloud KMS'],
     post: 'I designed the move of a bank\'s analytics to Google Cloud in a study game about data engineering: 300 TB in days, live payments into BigQuery, bank-controlled keys, and no card number reaching an analyst.',
   },
   cheapHint(p) {

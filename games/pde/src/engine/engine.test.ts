@@ -236,14 +236,28 @@ describe('maintain launch solver', () => {
 
 describe('design launch solver', () => {
   const dz = design.launch;
-  const DZ_PAR = { move: 'sts', sync: 'datastream', keys: 'cmek', pii: 'deid' };
+  const DZ_PAR = { move: 'sts', sync: 'dsflow', keys: 'cmek', pii: 'deid' };
 
-  it('enumerates 108 designs, 2 pass, and par is Storage Transfer over the Interconnect', () => {
+  it('enumerates 144 designs, 2 pass, and par is Storage Transfer over the Interconnect', () => {
     const sp = space(dz);
-    expect(sp.all.length).toBe(108);
+    expect(sp.all.length).toBe(144);
     expect(sp.best.length).toBe(2);
-    expect(sp.par).toBe(4480);
+    expect(sp.par).toBe(4730);
     expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([DZ_PAR]);
+  });
+
+  it('two parts decide together: Datastream straight into BigQuery leaves the live notes raw, whatever cleans the history', () => {
+    const sp = space(dz);
+    const s = score(dz, sp, { ...DZ_PAR, sync: 'datastream' });
+    expect(s.v.bill).toBeLessThan(sp.par);
+    expect(s.marks[3]).toBe(false);
+    expect(s.whys[3]).toMatch(/live notes/);
+    // The map blames the feed, not the cleaning step that did its own job.
+    const p = { ...DZ_PAR, sync: 'datastream' };
+    const sim = dz.sim(p, dz.judge(p));
+    const tone = (id: string) => sim.nodes.find(n => n.id === id)?.tone;
+    expect(tone('s')).toBe('bad');
+    expect(tone('a')).toBe('good');
   });
 
   it('cleaning at query time fails Theo: the raw card numbers are still stored', () => {
