@@ -302,3 +302,7 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
   body { background: #fff; }
   .record .card { box-shadow: none; border: 1px solid #C9CFD8; break-inside: avoid; }
 }
+
+/* Letter keys work everywhere; the hint shows only where there is a keyboard and a pointer. */
+.keyhint { margin: 2px 4px 0; }
+@media (hover: none), (pointer: coarse) { .keyhint { display: none; } }

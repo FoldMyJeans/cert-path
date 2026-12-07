@@ -22,7 +22,7 @@ function failNote(r: Score) {
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
-  const W = 680, H = 290, L = 132, R = 28, T = 16, B = 34;
+  const W = 680, H = 298, L = 132, R = 28, T = 24, B = 34;
   const maxBill = Math.max(...sp.all.map(d => d.v.bill)) + 20;
   const lh = (H - T - B) / lanes.length;
   const x = (b: number) => L + (b / maxBill) * (W - L - R);
@@ -59,7 +59,8 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       ))}
       {parDot && <text x={parDot.cx} y={parDot.cy - 13} textAnchor="middle" fontSize={12} fontWeight={750} fill="#1B7A4B">Par</text>}
       <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T} y2={H - B} stroke="#9D2E6B" strokeWidth={1.5} strokeDasharray="4 4" />
-      <text x={x(spec.budget) - 6} y={H - B - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="#9D2E6B">Priya's budget</text>
+      {/* Above the plot, where no dot can sit under it. */}
+      <text x={Math.min(x(spec.budget), W - 48)} y={T - 8} textAnchor="middle" fontSize={12} fontWeight={700} fill="#9D2E6B">Priya's budget</text>
       {me && <circle cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
     </svg>
   );

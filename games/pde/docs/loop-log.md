@@ -6,9 +6,9 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 46: act on the lowest round 5 dimension (round 5 is being judged on loop 45's build).
-2. Loop 47: a second passing route in the Design launch at a different price (game designer round 4 #1).
-3. Loop 48: a compact map strip pinned on phones during a launch, with text at the floor.
+1. Loop 47: act on the lowest round 5 dimension (round 5 is being judged on loop 45's build).
+2. Loop 48: a second passing route in the Design launch at a different price (game designer round 4 #1).
+3. Loop 49: a compact map strip pinned on phones during a launch, with text at the floor.
 Then: New words at the start of levels 3 and 4; recall incidents with frames of their own; the fanout giveaway moves after Keep it; autoscaling as a quick pick; letter key hint; a clock that can run out; exam weighting (Section 2).
 
 ## Loop 0: baseline judging round (2026-12-06)
@@ -480,3 +480,14 @@ Learning, rounds 3 and 4: launch results never reached memory. Learning round 4 
 - A test: a failed Store launch brings lookups forward without a lapse; a passing design sends nothing back.
 
 Checked: 159 tests, type check, a failed first Store launch in the browser.
+
+## Loop 46: accessibility leftovers (2026-12-07)
+
+Accessibility sat at 7 with every round 4 judge. Visual and players listed the leftovers.
+- "Pick again" puts focus on the first option still open, not on the page body.
+- Each step of a level starts with an empty status region, so "2 of 2 found" is not read out again on the next step (screens already cleared it).
+- A key hint under the options, "Keys: A, B or C to pick, Enter to go on", shown only where there is a keyboard and a pointer, hidden from screen readers (the buttons already say their letters).
+- The browser tab names the screen: "Just enough access · Tycho", "Ingest launch · Tycho", "On call · Tycho".
+- "Priya's budget" sits above the chart, where no dot can be under it (measured: no dot overlaps it).
+
+Checked: 159 tests, type check, each item in the browser.

@@ -136,6 +136,10 @@ export function App() {
   }
 
   const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall';
+  // The tab names the screen, so a screen reader user and a tab strip both know where they are.
+  const where = level ? level.title : change ? `${changeUnit?.title} change order` : launchUnit ? `${launchUnit.title} launch`
+    : route === 'oncall' ? 'On call' : route === 'record' ? 'Your record' : route === 'ending' ? 'Sign off' : route === 'path' ? 'Your path' : route === 'start' ? 'How data moves' : null;
+  useEffect(() => { document.title = where ? `${where} · Tycho` : "Tycho: learn data engineering by running a company's data"; }, [where]);
   return (
     <MotionProvider pref={s.motion}>
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the game</a>

@@ -49,6 +49,7 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
         );
       })}
       {!committed && terms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={terms.join(', ')} /></p>}
+      {!committed && <p className="small keyhint" aria-hidden="true">Keys: {ordered.slice(0, -1).map((_, i) => String.fromCharCode(65 + i)).join(', ')} or {String.fromCharCode(64 + ordered.length)} to pick, Enter to go on.</p>}
     </div>
   );
 }
@@ -261,7 +262,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
             <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
             {!retrying && !showRight && (
               <div className="row">
-                <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); }}>Pick again</button>
+                <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); setTimeout(() => document.querySelector<HTMLElement>('.opts .opt:not([disabled])')?.focus(), 0); }}>Pick again</button>
                 <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
               </div>
             )}
