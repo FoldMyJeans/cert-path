@@ -274,7 +274,8 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 @keyframes dim { from { opacity: 1; } to { opacity: 0.35; } }
 @keyframes ledoff { to { fill: #3C4350; } }
 [data-motion='reduced'] .cond, [data-motion='reduced'] .cond .met, [data-motion='reduced'] .cond .rack, [data-motion='reduced'] .cond .led { animation-duration: 1ms !important; animation-delay: 0ms !important; }
-.builtgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
+/* One wide card per launch, so each map keeps its wide layout instead of a tall column in a half-empty box. */
+.builtgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 [data-motion='reduced'] .signoff .sign, [data-motion='reduced'] .signoff .closing { animation-delay: 0ms !important; }
 
 /* Self explanation box on a level's Done step */

@@ -106,7 +106,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
                 <strong>{b.u.title}</strong>
                 <span className="chip" data-good={b.r.par || undefined}>{b.r.par ? 'Par' : `${b.r.bestPassed} of 4`}</span>
               </figcaption>
-              <Diagram sim={b.sim} compact label={`${b.u.title} launch, as you built it.`} />
+              <Diagram sim={b.sim} compact fit label={`${b.u.title} launch, as you built it.`} />
             </figure>
           ))}
         </div>

@@ -656,3 +656,10 @@ Round 5 learning #3 and #8 (made after round 6 began, so round 6 judges the buil
 - Calibration ("When you say Sure, you are right N% of the time") waits for 15 Sure answers, not 5, and leaves out first meetings with new things.
 
 Checked: 169 tests (a new one for the second showing), reach test, type check.
+
+## Loop 62: the ending shows what you built, wide (2026-12-07)
+
+Round 5 visual #7. "What you built, all running" put four of five maps in their tall phone layout (318 px wide) inside 565 px boxes: half-empty cards, 687 px tall each.
+- One card per launch, full width, and each map may fit itself as the launch map does. At 1440 by 900 every map now draws in its wide layout (Ingest 1159 by 260, Store 630 by 300, the rest 922 to 1159 by 218), and each card is 400 to 480 px tall.
+
+Checked: 168+ tests, type check, the ending measured and looked at in the browser.
