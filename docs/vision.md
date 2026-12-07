@@ -16,7 +16,7 @@ One path, one button. You pick a course, you see one winding path, you tap Conti
 The path builds a fictional company's cloud. A live architecture diagram grows beside the path, one piece per level. Due reviews come back as incidents in that cloud ("the Bigtable table is hotspotting"), fixed by recalling the idea.
 
 ## Exercise types
-Flip card, find the clue, drop a service into a pipeline slot, match old name to current name, sort (for example by latency), odd one out. No four-option exam questions.
+Flip card, find the clue, drop a service into a pipeline slot, match old name to current name, sort (for example by latency), odd one out. Exam-length cases (60 to 120 words, with tradeoffs and constraints) may have four options, all original and never copied from an exam or practice site.
 
 ## No punishment
 No hearts, no energy, no play limits. Streaks with freezes. A wrong answer comes back later.
