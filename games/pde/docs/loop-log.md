@@ -251,3 +251,14 @@ Game designer, round 2: the calendar moved by unit, not by result; retries were 
 - A test holds the arithmetic: five weeks, a week per failed first launch, never below zero.
 
 Checked: 144 tests, type check.
+
+## Loop 27: the clue verdict reads as sentences (2026-12-06)
+
+Players, round 2: the clue score was a bare number and the per-phrase notes read like codes. Visual judge, round 2: phrase targets were small, a pick made no announcement, and there was no way past the header with a keyboard.
+- The score says what happened: "You found 3 of the 4 phrases that decide it, and 1 pick was only detail, minus 1. Owner right on 2 of 3."
+- Each phrase gets one sentence: what it decides, whose concern that is, and what you did with it ("You picked it", "You missed it", "You said Dana").
+- Picking or dropping a phrase is announced to screen readers, with where to choose its owner.
+- Phrase targets are at least 24 px tall without moving the text.
+- A skip link ("Skip to the game") is the first stop for the keyboard and moves focus into the screen.
+
+Checked: 144 tests, type check.

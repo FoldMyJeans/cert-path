@@ -258,7 +258,10 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
   const [checked, setChecked] = useState(false);
   const toggle = (id: string) => {
     if (checked) return;
+    const on = !sel.includes(id);
     setSel(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
+    // The owner choice appears in the side panel: say so, so a screen reader user knows where to go next.
+    announce(on ? `Picked “${phrase(id).text}”. Choose whose concern it is, below the instructions.` : `Dropped “${phrase(id).text}”.`);
   };
   const ready = sel.length > 0 && sel.every(id => own[id]);
   const phrase = (id: string) => clue.phrases.find(p => p.id === id)!;
@@ -322,7 +325,8 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
         ) : (
           <>
             <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
-              <b>{score} of {need} points: {found} found{extra ? `, minus ${extra} for ${extra > 1 ? 'picks that were' : 'a pick that was'} just detail` : ''}{found ? (ownersRight === found ? '. Every owner right' : `. ${ownersRight} with the right owner`) : ''}</b>
+              <b>{score} of {need} points.</b>
+              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{extra ? `, and ${extra} ${extra > 1 ? 'picks were' : 'pick was'} only detail, minus ${extra}` : ''}.{found ? (ownersRight === found ? ' Every owner right.' : ` Owner right on ${ownersRight} of ${found}.`) : ''}</span>
               {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
               {clue.verdict}
             </div>
@@ -334,7 +338,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it. That is ${concern[p.owner!]}: ${ownerName(p.owner!)}${p.alt ? ` (or ${ownerName(p.alt)})` : ''}` : 'is just detail'}{picked && !ok ? ', you picked it' : ''}{!picked && ok ? ', you missed it' : ''}{picked && ok && !ownerOk(p.id) ? `, you said ${ownerName(own[p.id])}` : ''}. {p.why}
+                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} {p.why}
                     </span>
                   </li>
                 );
