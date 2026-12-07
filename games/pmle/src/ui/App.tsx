@@ -160,7 +160,7 @@ export function App() {
         <a className="brand" href="../" aria-label="Tycho, all games"><Logo /><span className="wide">tycho</span></a>
         <button type="button" className="linkbtn gamebtn" onClick={() => go(s.onboarded ? 'path' : '')}>ML Engineer</button>
         <span className="grow" />
-        {s.onboarded && <span className="chip" aria-label={`Story week ${week} of 13. ${counter} ${vouchCount} of 6.`}>Week {week} of 13 · {counter} {vouchCount} of 6</span>}
+        {s.onboarded && <span className="chip" title={counter === 'Models live:' ? 'Launches that pass every check.' : 'The board now asks more than live: a model counts once its launch passes every check and Kepler can show why it holds.'} aria-label={`Story week ${week} of 13. ${counter} ${vouchCount} of 6.`}>Week {week} of 13 · {counter} {vouchCount} of 6</span>}
         {!inPlay && <button type="button" className="iconbtn" aria-label="Settings" onClick={() => setSettings(true)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
         </button>}
