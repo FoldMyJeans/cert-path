@@ -621,3 +621,11 @@ No critical finding and no wrong fact. Flat against round 4: the round 4 fixes l
 - Launch recall by slot, not by pick (learning, game designer): loop 54.
 - Focus under the pinned map, phone launch, phone tour (visual): loops 55, 56, 57.
 - Still open: Ingest launch solvable by reading, a second Design route, recall wording too close to the level, New words at levels 3 and 4, the verdict off screen on a phone, ending layout, type scale, the pilot and price for the pitch (buyer, outside the game).
+
+## Loop 58: the Ingest launch is not solved by reading, and one fact made exact (2026-12-07)
+
+Round 5 players #2 and buyer #6 (Maya and the buyer hit par first try by reading the options), game designer accuracy note.
+- The access options no longer point at the brief: sharing billing-sub reads "Nothing new to set up: the job joins an existing subscription", the right one reads "Theo's team adds map-sub on the pings topic first", and the Pub/Sub option no longer mentions billing-sub. The brief and the job check still carry everything needed to decide.
+- Accuracy: the "straight to BigQuery" option said the Storage Write API (REST) "used to be called insertAll". Google's price list (read 2026-12-07) lists "Streaming inserts (Storage Write API (REST))" and says nothing of a rename. The option is now "Straight into BigQuery with streaming inserts", sent "with the legacy insertAll API"; facts row F9 and the glossary say the same and carry the new check date.
+
+Checked: 168 tests, type check.

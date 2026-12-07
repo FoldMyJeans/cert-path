@@ -449,8 +449,8 @@ const launch: LaunchSpec = {
   columns: [
     { key: 'in', title: 'Messages in', options: [
       { id: 'gcs', name: 'Files to Cloud Storage', short: 'Cloud Storage', desc: 'Each truck uploads a file of pings every hour.', cost: 5, managed: 1 },
-      { id: 'pubsub', name: 'The pings topic in Pub/Sub', short: 'Pub/Sub', desc: 'Trucks already publish here and billing reads billing-sub. A second subscription adds its delivery cost.', cost: 40, managed: 2 },
-      { id: 'direct', name: 'Straight into BigQuery with the Storage Write API (REST)', short: 'Straight to BigQuery', desc: 'Each truck writes each ping to a table. The API used to be called insertAll.', cost: 60, managed: 3 } ] },
+      { id: 'pubsub', name: 'The pings topic in Pub/Sub', short: 'Pub/Sub', desc: 'Trucks already publish here. Each subscription that reads the topic adds its delivery cost.', cost: 40, managed: 2 },
+      { id: 'direct', name: 'Straight into BigQuery with streaming inserts', short: 'Straight to BigQuery', desc: 'Each truck writes each ping to a table, one request at a time, with the legacy insertAll API.', cost: 60, managed: 3 } ] },
     { key: 'work', title: 'Work on it', ideas: ['fixed-windows'], options: [
       { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90, managed: 1 },
       { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table as one row. No Dataflow.', cost: 20, managed: 3 },
@@ -464,8 +464,8 @@ const launch: LaunchSpec = {
       { id: 'load', name: 'Load job every hour', short: 'Hourly load', desc: 'Free on the shared slot pool. One load per hour.', cost: 0, managed: 1 },
       { id: 'alo', name: 'Storage Write API, at-least-once', short: 'At-least-once', desc: 'Default stream, no offsets. A repeated row is possible.', cost: 30, managed: 2 } ] },
     { key: 'access', title: 'How the job reads pings', ideas: ['fanout', 'least-access'], options: [
-      { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'The subscription billing already reads.', cost: 0, breadth: 1, managed: 1, ideas: ['fanout'] },
-      { id: 'sub', name: 'New map-sub, Pub/Sub Subscriber on it', short: 'Subscriber, new map-sub', desc: 'Theo\'s team creates map-sub on the pings topic. The job gets Subscriber on it.', cost: 0, breadth: 1, managed: 2 },
+      { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'Nothing new to set up: the job joins an existing subscription.', cost: 0, breadth: 1, managed: 1, ideas: ['fanout'] },
+      { id: 'sub', name: 'New map-sub, Pub/Sub Subscriber on it', short: 'Subscriber, new map-sub', desc: 'Theo\'s team adds map-sub on the pings topic first.', cost: 0, breadth: 1, managed: 2 },
       { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'The job creates its own subscription on the pings topic.', cost: 0, breadth: 2, managed: 3, ideas: ['least-access'] },
       { id: 'admin', name: 'Pub/Sub Admin on the project', short: 'Admin, whole project', desc: 'The job can create subscriptions and change who has access.', cost: 0, breadth: 3, managed: 3, ideas: ['least-access'] } ] },
   ],

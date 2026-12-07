@@ -95,7 +95,7 @@ export const glossary: Record<string, string> = {
   'fixed windows': 'Windows of one set length placed end to end, like each minute. Every event lands in exactly one.',
   'sliding windows': 'Windows that start more often than they last, like 10 minutes long starting every minute. They overlap, so an event lands in several.',
   'session windows': 'One window per key, like per player, that closes after a quiet gap. How long it lasts depends on the activity.',
-  'insertAll': 'The old name for streaming rows into BigQuery one request at a time.',
+  'insertAll': 'The legacy API for streaming rows into BigQuery one request at a time, billed as streaming inserts.',
   'global window': 'One window holding all of a stream\'s data, which never closes on its own.',
   'CMEK': 'Customer-managed encryption keys: your own keys in Cloud KMS that you can rotate or turn off.',
   'Cloud KMS': 'Google\'s key management service. It holds and rotates encryption keys.',
