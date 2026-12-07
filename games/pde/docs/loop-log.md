@@ -517,3 +517,13 @@ Round 5 game designer #4, #5 and #8, learning #4 (both judged on loop 45's build
 - Ending: Dana's line follows the play. "Two months, not two weeks" only when the live design moved the history by appliance, and the weeks of rework are named, with "not one day left on the lease" at zero. The old data centre and the hero map now agree: the payments database "moved out last".
 
 Checked: 162 tests, type check, the ending read in the browser on a save with one slip and the two-month order launched on the old design.
+
+## Loop 50: an idea comes back at most once a day (2026-12-07)
+
+Round 5 learning #1 and #2, the learning judge's biggest lever. A failed launch on a learning day brought an idea forward, and a right answer the same day left it due, so On call served it again and again ("1 incident waiting" after every shift). A missed new thing did the same, so one sitting could mass five new things.
+- A same-day step (a right answer on an idea already reviewed today, or a miss on a first meeting) that would leave the idea due now makes it due tomorrow.
+- On call skips any idea already shown today, as level openings already did. "Next one comes back" says tomorrow for those.
+- A failed launch brings an idea forward to now only if it was not seen today; otherwise to tomorrow.
+- On call no longer says "spaced further out" for a same-day right answer: "You met it earlier today, so it comes back tomorrow to count."
+
+Checked: 165 tests (three new: the judge's endless shift, a launch on a learning day, a run of misses on new things), reach still 16 of 16 by day 25, type check, On call opened in the browser.

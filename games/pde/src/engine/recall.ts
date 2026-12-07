@@ -48,7 +48,13 @@ export function learn(ideaId: string, now: Date, firstTryCorrect: boolean, weakC
   return { ideaId, card: r.card, seen: [], lapses: firstTryCorrect ? 0 : 1 };
 }
 
-const sameDay = (iso: string | Date | undefined, now: Date) => !!iso && new Date(iso).toDateString() === now.toDateString();
+export const sameDay = (iso: string | Date | undefined, now: Date) => !!iso && new Date(iso).toDateString() === now.toDateString();
+
+/** The start of the next calendar day. */
+export const tomorrow = (now: Date) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+/** Shown today already: an idea comes back at most once a day. Saves from before `shown`: a second rep today. */
+export const shownToday = (m: Memory, now: Date) => (m.shown ? sameDay(m.shown, now) : sameDay(m.card.last_review, now) && m.card.reps > 1);
 
 /**
  * fresh: the variant brings in something never taught, met for the first time.
@@ -60,7 +66,9 @@ export function review(m: Memory, now: Date, correct: boolean, confidence: Confi
   // so a missed first run is still due tomorrow. A miss the same day is still a miss.
   // A fresh variant brings in something never taught: a miss there is a first meeting, not a lapse.
   const step = gap || (sameDay(m.card.last_review, now) && correct) || (fresh && !correct);
-  const card = step ? m.card : scheduler.next(m.card, now, grade(correct, confidence)).card;
+  // A step that leaves the card due would serve the idea again today: it waits until tomorrow instead.
+  const card = !step ? scheduler.next(m.card, now, grade(correct, confidence)).card
+    : !gap && new Date(m.card.due).getTime() <= now.getTime() ? { ...m.card, due: tomorrow(now) } : m.card;
   const retry = (m.retry ?? []).filter(x => x !== variantId);
   const out: Memory = {
     ideaId: m.ideaId,
@@ -90,15 +98,13 @@ export function isDue(m: Memory, now: Date): boolean {
  */
 export function pickIncident(memories: Memory[], now: Date, exclude: string[] = [], gapDue: (m: Memory) => boolean = () => false): { memory: Memory; due: boolean; gap: boolean } | null {
   const today = (m: Memory) => sameDay(m.card.last_review, now);
-  // Saves from before `shown` existed: a second rep today meant it already came back today.
-  const shownToday = (m: Memory) => (m.shown ? sameDay(m.shown, now) : today(m) && m.card.reps > 1);
   // An idea comes back at most once a day. An idea learned today may come back once the same day.
   // The newest one waits until another level has come between, unless its first run was missed:
   // then it comes back at the start of the very next level, as the level promised.
   const missed = (m: Memory) => today(m) && m.card.reps <= 1 && m.lapses > 0;
   const newest = memories.filter(m => today(m) && m.card.reps <= 1)
     .sort((a, b) => +new Date(b.card.last_review!) - +new Date(a.card.last_review!))[0];
-  const pool = memories.filter(m => !exclude.includes(m.ideaId) && !shownToday(m) && (m !== newest || missed(m)));
+  const pool = memories.filter(m => !exclude.includes(m.ideaId) && !shownToday(m, now) && (m !== newest || missed(m)));
   if (!pool.length) return null;
   const miss = pool.filter(missed).sort((a, b) => +new Date(a.card.last_review!) - +new Date(b.card.last_review!));
   if (miss.length) return { memory: miss[0], due: true, gap: false };

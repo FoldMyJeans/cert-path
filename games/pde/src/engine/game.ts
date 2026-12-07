@@ -1,6 +1,6 @@
 import type { ChangeOrder, Course, IncidentVariant, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
-import { gapReady, isDue, learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
+import { gapReady, isDue, learn, review, pickIncident, pickVariant, sameDay, tomorrow, type Confidence, type Memory } from './recall';
 import { missedIdeas, score, space, withChange, type Score } from './launch';
 import { isFresh, teaching } from '../content/teaching';
 
@@ -251,7 +251,9 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
   // A failed first launch is a test too: the ideas behind the slots it got wrong come back on call now.
   // Not a lapse (the launch mixes several ideas at once), only an earlier review.
   const missed = firstTime && !change ? missedIdeas(spec, sp, picks) : [];
-  const memories = missed.length ? s.memories.map(m => (missed.includes(m.ideaId) && new Date(m.card.due) > now ? { ...m, card: { ...m.card, due: new Date(now) } } : m)) : s.memories;
+  const memories = missed.length ? s.memories.map(m => (missed.includes(m.ideaId) && new Date(m.card.due) > now
+    // Reviewed today already: it comes back tomorrow, not twice in one day.
+    ? { ...m, card: { ...m.card, due: sameDay(m.shown ?? m.card.last_review, now) ? tomorrow(now) : new Date(now) } } : m)) : s.memories;
   const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null));
   return {
     result,
