@@ -247,7 +247,16 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 28: exam coverage every player is sure to meet
+### Loop 29: cloud save and hub stats
+
+- Asked by the main session: Google sign in, progress on every device, the hub dashboard.
+- Merged build/playable-unit (shared/cloud, shared/coach, hub, frozen preview configs). No conflicts.
+- engine/cloud.ts: createCloudSave for game 'adp' on tycho.adp.v1. Stats: the six standard keys plus daysPlayed, launchesAtPar, reviews, hearingHeld. A launch counts once every check it scores passed. Score: levels x100, launches x300, reviews, days played.
+- store.ts queues a cloud save after each local save; Start over replaces the cloud copy. game.ts gained fromSave.
+- Settings has the account block (sign in, status, sign out, delete this game from my account, privacy link). Footer says where progress is kept and links to all Tycho games on the site.
+- Tests: cloud.test.ts (stats keys, launch counting, bad saves). Browser: Settings shows Sign in with Google, no console errors. Not signed in: the real sign in test is Reza's.
+
+## Loop 28: exam coverage every player is sure to meet
 
 - Weakest: coverage (backlog 7/8). Several exam considerations sat only in cases a player might never draw.
 - Fix: eight new cases (JSON column, nested and repeated fields, high availability, zonal test database, gcloud storage cp, bq load, Model Registry versions and alias). An idea can now name `cases` every player meets as new cases; newCases puts them first.

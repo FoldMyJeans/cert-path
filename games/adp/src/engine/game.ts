@@ -63,6 +63,14 @@ export function fresh(): GameState {
   };
 }
 
+/** A parsed save, checked and brought up to date. Anything unreadable or from another version starts fresh. */
+export function fromSave(raw: unknown): GameState {
+  if (!raw || typeof raw !== 'object') return fresh();
+  const s = raw as GameState;
+  if (s.version !== 1) return fresh();
+  return { ...fresh(), ...s };
+}
+
 export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0, par: false });
 
 /** Saves from before par was kept: work it out from the launches on record (first, best, last). */
