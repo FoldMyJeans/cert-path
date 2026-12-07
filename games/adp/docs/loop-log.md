@@ -4,10 +4,10 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
-## Next three loops
-1. Loop 27, game design: land the night and window launch trade-offs from the subagent. Check them, play them, and turn the neutral-voice clue test on for all four units.
-2. Loop 28, learning: land the coverage writer's new cases (Model Registry, gcloud, bq, semi-structured, zonal), commit the coverage guarantee test, and reorder incidents so the optional-only considerations land in each level's new cases.
-3. Judging round 1 on a frozen tree (brief in judging-adp/round1-brief.md): Fable and Opus judges, three players, and the Haiku to Opus ladder. No game edits while it runs.
+## Next three loops (paused 2026-12-07 after loop 46, at Reza's word)
+1. Judging round 2: rerun from the start. Both judges were stopped before writing a report. The brief is judging-adp/round2-brief.md in the session notes. Rebuild dist first (`npm run build:adp`) and serve it on the frozen preview, port 5183.
+2. Loop 47, cast: the shared cartoon cast is merged (c69776a). Swap the people in Avatar (ui/Cast.tsx) for `<Portrait spec={CASTS.adp[who]} />`, keep the depot icon, set animate off when Motion is Reduced, use the bust on story and launch-check screens, and tie mood to launch checks (worried on fail, pleased on pass, text and icons stay).
+3. Loop 48: the client libraries case for intake level 3. The draft is client-lib-draft.md in the session scratchpad; it adds fact A35 and the term 'client library', with labels already short enough for the option-length test.
 
 All round 0 findings are in `docs/backlog.md`.
 
