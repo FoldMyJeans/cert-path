@@ -67,6 +67,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
   const every = everyOf(total);
   // The unit's own start parts only seed a fresh launch, never a change order or a design the player already made.
   const seed = change || start ? start : spec.start;
+  // The design the player came in with, kept as it was: after a launch, record.last is the new design.
+  const [from] = useState(start);
   const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, seed?.[c.key] ?? null])));
   const [active, setActive] = useState<string>(() => spec.columns.find(c => !seed?.[c.key])?.key ?? spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
@@ -213,7 +215,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
                 <span><Dot c="#D5DAE1" /> wrong or late</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
-              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? `Par: no design that passes ${every} costs less. ` : result.passed === total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of ${total}` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of ${total}` : ''}.</p>
+              <p className="small" style={{ margin: 0 }}>{from ? `You changed ${swaps(spec, from, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? `Par: no design that passes ${every} costs less. ` : result.passed === total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of ${total}` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of ${total}` : ''}.</p>
               {result.hint && !result.par && (hintFor === result
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}

@@ -68,7 +68,7 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
             <Speech who={level.hookBy} text={level.hook} />
             <div className="panel panel-plain">
               <b>This level</b>
-              {incident ? 'An incident from an earlier idea, then one new idea to try, two new cases of it, and a clue to find.' : 'One new idea to try, two new cases of it, then a clue to find.'}
+              {`${incident ? 'An incident from an earlier idea, then one' : 'One'} new idea to try, ${cases.length === 2 ? 'two' : cases.length === 3 ? 'three' : 'four'} new cases of it, then a clue to find.`}
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
           </div>

@@ -60,7 +60,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           <h2 id="how-title" className="kicker">How it teaches</h2>
           <ol className="how-steps">
             <li><b>Try it first.</b> Every idea starts as a problem you act on. You see what your pick does before anyone explains it.</li>
-            <li><b>Build the whole thing.</b> Each stop ends in a launch. You pick the parts, five people with different needs check them, and a chart sets your design against every design that could be built.</li>
+            <li><b>Build the whole thing.</b> Each stop ends in a launch. You pick the parts, the people who will use it check them, each for what they need, and a chart sets your design against every design that could be built.</li>
             <li><b>Keep it.</b> Old problems come back as incidents, spaced out by how sure you were, until exam day.</li>
           </ol>
           <p className="small">{levelsOf(course).length} levels across the four sections of the exam guide, weighted like the exam. About {Math.round(minutesLeft(s, course) / 60)} hours to the end.</p>

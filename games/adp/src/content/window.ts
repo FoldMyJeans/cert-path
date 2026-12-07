@@ -340,7 +340,27 @@ const undo: Idea = {
     runnerUp: 'versioning',
     why: 'Undo inside BigQuery is time travel: any moment of the last 7 days, read with FOR SYSTEM_TIME AS OF or copied back. Object versioning is for files in Cloud Storage, and only from the day it is on. A replica copies every change, mistakes included; it is for losing a place, not for undoing.',
   },
+  // Every player meets these as the level's new cases: losing a place, not undoing a mistake.
+  cases: ['undo-testdb', 'undo-global'],
   incidents: [
+    { id: 'undo-testdb', from: 'bea', report: 'The app team wants a copy of the bookings database to try new screens on. If it is down for a morning, nobody minds. Smallest bill wins.',
+      ask: 'Which Cloud SQL setup for the test copy?',
+      before: only([tile('Test database', '?', { sub: 'used 9 to 5 on weekdays' })]),
+      options: [
+        { id: 'ha', label: 'High availability across two zones', consequence: 'A standby in a second zone, for a database nobody needs at night. The bill doubles.', sim: only([tile('Test database bill', 'twice', { sub: 'standby nobody needs', tone: 'bad' })]) },
+        { id: 'replica', label: 'One instance plus a read replica in another region', consequence: 'A second instance with its own bill, kept in step for a test copy nobody reads.', sim: only([tile('Instances to pay for', '2', { tone: 'bad' })]) },
+        { id: 'zonal', label: 'One zone, a single instance', consequence: 'Half the price of high availability. If its zone fails, the team restores it and loses a morning, which they said is fine.', sim: only([tile('Test database bill', 'lowest', { tone: 'good' })]) },
+      ],
+      correct: 'zonal', why: 'High availability costs twice a single instance and buys a switch over in about a minute. A test copy that may be down for a morning needs neither: a zonal instance, in one zone, is the cheapest right answer.' },
+    { id: 'undo-global', from: 'nell', report: 'Tycho Bikes opens in Lisbon and Montreal. One booking database for three cities must stay correct and stay up if a whole region goes dark.',
+      ask: 'Where do bookings live now?',
+      before: sim([n('pa', 'Port Alder'), n('li', 'Lisbon'), n('mo', 'Montreal'), n('db', 'Bookings database', 'one region', 'warn')], [e('pa', 'db', 2), e('li', 'db', 2), e('mo', 'db', 2)]),
+      options: [
+        { id: 'cloudsql', label: 'Cloud SQL, as now', consequence: 'Still one region. When it goes dark, all three cities stop taking bookings.', sim: sim([n('pa', 'Port Alder', 'no bookings', 'bad'), n('li', 'Lisbon', 'no bookings', 'bad'), n('db', 'Cloud SQL', 'region down', 'bad')], [e('pa', 'db', 0, 'bad'), e('li', 'db', 0, 'bad')]) },
+        { id: 'spanner', label: 'Spanner, multi-region', consequence: 'Bookings are copied across regions with strong consistency. One region goes dark and the others keep booking.', sim: sim([n('pa', 'Port Alder', 'booking', 'good'), n('li', 'Lisbon', 'booking', 'good'), n('mo', 'Montreal', 'booking', 'good'), n('db', 'Spanner', '99.999%', 'good')], [e('pa', 'db', 2, 'good'), e('li', 'db', 2, 'good'), e('mo', 'db', 2, 'good')]) },
+        { id: 'firestore', label: 'Firestore', consequence: 'Flexible documents, but bookings and payments are tidy linked records. The shape no longer fits the data.', sim: sim([n('db', 'Firestore', 'linked records as documents', 'warn')], []) },
+      ],
+      correct: 'spanner', why: 'Bookings still look like a fit for Cloud SQL. One fact changed: several regions, and no stop when one fails. Spanner\'s multi-region setup replicates with strong consistency at 99.999% availability.' },
     { id: 'undo-monthend', from: 'ines', report: 'For the record, the hearing may ask for the district table exactly as it stood on March 31. I may ask in June.',
       ask: 'What makes that possible?',
       before: only([t('Time travel reaches back', '7 days', 'warn', 'June minus 7 days is not March')]),

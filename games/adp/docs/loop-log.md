@@ -247,7 +247,24 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 33: the coach goes live
+### Loop 34: round 1 fixes, level 1 pacing and the Bigtable reason
+
+Round 1 (judges fable-product and opus-learning, reports in judging-adp/round1-*.md):
+- fable-product: Motion 7, Core loop 8, Story 7, Learning 8, Smoothness 6, Visual 7, Copy 8, Accessibility 7, Accuracy 8, Pitch 7.
+- opus-learning: Motion 7, Core loop 7, Story 8, Learning 7, Smoothness 7, Visual 7, Copy 7, Accessibility 8, Accuracy 6, Pitch 7.
+- Both flagged level 1: four new cases where the intro promised two, two of them about availability, not the idea tried. Fable marked it CRITICAL as a difficulty cliff.
+
+Fixes this loop:
+- Level 1 plays two new cases again (Bigtable, JSON column). The test database (zonal or high availability) and the three city Spanner cases move to the window unit's undo idea, whose idea already says copies in another zone or region are for losing a place. Every exam consideration is still guaranteed (coverage test).
+- The level intro counts its real new cases.
+- CRITICAL accuracy (opus): the Bigtable case said Cloud SQL falls behind at 90 writes a second, which is false. Now: Cloud SQL keeps up today, but one machine takes every write and three years is 8.5 billion rows; Bigtable adds nodes as it grows. Option labels are now plain product names, so the right one is no longer the longest.
+- Launch result said "You changed 0 of 4 parts" after changes: it compared against record.last, which the launch had just overwritten. The starting design is now kept from when the screen opened.
+- Home said five people check a launch; the first launch has three. Now "the people who will use it".
+- Night level 3: step 2 now takes 40 minutes, so it is still running when step 4 starts at 3:45.
+- "job" was glossed as a service's unit of work where it meant a role ("Cloud SQL's job"); those four lines are rephrased.
+- Ride 7781 showed as 7,781 in field and value tables.
+
+## Loop 33: the coach goes live
 
 - Merged build/playable-unit c110553: the coach is on (App Check key filled).
 - The coach is offered only on the Tycho site (and localhost), since App Check passes nowhere else: the artifact and preview hosts never show it.
