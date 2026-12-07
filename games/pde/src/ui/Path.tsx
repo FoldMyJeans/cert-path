@@ -71,7 +71,13 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
   const queued = nxIdea ? nextIncident(s, course, now, [nxIdea]) : null;
   const [unitId, setUnitId] = useState(nx.unit.id);
   const unit = course.units.find(u => u.id === unitId) ?? nx.unit;
-  useEffect(() => { h1.current?.focus(); cur.current?.scrollIntoView({ block: 'center' }); }, []);
+  // Open at the top, heading in view. Scroll only as far as the next step needs to be seen, and no further.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    h1.current?.focus({ preventScroll: true });
+    const r = cur.current?.getBoundingClientRect();
+    if (r && r.bottom > window.innerHeight - 16) cur.current!.scrollIntoView({ block: 'nearest' });
+  }, []);
   // On a phone the tabs scroll sideways: keep the selected one in view, without moving the page.
   const tabs = useRef<HTMLDivElement>(null);
   useEffect(() => {

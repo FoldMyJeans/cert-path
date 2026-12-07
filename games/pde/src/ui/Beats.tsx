@@ -330,7 +330,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
           <p className="scenario">
             {parts.map((t, i) => {
               const m = /^\[\[(\w+)\]\]$/.exec(t);
-              if (!m) return <span key={i}>{t}</span>;
+              if (!m) return <Gloss key={i} text={t} />;
               const p = clue.phrases.find(x => x.id === m[1])!;
               return (
                 <button key={i} type="button" className="phrase" aria-pressed={sel.includes(p.id)} data-state={stateOf(p.id)} onClick={() => toggle(p.id)}>{p.text}</button>
@@ -368,7 +368,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
               <b>{score} of {need} points.</b>
               <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{extra ? `, and ${extra} ${extra > 1 ? 'picks were' : 'pick was'} only detail, minus ${extra}` : ''}.{found ? (ownersRight === found ? ' Every owner right.' : ` Owner right on ${ownersRight} of ${found}.`) : ''}</span>
               {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
-              {clue.verdict}
+              <Gloss text={clue.verdict} />
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
               {clue.phrases.map(p => {
@@ -378,7 +378,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} {p.why}
+                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} <Gloss text={p.why} />
                     </span>
                   </li>
                 );

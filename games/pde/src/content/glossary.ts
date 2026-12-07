@@ -68,7 +68,8 @@ export const glossary: Record<string, string> = {
   'custom quota': 'A cap you set on bytes queried per day, for a project or each user.',
   'alerting policy': 'A Cloud Monitoring rule: when a condition is met, notify someone.',
   'Cloud Monitoring': 'Google\'s service for metrics, dashboards and alerts.',
-  'Cloud Audit Logs': 'Logs of who did what to which Google Cloud resource, and when.',
+  'Cloud Logging': 'Google\'s service that stores and searches the logs apps and services write.',
+  'Cloud Audit Logs':'Logs of who did what to which Google Cloud resource, and when.',
   'INFORMATION_SCHEMA.JOBS': 'A BigQuery view listing every query job: who ran it, bytes billed, slot time.',
   'time travel': 'Reading a BigQuery table as it was at an earlier moment, up to 7 days back.',
   'fail-safe': '7 more days after time travel when only Cloud Customer Care can open deleted data for recovery.',
@@ -185,6 +186,10 @@ export const glossary: Record<string, string> = {
   'SQL Server': "Microsoft's database, common in companies' own data centres.",
   'Redis': "An open source in memory store, very fast, that Memorystore runs for you.",
   'read pool': "Extra AlloyDB machines that answer reads, so heavy reports stay off the main machine.",
+  'Eventarc': "Google's service that starts a workflow or a job when something happens, such as a file landing in a bucket.",
+  'backfill': 'Rerunning a pipeline for past dates, each run for its own date.',
+  'backfilling': 'Rerunning a pipeline for past dates, each run for its own date.',
+  'transfer agents': 'Small programs Storage Transfer Service runs on your own machines to copy their files to Google Cloud.',
   'par':'The cheapest design that passes all four checks. Matching it is the best possible launch.',
 };
 

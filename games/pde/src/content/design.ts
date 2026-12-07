@@ -102,15 +102,15 @@ const keys: Idea = {
       correct: 'orgpolicy', why: 'Data residency is about where resources are created. The resource locations constraint in an organization policy limits that for every project below it, for new resources. VPC Service Controls and CMEK guard other things.' },
   ],
   clue: {
-    scenario: 'Tycho Health stores patient visits in BigQuery, [[default]]. [[regulator]] the hospital [[rotate]] and [[revoke]]. The hospital [[hardware]].',
+    scenario: 'Tycho Health stores patient visits in BigQuery, [[default]]. Its regulator says the hospital [[control]], and [[inside]]. Finance [[cost]]. The hospital [[lure]].',
     phrases: [
-      { id: 'regulator', text: 'Its regulator requires that', owner: 'theo', why: 'A rule about keys, not just encryption.' },
-      { id: 'rotate', text: 'rotates the keys itself', owner: 'theo', why: 'Rotation on the company\'s schedule needs keys it manages: CMEK.' },
-      { id: 'revoke', text: 'can make the data unreadable on demand', owner: 'theo', alt: 'job', why: 'Disabling a CMEK key does exactly that.' },
-      { id: 'default', text: 'encrypted at rest by Google', owner: null, why: 'True of all data in BigQuery. Google holds those default keys, so the hospital cannot rotate or disable them.' },
-      { id: 'hardware', text: 'already keeps some keys on its own hardware', owner: null, why: 'That makes Cloud External Key Manager possible, not required. The rule asks for control, and CMEK gives it.' },
+      { id: 'control', text: 'must rotate and disable its own keys', owner: 'theo', why: 'Keys the hospital controls: CMEK in Cloud KMS. Disabling one makes the data unreadable.' },
+      { id: 'inside', text: 'does not require the keys to sit outside Google', owner: 'theo', why: 'No rule keeps the keys outside Google, so Cloud External Key Manager is not required. Cloud KMS will do.' },
+      { id: 'cost', text: 'wants no key partner to pay for or run', owner: 'priya', why: 'Cloud External Key Manager needs an outside key partner. CMEK in Cloud KMS needs no partner.' },
+      { id: 'default', text: 'already encrypted at rest by Google', owner: null, why: 'True of all BigQuery data. Google holds those default keys, so the hospital cannot rotate or disable them.' },
+      { id: 'lure', text: 'already keeps some keys on its own hardware', owner: null, why: 'That makes Cloud External Key Manager possible, not required. The rule asks for control, and CMEK gives it.' },
     ],
-    verdict: 'Customer-managed encryption keys in Cloud KMS.',
+    verdict: 'CMEK: keys the hospital manages in Cloud KMS.',
   },
 };
 
@@ -181,15 +181,14 @@ const pii: Idea = {
       correct: 'deid', why: 'Deterministic encryption and format-preserving encryption give the same token for the same input and can be reversed with the key. Cryptographic hashing keeps the grouping but can never be re-identified.' },
   ],
   clue: {
-    scenario: 'Tycho Travel sends [[reviews]] to a sentiment vendor. Guests [[passports]]. The vendor [[needs]]. The reviews [[langs]] and [[column]].',
+    scenario: 'Tycho Media sends listener comments to a sentiment vendor. Listeners sometimes type email addresses into them, and [[noemail]]. The vendor [[needs]]. The comments [[lure]], and [[volume]].',
     phrases: [
-      { id: 'reviews', text: 'hotel review text', owner: 'job', why: 'Free text: the sensitive values sit inside sentences.' },
-      { id: 'passports', text: 'sometimes type passport numbers in their reviews', owner: 'theo', why: 'Values to find and replace inside the text.' },
-      { id: 'needs', text: 'needs the wording, not the numbers', owner: 'job', alt: 'theo', why: 'Blocking the column would lose the wording. De-identify just the numbers.' },
-      { id: 'langs', text: 'come in six languages', owner: null, why: 'Language does not change the design.' },
-      { id: 'column', text: 'sit in one BigQuery column', owner: null, why: 'A policy tag could lock that column, but it hides the wording along with the numbers.' },
+      { id: 'noemail', text: 'no email address may ever reach the vendor', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
+      { id: 'needs', text: 'needs every word around them', owner: 'job', why: 'Blocking the column would lose the wording. De-identify just the addresses.' },
+      { id: 'lure', text: 'sit in one BigQuery column', owner: null, why: 'A policy tag could lock that column, but it hides the wording along with the addresses.' },
+      { id: 'volume', text: 'about 2 million arrive a month', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
     ],
-    verdict: 'Sensitive Data Protection de-identification of the passport numbers in the text.',
+    verdict: 'Sensitive Data Protection de-identification of the email addresses in the text.',
   },
 };
 
@@ -277,13 +276,13 @@ const migrate: Idea = {
       correct: 'spark', why: 'Managed Service for Apache Spark (formerly Dataproc) runs open source Hadoop and Spark, so existing jobs move in without redevelopment. Dataflow and BigQuery are good homes after a rewrite.' },
   ],
   clue: {
-    scenario: 'Tycho Media is moving [[video]] from its own studio into Cloud Storage. The studio\'s [[link]], and the move [[deadline]]. The files [[codec]] and [[servers]].',
+    scenario: 'Tycho Media is moving [[size]] of raw footage from a regional office to Cloud Storage. The office\'s [[link]], and the footage [[deadline]]. Storage Transfer Service [[lure]]. The footage is [[files]].',
     phrases: [
-      { id: 'video', text: '600 TB of video', owner: 'job', why: 'A lot of data: bandwidth will decide.' },
-      { id: 'link', text: 'internet link is 200 Mbps', owner: 'dana', why: 'Months over that link: well past a week.' },
-      { id: 'deadline', text: 'must finish this quarter', owner: 'dana', alt: 'job', why: 'The network cannot meet it. Ship the data.' },
-      { id: 'codec', text: 'are in ProRes', owner: null, why: 'The format does not change how it moves.' },
-      { id: 'servers', text: 'sit on the studio\'s file servers', owner: null, why: 'Storage Transfer Service can copy from file servers, but at 200 Mbps it would still take months.' },
+      { id: 'size', text: '80 TB', owner: 'job', why: 'A lot of data for a small link: bandwidth will decide.' },
+      { id: 'link', text: 'only internet link is 50 Mbps', owner: 'job', why: '80 TB at 50 Mbps takes about five months at full speed, far past the one week line.' },
+      { id: 'deadline', text: 'must land within 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
+      { id: 'lure', text: 'can copy straight from the office\'s file servers', owner: null, why: 'It can, with transfer agents on the office machines, but at 50 Mbps it would still take about five months.' },
+      { id: 'files', text: 'about 4 million files', owner: null, why: 'File count slows any copy a little. The link speed is what rules the network out.' },
     ],
     verdict: 'Transfer Appliance: ship the data instead of uploading it.',
   },
@@ -347,15 +346,15 @@ const govern: Idea = {
       correct: 'profile', why: 'Data profiling reports statistics such as null percentages, uniqueness and value distributions for each column.' },
   ],
   clue: {
-    scenario: 'Tycho Retail has [[sprawl]]. [[nobody]], and [[meaning]]. The tables [[format]] and [[region]].',
+    scenario: 'Tycho Retail has 2,000 tables across 60 projects, and analysts [[find]]. They [[official]]. Three teams [[meaning]]. Every table [[lure]], and most [[nightly]].',
     phrases: [
-      { id: 'sprawl', text: '900 tables in 25 projects', owner: 'job', why: 'Too many to know by heart: data needs to be searchable.' },
-      { id: 'nobody', text: 'Nobody knows which customers table is official', owner: 'job', alt: 'theo', why: 'An aspect in the catalog marks the official table and its owner.' },
-      { id: 'meaning', text: 'teams define "active customer" differently', owner: 'job', why: 'A business glossary gives one shared definition.' },
-      { id: 'format', text: 'are all in BigQuery', owner: null, why: 'Where they live does not fix finding them.' },
-      { id: 'region', text: 'sit in the US', owner: null, why: 'Location does not change it.' },
+      { id: 'find', text: 'must find any table in minutes, not days', owner: 'dana', why: 'One search across all 60 projects: Knowledge Catalog.' },
+      { id: 'official', text: 'cannot tell which of five sales tables is official', owner: 'job', why: 'An aspect in the catalog marks the official table and its owner.' },
+      { id: 'meaning', text: 'count an active customer three ways, and the board needs one', owner: 'job', why: 'A business glossary gives one shared definition, linked to the tables that hold it.' },
+      { id: 'lure', text: 'already has data profiling: null counts and value ranges', owner: null, why: 'Profiles say what a table holds. They do not make it findable, mark the official one, or define a term.' },
+      { id: 'nightly', text: 'refresh nightly', owner: null, why: 'Freshness is a quality question. The gap here is finding and trusting the right table.' },
     ],
-    verdict: 'Knowledge Catalog search with a business glossary.',
+    verdict: 'Knowledge Catalog search, an aspect marking the official table, and a business glossary.',
   },
 };
 

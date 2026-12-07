@@ -333,3 +333,14 @@ Visual judge, rounds 2 and 3: rush hour and the ending ran 20 packets at 0.6 s t
 - The level heading is always the level's name. The step sits in the line above it ("Ingest · Level 3 · Try it") and in the step bar.
 
 Checked: 147 tests, type check, packet counts in the browser.
+
+## Loop 33: twenty new clues (2026-12-06)
+
+Round 2 and 3, four judges: the clue step re-asked the Try it in the same setting, the decoys were bare numbers (drop every number and score full marks), the real lure could not be tapped, and 31 of 56 deciders belonged to "the job" with 18 carrying an "or" owner.
+- A writer agent rewrote all 20 clues. Each is set at a different Tycho company or app from its Try it, has 2 or 3 deciders that state a number, a must or a never, a tappable lure that argues for the runner up (picking it costs a point), and one decoy an engineer would weigh. No clue uses an alternative owner; every clue has a decider owned by Dana, Priya or Theo except fanout and recovery, where every honest decider is the job's.
+- A fresh reviewer checked them against Google's docs. It found one wrong reason (the orchestrate lure said Workflows needs a hand built loop to wait for a file; an Eventarc trigger starts it when the file lands, so the reason is now that Workflows keeps no runs by date to rerun) and four unfair clues, all fixed: a row access lookup table that made the lure decide, a lifecycle report that let Coldline win, lineage added to the govern verdict that the Try it teaches as wrong, and a speed decider pointing the wrong way in Ingest 4 (now a regulator's fine, and the clue moved off the bank ledger an incident already uses).
+- Owners fixed where they were wrong (four phrases), owner names no longer sit beside their own phrase ("Finance", "the legal policy", "the head of retention"), a few decoys now carry "must" and a decider "already", so the wording alone does not sort them.
+- New glossary lines: Eventarc, backfill, transfer agents, Cloud Logging. Terms in the clue's scenario, each phrase's reason and the verdict can now be tapped (they could not before).
+- The Path opens at the top with its heading in view and scrolls only if the next step would be below the screen.
+
+Checked: 147 tests, type check, all 20 scenarios read with their phrases filled in.

@@ -107,14 +107,14 @@ const fanout: Idea = {
       correct: 'seek', why: 'Seeking a subscription to a past time marks later messages unacked, so acked ones are replayed, if the subscription keeps acked messages or the topic retains them. A snapshot saves a restore point before a risky release.' },
   ],
   clue: {
-    scenario: 'Tycho Play is launching a leaderboard. [[every]] must count, and [[scores]] already reads match-sub. About [[volume]] arrive on a busy night, and the leaderboard will run on [[instances]].',
+    scenario: 'Tycho Travel publishes every booking to the bookings topic, and invoicing reads bookings-sub. A new fraud screen [[every]]. Invoicing [[invoices]]. The fraud team [[lure]]. Bookings arrive [[volume]].',
     phrases: [
-      { id: 'every', text: 'Every match result', owner: 'job', why: 'The leaderboard needs all of them, not a share. That rules out reading match-sub with someone else.' },
-      { id: 'scores', text: 'the scores service', owner: 'job', why: 'Another app already reads match-sub. A second reader there would split the results.' },
-      { id: 'volume', text: '40,000 results', owner: null, why: 'Volume decides how many instances you run, not whether apps share a subscription.' },
-      { id: 'instances', text: 'three instances', owner: null, why: 'Instances of one app split that app\'s subscription between them. That is fine inside the leaderboard, but it does not let two apps share one.' },
+      { id: 'every', text: 'must check every booking, never a sample', owner: 'job', why: 'A screen that sees half the bookings misses half the fraud. It needs a full copy of the feed.' },
+      { id: 'invoices', text: 'must still bill all of them', owner: 'job', why: 'Readers on bookings-sub share its messages. A second app there would take half of invoicing\'s bookings.' },
+      { id: 'lure', text: 'plans to run its 4 instances on bookings-sub', owner: null, why: 'Instances on one subscription split its messages, so the screen and invoicing would each see a part. More instances help one app keep up; they never give it another app\'s share.' },
+      { id: 'volume', text: 'about as fast as invoicing reads them', owner: null, why: 'Speed decides how many screen instances to run, not whether the screen needs its own subscription.' },
     ],
-    verdict: 'A new subscription, leaderboard-sub, on the matches topic.',
+    verdict: 'A new subscription, fraud-sub, on the bookings topic.',
   },
 };
 
@@ -204,14 +204,14 @@ const leastAccess: Idea = {
       correct: 'admin', why: 'Pub/Sub Editor has no rights over access policies. Managing who can subscribe is the one job that needs Pub/Sub Admin.' },
   ],
   clue: {
-    scenario: 'Tycho Market\'s new Dataflow job [[reads]] orders from [[existing]]. It writes hourly totals to BigQuery. It is a [[streaming]] and [[workers]]. The team asks for Editor on the project to save time later.',
+    scenario: 'Tycho Health\'s new Dataflow job reads lab results from labs-sub. It [[reads]]. The same project holds [[other]]. The team [[lure]]. The job runs on [[workers]].',
     phrases: [
-      { id: 'reads', text: 'only reads', owner: 'theo', why: 'Reading needs pull and ack, nothing more. That is Subscriber.' },
-      { id: 'existing', text: 'totals-sub, which already exists', owner: 'theo', alt: 'job', why: 'There is no subscription to create, so no create rights. Subscriber on that one subscription.' },
-      { id: 'streaming', text: 'streaming job that never stops', owner: null, why: 'Batch or streaming, reading needs the same role.' },
-      { id: 'workers', text: 'spreads across 20 workers', owner: null, why: 'All 20 workers run as the job\'s one service account, so one grant covers them all.' },
+      { id: 'reads', text: 'only pulls and acks, and never creates a subscription', owner: 'job', why: 'Pull and ack on one subscription that already exists is exactly Pub/Sub Subscriber on labs-sub. Nothing to create, so no Editor.' },
+      { id: 'other', text: 'patient-notes-sub, which this job must never read', owner: 'theo', why: 'Pub/Sub Subscriber on the project could pull from every subscription in it, the patient notes included. Grant on labs-sub alone.' },
+      { id: 'lure', text: 'asks for Pub/Sub Subscriber on the project, in case it reads more later', owner: null, why: 'That reaches every subscription today, patient-notes-sub included. Grant what the job reads now, and add a grant when a second subscription is real.' },
+      { id: 'workers', text: 'up to 40 workers', owner: null, why: 'Every worker runs as the job\'s one service account, so one grant on labs-sub covers all 40.' },
     ],
-    verdict: 'Pub/Sub Subscriber on totals-sub, and nothing on the project.',
+    verdict: 'Pub/Sub Subscriber on labs-sub, and nothing on the project.',
   },
 };
 
@@ -302,15 +302,15 @@ const windows: Idea = {
       correct: 'global', why: 'Finished data has an end, so one global window is fine. The global window only fails on an endless stream.' },
   ],
   clue: {
-    scenario: 'Dispatch wants [[pertruck]] average speed [[perminute]] on the map, [[within10]] of the minute ending. Trucks ping [[every5]], and [[fleet]] are on the road.',
+    scenario: 'Tycho Market\'s ops board shows failed checkouts [[perstore]], [[fast]]. Finance adds the minutes into a daily total, so [[once]]. Checkouts peak at [[rate]]. The old board drew [[lure]].',
     phrases: [
-      { id: 'pertruck', text: 'each truck\'s', owner: 'job', why: 'Group by truck: one result per truck, not one for the fleet.' },
-      { id: 'perminute', text: 'per minute', owner: 'job', why: 'One result per minute with no overlap: fixed one-minute windows.' },
-      { id: 'within10', text: 'within 10 seconds', owner: 'dana', why: 'Results must leave as each minute closes, so the job streams. An hourly batch would be an hour late.' },
-      { id: 'every5', text: 'every 5 seconds', owner: null, why: 'The ping rate changes how many pings fill a window, not its shape.' },
-      { id: 'fleet', text: '400 trucks', owner: null, why: 'Fleet size changes the load, not the window.' },
+      { id: 'perstore', text: 'as one count per store per minute', owner: 'job', why: 'Key by store, one result per minute, no overlap: fixed one minute windows.' },
+      { id: 'fast', text: 'within 10 seconds of each minute closing', owner: 'dana', why: 'Results must leave as each minute closes, so the job streams. An hourly batch would be an hour late.' },
+      { id: 'once', text: 'each checkout must land in one minute only', owner: 'job', why: 'Overlapping windows would put each checkout in several counts and inflate the daily total. Fixed windows count it once.' },
+      { id: 'rate', text: '600 a second', owner: null, why: 'The rate changes how many checkouts fill each window, not the window\'s shape.' },
+      { id: 'lure', text: 'a 5 minute rolling average, redrawn every minute', owner: null, why: 'That is sliding windows, and each checkout would land in 5 of them. This board wants each minute on its own.' },
     ],
-    verdict: 'A streaming job: key by truck, fixed one-minute windows, average.',
+    verdict: 'A streaming job: key by store, fixed one minute windows, count.',
   },
 };
 
@@ -382,12 +382,12 @@ const delivery: Idea = {
       correct: 'eo', why: 'BigQuery primary keys are not enforced. They help the planner; they never reject a row.' },
   ],
   clue: {
-    scenario: 'Tycho Bank streams [[card]] into BigQuery. Finance must [[reconcile]] every night. Rows arrive [[volume]], and the fraud dashboard [[minute]].',
+    scenario: 'Tycho Market\'s gift card job writes [[rate]] to the balances table in BigQuery. [[never]], or a customer sees the wrong balance. Tycho [[fine]]. The same rows also feed [[lure]].',
     phrases: [
-      { id: 'card', text: 'card payments', owner: 'job', why: 'A payment counted twice is a wrong balance. Repeats are not acceptable.' },
-      { id: 'reconcile', text: 'reconcile to the cent', owner: 'job', alt: 'priya', why: 'Every amount must appear exactly once. Exactly-once writes give that with no cleanup step.' },
-      { id: 'volume', text: 'from 12 card networks', owner: null, why: 'The number of sources does not change the delivery guarantee.' },
-      { id: 'minute', text: 'refreshes every minute', owner: null, why: 'Both methods land rows well inside a minute.' },
+      { id: 'never', text: 'No top up may ever land twice', owner: 'job', why: 'Here a repeat is a real error, a wrong balance, not a redrawn dot. At-least-once is ruled out.' },
+      { id: 'fine', text: 'pays a regulator\'s fine for every wrong balance', owner: 'priya', why: 'Exactly-once costs a little more to run. One fine costs far more.' },
+      { id: 'rate', text: '3,000 rows a second', owner: null, why: 'Both write methods handle this rate. Volume does not choose the guarantee.' },
+      { id: 'lure', text: 'a fraud dashboard, where a repeat changes nothing', owner: null, why: 'The dashboard could live with at-least-once, but the balances cannot, and one write serves both. The strictest reader of the table decides.' },
     ],
     verdict: 'Storage Write API, exactly-once.',
   },
