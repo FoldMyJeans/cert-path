@@ -9,6 +9,8 @@ import { seeded } from './launch';
 
 /** Fifteen, so six sections still show their weights: the three heaviest get 3, the others 2. */
 export const MOCK_SIZE = 15;
+/** A full length sitting, the size of the real exam, once enough has been learned to fill it. */
+export const MOCK_FULL = 50;
 /** The exam gives two hours for 50 to 60 questions: two minutes each at 60, a little more at 50. */
 export const MOCK_PACE_MIN = 2;
 /** Learned ideas needed before a check means anything. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
 import { fresh, finishLevel, finishMock, type GameState } from './game';
-import { MOCK_PACE_MIN, MOCK_SIZE, mockOpen, mockPaper, mockResult, quotas } from './mock';
+import { MOCK_FULL, MOCK_PACE_MIN, MOCK_SIZE, mockOpen, mockPaper, mockResult, quotas } from './mock';
 import { levelsOf } from './course';
 import { parseSave } from './store';
 import { progressScore } from './progress';
@@ -36,6 +36,28 @@ describe('practice check', () => {
     expect(paper.slice(0, 3).every(q => q.unitId === paper[0].unitId)).toBe(false);
     // Repeatable from its seed.
     expect(mockPaper(learnedAll(), course, 7).map(q => q.variant.id)).toEqual(paper.map(q => q.variant.id));
+  });
+  it('never asks one idea or one fix twice while others are left', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const paper = mockPaper(learnedAll(), course, seed);
+      expect(new Set(paper.map(q => q.level.idea.id)).size, `seed ${seed}`).toBe(paper.length);
+      const fixes = paper.map(q => q.variant.options.find(o => o.id === q.variant.correct)!.label);
+      expect(new Set(fixes).size, `seed ${seed}`).toBe(paper.length);
+    }
+  });
+  it('fills a full length paper the size of the exam once everything is learned', () => {
+    const full = mockPaper(learnedAll(), course, 9, MOCK_FULL);
+    expect(full).toHaveLength(MOCK_FULL);
+    expect(new Set(full.map(q => q.variant.id)).size).toBe(MOCK_FULL);
+  });
+  it('scores a pick two case only when both picks are right', () => {
+    const two = course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents.map(v => ({ unitId: u.id, level: l, variant: v })))).find(q => q.variant.also);
+    expect(two, 'at least one pick two case').toBeTruthy();
+    const v = two!.variant;
+    const wrong = v.options.find(o => o.id !== v.correct && o.id !== v.also)!.id;
+    expect(mockResult([two!], [[v.also!, v.correct].join('+')], 2, now).right).toBe(1);
+    expect(mockResult([two!], [[v.correct, wrong].sort().join('+')], 2, now).right).toBe(0);
+    expect(mockResult([two!], [v.correct], 2, now).right).toBe(0);
   });
   it('draws only from learned ideas, spreading one section across its ideas', () => {
     const ls = course.units[0].levels.slice(0, 2);

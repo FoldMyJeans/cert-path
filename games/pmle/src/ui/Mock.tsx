@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
 import { answerKey, isRight, rightIds } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { MOCK_PACE_MIN, mockPaper, mockResult, type MockQuestion, type MockResult } from '../engine/mock';
+import { MOCK_FULL, MOCK_PACE_MIN, mockPaper, mockResult, type MockQuestion, type MockResult } from '../engine/mock';
 import { SECTIONS } from '../engine/record';
 import { orderFor } from '../engine/launch';
 import { Options, Speech, useKeys } from './Beats';
@@ -28,6 +28,8 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
 }) {
   const { announce } = useMotion();
   const [paper, setPaper] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now()));
+  // The full length paper: as many as the learned ideas can fill, up to the exam's size.
+  const [full] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now() + 1, MOCK_FULL));
   const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>('intro');
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<(string | null)[]>([]);
@@ -101,11 +103,16 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
             <li>No answers until the end, as on the exam. You can go back and change any answer before you finish.</li>
             <li>No system diagram. You read each case from its words, and from a table or chart where the case has one.</li>
             <li>The exam allows about {MOCK_PACE_MIN} minutes a question, so this one paces at {pace} minutes. The clock only shows your pace. It never stops you.</li>
+            <li>Some cases ask for two answers, as some exam questions do. Both must be right to count.</li>
             <li>It does not change when ideas come back in On call.</li>
             <li>This is practice in a game. It is not an exam score.</li>
           </ul>
           {last && <p className="small" style={{ margin: 0 }}>Last time: {last.right} of {last.total} right, in {mins(last.minutes)}.</p>}
-          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} onClick={() => start()}>Start the check</button>
+          <div className="row">
+            <button type="button" className="btn btn-primary" onClick={() => start()}>Start the check, {paper.length} questions</button>
+            {full.length > paper.length && <button type="button" className="btn btn-quiet" onClick={() => start(full)}>Full length: {full.length} questions, {full.length * MOCK_PACE_MIN} minutes</button>}
+          </div>
+          {full.length > paper.length && full.length < MOCK_FULL && <p className="small" style={{ margin: 0 }}>The full length check grows to {MOCK_FULL} questions, the size of the exam, as you learn more ideas.</p>}
         </div>
       </div>
     );
