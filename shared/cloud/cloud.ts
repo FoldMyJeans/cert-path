@@ -4,7 +4,7 @@
 // configured and the player signs in, or signed in on an earlier visit.
 import { cloudEnabled } from './config';
 import { pickWinner, type SaveCopy } from './merge';
-import { cleanStats, dayOf, isOffline, SIGNED_IN_KEY as SIGNED_IN, validGame } from './util';
+import { cleanStats, dayOf, isOffline, SIGNED_IN_KEY as SIGNED_IN, summaryKey, validGame } from './util';
 import type { HistoryEntry } from './firebase';
 
 /**
@@ -138,6 +138,12 @@ export function createCloudSave(opts: CloudSaveOptions): CloudSave {
     try { stats = cleanStats(opts.stats?.(parse(json))); } catch { /* no stats then */ }
     return { game, day: dayOf(new Date()), score: scoreOf(json), stats };
   };
+  // The hub page reads this to show progress on this device, signed in or not.
+  const writeSummary = (json: string) => {
+    let stats: Record<string, number> = {};
+    try { stats = cleanStats(opts.stats?.(parse(json))); } catch { /* no stats then */ }
+    put(summaryKey(game), JSON.stringify({ stats, score: scoreOf(json), at: Date.now() }));
+  };
   const historyDue = (force: boolean) => force || Date.now() - (Number(get(histKey)) || 0) >= HISTORY_MS;
   const historyDone = () => { put(histKey, String(Date.now())); staleHistory = null; };
 
@@ -186,6 +192,7 @@ export function createCloudSave(opts: CloudSaveOptions): CloudSave {
           pending = null; clearTimeout(timer);
           put(storageKey, cloud.save);
           put(atKey, String(cloud.updatedAtMs));
+          writeSummary(cloud.save);
           try { opts.apply(parse(cloud.save)); } catch { /* the game's own load copes with a bad save */ }
           staleHistory = cloud.save;
           if (historyDue(false)) { await m.writeHistory(id, historyOf(cloud.save)); historyDone(); }
@@ -327,6 +334,7 @@ export function createCloudSave(opts: CloudSaveOptions): CloudSave {
 
     queueSave(json: string) {
       put(atKey, String(Date.now()));
+      writeSummary(json);
       if (!uid) return;
       pending = json;
       schedule();
@@ -334,6 +342,7 @@ export function createCloudSave(opts: CloudSaveOptions): CloudSave {
 
     replaceCloud(json: string) {
       put(atKey, String(Date.now()));
+      writeSummary(json);
       if (!uid) return;
       pending = json;
       force = true;
