@@ -44,7 +44,7 @@ export interface PlayerRecord {
   levelsTotal: number;
   recalls: number;
   recallRight: number;
-  /** When the player said Sure, how often they were right, in percent; null under 5 Sure answers. */
+  /** When the player said Sure, how often they were right, in percent; null under 15 Sure answers. */
   sureRate: number | null;
   daysPlayed: number;
   /** Minutes spent in levels and On call, as the game timed them. */

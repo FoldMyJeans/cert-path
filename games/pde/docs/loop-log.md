@@ -648,3 +648,11 @@ Round 5 players #7 and #8.
 - Checked that levels 3 and 4 already open with New words (loop 47, after the judged build): windows, sliding, fixed and global window; Storage Write API, exactly-once, at-least-once, load job.
 
 Checked: 168 tests, type check.
+
+## Loop 61: each new thing is right twice, on different days (2026-12-07)
+
+Round 5 learning #3 and #8 (made after round 6 began, so round 6 judges the build without it).
+- A new thing (Firestore, AlloyDB, dead-letter topics and the rest) used to leave the gap clock after one right answer: a perfect player met each exactly once in 120 days. Now one right answer puts it on a short list, and it comes back once more on the gap clock, at least 3 days later, after the ones never met. Right twice, it is done; a miss sends it back to the retry list. Reach is unchanged: every new thing is still met by day 25.
+- Calibration ("When you say Sure, you are right N% of the time") waits for 15 Sure answers, not 5, and leaves out first meetings with new things.
+
+Checked: 169 tests (a new one for the second showing), reach test, type check.

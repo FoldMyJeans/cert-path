@@ -20,6 +20,8 @@ export interface Memory {
   gapAt?: string;
   /** New things met and missed: they come back first. */
   retry?: string[];
+  /** New things right once so far: each comes back once more on the gap clock, a few days later, to be right twice. */
+  once?: string[];
 }
 
 /** Days between one new thing and the next, for the same idea. */
@@ -78,9 +80,13 @@ export function review(m: Memory, now: Date, correct: boolean, confidence: Confi
     seen: [...m.seen.filter(x => x !== variantId), variantId],
     lapses: m.lapses + (correct || fresh || gap ? 0 : 1),
   };
-  // A new thing missed comes back on the gap clock until it is right once.
+  // A new thing missed comes back on the gap clock until it is right; then once more, days later, to be right twice.
   if (teaches && !correct) retry.push(variantId);
   if (retry.length) out.retry = retry;
+  const before = m.once ?? [];
+  const once = before.filter(x => x !== variantId);
+  if (teaches && correct && !before.includes(variantId)) once.push(variantId);
+  if (once.length) out.once = once;
   if (teaches) out.gapAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + GAP_DAYS).toISOString();
   else if (m.gapAt) out.gapAt = m.gapAt;
   return out;

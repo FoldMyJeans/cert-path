@@ -189,7 +189,9 @@ export function chooseSeat(s: GameState, now: Date, seat: Seat): GameState {
 export function pendingNew(course: Course, m: Memory): IncidentVariant[] {
   const vs = levelOfIdea(course, m.ideaId)?.idea.incidents ?? [];
   const retry = (m.retry ?? []).map(id => vs.find(v => v.id === id)).filter((v): v is IncidentVariant => !!v);
-  return [...retry, ...vs.filter(v => teaching.has(v.id) && !m.seen.includes(v.id))];
+  const again = (m.once ?? []).map(id => vs.find(v => v.id === id)).filter((v): v is IncidentVariant => !!v);
+  // Missed ones first, then ones never met, then a second right answer for ones right once.
+  return [...retry, ...vs.filter(v => teaching.has(v.id) && !m.seen.includes(v.id)), ...again];
 }
 
 /** A new thing for this idea is due on its own clock, while the idea itself is not. */

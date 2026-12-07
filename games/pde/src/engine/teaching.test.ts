@@ -44,3 +44,19 @@ describe('teaching variants', () => {
     expect(again.lapses).toBe(1);
   });
 });
+
+describe('new things are right twice', () => {
+  it('a new thing right once comes back once more on the gap clock, then is done', async () => {
+    const { pendingNew } = await import('./game');
+    const m0 = learn('lookups', new Date('2026-12-01T10:00:00'), true);
+    const first = pendingNew(course, { ...m0, seen: ['x'] })[0];
+    expect(teaching.has(first.id)).toBe(true);
+    const m1 = review({ ...m0, seen: ['x'] }, new Date('2026-12-04T10:00:00'), true, 'sure', first.id, true, true);
+    expect(m1.once).toEqual([first.id]);
+    const queue = pendingNew(course, m1).map(v => v.id);
+    expect(queue[queue.length - 1]).toBe(first.id); // after the ones never met
+    const m2 = review(m1, new Date('2026-12-07T10:00:00'), true, 'sure', first.id, false, true);
+    expect(m2.once).toBeUndefined();
+    expect(pendingNew(course, m2).map(v => v.id)).not.toContain(first.id);
+  });
+});

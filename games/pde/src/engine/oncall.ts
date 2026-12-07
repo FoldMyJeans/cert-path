@@ -101,14 +101,15 @@ export interface Calibration {
   sureWrong: number;
   unsureRight: number;
   unsureWrong: number;
-  /** Share of Sure answers that were right, 0 to 100. Null under 5 Sure answers: too few to say. */
+  /** Share of Sure answers that were right, 0 to 100. Null under 15 Sure answers: too few to say. First meetings with new things do not count. */
   sureRate: number | null;
 }
 
 export function calibration(events: GameEvent[], since?: string): Calibration {
   const c = { sureRight: 0, sureWrong: 0, unsureRight: 0, unsureWrong: 0 };
   for (const e of events) {
-    if (e.kind !== 'incident' || (since && e.t < since)) continue;
+    // A first meeting with something new says little about how well you judge what you know.
+    if (e.kind !== 'incident' || (since && e.t < since) || e.data?.fresh) continue;
     const sure = e.data?.confidence === 'sure';
     const right = e.data?.correct === true;
     if (sure && right) c.sureRight++;
@@ -117,7 +118,7 @@ export function calibration(events: GameEvent[], since?: string): Calibration {
     else c.unsureWrong++;
   }
   const sure = c.sureRight + c.sureWrong;
-  return { ...c, sureRate: sure >= 5 ? Math.round((c.sureRight / sure) * 100) : null };
+  return { ...c, sureRate: sure >= 15 ? Math.round((c.sureRight / sure) * 100) : null };
 }
 
 /** Did the player already clear On call today? Used for the quiet card's wording. */

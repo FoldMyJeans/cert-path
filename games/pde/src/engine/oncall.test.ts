@@ -53,7 +53,7 @@ describe('on call queue', () => {
 });
 
 describe('calibration and pace', () => {
-  it('counts sure and unsure answers, and says nothing about Sure under 5 answers', () => {
+  it('counts sure and unsure answers, and says nothing about Sure under 15 answers', () => {
     let s = fresh();
     s = answerIncident(s, t0, 'fanout', 'a', true, 'sure');
     s = answerIncident(s, t0, 'fanout', 'b', false, 'sure');
@@ -61,8 +61,10 @@ describe('calibration and pace', () => {
     const c = calibration(s.events);
     expect([c.sureRight, c.sureWrong, c.unsureRight, c.unsureWrong]).toEqual([1, 1, 1, 0]);
     expect(c.sureRate).toBeNull();
-    for (let i = 0; i < 3; i++) s = answerIncident(s, t0, 'fanout', 'd', true, 'sure');
-    expect(calibration(s.events).sureRate).toBe(80);
+    for (let i = 0; i < 12; i++) s = answerIncident(s, t0, 'fanout', 'd', true, 'sure');
+    expect(calibration(s.events).sureRate).toBeNull();
+    s = answerIncident(s, t0, 'fanout', 'd', true, 'sure');
+    expect(calibration(s.events).sureRate).toBe(93);
   });
 
   it('has no pace under 3 days of play, then averages over calendar days', () => {
