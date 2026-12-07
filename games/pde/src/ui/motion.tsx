@@ -16,6 +16,12 @@ export function MotionProvider({ pref, children }: { pref: MotionPref; children:
   }, []);
   const reduced = pref === 'reduced' || (pref === 'system' && system);
   useEffect(() => { document.documentElement.dataset.motion = reduced ? 'reduced' : 'full'; }, [reduced]);
+  // A new screen starts with an empty status region, so an old announcement is never read out of context.
+  useEffect(() => {
+    const clear = () => setMsg('');
+    window.addEventListener('hashchange', clear);
+    return () => window.removeEventListener('hashchange', clear);
+  }, []);
   // Clearing first makes a repeated message announce again.
   const announce = useCallback((text: string) => { setMsg(''); setTimeout(() => setMsg(text), 30); }, []);
   return (

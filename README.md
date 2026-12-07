@@ -1,11 +1,12 @@
 # Tycho
 
-Two free, separate learning games, one per Google Cloud data exam. Play either one first; neither needs the other.
+Tycho is a data intelligence game: everything a company does to turn raw data into answers and smart products, from collecting and storing data to analysing it and teaching machines with it. Each part of that is its own free, separate game, tied to one exam. Play any one first; none needs another. Today there are three, and more parts of data intelligence will get their own game over time.
 
 | Game | Folder | Play |
 |---|---|---|
 | Associate Data Practitioner | `games/adp` | https://foldmyjeans.github.io/tycho/adp/ (in progress) |
 | Professional Data Engineer | `games/pde` | https://foldmyjeans.github.io/tycho/pde/ |
+| Professional Machine Learning Engineer | `games/pmle` | https://foldmyjeans.github.io/tycho/pmle/ (in progress) |
 
 The landing page at https://foldmyjeans.github.io/tycho/ lets you pick one. Shared research and the quality bar are in `docs/` (see `docs/rubric.md`).
 
@@ -37,8 +38,8 @@ Known gaps:
 
 ```
 npm install
-npm run dev:pde     # or dev:adp
-npm test            # tests for both games
+npm run dev:pde     # or dev:adp, dev:pmle
+npm test            # tests for every game
 npm run build       # landing page plus every game, into dist/
 ```
 

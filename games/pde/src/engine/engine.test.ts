@@ -236,14 +236,36 @@ describe('maintain launch solver', () => {
 
 describe('design launch solver', () => {
   const dz = design.launch;
-  const DZ_PAR = { move: 'sts', sync: 'datastream', keys: 'cmek', pii: 'deid' };
+  const DZ_PAR = { move: 'sts', sync: 'dsflow', keys: 'cmek', pii: 'deid' };
 
-  it('enumerates 108 designs, 3 pass, and par is Storage Transfer over the Interconnect', () => {
+  it('enumerates 144 designs, 2 pass, and par is Storage Transfer over the Interconnect', () => {
     const sp = space(dz);
-    expect(sp.all.length).toBe(108);
-    expect(sp.best.length).toBe(3);
-    expect(sp.par).toBe(4480);
+    expect(sp.all.length).toBe(144);
+    expect(sp.best.length).toBe(2);
+    expect(sp.par).toBe(4730);
     expect(sp.best.filter(d => d.v.bill === sp.par).map(d => d.p)).toEqual([DZ_PAR]);
+  });
+
+  it('two parts decide together: Datastream straight into BigQuery leaves the live notes raw, whatever cleans the history', () => {
+    const sp = space(dz);
+    const s = score(dz, sp, { ...DZ_PAR, sync: 'datastream' });
+    expect(s.v.bill).toBeLessThan(sp.par);
+    expect(s.marks[3]).toBe(false);
+    expect(s.whys[3]).toMatch(/live notes/);
+    // The map blames the feed, not the cleaning step that did its own job.
+    const p = { ...DZ_PAR, sync: 'datastream' };
+    const sim = dz.sim(p, dz.judge(p));
+    const tone = (id: string) => sim.nodes.find(n => n.id === id)?.tone;
+    expect(tone('s')).toBe('bad');
+    expect(tone('a')).toBe('good');
+  });
+
+  it('cleaning at query time fails Theo: the raw card numbers are still stored', () => {
+    for (const keys of ['cmek', 'ekm']) {
+      const s = score(dz, space(dz), { ...DZ_PAR, keys, pii: 'remote' });
+      expect(s.marks[3]).toBe(false);
+      expect(s.whys[3]).toMatch(/stay stored/);
+    }
   });
 
   it('the level answer, a Transfer Appliance, is cheaper but misses the two weeks', () => {
@@ -251,6 +273,14 @@ describe('design launch solver', () => {
     expect(s.v.bill).toBeLessThan(space(dz).par);
     expect(s.marks[1]).toBe(false);
     expect(s.whys[1]).toMatch(/two weeks/);
+  });
+
+  it('the map blames the part that failed: the appliance goes red, the analysts stay green', () => {
+    const p = { ...DZ_PAR, move: 'appliance' };
+    const sim = dz.sim(p, dz.judge(p));
+    const tone = (id: string) => sim.nodes.find(n => n.id === id)?.tone;
+    expect(tone('m')).toBe('bad');
+    expect(tone('a')).toBe('good');
   });
 
   it('Migration Service misses BigQuery, a blocked column loses the notes, default keys and raw notes fail Theo', () => {
@@ -317,6 +347,43 @@ describe('recall', () => {
     const pick = pickIncident([m], new Date('2026-12-06T09:00:00'));
     expect(pick?.memory.ideaId).toBe('fanout');
     expect(pick?.due).toBe(false);
+  });
+
+  it('in a first session, an idea learned today comes back once, after another idea came between', () => {
+    const a = learn('fanout', t0, true);
+    const b = learn('least-access', new Date('2026-12-05T10:20:00'), true);
+    const at = new Date('2026-12-05T10:40:00');
+    expect(pickIncident([a], at)).toBeNull();
+    expect(pickIncident([a, b], at)?.memory.ideaId).toBe('fanout');
+    const reviewed = review(a, at, true, 'sure', 'v1');
+    expect(pickIncident([reviewed, b], new Date('2026-12-05T11:00:00'))).toBeNull();
+  });
+
+  it('a missed first run comes back at the start of the very next level, as the level says', () => {
+    const a = learn('fanout', t0, true);
+    const b = learn('least-access', new Date('2026-12-05T10:20:00'), false);
+    const at = new Date('2026-12-05T10:30:00');
+    const pick = pickIncident([a, b], at, ['windows']);
+    expect(pick?.memory.ideaId).toBe('least-access');
+    expect(pick?.due).toBe(true);
+  });
+
+  it('a right answer minutes after learning is a learning step: a missed idea is still due tomorrow', () => {
+    const m = learn('fanout', t0, false);
+    const again = review(m, new Date('2026-12-05T10:30:00'), true, 'sure', 'v1');
+    expect(again.card.due).toEqual(m.card.due);
+    expect(pickIncident([again], new Date('2026-12-05T11:00:00'))).toBeNull();
+    expect(pickIncident([again], new Date('2026-12-06T10:30:00'))?.due).toBe(true);
+  });
+
+  it('a right pick with a weak clue score is learned as Hard, not Good', () => {
+    expect(+new Date(learn('fanout', t0, true, true).card.due)).toBeLessThan(+new Date(learn('fanout', t0, true).card.due));
+  });
+
+  it('a missed first run comes back sooner than a right one', () => {
+    // Graded Again: due the next day. Hard would wait two.
+    expect(+new Date(learn('fanout', t0, false).card.due) - +t0).toBeLessThanOrEqual(86_400_000);
+    expect(+new Date(learn('fanout', t0, false).card.due)).toBeLessThan(+new Date(learn('fanout', t0, true).card.due));
   });
 
   it('a miss brings the idea back sooner than a sure hit', () => {
@@ -414,3 +481,20 @@ describe('exam pace (round 8)', () => {
     expect(pace('2026-12-04', today, 292, 44, 13).status).toBe('after');
   });
 });
+
+describe('launch maps show failure on the map', () => {
+  for (const unit of course.units) for (const c of [undefined, ...(unit.changes ?? [])]) {
+    const spec = c ? withChange(unit.launch, c) : unit.launch;
+    it(`${unit.id}${c ? ` after ${c.id}` : ''}: a failing design shows red; one passing all four shows none`, () => {
+      const sp = space(spec);
+      for (const d of sp.all) {
+        const sim = spec.sim(d.p, d.v);
+        const red = sim.nodes.some(n => n.tone === 'bad') || sim.edges.some(e => e.tone === 'bad');
+        if (!d.v.job || !d.v.fast || !d.v.safe) expect(red, JSON.stringify(d.p)).toBe(true);
+        // Over budget may show red on the part that costs too much; a design passing all four shows none.
+        else if (score(spec, sp, d.p).passed === 4) expect(red, JSON.stringify(d.p)).toBe(false);
+      }
+    });
+  }
+});
+

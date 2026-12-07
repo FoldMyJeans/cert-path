@@ -4,16 +4,19 @@ import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
+import { define } from '../content/glossary';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
 
 type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 
-export function LevelScreen({ unit, level, incident, done, onIncident, onFinish, onLeave }: {
+export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
-  incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
+  incident: { variant: IncidentVariant; due: boolean; today?: boolean; fresh?: boolean; fromLevel: LevelT } | null;
   done: string[];
+  /** Words this level's brief is the first to use. */
+  words?: string[];
   onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence) => void;
   onFinish: (r: LevelResult) => void;
   onLeave: () => void;
@@ -22,6 +25,11 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
   const [beat, setBeat] = useState<Beat>('hook');
   const [attemptCorrect, setAttemptCorrect] = useState(false);
   const [clue, setClue] = useState<[number, number]>([0, 0]);
+  // Self explanation: the player says why it worked before reading the idea, then compares.
+  const [said, setSaid] = useState('');
+  const [compared, setCompared] = useState(false);
+  const idea = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (compared) idea.current?.focus(); }, [compared]);
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
@@ -39,8 +47,9 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
           <div>
-            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{beat === 'hook' ? level.title : labels[beat]}</h1>
+            <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}{beat === 'hook' ? '' : ` · ${labels[beat]}`}</div>
+            {/* The level keeps its name on every step; the step sits in the line above and in the step bar. */}
+            <h1 className="h2" ref={h1} tabIndex={-1}>{level.title}</h1>
           </div>
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
@@ -59,6 +68,12 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
           </div>
           <div className="card stack">
             <Speech who={level.hookBy} text={level.hook} />
+            {words.length > 0 && (
+              <div className="panel panel-info" role="note" aria-label="New words in this level">
+                <b>New words in this level</b>
+                {words.map(w => <span key={w} style={{ display: 'block', marginTop: 4 }}><strong>{w}:</strong> {define(w)}</span>)}
+              </div>
+            )}
             <div className="panel panel-plain">
               <b>This level</b>
               {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find.' : 'One new idea to try, then a clue to find.'}
@@ -71,7 +86,10 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
-          why={incident.due ? `Back from “${incident.fromLevel.title}”, due today.` : `Back from “${incident.fromLevel.title}”. Sooner than you would expect. That is on purpose.`}
+          today={incident.today}
+          fresh={incident.fresh}
+          why={incident.fresh ? 'New at Tycho: an idea you know meets something you have not seen yet.' : incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
+          after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />
       )}
@@ -92,16 +110,34 @@ export function LevelScreen({ unit, level, incident, done, onIncident, onFinish,
           </div>
           <div className="card stack">
             <Speech who={level.peak.by} text={level.peak.text} />
-            <div className="panel panel-good"><b>It held</b>Your part is running in Tycho's cloud now.</div>
+            {attemptCorrect
+              ? <div className="panel panel-good"><b>It held</b>Your part is running on Google Cloud now.</div>
+              : <div className="panel panel-info"><b>Running now, with the fix</b>Your first run missed, so this idea comes back soon as an incident.</div>}
             <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>
-            <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
+            {!compared ? (
+              <form className="stack" style={{ gap: 8 }} onSubmit={ev => { ev.preventDefault(); setCompared(true); }}>
+                <label htmlFor="explain" style={{ fontWeight: 800 }}>Why did the fix work? Say it in one line, before you read the idea. Typing is optional.</label>
+                <textarea id="explain" className="explain" rows={2} value={said} onChange={ev => setSaid(ev.target.value)} placeholder="Type it, or just say it to yourself" />
+                <button type="submit" className="btn btn-primary btn-wide">Compare with the idea</button>
+              </form>
+            ) : (
+              <>
+                {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
+                <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea</b>{level.idea.idea}</div>
+              </>
+            )}
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
-              <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run. It comes back soon as an incident.'}</li>
-              <li>Find the clue: {clue[0]} of {clue[1]} points (an extra pick costs one)</li>
+              <li>Try it: {attemptCorrect ? 'right first run' : 'missed first run'}</li>
+              <li>Find the clue: {clue[0]} of {clue[1]} points </li>
               <li>Time: about {minutes} min</li>
             </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>
+            {compared && (
+              <p className="small" style={{ margin: 0 }}>
+                <strong>Next:</strong> {idx < unit.levels.length ? `${unit.levels[idx].title}. ${unit.levels[idx].symptom}.` : `the ${unit.title} launch. Build the whole pipeline from blank.`}
+              </p>
+            )}
+            {compared && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>}
           </div>
         </div>
       )}

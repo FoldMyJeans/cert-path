@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course, Unit } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { launchKey, rec, streak, unitOpen } from '../engine/game';
+import { conditions as countConditions, launchKey, nextIncident, rec, slack, streak, unitOpen } from '../engine/game';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
-import { Avatar, cast } from './Cast';
+import { Avatar, cast, type Speaker } from './Cast';
 import { fmtDay } from './Exam';
 import { useMotion } from './motion';
 import type { PacePlan } from '../engine/exam';
@@ -66,9 +66,18 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
   const h1 = useRef<HTMLHeadingElement>(null);
   const cur = useRef<HTMLButtonElement>(null);
   const nx = nextStep(s, course);
+  // A level opens with an idea you built when one is ready: say so, so a missed first run's promise is visible here.
+  const nxIdea = nx.kind === 'level' ? nx.unit.levels.find(l => l.id === nx.id)?.idea.id : undefined;
+  const queued = nxIdea ? nextIncident(s, course, now, [nxIdea]) : null;
   const [unitId, setUnitId] = useState(nx.unit.id);
   const unit = course.units.find(u => u.id === unitId) ?? nx.unit;
-  useEffect(() => { h1.current?.focus(); cur.current?.scrollIntoView({ block: 'center' }); }, []);
+  // Open at the top, heading in view. Scroll only as far as the next step needs to be seen, and no further.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    h1.current?.focus({ preventScroll: true });
+    const r = cur.current?.getBoundingClientRect();
+    if (r && r.bottom > window.innerHeight - 16) cur.current!.scrollIntoView({ block: 'nearest' });
+  }, []);
   // On a phone the tabs scroll sideways: keep the selected one in view, without moving the page.
   const tabs = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -82,16 +91,30 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
   const here = nx.unit.id === unit.id;
   const nextLevel = here && nx.kind === 'level' ? nx.id : null;
   const launchNext = here && nx.kind === 'launch';
-  const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
   const isFirst = course.units[0].id === unit.id;
+  const { met, total: conditions } = countConditions(s, course);
+  // What the Path says: the launch line before a launch, the closing once it passes, otherwise the latest
+  // finished level's line, or the unit's opening before its first level.
+  const lastDone = [...unit.levels].reverse().find(l => s.levelsDone.includes(l.id));
+  const line: { by: Speaker; text: string } = launchNext
+    ? (launched
+      ? { by: 'priya', text: r.par ? 'Par. Nothing that passes all four costs less. Signed.'
+        : r.bestPassed === 4 ? 'It passes all four. One design costs less and still passes. Find it and I will sign.' : 'Some checks still fail. Fix those first, then we talk about money.' }
+      : { by: unit.launchBy ?? 'priya', text: unit.launchLine })
+    : r.bestPassed === 4 && unit.closing ? unit.closing
+    : launched && unit.condition ? { by: unit.launchBy ?? 'priya', text: `The bank still waits on this one: ${unit.condition.toLowerCase()} Improve the launch when you are ready.` }
+    // Onboarding finishes the first level, so the first unit's opening shows until the second is done.
+    : (lastDone && !(isFirst && lastDone === unit.levels[0]) ? lastDone.after : undefined) ?? unit.opening ?? { by: 'dana', text: 'Every part you build stays running on Google Cloud.' };
+  const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
   // A gentle wind: nodes sway left and right of the centre line.
   const sway = [0, 60, 90, 40, -30];
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <div className="small" style={{ fontWeight: 650 }}>{course.title} · all five exam sections</div>
+          <div className="small" style={{ fontWeight: 650 }}>{course.title} · Part {course.units.indexOf(unit) + 1} of {course.units.length} · exam guide section {unit.number}</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: {unit.subtitle}</h1>
+          {unit.clock && <p className="clock">{unit.clock} Bank conditions met: <strong>{met} of {conditions}</strong>. Days to spare: <strong>{slack(s, course).days}</strong>.</p>}
           <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
         </div>
         <div className="row">
@@ -100,18 +123,27 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             {st.count} day{st.count === 1 ? '' : 's'} in a row{st.bridged ? `, ${st.bridged} bridged` : ''}
           </span>
           <span className="chip">{doneCount} of {unit.levels.length} levels{launched ? ' · launched' : ''}</span>
+          <button type="button" className="linkbtn" onClick={() => onOpen('record')}>Your record</button>
         </div>
       </div>
       {course.units.length > 1 && (
-        <div className="units" role="tablist" aria-label="Units" ref={tabs}>
+        <div className="units" role="tablist" aria-label="Units" ref={tabs} onKeyDown={ev => {
+          // Arrow keys move between unit tabs and select them, as a tab list should.
+          const i = course.units.findIndex(u => u.id === unit.id), n = course.units.length;
+          const to = ev.key === 'ArrowRight' ? (i + 1) % n : ev.key === 'ArrowLeft' ? (i - 1 + n) % n : ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : -1;
+          if (to < 0) return;
+          ev.preventDefault();
+          setUnitId(course.units[to].id);
+          setTimeout(() => tabs.current?.querySelector<HTMLElement>(`#tab-${course.units[to].id}`)?.focus(), 0);
+        }}>
           {course.units.map((u, k) => {
             const open = unitOpen(s, course, u.id);
             const finished = rec(s, u.id).tries > 0;
             // Change orders open once the launch passes all four; point at the ones not yet at par.
             const waiting = rec(s, u.id).bestPassed === 4 ? (u.changes ?? []).filter(c => !rec(s, launchKey(u.id, c)).par).length : 0;
             return (
-              <button key={u.id} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} data-open={open} onClick={() => setUnitId(u.id)}>
-                <span className="n">Exam section {u.number}{waiting ? ` · ${waiting} change order${waiting === 1 ? '' : 's'}` : finished ? ' · launched' : ''}</span>
+              <button key={u.id} id={`tab-${u.id}`} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} aria-controls="unit-panel" tabIndex={u.id === unit.id ? 0 : -1} data-open={open} onClick={() => setUnitId(u.id)}>
+                <span className="n">Part {k + 1}{waiting ? ` · ${waiting} change order${waiting === 1 ? '' : 's'}` : finished ? ' · launched' : ''}</span>
                 <span className="t">{u.title}</span>
                 {!open && <span className="lock">Opens after the {course.units[k - 1].title} launch</span>}
               </button>
@@ -119,7 +151,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           })}
         </div>
       )}
-      <div className="pathwrap">
+      <div className="pathwrap" id="unit-panel" role={course.units.length > 1 ? 'tabpanel' : undefined} aria-labelledby={course.units.length > 1 ? `tab-${unit.id}` : undefined}>
         <div className="card stack" style={{ alignItems: 'stretch' }}>
           {s.memories.length > 0 && (oncall > 0 ? (
             <div className="oncall">
@@ -136,7 +168,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             <div className="oncall" data-quiet="true">
               <div>
                 <div className="t" style={{ fontSize: 15 }}>On call is quiet</div>
-                <div className="s">{nextDue ? `Next incident ${when(nextDue, now)}.` : 'Nothing due.'}</div>
+                <div className="s">{queued ? 'Your next level opens with one of your ideas, back as an incident.' : nextDue ? `Next incident ${when(nextDue, now)}.` : 'Nothing due.'}</div>
               </div>
             </div>
           ))}
@@ -184,18 +216,12 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2 className="h2">Tycho's cloud</h2>
+            <h2 className="h2">Tycho on Google Cloud</h2>
             <span className="small">Dashed until you build it</span>
           </div>
           <Cloud unit={unit} done={s.levelsDone} launched={launched} design={r.best ?? r.last} />
           <div className="card">
-            <Speech who={launchNext ? 'priya' : 'dana'} text={launchNext
-              ? (launched
-                ? r.par ? 'Par. Nothing that passes all four costs less. Signed.'
-                  : r.bestPassed === 4 ? 'It passes all four. One design costs less and still passes. Find it and I will sign.' : 'Some checks still fail. Fix those first, then we talk about money.'
-                : unit.launchLine)
-              : s.levelsDone.length === 0 ? 'Welcome to Tycho. We sell, ship, bank and play. All of it runs on data, and most of it is held together with tape.'
-                : 'Good. Every part you build stays running in Tycho\'s cloud.'} />
+            <Speech who={line.by} text={line.text} />
           </div>
           {r.bestPassed === 4 && unit.changes?.length ? (
             <div className="card stack" style={{ gap: 10 }}>

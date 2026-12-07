@@ -1,0 +1,407 @@
+# PDE loop log
+
+One loop: pick the weakest rubric dimension, fix it, test it (npm test, build, play it in the browser), have a reviewer check it, log it here, commit, push. A full judging round every 5 loops. The bar and the stopping rule are in docs/rubric.md.
+
+Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 7 Copy, 8 Accessibility, 9 Accuracy, 10 Pitch.
+
+## Next planned loops
+
+1. Loop 40: check cloud save in the browser (signed out: no change; Settings shows Sign in only on the site and localhost; do not sign in with Reza's account), then log round 4 from judging/round4-*.md (buyer and game designer are in; learning, players, visual were still running).
+2. Loop 41: game designer round 4 #1 and #2: two passing capstone routes at different prices; grade change orders so the old design cannot pass unchanged.
+3. Loop 42: round 4 #4 and #5: move the fanout giveaway after Keep it, give recall its own frame, make autoscaling a quick pick; then judging round 5 on a fresh build.
+
+## Loop 0: baseline judging round (2026-12-06)
+
+Five judges, each given the rubric and the built game, not the builder's opinion. Full notes in the session notes folder, `judging/round0-*.md`.
+
+| Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Game designer (Opus) | 7 | 6 | 4 | 7 | 5 | 7 | 7 | 8 | 7 | 7 |
+| Learning scientist and PDE holder (Opus) | 7 | 8 | 7 | 6 | 7 | 7 | 8 | 7 | 8 | 7 |
+| Buyer and hiring panel (Fable) | 6 | 7 | 5 | 6 | 6 | 6 | 8 | 7 | 7 | 4 |
+| Three players, played to the Ingest launch (Sonnet) | 7 | 7 | 7 | 7 | 6 | 7 | 6 | 6 | 8 | 7 |
+| Visual, motion, accessibility, played at 1440, 1024, 375 (Fable) | 5 | 6 | 6 | 6 | 5 | 6 | 7 | 6 | 7 | 6 |
+
+Lowest: Story (4), Pitch (4), Smoothness (5). Critical: the Design launch passed a design that kept raw card numbers stored (Theo's own check). A wrong glossary line said each subscription gets every message once.
+
+Top findings: no arc, no stakes, no ending; the launch outcome is only announced, never shown; the Launch twist chip gives the trap away; the first incident repeats the tutorial; terms used before they are shown; the correct option is the longest 60% of the time; clue decoys are office trivia; no logic model, evaluation plan or competitor table; recall is absent in the first session; the exam's own older names are hidden.
+
+## Loop 1: accuracy critical and quick wins (2026-12-06)
+
+Weakest: Accuracy critical, then Game loop.
+- Design launch: de-identifying at query time now fails Theo's check, because the raw card numbers stay stored. Solver test now expects 2 passing designs, plus a test for this case.
+- Glossary: a subscription gets every message published after it was made, and a copy can come twice unless exactly-once delivery is on.
+- Store 1: 18 TB scanned costs about $100, not $110 (16.4 TiB at $6.25).
+- Facts: row F14 (exam guide v4.2 and current names) added; coverage.ts cited it but facts.ts lacked it.
+- Launch result: the outcome ("The bank is moved, live and protected.") is now the headline, not only a screen reader announcement.
+- Find the clue: the scoring rule shows before Check, and the result says "2 of 3 points: 3 found, minus 1 for a pick that was just detail".
+- Level peak: a missed first run no longer says "It held".
+
+## Loop 2: motion, the build moment (2026-12-06)
+
+Weakest: Motion (docs/motion.md promised it; the diagram only faded).
+- A part that was dashed or missing and is now built draws its solid outline over the dashed one (600 ms), its links draw (from 500 ms), packets arrive (850 ms), then it tints (900 ms). It plays in the tutorial, every Try it run, Run the fix, and every Launch pick.
+- Worked out from the last different diagram shape, so a re-render never restarts it.
+- Reduced motion: the solid part crossfades over the dashed one; no travel.
+
+## Loop 3: story, one arc (2026-12-06)
+
+Weakest: Story (4 from the game designer, 5 from the buyer).
+- One premise on Home: the last data engineer left on Friday; Tycho Bank will only move onto Tycho's cloud once Tycho Freight proves it holds up. You start Monday.
+- Four bank conditions, one per Freight launch (Ingest, Store, Analyze, Maintain). The Path shows the month and "Bank conditions met: n of 4". The Design launch is the move itself, before the lease ends on 31 January.
+- Each unit has an opening line, a launch line in the voice of whoever asked, a closing line once its launch passes all four, and each level leaves one line behind in its owner's voice. All live in content/story.ts; tests cap each line at 32 words, ban dashes and repeats, and check every cast voice speaks.
+- Tutorial: Dana reads out the bank's list before the first incident.
+- Story reviewer (fresh context) found 6 lines that contradicted their level, 3 voice leaks and an opening nobody saw. All fixed.
+
+## Loop 4: story, the ending (2026-12-06)
+
+Weakest: Story and Smoothness (no ending).
+- A sign off screen at `#ending`: the bank's old data centre goes dark, the Design launch diagram runs, Dana, Priya and Theo sign one by one, then every launch you built runs in a grid with its par result. Priya's line changes with how many launches hit par.
+- The ending opens only when the Design launch passes all four and all four bank conditions are met. If one is open, the Design result says which, with a button to that launch, and the Path names the condition still waiting.
+- Home after the ending: "The bank moved in. All five systems are running." and on call from here.
+- Reduced motion: the signatures appear without rising.
+
+Checked: 115 tests, type check, played in the browser with a seeded save (3 of 4 conditions: ending blocked, Path line names the open condition; 4 of 4: ending plays).
+
+## Loop 5: smoothness, tutorial to first incident (2026-12-06)
+
+Weakest: Smoothness (the first incident replayed the tutorial's own 412 and 389 split).
+- The tour now gives Rewards its own copy directly and names message, topic and subscription. The split is first met in the incident, where it is a discovery, not a rerun. One line bridges the two ("The tour showed how it should work. Here, Shipping and Rewards share one copy."); players who skipped the tour get a line without the reference.
+- Keep it now uses the Freight tracking backlog, where more instances is right. The fix step's runner up wins here, so the step tests the difference instead of the same answer twice.
+- Every level brief lists "New words in this level": the glossary terms its brief is the first in the course to use. A test caps it at 4 per level (the most is 3, Ingest 2 and Maintain 2).
+- Glossary: instance, role; Dataflow Worker rewritten. Instance no longer uses the word copy, which the tour uses for subscriptions.
+- Home teaser: plain labels (order feed, one copy) for a visitor who has met neither word.
+- Reviewer (fresh context): skipped tour line, a giveaway in the Dataflow Worker line, dead code, focus lost after Connect, a note role on the panel. All fixed.
+
+Checked: 116 tests, type check, tour and first incident played in the browser.
+
+## Loops 6 to 10 (2026-12-06, committed together when the session hit its usage limit)
+
+- Loop 6, Game loop: the correct option was the strictly longest in 65 of 116 questions. Now 26 (22%), strictly shortest 18 (16%), and none longer than every other by more than 20 characters. A test holds all three. A content writer replaced 25 trivia clue decoys ("holds stand-ups at 10", "pays in euros") with tempting technical ones, most pointing at the level's runner up.
+- Loop 7, Game loop: the Launch twist is no longer named before the first launch; a chip says one fact changes an answer from the levels, and the result names the twist. Analyze 2 now teaches F33 (row policies stop materialized view and BI Engine speedups), so the hidden Analyze twist is fair.
+- Loop 8, Learning: a missed first run is graded Again, not Hard. An idea learned today can come back once the same day, never straight after it was learned and never twice, so a first session has retrieval after onboarding. Two tests.
+- Loop 9, Learning: the Done step asks why the fix worked before showing the idea, then shows "You said" beside it. Optional typing.
+- Loop 10, Pitch: games/pde/docs/pitch.md: one line, audience, competitor table, logic model with DOI citations, evaluation plan, revenue path, honest limits. Share card part names now fit their boxes.
+
+Checked: 121 tests and type check. Played in the browser: twist panel after an Ingest launch, the Done step's self explanation. Not yet: reviewer verdict on loops 7 to 9, a browser look at the share card, scores (judging round 1 incomplete).
+
+## Loop 11: review fixes for loops 7 to 9 (2026-12-06)
+
+Reviewer (fresh context) on loops 7 to 9, and the round 1 learning judge.
+- Launch: after the first launch the chip names the twist. The result panel no longer claims the twist broke a check it may not have ("If a check failed, see whether this is why"). Analyze 2 already teaches F33 (loop 10), so the Analyze twist is no longer a gotcha.
+- Done step: after Compare, focus moves to the idea panel so keyboard and screen reader users read "You said" and the idea before Continue. The box says typing is optional. Its border now meets 3:1 contrast.
+- Recall test now pins Again (due within a day), not just "sooner than Good".
+- First incident: the bridging line no longer says the two apps share one copy; the diagram shows it, and the player finds it.
+
+## Loop 12: incidents stop naming their source before the answer (2026-12-06)
+
+Weakest: Learning (6 from the learning judge: "Back from Just enough access" told the player which idea to use, so incidents tested matching, not retrieval).
+- Level and On call incidents now say only "Something you fixed before broke again" or "Due today" before the answer, and name the source level after it.
+
+Checked: 121 tests, type check.
+
+## Loop 13: the last screens a buyer sees (2026-12-06)
+
+From the round 1 buyer judge (Pitch 5, Visual 7).
+- Share card: part names shrink to fit their box, then wrap; "Storage Transfer Service" no longer runs into "Datastream". Checked in the browser.
+- The Design share headline and post say "I designed a bank's move to Google Cloud", which is what the player did, not "I moved a bank".
+- One name for the cloud: Tycho Bank moves onto Google Cloud, where Tycho Freight already runs. The Path heading, the Done panel and the diagram labels say Google Cloud; "Tycho's cloud" is gone from what the player reads.
+- Design diagram: the payments feed node no longer repeats its own name as its meter (Datastream shows "every change"). Links render after a passing launch; the dashed state the judge saw was a failing first launch, which is correct.
+
+Checked: 121 tests, type check, Design launch and share card in the browser.
+
+## Loop 14: every term defined, every wrong option explained (2026-12-06)
+
+From the round 1 learning judge (Learning 6, Smoothness 7).
+- Window labels in Ingest 3 incidents now read "Fixed windows", "Sliding windows", "Session windows", and each has a glossary line, so the terms list under the options defines them before the pick. insertAll has a line too.
+- After any Try it or incident, "Why not the other 2?" opens to show what each unpicked wrong option would have done. Closed by default; the runner up is still explained in the main panel.
+
+Checked: 121 tests, type check, Ingest 3 played in the browser.
+
+## Loop 15: no keyword matching passes, and the keyboard path (2026-12-06)
+
+Rubric 2 says no keyword matching may pass; round 0 listed accessibility gaps still open.
+- A test runs two keyword bots over all 116 questions: one picks the option sharing the most words with the question, one with the idea itself. They score 25% and 29% against 33% chance; the test fails if either beats chance by 5 points.
+- Launch: each pick is announced ("Work on it: Dataflow batch. Next: Write to BigQuery.") and focus moves to the next column's first option, or to Launch when every part is chosen. Before, focus fell to the page.
+- Path: unit tabs follow the tab pattern: arrow keys, Home and End, one tab stop, a labelled tab panel.
+- Launch chart: shape as well as colour. Passing designs solid, working ones hollow with a blue ring, broken ones small and grey (now 3:1 against white).
+- Quiet buttons have a disabled style.
+
+Checked: 123 tests, type check, launch picks and tab keys in the browser.
+
+## Judging round 2 (after loop 15, 2026-12-06)
+
+Five judges on the built copy, from fresh saves. Notes in `judging/round2-*.md`. The build they played predates parts of loop 15.
+
+| Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Game designer (Opus) | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 7 | 7 | 8 |
+| Learning scientist and PDE holder (Opus) | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 7 | 9 | 7 |
+| Buyer and hiring panel (Fable) | 7 | 7 | 8 | 7 | 7 | 8 | 8 | 7 | 7 | 7 |
+| Three players (Sonnet) | 8 | 8 | 8 | 7 | 7 | 8 | 7 | 7 | 6 | 7 |
+| Visual, motion, accessibility (Fable) | 6 | 7 | 7 | 8 | 7 | 6 | 8 | 6 | 8 | 7 |
+
+Up from round 1 on Story, Copy and Pitch; nothing at 9 yet except the learning judge's Accuracy. Two accuracy flags were checked against Google's docs and are not errors: the streaming page now calls the REST method "Storage Write API (REST)", previously tabledata.insertAll; Dataflow's security page says Pub/Sub Subscriber is required to consume and Viewer only recommended.
+
+Shared findings: the Design launch map blames the wrong part; the first incident repeats the tour's button; a missed first run promises a quick return that does not come in the same session; terms appear in Try it options and recall variants without a definition; diagram text too small outside the wide layout; launch result below the fold; launch slots add up with no trade-off; the clock has no teeth.
+
+## Loop 16: readable diagrams and the launch result in view (2026-12-06)
+
+Visual judge, rounds 1 and 2, top finding: diagram text rendered at 5.5 to 11.6 px.
+- Diagram: the height caps that shrank tall layouts are gone. A diagram zooms up to 1.15, shrinks to fit a screen height, and never below the scale where its smallest text renders at 12.5 px; a layout wider than a phone scrolls sideways inside its card instead of shrinking. Small text is now 14 units, nodes 160 wide, and two nodes side by side fit a 375 px phone.
+- Packets: the budget is shared across every flowing link, at least one each, so the newest link is never dead.
+- Launch: the result sits directly under the diagram, takes focus and scrolls to the centre of the screen. Launch again turns quiet, so the next step is the one primary button.
+- Level Done names what comes next ("Next: Billing reads it too. Two apps, one feed."). The status region clears on every route change.
+
+Checked: 123 tests, type check; rendered text measured at 1440, 1348 and 375 on level, path and launch screens (smallest 12.5 px, no page overflow); launch result focus in the browser.
+
+
+## Loop 17: coverage gaps closed with recall incidents (2026-12-06)
+
+Learning judge, rounds 1 and 2: whole exam topics had no item at all. A writer added ten incident variants, each on a fact row read on Google's docs today, each wrong option the right answer elsewhere in the course.
+- Store (lookups): Firestore for offline phone saves, Memorystore sorted sets for a live leaderboard, AlloyDB columnar engine for reports on live PostgreSQL, ACID across rows (Spanner, where Bigtable is atomic per row only).
+- Maintain (orchestrate): CI/CD for DAGs with Git and Cloud Build; Cloud Data Fusion for a team that draws pipelines.
+- Analyze (BigQuery ML): embeddings, VECTOR_SEARCH and retrieval-augmented generation.
+- Design: an organization policy for data residency; Managed Service for Apache Kafka for a lift with no code change; Hadoop jobs to Managed Service for Apache Spark.
+- Facts F83 to F94; 23 glossary lines so every new product is defined on first sight; coverage.md regenerated from coverage.ts.
+
+Reviewed: each item read for accuracy against the round 2 accuracy brief (subscriber vs viewer, insertAll naming checked live in the same pass). Checked: 123 tests, type check.
+
+## Loop 18: the map blames the part that failed (2026-12-06)
+
+Game designer and buyer, round 2: on a failed Design launch the Transfer Appliance turned green while Dana failed, and Analysts turned red while Theo passed. The capstone pointed at the wrong cause.
+- Design: each part is tinted by its own check. The appliance and the desktop copy go red and say how long they take ("about 5 weeks", "about 9 months"); Analysts goes red only when card numbers reach them.
+- Ingest: Editor or Admin on the whole project now shows on the map, on the link the job reads through, in red. Before, Theo's failed check had no mark on the map.
+- A new test walks every design of all five launches: any design failing the job, Dana or Theo shows red somewhere; any design passing all four shows none. It found the Ingest gap.
+- The bank's open conditions on the Design result are a list, not a run-on sentence ("breaks., Store:"). The ending hides "What you built" when there is nothing to show.
+
+Checked: 129 tests, type check.
+
+## Loop 19: the recall promise is kept (2026-12-06)
+
+Buyer, players and learning judge, round 2: a missed first run says the idea "comes back soon", then the Path said "On call is quiet, next incident tomorrow" and two levels opened with nothing. The tour's Keep it, seconds after learning, counted as a full review, so a miss was forgotten.
+- A missed first run comes back at the start of the very next level. Other ideas learned today still wait for one level in between.
+- A right answer the same day as learning is a learning step: it keeps the schedule, so a missed idea is still due tomorrow. A same-day miss still counts. An idea comes back at most once a day (a new `shown` field; old saves fall back to the previous rule).
+- A right pick with a weak clue score (under half the points) is learned as Hard, so it returns sooner than a clean win.
+- The Path says "Your next level opens with one of your ideas, back as an incident" when one is ready, instead of "On call is quiet".
+
+Checked: 132 tests (three new recall tests), type check.
+
+## Loop 20: every word defined, three options at most (2026-12-06)
+
+Players, learning judge and buyer, round 2: GroupByKey, dead-letter topic, ordering key, seek, BigLake, Parquet, Bucket Lock and UUID appeared with no definition; nine Try its broke the no four-option rule.
+- 35 glossary lines added, among them Cloud Storage, API, SQL, IAM, Cloud EKM, CSV, PostgreSQL, the BigQuery ML functions, TimesFM, PyTorch, SHA-256 and HMAC-SHA-256. Every one is tappable wherever it appears.
+- A new test scans every level and every incident for product names and code words (CamelCase, capitals, dotted functions) and fails on any without a glossary line, apart from units and SQL keywords.
+- Every Try it and incident now has three options: the answer, the runner up and the most tempting other. Cut: Viewer and Admin (Ingest 2), session windows (Ingest 3), the REST write (Ingest 4), Cloud SQL (Store 3), leave it (Store 4), masking (Analyze 2), the custom quota (Maintain 2), Datastream (Design 3), quality scans (Design 4), Editor from one incident. A test holds the rule. The slot test now allows two answers in one slot of four questions, the fewest three slots allow.
+
+Checked: 134 tests, type check; each cut checked against its level's why and setup.
+
+## Loop 21: review of loops 16 to 19 (2026-12-06)
+
+A fresh reviewer read loops 16 to 19 and found these; all fixed.
+- Change orders moved the blame but not the red: after "two months" a passing appliance design showed red; after "outside" a CMEK design failed Theo with nothing red. A verdict now carries `parts`, which part held; change orders override it, and Design and Store tint from it. Analyze's "speedup off" is amber, not red: it costs money, it does not fail a check. The map test now walks every design under every change order too (143 tests).
+- Tall diagrams put link labels on the link and reserve their width, so "Editor, whole project" no longer spills past the frame on a phone. The minimum width rounds up, so text never lands at 12.48 px.
+- Launch: Improve and Go for par move focus to the first part; Launch again keeps the last result on screen until the new one is revealed; the outcome is read once, when focus reaches it.
+- Recall copy: a right answer to an idea learned today says it still comes back tomorrow, instead of "spaced further out".
+- Content: Datastream's sources are "databases such as MySQL, PostgreSQL, Oracle and SQL Server"; AlloyDB's reports are kept off checkout by a read pool, not by the columnar engine alone. Ten glossary lines: brokers, plugins, sink, logistic regression, vector, query job, Oracle, SQL Server, Redis, read pool.
+
+Checked: 143 tests, type check; launch focus and label fit at 375 px in the browser.
+
+## Loop 22: the tour no longer hands over the first incident (2026-12-06)
+
+All five judges, rounds 1 and 2: the tour's last button read "Give Rewards its own copy, rewards-sub", and two minutes later the first incident's answer was the same words; the Find step then named the cause before Fix it began.
+- The tour's second app is now Receipts, which emails each customer. Its button reads "Hook up Receipts", and the diagram shows receipts-sub appear. The idea is shown, not handed over as a phrase.
+- The first incident keeps Shipping and Rewards on one orders-sub, so its answer has to be carried over from Receipts to Rewards: the same idea on new names.
+- Find it ends on the evidence ("Every order reached one app or the other, never both"), not on the cause.
+
+Checked: 143 tests, type check.
+
+## Loop 23: journey order, and the bank introduced before its list (2026-12-06)
+
+Players, round 2: unit tabs read "Exam section 2, 3, 4, 5, 1", which confused all three; Dana's "The bank sent us a list" came before any bank was introduced.
+- Unit tabs read Part 1 to Part 5 in play order. The unit header says "Part 1 of 5 · exam guide section 2", so the exam mapping stays visible without driving the order.
+- Dana's tour line now introduces Tycho Bank as Tycho's sister company that wants to move onto Google Cloud, then its four conditions.
+
+Checked: 143 tests, type check.
+
+## Loop 24: the Launch build moves (2026-12-06)
+
+Visual judge, rounds 1 and 2: while building a Launch, links stayed grey and dashed with no packets until Launch, and the build tint was invisible (it faded the opacity of a white fill on a white card).
+- While you build, every link whose two ends are built runs one packet. Each pick answers on the map: the running count went 2, 3, 3, 5, 5 over an Ingest build. Launch still decides whether the whole design holds; red and green arrive only then.
+- The build tint is a real colour: a new part glows blue (#E8F0FD, the spec in docs/motion.md) as its first packets arrive, then settles to its own fill. Checked by seeking the animation: white at 0, blue at 40%, the part's own colour at the end.
+
+Checked: 143 tests, type check, packet counts and tint keyframes in the browser.
+
+## Loop 25: a share card worth posting (2026-12-06)
+
+Buyer, round 2: the card led with "2 of 4", said "Missed speed and cost" when cost was "Not scored", and had no way back to the game.
+- The big line is the best true thing: "Par" when found (the cheapest design that passes all four), then "4 of 4" for a clean first launch, then the first try's score.
+- "Missed" lists only checks that failed; a cost check not scored is not a miss.
+- The card and the post text print the play link, foldmyjeans.github.io/tycho/pde.
+- The par line fits the card at every unit's longest bill (measured: 688 and 880 px of 904).
+
+Checked: 143 tests, type check, text widths measured in the browser.
+
+## Loop 26: the clock has teeth (2026-12-06)
+
+Game designer, round 2: the calendar moved by unit, not by result; retries were unlimited, so 31 January could never be missed and a failure cost the story nothing.
+- The plan starts with five weeks to spare before the bank's lease ends. Every launch whose first try fails a check costs a week of rework. Retries stay free in play; only the calendar counts the first try.
+- The launch result says so the moment it happens ("That cost a week ... 28 days to spare"). The Path shows days to spare beside the bank conditions met. The ending's stamp says how close it was: "Five weeks to spare. Every launch held on the first try", "14 days to spare", or "No days to spare".
+- A test holds the arithmetic: five weeks, a week per failed first launch, never below zero.
+
+Checked: 144 tests, type check.
+
+## Loop 27: the clue verdict reads as sentences (2026-12-06)
+
+Players, round 2: the clue score was a bare number and the per-phrase notes read like codes. Visual judge, round 2: phrase targets were small, a pick made no announcement, and there was no way past the header with a keyboard.
+- The score says what happened: "You found 3 of the 4 phrases that decide it, and 1 pick was only detail, minus 1. Owner right on 2 of 3."
+- Each phrase gets one sentence: what it decides, whose concern that is, and what you did with it ("You picked it", "You missed it", "You said Dana").
+- Picking or dropping a phrase is announced to screen readers, with where to choose its owner.
+- Phrase targets are at least 24 px tall without moving the text.
+- A skip link ("Skip to the game") is the first stop for the keyboard and moves focus into the screen.
+
+Checked: 144 tests, type check.
+
+## Loop 28: the ending has a climax (2026-12-06)
+
+Game designer, round 2: the ending was a static diagram and three signed lines; nothing marked the bank's four conditions closing or the old data centre going dark. Visual judge, round 2: the results chart had no par label and its grey dots were too faint.
+- The ending opens on the bank's four conditions. Each one stamps Met in turn (350 ms apart), then the old data centre's rack lights go out one by one and the rack dims. The sign off starts only after that, at 2.6 s. Screen readers hear "All 4 bank conditions met. The old data centre is powered off."
+- Reduced motion shows the finished state at once.
+- The results chart labels the par dot "Par", and broken designs are a darker grey.
+
+Checked: 144 tests, type check, the ending at 1440 with a seeded save (five cards, stamps and dimmed rack after the animations finish).
+
+## Loop 29: a second try, and round 3's bugs (2026-12-06)
+
+Learning judge, rounds 2 and 3: a miss got no second try ("Run the fix" played the answer), and "Why not the others?" listed the runner up again after the panel had just explained it. Game designer, round 3: after a change order's second try the result read "You changed 0 of 4 parts". Buyer and game designer, round 3: the ending's "What you built" cards clipped their diagrams, and the hero map showed the base design after the player passed a change order.
+- After a wrong first run: "Pick again" or "Show me the fix". Picking again locks the wrong option, plays the second pick's own consequence, then the fix if that missed too. Only the first run is graded; the screen says so.
+- The why-not panel leaves out the runner up whenever the panel above already explained it, and leaves out every option already run.
+- Change orders count changed parts against the passed design, not the last try.
+- The ending's hero map is the design live now: the latest launch of the last unit that passed all four, change orders included. "What you built" cards are at least 520 px wide (one column below that), so no diagram scrolls sideways (measured at 1440 and 800).
+- The same-day recall line no longer promises "tomorrow"; it says a right answer today does not push the idea further out.
+
+Checked: 144 tests, type check, the second try played in ingest-3 (states and focus measured), ending grid at 1440 and 800.
+
+## Loop 30: the gap incidents reach every player (2026-12-06)
+
+Learning judge, round 3 (its biggest lever): the ten incidents that close exam gaps (Firestore, Memorystore, AlloyDB, ACID, Data Fusion, CI/CD, RAG, residency, Kafka, Hadoop) sat last in their queues, so with three to five reviews before an exam most players never met them. They also arrived as "Something you fixed before broke again", and a miss counted as a lapse of an idea about something else.
+- content/teaching.ts lists every variant that brings in something the level did not teach (the ten, plus dead-letter, ordering, replay, Spanner, Bucket Lock and BigLake).
+- An idea's first showing still tests it as taught. From the second showing, teaching variants come first, one per showing, until all are met.
+- Their first showing is framed "New at Tycho: an idea you know meets something you have not seen yet", in levels and On call. A miss there does not count against the idea or move its schedule: "New to you, so this miss does not count against the idea."
+- A test walks every idea: the first pick is never a teaching variant (where a plain one exists), and every teaching variant is reached in the next showings. A second test holds the grading.
+
+Checked: 147 tests, type check.
+
+## Judging round 3 (after loop 25, 2026-12-06)
+
+Five judges on the frozen build of loop 25, each on its own origin and from a fresh save. Notes in `judging/round3-*.md`. Loops 26 to 30 landed while they played, so some findings were already fixed when they arrived (the clock, the ending climax, the second try, the change order counter, the clipped ending cards).
+
+| Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Game designer (Opus) | 8 | 7 | 7 | 7 | 8 | 7 | 8 | 7 | 8 | 8 |
+| Learning scientist and PDE holder (Opus) | 7 | 7 | 7 | 7 | 8 | 7 | 8 | 7 | 9 | 7 |
+| Buyer and hiring panel (Fable) | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 7 | 8 | 7 |
+| Three players (Sonnet) | 8 | 7 | 8 | 7 | 8 | 7 | 7 | 7 | 7 | 7 |
+| Visual, motion, accessibility (Fable) | 7 | 8 | 7 | 8 | 7 | 7 | 8 | 7 | 8 | 7 |
+
+Up on Motion, Smoothness and Visual; no 6 left. The learning judge checked 26 claims against live docs and found none wrong. Still under 9 everywhere except that.
+
+Shared findings, by how many judges raised them:
+- Core loop (four judges): the launch adds up separate slot answers, one winner per slot, and is solvable from the visible prices; the clue game grades nouns and decoys are bare numbers (the clue rewrite answers this).
+- Launch layout (visual, players): the tall Ingest diagram scrolls away while you build, at 1440 too; on a phone the verdict is above the view.
+- Learning: gap incidents last in queue (loop 30), no second try (loop 29), launches never feed memory, Ingest 3 and 4 have no "New words" list, feedback gives away the next question.
+- Story: the clock has no teeth (loop 26), the ending is thin (loop 28), the ending map shows the old design and "300 TB on site" (loop 29 shows the live design).
+- Pitch: no pilot data, no price, no verifiable results page for a hiring manager.
+- Small: level h1 reads "Try it" and "Done"; the rush bead chain; the tint does not keep its blue; a $0 Dataflow option; Theo passes when nothing is built.
+
+## Loop 31: the Launch build stays in view (2026-12-06)
+
+Visual judge, round 3 (its biggest lever), and players: the Ingest launch diagram took its tall layout even at 1440 (318 by 507 px in the right column), so the options started at y=868 and every pick built a part above the viewport. On a phone the diagram was fully off screen by the last pick.
+- The launch map now spans the full width above the brief and the options. With the room, it takes its wide layout: 316 px tall at 1440, 271 px at 1024.
+- While you build, the map sticks to the top whenever it takes under half the screen, on a band of page colour, so options scroll under it. After Launch it lets go, and the result card sits beside the brief, under the map.
+- Measured on the Ingest launch: at 1440x900 the options start at y=591 with the map on screen; at 1024x768 at y=615; at 375 the map (260 px) sticks once reached, leaving about 550 px for parts and options, with no sideways page scroll.
+- The chart legend's grey dot matches the darker chart grey.
+
+Checked: 147 tests, type check, layout measured at three sizes.
+
+## Loop 32: packets you can count, a tint that stays, a level that keeps its name (2026-12-06)
+
+Visual judge, rounds 2 and 3: rush hour and the ending ran 20 packets at 0.6 s trips with r=6 dots, which read as a black bar; the build tint faded back to white by 1.7 s, where docs/motion.md says the part keeps it. Visual and buyer: the level heading became "Try it" and "Done" and lost the level's name.
+- Every diagram holds at most 12 packets, rush hour included, and a link carries at most one dot per 40 units of its length (one or two on a short link). Dots are r=4.5. Trips never go under 1.2 s; rush hour runs faster within that floor. Measured on the ending: 7 to 10 packets per diagram, 1 or 2 per link.
+- A part you build tints #E8F0FD as its first packet arrives (250 ms, at 850 ms) and keeps the tint until a result colours it.
+- The level heading is always the level's name. The step sits in the line above it ("Ingest · Level 3 · Try it") and in the step bar.
+
+Checked: 147 tests, type check, packet counts in the browser.
+
+## Loop 33: twenty new clues (2026-12-06)
+
+Round 2 and 3, four judges: the clue step re-asked the Try it in the same setting, the decoys were bare numbers (drop every number and score full marks), the real lure could not be tapped, and 31 of 56 deciders belonged to "the job" with 18 carrying an "or" owner.
+- A writer agent rewrote all 20 clues. Each is set at a different Tycho company or app from its Try it, has 2 or 3 deciders that state a number, a must or a never, a tappable lure that argues for the runner up (picking it costs a point), and one decoy an engineer would weigh. No clue uses an alternative owner; every clue has a decider owned by Dana, Priya or Theo except fanout and recovery, where every honest decider is the job's.
+- A fresh reviewer checked them against Google's docs. It found one wrong reason (the orchestrate lure said Workflows needs a hand built loop to wait for a file; an Eventarc trigger starts it when the file lands, so the reason is now that Workflows keeps no runs by date to rerun) and four unfair clues, all fixed: a row access lookup table that made the lure decide, a lifecycle report that let Coldline win, lineage added to the govern verdict that the Try it teaches as wrong, and a speed decider pointing the wrong way in Ingest 4 (now a regulator's fine, and the clue moved off the bank ledger an incident already uses).
+- Owners fixed where they were wrong (four phrases), owner names no longer sit beside their own phrase ("Finance", "the legal policy", "the head of retention"), a few decoys now carry "must" and a decider "already", so the wording alone does not sort them.
+- New glossary lines: Eventarc, backfill, transfer agents, Cloud Logging. Terms in the clue's scenario, each phrase's reason and the verdict can now be tapped (they could not before).
+- The Path opens at the top with its heading in view and scrolls only if the next step would be below the screen.
+
+Checked: 147 tests, type check, all 20 scenarios read with their phrases filled in.
+
+## Loop 34: the capstone needs two parts to agree (2026-12-06)
+
+Game designer, rounds 2 and 3 (biggest lever both times), with the buyer and players: the Design launch added up separate slot answers, one winner per slot, and was solvable from the visible prices.
+- The live payments feed and the card-number cleaning now decide together. De-identifying as the notes load cleans what loads; Datastream straight into BigQuery writes each new payment's notes as typed (it offers only merge or append-only writes, F95). So the cheapest pairing, and the one each level would suggest on its own, fails Theo: "The history was cleaned as it loaded, but Datastream writes each new payment straight into BigQuery, card numbers as typed."
+- A new feed option passes: Datastream into Cloud Storage, then a Dataflow job that de-identifies card numbers and writes BigQuery ($650). The brief says the notes arrive "in the history and in new payments every day", so the clue is there to read.
+- The map blames the feed (red, "card numbers as typed") and keeps the cleaning step green. When the history moves, its node reads "300 TB, moved" instead of "on site".
+- 144 designs, 2 pass; par is $4,730 (Storage Transfer, Datastream and Dataflow, CMEK, load-time de-identification). The budget is $5,500 so the External Key Manager design still passes above par, and the "outside" change order still has an answer. No habit bot passes; a random clicker passes under 1%.
+- Tests: the coupling, the blame on the map, and the new counts.
+
+Checked: 148 tests, type check, the old par design played in the browser.
+
+## Loop 35: autoscaling is seen before it is chosen (2026-12-06)
+
+Game designer, rounds 2 and 3: the Ingest launch asks for workers, but autoscaling was never shown in a level, and the option text gave the answer ("The first few minutes after 7:00 run late"). Players, round 3: "Dataflow, streaming" showed $0, which reads as free.
+- Ingest 3's "7:00, rush hour" scene now shows Horizontal Autoscaling at work: pings-sub builds a backlog at 7:00, the Dataflow job grows from 2 to 5 workers, and they go again by 9:00; the first minutes after 7:00 run late while the new workers start (F96).
+- The autoscaling option no longer states its own weakness; the launch result and the change order still say it.
+- Dataflow streaming shows "plus workers" in place of $0.
+
+Checked: 148 tests, type check.
+
+## Loop 36: a record a manager can read (2026-12-06)
+
+Buyer, rounds 2 and 3 (biggest lever in round 3): a hiring manager could not trust a result; the share card is a self-made image with no record behind it, and the event log was read only by On call.
+- "Your record" (#record, linked from the Path and the ending) is built only from the saved log: first-run Try it accuracy per exam guide section with the section's exam weight (the answer before the consequence was shown; replays do not count), clue points, recall accuracy on ideas that came back days later, first-launch score, best, par and change orders per unit, and how often "Sure" was right.
+- It says what it is in its first lines: recorded in this browser, the dates and days played, a measure of design judgement on scenarios, not running Google Cloud by hand, not a certificate, unofficial.
+- "Copy as text" gives a plain summary to paste into a message or an application; "Print or save as PDF" prints the tables without the game around them.
+- The log now keeps the last 3,000 events (was 400), enough for a whole course and months of On call.
+- The pitch names the record and the new design count (2 of 144).
+- A test builds a record from real game calls: a replay is ignored, sections and launches read right, and the text has no dashes and states its limits.
+
+Checked: 149 tests, type check, the screen at 1440.
+
+## Loop 37: the owner counts (2026-12-06)
+
+Game designer, rounds 2 and 3: "Owners are practice: they do not change your score" made half of every clue free to skip.
+- A clue is now out of twice its deciding phrases: a point for each phrase found, a point for each owner named right, minus one for each detail picked. The instructions say so before the first tap, and the result says how many owners were right.
+- The level summary, the weak clue check (under half) and the record all read the new total, so a player who finds phrases but guesses owners now comes back to that idea.
+
+Checked: 149 tests, type check, a clue played in the browser (2 of 2 phrases, 1 owner right, 1 detail: 2 of 4).
+
+## Loop 38: the result says what failed (2026-12-06)
+
+Buyer, rounds 3 and 4: "The move or the payments feed is too slow" when the game knows which, and the job line said the notes were clean while Theo said the live notes were not. Players, round 3: Theo passed designs that built nothing he could judge. Game designer, round 4: the feed option named the answer ("a Dataflow job that de-identifies card numbers").
+- Under a failed launch the summary names only the checks that were scored and missed: "Missed: Dana and Theo."
+- Theo is "Not scored" when no job reads the pings (Ingest, straight to BigQuery or a BigQuery subscription), as Priya is before the job works. No more free tick.
+- Headlines name the failing part: "The 300 TB move misses the two weeks", "The payments copy runs a day behind", "Google still holds the keys", "card numbers reach analysts"; Ingest says how late the map is, or that it has gaps, or that it stays blank.
+- The feed option is "Datastream into Cloud Storage, then a Dataflow job into BigQuery": a job that can change each row, not a promise to clean. The result says the rest.
+- The job line no longer claims clean notes when Datastream writes the live ones raw. The capstone node reads "cleaned on the way" or "raw card numbers", short enough not to be cut.
+- The Pub/Sub access clue says "nothing else in Pub/Sub", not "nothing on the project".
+
+Checked: 152 tests (3 new: Theo unscored, Design headlines, no green headline on a failing Ingest design), type check, every headline per unit counted in the browser.
+
+## Loop 39: cloud save and the player hub (2026-12-06)
+
+The main session asked for it: Google sign in, progress that follows the player, and the hub's stats.
+- engine/cloud.ts creates the PDE cloud save (game 'pde', key tycho.v1). Every save queues a cloud write; Start over replaces the cloud copy. A copy that is further along loads into the running game.
+- Stats for the hub: levelsDone, levelsTotal, launchesDone, launchesTotal (unit launches only), ideasLearned, streakDays, plus daysPlayed, launchesAtPar, reviews. The winning copy is decided by levels, passed launches, reviews and days played.
+- Settings has a Your account block, shown only when cloud save is on and the page is on the Tycho site or localhost: Sign in with Google, the status in plain words, Sign out, Your progress (the hub), delete this game from the account behind a confirm, and the privacy page. The footer says where progress is kept.
+- The save check moved to game.ts (fromSave) so the store and the cloud share it.
+
+Checked: 152 tests, type check, build. Not yet played in the browser; no sign in was tried.

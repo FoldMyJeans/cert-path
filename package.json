@@ -7,14 +7,18 @@
     "dev": "vite --mode pde",
     "dev:pde": "vite --mode pde",
     "dev:adp": "vite --mode adp",
+    "dev:pmle": "vite --mode pmle",
+    "dev:hub": "vite --mode hub",
     "build:pde": "tsc -b && vite build --mode pde",
     "build:adp": "tsc -b && vite build --mode adp",
-    "build:site": "node scripts/build-site.mjs",
+    "build:pmle": "tsc -b && vite build --mode pmle",
+    "build:hub": "tsc -b && vite build --mode hub",
     "build": "node scripts/build-all.mjs",
     "test": "vitest run",
     "check": "tsc -b --noEmit"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-fsrs": "^6.0.1"

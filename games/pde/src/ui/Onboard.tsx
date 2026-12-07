@@ -25,11 +25,12 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
 }) {
   const { announce } = useMotion();
   const [step, setStep] = useState<Step>('learn');
+  const [skipped, setSkipped] = useState(false);
   const [found, setFound] = useState<string[]>([]);
   const [miss, setMiss] = useState<string | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [step]);
-  const keepVariant = idea.incidents.find(v => v.id === 'fanout-play')!;
+  const keepVariant = idea.incidents.find(v => v.id === 'fanout-freight')!;
   const both = found.includes('ship') && found.includes('rew');
 
   const tap = (num?: string) => {
@@ -38,7 +39,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
     setMiss(null);
     setFound(prev => {
       const next = prev.includes(num) ? prev : [...prev, num];
-      if (next.length === 2 && prev.length === 1) announce('Found it. 412 plus 389 is 801. The two apps split the orders between them.');
+      if (next.length === 2 && prev.length === 1) announce('Found it. 412 plus 389 is 801. Every order reached one app or the other.');
       return next;
     });
   };
@@ -55,12 +56,12 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
 
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
-      {step === 'learn' && <Tutorial onDone={() => setStep('find')} />}
+      {step === 'learn' && <Tutorial onDone={sk => { setSkipped(sk); setStep('find'); }} />}
       {step !== 'seat' && step !== 'learn' && (
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <div>
             <div className="small" style={{ fontWeight: 650 }}>Your first incident · Tycho Market</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{step === 'find' ? 'Half the orders are missing' : step === 'fix' ? 'Fix it so both apps see every order' : 'Keep it: the same idea, somewhere else'}</h1>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{step === 'find' ? 'Half the orders are missing' : step === 'fix' ? 'Fix it so both apps see every order' : 'Keep it: same tools, a different problem'}</h1>
           </div>
           <div className="beats" aria-label={`Step ${steps.findIndex(s => s[0] === step) + 1} of 3`}>
             {steps.map(([s, l], i) => {
@@ -77,6 +78,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
             <Diagram sim={findSim} frames={[before]} label={`Checkout publishes to the orders topic. Shipping and Rewards both read one subscription, orders-sub. ${both ? 'Shipping got 412, Rewards got 389.' : ''}`} version={found.join()} />
           </div>
           <div className="card stack">
+            <span className="small">{skipped ? 'Monday, your first day. This is how Tycho Market really runs.' : 'Monday, your first day. The tour showed how it should work. This is how Tycho Market really runs.'}</span>
             <div className="speaker">
               <Avatar who="dana" size={52} />
               <div>
@@ -92,7 +94,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
             {miss && <div className="panel panel-plain">{miss}</div>}
             {both ? (
               <>
-                <div className="panel panel-info"><b>412 + 389 = 801</b>Nothing was lost. The two apps split the orders between them, because they read the same subscription.</div>
+                <div className="panel panel-info"><b>412 + 389 = 801</b>Nothing was lost. Every order reached one app or the other, never both.</div>
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setStep('fix')}>Continue</button>
               </>
             ) : <span className="small">{found.length} of 2 found</span>}
@@ -105,7 +107,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
       )}
 
       {step === 'keep' && (
-        <IncidentBeat v={keepVariant} why="New place, same idea. This is how ideas come back." onDone={(c, conf) => { onKept(keepVariant.id, c, conf); setStep('seat'); }} />
+        <IncidentBeat v={keepVariant} today why="Same tools, a different problem. This is how ideas come back." onDone={(c, conf) => { onKept(keepVariant.id, c, conf); setStep('seat'); }} />
       )}
 
       {step === 'seat' && <SeatPick onSeat={onSeat} onLeave={onLeave} h1={h1} />}
@@ -123,9 +125,9 @@ function SeatPick({ onSeat, onLeave, h1 }: { onSeat: (s: Seat) => void; onLeave:
     <div className="card stack" style={{ maxWidth: 760, margin: '0 auto', width: '100%' }}>
       <span className="kicker">That was the whole game, at small scale</span>
       <h1 className="h1" ref={h1} tabIndex={-1}>You found it, fixed it, and kept it.</h1>
-      <p className="lead">Every level works like that, in Tycho's cloud. Each idea comes back as an incident just before you would forget it. At the end of the unit you build a whole pipeline from blank and see how it ranks against every design that could work.</p>
+      <p className="lead">Every level works like that, on Tycho's Google Cloud. Each idea comes back as an incident just before you would forget it. At the end of the unit you build a whole pipeline from blank and see how it ranks against every design that could work.</p>
       <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>What are you aiming for?</p>
-      <span className="small">Everyone plays the same path. Your answer only changes the wording of your share post, and it stays on this device.</span>
+      <span className="small">Everyone plays the same path. Your answer only changes how the results card you can share describes you. It stays on this device.</span>
       <div className="opts">
         {seats.map(s => (
           <button key={s.id} type="button" className="opt" onClick={() => onSeat(s.id)}>

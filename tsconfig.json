@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["vitest/importMeta"]
   },
-  "include": ["games/*/src"]
+  "include": ["games/*/src", "shared", "hub/src"]
 }

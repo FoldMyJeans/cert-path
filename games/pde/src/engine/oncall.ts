@@ -3,6 +3,7 @@ import { levelOfIdea, levelsOf } from './course';
 import type { GameEvent, GameState } from './game';
 import { localDay, rec } from './game';
 import { isDue, pickVariant, type Memory } from './recall';
+import { isFresh, teaching } from '../content/teaching';
 import { DAY, dayOf, pace, parseDay, type PacePlan } from './exam';
 
 // On call: the daily queue of incidents that are due. With an exam date, final review adds every idea once.
@@ -12,6 +13,8 @@ export interface Call {
   variant: IncidentVariant;
   memory: Memory;
   why: 'due' | 'final';
+  /** The variant brings in something new beside the idea: framed as new, and a miss does not count. */
+  fresh: boolean;
 }
 
 /** Rough minutes a level and a launch take, for the pace check. Measured play replaces these later. */
@@ -60,7 +63,9 @@ export function onCallQueue(s: GameState, course: Course, now: Date): Call[] {
   const levelOf = (m: Memory) => levelOfIdea(course, m.ideaId);
   const toCall = (m: Memory, why: Call['why']): Call | null => {
     const level = levelOf(m);
-    return level ? { level, memory: m, variant: pickVariant(level.idea.incidents, m.seen), why } : null;
+    if (!level) return null;
+    const variant = pickVariant(level.idea.incidents, m.seen, id => teaching.has(id));
+    return { level, memory: m, variant, why, fresh: isFresh(variant.id, m.seen) };
   };
   const start = finalStart(s, course, now);
   if (start !== null) {

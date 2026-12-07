@@ -2,6 +2,7 @@ import type { ChangeOrder, Course, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
 import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
 import { score, space, withChange, type Score } from './launch';
+import { isFresh, teaching } from '../content/teaching';
 
 export type Seat = 'engineer' | 'analyst' | 'manager';
 export type MotionPref = 'system' | 'reduced' | 'full';
@@ -64,6 +65,16 @@ export function fresh(): GameState {
   };
 }
 
+/** A parsed save, checked and brought up to date. Anything unreadable or from another version starts fresh. */
+export function fromSave(raw: unknown): GameState {
+  if (!raw || typeof raw !== 'object') return fresh();
+  const s = raw as GameState & { launch?: LaunchRecord };
+  if (s.version !== 1) return fresh();
+  // Saves from before units: one launch record, which was Ingest's.
+  if (s.launch && !s.launches) { s.launches = { ingest: s.launch }; delete s.launch; }
+  return { ...fresh(), ...s };
+}
+
 export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0, par: false });
 
 /** Saves from before par was kept: work it out from the launches on record (first, best, last). */
@@ -91,13 +102,38 @@ export function unitOpen(s: GameState, course: Course, unitId: string): boolean 
   return i <= 0 || course.units.slice(0, i).every(u => rec(s, u.id).tries > 0);
 }
 
+/** The bank's conditions: units whose launch proves one, and how many have passed all four checks. */
+export function conditions(s: GameState, course: Course): { met: number; total: number; open: Unit[] } {
+  const units = course.units.filter(u => u.condition);
+  const open = units.filter(u => rec(s, u.id).bestPassed !== 4);
+  return { met: units.length - open.length, total: units.length, open };
+}
+
+/** Weeks of slack the plan starts with before the bank's lease ends, and what a failed first launch costs. */
+export const SLACK_DAYS = 35, SLIP_DAYS = 7;
+
+/**
+ * The story clock: days to spare before the lease ends. Every launch whose first try failed a check cost a week
+ * of rework. Retries are free in play, but not on the calendar, so the ending can say how close it was.
+ */
+export function slack(s: GameState, course: Course): { days: number; slips: number } {
+  const slips = course.units.filter(u => { const r = rec(s, u.id); return r.tries > 0 && r.firstPassed < 4; }).length;
+  return { days: Math.max(0, SLACK_DAYS - SLIP_DAYS * slips), slips };
+}
+
+/** The story ends when the last launch passes all four and every condition holds. */
+export function storyEnded(s: GameState, course: Course): boolean {
+  return rec(s, course.units[course.units.length - 1].id).bestPassed === 4 && conditions(s, course).open.length === 0;
+}
+
 export function localDay(now: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
 function log(s: GameState, now: Date, kind: string, data?: Record<string, unknown>): GameEvent[] {
-  return [...s.events, { t: now.toISOString(), kind, data }].slice(-400);
+  // Enough for a whole course and months of On call: the record (engine/record.ts) is built from this log.
+  return [...s.events, { t: now.toISOString(), kind, data }].slice(-3000);
 }
 
 function played(s: GameState, now: Date): Pick<GameState, 'days' | 'freezes'> {
@@ -155,14 +191,16 @@ export function nextIncident(s: GameState, course: Course, now: Date, exclude: s
   if (!pick) return null;
   const level = levelOfIdea(course, pick.memory.ideaId);
   if (!level) return null;
-  const variant = pickVariant(level.idea.incidents, pick.memory.seen);
-  return { level, variant, due: pick.due };
+  const variant = pickVariant(level.idea.incidents, pick.memory.seen, id => teaching.has(id));
+  // Learned today: a right answer now is a learning step, and the idea still comes back tomorrow.
+  const today = !!pick.memory.card.last_review && new Date(pick.memory.card.last_review).toDateString() === now.toDateString();
+  return { level, variant, due: pick.due, today, fresh: isFresh(variant.id, pick.memory.seen) };
 }
 
 export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {
   return {
     ...s,
-    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId) : m)),
+    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, isFresh(variantId, m.seen)) : m)),
     ...played(s, now),
     events: log(s, now, 'incident', { ideaId, variantId, correct, confidence }),
   };
@@ -174,7 +212,7 @@ export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: st
   return {
     ...s,
     levelsDone: s.levelsDone.includes(levelId) ? s.levelsDone : [...s.levelsDone, levelId],
-    memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect)],
+    memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect, clueTotal > 0 && clueRight * 2 < clueTotal)],
     minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
     ...played(s, now),
     events: log(s, now, 'level.done', { levelId, attemptCorrect, clueRight, clueTotal, minutes }),

@@ -1,21 +1,26 @@
 import { useEffect, useRef } from 'react';
 import type { Course } from '../engine/types';
 import { levelsOf } from '../engine/course';
-import { rec } from '../engine/game';
+import { conditions, rec, storyEnded } from '../engine/game';
 import type { GameState } from '../engine/game';
 import { Diagram } from './Diagram';
 import type { PacePlan } from '../engine/exam';
 import { minutesLeft, paceMinutes } from '../engine/oncall';
 import { fmtDay, verdict } from './Exam';
+import { story } from '../content/story';
 
 export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
   const v = verdict(plan, minutesLeft(s, course), paceMinutes(s, now));
   const allDone = s.levelsDone.length >= levelsOf(course).length && course.units.every(u => rec(s, u.id).tries > 0);
+  const ended = storyEnded(s, course);
+  const cond = conditions(s, course);
   const unit = course.units[0];
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
   const before = unit.levels[0].idea.attempt.before;
-  const teaser = { ...before, nodes: before.nodes.map(n => (n.id === 'ship' || n.id === 'rew' ? { ...n, meter: 'count unknown', tone: undefined } : n)), log: undefined,
+  const teaser = { ...before, nodes: before.nodes.map(n => (n.id === 'ship' || n.id === 'rew' ? { ...n, meter: 'count unknown', tone: undefined }
+    // A first visitor has not met topics or subscriptions yet, so the teaser names them plainly.
+    : n.id === 'topic' ? { ...n, meter: 'order feed' } : n.id === 'sub' ? { ...n, label: 'one copy', meter: undefined } : n)), log: undefined,
     edges: before.edges.map(e => ({ ...e, tone: undefined })) };
   return (
     <div className="wrap">
@@ -23,7 +28,8 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
         <div className="stack" style={{ gap: 22, maxWidth: 560 }}>
           <span className="kicker">Unofficial study game for the Google Cloud Professional Data Engineer exam</span>
           <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(34px, 4.2vw, 56px)' }}>Learn data engineering by running a company's data.</h1>
-          <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>Tycho owns a shop, a freight line, a bank and a game studio. All of it runs on data, and the data keeps breaking. You fix what breaks, then build what is missing. Every launch is ranked against every design that could have worked.</p>
+          <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>{story.premise}</p>
+          <p className="lead">You fix what breaks, then build what is missing. Every build is ranked against every design that could have worked.</p>
           {!s.onboarded ? (
             <div className="stack" style={{ gap: 10, alignItems: 'flex-start' }}>
               <button type="button" className="btn btn-primary" style={{ minHeight: 56, fontSize: 20, padding: '0 28px' }} onClick={onStart}>Start playing</button>
@@ -32,10 +38,15 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           ) : (
             <div className="card stack" style={{ gap: 10 }}>
               <span className="small" style={{ fontWeight: 650 }}>{course.title} · all five exam sections</span>
-              {allDone ? (
+              {ended ? (
                 <>
-                  <span className="h2">Every level and every launch is done.</span>
-                  <span className="small">{course.units.filter(u => rec(s, u.id).par).length} of {course.units.length} launches at par. On call keeps every idea fresh until exam day.</span>
+                  <span className="h2">The bank moved in. All five systems are running.</span>
+                  <span className="small">{course.units.filter(u => rec(s, u.id).par).length} of {course.units.length} launches at par. You are on call now. Things still break, usually at night.</span>
+                </>
+              ) : allDone ? (
+                <>
+                  <span className="h2">Every level and every launch is done. The bank has not signed yet.</span>
+                  <span className="small">{cond.open.length ? `Still open: ${cond.open.map(u => `${u.title}, ${(u.condition ?? "").toLowerCase()}`).join(' ')}` : 'Pass all four checks on the Tycho Bank launch and it moves in.'}</span>
                 </>
               ) : (
                 <span className="h2">{s.levelsDone.length} of {levelsOf(course).length} levels, {course.units.filter(u => rec(s, u.id).tries).length} of {course.units.length} launches</span>

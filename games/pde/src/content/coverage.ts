@@ -47,6 +47,16 @@ export const incidentCoverage: Record<string, string[]> = {
   'cap-spark': ['2.3'],
   'mig-cdc': ['2.1'],
   'life-coldline': ['3.3'],
+  'look-firestore': ['3.1'],
+  'look-memorystore': ['3.1'],
+  'look-alloydb': ['3.1'],
+  'look-acid': ['1.2'],
+  'mig-kafka': ['2.2'],
+  'mig-hadoop': ['2.2'],
+  'orch-cicd': ['2.3'],
+  'orch-fusion': ['2.2', '1.2'],
+  'ml-rag': ['4.2'],
+  'enc-residency': ['1.1', '1.3'],
 };
 
 export const objectives = (): string[] => guide.flatMap(g => Object.keys(g.objectives));

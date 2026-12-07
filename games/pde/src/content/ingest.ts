@@ -75,15 +75,15 @@ const fanout: Idea = {
       options: [
         { id: 'retention', label: 'Retention on rewards-sub raised to 14 days', consequence: 'Unacked orders wait up to 14 days. Nothing is lost.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '14 days kept', 'good'), n('rew', 'Rewards', 'all orders', 'good')], [e('topic', 'sub', 3), e('sub', 'rew', 3, 'good')]) },
         { id: 'instances', label: 'A second Rewards instance', consequence: 'Both instances are down. Orders still expire after 7 days.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '7 days kept', 'warn'), n('rew', 'Rewards ×2', 'lost 2 days', 'bad')], [e('topic', 'sub', 3), e('sub', 'rew', 0, 'bad')]) },
-        { id: 'own', label: 'A second subscription for Rewards', consequence: 'Two subscriptions, both at the 7 day default. Both lose the same 2 days.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '7 days kept', 'warn'), n('sub2', 'rewards-sub-2', '7 days kept', 'warn'), n('rew', 'Rewards', 'lost 2 days', 'bad')], [e('topic', 'sub', 3), e('topic', 'sub2', 3), e('sub', 'rew', 0, 'bad')]) },
+        { id: 'own', label: 'A second subscription for Rewards, rewards-sub-2', consequence: 'Two subscriptions, both at the 7 day default. Both lose the same 2 days.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'rewards-sub', '7 days kept', 'warn'), n('sub2', 'rewards-sub-2', '7 days kept', 'warn'), n('rew', 'Rewards', 'lost 2 days', 'bad')], [e('topic', 'sub', 3), e('topic', 'sub2', 3), e('sub', 'rew', 0, 'bad')]) },
       ],
       correct: 'retention', why: 'Retention decides how long unacked messages wait: 7 days by default, up to 31. It is the fix for a long outage, never for a split.' },
     { id: 'fanout-deadletter', from: 'ops', report: 'One malformed order crashes Invoices every time Pub/Sub redelivers it. Invoices keeps restarting, and the orders behind it wait.',
       ask: 'What gets the bad order out of the way?',
       before: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', '1 bad order', 'bad'), n('inv', 'Invoices', 'crash loop', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]),
       options: [
-        { id: 'deadletter', label: 'A dead-letter topic on invoices-sub, after 5 delivery attempts', consequence: 'After 5 failed tries, Pub/Sub moves the bad order to the dead-letter topic. The rest flow again, and someone can inspect it later.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'flowing', 'good'), n('inv', 'Invoices', 'running', 'good'), n('dl', 'orders-dead-letter', '1 order', 'warn')], [e('topic', 'sub', 3), e('sub', 'inv', 3, 'good'), e('sub', 'dl', 1, 'warn')]) },
-        { id: 'retention', label: 'Retention on invoices-sub raised to 31 days', consequence: 'The bad order now has longer to keep crashing Invoices.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'kept 31 days', 'bad'), n('inv', 'Invoices', 'crash loop', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]) },
+        { id: 'deadletter', label: 'A dead-letter topic on invoices-sub, after 5 tries', consequence: 'After 5 failed tries, Pub/Sub moves the bad order to the dead-letter topic. The rest flow again, and someone can inspect it later.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'flowing', 'good'), n('inv', 'Invoices', 'running', 'good'), n('dl', 'orders-dead-letter', '1 order', 'warn')], [e('topic', 'sub', 3), e('sub', 'inv', 3, 'good'), e('sub', 'dl', 1, 'warn')]) },
+        { id: 'retention', label: 'Retention on invoices-sub raised from 7 days to 31', consequence: 'The bad order now has longer to keep crashing Invoices.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', 'kept 31 days', 'bad'), n('inv', 'Invoices', 'crash loop', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]) },
         { id: 'instances', label: 'A second Invoices instance', consequence: 'Both instances crash on the same order.', sim: sim([n('topic', 'orders', 'topic'), n('sub', 'invoices-sub', '1 bad order', 'bad'), n('inv', 'Invoices ×2', 'both crash', 'bad')], [e('topic', 'sub', 3), e('sub', 'inv', 1, 'bad')]) },
       ],
       correct: 'deadletter', why: 'A dead-letter topic takes a message the subscriber failed to handle after a set number of delivery attempts: 5 to 100, default 5. The Pub/Sub service agent needs publisher and subscriber roles to forward it.' },
@@ -91,7 +91,7 @@ const fanout: Idea = {
       ask: 'What keeps each account\'s updates in order?',
       before: sim([n('topic', 'account-updates', 'topic'), n('sub', 'balance-sub'), n('bal', 'Balances', 'out of order', 'bad')], [e('topic', 'sub', 3), e('sub', 'bal', 2, 'bad')]),
       options: [
-        { id: 'ordering', label: 'Publish with the account ID as the ordering key, on a subscription with message ordering on', consequence: 'Updates for one account arrive in the order they were published. Different accounts still flow in parallel.', sim: sim([n('topic', 'account-updates', 'key: account ID'), n('sub', 'balance-sub-ordered', 'ordering on', 'good'), n('bal', 'Balances', 'in order', 'good')], [e('topic', 'sub', 3, 'good'), e('sub', 'bal', 3, 'good')]) },
+        { id: 'ordering', label: 'The account ID as ordering key, with message ordering on', consequence: 'Updates for one account arrive in the order they were published. Different accounts still flow in parallel.', sim: sim([n('topic', 'account-updates', 'key: account ID'), n('sub', 'balance-sub-ordered', 'ordering on', 'good'), n('bal', 'Balances', 'in order', 'good')], [e('topic', 'sub', 3, 'good'), e('sub', 'bal', 3, 'good')]) },
         { id: 'single', label: 'Run one balance service instance, so nothing runs in parallel', consequence: 'Without ordering keys Pub/Sub still does not promise order. Updates can still arrive out of order, only slower.', sim: sim([n('topic', 'account-updates', 'topic'), n('sub', 'balance-sub'), n('bal', 'Balances', '1 instance, still out of order', 'bad')], [e('topic', 'sub', 3), e('sub', 'bal', 1, 'bad')]) },
         { id: 'retention', label: 'Keep acknowledged messages on balance-sub', consequence: 'Old updates can be replayed. New ones still arrive in any order.', sim: sim([n('topic', 'account-updates', 'topic'), n('sub', 'balance-sub', 'acks kept'), n('bal', 'Balances', 'out of order', 'bad')], [e('topic', 'sub', 3), e('sub', 'bal', 2, 'bad')]) },
       ],
@@ -107,14 +107,14 @@ const fanout: Idea = {
       correct: 'seek', why: 'Seeking a subscription to a past time marks later messages unacked, so acked ones are replayed, if the subscription keeps acked messages or the topic retains them. A snapshot saves a restore point before a risky release.' },
   ],
   clue: {
-    scenario: 'Tycho Play is launching a leaderboard. [[every]] must count, and [[scores]] already reads match-sub. About [[volume]] arrive on a busy night. The scores service is [[go]].',
+    scenario: 'Tycho Travel publishes every booking to the bookings topic, and invoicing reads bookings-sub. A new fraud screen [[every]]. Invoicing [[invoices]]. The fraud team [[lure]]. Bookings arrive [[volume]].',
     phrases: [
-      { id: 'every', text: 'Every match result', owner: 'job', why: 'The leaderboard needs all of them, not a share. That rules out reading match-sub with someone else.' },
-      { id: 'scores', text: 'the scores service', owner: 'job', why: 'Another app already reads match-sub. A second reader there would split the results.' },
-      { id: 'volume', text: '40,000 results', owner: null, why: 'Volume decides how many instances you run, not whether apps share a subscription.' },
-      { id: 'go', text: 'three years old', owner: null, why: 'Its age does not change how Pub/Sub delivers.' },
+      { id: 'every', text: 'must check every booking, never a sample', owner: 'job', why: 'A screen that sees half the bookings misses half the fraud. It needs a full copy of the feed.' },
+      { id: 'invoices', text: 'must still bill all of them', owner: 'job', why: 'Readers on bookings-sub share its messages. A second app there would take half of invoicing\'s bookings.' },
+      { id: 'lure', text: 'plans to run its 4 instances on bookings-sub', owner: null, why: 'Instances on one subscription split its messages, so the screen and invoicing would each see a part. More instances help one app keep up; they never give it another app\'s share.' },
+      { id: 'volume', text: 'about as fast as invoicing reads them', owner: null, why: 'Speed decides how many screen instances to run, not whether the screen needs its own subscription.' },
     ],
-    verdict: 'A new subscription, leaderboard-sub, on the matches topic.',
+    verdict: 'A new subscription, fraud-sub, on the bookings topic.',
   },
 };
 
@@ -133,21 +133,15 @@ const leastAccess: Idea = {
       [n('pings', 'pings', 'topic'), n('sub', 'pings-sub'), n('df', 'Dataflow job', 'denied', 'bad'), n('bill', 'billing-events', 'topic', 'idle')],
       [e('pings', 'sub', 3), e('sub', 'df', 0, 'bad', 'denied')], 'PERMISSION_DENIED: pubsub.subscriptions.consume on pings-sub'),
     options: [
-      { id: 'viewer', label: 'Pub/Sub Viewer on the project',
-        consequence: 'Still denied. Viewer can see pings-sub but cannot pull from it.',
-        sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub'), n('df', 'Dataflow job', 'denied', 'bad'), n('bill', 'billing-events', 'topic', 'idle')], [e('pings', 'sub', 3), e('sub', 'df', 0, 'bad', 'denied')], 'PERMISSION_DENIED: pubsub.subscriptions.consume') },
-      { id: 'editor', label: 'Pub/Sub Editor on the project',
-        consequence: 'The job runs. It could also delete any topic in the project, billing-events included. Theo flags it.',
-        sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good'), n('bill', 'billing-events', 'deletable', 'bad')], [e('pings', 'sub', 3), e('sub', 'df', 3, 'good'), e('df', 'bill', 0, 'bad', 'could delete')], 'Running. Access: every topic and subscription in the project.') },
       { id: 'sub', label: 'Pub/Sub Subscriber on pings-sub',
         consequence: 'The job pulls and acks pings. It can touch nothing else in Pub/Sub.',
         sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub', 'Subscriber', 'good'), n('df', 'Dataflow job', 'running', 'good'), n('bill', 'billing-events', 'no access', 'idle')], [e('pings', 'sub', 3), e('sub', 'df', 3, 'good')], 'Running. Access: pings-sub only.') },
       { id: 'subproj', label: 'Pub/Sub Subscriber on the project',
         consequence: 'The job runs. It could also pull from every subscription in the project, billing-events-sub included. Theo sends it back.',
         sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good'), n('bill', 'billing-events', 'readable', 'bad')], [e('pings', 'sub', 3), e('sub', 'df', 3, 'good'), e('df', 'bill', 0, 'bad', 'could read')], 'Running. Access: pull from every subscription in the project.') },
-      { id: 'admin', label: 'Pub/Sub Admin on the project',
-        consequence: 'The job runs. It can also change who has access to every topic. Theo is already typing.',
-        sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good'), n('bill', 'billing-events', 'access editable', 'bad')], [e('pings', 'sub', 3), e('sub', 'df', 3, 'good'), e('df', 'bill', 0, 'bad', 'could re-grant')], 'Running. Access: everything in Pub/Sub, including access itself.') },
+      { id: 'editor', label: 'Pub/Sub Editor on the project',
+        consequence: 'The job runs. It could also delete any topic in the project, billing-events included. Theo flags it.',
+        sim: sim([n('pings', 'pings', 'topic'), n('sub', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good'), n('bill', 'billing-events', 'deletable', 'bad')], [e('pings', 'sub', 3), e('sub', 'df', 3, 'good'), e('df', 'bill', 0, 'bad', 'could delete')], 'Running. Access: every topic and subscription in the project.') },
     ],
     correct: 'sub',
     runnerUp: 'subproj',
@@ -161,7 +155,6 @@ const leastAccess: Idea = {
         { id: 'admin', label: 'Pub/Sub Admin on the project', consequence: 'The job could re-grant access to every topic. Theo rejects the ticket.', sim: sim([n('sub', 'payments-sub'), n('job', 'Statements job', 'too much access', 'bad')], [e('sub', 'job', 3, 'bad')]) },
         { id: 'subproj', label: 'Pub/Sub Subscriber on the project', consequence: 'The job could pull from every subscription, fraud alerts included. Theo narrows it.', sim: sim([n('sub', 'payments-sub'), n('job', 'Statements job', 'reads every subscription', 'bad')], [e('sub', 'job', 3, 'bad')]) },
         { id: 'sub', label: 'Pub/Sub Subscriber on payments-sub', consequence: 'The job reads payments and nothing else.', sim: sim([n('sub', 'payments-sub', 'Subscriber', 'good'), n('job', 'Statements job', 'running', 'good')], [e('sub', 'job', 3, 'good')]) },
-        { id: 'editor', label: 'Pub/Sub Editor on the project', consequence: 'The job could delete any topic. Theo rejects the ticket.', sim: sim([n('sub', 'payments-sub'), n('job', 'Statements job', 'too much access', 'bad')], [e('sub', 'job', 3, 'bad')]) },
       ],
       correct: 'sub', why: 'Reading one existing subscription needs Subscriber on it. "So it never breaks" is not a reason to grant more.' },
     { id: 'access-topic', from: 'ops', report: 'A Dataflow job must read straight from the pings topic, with no subscription made for it. It fails: cannot create subscription.',
@@ -211,14 +204,14 @@ const leastAccess: Idea = {
       correct: 'admin', why: 'Pub/Sub Editor has no rights over access policies. Managing who can subscribe is the one job that needs Pub/Sub Admin.' },
   ],
   clue: {
-    scenario: 'Tycho Market\'s new Dataflow job [[reads]] orders from [[existing]]. It writes hourly totals to BigQuery. It is a [[streaming]], [[java]]. The team asks for Editor on the project to save time later.',
+    scenario: 'Tycho Health\'s new Dataflow job reads lab results from labs-sub. It [[reads]]. The same project holds [[other]]. The team [[lure]]. The job runs on [[workers]].',
     phrases: [
-      { id: 'reads', text: 'only reads', owner: 'theo', why: 'Reading needs pull and ack, nothing more. That is Subscriber.' },
-      { id: 'existing', text: 'totals-sub, which already exists', owner: 'theo', alt: 'job', why: 'There is no subscription to create, so no create rights. Subscriber on that one subscription.' },
-      { id: 'streaming', text: 'streaming job that never stops', owner: null, why: 'Batch or streaming, reading needs the same role.' },
-      { id: 'java', text: 'written in Java', owner: null, why: 'The language does not change access.' },
+      { id: 'reads', text: 'only pulls and acks, and never creates a subscription', owner: 'job', why: 'Pull and ack on one subscription that already exists is exactly Pub/Sub Subscriber on labs-sub. Nothing to create, so no Editor.' },
+      { id: 'other', text: 'patient-notes-sub, which this job must never read', owner: 'theo', why: 'Pub/Sub Subscriber on the project could pull from every subscription in it, the patient notes included. Grant on labs-sub alone.' },
+      { id: 'lure', text: 'asks for Pub/Sub Subscriber on the project, in case it reads more later', owner: null, why: 'That reaches every subscription today, patient-notes-sub included. Grant what the job reads now, and add a grant when a second subscription is real.' },
+      { id: 'workers', text: 'up to 40 workers', owner: null, why: 'Every worker runs as the job\'s one service account, so one grant on labs-sub covers all 40.' },
     ],
-    verdict: 'Pub/Sub Subscriber on totals-sub, and nothing on the project.',
+    verdict: 'Pub/Sub Subscriber on labs-sub, and nothing else in Pub/Sub.',
   },
 };
 
@@ -241,9 +234,6 @@ const windows: Idea = {
       { id: 'sliding', label: 'Sliding windows: 1 minute long, a new one every 10 seconds',
         consequence: 'Each ping lands in 6 windows. Every truck gets 6 overlapping averages a minute, and the map redraws each dot 6 times.',
         sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '6 averages a minute per truck', 'warn'), n('map', 'Live map', 'each dot 6 times a minute', 'warn')], [e('pings', 'df', 3), e('df', 'map', 3, 'warn')]) },
-      { id: 'session', label: 'Session windows, 5 minute gap',
-        consequence: 'A truck that keeps driving never goes quiet for 5 minutes, so its window never closes. No dot until it parks.',
-        sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', 'windows still open', 'bad'), n('map', 'Live map', 'no dots', 'bad')], [e('pings', 'df', 3), e('df', 'map', 0, 'bad')]) },
       { id: 'fixed', label: 'Fixed windows, 1 minute',
         consequence: 'Each truck gets one average per minute: 12 pings in, one dot out.',
         sim: sim([n('pings', 'pings-sub', '12 pings a minute per truck'), n('df', 'Dataflow job', '1 average a minute per truck', 'good'), n('map', 'Live map', 'one dot per truck per minute', 'good')], [e('pings', 'df', 3), e('df', 'map', 2, 'good')]) },
@@ -260,27 +250,27 @@ const windows: Idea = {
       ask: 'Which windows?',
       before: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', '?', 'idle', true), n('board', 'Finance board', 'empty', 'idle')], [e('sales', 'df', 3), e('df', 'board', 0)]),
       options: [
-        { id: 'sliding', label: 'Sliding: 1 hour long, every 15 minutes', consequence: 'Four overlapping totals an hour. Each sale is in four of them.', sim: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', '4 totals an hour', 'warn'), n('board', 'Finance board', 'sales counted 4 times', 'bad')], [e('sales', 'df', 3), e('df', 'board', 3, 'bad')]) },
-        { id: 'fixed', label: 'Fixed: 1 hour', consequence: 'One total per hour, each sale in exactly one.', sim: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', '1 total an hour', 'good'), n('board', 'Finance board', 'revenue per hour', 'good')], [e('sales', 'df', 3), e('df', 'board', 2, 'good')]) },
-        { id: 'session', label: 'Session: 1 hour gap', consequence: 'Sales never stop for an hour, so the window never closes.', sim: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', 'never closes', 'bad'), n('board', 'Finance board', 'empty', 'bad')], [e('sales', 'df', 3), e('df', 'board', 0, 'bad')]) },
+        { id: 'sliding', label: 'Sliding windows: 1 hour long, every 15 minutes', consequence: 'Four overlapping totals an hour. Each sale is in four of them.', sim: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', '4 totals an hour', 'warn'), n('board', 'Finance board', 'sales counted 4 times', 'bad')], [e('sales', 'df', 3), e('df', 'board', 3, 'bad')]) },
+        { id: 'fixed', label: 'Fixed windows: 1 hour', consequence: 'One total per hour, each sale in exactly one.', sim: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', '1 total an hour', 'good'), n('board', 'Finance board', 'revenue per hour', 'good')], [e('sales', 'df', 3), e('df', 'board', 2, 'good')]) },
+        { id: 'session', label: 'Session windows: 1 hour gap', consequence: 'Sales never stop for an hour, so the window never closes.', sim: sim([n('sales', 'sales-sub'), n('df', 'Dataflow job', 'never closes', 'bad'), n('board', 'Finance board', 'empty', 'bad')], [e('sales', 'df', 3), e('df', 'board', 0, 'bad')]) },
       ],
       correct: 'fixed', why: 'One number per period with each event counted once is the fixed window.' },
     { id: 'win-play', from: 'dana', report: 'Tycho Play wants "players in the last 10 minutes" on its lobby screen, refreshed every minute.',
       ask: 'Which windows?',
       before: sim([n('ev', 'game-events'), n('df', 'Dataflow job', '?', 'idle', true), n('gauge', 'Players gauge', 'empty', 'idle')], [e('ev', 'df', 3), e('df', 'gauge', 0)]),
       options: [
-        { id: 'fixed', label: 'Fixed: 10 minutes', consequence: 'The figure updates every 10 minutes, not every minute.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', 'every 10 min', 'warn'), n('gauge', 'Players gauge', 'stale for 9 minutes', 'bad')], [e('ev', 'df', 3), e('df', 'gauge', 1, 'bad')]) },
-        { id: 'session', label: 'Session: 10 minute gap', consequence: 'One window per player, closing when they stop. Not a total at all.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', 'per player', 'bad'), n('gauge', 'Players gauge', 'wrong shape', 'bad')], [e('ev', 'df', 3), e('df', 'gauge', 1, 'bad')]) },
-        { id: 'sliding', label: 'Sliding: 10 minutes long, every minute', consequence: 'A fresh 10 minute count every minute.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', '10 min, every minute', 'good'), n('gauge', 'Players gauge', 'fresh each minute', 'good')], [e('ev', 'df', 3), e('df', 'gauge', 3, 'good')]) },
+        { id: 'fixed', label: 'Fixed windows: 10 minutes', consequence: 'The figure updates every 10 minutes, not every minute.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', 'every 10 min', 'warn'), n('gauge', 'Players gauge', 'stale for 9 minutes', 'bad')], [e('ev', 'df', 3), e('df', 'gauge', 1, 'bad')]) },
+        { id: 'session', label: 'Session windows: per player, closing after 10 quiet minutes', consequence: 'One window per player, closing when they stop. Not a total at all.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', 'per player', 'bad'), n('gauge', 'Players gauge', 'wrong shape', 'bad')], [e('ev', 'df', 3), e('df', 'gauge', 1, 'bad')]) },
+        { id: 'sliding', label: 'Sliding windows: 10 minutes long, every minute', consequence: 'A fresh 10 minute count every minute.', sim: sim([n('ev', 'game-events'), n('df', 'Dataflow job', '10 min, every minute', 'good'), n('gauge', 'Players gauge', 'fresh each minute', 'good')], [e('ev', 'df', 3), e('df', 'gauge', 3, 'good')]) },
       ],
       correct: 'sliding', why: 'The figure covers 10 minutes but refreshes every minute, so its windows must overlap. Overlapping windows are sliding windows.' },
     { id: 'win-visit', from: 'ops', report: 'Tycho Market wants each shopper\'s visit as one record. A visit ends after 30 minutes with no clicks.',
       ask: 'Which windows?',
       before: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', '?', 'idle', true), n('visits', 'visits table', 'empty', 'idle')], [e('clicks', 'df', 3), e('df', 'visits', 0)]),
       options: [
-        { id: 'session', label: 'Session: 30 minute gap, per shopper', consequence: 'One record per visit, closed after 30 quiet minutes.', sim: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', 'one window per visit', 'good'), n('visits', 'visits table', 'one row per visit', 'good')], [e('clicks', 'df', 3), e('df', 'visits', 2, 'good')]) },
-        { id: 'fixed', label: 'Fixed: 30 minutes', consequence: 'A visit at 10:25 to 10:40 is cut in two at 10:30.', sim: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', 'cuts visits', 'bad'), n('visits', 'visits table', 'split visits', 'bad')], [e('clicks', 'df', 3), e('df', 'visits', 2, 'bad')]) },
-        { id: 'sliding', label: 'Sliding: 30 minutes, every 5', consequence: 'Each click lands in 6 windows. Visits repeat.', sim: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', 'overlapping', 'bad'), n('visits', 'visits table', 'visits repeated', 'bad')], [e('clicks', 'df', 3), e('df', 'visits', 3, 'bad')]) },
+        { id: 'session', label: 'Session windows: 30 minute gap, per shopper', consequence: 'One record per visit, closed after 30 quiet minutes.', sim: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', 'one window per visit', 'good'), n('visits', 'visits table', 'one row per visit', 'good')], [e('clicks', 'df', 3), e('df', 'visits', 2, 'good')]) },
+        { id: 'fixed', label: 'Fixed windows: 30 minutes', consequence: 'A visit at 10:25 to 10:40 is cut in two at 10:30.', sim: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', 'cuts visits', 'bad'), n('visits', 'visits table', 'split visits', 'bad')], [e('clicks', 'df', 3), e('df', 'visits', 2, 'bad')]) },
+        { id: 'sliding', label: 'Sliding windows: 30 minutes, every 5', consequence: 'Each click lands in 6 windows. Visits repeat.', sim: sim([n('clicks', 'clicks-sub'), n('df', 'Dataflow job', 'overlapping', 'bad'), n('visits', 'visits table', 'visits repeated', 'bad')], [e('clicks', 'df', 3), e('df', 'visits', 3, 'bad')]) },
       ],
       correct: 'session', why: 'A window that ends when activity stops, per key, is a session window.' },
     { id: 'win-global', from: 'ops', report: 'The new pings job will not start. The build fails at GroupByKey on the pings stream.',
@@ -288,7 +278,7 @@ const windows: Idea = {
       before: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'rejected at build', 'bad')], [e('pings', 'df', 0, 'bad')]),
       options: [
         { id: 'batch', label: 'Run it as a batch job instead', consequence: 'A batch job cannot read Pub/Sub. Still rejected.', sim: sim([n('pings', 'pings-sub'), n('df', 'Batch job', 'cannot read Pub/Sub', 'bad')], [e('pings', 'df', 0, 'bad')]) },
-        { id: 'fixed', label: 'Window the pings before grouping: fixed, 1 minute', consequence: 'The job builds and emits one result per truck per minute.', sim: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good')], [e('pings', 'df', 3, 'good')]) },
+        { id: 'fixed', label: 'Fixed windows, 1 minute', consequence: 'The job builds and emits one result per truck per minute.', sim: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'running', 'good')], [e('pings', 'df', 3, 'good')]) },
         { id: 'workers', label: 'Add more workers', consequence: 'Workers do not change a build error.', sim: sim([n('pings', 'pings-sub'), n('df', 'Dataflow job', 'rejected at build', 'bad')], [e('pings', 'df', 0, 'bad')]) },
       ],
       correct: 'fixed', why: 'An endless stream must be cut into windows (or given a trigger) before it can be grouped.' },
@@ -312,15 +302,15 @@ const windows: Idea = {
       correct: 'global', why: 'Finished data has an end, so one global window is fine. The global window only fails on an endless stream.' },
   ],
   clue: {
-    scenario: 'Dispatch wants [[pertruck]] average speed [[perminute]] on the map, [[within10]] of the minute ending. Trucks ping [[every5]], and [[fleet]] are on the road.',
+    scenario: 'Tycho Market\'s ops board shows failed checkouts [[perstore]], [[fast]]. Finance adds the minutes into a daily total, so [[once]]. Checkouts peak at [[rate]]. The old board drew [[lure]].',
     phrases: [
-      { id: 'pertruck', text: 'each truck\'s', owner: 'job', why: 'Group by truck: one result per truck, not one for the fleet.' },
-      { id: 'perminute', text: 'per minute', owner: 'job', why: 'One result per minute with no overlap: fixed one-minute windows.' },
-      { id: 'within10', text: 'within 10 seconds', owner: 'dana', why: 'Results must leave as each minute closes, so the job streams. An hourly batch would be an hour late.' },
-      { id: 'every5', text: 'every 5 seconds', owner: null, why: 'The ping rate changes how many pings fill a window, not its shape.' },
-      { id: 'fleet', text: '400 trucks', owner: null, why: 'Fleet size changes the load, not the window.' },
+      { id: 'perstore', text: 'as one count per store per minute', owner: 'job', why: 'Key by store, one result per minute, no overlap: fixed one minute windows.' },
+      { id: 'fast', text: 'within 10 seconds of each minute closing', owner: 'dana', why: 'Results must leave as each minute closes, so the job streams. An hourly batch would be an hour late.' },
+      { id: 'once', text: 'each checkout must land in one minute only', owner: 'job', why: 'Overlapping windows would put each checkout in several counts and inflate the daily total. Fixed windows count it once.' },
+      { id: 'rate', text: '600 a second', owner: null, why: 'The rate changes how many checkouts fill each window, not the window\'s shape.' },
+      { id: 'lure', text: 'a 5 minute rolling average, redrawn every minute', owner: null, why: 'That is sliding windows, and each checkout would land in 5 of them. This board wants each minute on its own.' },
     ],
-    verdict: 'A streaming job: key by truck, fixed one-minute windows, average.',
+    verdict: 'A streaming job: key by store, fixed one minute windows, count.',
   },
 };
 
@@ -345,9 +335,6 @@ const delivery: Idea = {
       { id: 'alo', label: 'Storage Write API, at-least-once',
         consequence: 'Rows land sooner and the job costs less to run. Twice this week a row repeated. The same dot redrew.',
         sim: sim([n('df', 'Dataflow job', '400 rows a minute'), n('bq', 'map table', '2 repeats this week', 'good'), n('map', 'Live map', 'same dots', 'good')], [e('df', 'bq', 3, 'good'), e('bq', 'map', 3, 'good')]) },
-      { id: 'rest', label: 'Storage Write API (REST), which used to be insertAll',
-        consequence: 'It works, but Google recommends the Storage Write API (gRPC) for new work, and REST costs more per byte.',
-        sim: sim([n('df', 'Dataflow job', '400 rows a minute'), n('bq', 'map table', 'pricier per byte', 'warn'), n('map', 'Live map', 'same dots', 'good')], [e('df', 'bq', 2, 'warn'), e('bq', 'map', 2, 'good')]) },
       { id: 'load', label: 'A load job every hour',
         consequence: 'Free on the shared slot pool, but the map is up to an hour behind. Dana flags it.',
         sim: sim([n('df', 'Dataflow job', 'rows waiting'), n('bq', 'map table', 'loads hourly', 'bad'), n('map', 'Live map', 'up to 1 h late', 'bad')], [e('df', 'bq', 1, 'bad'), e('bq', 'map', 1, 'bad')]) },
@@ -395,12 +382,12 @@ const delivery: Idea = {
       correct: 'eo', why: 'BigQuery primary keys are not enforced. They help the planner; they never reject a row.' },
   ],
   clue: {
-    scenario: 'Tycho Bank streams [[card]] into BigQuery. Finance must [[reconcile]] every night. Rows arrive [[volume]], and the fraud dashboard [[minute]].',
+    scenario: 'Tycho Market\'s gift card job writes [[rate]] to the balances table in BigQuery. [[never]], or a customer sees the wrong balance. Tycho [[fine]]. The same rows also feed [[lure]].',
     phrases: [
-      { id: 'card', text: 'card payments', owner: 'job', why: 'A payment counted twice is a wrong balance. Repeats are not acceptable.' },
-      { id: 'reconcile', text: 'reconcile to the cent', owner: 'job', alt: 'priya', why: 'Every amount must appear exactly once. Exactly-once writes give that with no cleanup step.' },
-      { id: 'volume', text: 'from 12 card networks', owner: null, why: 'The number of sources does not change the delivery guarantee.' },
-      { id: 'minute', text: 'refreshes every minute', owner: null, why: 'Both methods land rows well inside a minute.' },
+      { id: 'never', text: 'No top up may ever land twice', owner: 'job', why: 'Here a repeat is a real error, a wrong balance, not a redrawn dot. At-least-once is ruled out.' },
+      { id: 'fine', text: 'pays a regulator\'s fine for every wrong balance', owner: 'priya', why: 'Exactly-once costs a little more to run. One fine costs far more.' },
+      { id: 'rate', text: '3,000 rows a second', owner: null, why: 'Both write methods handle this rate. Volume does not choose the guarantee.' },
+      { id: 'lure', text: 'a fraud dashboard, where a repeat changes nothing', owner: null, why: 'The dashboard could live with at-least-once, but the balances cannot, and one write serves both. The strictest reader of the table decides.' },
     ],
     verdict: 'Storage Write API, exactly-once.',
   },
@@ -430,14 +417,14 @@ function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
   ];
   const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
   const src = viaPubSub ? 'in' : 'pings';
-  const readLabel = viaPubSub && !off.has('access') ? (p.access === 'shared' ? 'billing-sub' : p.access === 'sub' ? 'map-sub' : p.access ? 'own sub' : undefined) : undefined;
+  const readLabel = viaPubSub && !off.has('access') ? (p.access === 'shared' ? 'billing-sub' : p.access === 'sub' ? 'map-sub' : p.access === 'editor' ? 'Editor, whole project' : p.access === 'admin' ? 'Admin, whole project' : undefined) : undefined;
   return {
     nodes,
     edges: [
       { from: 'trucks', to: 'in', flow: flow(true), tone: v ? 'good' : 'idle' },
       ...(viaPubSub ? [] : [{ from: 'trucks', to: 'pings', flow: flow(true), tone: v ? 'good' as const : 'idle' as const }]),
       { from: src, to: 'billing', flow: flow(true), tone: v ? (shared ? 'bad' : 'good') : 'idle' },
-      { from: 'in', to: 'work', flow: flow(!!v && p.in !== 'direct'), tone: v ? (p.in === 'direct' || (p.work === 'bqsub' && p.in === 'gcs') || (p.work === 'batch' && p.in === 'pubsub') || shared ? 'bad' : 'good') : 'idle', label: readLabel },
+      { from: 'in', to: 'work', flow: flow(!!v && p.in !== 'direct'), tone: v ? (p.in === 'direct' || (p.work === 'bqsub' && p.in === 'gcs') || (p.work === 'batch' && p.in === 'pubsub') || shared || !v.safe ? 'bad' : 'good') : 'idle', label: readLabel },
       { from: 'work', to: 'write', flow: flow(!!v?.job), tone: v ? (v.job ? 'good' : 'bad') : 'idle' },
       { from: 'write', to: 'map', flow: flow(!!v?.job), tone: okTone(v?.job && v?.fast) ?? 'idle', label: v ? v.lag : undefined },
     ],
@@ -466,9 +453,9 @@ const launch: LaunchSpec = {
     { key: 'work', title: 'Work on it', options: [
       { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90, managed: 1 },
       { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table as one row. No Dataflow.', cost: 20, managed: 3 },
-      { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One-minute windows. You pay for its workers.', cost: 0, managed: 2 } ] },
+      { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One minute windows. You pay for its workers.', cost: 0, price: 'plus workers', managed: 2 } ] },
     { key: 'workers', title: 'Workers', options: [
-      { id: 'auto', name: 'Horizontal Autoscaling, 2 to 6 workers', short: 'Autoscaling 2 to 6', desc: 'Adds workers when a backlog builds, removes them when it clears. The first few minutes after 7:00 run late.', cost: 240, managed: 3, breadth: 2 },
+      { id: 'auto', name: 'Horizontal Autoscaling, 2 to 6 workers', short: 'Autoscaling 2 to 6', desc: 'Adds workers when a backlog builds, removes them when it clears.', cost: 240, managed: 3, breadth: 2 },
       { id: 'fixed2', name: '2 workers, always on', short: '2 workers', desc: 'Enough for normal hours.', cost: 140, managed: 1, breadth: 1 },
       { id: 'fixed6', name: '6 workers, always on', short: '6 workers', desc: 'Enough for rush hour. Mostly idle the rest of the day.', cost: 420, managed: 2, breadth: 3 } ] },
     { key: 'write', title: 'Write to BigQuery', options: [
@@ -517,13 +504,13 @@ const launch: LaunchSpec = {
     else if (!job && fast) { fast = false; fastWhy = 'Nothing makes the per-minute averages, so none arrive.'; lagSeconds = Infinity; lag = 'never'; }
     let safe = true;
     let safeWhy = 'Subscriber on map-sub only. billing-sub is untouched.';
-    if (p.in === 'direct') safeWhy = 'No Dataflow job, so no Pub/Sub access to grant.';
-    else if (p.work === 'bqsub') safeWhy = 'No Dataflow job. Pub/Sub writes to the table itself.';
+    let safeScored = true;
+    if (p.in === 'direct' || p.work === 'bqsub') { safe = false; safeScored = false; safeWhy = 'No Dataflow job reads the pings, so there is no access to judge yet.'; }
     else if (p.in === 'gcs') safeWhy = 'Files in: Dataflow needs read access to the bucket, not Pub/Sub.';
     else if (p.access === 'shared') safeWhy = 'Subscriber on one subscription is narrow. The trouble is sharing it.';
     else if (p.access === 'editor') { safe = false; safeWhy = 'Editor lets the job make its own subscription, and also delete topics. A new map-sub with Subscriber on it is narrower.'; }
     else if (p.access === 'admin') { safe = false; safeWhy = 'Admin can also change who has access to every topic. Reading needs only Subscriber.'; }
-    return { bill, job, jobWhy, fast, fastWhy, lagSeconds, lag, safe, safeWhy };
+    return { bill, job, jobWhy, fast, fastWhy, lagSeconds, lag, safe, safeWhy, safeScored };
   },
   kicker: 'New brief · Tycho Freight',
   twist: 'billing already reads billing-sub, and rush hour triples the load',
@@ -536,7 +523,7 @@ const launch: LaunchSpec = {
     { id: 'late', label: 'Up to 1 h late', test: v => v.lagSeconds >= 3600 && Number.isFinite(v.lagSeconds) },
     { id: 'never', label: 'Never arrives', test: v => !Number.isFinite(v.lagSeconds) },
   ],
-  outcome: v => `Live map is ${v.job && v.fast ? 'green' : 'not on time'}.`,
+  outcome: v => (v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : `Live map runs ${v.lag} late.`),
   share: {
     headline: ['I launched a live', 'truck tracking pipeline'],
     sub: ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'],
@@ -568,9 +555,9 @@ const peaks: Record<string, Level['peak']> = {
   },
   'ingest-3': {
     by: 'dana', title: '7:00, rush hour',
-    text: 'Rush hour: the pings triple, so each one-minute window holds 36 pings instead of 12. Still one average per truck per minute. Windows get fuller, never more frequent.',
-    sim: sim([n('trucks', 'Trucks', '3x the pings'), n('sub', 'pings-sub'), n('df', 'Fixed 1-min windows', '36 pings each', 'good'), n('map', 'Live map', '1 dot a truck a min', 'good')],
-      [e('trucks', 'sub', 4), e('sub', 'df', 4, 'good'), e('df', 'map', 2, 'good')], 'Fuller windows, same rhythm: one result per truck per minute.'),
+    text: 'Rush hour: the pings triple, so each one minute window holds 36 pings instead of 12. Still one average per truck per minute: windows get fuller, never more frequent. Dataflow keeps up with Horizontal Autoscaling. When a backlog builds it adds workers, 2 become 5, and it removes them again by 9:00. The first few minutes after 7:00 run late while the new workers start.',
+    sim: sim([n('trucks', 'Trucks', '3x the pings'), n('sub', 'pings-sub', 'backlog at 7:00', 'warn'), n('df', 'Dataflow job', '2 to 5 workers', 'good'), n('map', 'Live map', '1 dot a truck a min', 'good')],
+      [e('trucks', 'sub', 4), e('sub', 'df', 4, 'good', 'autoscaling'), e('df', 'map', 2, 'good')], 'Fuller windows, same rhythm. Autoscaling added 3 workers at 7:00 and removed them by 9:00.'),
   },
   'ingest-4': {
     by: 'priya', title: 'A restart at rush hour',
