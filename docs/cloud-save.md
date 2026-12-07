@@ -26,7 +26,7 @@ export const cloud = createCloudSave({
   storageKey: 'tycho.v1',           // the key save() writes
   score: s => levelsDone(s as GameState) + reviewsDone(s as GameState), // higher = further along
   apply: s => replaceState(s as GameState), // the cloud copy won: load it into the running game
-  stats: s => ({ levels: levelsDone(s as GameState), reviews: reviewsDone(s as GameState) }), // optional, dashboard
+  stats: s => statsFor(s as GameState), // the standard keys below; the hub's cards and growth chart read them
 });
 ```
 
@@ -44,6 +44,22 @@ if (status === 'off') return null;
 //            and Delete my data -> cloud.deleteMyData() (resolves true when deleted)
 // a link to the privacy page: <a href="../privacy.html">Privacy</a>
 ```
+
+## The stats every game reports (the hub reads these)
+
+`stats(save)` returns these keys, all numbers. The hub at `../` (the site root) draws each game's card and growth line from them, from this browser's summary or from the account's daily history.
+
+| Key | Meaning |
+|---|---|
+| `levelsDone` | levels finished |
+| `levelsTotal` | levels in the whole game (the progress bar) |
+| `launchesDone` / `launchesTotal` | unit launches passed / in the game |
+| `ideasLearned` | ideas the player has learned so far, the growth line (cumulative, never falls) |
+| `streakDays` | current streak in days |
+
+A game may add up to 14 more keys of its own. Also call `cloud.replaceCloud(json)` instead of `queueSave` when the player deliberately resets the game, so the reset may lower the cloud copy; a plain save never lowers it.
+
+The game's header links back to the hub (`../`), where the player signs in, picks a username and sees every game. A sign in button inside the game is still welcome; sign in is shared by every game on the site.
 
 ## Username and dashboard
 
