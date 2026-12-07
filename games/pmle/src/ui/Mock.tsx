@@ -27,14 +27,16 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   onLeave: () => void;
 }) {
   const { announce } = useMotion();
-  const [paper, setPaper] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now()));
+  // A check in progress survives a reload of the tab: its cases, picks and clock sit in session storage.
+  const [kept] = useState(() => restore(course));
+  const [paper, setPaper] = useState<MockQuestion[]>(() => kept?.paper ?? mockPaper(s, course, Date.now()));
   // The full length paper: as many as the learned ideas can fill, up to the exam's size.
   const [full] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now() + 1, MOCK_FULL));
-  const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>('intro');
-  const [i, setI] = useState(0);
-  const [picks, setPicks] = useState<(string | null)[]>([]);
-  const [t0, setT0] = useState(0);
-  const [now, setNow] = useState(0);
+  const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>(kept ? 'asking' : 'intro');
+  const [i, setI] = useState(kept?.i ?? 0);
+  const [picks, setPicks] = useState<(string | null)[]>(kept?.picks ?? []);
+  const [t0, setT0] = useState(kept?.t0 ?? 0);
+  const [now, setNow] = useState(() => (kept ? Date.now() : 0));
   const [result, setResult] = useState<MockResult | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
   const last = s.mocks?.[s.mocks.length - 1];
@@ -53,6 +55,12 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [phase]);
+  useEffect(() => {
+    try {
+      if (phase === 'asking') sessionStorage.setItem(RUN_KEY, JSON.stringify({ ids: paper.map(m => m.variant.id), picks, i, t0 }));
+      else sessionStorage.removeItem(RUN_KEY);
+    } catch { /* storage blocked: the check still runs */ }
+  }, [phase, paper, picks, i, t0]);
   // Keyboard play: the letters pick the option with that letter, as in an incident.
   useKeys(q ? Object.fromEntries(orderFor(q.variant.id, q.variant.options).map((o, k) => [String.fromCharCode(97 + k), () => keyPick(o.id)])) : {}, !!q);
 
@@ -76,7 +84,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   const pace = paper.length * MOCK_PACE_MIN;
   const kicker = <div className="small" style={{ fontWeight: 650 }}>Practice check · {course.title}</div>;
   const closeBtn = (
-    <button type="button" className="iconbtn" aria-label="Leave the practice check" onClick={onLeave}>
+    <button type="button" className="iconbtn" aria-label="Leave the practice check" onClick={() => { try { sessionStorage.removeItem(RUN_KEY); } catch { /* nothing kept */ } onLeave(); }}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   );
@@ -218,4 +226,20 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
       </div>
     </div>
   );
+}
+
+const RUN_KEY = 'tycho.pmle.mock-run';
+
+/** The check in progress before a reload, if its cases all still exist. */
+function restore(course: Course): { paper: MockQuestion[]; picks: (string | null)[]; i: number; t0: number } | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RUN_KEY) ?? 'null') as { ids: string[]; picks: (string | null)[]; i: number; t0: number } | null;
+    if (!r || !Array.isArray(r.ids) || !r.ids.length) return null;
+    const all = new Map(course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents.map(v => [v.id, { unitId: u.id, level: l, variant: v }] as const))));
+    const paper = r.ids.map(id => all.get(id));
+    if (paper.some(m => !m) || r.picks.length !== paper.length) return null;
+    return { paper: paper as MockQuestion[], picks: r.picks, i: Math.min(Math.max(0, r.i), paper.length - 1), t0: r.t0 };
+  } catch {
+    return null;
+  }
 }

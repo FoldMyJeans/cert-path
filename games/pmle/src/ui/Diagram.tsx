@@ -293,7 +293,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush }: DiagramPr
       {(sim.log || (hasFlow && !reduced)) && <div className="dfoot">
       {sim.log ? <figcaption className="log mono">{sim.log}</figcaption> : <span style={{ flex: 1 }} />}
       {hasFlow && !reduced && (
-        <button type="button" className="iconbtn" aria-pressed={paused} onClick={() => setPaused(p => !p)} aria-label={paused ? 'Play flow' : 'Pause flow'} title={paused ? 'Play flow' : 'Pause flow'}>
+        <button type="button" className="iconbtn" aria-pressed={paused} onClick={() => setPaused(p => !p)} aria-label={`${paused ? 'Play' : 'Pause'} flow in ${label.split('.')[0]}`} title={paused ? 'Play flow' : 'Pause flow'}>
           {paused
             ? <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" /></svg>
             : <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>}

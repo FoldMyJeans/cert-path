@@ -90,7 +90,7 @@ function QuarterGrid({ s, course }: { s: GameState; course: Course }) {
     <section className="stack" style={{ gap: 12 }} aria-labelledby="grid-title">
       <h2 className="h2" id="grid-title">The quarter in one grid</h2>
       <p className="small" style={{ margin: 0 }}>Each model's first launch against each check. A miss stays on the record, with what happened next.</p>
-      <div className="card" style={{ overflowX: 'auto' }}>
+      <div className="card" style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label="The quarter in one grid. Scroll sideways on a small screen.">
         <table className="qgrid">
           <thead><tr><th scope="col">Model</th>{COLS.map(o => <th key={o} scope="col">{o === 'job' ? 'The ticket' : cast[o].name}</th>)}</tr></thead>
           <tbody>

@@ -234,6 +234,10 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const [showRight, setShowRight] = useState(false);
   // After a miss the player decides again: a second pick among the rest. Only the first run counts.
   const [retry, setRetry] = useState(false);
+  // Once the options re-enable for a second pick, focus the first one: the Try another button is gone by then.
+  useEffect(() => {
+    if (retry) document.querySelector<HTMLButtonElement>('.opts .opt:not([disabled])')?.focus();
+  }, [retry]);
   const [pick2, setPick2] = useState<string | null>(null);
   const [ran2, setRan2] = useState(false);
   const chosen = a.options.find(o => o.id === pick);
@@ -303,7 +307,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
               </>
             ) : !showRight ? (
               <div className="row">
-                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); setTimeout(() => document.querySelector<HTMLButtonElement>('.opts .opt:not([disabled])')?.focus(), 0); }}>Try another</button>
+                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); }}>Try another</button>
                 <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
               </div>
             ) : (

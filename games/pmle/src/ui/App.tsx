@@ -58,6 +58,8 @@ export function App() {
   const [route, go, replaceRoute] = useHash();
   const [settings, setSettings] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
+  // A link to a screen that is not open yet says so once, on the path, instead of landing silently on home.
+  const [bounced, setBounced] = useState(false);
   useEffect(() => { save(s); cloud.queueSave(JSON.stringify(s)); }, [s]);
   // A cloud copy that wins at sign in (another device got further) replaces this one.
   useEffect(() => whenCloudApplies(x => setS(x)), []);
@@ -91,7 +93,11 @@ export function App() {
 
   let screen: React.ReactNode;
   let fallback = false;
-  useEffect(() => { if (fallback && route) replaceRoute(''); });
+  useEffect(() => {
+    if (!fallback || !route) return;
+    if (s.onboarded) { setBounced(true); replaceRoute('path'); } else replaceRoute('');
+  });
+  useEffect(() => { if (bounced && route !== 'path') setBounced(false); }, [route, bounced]);
   if (route === 'start') {
     screen = (
       <Tutorial
@@ -166,7 +172,10 @@ export function App() {
         </button>}
         <Account />
       </header>
-      <main>{screen}</main>
+      <main>
+        {bounced && route === 'path' && <div className="wrap" style={{ paddingBottom: 0 }}><p className="panel panel-info" role="status" style={{ margin: 0 }}>That screen is not open yet. Here is where you are now.</p></div>}
+        {screen}
+      </main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onLoad={x => { setS(x); save(x); go(x.onboarded ? 'path' : ''); setSettings(false); }} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); cloud.replaceCloud(JSON.stringify(f)); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}

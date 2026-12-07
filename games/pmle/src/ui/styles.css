@@ -27,10 +27,11 @@ h1:focus { outline: none; }
 .top .grow { flex: 1; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--body); }
 .chip-wrap { height: auto; min-height: 32px; padding: 6px 12px; border-radius: 16px; line-height: 1.35; }
-.iconbtn { width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); }
+.iconbtn { width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); }
 .iconbtn:hover { background: #EDF0F4; }
 .wrap { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) 48px; }
 .foot { max-width: 1400px; margin: 0 auto; padding: 16px clamp(16px, 3vw, 40px) 32px; font-size: 13px; color: var(--muted); }
+.foot a { display: inline-block; padding-block: 12px; }
 
 /* Buttons */
 .btn { min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; font-weight: 800; font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background var(--t-quick), transform var(--t-instant); }
@@ -330,7 +331,7 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 /* Account control in the header: sign in, or who is signed in with a save status dot. */
 .gamebtn { font-weight: 800; color: var(--ink); white-space: nowrap; }
 .acct { position: relative; display: inline-flex; align-items: center; gap: 8px; }
-.acct-in { min-height: 40px; white-space: nowrap; }
+.acct-in { min-height: 44px; white-space: nowrap; }
 .acct-hint { position: absolute; top: 100%; right: 0; width: 220px; margin-top: 4px; background: var(--card); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); }
 .acct-me { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 0; background: none; cursor: pointer; padding: 0; }
 .acct-me img, .acct-initial { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; background: #E2E8F0; color: var(--ink); font-weight: 800; }
@@ -406,3 +407,4 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
   .play .stage .art svg { max-width: 640px; }
   .play .stage .art-tiles { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 }
+.slider { width: 100%; min-height: 44px; accent-color: var(--blue); cursor: pointer; }

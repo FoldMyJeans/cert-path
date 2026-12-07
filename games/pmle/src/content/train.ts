@@ -1070,7 +1070,7 @@ function verdictOf(p: Picks, bill: number, r: Run, limit: number, limitText: str
   const why: Record<string, string> = {
     linear: 'A linear model cannot learn a pattern per player and per level.',
     trees: 'Trees on 4,000 sparse columns cannot learn a list of numbers per player and level.',
-    defaults: 'Hand-picked settings stop short.',
+    defaults: 'Settings picked by hand stop short.',
     parallel: 'Forty trials at once learned nothing from each other.',
   };
   const quality: Mark = r.crash
@@ -1172,7 +1172,7 @@ const launch: LaunchSpec = {
       { id: 'tpu', name: 'A TPU slice, 8 chips', short: 'TPU slice', desc: 'Chips built for large batches of matrix math.', cost: 800, managed: 2, care: 1 },
     ] },
     { key: 'tuning', title: 'Settings', options: [
-      { id: 'defaults', name: 'Hand-picked defaults', short: 'Defaults', desc: 'Learning rate 0.01, batch size 256. No search.', cost: 0, managed: 1, care: 0 },
+      { id: 'defaults', name: 'Defaults picked by hand', short: 'Defaults', desc: 'Learning rate 0.01, batch size 256. No search.', cost: 0, managed: 1, care: 0 },
       { id: 'bayes', name: 'Tuning job once a month: 40 trials, 4 at a time', short: 'Tuned, 4 at a time', desc: 'Each set of trials is picked from what the earlier ones scored. The best settings run every night.', cost: 150, managed: 3, care: 2 },
       { id: 'parallel', name: 'Tuning job once a month: 40 trials, all at once', short: 'Tuned, all at once', desc: 'All 40 trials start together and finish in an hour.', cost: 150, managed: 3, care: 2 },
       { id: 'grid', name: 'Grid search once a month: 600 trials', short: 'Grid, 600 trials', desc: 'Every combination of 6 settings, each tried once.', cost: 2200, managed: 2, care: 3 },

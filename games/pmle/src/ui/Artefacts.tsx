@@ -32,10 +32,10 @@ function Table({ a }: { a: TableArt }) {
   return (
     <figure className="art art-table">
       <figcaption className="art-title">{a.title}</figcaption>
-      <div className="tscroll">
+      <div className="tscroll" tabIndex={0} role="region" aria-label={`${a.title}. Scroll sideways on a small screen.`}>
         <table>
           <thead>
-            <tr>{a.cols.map((c, i) => <th key={i} scope="col" data-label={i === a.label || undefined}>{c}{i === a.label && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
+            <tr>{a.cols.map((c, i) => <th key={i} scope="col" data-label={i === a.label || undefined}>{c}{i === a.label && !/label/i.test(c) && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
           </thead>
           <tbody>
             {a.rows.map((r, ri) => (
