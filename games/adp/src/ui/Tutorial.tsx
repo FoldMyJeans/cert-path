@@ -240,6 +240,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                   {avg === null && <span className="small" style={{ fontFamily: 'Figtree, sans-serif' }}>N/A is not a number.</span>}
                 </div>
               )}
+              {step === 'clean' && <p className="small" style={{ margin: '8px 4px 0' }}>The email column is personal. Nothing here needs it; the last stop, the City Window, decides who may see it.</p>}
             </div>
           )}
 

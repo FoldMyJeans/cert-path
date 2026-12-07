@@ -232,3 +232,6 @@ Backlog 20, the rest:
 - The incident pulse no longer loops.
 
 Tests 149 pass.
+
+### Loop 23: the email column has a reason (2026-12-06)
+Weakest: smoothness (P22 8, backlog 29). The tour's grid shows rider emails from the first step, and nothing says why. A careful player wonders if they should do something about them. One line under the grid on the cleaning step now says the column is personal, that nothing here needs it, and that the City Window decides who may see it. This sets up unit 4's privacy work without asking the beginner to act on it now.
