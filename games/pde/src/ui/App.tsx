@@ -3,6 +3,8 @@ import { course } from '../content/course';
 import { levelsOf, unitById, unitOfLevel } from '../engine/course';
 import * as G from '../engine/game';
 import { load, save, wipe } from '../engine/store';
+import { onCloudApply } from '../engine/cloud';
+import { AccountSettings, useAccount } from './Account';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
 import { Onboard } from './Onboard';
@@ -49,6 +51,9 @@ export function App() {
   const [settings, setSettings] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
   useEffect(() => save(s), [s]);
+  // A cloud copy that is further along (another device) loads straight into the running game.
+  useEffect(() => onCloudApply(x => setS(G.backfillPar(x, course))), []);
+  const account = useAccount();
   const update = useCallback((f: (s: G.GameState) => G.GameState) => setS(prev => f(prev)), []);
   const now = clock();
 
@@ -141,9 +146,9 @@ export function App() {
         </button>}
       </header>
       <main id="main" tabIndex={-1} style={{ outline: 'none' }}>{screen}</main>
-      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device only.</footer>
+      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. {account.shown && account.user ? 'Progress is kept in this browser and in your Tycho account.' : 'Progress is kept in this browser.'}</footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
-      {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); setS(G.fresh()); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
+      {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); save(f, true); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>
   );
 }
@@ -171,11 +176,12 @@ function Settings({ s, onMotion, onReset, onClose }: { s: G.GameState; onMotion:
           </div>
           <span className="small">Reduced stops moving packets and shows still dots with arrows instead.</span>
         </fieldset>
+        <AccountSettings />
         <div className="stack" style={{ gap: 8 }}>
           <span style={{ fontWeight: 800 }}>Progress</span>
           {!confirm
             ? <button type="button" className="btn btn-quiet" onClick={() => setConfirm(true)}>Start over</button>
-            : <div className="panel panel-warn"><b>Start over?</b>This clears every level, incident and launch on this device. It cannot be undone.<div className="row" style={{ marginTop: 10 }}><button type="button" className="btn btn-ink" onClick={onReset}>Clear and start over</button><button type="button" className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep my progress</button></div></div>}
+            : <div className="panel panel-warn"><b>Start over?</b>This clears every level, incident and launch in this browser, and in your account if you are signed in. It cannot be undone.<div className="row" style={{ marginTop: 10 }}><button type="button" className="btn btn-ink" onClick={onReset}>Clear and start over</button><button type="button" className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep my progress</button></div></div>}
         </div>
       </div>
     </dialog>

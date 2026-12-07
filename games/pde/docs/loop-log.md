@@ -6,10 +6,9 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 38: act on the lowest round 4 dimension (round 4 is being judged on loop 35's build).
-2. Loop 39: launches feed memory: an idea a launch tested counts as a review, so a launch miss brings it back sooner.
-3. Loop 40: the fail headline names the part that failed, and Theo does not pass an empty design; then judging round 5.
-Then: New words list at the start of levels 3 and 4; the fanout Try it explainer stops giving away the next question; recall incidents with frames of their own; owner picker tab order.
+1. Loop 40: check cloud save in the browser (signed out: no change; Settings shows Sign in only on the site and localhost; do not sign in with Reza's account), then log round 4 from judging/round4-*.md (buyer and game designer are in; learning, players, visual were still running).
+2. Loop 41: game designer round 4 #1 and #2: two passing capstone routes at different prices; grade change orders so the old design cannot pass unchanged.
+3. Loop 42: round 4 #4 and #5: move the fanout giveaway after Keep it, give recall its own frame, make autoscaling a quick pick; then judging round 5 on a fresh build.
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -396,3 +395,13 @@ Buyer, rounds 3 and 4: "The move or the payments feed is too slow" when the game
 - The Pub/Sub access clue says "nothing else in Pub/Sub", not "nothing on the project".
 
 Checked: 152 tests (3 new: Theo unscored, Design headlines, no green headline on a failing Ingest design), type check, every headline per unit counted in the browser.
+
+## Loop 39: cloud save and the player hub (2026-12-06)
+
+The main session asked for it: Google sign in, progress that follows the player, and the hub's stats.
+- engine/cloud.ts creates the PDE cloud save (game 'pde', key tycho.v1). Every save queues a cloud write; Start over replaces the cloud copy. A copy that is further along loads into the running game.
+- Stats for the hub: levelsDone, levelsTotal, launchesDone, launchesTotal (unit launches only), ideasLearned, streakDays, plus daysPlayed, launchesAtPar, reviews. The winning copy is decided by levels, passed launches, reviews and days played.
+- Settings has a Your account block, shown only when cloud save is on and the page is on the Tycho site or localhost: Sign in with Google, the status in plain words, Sign out, Your progress (the hub), delete this game from the account behind a confirm, and the privacy page. The footer says where progress is kept.
+- The save check moved to game.ts (fromSave) so the store and the cloud share it.
+
+Checked: 152 tests, type check, build. Not yet played in the browser; no sign in was tried.
