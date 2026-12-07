@@ -52,7 +52,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   );
 }
 
-export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit }: {
+export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit, spare }: {
   unit: Unit;
   /** A change order: the same brief with one fact changed, starting from the player's own design. */
   change?: ChangeOrder;
@@ -66,6 +66,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   /** Bank conditions still open: the ending waits for them. */
   waiting?: Unit[];
   onUnit?: (unitId: string) => void;
+  /** Days to spare before the bank's lease ends (the story clock). */
+  spare?: number;
 }) {
   const spec = useMemo(() => (change ? withChange(unit.launch, change) : unit.launch), [unit, change]);
   const { reduced, announce } = useMotion();
@@ -197,6 +199,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <div className={card.passed === 4 ? 'panel panel-good' : 'panel panel-info'}>
                   <b>The twist</b>{spec.twist[0].toUpperCase() + spec.twist.slice(1)}. {card.passed === 4 ? 'Your design handled it.' : 'If a check failed, see whether this is why.'}
                 </div>
+              )}
+              {!change && record.tries === 1 && card.passed < 4 && spare !== undefined && (
+                <div className="panel panel-warn"><b>That cost a week</b>A failed first launch means a week of rework, and the bank's lease still ends 31 January. {spare ? `${spare} days to spare.` : 'No days to spare now.'} Launch again as often as you like: the calendar only counts the first try.</div>
               )}
               {card.passed === 4 && !change && onEnding && waiting.length > 0 && (
                 <div className="panel panel-warn">

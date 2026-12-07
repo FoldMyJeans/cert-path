@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course, Unit } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { conditions as countConditions, launchKey, nextIncident, rec, streak, unitOpen } from '../engine/game';
+import { conditions as countConditions, launchKey, nextIncident, rec, slack, streak, unitOpen } from '../engine/game';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
 import { Avatar, cast, type Speaker } from './Cast';
@@ -108,7 +108,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         <div>
           <div className="small" style={{ fontWeight: 650 }}>{course.title} · Part {course.units.indexOf(unit) + 1} of {course.units.length} · exam guide section {unit.number}</div>
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: {unit.subtitle}</h1>
-          {unit.clock && <p className="clock">{unit.clock} Bank conditions met: <strong>{met} of {conditions}</strong>.</p>}
+          {unit.clock && <p className="clock">{unit.clock} Bank conditions met: <strong>{met} of {conditions}</strong>. Days to spare: <strong>{slack(s, course).days}</strong>.</p>}
           <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
         </div>
         <div className="row">

@@ -242,3 +242,12 @@ Buyer, round 2: the card led with "2 of 4", said "Missed speed and cost" when co
 - The par line fits the card at every unit's longest bill (measured: 688 and 880 px of 904).
 
 Checked: 143 tests, type check, text widths measured in the browser.
+
+## Loop 26: the clock has teeth (2026-12-06)
+
+Game designer, round 2: the calendar moved by unit, not by result; retries were unlimited, so 31 January could never be missed and a failure cost the story nothing.
+- The plan starts with five weeks to spare before the bank's lease ends. Every launch whose first try fails a check costs a week of rework. Retries stay free in play; only the calendar counts the first try.
+- The launch result says so the moment it happens ("That cost a week ... 28 days to spare"). The Path shows days to spare beside the bank conditions met. The ending's stamp says how close it was: "Five weeks to spare. Every launch held on the first try", "14 days to spare", or "No days to spare".
+- A test holds the arithmetic: five weeks, a week per failed first launch, never below zero.
+
+Checked: 144 tests, type check.

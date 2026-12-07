@@ -98,6 +98,18 @@ export function conditions(s: GameState, course: Course): { met: number; total: 
   return { met: units.length - open.length, total: units.length, open };
 }
 
+/** Weeks of slack the plan starts with before the bank's lease ends, and what a failed first launch costs. */
+export const SLACK_DAYS = 35, SLIP_DAYS = 7;
+
+/**
+ * The story clock: days to spare before the lease ends. Every launch whose first try failed a check cost a week
+ * of rework. Retries are free in play, but not on the calendar, so the ending can say how close it was.
+ */
+export function slack(s: GameState, course: Course): { days: number; slips: number } {
+  const slips = course.units.filter(u => { const r = rec(s, u.id); return r.tries > 0 && r.firstPassed < 4; }).length;
+  return { days: Math.max(0, SLACK_DAYS - SLIP_DAYS * slips), slips };
+}
+
 /** The story ends when the last launch passes all four and every condition holds. */
 export function storyEnded(s: GameState, course: Course): boolean {
   return rec(s, course.units[course.units.length - 1].id).bestPassed === 4 && conditions(s, course).open.length === 0;

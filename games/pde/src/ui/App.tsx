@@ -95,7 +95,7 @@ export function App() {
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
     const unit = launchUnit;
     screen = (
-      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat}
+      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat} spare={G.slack(s, course).days}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
         onEnding={unit.id === course.units[course.units.length - 1].id ? () => go('ending') : undefined}
         waiting={unit.id === course.units[course.units.length - 1].id ? G.conditions(s, course).open : []}

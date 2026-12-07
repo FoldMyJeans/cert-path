@@ -1,12 +1,19 @@
 import { useEffect, useRef } from 'react';
 import type { Course } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { rec } from '../engine/game';
+import { rec, slack, SLACK_DAYS } from '../engine/game';
 import { normalise } from '../engine/launch';
 import { story, priyaEnding } from '../content/story';
 import { Diagram } from './Diagram';
 import { Avatar, cast } from './Cast';
 import { useMotion } from './motion';
+
+/** How close it was: the clock only counted first launches. */
+function spareLine(days: number): string {
+  if (days >= SLACK_DAYS) return 'Five weeks to spare. Every launch held on the first try.';
+  if (days === 0) return 'No days to spare.';
+  return `${days} days to spare.`;
+}
 
 /** The end of the story: the bank is live, and the three people who wanted different things sign the same page. */
 export function Ending({ s, course, onShift, onPath }: { s: GameState; course: Course; onShift: () => void; onPath: () => void }) {
@@ -29,7 +36,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
       <div className="stack" style={{ gap: 6, maxWidth: 760 }}>
-        <span className="kicker">{story.ending.stamp}</span>
+        <span className="kicker">{story.ending.stamp} {spareLine(slack(s, course).days)}</span>
         <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(30px, 3.4vw, 44px)' }}>{story.ending.title}</h1>
       </div>
       <div className="play">
