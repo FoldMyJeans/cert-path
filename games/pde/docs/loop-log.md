@@ -6,10 +6,10 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 49: act on the lowest round 5 dimension (round 5 is being judged on loop 45's build).
-2. Loop 50: a second passing route in the Design launch at a different price (game designer round 4 #1).
-3. Loop 51: a compact map strip pinned on phones during a launch, with text at the floor.
-Then: autoscaling as a quick pick; letter key hint; a clock that can run out; exam weighting (Section 2).
+1. Loop 58: Ingest launch options stop describing each other (players #2, buyer #6): the access slot names its own answer beside the trap, so par comes from reading.
+2. Loop 59: keep the launch verdict in view on a phone after Launch (players #1), and say why Check is disabled in a clue (players #5).
+3. Loop 60: full judging round 6 on a fresh frozen build.
+Then: recall variants that change the scenario noun and answer wording at levels 3 and 4 (players #6, learning #3: each new thing retrieved twice on separate days); New words at levels 3 and 4 with GroupByKey, Beam and trigger defined before wrong-answer text (players #7, buyer #7); ending cards and 1024 hero (visual #7); type scale (visual #8); calibration needs 15 Sure answers (learning #8); clues that ask for the verdict before showing it (learning #5).
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -598,3 +598,26 @@ Round 5 visual #3 and #8, players #3 and #8, buyer #7.
 - The tour on a phone: after each action (Make a sale, Connect, Hook up, Save), the diagram scrolls back into view if it scrolled away, as levels already do.
 
 Checked: 168 tests, type check.
+
+
+## Round 5 (2026-12-07)
+
+Judged on the loop 45 build (bc8640e) while loops 46 to 57 went on. Full notes in `judging/round5-*.md`.
+
+| Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Game designer (Opus) | 8 | 7 | 7 | 7 | 8 | 8 | 7 | 7 | 8 | 8 |
+| Learning scientist and PDE holder (Opus) | 7 | 7 | 8 | 7 | 7 | 7 | 7 | 7 | 9 | 7 |
+| Buyer (Fable) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 7 | 8 | 8 |
+| Visual, motion, accessibility (Fable) | 7 | 8 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | 7 |
+| Three players (Sonnet) | 8 | 7 | 8 | 7 | 8 | 7 | 7 | 7 | 8 | 7 |
+
+No critical finding and no wrong fact. Flat against round 4: the round 4 fixes landed, and each judge found the next layer. Lowest: Core loop, Learning, Accessibility at 7 across most judges. Shared findings and where they went:
+- The Record overstated recall (game designer, learning, buyer): loop 49 counts only later days and no first meetings.
+- On call could serve one idea again and again in a day (learning's biggest lever): loop 50.
+- Clue phrases solvable from their absolutes; feedback that answers a later card (game designer): loop 51.
+- The ending contradicted the play (game designer): loop 49.
+- Change order and launch copy that blamed the wrong part or praised a fail (game designer, buyer, players): loops 49, 52, 57.
+- Launch recall by slot, not by pick (learning, game designer): loop 54.
+- Focus under the pinned map, phone launch, phone tour (visual): loops 55, 56, 57.
+- Still open: Ingest launch solvable by reading, a second Design route, recall wording too close to the level, New words at levels 3 and 4, the verdict off screen on a phone, ending layout, type scale, the pilot and price for the pitch (buyer, outside the game).
