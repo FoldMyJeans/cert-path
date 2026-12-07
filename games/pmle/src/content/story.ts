@@ -39,7 +39,7 @@ const units: Record<string, UnitStory> = {
     opening: L('cost', 'A return costs Market eleven dollars in shipping and handling. If a model can see one coming, that is eleven dollars a time.'),
     kicker: 'Model 1 of 6 · Tycho Market',
     condition: 'A model that answers the question it was asked, right on rows it never saw.',
-    closing: L('speed', 'The returns model is live. Market saw it flag an order in under a second. They asked for a support assistant by Friday. I said yes.'),
+    closing: L('speed', 'The returns model is live. Every order gets a score within fifteen minutes, before it is packed. Market asked for an assistant by Friday. I said yes.'),
   },
   data: {
     clock: 'Weeks 3 to 4 of 13.',

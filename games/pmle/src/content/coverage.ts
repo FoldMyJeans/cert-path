@@ -1,6 +1,6 @@
 import type { Course } from '../engine/types';
 
-// The Professional Machine Learning Engineer exam guide (as of June 1, 2026) has six sections, 14 objectives and 47 bullets.
+// The Professional Machine Learning Engineer exam guide (as of June 1, 2026) has six sections, 14 objectives and 52 bullets.
 // Labels here are our own short names, not the guide's wording. Source: the guide page, fact R1.
 
 export interface Objective { label: string; bullets: Record<string, string> }
@@ -84,6 +84,8 @@ export const coverage: Record<string, string[]> = {
 
 /** Incidents that teach a bullet their idea does not. */
 export const incidentCoverage: Record<string, string[]> = {
+  // Unit 1
+  'threshold-automl': ['1.1d'], 'automl-mixed': ['3.2c'], 'gemini-style': ['3.2f'], 'cost-router': ['1.2a'],
   // Unit 4
   'online-bq': ['1.1c'], 'online-tf': ['1.1c'], 'online-near': ['3.1c'], 'reg-eval': ['2.3b'], 'feat-scale': ['5.1c'], 'feat-pit': ['2.3b'], 'roll-shadow': ['6.1b'],
   // Unit 6

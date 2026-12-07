@@ -26,10 +26,10 @@ describe('exam guide coverage', () => {
     }
   });
 
-  it('every one of the 14 objectives and 47 bullets is taught by a level or an incident', () => {
+  it('every one of the 14 objectives and 52 bullets is taught by a level or an incident', () => {
     const hit = new Set([...Object.values(coverage), ...Object.values(incidentCoverage)].flat());
     expect([...all].filter(o => !hit.has(o)), 'bullets nobody teaches').toEqual([]);
-    expect(all.size).toBe(47);
+    expect(all.size).toBe(52);
     expect(guide.flatMap(g => Object.keys(g.objectives)).length).toBe(14);
     expect(guide.map(g => g.weight)).toEqual([13, 16, 21, 20, 18, 13]);
   });

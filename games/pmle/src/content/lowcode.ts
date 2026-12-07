@@ -1,0 +1,863 @@
+import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
+import { curve, e, grid, n, only, sim, table, text, tile, tiles } from './kit';
+
+// Unit 1 of the Machine Learning Engineer course: First models. Weeks 1 to 2 at Tycho Market.
+// Which orders come back as returns (BigQuery ML), then a support assistant on Gemini.
+// The player has only played the tour, so every level says the thing in plain words before it names it.
+// Every wrong option in an attempt is the right answer somewhere in this unit; every claim names a row in facts-lowcode.ts.
+
+// ---------- Shared numbers ----------
+// Held back rows: 10,000 orders, 4 in 100 come back, so 400 returns.
+// A call before packing costs $1 and stops 1 return in 3; a return costs $11. A call pays when more than 27 in 100 flags are real; Mirae asks for 30.
+
+const HELD = '10,000 held back orders, 400 of them returns';
+/** Caught against false alarms on the held back orders. */
+const returns = (caught: number, alarms: number, title = HELD) => {
+  const good = caught >= 280 && caught / (caught + alarms) >= 0.3;
+  return grid(title, 'return', 'kept', [caught, 400 - caught, alarms, 9600 - alarms], [good ? 'good' : 'bad', good ? undefined : 'bad', alarms > 1000 ? 'bad' : undefined, undefined]);
+};
+/** Caught and real flags as tiles, in plain words with the exam name after. */
+const rates = (caught: number, alarms: number, tone?: Tone) =>
+  tiles(tile('Returns caught (recall)', `${Math.round(caught / 4)} in 100`, tone, '70 or more'),
+    tile('Flags that were real (precision)', `${Math.round((100 * caught) / (caught + alarms))} in 100`, tone, '30 or more'));
+const bill = (label: string, value: string, tone?: Tone, target?: string) => tiles(tile(label, value, tone, target));
+const ORDER_COLS = ['order', 'price', 'size', 'category', 'past returns', 'returned?'];
+
+// ---------- Level 1: the shape of the answer picks the model ----------
+
+const modelType: Idea = {
+  id: 'model-type',
+  idea: 'The shape of the answer picks the model. Yes or no for each row is classification; a number is regression, or forecasting when it runs over time; no answer column at all is clustering.',
+  runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
+  facts: ['A1', 'A2', 'A3', 'A4'],
+  part: 'A returns model in BigQuery ML: classification, trained on two years of orders',
+  attempt: {
+    setup: 'Market\'s orders table in BigQuery holds two years of orders: price, size, category, the shopper\'s past returns, and a column that says if the order came back. The warehouse wants each new order marked before it is packed. BigQuery ML trains a model inside BigQuery with one SQL statement, CREATE MODEL, and that statement names the kind of model.',
+    ask: 'Which kind of model answers Market\'s question?',
+    before: only([table('Market orders, two years', ORDER_COLS, [['88190', '$64', 'M', 0, 'no'], ['88191', '$129', 'S', 3, 'yes'], ['88192', '$18', 'L', 1, 'no'], ['88213', '$89', 'M', 2, '?']], { label: 5, rowTones: [null, null, null, 'warn'] })], 'One new order, and a column the warehouse wants filled.'),
+    options: [
+      { id: 'classify', label: 'Classification: a logistic regression with returned as the label',
+        consequence: 'It learns yes or no from two years of orders. Each new order gets a chance of coming back: order 88213 reads 0.41. The warehouse can sort its morning by it.',
+        sim: sim([n('bq', 'Orders table', '2 years'), n('m', 'Returns model', 'classification', 'good'), n('out', 'Order 88213', 'chance of return 0.41', 'good')],
+          [e('bq', 'm', 2, 'good'), e('m', 'out', 2, 'good')], undefined,
+          [text('CREATE MODEL', [{ v: 'CREATE MODEL market.returns OPTIONS(model_type=\'logistic_reg\', input_label_cols=[\'returned\'])', tone: 'good' }, { k: 'answers', v: 'yes or no, per order', tone: 'good' }])]) },
+      { id: 'forecast', label: 'Forecasting: ARIMA_PLUS on the number of returns per day',
+        consequence: 'It predicts 1,640 returns next week, within 5 percent. Not one order is marked. The warehouse knows how busy it will be, not which parcel to stop.',
+        sim: only([curve('returns per day', 'day', 'returns', [{ name: 'actual', pts: [221, 240, 236, 228, 251] }, { name: 'forecast', pts: [225, 236, 239, 231, 247], dashed: true }], 'The forecast follows the daily total closely and names no order.'),
+          bill('Orders marked', '0', 'bad')]) },
+      { id: 'cluster', label: 'Clustering: k-means on shoppers, to find the groups that return',
+        consequence: 'It finds five groups of shoppers. Group 3 returns twice as often as the rest. Order 88213 belongs to group 2. Nobody can say if it comes back.',
+        sim: only([table('k-means groups', ['group', 'shoppers', 'return rate'], [[1, '41,000', '3%'], [2, '18,000', '4%'], [3, '9,000', '8%']], { rowTones: [null, 'warn', null] }), bill('Orders marked', '0', 'bad')]) },
+    ],
+    correct: 'classify',
+    runnerUp: 'forecast',
+    why: 'Market asked a yes or no about each order, and the table already holds that answer for two years of orders: that is classification. A forecast is right about the total and silent about every order. Clustering is for tables with no answer column at all.',
+  },
+  incidents: [
+    { id: 'model-type-coats', from: 'job', report: 'Asked: how many winter coats will Market sell each day for the next 8 weeks? Three years of daily sales sit in BigQuery, with every holiday in them.',
+      ask: 'Which model does Market build?',
+      before: only([curve('coats sold per day, 3 years', 'month', 'coats', [{ name: 'sold', pts: [40, 35, 30, 60, 210, 380, 45, 38, 33, 64, 230, 410] }], 'Coat sales peak every winter and drop every spring.')]),
+      options: [
+        { id: 'forecast', label: 'ARIMA_PLUS on the daily sales, with holidays for the region', consequence: 'It learns the winter rise and the holiday spikes from the series itself. 8 weeks of daily numbers, each with a range.', sim: only([curve('coats, next 8 weeks', 'week', 'coats a day', [{ name: 'forecast', pts: [220, 260, 310, 380, 410, 300, 120, 60], tone: 'good', dashed: true }], 'The forecast rises to a peak in week 5 and falls.')]) },
+        { id: 'classify', label: 'A classification model: will a coat sell today, yes or no', consequence: 'A yes on 300 days a year. Market asked how many.', sim: only([bill('Coats per day', 'not answered', 'bad')]) },
+        { id: 'cluster', label: 'k-means on the days, to group the busy ones and the quiet ones', consequence: 'Three groups of days. None of them is next Tuesday.', sim: only([bill('Days forecast', '0', 'bad')]) },
+      ],
+      correct: 'forecast', why: 'A number over time, learned from its own history with seasons and holidays, is a forecast. ARIMA_PLUS finds the yearly pattern and can adjust for the holidays of a region.' },
+    { id: 'model-type-groups', from: 'quality', report: 'Care wants its 80,000 patients sorted into groups for reminder letters. No column says which group anyone is in. Then what would a model learn from?',
+      ask: 'Which model does Care build?',
+      before: only([table('Care patients', ['patient', 'age', 'refills a year', 'visits a year', 'group'], [['P1', 71, 12, 4, 'none'], ['P2', 29, 1, 1, 'none']], { label: 4, cellTones: { '0,4': 'idle', '1,4': 'idle' } })]),
+      options: [
+        { id: 'classify', label: 'A classification model, after staff label 500 patients by hand', consequence: 'Staff argue for a week about what the groups should be, then label 500 rows to their guess.', sim: only([bill('Weeks to first letter', '4', 'warn')]) },
+        { id: 'cluster', label: 'k-means: let the model find the groups', consequence: 'Six groups come out, such as older patients with monthly refills. Each patient gets a group; letters go out by group.', sim: only([table('k-means groups', ['group', 'patients', 'looks like'], [[1, '22,000', 'monthly refills, over 65'], [2, '31,000', 'one visit a year']], { rowTones: ['good', 'good'] })]) },
+        { id: 'regress', label: 'Linear regression on visits a year', consequence: 'It predicts a number of visits for each patient. Nobody asked for one.', sim: only([bill('Groups found', '0', 'bad')]) },
+      ],
+      correct: 'cluster', why: 'With no answer column there is nothing to learn yes or no from. k-means groups rows that look alike and needs no labels at all.' },
+    { id: 'model-type-price', from: 'cost', report: 'Freight wants the shipping cost of each parcel in dollars, from weight, distance and size. 4 million past parcels have the real cost. Guessing costs $0.40 a parcel.',
+      ask: 'Which model does Freight build?',
+      before: only([table('Freight parcels', ['parcel', 'kg', 'km', 'size', 'cost'], [['F1', 2.1, 340, 'S', '$7.80'], ['F2', 14, 1200, 'L', '$31.50'], ['F3', 6, 80, 'M', '?']], { label: 4, rowTones: [null, null, 'warn'] })]),
+      options: [
+        { id: 'forecast', label: 'ARIMA_PLUS on daily shipping costs', consequence: 'Tomorrow\'s total cost, to the dollar. Parcel F3 still has no price.', sim: only([bill('Parcels priced', '0', 'bad')]) },
+        { id: 'classify', label: 'Classification into cheap, middle and dear', consequence: 'F3 is middle. Middle runs from $9 to $25.', sim: only([bill('Price for F3', '$9 to $25', 'warn')]) },
+        { id: 'regress', label: 'Linear regression with cost as the label', consequence: 'Each parcel gets a dollar figure. F3: $12.40, within 60 cents on held back parcels.', sim: only([bill('Typical miss', '$0.60', 'good', 'under $0.40 a guess saved')]) },
+      ],
+      correct: 'regress', why: 'One number per row, not a series over time: that is regression. A forecast predicts a total from its own history and prices no single parcel.' },
+    { id: 'model-type-logins', from: 'speed', report: 'Play wants next week\'s daily logins for 300 games by 4 pm today. Nobody will look after 300 models. Each game has 90 days of history.',
+      ask: 'How does Play get 300 forecasts today?',
+      before: only([tiles(tile('Games', '300'), tile('History', '90 days each'), tile('Needed by', '4 pm today', 'warn'))]),
+      options: [
+        { id: 'forecast', label: 'CREATE MODEL with ARIMA_PLUS, one series per game', consequence: 'It trains 300 series in one statement, by 5:30. Someone now owns a model to retrain each week.', sim: only([bill('Ready at', '5:30 pm', 'bad', '4 pm')]) },
+        { id: 'aiforecast', label: 'AI.FORECAST in a SELECT, with no model of your own', consequence: 'One query, using a forecasting model already built into BigQuery. 300 forecasts by 1:15, nothing to retrain.', sim: only([text('query', [{ v: 'SELECT * FROM AI.FORECAST(TABLE play.logins, data_col => \'logins\', timestamp_col => \'day\', id_cols => [\'game\'], horizon => 7)', tone: 'good' }, { k: 'models to look after', v: '0', tone: 'good' }])]) },
+        { id: 'regress', label: 'Linear regression on day of week', consequence: 'One line for all 300 games. A launch week looks like any other week.', sim: only([bill('Launch week miss', '3 times', 'bad')]) },
+      ],
+      correct: 'aiforecast', why: 'A forecast is still right, but here nobody may train or keep a model, and the answer is due today. AI.FORECAST uses TimesFM, built into BigQuery, straight from a SELECT.' },
+    { id: 'model-type-cards', from: 'risk', report: 'Bank wants to offer a payment plan to holders likely to miss next month\'s payment. Every column is a number: balance, limit, days late. Who gets the offer?',
+      ask: 'Which model picks who gets the offer?',
+      before: only([table('Card holders', ['holder', 'balance', 'limit', 'days late', 'missed next month?'], [['H1', 4200, 5000, 12, 'yes'], ['H2', 300, 2000, 0, 'no'], ['H3', 3900, 4000, 30, '?']], { label: 4, rowTones: [null, null, 'warn'] })]),
+      options: [
+        { id: 'regress', label: 'Linear regression with next month\'s balance as the label', consequence: 'H3\'s balance next month: $4,050. The offer list is still empty.', sim: only([bill('Holders chosen', '0', 'bad')]) },
+        { id: 'classify', label: 'Classification with missed next month as the label', consequence: 'Each holder gets a chance of missing. H3 reads 0.78 and gets the offer before the bill is due.', sim: only([table('scores', ['holder', 'chance of missing'], [['H3', 0.78], ['H2', 0.03]], { rowTones: ['good', null] })]) },
+        { id: 'cluster', label: 'k-means on spending, then offer the riskiest group', consequence: 'Four kinds of spender. Who misses a payment is not one of the groups.', sim: only([bill('Holders chosen', '0', 'bad')]) },
+      ],
+      correct: 'classify', why: 'The features are numbers, but the answer is yes or no per holder. The shape of the answer picks the model, not the shape of the columns.' },
+    { id: 'model-type-reasons', from: 'job', report: 'Asked: which of six return reasons will each order have? Two years of returns are tagged with one reason each.',
+      ask: 'Which model does Market build?',
+      before: only([table('Returns', ['order', 'price', 'size', 'reason'], [['7710', '$45', 'S', 'too small'], ['7712', '$90', 'M', 'damaged'], ['7731', '$60', 'L', '?']], { label: 3, rowTones: [null, null, 'warn'] })]),
+      options: [
+        { id: 'classify', label: 'Classification with reason as the label, six classes', consequence: 'Logistic regression takes up to 50 label values. Each order gets the chance of each of the six reasons.', sim: only([table('order 7731', ['reason', 'chance'], [['too large', 0.52], ['damaged', 0.08]], { rowTones: ['good', null] })]) },
+        { id: 'cluster', label: 'k-means with six groups, one for each return reason', consequence: 'Six groups appear. Group 4 is half too small and half damaged.', sim: only([bill('Groups matching a reason', '1 of 6', 'bad')]) },
+        { id: 'forecast', label: 'Six ARIMA_PLUS forecasts, one for each of the reasons', consequence: 'Next week\'s count of each reason. No order gets one.', sim: only([bill('Orders tagged', '0', 'bad')]) },
+      ],
+      correct: 'classify', why: 'One of several categories per row is still classification. The tags exist, so the model learns from them instead of guessing groups.' },
+  ],
+  clue: {
+    scenario: 'Market wants to know [[which]] will come back. The table has [[years]] of orders and a [[col]] column. Mirae wants it [[sql]]. Oskar notes returns are [[rate]].',
+    phrases: [
+      { id: 'which', text: 'which orders', owner: 'job', why: 'An answer for each row, not a total over time: rules out a forecast.' },
+      { id: 'col', text: 'returned, yes or no', owner: 'quality', why: 'There is an answer column to learn from, and it is yes or no: classification, not clustering.' },
+      { id: 'years', text: 'two years', owner: null, why: 'How much history there is does not change the shape of the answer.' },
+      { id: 'sql', text: 'in SQL', owner: null, why: 'BigQuery ML trains every one of these kinds of model in SQL.' },
+      { id: 'rate', text: '4 in 100 orders', owner: null, why: 'How rare returns are matters for judging the model, not for picking its kind.' },
+    ],
+    verdict: 'Classification: returned is the label, and each order gets a chance of coming back.',
+  },
+};
+
+// ---------- Level 2: 96 percent right, and nothing flagged ----------
+
+const threshold: Idea = {
+  id: 'threshold',
+  idea: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then set the threshold where the cost of a miss meets the cost of a false alarm.',
+  runnerUp: 'Retrain with class weights and keep the cutoff at 0.5',
+  facts: ['A5', 'A6', 'A7', 'A8', 'A9', 'A10'],
+  part: 'A cutoff of 0.25 on the returns model, chosen from ML.ROC_CURVE',
+  attempt: {
+    setup: 'Mirae ran ML.EVALUATE on 10,000 held back orders: 96 percent right. But 4 in 100 orders come back, so a model that always says "no return" is 96 percent right too. The model gives each order a chance of return and says yes above 0.5. Of 400 real returns it caught 136, with 87 false alarms. A call before packing costs $1 and stops 1 return in 3; a return costs $11.',
+    ask: 'Market wants most returns caught without wasting calls. What do you change?',
+    before: only([returns(136, 87), tiles(tile('Right overall', '96.5 in 100'), tile('Returns caught', '34 in 100', 'bad', '70 or more'))], 'Says yes above 0.5.'),
+    options: [
+      { id: 'threshold', label: 'Lower the cutoff to 0.25, read off ML.ROC_CURVE',
+        consequence: 'The model now says yes above 0.25. It catches 288 of 400 returns: 72 in 100. 641 false alarms: 31 of every 100 calls reach a real return, enough to pay for the calls.',
+        sim: only([returns(288, 641), rates(288, 641, 'good')], 'Right overall falls to 92.5 in 100. Nobody at Market asked for that number.') },
+      { id: 'weights', label: 'Retrain with class weights and keep the cutoff at 0.5',
+        consequence: 'Returns now count 24 times as much in training, so every chance moves up. At 0.5 it catches 332 of 400, with 1,050 false alarms: 24 calls in 100 reach a return. The calls cost more than they save.',
+        sim: only([returns(332, 1050), rates(332, 1050, 'bad')]) },
+      { id: 'high', label: 'Raise the cutoff to 0.8, so every call is worth it',
+        consequence: 'Every flag is a real return. There are 52 of them. 348 returns ship unflagged.',
+        sim: only([returns(52, 0), rates(52, 0, 'bad')]) },
+    ],
+    correct: 'threshold',
+    runnerUp: 'weights',
+    why: 'The cutoff, called the threshold, is the dial between returns caught (recall) and flags that were real (precision), and the costs pick the setting: a call is cheap, a return is not. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; weights moved the scores and left the threshold where nobody chose it. To compare two models on a class this rare, use PR AUC, not accuracy.',
+  },
+  incidents: [
+    { id: 'threshold-block', from: 'cost', report: 'A wrongly blocked card costs Bank a $90 support call and often the customer. A missed fraud costs $40. The model blocks 2,000 good cards a day.',
+      ask: 'Which way does the cutoff move?',
+      before: only([grid('one day of swipes', 'fraud', 'genuine', [380, 20, 2000, 997600], ['good', undefined, 'bad', undefined])]),
+      options: [
+        { id: 'threshold', label: 'Lower it, to catch the last 20 frauds', consequence: '20 more frauds caught, $800 saved. 3,100 more good cards blocked, $279,000 in calls.', sim: only([bill('Good cards blocked', '5,100 a day', 'bad')]) },
+        { id: 'high', label: 'Raise it until a block is worth its call', consequence: 'Blocks fall to 300 good cards a day. 60 more frauds get through at $40 each. The day costs $150,000 less.', sim: only([grid('one day of swipes', 'fraud', 'genuine', [320, 80, 300, 999300], ['good', 'warn', 'good', undefined])]) },
+        { id: 'weights', label: 'Retrain with class weights', consequence: 'Fraud counts for more, the scores rise, and more good cards are blocked.', sim: only([bill('Good cards blocked', '2,600 a day', 'bad')]) },
+      ],
+      correct: 'high', why: 'Here a false alarm costs more than a miss, so precision wins: raise the cutoff. The same dial as Market\'s, turned the other way, because the costs are the other way round.' },
+    { id: 'threshold-refill', from: 'risk', report: 'Care\'s model flags patients who may skip a heart drug refill. A missed patient may end up in hospital. A nurse\'s reminder call takes 4 minutes. Who gets missed?',
+      ask: 'Where should the cutoff sit?',
+      before: only([grid('held back patients', 'skips', 'refills', [210, 190, 300, 9300], ['warn', 'bad', undefined, undefined]), bill('Patients missed', '190 of 400', 'bad')]),
+      options: [
+        { id: 'high', label: 'Higher, so nurses only call sure cases', consequence: 'Nurses save an hour a day. 260 patients who skip are never called.', sim: only([bill('Patients missed', '260 of 400', 'bad')]) },
+        { id: 'threshold', label: 'Lower, so few who skip are missed', consequence: 'Caught rises to 372 of 400. Nurses make 900 more calls a week: 60 hours. 28 patients are missed instead of 190.', sim: only([grid('held back patients', 'skips', 'refills', [372, 28, 1200, 8400], ['good', undefined, 'warn', undefined])]) },
+        { id: 'prauc', label: 'Keep it, and compare models on PR AUC first', consequence: 'A useful number for picking a model. The cutoff, and the 190 missed patients, stay where they are.', sim: only([bill('Patients missed', '190 of 400', 'bad')]) },
+      ],
+      correct: 'threshold', why: 'A miss costs far more than a 4 minute call, so recall wins: lower the cutoff and pay in false alarms.' },
+    { id: 'threshold-prauc', from: 'quality', report: 'Freight: 1 parcel in 500 is damaged. Model A scores ROC AUC 0.97, Model B 0.95. Freight wants damaged parcels caught. Which is better, and on what number?',
+      ask: 'How do you compare the two models?',
+      before: only([tiles(tile('Model A, ROC AUC', '0.97'), tile('Model B, ROC AUC', '0.95'), tile('Damaged', '1 in 500', 'warn'))]),
+      options: [
+        { id: 'prauc', label: 'Compare PR AUC, which looks only at flags and catches', consequence: 'Model A 0.22, Model B 0.41. At 60 caught in 100, B\'s flags are real 3 times as often.', sim: only([tiles(tile('Model A, PR AUC', '0.22', 'bad'), tile('Model B, PR AUC', '0.41', 'good'))]) },
+        { id: 'rocauc', label: 'Ship Model A: its ROC AUC of 0.97 beats 0.95 for B', consequence: 'A ranks the 499 good parcels beautifully, which ROC AUC rewards. Its flags are mostly good parcels.', sim: only([bill('A\'s flags that were damaged', '7 in 100', 'bad')]) },
+        { id: 'accuracy', label: 'Compare their accuracy on held back parcels at a cutoff of 0.5', consequence: 'Both 99.8 in 100. Saying "fine" to every parcel scores the same.', sim: only([tiles(tile('A', '99.8'), tile('B', '99.8'))]) },
+      ],
+      correct: 'prauc', why: 'With 1 positive in 500, ROC AUC is lifted by the easy mass of good parcels. PR AUC only scores flags and catches, so it tells the truth about the rare class.' },
+    { id: 'threshold-cheats', from: 'ops', report: 'play-cheat-v1 eval: 1 cheat in 300 matches. Every score under 0.03. Cutoff 0.02 flags 41 percent of matches. ROC curve flat near 0.5.',
+      ask: 'What does Play fix first?',
+      before: only([text('ML.EVALUATE, held back', [{ k: 'scores', v: 'all between 0.002 and 0.031', tone: 'warn' }, { k: 'roc_auc', v: '0.54', tone: 'bad' }])]),
+      options: [
+        { id: 'threshold', label: 'Try more cutoffs between 0.02 and 0.03', consequence: 'Every cutoff is a coin toss: the scores do not separate cheats from players.', sim: only([bill('ROC AUC', '0.54', 'bad')]) },
+        { id: 'high', label: 'Raise the cutoff to 0.5', consequence: 'Nothing scores above 0.03, so nothing is ever flagged.', sim: only([bill('Cheats caught', '0', 'bad')]) },
+        { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS', consequence: 'The model stops treating "no cheat" as the safe answer and learns to separate them. ROC AUC 0.88. Now a cutoff means something.', sim: only([bill('ROC AUC', '0.88', 'good')]) },
+      ],
+      correct: 'weights', why: 'A cutoff can only pick from scores that separate the classes. This model learned that "no" is nearly always right; weighting the rare class inversely to its count makes it learn cheats at all.' },
+    { id: 'threshold-trainrows', from: 'quality', report: 'Recall 0.91 on the new Market model. I asked where it came from: ML.EVALUATE ran on the same orders it trained on.',
+      ask: 'What number goes in the launch note?',
+      before: only([text('ML.EVALUATE', [{ k: 'rows', v: 'market.orders_train', tone: 'bad' }, { k: 'recall', v: '0.91' }])]),
+      options: [
+        { id: 'heldback', label: 'Rerun ML.EVALUATE on the held back orders', consequence: 'Recall 0.72 on orders the model never saw. That is the number Market will meet.', sim: only([tiles(tile('Recall, training orders', '0.91', 'warn'), tile('Recall, held back', '0.72', 'good'))]) },
+        { id: 'threshold', label: 'Lower the cutoff until recall is 0.95', consequence: 'A higher number on the same rows the model memorized.', sim: only([bill('Recall, training orders', '0.95', 'warn')]) },
+        { id: 'accuracy', label: 'Report accuracy instead, which is 97 in 100', consequence: '97 in 100, also on rows it trained on.', sim: only([bill('Accuracy, training orders', '97', 'warn')]) },
+      ],
+      correct: 'heldback', why: 'A model is judged on rows it never saw. Evaluate on held back data; a score on training rows measures memory.' },
+    { id: 'threshold-automl', from: 'cost', report: 'Market\'s fake return claims: 1 in 1,000. AutoML on Agent Platform (formerly Vertex AI) trained with its default goal. It catches 9 in 100. Each one costs $140.',
+      ask: 'What do you change in the AutoML training?',
+      before: only([text('AutoML tabular training', [{ k: 'objective', v: 'AUC ROC (default)', tone: 'warn' }, { k: 'fakes caught at 1 alarm in 100', v: '9 in 100', tone: 'bad' }])]),
+      options: [
+        { id: 'accuracy', label: 'Optimize log loss for well calibrated scores', consequence: 'Better scores for the 999 honest claims. Fakes caught: 11 in 100.', sim: only([bill('Fakes caught', '11 in 100', 'bad')]) },
+        { id: 'prauc', label: 'Set the optimization objective to AUC PR', consequence: 'AutoML now favors the rare class. 46 in 100 fakes caught at the same false alarm rate.', sim: only([bill('Fakes caught', '46 in 100', 'good')]) },
+        { id: 'high', label: 'Keep the model and raise the cutoff', consequence: 'Fewer alarms, fewer fakes caught: 5 in 100.', sim: only([bill('Fakes caught', '5 in 100', 'bad')]) },
+      ],
+      correct: 'prauc', why: 'AutoML lets you pick what it optimizes. AUC PR puts the weight on the less common class; the default ROC AUC is lifted by the easy honest claims.' },
+  ],
+  clue: {
+    scenario: 'Market wants [[most]] returns caught. A call costs [[call]] and stops 1 return in 3, worth $11 each. Returns are [[rare]]. The model is [[acc]], scored on [[rows]].',
+    phrases: [
+      { id: 'most', text: '70 in 100', owner: 'quality', why: 'A floor on caught (recall): rules out the default 0.5 cutoff.' },
+      { id: 'call', text: '$1', owner: 'cost', why: 'A false alarm is cheap next to a return, so the cutoff can go low, until 30 in 100 flags are real.' },
+      { id: 'rare', text: '4 in 100 orders', owner: 'quality', alt: 'job', why: 'So rare that a model saying "never" is 96 percent right: accuracy cannot judge it. Recall, precision and PR AUC can.' },
+      { id: 'acc', text: '96 percent right', owner: null, why: 'The trap: the same score as saying no to everything.' },
+      { id: 'rows', text: '10,000 held back orders', owner: null, why: 'The right rows to score on. They do not pick the cutoff.' },
+    ],
+    verdict: 'A cutoff of 0.25: 72 in 100 returns caught, 31 in 100 calls real, chosen from what each error costs.',
+  },
+};
+
+// ---------- Level 3: the feature that was not there at prediction ----------
+
+const transform: Idea = {
+  id: 'transform',
+  idea: 'Feature steps written only in the training query are missing when new rows arrive. Put them in the TRANSFORM clause, so the model carries them, with training\'s own numbers, into every ML.PREDICT. Leave out columns that only identify a row.',
+  runnerUp: 'Copy the feature SQL into a view that scoring reads too',
+  facts: ['A11', 'A12', 'A13', 'A14'],
+  part: 'A TRANSFORM clause on the returns model: price bands and scaling travel with it',
+  attempt: {
+    setup: 'To train, Mirae wrote a query that cut price into three bands (under $20, $20 to $50, over $50) by where training orders fell, scaled the shopper\'s past returns to mean 0, and then trained on that query\'s output. This morning a scheduled query sends today\'s raw orders, as the shop records them, to ML.PREDICT.',
+    ask: 'How do today\'s orders get the same features?',
+    before: only([
+      table('what the model learned from, and what arrives today', ['path', 'price_band', 'returns_scaled', 'price', 'past returns'], [['training query', '$20 to $50', 0.8, 'dropped', 'dropped'], ['today, 6:00', 'missing', 'missing', '$34', 2]], { cellTones: { '1,1': 'bad', '1,2': 'bad' } }),
+      text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns, TABLE market.orders_today)' }, { v: 'Error: Unrecognized name: price_band', tone: 'bad' }, { k: 'orders unscored', v: '3,400', tone: 'bad' }]),
+    ]),
+    options: [
+      { id: 'transform', label: 'Put both steps in a TRANSFORM clause in CREATE MODEL',
+        consequence: 'The steps are saved with the model. ML.PREDICT takes raw orders and applies them itself, with the cut points and the mean worked out from training orders. 3,400 orders scored by 6:04.',
+        sim: sim([n('raw', 'Today\'s orders', 'raw columns'), n('m', 'Returns model', 'TRANSFORM inside', 'good'), n('out', 'Scores', '3,400 orders', 'good')],
+          [e('raw', 'm', 2, 'good'), e('m', 'out', 2, 'good')], undefined,
+          [text('CREATE MODEL', [{ v: 'TRANSFORM(ML.QUANTILE_BUCKETIZE(price, 3) OVER () AS price_band, ML.STANDARD_SCALER(past_returns) OVER () AS returns_scaled, category, size, returned)', tone: 'good' }])]) },
+      { id: 'view', label: 'Copy the feature SQL into a view that scoring reads too',
+        consequence: 'Orders are scored again. But the view cuts bands and works out the mean from whatever rows it is given: on today\'s 3,400 orders, $34 lands in the top band. 18 in 100 orders get a band the model never meant.',
+        sim: only([table('order 90114, price $34', ['path', 'price_band'], [['training', '$20 to $50'], ['today\'s view', 'over $50']], { rowTones: [null, 'bad'] }), rates(240, 720, 'bad')]) },
+      { id: 'raw', label: 'Drop the computed columns and train on raw ones',
+        consequence: 'Scores flow again: BigQuery ML scales raw numbers and applies one hot encoding to categories itself. The bands are gone, and caught falls to 61 in 100 at the same share of real flags.',
+        sim: only([rates(244, 560, 'bad')]) },
+    ],
+    correct: 'transform',
+    runnerUp: 'view',
+    why: 'A view does run the same SQL on both paths, but band edges and means come from the rows it is given, so today\'s orders get today\'s edges. TRANSFORM saves the steps, such as bucketize and scale, and the numbers training computed, with the model; ML.PREDICT applies them to raw rows. ID columns stay out; feature importance shows when one sneaks in.',
+  },
+  incidents: [
+    { id: 'transform-scale', from: 'quality', report: 'Freight scales parcel weight to mean 0 in training. Scoring scales each day\'s 900 parcels by that day\'s own mean. Same parcel, different score each day. Why?',
+      ask: 'What makes the scaling match?',
+      before: only([table('a 12 kg parcel', ['day', 'weight, scaled', 'score'], [['training', 0.4, 0.31], ['Monday', -0.2, 0.18], ['Tuesday', 0.9, 0.44]], { rowTones: [null, 'bad', 'bad'] })]),
+      options: [
+        { id: 'raw', label: 'Stop scaling weight at all', consequence: 'The model is retrained on raw kilos and loses a point of recall it had.', sim: only([bill('Recall', '0.70, was 0.71', 'warn')]) },
+        { id: 'transform', label: 'Scale in TRANSFORM with ML.STANDARD_SCALER', consequence: 'Training\'s mean and spread are stored with the model. A 12 kg parcel scales to 0.4 every day.', sim: only([table('a 12 kg parcel', ['day', 'weight, scaled'], [['Monday', 0.4], ['Tuesday', 0.4]], { rowTones: ['good', 'good'] })]) },
+        { id: 'view', label: 'Scale in a view both paths read', consequence: 'The view still takes the mean of the rows in front of it: 900 parcels a day.', sim: only([bill('Same parcel, same score', 'no', 'bad')]) },
+      ],
+      correct: 'transform', why: 'Scaling must use training\'s numbers forever after. TRANSFORM stores the statistics it computed in training and applies them at prediction.' },
+    { id: 'transform-join', from: 'quality', report: 'The best returns feature is a shopper\'s returns in the last 90 days, counted from the returns table. ML.PREDICT gets only today\'s order rows. Where does the count come from?',
+      ask: 'Where does the 90 day count get built?',
+      before: only([table('today\'s order row', ['order', 'shopper', 'price', 'returns, 90 days'], [['90120', 'S-881', '$58', 'not in the row']], { cellTones: { '0,3': 'bad' } })]),
+      options: [
+        { id: 'transform', label: 'Inside the TRANSFORM clause, next to the price bands and the scaling', consequence: 'TRANSFORM works on the columns of the rows it is handed. Today\'s order row does not hold the shopper\'s last 90 days.', sim: only([bill('Count at prediction', 'missing', 'bad')]) },
+        { id: 'view', label: 'One shared view that joins orders to returns, for both paths', consequence: 'Both paths count returns the same way, from the same table, up to the order\'s own day.', sim: only([table('order 90120', ['path', 'returns, 90 days'], [['training', 2], ['scoring', 2]], { rowTones: ['good', 'good'] })]) },
+        { id: 'raw', label: 'Drop the feature and train on the order row alone', consequence: 'Caught falls from 72 to 58 in 100.', sim: only([bill('Returns caught', '58 in 100', 'bad')]) },
+      ],
+      correct: 'view', why: 'TRANSFORM was the answer for steps on a row\'s own columns. This feature needs other rows from another table, so it is built once in shared SQL that training and scoring both read.' },
+    { id: 'transform-id', from: 'quality', report: 'Market\'s boosted tree model: 0.99 on training orders, 0.61 on held back orders. ML.FEATURE_IMPORTANCE ranks order_id first. What did it learn?',
+      ask: 'What do you change?',
+      before: only([table('ML.FEATURE_IMPORTANCE', ['feature', 'importance'], [['order_id', 0.62], ['past_returns', 0.14], ['size', 0.09]], { rowTones: ['bad', null, null] })]),
+      options: [
+        { id: 'transform', label: 'Bucketize order_id in TRANSFORM', consequence: 'The model now memorizes bands of order numbers instead of single ones.', sim: only([bill('Held back', '0.63', 'bad')]) },
+        { id: 'dropid', label: 'Drop order_id and shopper_id from the features', consequence: 'Training falls to 0.88, held back rises to 0.84. Past returns and size now lead.', sim: only([tiles(tile('Training', '0.88'), tile('Held back', '0.84', 'good'))]) },
+        { id: 'importance', label: 'Keep the top three features only', consequence: 'order_id is in the top three.', sim: only([bill('Held back', '0.62', 'bad')]) },
+      ],
+      correct: 'dropid', why: 'An ID says which row it is, not anything about the order, so the model learns rows by heart. Feature importance points at it; selection removes it.' },
+    { id: 'transform-onehot', from: 'cost', report: 'Play\'s analyst wrote 180 one hot columns for country by hand in the training SQL, and adds one per new country. Four hours a month at $90 an hour.',
+      ask: 'What does Play do with country?',
+      before: only([text('training SQL, 212 lines', [{ v: 'IF(country = \'BR\', 1, 0) AS c_br,' }, { v: 'IF(country = \'CA\', 1, 0) AS c_ca,' }, { v: '... 178 more', tone: 'warn' }])]),
+      options: [
+        { id: 'transform', label: 'Move the 180 lines into TRANSFORM', consequence: 'The lines travel with the model. Someone still adds one per new country.', sim: only([bill('Hours a month', '4', 'warn')]) },
+        { id: 'raw', label: 'Pass country as a plain string column', consequence: 'BigQuery ML one hot encodes string columns itself, in training and prediction. New countries need no new line.', sim: only([bill('Hours a month', '0', 'good')]) },
+        { id: 'view', label: 'Move the 180 lines into a shared view', consequence: 'The same 180 lines, in a new place.', sim: only([bill('Hours a month', '4', 'warn')]) },
+      ],
+      correct: 'raw', why: 'Not every step needs writing. BigQuery ML already one hot encodes strings and scales numbers on its own; TRANSFORM is for steps it does not do, like your own bands.' },
+    { id: 'transform-intake', from: 'speed', report: 'Care\'s boosted tree model reads 140 columns. Nurses type 30 of them at intake, 6 minutes per patient, 900 patients a day. Which can go?',
+      ask: 'How do you choose the columns to drop?',
+      before: only([tiles(tile('Columns typed by hand', '30'), tile('Intake time', '6 min', 'bad', 'under 3'))]),
+      options: [
+        { id: 'dropid', label: 'Drop the ID columns, since IDs only name a row', consequence: 'There are two. Nurses do not type either of them.', sim: only([bill('Intake time', '6 min', 'bad')]) },
+        { id: 'importance', label: 'Drop those ML.FEATURE_IMPORTANCE ranks near zero', consequence: '19 typed columns add almost nothing. Without them held back recall moves from 0.81 to 0.80, and intake takes 2.5 minutes.', sim: only([tiles(tile('Recall, held back', '0.80'), tile('Intake time', '2.5 min', 'good', 'under 3'))]) },
+        { id: 'raw', label: 'Keep all 140 and let BigQuery ML preprocess them itself', consequence: 'It scales and encodes them all. Nurses still type all 30.', sim: only([bill('Intake time', '6 min', 'bad')]) },
+      ],
+      correct: 'importance', why: 'Feature importance tells you which columns the trees actually used. Drop the ones that add nothing, then check the held back score did not move.' },
+  ],
+  clue: {
+    scenario: 'Freight\'s model [[band]] in training. Each morning [[sched]] sends raw parcels to ML.PREDICT. The table has [[cols]]. The team [[sql]].',
+    phrases: [
+      { id: 'band', text: 'cuts distance into bands by where training parcels fell', owner: 'quality', why: 'The cut points come from training data and must stay fixed: they belong with the model, in TRANSFORM.' },
+      { id: 'sched', text: 'a scheduled query', owner: 'job', why: 'Prediction gets raw rows, so any step not saved with the model is missing.' },
+      { id: 'cols', text: '40 columns', owner: null, why: 'How many columns there are does not decide where the steps live. Feature importance answers which to keep.' },
+      { id: 'sql', text: 'writes SQL all day', owner: null, why: 'Both a view and TRANSFORM are SQL. Skill is not the decider.' },
+    ],
+    verdict: 'A TRANSFORM clause: the bands and their edges from training, saved with the model and applied in every ML.PREDICT.',
+  },
+};
+
+// ---------- Level 4: photos of returns ----------
+
+const automlOrApi: Idea = {
+  id: 'automl-or-api',
+  idea: 'A prebuilt API when the labels you need are general ones; AutoML when the labels are your own and you have labeled examples; custom training only when neither fits, such as mixed inputs or your own model code.',
+  runnerUp: 'The Vision API\'s label detection',
+  facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20'],
+  part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
+  attempt: {
+    setup: 'Shoppers upload a photo with each return: 8,000 a week. Staff sort them by hand into Market\'s own reasons: torn seam, stain, wrong size label, fine to resell. Two years of photos are already sorted, 3,000 or more for each reason, in Cloud Storage. Kepler works in Agent Platform (formerly Vertex AI), Google Cloud\'s machine learning platform. Nobody at Market writes model code.',
+    ask: 'What sorts the photos?',
+    before: only([table('return photos, sorted by staff', ['photo', 'item', 'reason'], [['r-1101.jpg', 'shirt', 'torn seam'], ['r-1102.jpg', 'jeans', 'fine to resell'], ['r-2290.jpg', 'dress', '?']], { label: 2, rowTones: [null, null, 'warn'] })], '8,000 a week, by hand.'),
+    options: [
+      { id: 'automl', label: 'AutoML on Agent Platform, trained on the sorted photos',
+        consequence: 'It trains on 14,000 sorted photos with no model code. 91 in 100 held back photos get the right reason. Staff check only the ones it is unsure of.',
+        sim: sim([n('gcs', 'Sorted photos', '14,000'), n('m', 'AutoML image model', 'Market\'s 4 reasons', 'good'), n('out', 'r-2290.jpg', 'stain, 0.93', 'good')],
+          [e('gcs', 'm', 2, 'good'), e('m', 'out', 2, 'good')], undefined, [bill('Right on held back photos', '91 in 100', 'good')]) },
+      { id: 'api', label: 'The Vision API\'s label detection, with no training at all',
+        consequence: 'Each photo comes back "dress, textile, sleeve, blue". Not one says torn seam or stain. Staff still sort all 8,000.',
+        sim: only([text('Vision API labels, r-2290.jpg', [{ v: 'dress 0.97' }, { v: 'textile 0.91' }, { v: 'blue 0.88' }, { k: 'reason', v: 'none', tone: 'bad' }])]) },
+      { id: 'custom', label: 'Custom training: an image model written in PyTorch',
+        consequence: 'Six weeks of an engineer Market does not have. 92 in 100 right, one point above AutoML, and the code is now Market\'s to keep.',
+        sim: only([tiles(tile('Weeks to live', '6', 'bad'), tile('Right on held back photos', '92 in 100'))]) },
+    ],
+    correct: 'automl',
+    runnerUp: 'api',
+    why: 'A prebuilt API knows the general world: a dress, a word, a face. Market\'s reasons are its own, and it has thousands of sorted photos for each, which is what AutoML needs. Custom training buys one point for weeks of code.',
+  },
+  incidents: [
+    { id: 'automl-forms', from: 'ops', report: 'care-intake: 2,000 refill forms a day, scanned. Staff type name, drug and dose from each. Backlog 3 days.',
+      ask: 'What reads the forms?',
+      before: only([tiles(tile('Forms a day', '2,000'), tile('Typed by hand', 'all', 'bad'), tile('Backlog', '3 days', 'bad'))]),
+      options: [
+        { id: 'api', label: 'Vision API text detection', consequence: 'Every word on the page comes back in one block. Which word is the dose? Staff still look.', sim: only([bill('Fields found', '0 of 3', 'bad')]) },
+        { id: 'docai', label: 'Document AI\'s Form Parser', consequence: 'Name, drug and dose come back as fields with values. Staff check the few it is unsure of.', sim: only([text('Form Parser output', [{ k: 'Patient name', v: 'A. Moreau', tone: 'good' }, { k: 'Drug', v: 'atorvastatin', tone: 'good' }, { k: 'Dose', v: '20 mg', tone: 'good' }])]) },
+        { id: 'automl', label: 'AutoML image classification on the scans', consequence: 'It can sort forms into kinds. It cannot read the dose off one.', sim: only([bill('Fields found', '0 of 3', 'bad')]) },
+      ],
+      correct: 'docai', why: 'Forms are a document problem: Document AI turns a page into fields and values. Plain text detection gives words with no structure.' },
+    { id: 'automl-reviews', from: 'job', report: 'Asked: Market gets 5,000 product reviews a week in 9 languages. The buyers read only English.',
+      ask: 'How do buyers read the reviews?',
+      before: only([tiles(tile('Reviews a week', '5,000'), tile('Languages', '9'), tile('Buyers read', 'English'))]),
+      options: [
+        { id: 'translate', label: 'Cloud Translation API into English', consequence: 'Every review arrives in English within seconds. Nobody trains anything.', sim: only([bill('Reviews readable', '5,000 a week', 'good')]) },
+        { id: 'custom', label: 'Train a translation model of your own', consequence: 'Months of work, and millions of sentence pairs Market does not have.', sim: only([bill('Months to live', '5', 'bad')]) },
+        { id: 'automl', label: 'AutoML trained on 300 reviews staff translated', consequence: 'Staff translate for a month to make 300 examples. Translation is not something AutoML learns from 300 rows.', sim: only([bill('Reviews readable', '0', 'bad')]) },
+      ],
+      correct: 'translate', why: 'Translation is a general task Google has already trained for. Call the API; a model of your own is for words and styles the general model gets wrong.' },
+    { id: 'automl-avatars', from: 'risk', report: 'Play lets players upload profile pictures. Some will be explicit, and children play. Nobody has ever labeled one. Who sees them first?',
+      ask: 'What screens the pictures?',
+      before: only([tiles(tile('Uploads a day', '20,000'), tile('Labeled examples', '0', 'warn'))]),
+      options: [
+        { id: 'automl', label: 'AutoML, once staff label 1,000 explicit pictures', consequence: 'Staff would have to look at 1,000 explicit pictures to make the training set. Weeks, and a cruel job.', sim: only([bill('Weeks to first screen', '5', 'bad')]) },
+        { id: 'api', label: 'Vision API SafeSearch detection', consequence: 'Each upload gets likelihoods for adult and violent content. Pictures above the line are held before anyone sees them. Live today.', sim: only([text('SafeSearch, upload 55102', [{ k: 'adult', v: 'VERY_LIKELY', tone: 'bad' }, { k: 'action', v: 'held', tone: 'good' }])]) },
+        { id: 'custom', label: 'A custom image model', consequence: 'The same labeling problem, plus model code.', sim: only([bill('Weeks to first screen', '8', 'bad')]) },
+      ],
+      correct: 'api', why: 'Explicit content is a general label, not Play\'s own, and there are no labeled examples. That is what a prebuilt API is for: SafeSearch is part of the Vision API.' },
+    { id: 'automl-mixed', from: 'quality', report: 'Freight\'s damage model should read the parcel photo together with its weight, route and handler history. AutoML image models read the photo. Which model sees both?',
+      ask: 'How is the damage model built?',
+      before: only([table('one parcel', ['photo', 'kg', 'route', 'handlers', 'damaged?'], [['p-77.jpg', 9, 'LYS to OSL', 4, '?']], { label: 4 })]),
+      options: [
+        { id: 'automl', label: 'AutoML image classification on the photos alone', consequence: 'It sees a dented corner and nothing about 4 handlers on a long route. 74 in 100 right.', sim: only([bill('Right, held back', '74 in 100', 'warn')]) },
+        { id: 'api', label: 'Vision API object detection', consequence: 'It finds "box" and "tape". Damage is not a general label.', sim: only([bill('Damage found', 'no', 'bad')]) },
+        { id: 'custom', label: 'Custom training: one model with an image branch and a table branch', consequence: 'Mirae writes the model. It reads the photo and the route together: 86 in 100 right.', sim: only([bill('Right, held back', '86 in 100', 'good')]) },
+      ],
+      correct: 'custom', why: 'AutoML was the answer for photos with your own labels. Mixed inputs, an image plus table columns in one model, are a reason for custom training.' },
+    { id: 'automl-fakes', from: 'quality', report: 'Market wants AutoML to add a new photo reason: counterfeit. There are 40 photos labeled counterfeit, and 3,000 or more for each other reason. Can it learn from 40?',
+      ask: 'What comes first?',
+      before: only([table('labeled photos per reason', ['reason', 'photos'], [['torn seam', '3,400'], ['stain', '3,100'], ['counterfeit', '40']], { rowTones: [null, null, 'bad'] })]),
+      options: [
+        { id: 'automl', label: 'Train AutoML now with all five reasons', consequence: 'Google sets 100 photos per label as the minimum. Counterfeit is under it.', sim: only([bill('Counterfeit photos', '40 of 100 needed', 'bad')]) },
+        { id: 'label', label: 'Label more counterfeit photos first, then train', consequence: 'The returns desk tags suspected fakes for six weeks: 1,100 photos. AutoML then finds 83 in 100 fakes.', sim: only([bill('Counterfeit photos', '1,100', 'good')]) },
+        { id: 'api', label: 'Vision API label detection on each returned item', consequence: 'It says "handbag". Real or fake is not a label it knows.', sim: only([bill('Fakes found', '0', 'bad')]) },
+      ],
+      correct: 'label', why: 'AutoML is still right, but not yet: it needs at least 100 examples per label and does far better near 1,000. The work is labeling.' },
+  ],
+  clue: {
+    scenario: 'Market\'s return photos must be sorted by [[own]]. There are [[examples]]. The team [[nocode]]. Photos arrive [[volume]] and are stored [[gcs]].',
+    phrases: [
+      { id: 'own', text: 'Market\'s own four reasons', owner: 'job', why: 'Labels no general API knows: rules out the Vision API.' },
+      { id: 'examples', text: 'thousands of sorted photos for each', owner: 'quality', why: 'Enough labeled examples per label to train AutoML.' },
+      { id: 'nocode', text: 'writes no model code', owner: 'cost', alt: 'speed', why: 'Rules out custom training and the engineer it needs.' },
+      { id: 'volume', text: '8,000 a week', owner: null, why: 'Any of the three handles 8,000 photos a week.' },
+      { id: 'gcs', text: 'in Cloud Storage', owner: null, why: 'Every option can read photos from Cloud Storage.' },
+    ],
+    verdict: 'AutoML image classification: Market\'s own labels, enough examples, no model code.',
+  },
+};
+
+// ---------- Level 5: a support assistant on Gemini ----------
+
+const ASK = 'Can I return opened earbuds?';
+const pickGemini: Idea = {
+  id: 'pick-gemini',
+  idea: 'Pick the model for the task in Model Garden, prompt it first, and ground it on your own pages when the facts are yours and change. Tune it only for a task or style that prompting and grounding cannot reach.',
+  runnerUp: 'Supervised tuning of Gemini on 2,000 past chats',
+  facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27'],
+  part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
+  attempt: {
+    setup: 'Most support questions are about Market\'s own return rules: 40 help pages that change every month. A generative model writes an answer from a prompt, the text you send it. Model Garden, Agent Platform\'s model catalog, lists Gemini, open models you run yourself and partner models. A first test with Gemini Flash answers a question with a rule Market never had.',
+    ask: 'How does the assistant answer from Market\'s own rules?',
+    before: only([text('first test, Gemini Flash', [{ k: 'prompt', v: ASK }, { k: 'reply', v: 'Yes, within 30 days, if unused.', tone: 'bad' }, { k: 'Market\'s rule, page 12', v: '14 days, only if the seal is unbroken.' }])]),
+    options: [
+      { id: 'ground', label: 'Gemini Flash, grounded on the 40 help pages',
+        consequence: 'The right page goes in with each question, and the reply comes from it: "14 days, only if the seal is unbroken (page 12)." When a page changes, the next answer changes with it.',
+        sim: only([text('grounded reply', [{ k: 'prompt', v: ASK }, { k: 'reply', v: '14 days, only if the seal is unbroken.', tone: 'good' }, { k: 'source', v: 'help page 12, updated 3 March', tone: 'good' }]), bill('Answers matching the pages', '94 in 100', 'good')]) },
+      { id: 'tune', label: 'Supervised tuning of Gemini on 2,000 past chats',
+        consequence: 'Two weeks to clean the chats into question and answer pairs. It learns Market\'s tone and last year\'s rules. The March change is in no chat, so it is not in the model.',
+        sim: only([tiles(tile('Days to live', '16', 'bad', 'by Friday'), tile('Answers matching this month\'s pages', '71 in 100', 'bad'))]) },
+      { id: 'pro', label: 'Gemini Pro, told "answer only with Market\'s real rules"',
+        consequence: 'Longer, surer answers. It still has never seen page 12, so it invents a rule that sounds right. Each answer costs six times as much.',
+        sim: only([text('Gemini Pro reply', [{ k: 'reply', v: 'Opened audio items can be returned within 21 days.', tone: 'bad' }]), bill('Cost per answer', '6 times Flash', 'warn')]) },
+    ],
+    correct: 'ground',
+    runnerUp: 'tune',
+    why: 'The facts are Market\'s and they change monthly, so the model must read them at question time: grounding. Tuning teaches a task or a style, not this month\'s rule, and takes longer than the four days Tobi has. A bigger model cannot know a page it never sees.',
+  },
+  incidents: [
+    { id: 'gemini-style', from: 'job', report: 'Asked: Play\'s assistant gets the facts right but sounds like a manual. Writers have 1,500 example replies in the house voice. Long style prompts did not help.',
+      ask: 'What changes the voice?',
+      before: only([text('assistant reply', [{ k: 'reply', v: 'The requested item is not available in your region.', tone: 'warn' }, { k: 'house voice', v: 'That skin is not out where you are yet. Soon!' }])]),
+      options: [
+        { id: 'ground', label: 'Ground every reply on Play\'s 40 page style guide', consequence: 'It quotes the guide back at players. The voice stays stiff.', sim: only([bill('Replies in house voice', '22 in 100', 'bad')]) },
+        { id: 'tune', label: 'Supervised tuning on the 1,500 example replies', consequence: 'The tuned model writes in Play\'s voice. Facts still come from the grounded pages.', sim: only([bill('Replies in house voice', '88 in 100', 'good')]) },
+        { id: 'pro', label: 'Switch to Gemini Pro', consequence: 'More careful prose in the same manual voice, at a higher price.', sim: only([bill('Replies in house voice', '30 in 100', 'bad')]) },
+      ],
+      correct: 'tune', why: 'Grounding was right for Market\'s facts. Here the facts are fine and the gap is a style, prompts already failed, and there are labeled examples: that is what supervised tuning is for.' },
+    { id: 'gemini-open', from: 'risk', report: 'Care\'s auditors want a model whose weights they can inspect, running on machines in Care\'s own project. Patient notes go in. Who else holds the model?',
+      ask: 'Which model does Care use?',
+      before: only([tiles(tile('Weights inspectable', 'required', 'warn'), tile('Runs in', 'Care\'s project'))]),
+      options: [
+        { id: 'open', label: 'An open model such as Gemma, deployed in Care\'s project', consequence: 'The weights are Care\'s to inspect and the model runs on machines Care pays for by the hour.', sim: only([text('deployment', [{ k: 'model', v: 'Gemma, open weights', tone: 'good' }, { k: 'runs in', v: 'care-prod', tone: 'good' }, { k: 'billed as', v: 'serving machines' }])]) },
+        { id: 'partner', label: 'A partner model from Model Garden, called as a managed API', consequence: 'No machines to run, and no weights to inspect.', sim: only([bill('Weights inspectable', 'no', 'bad')]) },
+        { id: 'ground', label: 'Gemini Flash, grounded on Care\'s pages', consequence: 'A good assistant. The auditors still cannot open its weights.', sim: only([bill('Weights inspectable', 'no', 'bad')]) },
+      ],
+      correct: 'open', why: 'Open models in Model Garden can be deployed in your own project and inspected. You pay for the machines that serve them.' },
+    { id: 'gemini-partner', from: 'speed', report: 'Kepler\'s analysts want Anthropic\'s Claude for code review by Monday. Nobody will run servers for it. 30 people use it, a few times an hour.',
+      ask: 'How do the analysts get it?',
+      before: only([tiles(tile('Users', '30'), tile('Servers to run', 'none', 'warn'), tile('Needed by', 'Monday'))]),
+      options: [
+        { id: 'open', label: 'Deploy an open model on GPUs in Kepler\'s project', consequence: 'A different model, and GPUs billed all night for 30 people.', sim: only([bill('Machines billed', '24 hours a day', 'bad')]) },
+        { id: 'partner', label: 'Claude from Model Garden, as a managed API', consequence: 'Enable it, call it, pay per use. Nothing to deploy. Live on Friday.', sim: only([bill('Servers to run', '0', 'good')]) },
+        { id: 'tune', label: 'Tune Gemini on past code reviews', consequence: 'Weeks of tuning, and the analysts asked for a different model.', sim: only([bill('Weeks to live', '3', 'bad')]) },
+      ],
+      correct: 'partner', why: 'Partner models are offered as a managed, serverless API on Agent Platform. Nothing to provision, billed by use.' },
+    { id: 'gemini-media', from: 'job', report: 'Asked: 3,000 product photos a week on clean backgrounds, and a 10 second clip for each of Market\'s 50 top sellers.',
+      ask: 'Which models make them?',
+      before: only([tiles(tile('Still images', '3,000 a week'), tile('Clips', '50 a week'))]),
+      options: [
+        { id: 'pro', label: 'Gemini Pro, asked to describe each scene', consequence: 'Fine descriptions of photos nobody has taken.', sim: only([bill('Images made', '0', 'bad')]) },
+        { id: 'imagen', label: 'Imagen to edit the stills, Veo for the clips', consequence: 'Imagen replaces each background; Veo makes a short clip from each top seller\'s photo.', sim: only([tiles(tile('Images made', '3,000', 'good'), tile('Clips made', '50', 'good'))]) },
+        { id: 'automl', label: 'AutoML trained on Market\'s photos', consequence: 'AutoML learns to label photos. It does not make them.', sim: only([bill('Images made', '0', 'bad')]) },
+      ],
+      correct: 'imagen', why: 'Imagen generates and edits images; Veo generates video from text and images. Gemini reads and writes; AutoML classifies.' },
+    { id: 'gemini-bq', from: 'quality', report: 'Market\'s reviews table in BigQuery: 3,000 reviews staff tagged size, quality or late. A prompt to Gemini gets 78 in 100 right. Analysts write only SQL. Can it beat 78?',
+      ask: 'How do the analysts improve it?',
+      before: only([table('reviews', ['review', 'tag'], [['"Runs small, order up"', 'size'], ['"Seam split after a wash"', 'quality']], { label: 1 })]),
+      options: [
+        { id: 'bqtune', label: 'Tune Gemini in BigQuery on the tagged reviews', consequence: 'The tuned model is trained on prompt and tag columns, and ML.EVALUATE compares it with the base: 91 in 100 right.', sim: only([tiles(tile('Base Gemini', '78 in 100'), tile('Tuned in BigQuery', '91 in 100', 'good'))]) },
+        { id: 'pro', label: 'Send the same prompt to Gemini Pro instead of Flash', consequence: '81 in 100, at several times the price per review.', sim: only([bill('Right', '81 in 100', 'warn')]) },
+        { id: 'automl', label: 'Export to AutoML on Agent Platform', consequence: 'The analysts leave SQL for a console they do not use.', sim: only([bill('Analysts who can rerun it', '0', 'bad')]) },
+      ],
+      correct: 'bqtune', why: 'A labeled task the base model half gets is a tuning case, and BigQuery can tune Gemini in SQL: CREATE MODEL on the labeled rows, then evaluate tuned against base.' },
+    { id: 'gemini-pro', from: 'cost', report: 'Bank analysts ask questions across 300 page loan agreements, several reasoning steps each. Flash gets 7 in 10 right. A wrong answer costs a $2,000 review. 40 questions a day.',
+      ask: 'Which model answers them?',
+      before: only([tiles(tile('Flash right', '7 in 10', 'bad'), tile('A wrong answer', '$2,000'), tile('Questions a day', '40'))]),
+      options: [
+        { id: 'pro', label: 'Gemini Pro', consequence: '9.5 in 10 right. It costs a few dollars a day more, against $2,000 per wrong answer.', sim: only([bill('Right', '9.5 in 10', 'good')]) },
+        { id: 'lite', label: 'Gemini Flash-Lite, the cheapest', consequence: 'Faster and cheaper, and 6 in 10 right.', sim: only([bill('Right', '6 in 10', 'bad')]) },
+        { id: 'ground', label: 'Flash, grounded on the agreements', consequence: 'The text is already in the prompt. The gap is the reasoning: 7.2 in 10.', sim: only([bill('Right', '7.2 in 10', 'bad')]) },
+      ],
+      correct: 'pro', why: 'Pro models are for complex reasoning. At 40 questions a day and $2,000 a mistake, the bigger model pays for itself; Flash suits high volume and simpler answers.' },
+  ],
+  clue: {
+    scenario: 'Market\'s assistant must answer from [[pages]] that [[monthly]]. It handles [[volume]]. Tobi wants it live [[friday]]. Support has saved [[chats]].',
+    phrases: [
+      { id: 'pages', text: 'its own 40 help pages', owner: 'job', why: 'The facts are Market\'s: the model must read them, so ground it.' },
+      { id: 'monthly', text: 'change every month', owner: 'quality', why: 'A tuned model keeps last month\'s rules; grounding reads this month\'s.' },
+      { id: 'friday', text: 'by Friday', owner: 'speed', why: 'Four days: no time to build and tune on training pairs.' },
+      { id: 'volume', text: '6,000 questions a day', owner: null, why: 'Volume matters for the bill, not for where the facts come from.' },
+      { id: 'chats', text: '2,000 past chats', owner: null, why: 'Data you could tune on is not a reason to tune.' },
+    ],
+    verdict: 'Gemini Flash, grounded on the 40 help pages, prompted first and tuned never, for now.',
+  },
+};
+
+// ---------- Level 6: the bill and the wait ----------
+
+const geminiCost: Idea = {
+  id: 'gemini-cost',
+  idea: 'Gemini bills by the token. A long start that repeats goes in the cache; work nobody waits for goes in a batch; a steady, promised rate buys Provisioned Throughput; refusals at peak go to the global endpoint unless the data must stay in a region; a smaller model or shorter reply does the rest.',
+  runnerUp: 'Send the questions as batch inference, at half price',
+  facts: ['A28', 'A29', 'A30', 'A31', 'A32', 'A21'],
+  part: 'Context caching on the assistant\'s 30,000 tokens of help pages',
+  attempt: {
+    setup: 'The assistant sends the same 30,000 tokens of help pages with every question, then the 40 token question itself. A token is about four characters, and Gemini bills each one. 6,000 questions a day come one at a time from shoppers waiting in the chat.',
+    ask: 'What cuts the cost of each answer?',
+    before: only([text('one request', [{ k: 'help pages', v: '30,000 tokens, the same every time', tone: 'warn' }, { k: 'question', v: '40 tokens' }, { k: 'reply', v: '180 tokens' }]),
+      tiles(tile('Cost per answer', '4.0 cents', 'bad', 'under 3 cents'), tile('First words after', '3.9 s'))]),
+    options: [
+      { id: 'cache', label: 'Context caching for the 30,000 tokens of help pages',
+        consequence: 'The pages start every request, so they come from the cache, billed at a tenth. Each answer costs 0.6 cents, and first words arrive sooner.',
+        sim: only([tiles(tile('Cost per answer', '0.6 cents', 'good', 'under 3 cents'), tile('First words after', '1.1 s', 'good'))]) },
+      { id: 'batch', label: 'Send the questions as batch inference, at half price',
+        consequence: 'Half price: 2.0 cents. Answers come back within hours. The shopper who asked at 2:14 has left by 2:15.',
+        sim: only([tiles(tile('Cost per answer', '2.0 cents', 'good', 'under 3 cents'), tile('Answer arrives', 'within 24 h', 'bad'))]) },
+      { id: 'pt', label: 'Buy Provisioned Throughput for a fixed monthly fee',
+        consequence: 'Reserved capacity at a fixed price. Every request still sends 30,000 tokens, and the reservation is sized for them.',
+        sim: only([tiles(tile('Cost per answer', '4.4 cents', 'bad', 'under 3 cents'), tile('Refusals', '0'))]) },
+    ],
+    correct: 'cache',
+    runnerUp: 'batch',
+    why: '99 in 100 tokens of every request are the same pages. Caching bills those at a tenth and keeps answers live. Batch halves the price of work nobody waits for, but shoppers are waiting.',
+  },
+  incidents: [
+    { id: 'cost-nightly', from: 'cost', report: 'Market summarizes 50,000 reviews each night for buyers who read them at 9 am. Live calls cost $60 a night. The buyers earn nothing from speed.',
+      ask: 'How are the summaries made?',
+      before: only([tiles(tile('Reviews a night', '50,000'), tile('Read at', '9 am'), tile('Live calls', '$60 a night', 'warn'))]),
+      options: [
+        { id: 'cache', label: 'Cache the instructions and keep the live calls', consequence: 'The instructions are 200 tokens, too short to cache. $60 a night.', sim: only([bill('A night', '$60', 'bad')]) },
+        { id: 'batch', label: 'One batch inference job at 10 pm', consequence: 'Half price, done well before 9 am.', sim: only([bill('A night', '$30', 'good')]) },
+        { id: 'lite', label: 'Live calls to Flash-Lite', consequence: 'Cheaper, and the summaries lose the detail buyers read for.', sim: only([bill('Summaries buyers rated useful', '61 in 100', 'bad')]) },
+      ],
+      correct: 'batch', why: 'Nobody waits until 9 am, so the work can be a batch job: half the live price, and most jobs finish within 24 hours.' },
+    { id: 'cost-router', from: 'speed', report: 'Market\'s search box sorts each query into size, delivery or other, 200 a second. The page waits 300 ms. Gemini Pro takes 2 seconds.',
+      ask: 'Which model sorts the queries?',
+      before: only([tiles(tile('Queries', '200 a second'), tile('Pro answers in', '2.0 s', 'bad', 'under 300 ms'))]),
+      options: [
+        { id: 'lite', label: 'Gemini Flash-Lite', consequence: 'Three labels, one word out: 180 ms, at the lowest price per token.', sim: only([bill('Answers in', '180 ms', 'good', 'under 300 ms')]) },
+        { id: 'pro', label: 'Gemini Pro with Provisioned Throughput', consequence: 'Reserved capacity makes Pro steady, not fast. Still 2 seconds.', sim: only([bill('Answers in', '2.0 s', 'bad', 'under 300 ms')]) },
+        { id: 'batch', label: 'Batch the queries each minute', consequence: 'The shopper waits a minute for a search box.', sim: only([bill('Answers in', '60 s', 'bad', 'under 300 ms')]) },
+      ],
+      correct: 'lite', why: 'A simple sort at high volume needs the smallest, fastest model. Flash-Lite models are built for the lowest cost and latency.' },
+    { id: 'cost-refusals', from: 'ops', report: 'gemini-flash us-central1, 20:00: 429 RESOURCE_EXHAUSTED on 3 percent of requests. Assistant data has no residency rule.',
+      ask: 'What stops the refusals?',
+      before: only([text('error log, 20:00', [{ v: '429 RESOURCE_EXHAUSTED x 540', tone: 'bad' }, { k: 'region', v: 'us-central1' }, { k: 'residency rule', v: 'none' }])]),
+      options: [
+        { id: 'global', label: 'Send requests to the global endpoint', consequence: 'Each request goes to any region with room. 429s at 8 pm fall from 540 to 6.', sim: only([bill('429s at 8 pm', '6', 'good')]) },
+        { id: 'pt', label: 'Buy Provisioned Throughput sized for 8 pm', consequence: 'Refusals stop, and a fixed fee is paid for a peak that lasts 40 minutes a day.', sim: only([bill('Reserved and idle', '23 hours a day', 'warn')]) },
+        { id: 'lite', label: 'Switch to Flash-Lite', consequence: 'Cheaper answers, the same busy region.', sim: only([bill('429s at 8 pm', '510', 'bad')]) },
+      ],
+      correct: 'global', why: 'The global endpoint serves from any region with capacity, for fewer 429 errors and higher availability. With no residency rule, it costs nothing to use.' },
+    { id: 'cost-eu', from: 'risk', report: 'Care\'s EU clinics see the same 429 errors at 8 pm. Patient messages must be processed inside the EU. Where do they go?',
+      ask: 'What stops the refusals?',
+      before: only([text('error log, 20:00', [{ v: '429 RESOURCE_EXHAUSTED x 310', tone: 'bad' }, { k: 'region', v: 'europe-west4' }, { k: 'residency rule', v: 'EU only', tone: 'warn' }])]),
+      options: [
+        { id: 'global', label: 'Send requests to the global endpoint', consequence: 'Refusals fall, and some patient messages are processed in the US.', sim: only([bill('Messages outside the EU', '1 in 4', 'bad')]) },
+        { id: 'eumulti', label: 'Send requests to the EU multi-region endpoint', consequence: 'Requests spread across EU regions with room. Refusals fall, and every message stays inside the EU.', sim: only([tiles(tile('429s at 8 pm', '12', 'good'), tile('Messages outside the EU', '0', 'good'))]) },
+        { id: 'batch', label: 'Queue the 8 pm messages into a batch job', consequence: 'Patients wait hours for a reply.', sim: only([bill('Reply arrives', 'within 24 h', 'bad')]) },
+      ],
+      correct: 'eumulti', why: 'The global endpoint is the usual fix for 429s, but it does not meet data residency. The EU multi-region endpoint spreads load and keeps processing inside the EU.' },
+    { id: 'cost-steady', from: 'speed', report: 'Bank\'s dispute assistant runs at a steady 40 requests a second, 8 am to 8 pm, and the contract with 3,000 agents promises an answer every time.',
+      ask: 'How is the capacity made certain?',
+      before: only([curve('requests a second', 'hour', 'requests', [{ name: 'disputes', pts: [0, 40, 41, 40, 39, 40, 41, 40, 0] }], 'A flat 40 a second all working day.'), bill('Refused last month', '0.4 in 100', 'bad', '0')]),
+      options: [
+        { id: 'pt', label: 'Provisioned Throughput for 40 a second', consequence: 'A fixed fee reserves the capacity. No refusals in a month.', sim: only([bill('Refused', '0 in 100', 'good', '0')]) },
+        { id: 'global', label: 'Move every request to the global endpoint', consequence: 'Fewer refusals, none promised. 0.05 in 100 still fail.', sim: only([bill('Refused', '0.05 in 100', 'warn', '0')]) },
+        { id: 'cache', label: 'Context caching on the dispute instructions', consequence: 'Cheaper requests, the same shared capacity.', sim: only([bill('Refused', '0.4 in 100', 'bad', '0')]) },
+      ],
+      correct: 'pt', why: 'A steady load with a promise to keep is what Provisioned Throughput is for: a fixed fee, a reserved rate, a predictable experience.' },
+    { id: 'cost-long', from: 'cost', report: 'Play\'s assistant writes 900 token replies. Players read the first two lines. Each reply token is billed. Half a cent a reply; the chat earns a fifth of a cent.',
+      ask: 'What cuts the reply bill?',
+      before: only([text('a reply', [{ k: 'tokens', v: '900', tone: 'warn' }, { k: 'read by players', v: 'first 2 lines' }])]),
+      options: [
+        { id: 'cache', label: 'Cache the replies with context caching', consequence: 'Each reply is new, so nothing repeats to cache.', sim: only([bill('A reply', '0.5 cents', 'bad')]) },
+        { id: 'short', label: 'Ask for two sentences; cap max output tokens', consequence: 'Replies average 70 tokens. Players read the same two lines.', sim: only([bill('A reply', '0.05 cents', 'good')]) },
+        { id: 'pt', label: 'Provisioned Throughput for the reply traffic', consequence: 'A fixed fee for the same 900 tokens.', sim: only([bill('A reply', '0.5 cents', 'bad')]) },
+      ],
+      correct: 'short', why: 'Tokens nobody reads are still billed and still take time to write. Ask for less, and cap the length.' },
+  ],
+  clue: {
+    scenario: 'Each of [[count]] questions is sent with [[prefix]] first. Shoppers [[wait]] for every reply. Answers are [[right]]. The pages [[change]].',
+    phrases: [
+      { id: 'prefix', text: 'the same 30,000 tokens of help pages', owner: 'cost', why: 'A long start that repeats: cache it and pay a tenth for it.' },
+      { id: 'wait', text: 'wait in the chat', owner: 'speed', why: 'Someone waits, so batch inference is out.' },
+      { id: 'count', text: '6,000', owner: null, why: 'Volume sets the size of the bill, not which lever cuts it.' },
+      { id: 'right', text: 'right 94 times in 100', owner: null, why: 'Quality is fine; nothing here needs a bigger model.' },
+      { id: 'change', text: 'change monthly', owner: null, why: 'A cache is simply rebuilt when the pages change.' },
+    ],
+    verdict: 'Context caching on the help pages: 0.6 cents an answer, still live.',
+  },
+};
+
+// ---------- Launch: Market's returns model, from blank ----------
+
+// Game prices: monthly, scaled for Tycho Market. Real prices depend on volume and region.
+// Share of flags that are real, at the cutoff that catches 72 in 100 returns, by model and features.
+const REAL_AT_72: Record<string, number> = { 'logreg/transform': 31, 'logreg/raw': 24, 'logreg/ids': 12, 'trees/transform': 38, 'trees/raw': 33, 'trees/ids': 13, automl: 40 };
+const CAUGHT_AT_HALF: Record<string, number> = { logreg: 34, trees: 41, automl: 44 };
+
+/** Caught in 100 and real flags in 100 for a design that flags orders. */
+function flagRates(p: Picks): { caught: number; real: number } {
+  const key = p.model === 'automl' ? 'automl' : `${p.model}/${p.feat}`;
+  const r = REAL_AT_72[key] ?? 0;
+  if (p.cut === 'half') return { caught: CAUGHT_AT_HALF[p.model!] ?? 34, real: Math.min(70, r * 2) };
+  if (p.cut === 'low') return { caught: 95, real: 7 };
+  if (p.cut === 'weights') return { caught: 83, real: r - 10 };
+  return { caught: 72, real: r };
+}
+
+
+const launch: LaunchSpec = {
+  brief: 'Market takes 40,000 orders a day, and about 4 in 100 come back as returns at $11 each. The warehouse packs each order 2 hours after it is placed. A $1 call to the shopper before packing stops 1 return in 3. Two years of orders, with the answer, sit in BigQuery, and the shop writes each new order there as a raw row. Mirae will judge the model on 10,000 held back orders.',
+  checks: {
+    job: 'Asked: flag each new order that is likely to come back.',
+    quality: 'At least 70 of every 100 returns caught on held back orders, and at least 30 of every 100 flags real. Where did those numbers come from?',
+    speed: 'The flag lands before the warehouse packs the order. 300 packers start at 6 am.',
+    cost: 'Under $500 a month. A return costs Market $11; a $1 call stops 1 in 3.',
+  },
+  budget: 500,
+  oneOff: false,
+  // Option order is fixed so the canvas does not jump, and set so no position is a winning habit.
+  columns: [
+    { key: 'model', title: 'What the model answers', options: [
+      { id: 'linreg', name: 'Linear regression on returns per day, BigQuery ML', short: 'Linear regression', desc: 'Predicts how many orders come back tomorrow.', cost: 30, managed: 1, care: 1 },
+      { id: 'logreg', name: 'Logistic regression on returned, BigQuery ML', short: 'Logistic regression', desc: 'A chance of return for each order.', cost: 40, managed: 1, care: 2 },
+      { id: 'kmeans', name: 'k-means on shoppers, BigQuery ML', short: 'k-means', desc: 'Groups shoppers who look alike.', cost: 25, managed: 1, care: 0 },
+      { id: 'trees', name: 'Boosted tree classifier on returned, BigQuery ML', short: 'Boosted trees', desc: 'A chance of return for each order, from many small trees.', cost: 120, managed: 1, care: 2 },
+      { id: 'automl', name: 'AutoML tabular classification on Agent Platform', short: 'AutoML', desc: 'Trains and tunes many models on the orders table for you.', cost: 900, managed: 3, care: 3 } ] },
+    { key: 'feat', title: 'Features', options: [
+      { id: 'query', name: 'Bands and scaling in the training query', short: 'Training query', desc: 'Price bands and scaled returns, written where the model is trained.', cost: 20, managed: 1, care: 1 },
+      { id: 'transform', name: 'Bands and scaling in a TRANSFORM clause', short: 'TRANSFORM', desc: 'The same steps, saved with the model.', cost: 10, managed: 2, care: 3 },
+      { id: 'ids', name: 'Every column, order and shopper IDs included', short: 'All columns', desc: 'Nothing left out; BigQuery ML preprocesses the rest.', cost: 0, managed: 1, care: 0 },
+      { id: 'raw', name: 'Raw columns, IDs left out', short: 'Raw, no IDs', desc: 'BigQuery ML scales and encodes them itself.', cost: 0, managed: 2, care: 2 } ] },
+    { key: 'cut', title: 'When the model says yes', options: [
+      { id: 'half', name: 'The default cutoff, 0.5', short: 'Cutoff 0.5', desc: 'Says yes when the chance of return is above one half.', cost: 0, managed: 2, care: 1 },
+      { id: 'curve', name: 'Cutoff read off ML.ROC_CURVE: the highest that catches 72 in 100', short: 'Cutoff from the curve', desc: 'Chosen on held back orders.', cost: 0, managed: 1, care: 2 },
+      { id: 'low', name: 'Cutoff 0.1: flag anything doubtful', short: 'Cutoff 0.1', desc: 'Almost no return slips through.', cost: 0, managed: 1, care: 3 },
+      { id: 'weights', name: 'Class weights in training, cutoff 0.5', short: 'Class weights', desc: 'Returns count 24 times as much while training.', cost: 0, managed: 2, care: 2 } ] },
+    { key: 'score', title: 'When new orders are scored', options: [
+      { id: 'nightly', name: 'Scheduled scoring at 2 am', short: 'Nightly', desc: 'Every order of the day, once, at night.', cost: 15, managed: 2, care: 0 },
+      { id: 'quarter', name: 'Scheduled scoring every 15 minutes', short: 'Every 15 minutes', desc: 'The orders that arrived since the last run.', cost: 60, managed: 2, care: 2 },
+      { id: 'each', name: 'One prediction query per order, as it lands', short: 'Per order', desc: 'About 2 seconds after each order.', cost: 400, managed: 1, care: 3 },
+      { id: 'weekly', name: 'Scheduled scoring each Monday', short: 'Weekly', desc: 'A score column for the week\'s report.', cost: 5, managed: 2, care: 0 } ] },
+  ],
+  unused(p: Picks) {
+    if (p.model === 'automl') return ['feat'];
+    if (p.model === 'linreg' || p.model === 'kmeans') return ['cut'];
+    return [];
+  },
+  judge(p: Picks): Verdict {
+    const off = new Set(launch.unused(p));
+    const cost = (k: string) => (off.has(k) ? 0 : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0);
+    const bill = launch.columns.reduce((s, c) => s + cost(c.key), 0);
+    let job: Mark = { ok: true, why: 'Each new order gets a yes or no.' };
+    if (p.model === 'linreg') job = { ok: false, why: 'It says 1,640 returns next week. It cannot say which orders.' };
+    else if (p.model === 'kmeans') job = { ok: false, why: 'It puts shoppers into five groups. No order is flagged.' };
+    else if (p.model !== 'automl' && p.feat === 'query') job = { ok: false, why: 'ML.PREDICT stops at 6:00: Unrecognized name: price_band. Raw orders never carried it.' };
+    let quality: Mark;
+    if (!job.ok) quality = { ok: false, why: 'No order is flagged, so no return is caught.' };
+    else {
+      const { caught, real } = flagRates(p);
+      const ok = caught >= 70 && real >= 30;
+      const ids = p.model !== 'automl' && p.feat === 'ids';
+      quality = { ok, why: ok
+        ? `Caught ${caught} of 100 returns on held back orders; ${real} of every 100 flags real.`
+        : ids ? `Caught ${caught} of 100, but only ${real} of 100 flags real. The model learned order numbers by heart.`
+          : caught < 70 ? `Caught ${caught} of 100 returns. The rest ship unflagged.`
+            : `Caught ${caught} of 100, but only ${real} of 100 flags real. The calls cost more than they save.` };
+    }
+    let speed: Mark;
+    let lane = 'flags';
+    if (!job.ok) { speed = { ok: false, why: 'No flag reaches the warehouse at all.' }; lane = 'none'; }
+    else if (p.score === 'nightly') { speed = { ok: false, why: 'An order placed at 9 am is packed by 11. The 2 am run flags it after it ships.' }; lane = 'late'; }
+    else if (p.score === 'weekly') { speed = { ok: false, why: 'Monday\'s scores arrive days after the parcels left.' }; lane = 'late'; }
+    else speed = { ok: true, why: p.score === 'each' ? 'Each order is flagged 2 seconds after it lands, long before packing.' : 'Each order is flagged within 15 minutes, well before packing at 2 hours.' };
+    return { bill, marks: { job, quality, speed }, lane };
+  },
+  kicker: 'Model 1 of 6 · Tycho Market',
+  twist: 'a model that always says no is 96 percent right',
+  diagramLabel: "Tycho Market's returns model. Dashed parts are not built yet.",
+  sim(p: Picks, v: Verdict | null): Sim {
+    const off = new Set(launch.unused(p));
+    const opt = (k: string) => (off.has(k) ? undefined : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k]));
+    const tone = (o: 'job' | 'quality' | 'speed'): Tone | undefined => (v ? (v.marks[o]?.ok ? 'good' : 'bad') : undefined);
+    const m = opt('model'), f = opt('feat'), c = opt('cut'), s = opt('score');
+    const nodes = [
+      n('bq', 'Orders in BigQuery', '40,000 a day'),
+      off.has('feat') ? n('feat', 'Features', 'AutoML builds its own', 'idle') : n('feat', f?.short ?? 'Features', f ? `$${f.cost} a month` : 'not built', tone('job'), !f),
+      n('model', m?.short ?? 'Model', m ? `$${m.cost} a month` : 'not built', tone('job'), !m),
+      off.has('cut') ? n('cut', 'No cutoff', 'not a yes or no model', 'idle') : n('cut', c?.short ?? 'Cutoff', c ? 'yes or no' : 'not built', tone('quality'), !c),
+      n('score', s?.short ?? 'Scoring', s ? `$${s.cost} a month` : 'not built', tone('speed'), !s),
+      n('wh', 'Warehouse', 'packs at 2 hours'),
+    ];
+    const flow = v ? 2 : 0;
+    let art;
+    if (v) {
+      const r = v.marks.job?.ok ? flagRates(p) : null;
+      art = [tiles(
+        tile('Returns caught', r ? `${r.caught} in 100` : 'none', tone('quality'), '70 or more'),
+        tile('Flags real', r ? `${r.real} in 100` : 'none', tone('quality'), '30 or more'),
+        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', 'under $500'))];
+    }
+    return {
+      nodes,
+      edges: [
+        e('bq', 'feat', flow, tone('job') ?? 'idle'),
+        e('feat', 'model', flow, tone('job') ?? 'idle'),
+        e('model', 'cut', flow, tone('quality') ?? 'idle'),
+        e('cut', 'score', flow, tone('quality') ?? 'idle'),
+        e('score', 'wh', flow, tone('speed') ?? 'idle', 'flags'),
+      ],
+      log: v ? (v.marks.job?.ok && v.marks.speed?.ok ? 'Every new order is flagged before it is packed.' : 'Parcels leave the warehouse unflagged.') : undefined,
+      art,
+    };
+  },
+  laneAxis: 'whether the warehouse gets a flag before packing',
+  lanes: [
+    { id: 'flags', label: 'Flagged before packing', test: v => v.lane === 'flags' },
+    { id: 'late', label: 'Flagged after it ships', test: v => v.lane === 'late' },
+    { id: 'none', label: 'No order flagged', test: v => v.lane === 'none' },
+  ],
+  outcome: v => (v.marks.job?.ok && v.marks.speed?.ok && v.marks.quality?.ok ? 'Returns are caught before packing, and the calls pay for themselves.' : 'Returns ship unflagged, or the calls cost more than they save.'),
+  share: {
+    headline: ['I launched a returns model', 'that flags orders before packing'],
+    sub: ['4 orders in 100 come back,', 'so 96 percent right meant nothing.'],
+    parts: ['BigQuery ML', 'TRANSFORM clause', 'ML.ROC_CURVE'],
+    post: 'I launched a returns model in a study game about machine learning: 40,000 orders a day, 4 in 100 come back, and the cutoff set by what a miss and a false alarm each cost.',
+  },
+  cheapHint(p) {
+    const tips: string[] = [];
+    if (p.model === 'trees') tips.push('Boosted trees cost $80 more than logistic regression, for more real flags than the brief asks.');
+    if (p.score === 'each') tips.push('A query per order costs $340 more than scoring every 15 minutes, and packing waits 2 hours either way.');
+    return tips.length ? tips.join(' ') : null;
+  },
+};
+
+// ---------- Peaks: each level ends with the part it built under load ----------
+
+const peaks: Record<string, Level['peak']> = {
+  'lowcode-1': {
+    by: 'job', title: 'Monday, 6 am',
+    text: 'CREATE MODEL ran for 4 minutes on 2 million orders. Monday\'s first 40,000 orders each carry a chance of coming back.',
+    sim: only([table('Monday\'s orders, scored', ['order', 'price', 'size', 'chance of return'], [['90001', '$129', 'S', 0.47], ['90002', '$22', 'M', 0.02], ['90003', '$64', 'L', 0.11]], { label: 3, rowTones: ['warn', null, null] })]),
+  },
+  'lowcode-2': {
+    by: 'quality', title: 'Tuesday packing',
+    text: '3,716 of 40,000 orders flagged before packing; 1,152 were real returns. The calls stopped 384 of them: $4,224 saved for $3,716 in calls.',
+    sim: only([grid('Tuesday, 40,000 orders, 1,600 returns', 'return', 'kept', [1152, 448, 2564, 35836], ['good', undefined, undefined, undefined]), tiles(tile('Saved', '$4,224', 'good'), tile('Calls', '$3,716'))]),
+  },
+  'lowcode-3': {
+    by: 'ops', title: 'Wednesday, 06:00',
+    text: '3,412 raw orders go into ML.PREDICT. The bands and scaling apply themselves, with training\'s cut points. No errors.',
+    sim: only([text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns_v2, TABLE market.orders_today)' }, { k: 'rows in', v: '3,412' }, { k: 'rows scored', v: '3,412', tone: 'good' }, { k: 'errors', v: '0', tone: 'good' }])]),
+  },
+  'lowcode-4': {
+    by: 'job', title: 'Thursday morning',
+    text: '1,140 return photos sorted in an hour, 91 in 100 right on held back photos. Staff look only at the photos the model is unsure of.',
+    sim: only([table('Thursday, 9 to 10 am', ['reason', 'photos'], [['fine to resell', 612], ['stain', 248], ['torn seam', 174], ['unsure, to staff', 106]], { rowTones: [null, null, null, 'warn'] })]),
+  },
+  'lowcode-5': {
+    by: 'speed', title: 'Friday, 9 am',
+    text: 'The assistant opens to 6,000 questions. 94 in 100 answers match the help pages, and the March return rule shows up the day it changed.',
+    sim: only([text('grounded reply', [{ k: 'prompt', v: ASK }, { k: 'reply', v: '14 days, only if the seal is unbroken.', tone: 'good' }, { k: 'source', v: 'help page 12', tone: 'good' }]), bill('Answers matching the pages', '94 in 100', 'good')]),
+  },
+  'lowcode-6': {
+    by: 'cost', title: 'The first full week',
+    text: '42,000 answers. The help pages come from the cache at a tenth of the price: 0.6 cents an answer, first words in 1.1 seconds.',
+    sim: only([tiles(tile('Cost per answer', '0.6 cents', 'good', 'under 3 cents'), tile('First words after', '1.1 s', 'good'), tile('Week\'s bill', '$252'))]),
+  },
+};
+
+const levels: Level[] = [
+  { id: 'lowcode-1', title: 'Which orders come back', hook: 'Asked: tell us which orders will come back, before the warehouse packs them.', hookBy: 'job', symptom: 'A question that is not yet a model', idea: modelType, peak: peaks['lowcode-1'],
+    after: { by: 'job', text: 'Asked: which orders come back. Each new order now carries a chance of return. Coat sales have their own forecast.' } },
+  { id: 'lowcode-2', title: 'Ninety six percent', hook: '96 percent right on 10,000 held back orders, and 264 of 400 returns missed. How are both true?', hookBy: 'quality', symptom: '96 percent right, most returns missed', idea: threshold, peak: peaks['lowcode-2'],
+    after: { by: 'quality', text: '72 in 100 caught at a cutoff of 0.25, and 31 in 100 calls real. Same held back orders. Would 0.27 be better? One more run.' } },
+  { id: 'lowcode-3', title: 'Missing at six', hook: 'ml.predict market.returns 06:00: Unrecognized name: price_band. 3,400 orders unscored.', hookBy: 'ops', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
+    after: { by: 'ops', text: 'ml.predict market.returns_v2 06:00: 3,412 rows in, 3,412 scored. Bands from TRANSFORM.' } },
+  { id: 'lowcode-4', title: 'Torn seam or wrong size', hook: 'Asked: sort the photos of returned items, so refunds go out in a day, not a week.', hookBy: 'job', symptom: '8,000 return photos a week, sorted by hand', idea: automlOrApi, peak: peaks['lowcode-4'],
+    after: { by: 'job', text: 'Asked: sort return photos. 8,000 a week now sort into Market\'s own four reasons; refunds go out the next day.' } },
+  { id: 'lowcode-5', title: 'The assistant', hook: 'Market\'s support chat gets 6,000 questions a day. I told them an assistant answers by Friday. That is four days.', hookBy: 'speed', symptom: 'An assistant that invents return rules', idea: pickGemini, peak: peaks['lowcode-5'],
+    after: { by: 'speed', text: 'The assistant answers 6,000 questions a day from Market\'s own pages. Live Friday. Play wants one by the end of the month; I said yes.' } },
+  { id: 'lowcode-6', title: 'Four cents an answer', hook: '4 cents an answer. Each chat it handles saves Market 3 cents of support time.', hookBy: 'cost', symptom: 'Each answer costs more than it saves', idea: geminiCost, peak: peaks['lowcode-6'],
+    after: { by: 'cost', text: '0.6 cents an answer; each one saves Market 3 cents. The assistant pays for itself now.' } },
+];
+
+// ---------- Change orders: one fact changes after the launch passes ----------
+
+const changes: ChangeOrder[] = [
+  { id: 'fastpack', by: 'speed', text: 'Market\'s new warehouse packs each order 5 minutes after it is placed.',
+    dropTips: ['A query per order costs $340 more than scoring every 15 minutes, and packing waits 2 hours either way.'],
+    brief: [['The warehouse packs each order 2 hours after it is placed.', 'The new warehouse packs each order 5 minutes after it is placed.']],
+    checks: { speed: 'The flag lands before the order is packed, 5 minutes after it is placed. 300 packers, no waiting.' },
+    judge(p, v) {
+      if (!v.marks.speed?.ok) return v;
+      if (p.score === 'quarter') return { ...v, marks: { ...v.marks, speed: { ok: false, why: 'A run every 15 minutes: two orders in three are packed before their run.' } }, lane: 'late' };
+      return { ...v, marks: { ...v.marks, speed: { ok: true, why: 'Each order is flagged 2 seconds after it lands, minutes before packing.' } } };
+    } },
+  { id: 'calls', by: 'quality', text: 'The call team shrinks from 12 people to 8. Mirae\'s bar for real flags rises to 35 in 100.',
+    dropTips: ['Boosted trees cost $80 more than logistic regression, for more real flags than the brief asks.'],
+    brief: [['A $1 call to the shopper before packing stops 1 return in 3.', 'A $1 call to the shopper before packing stops 1 return in 3, and the call team can make only 3,300 calls a day.']],
+    checks: { quality: 'At least 70 of every 100 returns caught on held back orders, and at least 35 of every 100 flags real. Measured on which orders?' },
+    judge(p, v) {
+      if (!v.marks.quality?.ok) return v;
+      const { caught, real } = flagRates(p);
+      if (real < 35) return { ...v, marks: { ...v.marks, quality: { ok: false, why: `Only ${real} of 100 flags real: more calls than 8 people can make.` } } };
+      return { ...v, marks: { ...v.marks, quality: { ok: true, why: `Caught ${caught} of 100, with ${real} of every 100 flags real.` } } };
+    } },
+];
+
+// ---------- Tycho Market's systems, one diagram per lane ----------
+
+function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[] {
+  const has = (id: string) => done.includes(id);
+  const [l1, l2, l3, l4, l5, l6] = [1, 2, 3, 4, 5, 6].map(i => has(`lowcode-${i}`));
+  const at = (ok: boolean): Tone | undefined => (ok ? 'good' : undefined);
+  const returnsModel: Sim = {
+    nodes: [
+      n('bq', 'Orders in BigQuery', '40,000 a day'),
+      n('tf', 'TRANSFORM', l3 ? 'bands and scaling' : 'not built', at(l3), !l3),
+      n('m', 'Returns model', l1 ? 'BigQuery ML, classification' : 'not built', at(l1), !l1),
+      n('cut', 'Cutoff', l2 ? '0.25, from ML.ROC_CURVE' : 'not built', at(l2), !l2),
+      n('wh', 'Warehouse', 'flags before packing'),
+    ],
+    edges: [
+      e('bq', 'tf', l3 ? 2 : 0, l3 ? 'good' : 'idle'),
+      e('tf', 'm', l1 && l3 ? 2 : 0, l1 && l3 ? 'good' : 'idle'),
+      e('m', 'cut', l1 && l2 ? 2 : 0, l1 && l2 ? 'good' : 'idle'),
+      e('cut', 'wh', l2 ? 2 : 0, l2 ? 'good' : 'idle', 'flags'),
+    ],
+  };
+  const support: Sim = {
+    nodes: [
+      n('photos', 'Return photos', '8,000 a week'),
+      n('automl', 'AutoML image model', l4 ? 'Market\'s 4 reasons' : 'not built', at(l4), !l4),
+      n('chat', 'Support chat', '6,000 questions a day'),
+      n('gem', 'Gemini Flash', l5 ? 'grounded on 40 pages' : 'not built', at(l5), !l5),
+      n('cache', 'Context cache', l6 ? 'help pages, a tenth the price' : 'not built', at(l6), !l6),
+    ],
+    edges: [
+      e('photos', 'automl', l4 ? 2 : 0, l4 ? 'good' : 'idle'),
+      e('chat', 'gem', l5 ? 2 : 0, l5 ? 'good' : 'idle'),
+      e('cache', 'gem', l5 && l6 ? 2 : 0, l5 && l6 ? 'good' : 'idle', 'help pages'),
+    ],
+  };
+  return [{ title: 'Market returns model', sim: returnsModel }, { title: 'Market support and returns desk', sim: support }];
+}
+
+export const lowcode: Unit = {
+  id: 'lowcode',
+  number: 1,
+  title: 'First models',
+  subtitle: 'low code AI',
+  section: 'Section 1',
+  course: 'Professional Machine Learning Engineer',
+  levels,
+  launch,
+  changes,
+  launchLine: 'A return costs Market $11. A call that stops one costs $1. The model may cost $500 a month. Build it.',
+  launchBy: 'cost',
+  cloud,
+};

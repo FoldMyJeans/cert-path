@@ -10,6 +10,6 @@ Playtest artifact: published from `dist/pmle/` as "Tycho ML engineer playtest". 
 - Council and design doc (`docs/design.md`): Kepler, thirteen weeks, six models; the turn at the end of unit 3; two numbers that should agree.
 - Engine: five owner checks (job, quality, speed, cost, risk) with cost computed from bill and budget; ML artefacts (table with a label column, curves, tiles, histograms, confusion grid, text).
 - Tour "How a model learns" with computed counts pinned by `tour.test.ts`.
-- Coverage map of all 14 objectives and 47 bullets of the June 1, 2026 guide; a test fails on a gap. Facts table with sources and check dates; a test fails on rows older than 180 days.
+- Coverage map of all 14 objectives and 52 bullets of the June 1, 2026 guide; a test fails on a gap. Facts table with sources and check dates; a test fails on rows older than 180 days.
 - Save download and load in Settings, for playing on two computers.
 - SkillCertPro: topic and trap map only, no question text. Set 22 is held back unread for the final mock test.

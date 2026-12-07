@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCloud } from '../../../../shared/cloud/react';
-import { cloud } from './cloud';
+import { cloud } from './cloudSave';
 
 const dotText: Record<string, string> = { syncing: 'Saving', synced: 'Saved to your account', offline: 'Offline, saved on this device', error: 'Not saved to your account', 'signing-in': 'Signing in' };
 
