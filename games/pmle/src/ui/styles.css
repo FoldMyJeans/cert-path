@@ -382,3 +382,11 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 @media (max-width: 640px) { .swipehint { display: block; } }
 .dotfocus:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .check .lastwhy { color: var(--muted); border-left: 3px solid var(--line-strong); padding-left: 8px; margin-top: 4px; }
+.howit { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+.howsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; counter-reset: how; }
+.howsteps li { counter-increment: how; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 22px; color: var(--body); }
+.howsteps li b { font-size: 17px; color: var(--ink); }
+.howsteps li b::before { content: counter(how) '  '; color: var(--blue-text); font-weight: 800; }
+.howgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.howlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.howlist li { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }

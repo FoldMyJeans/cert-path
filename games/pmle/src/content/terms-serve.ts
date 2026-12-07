@@ -34,4 +34,7 @@ export const termsServe: Record<string, [string, string]> = {
   'RunInference': ['The Apache Beam step that runs a model on each event inside a Dataflow pipeline.', 'serve-1'],
   'Bigtable': ['Google Cloud\'s database for very large tables, read one row at a time by its key.', 'serve-5'],
   'enrichment transform': ['A Dataflow step that adds stored data to each event by looking up its key.', 'serve-5'],
+  'VPC Service Controls': ['A perimeter around Google Cloud projects. Calls from outside are refused, even with a valid key, and data cannot be copied out.', 'serve-6'],
+  'perimeter': ['In VPC Service Controls, the boundary around the projects and services it protects.', 'serve-6'],
+  'VPC Network Peering': ['An older way to make a private endpoint, by joining two networks. It has no traffic split and no request logs.', 'serve-6'],
 };

@@ -105,6 +105,13 @@ export const incidentCoverage: Record<string, string[]> = {
   'fine-tune-fewshot': ['1.2c'], 'fine-tune-temp': ['1.2c'], 'fine-tune-vectors': ['1.2c'],
   'online-stream': ['4.1a', '2.1b'], 'feat-stream': ['4.2a', '4.1e'], 'prep-tft': ['5.1c', '2.1b'],
   'skew-drift-logs': ['6.2a'], 'concept-drift-join': ['6.2a', '6.2b'],
+  // Round 2 gaps: notebooks, industry APIs, endpoints, tf.distribute, agent evaluation, RAG chunks, few shot, streaming.
+  'notebook-schedule': ['2.2a', '2.2b'], 'notebook-git': ['2.2a'], 'notebook-component': ['2.2b', '5.1b'],
+  'api-sentiment': ['1.2b'], 'api-speech': ['1.2b'], 'api-invoice': ['1.2b'], 'api-glossary': ['1.2b'],
+  'scale-vpcsc': ['4.2b', '6.1a'], 'scale-two': ['4.2b', '6.1a'], 'scale-peering': ['4.2b', '4.1d'],
+  'distributed-mirrored': ['3.3b', '3.2c'], 'distributed-multiworker': ['3.3b', '3.2c'], 'distributed-tpu': ['3.3b', '3.3a'],
+  'genai-eval-trajectory': ['6.2c', '2.3b'], 'genai-eval-tooluse': ['6.2c', '2.3b'],
+  'gemini-chunks': ['1.2c'], 'fine-tune-varied': ['1.2c'], 'cost-stream': ['1.2d'],
 };
 
 export const objectives = (): string[] => guide.flatMap(g => Object.keys(g.objectives));

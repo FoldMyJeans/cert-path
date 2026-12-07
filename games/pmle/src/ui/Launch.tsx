@@ -83,7 +83,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const spec = useMemo(() => (change ? withChange(unit.launch, change) : unit.launch), [unit, change]);
   const { reduced, announce } = useMotion();
   const sp = useMemo(() => space(spec), [spec]);
-  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, start?.[c.key] ?? null])));
+  // The design this screen opened with. Fixed at mount: a launch updates the best design, and that must not move the baseline.
+  const [origin] = useState(start);
+  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, origin?.[c.key] ?? null])));
   const [active, setActive] = useState<string>(spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
   // The last verdict stays beside each owner while the player changes parts, so nobody fixes from memory.
@@ -231,7 +233,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
               </details>
-              <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
+              <p className="small" style={{ margin: 0 }}>{origin ? `You changed ${swaps(spec, origin, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
               {result.hint && !result.par && (hintFor === result
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}

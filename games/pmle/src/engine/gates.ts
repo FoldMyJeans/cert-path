@@ -49,7 +49,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
             expect(v.options.length, v.id).toBe(4);
             expect(v.also, v.id).not.toBe(v.correct);
             expect(v.options.some(o => o.id === v.also), v.id).toBe(true);
-            expect(v.ask, v.id).toMatch(/two/i);
+            expect(v.ask, v.id).toMatch(/\btwo\b/i);
           }
         }
       }

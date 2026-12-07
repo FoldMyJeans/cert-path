@@ -540,7 +540,7 @@ const genaiEval: Idea = {
   id: 'genai-eval',
   idea: 'Judge a generative change on real questions before it ships: model-based metrics with an LLM judge check grounding and safety and compare old and new side by side; word overlap needs one right text and misses meaning.',
   runnerUp: 'ROUGE against reference answers',
-  facts: ['F23', 'F24', 'F10'],
+  facts: ['F23', 'F24', 'F10', 'F28'],
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',
   attempt: {
     key: 'genai-eval-f',
@@ -608,6 +608,24 @@ const genaiEval: Idea = {
         { id: 'computed', label: 'ROUGE against the missed dose page', consequence: 'High overlap with the page. The yes passes again.', sim: only([tiles(tile('Dose answers caught', '0', 'bad'))]) },
       ],
       correct: 'safety', why: 'Grounding asks whether a reply matches the source; safety asks whether it should be said at all. The managed safety metric includes medical advice.' },
+    { id: 'genai-eval-trajectory', from: 'risk', report: 'Care\'s refill agent handles 200 test requests. Graded on its final reply it scores 0.95, and Oskar wants it live on Monday. For each request a pharmacist has written down the tool calls they would make, in order.',
+      ask: 'What do you measure before Monday?',
+      before: only([table('request 88, tool calls', ['step', 'pharmacist', 'agent'], [[1, 'check_prescription', 'check_stock'], [2, 'check_stock', 'book_refill'], [3, 'book_refill', 'check_prescription']], { rowTones: ['bad', 'bad', 'bad'] }), tiles(tile('Final reply score', '0.95'))]),
+      options: [
+        { id: 'final', label: 'Final response evaluation on 1,000 requests instead of 200', consequence: '0.95 again. A refill booked before the prescription check still ends in a polite, correct reply.', sim: only([tiles(tile('Refills booked before the check', 'not measured', 'bad'))]) },
+        { id: 'anyorder', label: 'Trajectory any order match: were all three tools called?', consequence: '1.0 on all 200: every request calls all three tools. The refills booked before the check pass too.', sim: only([tiles(tile('Any order match', '1.0', 'warn'), tile('Early bookings caught', '0 of 38', 'bad'))]) },
+        { id: 'inorder', label: 'Trajectory in order match against the pharmacist\'s calls', consequence: '38 of 200 requests book the refill before the prescription check: in order match 0.81. The agent waits for a prompt fix; the rerun reads 0.99, and it ships on Tuesday.', sim: only([tiles(tile('In order match', '0.81', 'bad', '0.99 or more'), tile('After the fix', '0.99', 'good', '0.99 or more'))]) },
+      ],
+      correct: 'inorder', why: 'An agent can reach the right reply by the wrong path. Trajectory evaluation scores the tool calls it made against a reference; in order match fails a booking that comes before the check, and any order match does not. Score the final reply and the path.' },
+    { id: 'genai-eval-tooluse', from: 'ops', report: 'Market\'s returns agent must look up the refund rule with get_policy before it answers any refund question. There are 500 logged refund questions and no reference tool calls for any of them. Tobi wants a number today, not in two weeks.',
+      ask: 'How do you score it?',
+      before: only([tiles(tile('Logged refund questions', '500'), tile('Reference tool calls', '0', 'warn'), tile('Answers that sound sure', 'all'))]),
+      options: [
+        { id: 'exact', label: 'Trajectory exact match against reference tool calls', consequence: 'Each of the 500 questions first needs a written reference: about two staff weeks before the first score.', sim: only([tiles(tile('Days to a number', '10', 'bad'))]) },
+        { id: 'single', label: 'Single tool use: did the agent call get_policy at all?', consequence: 'It needs no reference. 41 of 500 answers never called get_policy, and those hold the made up rules. A number by 3 pm.', sim: only([tiles(tile('Answers without get_policy', '41 of 500', 'bad'), tile('Days to a number', '0', 'good'))]) },
+        { id: 'judge', label: 'An LLM judge rates each final answer from 1 to 5', consequence: '4.4 of 5. A sure, friendly answer that skipped get_policy reads as well as one that did.', sim: only([tiles(tile('Judge score', '4.4 of 5', 'warn'), tile('Skipped lookups found', '0', 'bad'))]) },
+      ],
+      correct: 'single', why: 'When one tool must be used and nothing else is fixed, the single tool use metric checks just that, from the agent\'s own trace, with no reference. Exact and in order match need a written reference path for every question.' },
   ],
   clue: {
     scenario: 'Tycho Bank\'s chat assistant moves from [[old]] to [[new]]. Every answer must come from [[pages]]. There are [[logs]] logged questions and [[refs]].',

@@ -33,4 +33,8 @@ export const termsData: Record<string, [string, string]> = {
   'tf.Transform': ['TensorFlow Transform: preprocessing that passes over all the data, then saves what it computed so serving repeats it exactly.', 'data-3'],
   'MLTransform': ['Dataflow\'s preprocessing step for machine learning. It saves its means and vocabularies as files that serving reads.', 'data-3'],
   'vocabulary': ['The list of every value a column holds, each with the number the model reads in its place.', 'data-3'],
+  'runtime template': ['A saved machine setup in Colab Enterprise. Every runtime made from it gets the same size, network and settings.', 'data-5'],
+  'scheduled notebook run': ['A notebook that Colab Enterprise runs by itself on a clock and saves, finished, to Cloud Storage.', 'data-5'],
+  'GitHub': ['A website that stores code in Git repositories, with a record of every change, who made it and when.', 'data-5'],
+  'Git': ['A tool that keeps every version of your files and who changed what.', 'data-5'],
 };

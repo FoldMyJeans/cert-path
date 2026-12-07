@@ -28,4 +28,7 @@ export const termsMonitor: Record<string, [string, string]> = {
   'request-response logging': ['An endpoint setting that writes a sample of requests and the model\'s replies to a BigQuery table.', 'monitor-1'],
   'container logging': ['The serving container\'s own printed output, sent to Cloud Logging for debugging.', 'monitor-1'],
   'access logging': ['An endpoint log of each request\'s time and latency, not its content.', 'monitor-1'],
+  'trajectory': ['The tool calls an agent made to reach its answer, in the order it made them.', 'monitor-6'],
+  'in order match': ['A trajectory score: 1 when the agent made every reference tool call in the reference order, extra calls allowed.', 'monitor-6'],
+  'single tool use': ['A trajectory score that checks only whether one named tool was called. It needs no reference.', 'monitor-6'],
 };

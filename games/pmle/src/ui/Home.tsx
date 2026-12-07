@@ -8,6 +8,7 @@ import type { PacePlan } from '../engine/exam';
 import { minutesLeft, paceMinutes } from '../engine/oncall';
 import { fmtDay, verdict } from './Exam';
 import { story } from '../content/story';
+import { SECTIONS } from '../engine/record';
 
 export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
   const v = verdict(plan, minutesLeft(s, course), paceMinutes(s, now));
@@ -60,6 +61,42 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           <p className="small" style={{ margin: '10px 6px 0' }}>Every failure in machine learning is two numbers that should agree, and do not. The game teaches you to ask which two, and why.</p>
         </div>
       </section>
+      <HowItWorks course={course} />
     </div>
+  );
+}
+
+/** Below the fold: what one session looks like, what it covers, and how it differs from reading or flashcards. */
+function HowItWorks({ course }: { course: Course }) {
+  const levels = levelsOf(course).length;
+  const cases = course.units.reduce((n, u) => n + u.levels.reduce((m, l) => m + l.idea.incidents.length, 0), 0);
+  const designs = course.units.length;
+  return (
+    <section className="howit stack" aria-labelledby="howit-title" style={{ gap: 28 }}>
+      <h2 className="h2" id="howit-title">How it works</h2>
+      <ol className="howsteps">
+        <li><b>Try it first</b>Each level opens on a broken system and three ways to fix it. You pick before anyone explains, then watch what your pick does.</li>
+        <li><b>Find the clue</b>You mark the phrase in the brief that decided it, and say whose worry it was: quality, speed, cost or risk.</li>
+        <li><b>Launch the whole thing</b>Each unit ends with a build from blank. Your design is scored by the team and ranked against every design that could be built.</li>
+        <li><b>Meet it again on call</b>Ideas come back as new incidents, spaced out by how sure you were, until they hold.</li>
+      </ol>
+      <div className="howgrid">
+        <div className="card stack" style={{ gap: 10 }}>
+          <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>What it covers</h3>
+          <p style={{ margin: 0 }}>All six sections of the exam guide, weighted as the exam weights them: {levels} levels, {designs} launches and {cases} on call cases.</p>
+          <ul className="howlist">{course.units.filter(u => SECTIONS[u.id]).map(u => <li key={u.id}><span>{SECTIONS[u.id].name}</span><span className="small">{SECTIONS[u.id].weight}%</span></li>)}</ul>
+        </div>
+        <div className="card stack" style={{ gap: 10 }}>
+          <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>Why a game, not notes</h3>
+          <p style={{ margin: 0 }}>Reading a page of Google docs feels like learning and fades in a week. Deciding first, being wrong where it is cheap, and meeting the idea again later is what makes it stick.</p>
+          <p style={{ margin: 0 }}>Every answer is a system that runs or breaks, with the number that shows it. The names are Google's current ones, and each fact links to the page it came from.</p>
+        </div>
+        <div className="card stack" style={{ gap: 10 }}>
+          <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>Who it is for</h3>
+          <p style={{ margin: 0 }}>Anyone heading for the Professional Machine Learning Engineer exam, from no machine learning at all. A practice check in the exam's shape and a record by section show where you stand.</p>
+          <p className="small" style={{ margin: 0 }}>Free while it is in playtest. Not affiliated with Google, and not an exam dump: every case is written for this game.</p>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -60,4 +60,10 @@ export const termsTrain: Record<string, [string, string]> = {
   'temperature': ['How random a generative model\'s word picks are. 0 takes the likeliest every time; higher values vary more.', 'train-8'],
   'response schema': ['A list of the fields a reply must have and their types, sent with the request. Gemini\'s reply then follows it.', 'train-8'],
   'JSON': ['A plain text format for data: names and values inside curly braces.', 'train-8'],
+  'Keras': ['TensorFlow\'s high level way to build and train a model, with model.fit doing the training loop.', 'train-7'],
+  'MirroredStrategy': ['TensorFlow\'s data parallel training across the GPUs of one machine: a copy of the model on each.', 'train-7'],
+  'MultiWorkerMirroredStrategy': ['The same data parallel training as MirroredStrategy, across several machines, each with its GPUs.', 'train-7'],
+  'TPUStrategy': ['How TensorFlow code runs on a TPU. Without it the model runs on the host CPU.', 'train-7'],
+  'TF_CONFIG': ['A setting each machine in a TensorFlow training job reads to learn the cluster and its own role. Agent Platform sets it.', 'train-7'],
+  'few-shot examples': ['Sample inputs with the replies you want, placed in the prompt to show the pattern.', 'train-8'],
 };
