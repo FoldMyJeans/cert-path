@@ -40,7 +40,10 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
         <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v >= 1000 ? `${v / 1000}k` : v}</text>
       ))}
       {dots.map((o, i) => (
-        <circle key={i} cx={o.cx} cy={o.cy} r={o.d.all4 && o.d.v.bill === sp.par ? 7 : 5} fill={o.d.all4 ? '#22915A' : o.d.works ? '#8FB4F5' : '#D5DAE1'} />
+        o.d.all4 ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" />
+          // Shape, not only colour: passing designs are solid, working ones hollow, broken ones small.
+          : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2} />
+          : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#9AA1AC" />
       ))}
       <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T} y2={H - B} stroke="#9D2E6B" strokeWidth={1.5} strokeDasharray="4 4" />
       <text x={x(spec.budget) - 6} y={H - B - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="#9D2E6B">Priya's budget</text>
@@ -81,13 +84,20 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const bill = need.reduce((s, k) => s + (spec.columns.find(c => c.key === k)!.options.find(o => o.id === picks[k])?.cost ?? 0), 0);
   const col = spec.columns.find(c => c.key === active)!;
   const unusedActive = !need.includes(active);
+  const optsRef = useRef<HTMLDivElement>(null);
+  const launchRef = useRef<HTMLButtonElement>(null);
 
   const pick = (id: string) => {
     if (result) setResult(null);
     const next = { ...picks, [active]: id };
     setPicks(next);
     const gap = needed(spec, next).find(k => !next[k]);
+    const chosen = col.options.find(o => o.id === id)!;
+    const gapCol = gap ? spec.columns.find(c => c.key === gap) : null;
+    announce(`${col.title}: ${chosen.short}. ${gapCol ? `Next: ${gapCol.title}.` : 'Every part is chosen. Ready to launch.'}`);
     if (gap) setActive(gap);
+    // The clicked option leaves the page when the next column opens, so focus moves on with it.
+    setTimeout(() => (gap ? optsRef.current?.querySelector<HTMLElement>('button') : launchRef.current)?.focus(), 0);
   };
 
   const go = () => {
@@ -182,7 +192,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               })}
             </div>
             {!unusedActive && (
-              <div className="opts" role="group" aria-label={col.title}>
+              <div className="opts" role="group" aria-label={col.title} ref={optsRef}>
                 {col.options.map(o => (
                   <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
                     <span style={{ flex: 1 }}>{o.name}<small>{o.desc}</small></span>
@@ -193,7 +203,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First-month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
-              <button type="button" className="btn btn-primary" disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
+              <button type="button" className="btn btn-primary" ref={launchRef} disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
             </div>
           </div>
 
@@ -224,8 +234,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="chartscroll"><Chart spec={spec} mine={picks} /></div>
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes all four <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
-                <span><Dot c="#8FB4F5" /> works, but over budget or breaks Theo's rule</span>
-                <span><Dot c="#D5DAE1" /> late or broken</span>
+                <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget or breaks Theo's rule</span>
+                <span><Dot c="#9AA1AC" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
               <p className="small" style={{ margin: 0 }}>{start ? `You changed ${swaps(spec, start, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes all four costs less. ' : result.passed === 4 ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}Your score stays your {change ? 'first try' : 'first launch'}{first ? `: ${first.passed} of 4` : ''}{record.bestPassed > (first?.passed ?? 0) ? `. Your best: ${record.bestPassed} of 4` : ''}.</p>

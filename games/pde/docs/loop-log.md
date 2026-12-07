@@ -117,3 +117,14 @@ From the round 1 learning judge (Learning 6, Smoothness 7).
 - After any Try it or incident, "Why not the other 2?" opens to show what each unpicked wrong option would have done. Closed by default; the runner up is still explained in the main panel.
 
 Checked: 121 tests, type check, Ingest 3 played in the browser.
+
+## Loop 15: no keyword matching passes, and the keyboard path (2026-12-06)
+
+Rubric 2 says no keyword matching may pass; round 0 listed accessibility gaps still open.
+- A test runs two keyword bots over all 116 questions: one picks the option sharing the most words with the question, one with the idea itself. They score 25% and 29% against 33% chance; the test fails if either beats chance by 5 points.
+- Launch: each pick is announced ("Work on it: Dataflow batch. Next: Write to BigQuery.") and focus moves to the next column's first option, or to Launch when every part is chosen. Before, focus fell to the page.
+- Path: unit tabs follow the tab pattern: arrow keys, Home and End, one tab stop, a labelled tab panel.
+- Launch chart: shape as well as colour. Passing designs solid, working ones hollow with a blue ring, broken ones small and grey (now 3:1 against white).
+- Quiet buttons have a disabled style.
+
+Checked: 123 tests, type check, launch picks and tab keys in the browser.

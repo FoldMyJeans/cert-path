@@ -117,14 +117,22 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
         </div>
       </div>
       {course.units.length > 1 && (
-        <div className="units" role="tablist" aria-label="Units" ref={tabs}>
+        <div className="units" role="tablist" aria-label="Units" ref={tabs} onKeyDown={ev => {
+          // Arrow keys move between unit tabs and select them, as a tab list should.
+          const i = course.units.findIndex(u => u.id === unit.id), n = course.units.length;
+          const to = ev.key === 'ArrowRight' ? (i + 1) % n : ev.key === 'ArrowLeft' ? (i - 1 + n) % n : ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : -1;
+          if (to < 0) return;
+          ev.preventDefault();
+          setUnitId(course.units[to].id);
+          setTimeout(() => tabs.current?.querySelector<HTMLElement>(`#tab-${course.units[to].id}`)?.focus(), 0);
+        }}>
           {course.units.map((u, k) => {
             const open = unitOpen(s, course, u.id);
             const finished = rec(s, u.id).tries > 0;
             // Change orders open once the launch passes all four; point at the ones not yet at par.
             const waiting = rec(s, u.id).bestPassed === 4 ? (u.changes ?? []).filter(c => !rec(s, launchKey(u.id, c)).par).length : 0;
             return (
-              <button key={u.id} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} data-open={open} onClick={() => setUnitId(u.id)}>
+              <button key={u.id} id={`tab-${u.id}`} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} aria-controls="unit-panel" tabIndex={u.id === unit.id ? 0 : -1} data-open={open} onClick={() => setUnitId(u.id)}>
                 <span className="n">Exam section {u.number}{waiting ? ` · ${waiting} change order${waiting === 1 ? '' : 's'}` : finished ? ' · launched' : ''}</span>
                 <span className="t">{u.title}</span>
                 {!open && <span className="lock">Opens after the {course.units[k - 1].title} launch</span>}
@@ -133,7 +141,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           })}
         </div>
       )}
-      <div className="pathwrap">
+      <div className="pathwrap" id="unit-panel" role={course.units.length > 1 ? 'tabpanel' : undefined} aria-labelledby={course.units.length > 1 ? `tab-${unit.id}` : undefined}>
         <div className="card stack" style={{ alignItems: 'stretch' }}>
           {s.memories.length > 0 && (oncall > 0 ? (
             <div className="oncall">

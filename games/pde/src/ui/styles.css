@@ -41,6 +41,7 @@ h1:focus { outline: none; }
 .btn-quiet { background: var(--card); color: var(--ink); border: 1px solid var(--line-strong); font-weight: 650; }
 .btn-quiet:hover { border-color: var(--dash); }
 .btn-quiet[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn-quiet:disabled { color: var(--muted); border-color: var(--line); background: var(--page); cursor: not-allowed; }
 .btn-wide { width: 100%; }
 .linkbtn { background: none; border: 0; padding: 0; min-height: 44px; color: var(--blue-text); font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
