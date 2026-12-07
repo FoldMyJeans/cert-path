@@ -86,6 +86,9 @@ export const coverage: Record<string, string[]> = {
 export const incidentCoverage: Record<string, string[]> = {
   // Unit 1
   'threshold-automl': ['1.1d'], 'automl-mixed': ['3.2c'], 'gemini-style': ['3.2f'], 'cost-router': ['1.2a'],
+  // Unit 2
+  'leakage-skew': ['5.1c'], 'time-split-peek': ['2.3b'], 'prep-tool-photos': ['3.2a', '1.1d'], 'experiments-judge': ['2.3b', '6.2c'],
+  'experiments-computed': ['2.3b', '6.2c'], 'experiments-monthly': ['5.1b'],
   // Unit 4
   'online-bq': ['1.1c'], 'online-tf': ['1.1c'], 'online-near': ['3.1c'], 'reg-eval': ['2.3b'], 'feat-scale': ['5.1c'], 'feat-pit': ['2.3b'], 'roll-shadow': ['6.1b'],
   // Unit 6
