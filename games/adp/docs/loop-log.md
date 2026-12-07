@@ -5,9 +5,9 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
 ## Next three loops
-1. (set after round 0)
-2.
-3.
+1. Loop 3, accuracy: the round 0 panel's five critical facts (Eventarc per-file events, metric absence 23.5 h, CMEK disable timing, AutoML text, dual-region wording) and the majors (freshness time, LookML, scan timing, check count).
+2. Loop 4, smoothness and copy from the novice: clue Check with no hint, chips that need two taps, dashboard date labels, typos, NULL before it is named.
+3. Loop 5, learning coverage: Model Registry, the command line tools, zonal locations. Then judging round 1 on a frozen build.
 
 ## Loops
 
@@ -23,3 +23,8 @@ Round 0 judging started (game designer Opus, learning scientist Fable, visual de
 
 ### Loop 1: no names before meaning, and level 1 opens with recall (2026-12-06)
 Weakest first: smoothness and learning. The tour's diagram showed every unbuilt part by name ("rides table", "Dashboard") before the tour had taught those words; unbuilt parts now read "Step 3, not built yet". Level 1 on tour day opened with no incident because the scheduler skips an idea learned the same day, so the design's "level 1 opens with recall of the tour" never happened; `tourRecall` now brings the tour idea back once, as level 1's incident, only on level 1 and only before it has been seen. Test added (133 pass). Played: skip the tour, level 1 opens on the dock battery incident.
+
+### Loop 2: the launch scaffold fades (2026-12-06)
+Weakest: learning. The design promised scaffold fading across the four launches. Unit 1 asks one question per column, unit 2 starts half built, units 3 and 4 start blank. Only the blank version existed. Added `asks` (unit 1: one "Ask yourself" line per column that names who to think about, never the part) and `start` (unit 2: the login and the delivery already in place, and the player can still change both; screen readers hear "already in place"). The first open column is the first one not yet picked. Gates still pass with the board's start parts (they are par parts, so the space and par are unchanged). Played: the intake launch shows the question for the open column; the board launch opens with two parts placed and the bill at $0.
+Round 0 novice report (Haiku): the tour and levels 1 and 2 done; level 3 was blocked by a Vite error overlay from my edit in progress, because judges play the live dev server. I asked the main session for a frozen preview server (requests.md); until then, edits during a round are made whole file at a time. Round 0 accuracy panel: five critical wrong facts, now loop 3.
+

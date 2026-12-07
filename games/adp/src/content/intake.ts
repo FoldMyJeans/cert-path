@@ -581,6 +581,7 @@ const launch: LaunchSpec = {
   budget: 150,
   // Option order is fixed so the canvas does not jump, and set so neither first nor last is a winning habit.
   columns: [
+    // Unit 1 is the first launch: each column asks the question that decides it, never the answer.
     { key: 'move', title: 'Bring the dock files in', options: [
       { id: 'script', name: 'A copy script on the office PC', short: 'Office PC script', desc: 'A script on the office PC copies the night\'s files from S3 at 2:00 and loads them. Free, as long as the PC is on and someone fixes the script when it stops.', cost: 0, managed: 1 },
       { id: 'bqdts', name: 'BigQuery Data Transfer Service from Amazon S3', short: 'BigQuery Data Transfer', desc: 'A managed transfer reads the night\'s files from S3 and loads the rows straight into a raw table in BigQuery, on a schedule. One step, and the destination is a table.', cost: 20, managed: 3 },
@@ -605,6 +606,12 @@ const launch: LaunchSpec = {
       { id: 'eyes', name: 'Gus checks the dashboard at 5:00', short: 'Gus looks at 5:00', desc: 'Gus looks at the ride count tile before the vans leave and says if it looks wrong.', cost: 0, managed: 0 },
     ] },
   ],
+  asks: {
+    move: 'Nobody is up at 2:00. Who keeps this running if it breaks? That is what Nell checks.',
+    format: 'Think back to level 2: which file brings its own column types, so nothing is guessed?',
+    clean: 'Ines reruns your count from the raw rows. After your clean, do the raw rows still exist?',
+    check: 'Think back to level 5: who finds a bad night, and how long after it happens?',
+  },
   unused: () => [],
   judge(p: Picks): Verdict {
     const cost = (k: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0;

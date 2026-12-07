@@ -202,6 +202,10 @@ export interface LaunchSpec {
   /** Bills hold one-off costs (a move, a transfer), so they read as the first month, not every month. */
   oneOff?: boolean;
   columns: LaunchColumn[];
+  /** Scaffold, unit 1 only: one question per column that says what to think about, never the answer. */
+  asks?: Record<string, string>;
+  /** Scaffold, unit 2: parts already in place when the launch opens. The player can still change them. */
+  start?: Picks;
   /** Columns that are not used for these picks (for example no writer when Pub/Sub writes itself). */
   unused(p: Picks): string[];
   judge(p: Picks): Verdict;

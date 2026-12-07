@@ -580,6 +580,8 @@ const launch: LaunchSpec = {
       { id: 'notebook', name: 'A forecast notebook you run at 5:00', short: 'Notebook at 5:00', desc: 'Colab Enterprise, run by hand each morning.', cost: 40, managed: 1 },
       { id: 'aiforecast', name: 'AI.FORECAST on past rides alone, nightly', short: 'AI.FORECAST', desc: 'TimesFM, built in. No model to train or keep.', cost: 25, managed: 3 } ] },
   ],
+  // Unit 2 starts half built: the parts from levels 3 and 4 of this unit's story are in place. The player can still change them.
+  start: { creds: 'owner', send: 'schedule' },
   unused(p: Picks) {
     return p.board === 'looker' ? ['creds'] : [];
   },

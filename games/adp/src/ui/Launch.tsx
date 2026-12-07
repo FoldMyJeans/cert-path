@@ -62,8 +62,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
   const sp = useMemo(() => space(spec), [spec]);
   const total = ownersOf(spec).length;
   const every = everyOf(total);
-  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, start?.[c.key] ?? null])));
-  const [active, setActive] = useState<string>(spec.columns[0].key);
+  const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, start?.[c.key] ?? spec.start?.[c.key] ?? null])));
+  const [active, setActive] = useState<string>(() => spec.columns.find(c => !(start?.[c.key] ?? spec.start?.[c.key]))?.key ?? spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp
   const [share, setShare] = useState(false);
@@ -120,7 +120,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
           </button>
           <div>
             <div className="small" style={{ fontWeight: 650 }}>{unit.title} · {change ? 'Change order' : 'Launch'}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Build the whole pipeline, from blank'}</h1>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : `Build ${unit.title}`}</h1>
           </div>
         </div>
         {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of {total}{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of ${total}` : ''}</span>}
@@ -167,11 +167,13 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
                     aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}>
                     <span className="k">{c.title}</span>
                     <span className="v">{builtIn ? 'Built in' : o ? o.short : 'Choose'}</span>
+                    {!change && !record.tries && spec.start?.[c.key] && spec.start[c.key] === picks[c.key] && <span className="sr">, already in place</span>}
                   </button>
                 );
               })}
             </div>
-            {!unusedActive && (
+            {!unusedActive && (<>
+              {!change && spec.asks?.[active] && <div className="panel panel-info"><b>Ask yourself</b>{spec.asks[active]}</div>}
               <div className="opts" role="group" aria-label={col.title}>
                 {col.options.map(o => (
                   <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
@@ -180,7 +182,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
                   </button>
                 ))}
               </div>
-            )}
+            </>)}
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First-month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
               <button type="button" className="btn btn-primary" disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
