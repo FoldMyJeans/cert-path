@@ -1,4 +1,4 @@
-import type { ChangeOrder, Idea, LaunchSpec, Level, Picks, Sim, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Unit, Verdict } from '../engine/types';
 import { e, n, only, query, sim, table, tile } from './kit';
 
 // Unit 1 of the Associate Data Practitioner course: The Intake. Weeks 1 to 3 at Tycho Bikes, Port Alder.
@@ -526,20 +526,33 @@ const qualityRules: Idea = {
 
 // Game prices: monthly, scaled for Tycho Bikes' 60 docks and one app. Real prices depend on volume and region.
 
+// The coupling: each way in leaves the dock rides in one place, and each cleaning step reads from one place.
+// BigQuery Data Transfer Service and the office script leave rows in a table; Storage Transfer Service and the
+// appliance leave files in a bucket. A cleaning step that reads the other place has nothing to work on.
+const LANDS: Record<string, 'table' | 'bucket'> = { script: 'table', bqdts: 'table', sts: 'bucket', appliance: 'bucket' };
+const READS: Record<string, 'table' | 'bucket'> = { sql: 'table', loadsql: 'bucket', fusion: 'bucket', dataflow: 'bucket' };
+const READER: Record<string, string> = { loadsql: 'the nightly load', fusion: 'Data Fusion', dataflow: 'the Dataflow job' };
+/** The cleaning step reads what the way in leaves behind. */
+const joined = (p: Picks) => !p.move || !p.clean || LANDS[p.move] === READS[p.clean];
+
 /** What the count looks like for these picks, for the result tile. */
 function countOf(p: Picks): { ours: string; ines: string; ok: boolean } {
   if (p.move === 'appliance') return { ours: '31,060', ines: '40,880', ok: false };
+  if (!joined(p)) return { ours: 'no rows', ines: '40,880', ok: false };
   if (p.format === 'csv') return { ours: '44,010', ines: '40,880', ok: false };
   if (p.format === 'ndjson') return { ours: '39,500', ines: '40,880', ok: false };
-  if (p.clean !== 'sql') return { ours: '40,880', ines: 'cannot rerun', ok: false };
+  if (p.clean === 'dataflow') return { ours: '40,880', ines: 'cannot check', ok: false };
   if (p.check === 'none' || p.check === 'eyes') return { ours: '40,880', ines: '900 in no district', ok: false };
   return { ours: '40,880', ines: '40,880', ok: true };
 }
 
 const NAMES: Record<string, string> = {
-  bqdts: 'BigQuery Data Transfer Service', sts: 'Storage Transfer Service and a nightly load', sql: 'SQL in BigQuery', scan: 'a quality scan',
-  fusion: 'Data Fusion',
+  bqdts: 'BigQuery Data Transfer Service', sts: 'Storage Transfer Service', sql: 'SQL in BigQuery', loadsql: 'a nightly load and SQL',
+  scan: 'a quality scan',
 };
+
+const STS_TIP = 'Storage Transfer Service keeps the files, so a second step must read them. BigQuery Data Transfer Service reads S3 and writes the raw table in one.';
+const FUSION_TIP = 'Data Fusion runs an instance for one nightly file. A nightly load and saved SQL clean the same rows for $25.';
 
 function intakeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
   const opt = (k: string) => spec.columns.find(c => c.key === k)!.options.find(o => o.id === p[k]);
@@ -562,7 +575,7 @@ function intakeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
     ],
     edges: [
       e('docks', 'move', flow, v ? 'good' : 'idle'),
-      e('move', 'clean', flow, v ? (p.move === 'appliance' ? 'bad' : 'good') : 'idle'),
+      e('move', 'clean', flow, v ? (p.move === 'appliance' || !joined(p) ? 'bad' : 'good') : 'idle'),
       e('app', 'clean', flow, v ? (p.format === 'avro' ? 'good' : 'bad') : 'idle'),
       e('clean', 'rides', flow, tone(ok) ?? 'idle'),
       e('check', 'rides', v ? 1 : 0, v ? (p.check === 'scan' || p.check === 'dfcheck' ? 'good' : 'bad') : 'idle', 'checks'),
@@ -580,13 +593,13 @@ const launch: LaunchSpec = {
   },
   budget: 150,
   // Option order is fixed so the canvas does not jump, and set so neither first nor last is a winning habit.
+  // Three designs pass: the transfer to a table with SQL (par), or files kept in a bucket and read by a nightly load or by Data Fusion.
   columns: [
-    // Unit 1 is the first launch: each column asks the question that decides it, never the answer.
     { key: 'move', title: 'Bring the dock files in', options: [
-      { id: 'script', name: 'A copy script on the office PC', short: 'Office PC script', desc: 'A script on the office PC copies the night\'s files from S3 at 2:00 and loads them. Free, as long as the PC is on and someone fixes the script when it stops.', cost: 0, managed: 1 },
-      { id: 'bqdts', name: 'BigQuery Data Transfer Service from Amazon S3', short: 'BigQuery Data Transfer', desc: 'A managed transfer reads the night\'s files from S3 and loads the rows straight into a raw table in BigQuery, on a schedule. One step, and the destination is a table.', cost: 20, managed: 3 },
-      { id: 'appliance', name: 'Transfer Appliance', short: 'Transfer Appliance', desc: 'Google ships a storage device; you copy files onto it and post it back. Built for hundreds of terabytes over a slow line, not for one night of rides.', cost: 600, managed: 1 },
-      { id: 'sts', name: 'Storage Transfer Service to a bucket, then a nightly load', short: 'Storage Transfer + load', desc: 'Copies the night\'s files from S3 into your Cloud Storage bucket on a schedule, and keeps them as files. A nightly load then copies them into a raw table. Two managed steps.', cost: 35, managed: 2 },
+      { id: 'script', name: 'A copy script on the office PC', short: 'Office PC script', desc: 'A script on the office PC copies the night\'s files from S3 at 2:00 and loads their rows into a raw table. Free, as long as the PC is on and someone fixes the script when it stops.', cost: 0, managed: 1 },
+      { id: 'bqdts', name: 'BigQuery Data Transfer Service from Amazon S3', short: 'BigQuery Data Transfer', desc: 'A managed transfer reads the night\'s files from S3 and loads the rows straight into a raw table in BigQuery, on a schedule. The destination is a table; no files are kept.', cost: 20, managed: 3 },
+      { id: 'appliance', name: 'Transfer Appliance', short: 'Transfer Appliance', desc: 'Google ships a storage device; you copy files onto it and post it back, and Google puts them in your bucket. Built for hundreds of terabytes over a slow line, not for one night of rides.', cost: 600, managed: 1 },
+      { id: 'sts', name: 'Storage Transfer Service to your bucket', short: 'Storage Transfer', desc: 'Copies the night\'s files from S3 into your Cloud Storage bucket on a schedule, and keeps them exactly as they came. It loads nothing into a table.', cost: 35, managed: 2 },
     ] },
     { key: 'format', title: 'App export format', options: [
       { id: 'csv', name: 'CSV', short: 'CSV', desc: 'Plain text, one line per record. It has no way to hold a list, so the app writes one line per stop.', cost: 0, managed: 1 },
@@ -594,10 +607,10 @@ const launch: LaunchSpec = {
       { id: 'ndjson', name: 'JSON lines, schema auto-detect', short: 'JSON lines', desc: 'One ride per line, with its list of stops. BigQuery guesses each column\'s type from a sample of up to 500 rows.', cost: 0, managed: 2 },
     ] },
     { key: 'clean', title: 'Clean the rows', options: [
-      { id: 'dataflow', name: 'A Dataflow job cleans before loading', short: 'Dataflow job', desc: 'Code someone writes in Java or Python. It drops repeats and fixes N/A before rows reach BigQuery, so only clean rows are stored.', cost: 180, managed: 1 },
-      { id: 'sql', name: 'SQL in BigQuery, raw table kept', short: 'SQL in BigQuery', desc: 'Load the raw rows as they came. A saved SQL query writes the clean table: repeats out, N/A left blank. Anyone can read and rerun the SQL.', cost: 25, managed: 2 },
-      { id: 'fusion', name: 'Cloud Data Fusion, Wrangler', short: 'Data Fusion', desc: 'Click cleaning steps in a visual tool, no code. It cleans on the way in, so only clean rows are stored. Runs on its own instance.', cost: 450, managed: 3 },
-      { id: 'sheet', name: 'Nell cleans it in a spreadsheet', short: 'Nell\'s spreadsheet', desc: 'Nell downloads the night\'s rows each morning, fixes them by hand and uploads the result.', cost: 0, managed: 0 },
+      { id: 'dataflow', name: 'A Dataflow job reads the bucket and cleans', short: 'Dataflow job', desc: 'Code someone writes in Java or Python. It reads the night\'s files from your bucket, drops repeats, fixes N/A and loads only clean rows.', cost: 60, managed: 1 },
+      { id: 'sql', name: 'SQL on a raw table in BigQuery', short: 'SQL on the raw table', desc: 'A saved SQL query reads the raw table and writes the clean one: repeats out, N/A left blank. The raw table stays. Anyone can read and rerun the SQL.', cost: 25, managed: 2 },
+      { id: 'fusion', name: 'Cloud Data Fusion reads the bucket, Wrangler cleans', short: 'Data Fusion', desc: 'Click cleaning steps in a visual tool, no code. The pipeline reads the night\'s files from your bucket and loads only clean rows. Runs on its own instance.', cost: 80, managed: 3 },
+      { id: 'loadsql', name: 'A nightly load from the bucket, then SQL', short: 'Bucket load, then SQL', desc: 'A scheduled load copies the night\'s files from your bucket into a raw table, free. Then the same saved SQL writes the clean table.', cost: 25, managed: 2 },
     ] },
     { key: 'check', title: 'Check every night', options: [
       { id: 'none', name: 'No checks', short: 'No checks', desc: 'Trust the files. Whatever arrives goes into the count.', cost: 0, managed: 0 },
@@ -606,35 +619,50 @@ const launch: LaunchSpec = {
       { id: 'eyes', name: 'Gus checks the dashboard at 5:00', short: 'Gus looks at 5:00', desc: 'Gus looks at the ride count tile before the vans leave and says if it looks wrong.', cost: 0, managed: 0 },
     ] },
   ],
+  // Unit 1 is the first launch: each column asks what to weigh, never the answer.
   asks: {
-    move: 'Nobody is up at 2:00. Who keeps this running if it breaks? That is what Nell checks.',
-    format: 'Think back to level 2. When a file loads at 2:00 with nobody awake, what does BigQuery have to guess?',
-    clean: 'If Ines finds a mistake in your clean next month, what can you rerun it from?',
-    check: 'Think back to level 5: who finds a bad night, and how long after it happens?',
+    move: 'Does this leave the night\'s rides as files in a bucket, or as rows in a table? And who fixes it if it stops at 2:00?',
+    format: 'Each app ride carries a list of stops. At 2:00, with nobody awake, would BigQuery have to guess any column\'s type?',
+    clean: 'What does this step read, and does your first step leave it there? If Ines doubts a dropped row, can she see the rule and the row?',
+    check: 'A dock update can blank a column on any night. Who hears about it, and does a person have to look?',
   },
   unused: () => [],
   judge(p: Picks): Verdict {
     const cost = (k: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0;
     const bill = cost('move') + cost('format') + cost('clean') + cost('check');
-    let ines = { ok: true, why: 'Raw rows kept, cleaning in SQL she can rerun, and a scan stops a bad night before it counts. Her 40,880 matches ours.' };
-    let lane = 'same';
-    if (p.move === 'appliance') { ines = { ok: false, why: 'Files reach Google only when a device is posted back. Weeks of rides are missing from the count.' }; lane = 'late'; }
-    else if (p.format === 'csv') { ines = { ok: false, why: 'CSV cannot hold the list of stops, so each app ride became one row per stop. The count is 44,010, not 40,880.' }; lane = 'off'; }
-    else if (p.format === 'ndjson') { ines = { ok: false, why: 'Types were guessed from a sample. On night 9 a ride of 12.5 minutes broke the load, and that night\'s app rides are missing.' }; lane = 'off'; }
-    else if (p.clean === 'dataflow' || p.clean === 'fusion') { ines = { ok: false, why: 'Only clean rows were stored. Ines cannot see the 1,140 rows that were dropped, so she cannot rerun the count.' }; lane = 'blind'; }
-    else if (p.clean === 'sheet') { ines = { ok: false, why: 'The fixes live in Nell\'s spreadsheet, made by hand. There is nothing for Ines to rerun.' }; lane = 'blind'; }
-    else if (p.check === 'none' || p.check === 'eyes') { ines = { ok: false, why: 'Night 12, a dock update wrote no station for 900 rides. The total looked normal, nothing caught it, and every district came out short.' }; lane = 'off'; }
-    else if (p.check === 'dfcheck') ines = { ...ines, why: 'Raw rows kept, cleaning in SQL she can rerun, and the Dataflow checks stop a bad night. Her 40,880 matches ours.' };
 
-    let nell = { ok: true, why: `Three managed parts, no code: ${NAMES[p.move ?? ''] ?? ''}, ${NAMES.sql}, ${NAMES.scan}. Nobody is up at 2:00.` };
-    if (p.move === 'script') nell = { ok: false, why: 'The office PC must stay on, and someone fixes the script when it stops at 2:00.' };
-    else if (p.move === 'appliance') nell = { ok: false, why: 'Someone copies files onto a device and posts it. That is a person, every time.' };
-    else if (p.clean === 'dataflow') nell = { ok: false, why: 'The Dataflow cleaning job is code, and nobody at Tycho writes Java or Python.' };
-    else if (p.clean === 'sheet') nell = { ok: false, why: 'Nell cleans by hand every morning. That is the job she hired you to end.' };
-    else if (p.check === 'dfcheck') nell = { ok: false, why: 'A Dataflow check job is code someone must write, run and change for every new rule.' };
-    else if (p.check === 'eyes') nell = { ok: false, why: 'Gus checks a tile at 5:00 every day. A person is the check.' };
-    else if (p.clean === 'fusion') nell = { ok: true, why: 'No code: Data Fusion is point and click. Its instance is one more thing to pay for, not to babysit.' };
-    else if (p.check === 'none') nell = { ok: true, why: 'Nothing to run, because nothing checks. Simple, if the count can be wrong.' };
+    // Every reason Ines fails, in order; the lane is the worst of them.
+    const rank: Record<string, number> = { same: 0, blind: 1, off: 2, none: 3, late: 4 };
+    const fails: string[] = [];
+    let lane = 'same';
+    const fail = (why: string, l: string) => { fails.push(why); if (rank[l] > rank[lane]) lane = l; };
+    const linked = joined(p);
+    if (p.move === 'appliance') fail('Files come by post, weeks late.', 'late');
+    if (!linked && READS[p.clean ?? ''] === 'table') fail('Files sit in a bucket, and nothing loads them for the SQL.', 'none');
+    else if (!linked) fail(`${p.move === 'script' ? 'The office script' : 'The transfer'} writes rows, so ${READER[p.clean ?? '']} finds no files to read.`, 'none');
+    if (p.format === 'csv') fail('CSV has no lists, so each app ride counts once per stop.', 'off');
+    else if (p.format === 'ndjson') fail('A guessed JSON type broke night 9, and its app rides are missing.', 'off');
+    if (linked && p.clean === 'dataflow') fail('Its rules are code nobody here reads, so Ines cannot see why rows went.', 'blind');
+    if (p.check === 'none' || p.check === 'eyes') fail('Night 12 lost the station on 900 rides, and nothing caught it.', 'off');
+
+    const kept = p.clean === 'fusion' ? 'Dock files kept in your bucket, Wrangler steps she can read and rerun on them'
+      : p.clean === 'loadsql' ? 'Dock files kept in your bucket, loaded raw, cleaned in SQL she can rerun'
+      : 'Raw rows kept in a table, cleaned in SQL she can rerun';
+    const caught = p.check === 'dfcheck' ? 'the Dataflow checks stop' : 'a scan stops';
+    const ines: Mark = fails.length ? { ok: false, why: fails.join(' ') } : { ok: true, why: `${kept}, and ${caught} a bad night. Her 40,880 matches ours.` };
+
+    // Every reason Nell fails.
+    const chores: string[] = [];
+    if (p.move === 'script') chores.push('The office PC must stay on, and someone fixes the script when it stops.');
+    if (p.move === 'appliance') chores.push('Someone copies files onto a device and posts it, every time.');
+    if (p.clean === 'dataflow') chores.push('The Dataflow cleaning job is code, and nobody at Tycho writes code.');
+    if (p.check === 'dfcheck') chores.push('The Dataflow check job is more code to run and change.');
+    if (p.check === 'eyes') chores.push('Gus checks a tile at 5:00 every day. A person is the check.');
+    const parts = [NAMES[p.move ?? ''], NAMES[p.clean ?? ''], NAMES[p.check ?? '']].filter(Boolean).join(', ');
+    const nell: Mark = chores.length ? { ok: false, why: chores.join(' ') }
+      : p.check === 'none' ? { ok: true, why: 'Nothing to run, because nothing checks. Simple, if the count can be wrong.' }
+      : p.clean === 'fusion' ? { ok: true, why: 'No code: Data Fusion is point and click. Its instance is one more thing to pay for, not to babysit.' }
+      : { ok: true, why: `Managed parts, no code: ${parts}. Nobody is up at 2:00.` };
 
     return { bill, marks: { ines, nell }, lane };
   },
@@ -647,6 +675,7 @@ const launch: LaunchSpec = {
     { id: 'same', label: 'Ines gets the same count', test: v => v.lane === 'same' },
     { id: 'off', label: 'Her count differs', test: v => v.lane === 'off' },
     { id: 'blind', label: 'She cannot rerun it', test: v => v.lane === 'blind' },
+    { id: 'none', label: 'Parts do not connect', test: v => v.lane === 'none' },
     { id: 'late', label: 'Weeks of rides missing', test: v => v.lane === 'late' },
   ],
   outcome: v => (v.marks.ines?.ok ? 'Ines gets the same count.' : 'Ines does not get the same count.'),
@@ -657,8 +686,8 @@ const launch: LaunchSpec = {
     post: 'I built one ride count the city can rerun for itself in a study game about Google Cloud data: raw rows kept, cleaned in SQL, checked every night.',
   },
   cheapHint(p) {
-    if (p.move === 'sts') return 'Storage Transfer Service lands files in a bucket and needs a second step to load them. BigQuery Data Transfer Service reads S3 and writes the raw table in one.';
-    return null;
+    const tips = [p.move === 'sts' ? STS_TIP : '', p.clean === 'fusion' ? FUSION_TIP : ''].filter(Boolean);
+    return tips.length ? tips.join(' ') : null;
   },
 };
 
@@ -706,12 +735,14 @@ const levels: Level[] = [
 
 const changes: ChangeOrder[] = [
   { id: 'auditor', by: 'ines', text: 'For the record, the city auditor wants the dock files kept exactly as they arrived, as files, for the life of the contract.',
-    dropTips: ['Storage Transfer Service lands files in a bucket and needs a second step to load them. BigQuery Data Transfer Service reads S3 and writes the raw table in one.'],
+    dropTips: [STS_TIP],
     checks: { ines: 'For the record: I rerun your count from the raw rows and get the same number, and the original dock files are kept as files.' },
     judge(p, v) {
-      if (!v.marks.ines?.ok) return v;
-      if (p.move === 'bqdts') return { ...v, lane: 'off', marks: { ...v.marks, ines: { ok: false, why: 'The transfer wrote rows straight into a table. The count matches, but the auditor wants the original files, and none were kept.' } } };
-      if (p.move === 'sts') return { ...v, marks: { ...v.marks, ines: { ok: true, why: 'Storage Transfer Service keeps every dock file in the bucket as it arrived, and the count from the raw rows matches: 40,880.' } } };
+      const ines = v.marks.ines!;
+      if (p.move === 'bqdts') {
+        const why = 'No dock files were kept for the auditor.';
+        return { ...v, lane: v.lane === 'same' ? 'blind' : v.lane, marks: { ...v.marks, ines: { ok: false, why: ines.ok ? 'The count matches, but the transfer kept rows, not files. The auditor wants the original dock files.' : `${ines.why} ${why}` } } };
+      }
       return v;
     } },
 ];

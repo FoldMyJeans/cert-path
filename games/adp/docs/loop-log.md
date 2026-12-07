@@ -144,3 +144,12 @@ From the loop 13 reviewer (no bugs, two small points):
 - The heading reads "New case 1 of 2", so a screen reader hears which case it is on.
 
 Played: the cleaning step, end to end, shows the three lines under Ines. Tests 146 pass.
+
+### Loop 15: launches with real trade-offs (2026-12-06)
+Weakest: game design (GD 1, the top critical item). Each launch column had one passing option, which was also the cheapest, so a launch was four recall questions. A subagent rebuilt the intake and board launches so the columns depend on each other:
+- **Intake.** The cleaning step must read what the way in leaves behind. The two transfers fit different cleans: BigQuery Data Transfer Service leaves rows in a table, and Storage Transfer Service leaves files in a bucket. A mismatch lands in a new "Parts do not connect" lane, with the reason spelled out. Three designs pass: par at $75, the kept-files design with a bucket load and SQL at $90, and kept files with Data Fusion at $145. The auditor change order makes par the $90 design. Nell's spreadsheet option is gone.
+- **Board.** The board decides whose login reads it and which tool sends it. A BigQuery view needs owner's credentials. Data Studio on a Looker measure needs viewer's credentials. A Looker dashboard needs a Looker schedule. Three designs pass ($70 par, and two at $960). The start parts are no longer par parts.
+- **Every failing reason shows.** A mark now lists all of its owner's reasons, not the first one.
+
+Played: intake with Storage Transfer, Avro, Data Fusion and a scan passes at $145 ("costs $70 less" than par). Swapping in BigQuery Data Transfer Service says "The transfer writes rows, so Data Fusion finds no files to read". Board with a Looker dashboard and a Looker schedule passes at $960. Tests 146 pass, build clean.
+Open: nothing in Google's docs confirms whose Looker login renders a scheduled PDF. The accuracy reviewer checks it next.

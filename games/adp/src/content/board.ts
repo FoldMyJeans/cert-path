@@ -1,4 +1,4 @@
-import type { ChangeOrder, Idea, Level, LaunchSpec, Picks, Sim, SimNode, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, Idea, Level, LaunchSpec, Mark, Picks, Sim, SimNode, Unit, Verdict } from '../engine/types';
 import { n, e, sim, only, table, query, tile } from './kit';
 
 // Unit 2 of the Associate Data Practitioner course: The Depot Board (exam section 2, data analysis and presentation).
@@ -560,19 +560,23 @@ const launch: LaunchSpec = {
   },
   budget: 1000,
   // Option order is fixed so the canvas does not jump, and set so no position (first, last) is a winning habit.
+  // The coupling: the board decides whose login can read it (owner's for a BigQuery view, viewer's for the Looker
+  // connector, Looker's own for a Looker dashboard) and which tool can send it. Three designs pass.
   columns: [
     { key: 'board', title: 'The number', options: [
       { id: 'tiles', name: 'Data Studio, each tile with its own SQL per district', short: 'Data Studio, SQL per tile', desc: 'Every tile computes the share itself.', cost: 0, managed: 1 },
-      { id: 'looker', name: 'Looker, one LookML measure by district', short: 'Looker measure', desc: 'Defined once in a Looker view. Ines gets a Looker viewer seat. Looker\'s own login reads BigQuery.', cost: 900, managed: 3 },
+      { id: 'connector', name: 'Data Studio on a Looker measure, through the Looker connector', short: 'Data Studio on Looker', desc: 'One LookML measure by district, drawn in Data Studio. Ines gets a Looker login. Looker reads BigQuery with its own connection.', cost: 900, managed: 3 },
       { id: 'avg', name: 'Data Studio, one city-wide average', short: 'Data Studio, one average', desc: 'One tile: the share for all 60 stations.', cost: 0, managed: 1 },
-      { id: 'view', name: 'Data Studio, every tile reads one BigQuery view by district', short: 'Data Studio on one view', desc: 'The rule lives in one saved query. Tiles only draw it.', cost: 10, managed: 2 } ] },
+      { id: 'view', name: 'Data Studio, every tile reads one BigQuery view by district', short: 'Data Studio on one view', desc: 'The rule lives in one saved query. Tiles only draw it.', cost: 10, managed: 2 },
+      { id: 'looker', name: 'A Looker dashboard on one LookML measure by district', short: 'Looker dashboard', desc: 'Defined once in a Looker view. Ines gets a Looker viewer seat. Looker\'s own login reads BigQuery.', cost: 900, managed: 3 } ] },
     { key: 'creds', title: 'Whose login reads it', options: [
       { id: 'viewer', name: 'Viewer\'s credentials', short: 'Viewer\'s', desc: 'Each person who opens it reads with their own login.', cost: 0, breadth: 1, managed: 1 },
       { id: 'owner', name: 'Owner\'s credentials', short: 'Owner\'s', desc: 'The report reads with your login; viewers see only the report.', cost: 0, breadth: 2, managed: 2 },
       { id: 'grant', name: 'Viewer\'s credentials, and Ines gets read access to the bikes dataset', short: 'Viewer\'s, Ines on BigQuery', desc: 'She reads the tables herself.', cost: 0, breadth: 3, managed: 1 } ] },
     { key: 'send', title: 'How it reaches Ines', options: [
       { id: 'hand', name: 'You export a PDF and email it at 5:50', short: 'Sent by hand, 5:50', desc: 'Every day, including Sundays.', cost: 0, managed: 1 },
-      { id: 'schedule', name: 'Scheduled delivery, every day at 5:45', short: 'Scheduled, 5:45', desc: 'A PDF and a link, sent by the tool.', cost: 0, managed: 3 },
+      { id: 'schedule', name: 'Data Studio scheduled delivery, every day at 5:45', short: 'Data Studio schedule', desc: 'Data Studio emails a PDF and a link to one of its reports.', cost: 0, managed: 3 },
+      { id: 'lookersched', name: 'A Looker schedule, every day at 5:45', short: 'Looker schedule', desc: 'Looker emails a PDF of one of its dashboards.', cost: 0, managed: 3 },
       { id: 'link', name: 'Ines opens the link when she likes', short: 'Ines opens the link', desc: 'Nothing is sent.', cost: 0, managed: 2 } ] },
     { key: 'plan', title: 'Tomorrow\'s forecast', options: [
       { id: 'linreg', name: 'LINEAR_REG on the date, retrained weekly', short: 'LINEAR_REG', desc: 'One trend line per station.', cost: 30, managed: 2 },
@@ -580,8 +584,9 @@ const launch: LaunchSpec = {
       { id: 'notebook', name: 'A forecast notebook you run at 5:00', short: 'Notebook at 5:00', desc: 'Colab Enterprise, run by hand each morning.', cost: 40, managed: 1 },
       { id: 'aiforecast', name: 'AI.FORECAST on past rides alone, nightly', short: 'AI.FORECAST', desc: 'TimesFM, built in. No model to train or keep.', cost: 25, managed: 3 } ] },
   ],
-  // Unit 2 starts half built: the parts from levels 3 and 4 of this unit's story are in place. The player can still change them.
-  start: { creds: 'owner', send: 'schedule' },
+  // Unit 2 starts half built: a first draft is in place, on viewer's credentials and a quick AI.FORECAST.
+  // Neither is a par part, so the draft does not hand over the answer. The player can change both.
+  start: { creds: 'viewer', plan: 'aiforecast' },
   unused(p: Picks) {
     return p.board === 'looker' ? ['creds'] : [];
   },
@@ -589,22 +594,35 @@ const launch: LaunchSpec = {
     const off = new Set(launch.unused(p));
     const cost = (k: string) => (off.has(k) ? 0 : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0);
     const bill = cost('board') + cost('creds') + cost('send') + cost('plan');
+    const studio = p.board !== 'looker';
+    const onLooker = p.board === 'looker' || p.board === 'connector';
 
-    let ines = { ok: true, why: p.board === 'looker' ? 'One measure by district, and Ines sees a Looker dashboard, not the tables.' : 'Every tile reads one view by district. Owner\'s credentials show her the board and nothing past it.' };
-    if (p.board === 'avg') ines = { ok: false, why: '96% for the city. The east side\'s empty mornings disappear into the average.' };
-    else if (p.board === 'tiles') ines = { ok: false, why: 'Each tile has its own SQL. Two tiles give East 91% and 88%. Ines asks which one is the record.' };
-    else if (!off.has('creds') && p.creds === 'viewer') ines = { ok: false, why: 'Viewer\'s credentials, and Ines has no BigQuery access. Every chart says no access to data.' };
-    else if (!off.has('creds') && p.creds === 'grant') ines = { ok: false, why: 'The board loads, but Ines can now read every rides column, rider ids included. She asked for the board.' };
+    // Every reason each owner fails, joined as short sentences.
+    const wrong: string[] = [];
+    if (p.board === 'avg') wrong.push('96% for the city. The east side\'s empty mornings disappear into the average.');
+    else if (p.board === 'tiles') wrong.push('Each tile has its own SQL. Two tiles give East 91% and 88%.');
+    if (studio && p.creds === 'grant') wrong.push('Ines can now read every rides column, rider ids included.');
+    else if (p.board === 'connector' && p.creds === 'owner') wrong.push('The Looker connector reads only with each viewer\'s login. Owner\'s credentials cannot be set.');
+    else if (p.board !== 'connector' && studio && p.creds === 'viewer') wrong.push('Viewer\'s credentials, and Ines has no BigQuery access. Every chart says no access to data.');
+    const ines: Mark = wrong.length ? { ok: false, why: wrong.join(' ') }
+      : { ok: true, why: p.board === 'looker' ? 'One measure by district, and Ines sees a Looker dashboard, not the tables.'
+        : p.board === 'connector' ? 'One measure by district. Ines reads it with her own Looker login, and has no BigQuery access.'
+        : 'Every tile reads one view by district. Owner\'s credentials show her the board and nothing past it.' };
 
-    let gus = { ok: true, why: 'In her inbox at 5:45, with a forecast that knows the holidays.' };
-    if (p.send === 'link') gus = { ok: false, why: 'Nothing arrives at 6:00. Ines opens it when she remembers.' };
-    else if (p.plan === 'linreg') gus = { ok: false, why: 'A straight line per station: Monday and Saturday get the same guess, and holidays look like any day.' };
-    else if (p.plan === 'aiforecast') gus = { ok: false, why: 'AI.FORECAST on past rides alone is never told which days are holidays. Vans go out for a rush that never comes.' };
-    else if (p.send === 'hand') gus = { ok: true, why: 'On time, on every morning someone is up at 5:50.' };
+    const late: string[] = [];
+    if (p.send === 'link') late.push('Nothing arrives at 6:00. Ines opens it when she remembers.');
+    else if (p.send === 'schedule' && !studio) late.push('Data Studio sends its own reports, and this board is in Looker. Nothing is sent.');
+    else if (p.send === 'lookersched' && studio) late.push('A Looker schedule sends Looker dashboards, and this board is in Data Studio. Nothing is sent.');
+    if (p.plan === 'linreg') late.push('A straight line per station: Monday and Saturday get the same guess, and holidays look like any day.');
+    else if (p.plan === 'aiforecast') late.push('AI.FORECAST on past rides alone is never told which days are holidays.');
+    const gus: Mark = late.length ? { ok: false, why: late.join(' ') }
+      : { ok: true, why: p.send === 'hand' ? 'On time, on every morning someone is up at 5:50.' : 'In her inbox at 5:45, with a forecast that knows the holidays.' };
 
-    let nell = { ok: true, why: p.board === 'looker' ? 'Looker, two scheduled queries and a schedule. More to keep, nothing to do at dawn.' : 'One view, two scheduled queries, one schedule. Nobody is up at 5:00.' };
-    if (p.send === 'hand') nell = { ok: false, why: 'A person exports and sends it every day, holidays and sick days too.' };
-    else if (p.plan === 'notebook') nell = { ok: false, why: 'Someone runs a notebook at 5:00 every morning. That someone is a part.' };
+    const chores: string[] = [];
+    if (p.send === 'hand') chores.push('A person exports and sends it every day, holidays and sick days too.');
+    if (p.plan === 'notebook') chores.push('Someone runs a notebook at 5:00 every morning. That someone is a part.');
+    const nell: Mark = chores.length ? { ok: false, why: chores.join(' ') }
+      : { ok: true, why: onLooker ? 'Looker, two scheduled queries and a schedule. More to keep, nothing to do at dawn.' : 'One view, two scheduled queries, one schedule. Nobody is up at 5:00.' };
 
     return { bill, marks: { ines, gus, nell } };
   },
@@ -626,7 +644,7 @@ const launch: LaunchSpec = {
     post: 'I built a bike share\'s morning board in a study game about data: every district counted on its own, in the city\'s inbox by 6:00, with tomorrow\'s forecast.',
   },
   cheapHint(p) {
-    return p.board === 'looker' ? 'Looker costs $900 a month here. One BigQuery view that every Data Studio tile reads is also one definition, for $10.' : null;
+    return p.board === 'looker' || p.board === 'connector' ? 'Looker costs $900 a month here. One BigQuery view that every Data Studio tile reads is also one definition, for $10.' : null;
   },
 };
 
@@ -652,7 +670,7 @@ function boardSim(p: Picks, v: Verdict | null): Sim {
       e('tables', 'plan', flow, v ? 'good' : 'idle'),
       e('plan', 'number', flow, tone(v ? !(p.plan === 'linreg' || p.plan === 'aiforecast') : undefined) ?? 'idle'),
       e('number', 'send', flow, tone(ines) ?? 'idle'),
-      e('send', 'ines', v && p.send !== 'link' ? 2 : 0, tone(ines && gus) ?? 'idle', p.send === 'schedule' ? '5:45' : p.send === 'hand' ? '5:50' : undefined),
+      e('send', 'ines', v && p.send !== 'link' ? 2 : 0, tone(ines && gus) ?? 'idle', p.send === 'schedule' || p.send === 'lookersched' ? '5:45' : p.send === 'hand' ? '5:50' : undefined),
     ],
   };
 }
@@ -666,8 +684,9 @@ const changes: ChangeOrder[] = [
     brief: [['for each district, and tomorrow\'s forecast beside it.', 'for each district, and any other slice the council picks on the day, from the same definition, with tomorrow\'s forecast beside it.']],
     checks: { ines: 'For the record: any slice the council picks, from one definition, and I see the board, not your rider table.' },
     judge(p, v) {
-      if (!v.marks.ines?.ok || p.board !== 'view') return v;
-      return { ...v, marks: { ...v.marks, ines: { ok: false, why: 'The view holds one finished share per district. By week means averaging shares, which gives a different number. A measure recomputes from the rows for any slice.' } } };
+      if (p.board !== 'view') return v;
+      const why = 'The view holds one finished share per district. By week means averaging shares, a different number. A measure recomputes from the rows.';
+      return { ...v, marks: { ...v.marks, ines: { ok: false, why: v.marks.ines?.ok ? why : `${v.marks.ines?.why} ${why}` } } };
     } },
 ];
 
