@@ -23,3 +23,10 @@ Playtest artifact: published from `dist/pmle/` (Firebase bundle left out; sign i
 - Played in the frozen preview: tour (guess, slider to 6 of 8, the machine's 54 to 9.7 percent, the trap 7 of 8 against 3 of 8, the memo), then level 1 Try it, reveal and clue.
 - Two facts to watch: Vertex Explainable AI is deprecated (shutdown 2027-03-16); optimized online serving sunsets 2027-02-17.
 - Live at https://foldmyjeans.github.io/tycho/pmle/ (deploy green). Playtest artifact published, version 1796651975-76ba.
+
+## Loop 2: cartoon cast and the Gemini coach
+- Merged build/playable-unit for shared/cast and shared/coach.
+- Mirae, Tobi, Oskar and Yara are now cartoon portraits (quality, speed, cost, risk); the ticket and ops icons stay. On the launch, each person looks pleased when their check passes and worried when it fails; calm until scored. Pleased on the ending.
+- Coach: "Why not mine?" after a wrong try and a wrong incident answer, asks Gemini with the setup, each option's consequence and the why. Consent first, signed in players only, answer read out through aria live. On or off in Settings.
+- Fixed "Opens after the The data launch" on the unit tabs.
+- Checked in the frozen preview at desktop and 375 px: portraits on the launch board, coach switch in Settings.

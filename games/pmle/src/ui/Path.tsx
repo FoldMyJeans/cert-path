@@ -138,7 +138,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               <button key={u.id} id={`tab-${u.id}`} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} aria-controls="unit-panel" tabIndex={u.id === unit.id ? 0 : -1} data-open={open} onClick={() => setUnitId(u.id)}>
                 <span className="n">Exam section {u.number}{waiting ? ` · ${waiting} change order${waiting === 1 ? '' : 's'}` : finished ? ' · launched' : ''}</span>
                 <span className="t">{u.title}</span>
-                {!open && <span className="lock">Opens after the {course.units[k - 1].title} launch</span>}
+                {!open && <span className="lock">Opens after the {course.units[k - 1].title.replace(/^The /, '')} launch</span>}
               </button>
             );
           })}

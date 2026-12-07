@@ -162,7 +162,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               const r = result?.checks[i];
               return (
                 <div key={c.who} className="check" data-ok={shown && r!.scored ? String(r!.ok) : undefined}>
-                  <Avatar who={c.who} size={32} />
+                  <Avatar who={c.who} size={40} mood={shown && r!.scored ? (r!.ok ? 'pleased' : 'worried') : 'calm'} />
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>

@@ -7,6 +7,7 @@ import { MotionProvider } from './motion';
 import { Logo } from './Cast';
 import { Tutorial } from './Tutorial';
 import { Account, CloudSettings } from './Account';
+import { CoachSettings } from './Coach';
 import { cloud, whenCloudApplies } from './cloudSave';
 import { PathScreen } from './Path';
 import { LevelScreen } from './Level';
@@ -202,6 +203,7 @@ function Settings({ s, onLoad, onMotion, onReset, onClose }: { s: G.GameState; o
           {loadMsg && <div className="panel panel-warn" role="alert">{loadMsg}</div>}
         </div>
         <CloudSettings />
+        <CoachSettings />
         <div className="stack" style={{ gap: 8 }}>
           {!confirm
             ? <button type="button" className="btn btn-quiet" onClick={() => setConfirm(true)}>Start over</button>
