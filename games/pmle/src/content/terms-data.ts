@@ -27,4 +27,10 @@ export const termsData: Record<string, [string, string]> = {
   'Agent Platform Pipelines': ['Runs the steps of a machine learning workflow in order, the same way each time, and records every input and output.', 'data-6'],
   'leakage': ['A column that holds the answer, or is only known after it, so the model scores well in testing and fails live.', 'data-1'],
   'scikit-learn': ['A popular Python library of classic models: trees, linear models, clustering.', 'data-5'],
+  // Named in this unit's incidents.
+  'cross validation': ['Split the rows into k folds, train k times, test on a different fold each time, and average the scores.', 'data-2'],
+  'folds': ['The equal parts the rows are split into for cross validation.', 'data-2'],
+  'tf.Transform': ['TensorFlow Transform: preprocessing that passes over all the data, then saves what it computed so serving repeats it exactly.', 'data-3'],
+  'MLTransform': ['Dataflow\'s preprocessing step for machine learning. It saves its means and vocabularies as files that serving reads.', 'data-3'],
+  'vocabulary': ['The list of every value a column holds, each with the number the model reads in its place.', 'data-3'],
 };

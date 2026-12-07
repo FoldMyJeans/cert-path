@@ -13,7 +13,7 @@ export const termsServe: Record<string, [string, string]> = {
   'rollback': ['Putting the previous version back after a new one misbehaves.', 'serve-3'],
   'traffic split': ['Shares of an endpoint\'s requests sent to each deployed version. They add up to 100.', 'serve-4'],
   'canary': ['A new version given a small share of live traffic first, watched, then given the rest.', 'serve-4'],
-  'A/B test': ['Two versions given even shares of live traffic, to measure which wins on an outcome.', 'serve-4'],
+  'A/B test': ['Two versions given set shares of live traffic, to measure which wins on an outcome.', 'serve-4'],
   'shadow deployment': ['A new version gets a copy of live requests; its answers are logged, never used.', 'serve-4'],
   'Feature Store': ['Agent Platform service that serves feature values from BigQuery tables, online by ID in milliseconds.', 'serve-5'],
   'online serving': ['Looking up one entity\'s feature values at prediction time, in milliseconds.', 'serve-5'],
@@ -29,4 +29,9 @@ export const termsServe: Record<string, [string, string]> = {
   'Docker': ['A tool that packs code and everything it needs into a container that runs the same anywhere.', 'serve-2'],
   'XGBoost': ['A popular open source library for boosted trees.', 'serve-2'],
   'replicas': ['Copies of the model on separate machines behind one endpoint. Each one is billed while it runs.', 'serve-6'],
+  // Named in this unit's incidents.
+  'Pub/Sub': ['Google Cloud\'s message service: one system publishes a message, another reacts to it.', 'serve-1'],
+  'RunInference': ['The Apache Beam step that runs a model on each event inside a Dataflow pipeline.', 'serve-1'],
+  'Bigtable': ['Google Cloud\'s database for very large tables, read one row at a time by its key.', 'serve-5'],
+  'enrichment transform': ['A Dataflow step that adds stored data to each event by looking up its key.', 'serve-5'],
 };

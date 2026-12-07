@@ -12,7 +12,7 @@ const skewDrift: Idea = {
   id: 'skew-drift',
   idea: 'When labels arrive late, watch the inputs now: Model Monitoring compares live inputs with the training data (skew) and with earlier weeks (drift), and emails when a feature passes its threshold.',
   runnerUp: 'Wait for the labels and measure recall',
-  facts: ['F1', 'F2', 'F3', 'F10', 'F16'],
+  facts: ['F1', 'F2', 'F3', 'F10', 'F16', 'F26', 'F27'],
   part: 'Model Monitoring on the refill model: skew and drift, alerts by email',
   attempt: {
     key: 'skew-drift',
@@ -98,6 +98,15 @@ const skewDrift: Idea = {
         { id: 'monthly', label: 'Monitor once a month instead of daily', consequence: 'Cheaper, and a shift on the 2nd is found on the 30th.', sim: only([tiles(tile('Days until someone knows', 'up to 30', 'bad'))]) },
       ],
       correct: 'sample', why: 'A sampling rate monitors a share of requests to cut cost. At two million a day, a tenth still shows any shift that matters.' },
+    { id: 'skew-drift-logs', from: 'ops', report: 'Care\'s triage endpoint sorts 3,000 patient messages a day. Nurse labels come weekly, and Mirae wants recall on exactly what the model saw and said. Nothing records that today.',
+      ask: 'Which log do you turn on?',
+      before: only([table('what is kept today, per request', ['log', 'kept'], [['message the model read', 'no'], ['score it gave', 'no']], { rowTones: ['bad', 'bad'] })]),
+      options: [
+        { id: 'container', label: 'Container logging to Cloud Logging', consequence: 'stdout and stderr from the server: start up lines and errors. No message, no score.', sim: only([text('container log', [{ v: 'model loaded in 41 s' }, { v: 'listening on 8080' }, { k: 'messages and scores', v: 'none', tone: 'bad' }])]) },
+        { id: 'access', label: 'Access logging on the endpoint', consequence: 'A time and a latency for each request. Not what was asked, not what was answered.', sim: only([text('access log', [{ k: '09:14:02', v: '38 ms' }, { k: 'messages and scores', v: 'none', tone: 'bad' }])]) },
+        { id: 'reqlog', label: 'Request-response logging to BigQuery', consequence: 'Each message and its score land in a BigQuery table, at a sampling rate of 1. Each week the nurse labels join to them row by row.', sim: only([table('triage_log, BigQuery', ['message', 'score', 'nurse label'], [['m-5512', 0.81, 'urgent'], ['m-5513', 0.12, 'routine']], { rowTones: ['good', 'good'] })]) },
+      ],
+      correct: 'reqlog', why: 'Request-response logging writes a sample of inputs and predictions to BigQuery, where later labels can be joined. Container logs are for debugging the server; access logs hold timing, not content.' },
   ],
   clue: {
     scenario: 'Tycho Care\'s no show model goes live Monday. Whether a patient came is known [[late]]. A new clinic in Harbor [[joins]], with patients the model never saw. Tobi wants each score in [[ms]], and the model trained on [[rows]].',
@@ -117,7 +126,7 @@ const conceptDrift: Idea = {
   id: 'concept-drift',
   idea: 'When the right answer changes and the inputs do not, input monitors stay green and only labels show it: that is concept drift, and the fix is to retrain on data labeled under the new rule.',
   runnerUp: 'Tighter drift thresholds',
-  facts: ['F7', 'F10', 'F25', 'F2'],
+  facts: ['F7', 'F10', 'F25', 'F2', 'F27', 'F26'],
   part: 'Daily continuous evaluation on nurse labels, retraining when recall falls under 0.82',
   attempt: {
     key: 'concept-drift',
@@ -200,6 +209,15 @@ const conceptDrift: Idea = {
         { id: 'trigger', label: 'Retrain when daily recall on nurse labels drops under 0.82', consequence: 'December\'s change fires it on day 4. Quiet months cost nothing.', sim: only([tiles(tile('December retrain', 'day 4', 'good'))]) },
       ],
       correct: 'trigger', why: 'With fast labels, trigger on the measured quality itself. Input drift triggers miss concept drift; a nightly schedule pays for every quiet day.' },
+    { id: 'concept-drift-join', from: 'quality', report: 'Care now logs each triage request and reply to BigQuery. Nurses label 3,000 messages a week. The model shipped at recall 0.88. Is it still there?',
+      ask: 'What tells Mirae, week by week?',
+      before: only([tiles(tile('Logged replies', '3,000 a week'), tile('Nurse labels', '3,000 a week'), tile('Recall at launch', '0.88'))]),
+      options: [
+        { id: 'drift', label: 'Drift alerts on the input features', consequence: 'The messages did not change; the right answer for some did. Every alert stays green.', sim: only([tiles(tile('Input alerts', 'all green', 'warn'))]) },
+        { id: 'join', label: 'A weekly join of nurse labels to logged replies', consequence: 'One query matches each label to the reply the model gave. Recall by week: 0.88, 0.86, 0.79. The drop shows in week 3.', sim: only([curve('recall on live messages', 'week', 'recall', [{ name: 'recall', pts: [0.88, 0.86, 0.79], tone: 'bad' }], 'Recall on live messages falls from 0.88 to 0.79 by week 3.', { target: { y: 0.82, label: 'floor 0.82' } })]) },
+        { id: 'holdout', label: 'ML.EVALUATE on the launch test rows each week', consequence: 'The same old rows give the same 0.88 every week. They were labeled under the old rule.', sim: only([tiles(tile('Recall, launch test rows', '0.88 every week', 'warn'))]) },
+      ],
+      correct: 'join', why: 'Continuous evaluation joins true labels to the logged predictions of served rows. Input monitors cannot see a changed answer, and the launch test rows were labeled under the old rule.' },
   ],
   clue: {
     scenario: 'Tycho Market\'s review model flags fake product reviews. On March 1 Market [[policy]]. Drift on every input stays [[flat]]. Moderators label each review [[sameday]]. The model runs on [[cpu]] and costs [[price]] a month.',

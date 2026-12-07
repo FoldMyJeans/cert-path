@@ -223,7 +223,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="row">
                 {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
                 {result.passed === result.total && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
-                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); setTimeout(() => document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])')?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
+                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setActive(spec.columns[0].key); requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus()); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
                 <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
               </div>
             </div>
@@ -266,13 +266,16 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 }
 
 /** Round dollar ticks, about five across the chart. */
-/** Split a lane name into at most two lines of about 18 characters. */
+/** Split a lane name into at most two lines, at the break that makes the longer line shortest. */
 function twoLines(label: string): string[] {
   if (label.length <= 18) return [label];
   const words = label.split(' ');
-  let a = '';
-  while (words.length && (a + ' ' + words[0]).trim().length <= 18) a = (a + ' ' + words.shift()).trim();
-  return [a || words.shift()!, words.join(' ')].filter(Boolean);
+  let best = [label], worst = Infinity;
+  for (let k = 1; k < words.length; k++) {
+    const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+    if (Math.max(a.length, b.length) < worst) { worst = Math.max(a.length, b.length); best = [a, b]; }
+  }
+  return best;
 }
 
 function ticks(max: number): number[] {

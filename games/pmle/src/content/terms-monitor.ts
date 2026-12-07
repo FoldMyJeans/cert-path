@@ -24,4 +24,8 @@ export const termsMonitor: Record<string, [string, string]> = {
   'ML.EXPLAIN_PREDICT': ['The BigQuery ML function that returns each answer with how much each feature pushed it.', 'monitor-4'],
   'ML.GLOBAL_EXPLAIN': ['The BigQuery ML function that ranks the features by how much they matter across all answers.', 'monitor-4'],
   'Tree SHAP': ['A fast way to split a tree model\'s score into one share per feature, so each single answer can be explained.', 'monitor-6'],
+  // Named in this unit's incidents.
+  'request-response logging': ['An endpoint setting that writes a sample of requests and the model\'s replies to a BigQuery table.', 'monitor-1'],
+  'container logging': ['The serving container\'s own printed output, sent to Cloud Logging for debugging.', 'monitor-1'],
+  'access logging': ['An endpoint log of each request\'s time and latency, not its content.', 'monitor-1'],
 };

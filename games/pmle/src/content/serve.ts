@@ -26,7 +26,7 @@ const batchOnline: Idea = {
   id: 'batch-online',
   idea: 'When someone waits for the answer, deploy the model to an online endpoint. When nobody does, score the pile in a batch job, or with ML.PREDICT where the rows already live.',
   runnerUp: 'Score every card each night in a batch job',
-  facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7'],
+  facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
   attempt: {
     setup: 'Mirae trained a fraud model in BigQuery ML. It reads a swipe\'s amount, merchant and distance from home, and says fraud or not. At lunch Tycho Bank\'s checkout sends 400 swipes a second and waits at most 100 milliseconds for each answer.',
@@ -111,6 +111,15 @@ const batchOnline: Idea = {
         { id: 'gke', label: 'The existing GKE cluster, on its GPU node pool', consequence: 'The server ships like the other 40: same pipeline, same dashboards, same pager.', sim: only([tiles(tile('Services on GKE', '41', 'good'), tile('Platforms on call', '1', 'good'))]) },
       ],
       correct: 'gke', why: 'When a team already runs GKE with GPUs and on call, a model server is one more deployment there. Managed endpoints save work for teams without that.' },
+    { id: 'online-stream', from: 'job', report: 'Freight\'s scanners publish 5,000 scan events a second to Pub/Sub. Each scan needs a late risk score in the dispatch table within a minute. Nobody waits on one scan.',
+      ask: 'How do the scans get scored?',
+      before: only([tiles(tile('Scan events', '5,000 a second'), tile('Score needed within', '1 minute', 'warn'), tile('Caller waiting', 'none'))]),
+      options: [
+        { id: 'batch', label: 'A nightly batch job over the day\'s scans', consequence: 'Scores land at 3 am for parcels that left at noon. Dispatch reroutes nothing in time.', sim: only([bill('Score after the scan', 'up to 15 hours', 'bad', '1 minute')]) },
+        { id: 'stream', label: 'A Dataflow streaming job that runs the model itself', consequence: 'Each scan is read from Pub/Sub as it arrives, scored by RunInference inside the pipeline, and written to the dispatch table. 9 seconds from scan to score.', sim: sim([n('ps', 'Pub/Sub', '5,000 scans a second'), n('df', 'Dataflow streaming', 'RunInference', 'good'), n('bq', 'Dispatch table', '9 s after the scan', 'good')], [e('ps', 'df', 3, 'good'), e('df', 'bq', 3, 'good')]) },
+        { id: 'bqml', label: 'ML.PREDICT in a query scheduled every hour', consequence: 'Scores arrive up to an hour late, and each run scans the growing table again.', sim: only([bill('Score after the scan', 'up to 60 minutes', 'bad', '1 minute')]) },
+      ],
+      correct: 'stream', why: 'Events that stream in, with no caller waiting on each one, fit a streaming pipeline: Dataflow reads Pub/Sub, runs the model inside the pipeline with RunInference, and writes each score out within seconds.' },
   ],
   clue: {
     scenario: 'Tycho Bank wants [[swipe]]. Checkout waits [[ms]]. The model was [[bqml]] on [[years]] of swipes.',
@@ -413,7 +422,7 @@ const serveFeatures: Idea = {
   id: 'serve-features',
   idea: 'Features the request does not carry are looked up at prediction time from Feature Store, which serves the same BigQuery feature tables training used. Pre and postprocessing at inference turn the request into inputs and the score into a decision.',
   runnerUp: 'Let the checkout app compute the history itself',
-  facts: ['D16', 'D17', 'D18', 'D11'],
+  facts: ['D16', 'D17', 'D18', 'D11', 'D28'],
   part: 'Feature Store online serving for card history',
   attempt: {
     setup: 'The fraud model learned from three things: the swipe\'s amount, the card\'s swipes in the last 10 minutes, and its average spend over 30 days. For training, the last two were computed in BigQuery tables. At checkout the endpoint gets only the swipe: card, amount, merchant.',
@@ -482,6 +491,15 @@ const serveFeatures: Idea = {
         { id: 'bqlookup', label: 'Query BigQuery for them', consequence: 'They are not in BigQuery yet. They happen now.', sim: only([bill('This swipe\'s amount', 'not in BigQuery', 'bad')]) },
       ],
       correct: 'client-sends', why: 'Values that exist only at the moment of the request come with the request. A feature store holds what was computed before, like a card\'s history.' },
+    { id: 'feat-stream', from: 'speed', report: 'Freight\'s streaming job scores 5,000 scans a second. The model also needs each parcel\'s last 10 scans, which the event does not carry. A BigQuery query takes 1.2 seconds.',
+      ask: 'Where does the history come from?',
+      before: only([table('one scan event', ['parcel', 'depot', 'time', 'last 10 scans'], [['FR-55120', 'LYS', '14:02', 'not in the event']], { cellTones: { '0,3': 'warn' } })]),
+      options: [
+        { id: 'bqlookup', label: 'A BigQuery query for each event', consequence: 'Right history, 1.2 seconds each, 5,000 a second. By 6 pm the pipeline is 40 minutes behind.', sim: only([bill('Pipeline behind at 6 pm', '40 minutes', 'bad', 'under 1 minute')]) },
+        { id: 'enrich', label: 'The enrichment transform, keyed to Bigtable', consequence: 'Each event fetches its parcel\'s last 10 scans by key in 4 ms, and the model sees them. The pipeline keeps pace at 6 pm.', sim: only([table('one scan event, enriched', ['parcel', 'last 10 scans'], [['FR-55120', 'LYS, LYS, PAR, ...']], { rowTones: ['good'] }), bill('Pipeline behind at 6 pm', '6 seconds', 'good', 'under 1 minute')]) },
+        { id: 'client-sends', label: 'Score on the event\'s own fields only', consequence: 'Fast, and blind to history: late parcels caught fall from 79 to 61 in 100.', sim: only([bill('Late parcels caught', '61 in 100', 'bad')]) },
+      ],
+      correct: 'enrich', why: 'History the event does not carry is looked up by key, as Feature Store does for an endpoint. In a Dataflow pipeline the enrichment transform does it per event, from Bigtable, BigQuery or Feature Store.' },
   ],
   clue: {
     scenario: 'The fraud model needs [[hist]], computed in BigQuery for training. Checkout waits [[ms]]. Mirae wants the numbers [[same]]. There are [[rows]], [[region]].',

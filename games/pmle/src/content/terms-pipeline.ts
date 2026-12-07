@@ -22,7 +22,6 @@ export const termsPipeline: Record<string, [string, string]> = {
   'training-serving skew': ['The same input turned into different feature values in training and at prediction, so the live model sees numbers it never learned.', 'pipeline-4'],
   'feature table': ['A table that holds one definition of each feature value, read by training and serving alike.', 'pipeline-4'],
   'drift': ['Live inputs moving away from what they were, such as baskets growing in the holidays.', 'pipeline-3'],
-  'Pub/Sub': ['Google Cloud\'s message service: one system publishes a message, another reacts to it.', 'pipeline-5'],
   'CI': ['Continuous integration: every code change is tested and built automatically.', 'pipeline-6'],
   'CD': ['Continuous delivery: the tested pipeline is deployed automatically, to test before production.', 'pipeline-6'],
   'continuous training': ['The pipeline retraining the model by itself when its trigger fires. CT for short.', 'pipeline-6'],

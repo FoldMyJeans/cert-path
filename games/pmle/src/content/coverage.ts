@@ -82,7 +82,7 @@ export const coverage: Record<string, string[]> = {
   'genai-eval': ['6.2c', '2.3b'],
 };
 
-/** Incidents that teach a bullet their idea does not. */
+/** Incidents and the bullets they teach: ones their idea does not, and ones an exam gap incident adds practice for. */
 export const incidentCoverage: Record<string, string[]> = {
   // Unit 1
   'threshold-automl': ['1.1d'], 'automl-mixed': ['3.2c'], 'gemini-style': ['3.2f'], 'cost-router': ['1.2a'],
@@ -97,6 +97,14 @@ export const incidentCoverage: Record<string, string[]> = {
   // Unit 6
   'concept-drift-trigger': ['5.2a'], 'explain-drift': ['6.2b'], 'genai-guard-regex': ['2.1d'], 'genai-eval-continuous': ['6.2a'],
   'skew-drift-freight': ['5.1c'], 'concept-drift-freight': ['5.1c'], 'genai-eval-computed': ['2.3b'],
+  // Exam gaps filled as incidents: regression metrics, RAG, agents and prompts, small image sets, streaming, logging, preprocessing at scale, feature basics.
+  'metric-mae': ['2.3b', '1.1d'], 'metric-mape': ['2.3b', '1.1d'], 'metric-rmse': ['2.3b', '1.1d'], 'transform-cross': ['1.1b'], 'automl-transfer': ['3.2c'],
+  'gemini-search': ['1.2c'], 'gemini-tools': ['1.2c'], 'gemini-agent': ['1.2c'], 'cost-chunks': ['1.2c', '1.2d'],
+  'time-split-folds': ['2.3b', '3.2a'], 'prep-tool-tft': ['2.1b', '5.1c'],
+  'model-family-embed': ['2.1a', '3.1a'], 'overfit-augment': ['3.2d', '3.2a'], 'train-fail-scale': ['3.2d', '5.1c'],
+  'fine-tune-fewshot': ['1.2c'], 'fine-tune-temp': ['1.2c'], 'fine-tune-vectors': ['1.2c'],
+  'online-stream': ['4.1a', '2.1b'], 'feat-stream': ['4.2a', '4.1e'], 'prep-tft': ['5.1c', '2.1b'],
+  'skew-drift-logs': ['6.2a'], 'concept-drift-join': ['6.2a', '6.2b'],
 };
 
 export const objectives = (): string[] => guide.flatMap(g => Object.keys(g.objectives));

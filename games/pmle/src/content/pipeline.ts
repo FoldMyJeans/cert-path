@@ -298,7 +298,7 @@ const samePrep: Idea = {
   id: 'same-prep',
   idea: 'Two copies of a feature drift apart, and the model is judged on one and used on the other: training-serving skew. Define each feature once: in TRANSFORM for a row\'s own columns, in one shared preprocessing function for a request\'s own fields, in Feature Store for anything built from other rows.',
   runnerUp: 'One shared Python function for training and the endpoint',
-  facts: ['E15', 'E16', 'E17'],
+  facts: ['E15', 'E16', 'E17', 'E26'],
   part: 'Returns in the last 90 days, defined once in a feature table that training and checkout both read',
   attempt: {
     setup: 'Since week 9 the returns model also answers on the checkout page, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training. At checkout a Java service counts it again from its own cache, which holds web orders only. Held back, 72 in 100 caught. Live, 49.',
@@ -369,6 +369,15 @@ const samePrep: Idea = {
         { id: 'featurestore', label: 'Store the cutoff in Feature Store', consequence: 'A store for features, holding a decision rule apart from the model it belongs to.', sim: only([bill('Cutoff tied to version', 'no', 'bad')]) },
       ],
       correct: 'post', why: 'Turning a score into a decision is postprocessing. Ship it with the model, so the rule changes when the model does and every caller gets the same answer.' },
+    { id: 'prep-tft', from: 'ops', report: 'Kepler\'s TensorFlow returns model maps 2,400 product categories with a vocabulary built in training. Serving uses a copy from March. 3 in 100 orders now read as unknown.',
+      ask: 'What keeps serving on training\'s vocabulary?',
+      before: only([table('category "trail runners"', ['path', 'vocabulary', 'index'], [['training, v9', 'built this week', 2_311], ['serving', 'copied in March', 'unknown']], { rowTones: [null, 'bad'] })]),
+      options: [
+        { id: 'copy', label: 'Copy the newest vocabulary into the container monthly', consequence: 'Right for a month. Then a new category reads as unknown again, until someone remembers.', sim: only([bill('Orders read as unknown', 'back to 3 in 100', 'warn')]) },
+        { id: 'mlt', label: 'The MLTransform artifacts saved with each version', consequence: 'Each run\'s MLTransform saves its vocabulary and means beside the model version. Serving reads that version\'s files. No category is unknown.', sim: only([table('category "trail runners"', ['path', 'index'], [['training, v9', 2_311], ['serving, v9', 2_311]], { rowTones: ['good', 'good'] })]) },
+        { id: 'dropcat', label: 'Drop the category column from the model', consequence: 'No category, no unknowns, and no signal: returns caught fall from 72 to 66 in 100.', sim: only([returns(264, 590)]) },
+      ],
+      correct: 'mlt', why: 'A vocabulary and the means are part of the model. MLTransform saves them in write mode while training and applies the same files in read mode at serving, so each version serves with its own transform.' },
   ],
   clue: {
     scenario: 'Checkout needs [[count]] for each shopper within [[ms]]. Training computes it [[sql]]. The checkout service is [[java]], and Kepler [[python]].',

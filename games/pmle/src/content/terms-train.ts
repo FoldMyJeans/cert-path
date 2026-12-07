@@ -52,4 +52,11 @@ export const termsTrain: Record<string, [string, string]> = {
   'epochs': ['Passes over all the training rows. Each pass is one epoch.', 'train-2'],
   'CSV': ['A plain text table: one row per line, commas between the columns.', 'train-4'],
   'TensorFlow': ['Google\'s open source library for building and training neural networks.', 'train-6'],
+  // Named in this unit's incidents.
+  'data augmentation': ['New training examples made from old ones: the same photo flipped, cropped or turned.', 'train-2'],
+  'z score': ['A value minus the training mean, divided by the training spread. Most values land between minus 3 and 3.', 'train-4'],
+  'z scores': ['Values minus the training mean, divided by the training spread. Most land between minus 3 and 3.', 'train-4'],
+  'system instruction': ['Standing rules a model reads before every prompt: its role, the format to use, what not to do.', 'train-8'],
+  'temperature': ['How random a generative model\'s word picks are. 0 takes the likeliest every time; higher values vary more.', 'train-8'],
+  'JSON': ['A plain text format for data: names and values inside curly braces.', 'train-8'],
 };

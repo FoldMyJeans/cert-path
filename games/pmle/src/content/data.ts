@@ -118,7 +118,7 @@ const timeSplit: Idea = {
   id: 'time-split',
   idea: 'When the pattern moves over time, split by time: train on the past, pick settings on the next weeks, test on the weeks after. Rare outcomes get class weights or upsampling, in training only.',
   runnerUp: 'Weight late parcels more',
-  facts: ['B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B2'],
+  facts: ['B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B2', 'B29'],
   part: 'A time split: January to August trains, September picks settings, October tests',
   attempt: {
     key: 'time-split-a',
@@ -188,6 +188,15 @@ const timeSplit: Idea = {
         { id: 'group-split', label: 'Split by clinic', consequence: 'Three clinics, three sets: the test is one clinic\'s camera and patients only.', sim: only([bill('Clinics in the test', '1', 'warn')]) },
       ],
       correct: 'random', why: 'A time split is for patterns that move over time. With one photo per patient and nothing shifting, a random split is honest, and it is AutoML\'s default: 80, 10 and 10.' },
+    { id: 'time-split-folds', from: 'quality', report: 'Care has 400 labeled patients from one study, all seen in the same month. Three random splits scored their 40 test patients 0.71, 0.88 and 0.79.',
+      ask: 'How should the model be judged?',
+      before: only([table('one random split, three seeds', ['seed', 'test patients', 'score'], [[1, 40, 0.71], [2, 40, 0.88], [3, 40, 0.79]], { rowTones: ['warn', 'warn', 'warn'] })]),
+      options: [
+        { id: 'random', label: 'Keep one random split and pick the best seed', consequence: 'Seed 2 says 0.88. That is the luck of 40 patients. On the next 400 the model scores 0.79.', sim: only([tiles(tile('Reported', '0.88', 'warn'), tile('Next 400 patients', '0.79', 'bad'))]) },
+        { id: 'kfold', label: '5 fold cross validation over all 400 rows', consequence: 'Five folds of 80. Each trains on four and is tested on the fifth, so every patient is tested once. Folds score 0.77 to 0.82; the mean is 0.80.', sim: only([table('5 folds', ['fold', 'score'], [[1, 0.81], [2, 0.77], [3, 0.80], [4, 0.82], [5, 0.79]]), bill('Mean of the folds', '0.80', 'good')]) },
+        { id: 'time-split', label: 'Split by date, as for the parcels', consequence: 'All 400 were seen in one month. The last week holds 90 patients and 4 positives.', sim: only([bill('Positives in the test', '4', 'bad')]) },
+      ],
+      correct: 'kfold', why: 'With few rows, one test set of 40 is mostly luck. Cross validation trains k times and tests each fold once, so every row is used and the score steadies. Rows that change over time still need a time split.' },
   ],
   clue: {
     scenario: 'Freight\'s parcels [[depots]], and [[storms]]. The model [[use]]. Mirae has [[rows]], and [[rare]].',
@@ -208,7 +217,7 @@ const prepTool: Idea = {
   id: 'prep-tool',
   idea: 'Prepare data where it lives and with the tool its shape asks for: SQL for tables in BigQuery, Dataflow for streams or work SQL cannot say, Spark for Spark code you already have, pandas for a sample that fits in memory.',
   runnerUp: 'A Dataflow pipeline that reads the scan log',
-  facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16'],
+  facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31'],
   part: 'Parcel features built in BigQuery SQL, every night',
   attempt: {
     setup: 'The model needs features from the scan log: scans per depot, hours between scans, missed scans. The log is 6 TB in BigQuery and grows 200 GB a month. Mirae\'s notebook reads it into memory and dies at row 41 million.',
@@ -279,6 +288,15 @@ const prepTool: Idea = {
         { id: 'pandas', label: 'Read all 200,000 into a notebook first', consequence: 'Memory fills at photo 30,000, and nothing needed it.', sim: only([bill('Kernel', 'restarted', 'bad')]) },
       ],
       correct: 'gcs-csv', why: 'Unstructured data lives in Cloud Storage. Image training reads a CSV or JSON Lines import file listing each file\'s path and label.' },
+    { id: 'prep-tool-tft', from: 'quality', report: 'Freight\'s TensorFlow model needs each feature scaled with means over 9.8 billion scan rows, 6 TB, and a vocabulary of 400,000 depot codes. Serving must use the same numbers.',
+      ask: 'What computes the transform?',
+      before: only([tiles(tile('Scan rows', '9.8 billion'), tile('Depot codes', '400,000'), tile('Used by', 'training and serving', 'warn'))]),
+      options: [
+        { id: 'pandas', label: 'pandas on a 1 percent sample, in the notebook', consequence: 'It fits in memory. 38,000 rare depot codes never appear in the sample, and at serving they all read as unknown.', sim: only([bill('Depot codes unknown at serving', '38,000', 'bad')]) },
+        { id: 'tft', label: 'tf.Transform on Dataflow, through MLTransform', consequence: 'Dataflow passes over all 6 TB, computes the means and the depot vocabulary, and saves them as artifacts. Serving reads the same artifacts.', sim: only([text('MLTransform', [{ k: 'write mode, training', v: 'means and vocabulary saved to Cloud Storage', tone: 'good' }, { k: 'read mode, serving', v: 'the same files applied', tone: 'good' }])]) },
+        { id: 'spark', label: 'A Spark job for the statistics, serving coded by hand', consequence: 'The numbers are right. The serving team codes the same steps again in Java: two versions of each step, drifting apart.', sim: only([bill('Copies of each step', '2', 'bad')]) },
+      ],
+      correct: 'tft', why: 'Statistics over a whole dataset need a full pass. tf.Transform runs it on Dataflow at any size and saves the results, so serving applies exactly what training computed. A sample misses rare values; hand copies drift.' },
   ],
   clue: {
     scenario: 'Freight\'s [[scans]] sit [[inbq]] and [[grows]]. Features are needed [[nightly]]. The team [[python]].',
@@ -583,7 +601,7 @@ const launch: LaunchSpec = {
   columns: [
     { key: 'data', title: 'What the model reads', options: [
       { id: 'all', name: 'Every column of the delivered parcels table', short: 'Every column', desc: 'Distance, depot, weather, promised date, hours in transit, delivery scan.', cost: 0, managed: 1, care: 0 },
-      { id: 'pickupwx', name: 'Columns known at pickup, plus a weather forecast feed', short: 'Pickup + forecast', desc: 'What dispatch knows at 8 am, and the day\'s forecast per depot.', cost: 300, managed: 2, care: 2 },
+      { id: 'pickupwx', name: 'Columns known at pickup, plus a weather outlook feed', short: 'Pickup + weather', desc: 'What dispatch knows at 8 am, and the day\'s weather outlook per depot.', cost: 300, managed: 2, care: 2 },
       { id: 'pickup', name: 'Columns known at the 8 am pickup', short: 'Known at pickup', desc: 'Distance, depot, weather now, promised date. Nothing filled in later.', cost: 0, managed: 1, care: 3 } ] },
     { key: 'split', title: 'Split and late parcels', options: [
       { id: 'timeup', name: 'Split by date, late parcels upsampled in training', short: 'By date, upsampled', desc: 'Late rows repeated in training only. 40 percent more training rows.', cost: 150, managed: 1, care: 3 },
@@ -677,7 +695,7 @@ const launch: LaunchSpec = {
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.data === 'pickupwx') tips.push('The forecast feed costs $300 to catch 4 more in 100. The brief asks for 75.');
+    if (p.data === 'pickupwx') tips.push('The weather feed costs $300 to catch 4 more in 100. The brief asks for 75.');
     if (p.split === 'timeup') tips.push('Upsampling adds $150 of training rows to catch 1 more in 100. Class weights do nearly as well for nothing.');
     if (p.prep === 'dataflow') tips.push('The scan log is a table in BigQuery and the work is a GROUP BY. SQL does it for $500 less.');
     if (p.pii === 'detenc') tips.push('Encryption you never reverse is a hash that costs $70 more.');
@@ -739,13 +757,13 @@ const levels: Level[] = [
 
 const changes: ChangeOrder[] = [
   { id: 'penalty', by: 'quality', text: 'Freight\'s biggest customer now charges a penalty for every late parcel nobody warned it about. Mirae\'s bar rises to 80 caught in 100.',
-    dropTips: ['The forecast feed costs $300 to catch 4 more in 100. The brief asks for 75.'],
+    dropTips: ['The weather feed costs $300 to catch 4 more in 100. The brief asks for 75.'],
     brief: [['Mirae wants 75 of every 100 late parcels caught', 'Mirae wants 80 of every 100 late parcels caught']],
     checks: { quality: 'At least 80 of every 100 late parcels caught, on weeks after the training data ends. On which weeks?' },
     judge(p, v) {
       if (!v.marks.quality?.ok) return v;
-      if (p.data !== 'pickupwx') return { ...v, marks: { ...v.marks, quality: { ok: false, why: `Caught ${caughtOf(p)} of 100 on October. Without the forecast, storm days surprise the model.` } } };
-      return { ...v, marks: { ...v.marks, quality: { ok: true, why: `Caught ${caughtOf(p)} of 100 on October. The forecast sees the storm days coming.` } } };
+      if (p.data !== 'pickupwx') return { ...v, marks: { ...v.marks, quality: { ok: false, why: `Caught ${caughtOf(p)} of 100 on October. Without the weather feed, storm days surprise the model.` } } };
+      return { ...v, marks: { ...v.marks, quality: { ok: true, why: `Caught ${caughtOf(p)} of 100 on October. The weather feed sees the storm days coming.` } } };
     } },
   { id: 'recontact', by: 'risk', text: 'Freight now offers route training to drivers whose parcels run late. Someone must find the real driver behind a flagged token.',
     dropTips: ['Encryption you never reverse is a hash that costs $70 more.'],
