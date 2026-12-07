@@ -92,7 +92,7 @@ h1:focus { outline: none; }
 
 /* Result panels */
 .panel { border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 23px; animation: rise var(--t-base) var(--ease-out) both; }
-.panel b { display: block; font-size: 17px; margin-bottom: 2px; }
+.panel > b { display: block; font-size: 17px; margin-bottom: 2px; }
 .panel-good { background: var(--green-surface); color: #0F4D27; }
 .panel-warn { background: var(--amber-surface); color: #3D2B00; }
 .panel-info { background: var(--blue-surface); color: #12366F; }

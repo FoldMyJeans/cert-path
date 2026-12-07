@@ -49,13 +49,13 @@ const COPY = 2, BAD = 7;
 type Q = { id: string; label: string; line: string; cols: [string, string]; result: [string, number][]; right: boolean; reply: string };
 const questions: Q[] = [
   { id: 'station', label: 'for each station', line: 'GROUP BY start_station', cols: ['start_station', 'rides'], right: true,
-    result: [['Harbour St', 212], ['Union Sq', 64], ['Mill Lane', 41], ['Park Ave', 38]],
-    reply: 'Harbour St has 30 docks. 212 rides left it before 9. That is the station that runs out.' },
+    result: [['Harbour St', 2120], ['Union Sq', 640], ['Mill Lane', 410], ['Park Ave', 380]],
+    reply: 'In November, 2,120 rides left Harbour St before 9 and only 530 ended there. It loses about 50 bikes a morning from 30 docks. That is the station that runs out.' },
   { id: 'end', label: 'for each end station', line: 'GROUP BY end_station', cols: ['end_station', 'rides'], right: false,
-    result: [['Union Sq', 198], ['Mill Lane', 87], ['Park Ave', 74], ['Harbour St', 53]],
+    result: [['Union Sq', 1980], ['Mill Lane', 870], ['Park Ave', 740], ['Harbour St', 530]],
     reply: 'That counts bikes arriving. A station runs out where bikes leave, not where they land.' },
   { id: 'length', label: 'for each ride length', line: 'GROUP BY minutes', cols: ['minutes', 'rides'], right: false,
-    result: [['9', 61], ['12', 88], ['14', 97], ['18', 76]],
+    result: [['9', 610], ['12', 880], ['14', 970], ['18', 760]],
     reply: 'True, but it does not say where. The city asked which stations run out.' },
 ];
 
@@ -125,12 +125,16 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
   const nums = kept.map(r => (r.minutes === 'N/A' ? (fix === 'zero' ? 0 : fix === 'blank' ? null : 'N/A') : r.minutes));
   const avg = nums.some(v => v === 'N/A') ? null : (() => { const v = nums.filter((x): x is number => typeof x === 'number'); return v.reduce((a, b) => a + b, 0) / v.length; })();
   const cleaned = removed && fix === 'blank';
+  // What the two fixes would give on the rows as they stand now, copy removed or not, so the words always match the footer.
+  const known = kept.map(r => r.minutes).filter((x): x is number => typeof x === 'number');
+  const sum = known.reduce((a, b) => a + b, 0);
+  const zeroAvg = (sum / (known.length + 1)).toFixed(1), blankAvg = (sum / known.length).toFixed(1);
 
   const upTo = { count: 0, ride: rode ? (opened ? 2 : 1) : 0, clean: cleaned ? 3 : 2, load: loaded >= 39870 ? 4 : 3, ask: 4, show: pinned ? 5 : 4, map: 5 }[step];
   const sim = pipeline(upTo, {
     flow: step === 'show' && pinned || step === 'map',
     stale: step === 'map' && mapBeat >= 1,
-    meter: { table: loaded ? `${Math.min(loaded, 39870).toLocaleString('en-US')} rows` : undefined, dash: step === 'map' && mapBeat >= 1 ? 'data from Sat' : undefined },
+    meter: { table: loaded ? `${Math.min(loaded, 39870).toLocaleString('en-US')} rows` : undefined, dash: step === 'map' && mapBeat >= 1 ? 'rides to 30 Nov' : undefined },
   });
 
   const title: Record<Step, string> = {
@@ -201,8 +205,8 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                       {rows.map((r, i) => {
                         const gone = removed && i === COPY;
                         const bad = (i === COPY && !removed) || (i === BAD && fix !== 'blank');
-                        const shown = fmt(r.minutes, blank);
-                        const cells = [r.id, r.from, r.to, r.start, shown ?? 'NULL', r.email];
+                        const shown = i === BAD && fix === 'zero' ? 0 : fmt(r.minutes, blank);
+                        const cells = [r.id, r.from, r.to, r.start, shown ?? 'blank', r.email];
                         const flagged = picked === i;
                         return (
                           <tr key={i} data-struck={gone || undefined} data-picked={flagged || undefined} data-tone={step === 'clean' && fix && i === BAD ? (fix === 'blank' ? 'good' : 'warn') : undefined}>
@@ -252,7 +256,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 <>
                   <div className="qstats"><span className="qread" data-tone="good">Read 2 of 6 columns</span><span>0.4 s</span></div>
                   <div className="tscroll"><table className="ridegrid"><thead><tr><th>{q.cols[0]}</th><th>{q.cols[1]}</th></tr></thead>
-                    <tbody>{q.result.map(([k, v]) => <tr key={k}><td>{k}</td><td data-num>{v}</td></tr>)}</tbody></table></div>
+                    <tbody>{q.result.map(([k, v]) => <tr key={k}><td>{k}</td><td data-num>{v.toLocaleString('en-US')}</td></tr>)}</tbody></table></div>
                 </>
               )}
             </div>
@@ -260,11 +264,11 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
 
           {(step === 'show' && pinned) || step === 'map' ? (
             <figure className="art art-tile" data-tone={step === 'map' && mapBeat >= 1 ? 'warn' : undefined} style={{ margin: 0 }}
-              aria-label={`Dashboard tile: morning rides out, by station. Harbour St 212. ${step === 'map' && mapBeat >= 1 ? 'Data from Saturday. Today\'s file is not loaded.' : 'Data from Sat 5 Dec.'}`}>
+              aria-label={`Dashboard tile: morning rides out, by station. Harbour St 2,120. ${step === 'map' && mapBeat >= 1 ? 'Still rides to 30 November. Last night\'s file is not loaded.' : 'Rides to 30 November.'}`}>
               <div className="tile-top"><span className="tile-title">Morning rides out, by station</span>
-                <span className="tile-fresh" data-tone={step === 'map' && mapBeat >= 1 ? 'warn' : undefined}>{step === 'map' && mapBeat >= 1 ? 'Sun 07:00 · data from Sat, today not loaded' : 'Data from Sat 5 Dec'}</span></div>
+                <span className="tile-fresh" data-tone={step === 'map' && mapBeat >= 1 ? 'warn' : undefined}>{step === 'map' && mapBeat >= 1 ? 'Tue 7:00 · still rides to 30 Nov' : 'Rides to 30 Nov'}</span></div>
               <div className="tile-bars" aria-hidden="true">
-                {questions[0].result.map(([k, v]) => <div key={k} className="tile-bar"><span className="tb-k">{k}</span><span className="tb-v" style={{ width: `${(v / 212) * 100}%`, background: k === 'Harbour St' ? 'var(--ink)' : undefined }} /><span className="tb-n">{v}</span></div>)}
+                {questions[0].result.map(([k, v]) => <div key={k} className="tile-bar"><span className="tb-k">{k}</span><span className="tb-v" style={{ width: `${(v / 2120) * 100}%`, background: k === 'Harbour St' ? 'var(--ink)' : undefined }} /><span className="tb-n">{v.toLocaleString('en-US')}</span></div>)}
               </div>
             </figure>
           ) : null}
@@ -309,7 +313,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 </>
               )}
               <Done items={[['See one ride as data', rode], ['Open a day\'s file', opened]]} />
-              {opened && <button type="button" className="btn btn-primary btn-wide" onClick={next}>Continue</button>}
+              {opened && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Continue</button>}
             </>
           )}
 
@@ -326,23 +330,23 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 <div className="panel panel-warn"><b>Ride 5536: minutes says N/A</b>That is text, in a column of numbers. So nothing can be added up. What do you put there?
                   {fix === null && (
                     <div className="opts" role="group" aria-label="Fix for N/A" style={{ marginTop: 10 }}>
-                      <button type="button" className="opt" onClick={() => { setFix('zero'); setFirstFix(f => f ?? 'zero'); announce('Average 11.3 minutes.'); }}><span className="mark" aria-hidden="true" /><span>Make it 0</span></button>
-                      <button type="button" className="opt" onClick={() => { setFix('blank'); setFirstFix(f => f ?? 'blank'); announce('Average 13.2 minutes.'); }}><span className="mark" aria-hidden="true" /><span>Leave it blank</span></button>
+                      <button type="button" className="opt" onClick={() => { setFix('zero'); setFirstFix(f => f ?? 'zero'); announce(`Average ${zeroAvg} minutes.`); }}><span className="mark" aria-hidden="true" /><span>Make it 0</span></button>
+                      <button type="button" className="opt" onClick={() => { setFix('blank'); setFirstFix(f => f ?? 'blank'); announce(`Average ${blankAvg} minutes.`); }}><span className="mark" aria-hidden="true" /><span>Leave it blank</span></button>
                     </div>
                   )}
                   {fix === 'zero' && <>
-                    <span style={{ display: 'block', marginTop: 8 }}>The average dropped to <b>11.3</b>. Nobody rode for 0 minutes, so the 0 pulls every average down. The real average of the rides we know is 13.2.</span>
-                    <button type="button" className="btn btn-ink" style={{ marginTop: 10 }} autoFocus onClick={() => { setFix('blank'); announce('Average 13.2 minutes.'); }}>Leave it blank instead</button>
+                    <span style={{ display: 'block', marginTop: 8 }}>The average dropped to <strong>{zeroAvg}</strong>. Nobody rode for 0 minutes, so the 0 pulls every average down. The real average of the rides we know is {blankAvg}.</span>
+                    <button type="button" className="btn btn-ink" style={{ marginTop: 10 }} autoFocus onClick={() => { setFix('blank'); announce(`Average ${blankAvg} minutes.`); }}>Leave it blank instead</button>
                   </>}
                 </div>
               )}
-              {fix === 'blank' && <div className="panel panel-good"><b>Left blank: 13.2 minutes</b>Blank means we do not know. The average skips it. {firstFix === 'zero' ? 'You saw it: a 0 said 11.3, and nobody rides for 0 minutes.' : 'A 0 would have said 11.3, and nobody rides for 0 minutes.'}</div>}
+              {fix === 'blank' && <div className="panel panel-good"><b>Left blank: {blankAvg} minutes</b>Blank means we do not know. The average skips it. {firstFix === 'zero' ? 'You tried 0 first. ' : ''}{`On these rows a 0 would say ${zeroAvg}, and nobody rides for 0 minutes.`}</div>}
               {cleaned && (
                 <>
                   <Speech who="ines" text="For the record, that is a count I would stand behind. Every ride once. Unknowns left unknown." />
                   <Named terms={[
                     ['Duplicate', 'the same record twice. It makes every count too big.'],
-                    ['Null', 'an empty value that means "we do not know". Averages skip it.'],
+                    ['Null', 'a blank that means "we do not know". Averages skip it. Tables print it as NULL.'],
                     ['Data type', 'what a column may hold: numbers, text or times. N/A is text, so it does not fit a number column.'],
                     ['Cleaning', 'fixing records so the answers are true. Clean before you count.'],
                   ]} />
@@ -350,7 +354,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 </>
               )}
               <Done items={[['Every ride counts once', removed], ['The average is a real number', fix === 'blank']]} />
-              {cleaned && <button type="button" className="btn btn-primary btn-wide" onClick={next}>Continue</button>}
+              {cleaned && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Continue</button>}
             </>
           )}
 
@@ -379,7 +383,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               <div className="opts" role="group" aria-label="Split the count">
                 {questions.map(x => (
                   <button key={x.id} type="button" className="opt" aria-pressed={q?.id === x.id} disabled={tried.includes(x.id) && !x.right && q?.id !== x.id && !!q?.right}
-                    onClick={() => { setQ(x); setTried(t => [...t, x.id]); announce(`${x.result.map(([k, v]) => `${k} ${v}`).join(', ')}. ${x.reply}`); }}>
+                    onClick={() => { setQ(x); setTried(t => [...t, x.id]); announce(`${x.result.map(([k, v]) => `${k} ${v.toLocaleString("en-US")}`).join(', ')}. ${x.reply}`); }}>
                     <span className="mark" aria-hidden="true" /><span>{x.label}</span>
                   </button>
                 ))}
@@ -390,7 +394,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 ['SQL', 'the language the query is written in. You just wrote one by picking.'],
               ]} />}
               <Done items={[['Answer the city\'s question', !!q?.right]]} />
-              {q?.right && <button type="button" className="btn btn-primary btn-wide" onClick={next}>Continue</button>}
+              {q?.right && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Continue</button>}
             </>
           )}
 
@@ -415,13 +419,13 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
             <>
               {mapBeat === 0 && (
                 <>
-                  <p className="lead">It is Sunday, 7:00. A new file landed overnight. Look at the chart.</p>
-                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setMapBeat(1); announce('The chart still shows Saturday. Today\'s file is not loaded.'); }}>Check the chart</button>
+                  <p className="lead">It is the next morning, Tuesday 1 December, 7:00. Last night's file landed in the bucket. Look at the chart.</p>
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setMapBeat(1); announce('The chart still stops at 30 November. Last night\'s file is not loaded.'); }}>Check the chart</button>
                 </>
               )}
               {mapBeat === 1 && (
                 <>
-                  <div className="panel panel-warn"><b>Still Saturday</b>Tomorrow there is another file. And the day after. Someone has to do this every night. And the file has riders' emails in it. Should the city see those?</div>
+                  <div className="panel panel-warn"><b>Still 30 November</b>The file is in the bucket, but nobody loaded it. Tomorrow there is another file. And the day after. Someone has to do this every night. And the file has riders' emails in it. Should the city see those?</div>
                   <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setMapBeat(2)}>Show me the job</button>
                 </>
               )}

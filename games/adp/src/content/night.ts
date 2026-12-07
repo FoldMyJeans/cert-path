@@ -185,7 +185,7 @@ const fileEvent: Idea = {
       correct: 'event', why: 'Rare files at random times are where polling wastes the most. An event runs only when there is something to do.' },
     { id: 'file-event-map', from: 'ines', report: 'For the record, the city drops a corrected district map into your bucket a few times a year, never announced. Counts must use it the same night.',
       ask: 'What picks it up?',
-      before: only([table('district_map', ['station', 'district'], [['Mill Lane', 'Harbor'], ['Ash Road', 'East']], { cellTone: { '0,1': 'warn' }, foot: 'City file of 12 Nov not loaded.' })]),
+      before: only([table('district_map', ['station', 'district'], [['Mill Lane', 'Harbour'], ['Ash Road', 'East']], { cellTone: { '0,1': 'warn' }, foot: 'City file of 12 Nov not loaded.' })]),
       options: [
         { id: 'poll', label: 'A check every hour, all year', consequence: 'About 8,700 checks a year to catch three files, each up to an hour late.', sim: only([tile('Checks a year', '8,760', { sub: '3 found a file', tone: 'warn' })]) },
         { id: 'schedq', label: 'A scheduled load on the first of each month', consequence: 'A map dropped on the 2nd is wrong for a month.', sim: only([tile('District map', 'old', { fresh: 'loaded 1 Nov', tone: 'bad' })]) },
@@ -209,7 +209,7 @@ const fileEvent: Idea = {
 // ---------- Level 3: SQL stays home ----------
 
 const districts = (east: number | null, tone: Tone) =>
-  table('district_counts', ['district', 'rides', 'Ines counted'], [['North', 3120, 3120], ['Harbor', 2870, 2870], ['East', east, 1940]], { rowTone: { 2: tone } });
+  table('district_counts', ['district', 'rides', 'Ines counted'], [['North', 3120, 3120], ['Harbour', 2870, 2870], ['East', east, 1940]], { rowTone: { 2: tone } });
 
 const sqlHome: Idea = {
   id: 'sql-home',
@@ -279,7 +279,7 @@ const sqlHome: Idea = {
       correct: 'fusion', why: 'Data outside BigQuery, and builders who want to draw rather than write code: a visual Cloud Data Fusion pipeline.' },
     { id: 'sql-home-assert', from: 'ines', report: 'For the record, a ride with no district got into last night\'s counts and nobody noticed. I want the run itself to flag it.',
       ask: 'What catches it inside the run?',
-      before: only([table('rides_with_districts', ['ride', 'station', 'district'], [['R-88104', 'Mill Lane', 'Harbor'], ['R-88105', 'Dock 61', null]], { cellTone: { '1,2': 'bad' } })]),
+      before: only([table('rides_with_districts', ['ride', 'station', 'district'], [['R-88104', 'Mill Lane', 'Harbour'], ['R-88105', 'Dock 61', null]], { cellTone: { '1,2': 'bad' } })]),
       options: [
         { id: 'schedq', label: 'A scheduled query at 9:00 that counts rides with no district', consequence: 'It finds the ride at 9:00. The counts went out at 4:30.', sim: only([tile('Found', '9:00', { sub: 'counts sent 4:30', tone: 'bad' })]) },
         { id: 'dataform', label: 'A Dataform assertion on add districts: no ride without a district', consequence: 'The check runs right after the table is built. Last night it would have failed and reported Dock 61.', sim: only([table('Assertion: district not null', ['ride', 'station'], [['R-88105', 'Dock 61']], { rowTone: { 0: 'bad' }, foot: 'Assertion failed. 1 row.' })]) },
@@ -596,7 +596,7 @@ const launch: LaunchSpec = {
     const cost = (k: string) => (off.has(k) ? 0 : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k])?.cost ?? 0);
     const bill = cost('start') + cost('order') + cost('transform') + cost('tell');
     const t = timing(p);
-    let ines: Mark = { ok: true, why: p.start === 'clock445' ? 'Every file is in by 4:45, and the steps run in order.' : 'The run starts only once every file is in, and each step waits for the one before.' };
+    let ines: Mark = { ok: true, why: p.start === 'clock445' ? 'Every file is in by 4:45, and the steps run in order.' : 'The run goes on only once every file is in, and each step waits for the one before.' };
     if (p.order === 'timers') ines = { ok: false, why: 'Each step starts on its clock, done or not. The night the load runs long, the counts read a half loaded table.' };
     else if (p.start === 'clock2') ines = { ok: false, why: 'The run starts at 2:00, files in or not. On a 4:10 night it counts half of them.' };
     let gus: Mark = { ok: t.onTime, why: t.onTime ? `Ready by ${t.ready} on the latest night, before the vans.` : `Starts 4:45 and is ready at ${t.ready}. The vans have gone.` };

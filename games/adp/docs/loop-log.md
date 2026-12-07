@@ -5,9 +5,11 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
 ## Next three loops
-1. Loop 3, accuracy: the round 0 panel's five critical facts (Eventarc per-file events, metric absence 23.5 h, CMEK disable timing, AutoML text, dual-region wording) and the majors (freshness time, LookML, scan timing, check count).
-2. Loop 4, smoothness and copy from the novice: clue Check with no hint, chips that need two taps, dashboard date labels, typos, NULL before it is named.
-3. Loop 5, learning coverage: Model Registry, the command line tools, zonal locations. Then judging round 1 on a frozen build.
+1. Loop 5, visual and demo: the launch chart's clipped lane labels (backlog 14), the Ask yourself panel after the result, and the launch diagram kept in view.
+2. Loop 6, core loop: after a miss in Try it, ask again with the failed option struck (backlog 2).
+3. Loop 7, core loop: launches with real trade-offs and every failing check shown (backlog 1). Then judging round 1 on a frozen build.
+
+All round 0 findings are in `docs/backlog.md`.
 
 ## Loops
 
@@ -45,3 +47,16 @@ The majors and minors went too:
 - The polling count is 252 checks, not 510.
 Tests 133 pass. The panel judge is re-checking the diff.
 Round 0 learning scientist (Fable): scores 6 to 8. Its critical finding: the tour's cleaning step shows two different averages. Next is loop 4.
+
+### Loop 4: the tour's numbers agree (2026-12-06)
+Weakest: smoothness and accuracy. Three judges caught the same critical bug. If the player fixed N/A before removing the copy, the panel said 11.3 or 13.2 while the footer said 12.1 or 13.9. The text now comes from the rows as they stand.
+- The 0 shows in the cell.
+- Blank prints as "blank". Null is then named with "Tables print it as NULL".
+- The dashboard said "Data from Sat 5 Dec" on November rides. It now says "Rides to 30 Nov", and the next morning it still stops at 30 November.
+- "212 rides left, so it runs out" made a leap. The query is over the month: 2,120 rides left Harbour St before 9 and only 530 ended there, about 50 bikes lost a morning from 30 docks.
+- Copy fixes: "Nell does not wants" (the Ads clue is now neutral), and Harbor/Harbour is now one spelling.
+- Small fixes from the visual judge: the tour's Continue buttons take focus, and `.panel b` only styles the panel heading, so inline bold no longer breaks a sentence over three lines.
+- The accuracy panel's two leftovers: the launch judge says the run "goes on" once every file is in, and re-enabling a key is instant.
+Played: cleaning in the bad order shows 12.1 in both places, then 13.2 after the copy goes. The ask step shows 2,120 with the reason.
+All five round 0 reports are in; their 31 open findings are ranked in `docs/backlog.md`. The lowest scores are the core loop (GD 5), motion and visual (VD 5), and smoothness (P22 3, from the error overlays).
+

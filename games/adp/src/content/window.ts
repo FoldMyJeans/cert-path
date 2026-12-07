@@ -631,8 +631,8 @@ const peaks: Record<string, Level['peak']> = {
   },
   'window-5': {
     by: 'kofi', title: 'The drill',
-    text: 'Kofi asks for a drill. At 10:00 Tycho disables the key, and by 10:01 every query on members fails. At 10:05 the key is on again, and a minute later queries run. The city\'s lawyer writes that down too.',
-    sim: only([query('SELECT COUNT(*)\nFROM members.riders', 'Failed: key disabled', { tone: 'good', time: '10:01' }), query('SELECT COUNT(*)\nFROM members.riders', 'Read 4 MB', { tone: 'good', time: '10:06' })]),
+    text: 'Kofi asks for a drill. At 10:00 Tycho disables the key, and by 10:01 every query on members fails. At 10:05 the key is on again and queries run. The city\'s lawyer writes that down too.',
+    sim: only([query('SELECT COUNT(*)\nFROM members.riders', 'Failed: key disabled', { tone: 'good', time: '10:01' }), query('SELECT COUNT(*)\nFROM members.riders', 'Read 4 MB', { tone: 'good', time: '10:05' })]),
   },
   'window-6': {
     by: 'ines', title: 'The night before',

@@ -312,13 +312,13 @@ const transfer: Idea = {
       correct: 'regional', why: 'A region has the lowest storage price and no replication charge. Dual and multi regions pay for copies nobody asked for.' },
   ],
   clue: {
-    scenario: 'Bea wants [[ads]] spend [[into]] every morning, next to sign ups. The account is [[years]] and runs [[campaigns]]. [[nobody]] wants to build or run a pipeline.',
+    scenario: 'Tycho needs [[ads]] spend [[into]] every morning, next to sign ups. The account is [[years]] and runs [[campaigns]]. [[nobody]] has time to build or run a pipeline.',
     phrases: [
       { id: 'ads', text: 'Google Ads', owner: 'bea', why: 'A source BigQuery Data Transfer Service already supports.' },
       { id: 'into', text: 'in a BigQuery table', owner: 'bea', alt: 'ines', why: 'The destination is a table, not a bucket: that rules out Storage Transfer Service.' },
       { id: 'years', text: 'three years old', owner: null, why: 'The account\'s age changes nothing about the move.' },
       { id: 'campaigns', text: '12 campaigns', owner: null, why: 'All campaigns come through one transfer.' },
-      { id: 'nobody', text: 'Nell does not', owner: 'nell', why: 'No pipeline to build or run: the built in transfer, not Data Fusion.' },
+      { id: 'nobody', text: 'Nobody at Tycho', owner: 'nell', why: 'No pipeline to build or run: the built in transfer, not Data Fusion.' },
     ],
     verdict: 'BigQuery Data Transfer Service for Google Ads, every morning.',
   },
