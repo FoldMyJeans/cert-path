@@ -106,3 +106,11 @@ Weakest: smoothness (P22 3, VD 6). Four tour fixes:
 - **Grid scroll.** The 44 px row buttons had pushed the grid into an inner scroll. They now fit their cells.
 
 Played: a reload at "ask" opens on the query with the table at 39,870 rows. The clean step opens with the grid at the top and no inner scroll.
+
+### Loop 11: diagrams you can read on a phone (2026-12-06)
+Weakest: visual (VD 5). On a phone the night-1 diagram drew its 12.5 px labels at about 4.6 px (VD 17). There were two causes:
+- **The tall layout still put every node of a layer side by side.** A layer of four nodes stayed as wide as the desktop. Layers now wrap into rows of as many nodes as fit at a readable scale, never fewer than two.
+- **A 250 px height cap on phones squeezed the taller layout back down.** The tall layout now keeps its full height at any width, and readable text comes before a short card.
+
+Measured: night-1 on a 375 px phone draws labels at 11.5 px (was 4.6). At 1348 px, where the stage still picks the tall layout, they are 14.4 px (was about 10.6).
+The launch subagent (loop 7) is still running. Round 1 waits on a frozen preview server, which I asked the main session for; a skip-worktree workaround was denied, and I did not retry it.

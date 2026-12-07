@@ -110,6 +110,8 @@ h1:focus { outline: none; }
 .diagram svg { width: 100%; height: auto; display: block; overflow: visible; }
 .diagram svg { max-height: 440px; }
 .diagram svg.compact { max-height: 260px; }
+/* The tall layout (a phone, or a narrow stage) keeps its full height: readable text matters more than a short card. */
+.diagram svg[data-vertical], .diagram svg.compact[data-vertical] { max-height: none !important; }
 @media (max-width: 700px) {
   .diagram { padding: 10px; border-radius: 18px; }
   .diagram svg, .diagram svg.compact { max-height: 250px; }

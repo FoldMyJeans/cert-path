@@ -19,7 +19,7 @@ const toneText: Record<Tone, string> = { good: '#17733A', bad: '#B3261E', warn: 
 interface Placed { id: string; x: number; y: number }
 
 /** Layered layout from the union of every state a question can show, so nodes never jump between states. */
-function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: number }): { pos: Map<string, Placed>; w: number; h: number } {
+function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: number }, perRow = Infinity): { pos: Map<string, Placed>; w: number; h: number } {
   const ids: string[] = [];
   const edges: [string, string][] = [];
   for (const f of frames) {
@@ -47,15 +47,21 @@ function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: number }
   const tallest = Math.max(0, ...cols.map(c => c?.length ?? 0));
   const pos = new Map<string, Placed>();
   if (vertical) {
-    // Layers run top to bottom; nodes in a layer sit side by side.
-    const w = Math.max(box?.w ?? 0, PAD * 2 + tallest * NW + (tallest - 1) * GY);
-    cols.forEach((col, l) => {
+    // Layers run top to bottom; nodes in a layer sit side by side, wrapping into rows that fit a phone.
+    const across = Math.min(tallest, perRow);
+    const w = Math.max(box?.w ?? 0, PAD * 2 + across * NW + (across - 1) * GY);
+    let y = PAD;
+    cols.forEach(col => {
       if (!col) return;
-      const rowW = col.length * NW + (col.length - 1) * GY;
-      const left = (w - rowW) / 2;
-      col.forEach((id, i) => pos.set(id, { id, x: left + i * (NW + GY), y: PAD + l * (NH + GV) }));
+      for (let r = 0; r < col.length; r += across) {
+        const row = col.slice(r, r + across);
+        const rowW = row.length * NW + (row.length - 1) * GY;
+        const left = (w - rowW) / 2;
+        row.forEach((id, i) => pos.set(id, { id, x: left + i * (NW + GY), y }));
+        y += NH + (r + across < col.length ? GY : GV);
+      }
     });
-    const h = Math.max(box?.h ?? 0, PAD * 2 + cols.length * NH + (cols.length - 1) * GV);
+    const h = Math.max(box?.h ?? 0, y - GV + PAD);
     return { pos, w, h };
   }
   const h = Math.max(box?.h ?? 0, PAD * 2 + tallest * NH + (tallest - 1) * GY);
@@ -99,12 +105,14 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   const [boxW, setBoxW] = useState(0);
   const horiz = useMemo(() => layout(all, false), [all]);
   const vertical = boxW > 0 && boxW - 28 < horiz.w * MIN_SCALE;
+  // How many nodes fit across at a readable scale; never fewer than two, so a phone diagram stays a diagram.
+  const perRow = Math.max(2, Math.floor(((boxW - 28) / MIN_SCALE - 2 * PAD + GY) / (NW + GY)));
   // The frame (viewBox) comes from every state, so the diagram never rescales. Positions come from the
   // current state, so present nodes stay centred; a node that moves glides there (see .node in styles.css).
   const { pos, w, h } = useMemo(() => {
-    const frame = vertical ? layout(all, true) : horiz;
-    return layout([sim], vertical, { w: frame.w, h: frame.h });
-  }, [all, sim, vertical, horiz]);
+    const frame = vertical ? layout(all, true, undefined, perRow) : horiz;
+    return layout([sim], vertical, { w: frame.w, h: frame.h }, perRow);
+  }, [all, sim, vertical, horiz, perRow]);
   const svgRef = useRef<SVGSVGElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
@@ -144,7 +152,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   return (
     <figure className="diagram" ref={boxRef} style={{ margin: 0 }}>
       {/* Small diagrams would otherwise scale up to fill the card: cap the zoom so nodes keep one size everywhere. */}
-      {sim.nodes.length > 0 && <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined}
+      {sim.nodes.length > 0 && <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined} data-vertical={vertical || undefined}
         style={{ maxWidth: Math.round(w * 1.15), marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);
