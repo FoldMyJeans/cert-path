@@ -13,3 +13,12 @@ Playtest artifact: published from `dist/pmle/` as "Tycho ML engineer playtest". 
 - Coverage map of all 14 objectives and 52 bullets of the June 1, 2026 guide; a test fails on a gap. Facts table with sources and check dates; a test fails on rows older than 180 days.
 - Save download and load in Settings, for playing on two computers.
 - SkillCertPro: topic and trap map only, no question text. Set 22 is held back unread for the final mock test.
+
+## Loop 1: all six units, first playable build
+- Units written from one brief, each passing its own gates: 1 First models (Market, 6 levels, par $110), 2 The data (Freight, 6, par $650), 3 Bigger models (Play, 8, par $1,080), 4 Serving (Bank, 7, par $1,790), 5 Pipelines (Kepler, 6, par $215), 6 Watching (Care, 6, par $190). 39 levels, every one of the 52 guide bullets taught by a level or an incident.
+- New gate: every table row fills every column, histograms and curves are whole. It caught a Market orders table missing its category column.
+- Unit 2's right answers were the longest option far too often (a tell); labels rebalanced until the option length tests pass course wide.
+- Answer slots spread per unit by attempt keys.
+- Header fits a 375 px phone (it was 484 px wide with the sign in button).
+- Played in the frozen preview: tour (guess, slider to 6 of 8, the machine's 54 to 9.7 percent, the trap 7 of 8 against 3 of 8, the memo), then level 1 Try it, reveal and clue.
+- Two facts to watch: Vertex Explainable AI is deprecated (shutdown 2027-03-16); optimized online serving sunsets 2027-02-17.

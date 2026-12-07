@@ -16,6 +16,17 @@ export function allStrings(o: unknown, out: string[] = []): string[] {
 /** Old product names the game must not use except to say what a thing was called. */
 const OLD_NAMES = /\b(Cloud Composer|Dataproc|Vertex AI|Agent Builder|Cloud Skills Boost|Looker Studio|Cloud Functions|Analytics Hub|Dataplex)\b/;
 
+/** Every artefact in a unit, wherever it sits: attempts, options, incidents, peaks, the launch build. */
+export function allArt(o: unknown, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
+  if (Array.isArray(o)) o.forEach(x => allArt(x, out));
+  else if (o && typeof o === 'object') {
+    const r = o as Record<string, unknown>;
+    if (typeof r.kind === 'string' && ['table', 'curve', 'tiles', 'hist', 'grid', 'text'].includes(r.kind)) out.push(r);
+    Object.values(r).forEach(x => allArt(x, out));
+  }
+  return out;
+}
+
 export function contentGates(unit: Unit, facts: FactRow[]) {
   const factIds = new Set(facts.map(f => f.id));
   const ideas = unit.levels.map(l => l.idea);
@@ -76,6 +87,26 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
         expect(s, s).not.toMatch(/[–—]/);
         if (OLD_NAMES.test(s)) expect(s, s).toMatch(/\b(was|used to be|formerly|old name)\b/i);
       }
+    });
+
+    it('artefacts are whole: table rows fill every column, curves and histograms have a point per bin', () => {
+      const arts = allArt([unit.levels, unit.changes ?? []]);
+      for (const a of arts) {
+        if (a.kind === 'table') for (const r of a.rows as unknown[][]) expect(r.length, `${a.title}: ${JSON.stringify(r)}`).toBe((a.cols as string[]).length);
+        if (a.kind === 'table' && a.label !== undefined) expect(a.label as number, String(a.title)).toBeLessThan((a.cols as string[]).length);
+        if (a.kind === 'hist') {
+          const n = (a.bins as string[]).length;
+          expect((a.a as { v: number[] }).v.length, String(a.title)).toBe(n);
+          if (a.b) expect((a.b as { v: number[] }).v.length, String(a.title)).toBe(n);
+        }
+        if (a.kind === 'curve') {
+          const s = a.series as { pts: number[] }[];
+          for (const x of s) expect(x.pts.length, String(a.title)).toBeGreaterThan(1);
+        }
+      }
+      // The launch draws its build for every design; check those artefacts too.
+      for (const d of space(unit.launch).all.slice(0, 400)) for (const a of allArt(unit.launch.sim(d.p, d.v)))
+        if (a.kind === 'table') for (const r of a.rows as unknown[][]) expect(r.length, String(a.title)).toBe((a.cols as string[]).length);
     });
 
     it('every level has a peak and a unique id', () => {

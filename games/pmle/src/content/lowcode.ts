@@ -34,7 +34,7 @@ const modelType: Idea = {
   attempt: {
     setup: 'Market\'s orders table in BigQuery holds two years of orders: price, size, category, the shopper\'s past returns, and a column that says if the order came back. The warehouse wants each new order marked before it is packed. BigQuery ML trains a model inside BigQuery with one SQL statement, CREATE MODEL, and that statement names the kind of model.',
     ask: 'Which kind of model answers Market\'s question?',
-    before: only([table('Market orders, two years', ORDER_COLS, [['88190', '$64', 'M', 0, 'no'], ['88191', '$129', 'S', 3, 'yes'], ['88192', '$18', 'L', 1, 'no'], ['88213', '$89', 'M', 2, '?']], { label: 5, rowTones: [null, null, null, 'warn'] })], 'One new order, and a column the warehouse wants filled.'),
+    before: only([table('Market orders, two years', ORDER_COLS, [['88190', '$64', 'M', 'shoes', 0, 'no'], ['88191', '$129', 'S', 'dresses', 3, 'yes'], ['88192', '$18', 'L', 'socks', 1, 'no'], ['88213', '$89', 'M', 'jackets', 2, '?']], { label: 5, rowTones: [null, null, null, 'warn'] })], 'One new order, and a column the warehouse wants filled.'),
     options: [
       { id: 'classify', label: 'Classification: a logistic regression with returned as the label',
         consequence: 'It learns yes or no from two years of orders. Each new order gets a chance of coming back: order 88213 reads 0.41. The warehouse can sort its morning by it.',
@@ -131,6 +131,7 @@ const threshold: Idea = {
   facts: ['A5', 'A6', 'A7', 'A8', 'A9', 'A10'],
   part: 'A cutoff of 0.25 on the returns model, chosen from ML.ROC_CURVE',
   attempt: {
+    key: 'threshold-a',
     setup: 'Mirae ran ML.EVALUATE on 10,000 held back orders: 96 percent right. But 4 in 100 orders come back, so a model that always says "no return" is 96 percent right too. The model gives each order a chance of return and says yes above 0.5. Of 400 real returns it caught 136, with 87 false alarms. A call before packing costs $1 and stops 1 return in 3; a return costs $11.',
     ask: 'Market wants most returns caught without wasting calls. What do you change?',
     before: only([returns(136, 87), tiles(tile('Right overall', '96.5 in 100'), tile('Returns caught', '34 in 100', 'bad', '70 or more'))], 'Says yes above 0.5.'),

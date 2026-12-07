@@ -22,7 +22,7 @@ export function Account() {
   if (status === 'signed-out' || status === 'popup-blocked') {
     return (
       <div className="acct">
-        <button type="button" className="btn btn-quiet acct-in" onClick={() => cloud.signIn()}>Sign in with Google</button>
+        <button type="button" className="btn btn-quiet acct-in" aria-label="Sign in with Google" onClick={() => cloud.signIn()}><span className="wide">Sign in with Google</span><span className="narrow" aria-hidden="true">Sign in</span></button>
         {status === 'popup-blocked' && <span className="small acct-hint" role="status">Allow pop ups for this site, then sign in again.</span>}
       </div>
     );

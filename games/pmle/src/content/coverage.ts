@@ -89,6 +89,9 @@ export const incidentCoverage: Record<string, string[]> = {
   // Unit 2
   'leakage-skew': ['5.1c'], 'time-split-peek': ['2.3b'], 'prep-tool-photos': ['3.2a', '1.1d'], 'experiments-judge': ['2.3b', '6.2c'],
   'experiments-computed': ['2.3b', '6.2c'], 'experiments-monthly': ['5.1b'],
+  // Unit 5
+  'orch-lineage': ['2.3c'], 'val-samerows': ['2.3b'], 'val-bq': ['6.2b'], 'prep-skewcheck': ['6.2b'], 'prep-pit': ['2.1c'],
+  'retrain-pubsub': ['6.2a'], 'retrain-mature': ['3.2a'], 'cache-gcpc': ['3.2c'],
   // Unit 4
   'online-bq': ['1.1c'], 'online-tf': ['1.1c'], 'online-near': ['3.1c'], 'reg-eval': ['2.3b'], 'feat-scale': ['5.1c'], 'feat-pit': ['2.3b'], 'roll-shadow': ['6.1b'],
   // Unit 6

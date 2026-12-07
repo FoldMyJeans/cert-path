@@ -212,6 +212,7 @@ const tuning: Idea = {
   facts: ['C7', 'C8', 'C9', 'C10', 'C11'],
   part: 'Tuned learning rate and batch size for the level picker',
   attempt: {
+    key: 'tuning-a',
     setup: 'The level picker\'s learning rate (how big a step each update takes) and batch size (how many rows each step reads) were picked by hand. Held back AUC is 0.80; Mirae wants 0.83. One training run takes an hour, and Oskar will pay for 40 runs this week.',
     ask: 'How do you search for better settings?',
     before: only([

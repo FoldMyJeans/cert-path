@@ -139,7 +139,7 @@ export function App() {
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">
-        <a className="brand" href="../" aria-label="Tycho, all games"><Logo />tycho</a>
+        <a className="brand" href="../" aria-label="Tycho, all games"><Logo /><span className="wide">tycho</span></a>
         <button type="button" className="linkbtn gamebtn" onClick={() => go(s.onboarded ? 'path' : '')}>ML Engineer</button>
         <span className="grow" />
         {s.onboarded && <span className="chip" aria-label={`Story week ${week} of 13. ${counter} ${vouchCount} of 6.`}>Week {week} of 13 · {counter} {vouchCount} of 6</span>}
