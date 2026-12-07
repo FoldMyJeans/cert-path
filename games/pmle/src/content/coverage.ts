@@ -92,10 +92,13 @@ export const incidentCoverage: Record<string, string[]> = {
   // Unit 5
   'orch-lineage': ['2.3c'], 'val-samerows': ['2.3b'], 'val-bq': ['6.2b'], 'prep-skewcheck': ['6.2b'], 'prep-pit': ['2.1c'],
   'retrain-pubsub': ['6.2a'], 'retrain-mature': ['3.2a'], 'cache-gcpc': ['3.2c'],
+  'prep-two': ['5.1c', '2.1c'], 'retrain-two': ['5.2a', '6.2b'], 'ci-two': ['5.2b', '5.2a'],
   // Unit 4
   'online-bq': ['1.1c'], 'online-tf': ['1.1c'], 'online-near': ['3.1c'], 'reg-eval': ['2.3b'], 'feat-scale': ['5.1c'], 'feat-pit': ['2.3b'], 'roll-shadow': ['6.1b'],
+  'feat-two': ['4.2a', '2.1c'], 'scale-both': ['4.2d'], 'hw-two': ['4.2c', '4.2e'],
   // Unit 6
   'concept-drift-trigger': ['5.2a'], 'explain-drift': ['6.2b'], 'genai-guard-regex': ['2.1d'], 'genai-eval-continuous': ['6.2a'],
+  'concept-drift-two': ['6.2b', '6.2a'], 'bias-two': ['6.1b'], 'genai-guard-two': ['6.1a'],
   'skew-drift-freight': ['5.1c'], 'concept-drift-freight': ['5.1c'], 'genai-eval-computed': ['2.3b'],
   // Exam gaps filled as incidents: regression metrics, RAG, agents and prompts, small image sets, streaming, logging, preprocessing at scale, feature basics.
   'metric-mae': ['2.3b', '1.1d'], 'metric-mape': ['2.3b', '1.1d'], 'metric-rmse': ['2.3b', '1.1d'], 'transform-cross': ['1.1b'], 'automl-transfer': ['3.2c'],
@@ -112,6 +115,10 @@ export const incidentCoverage: Record<string, string[]> = {
   'distributed-mirrored': ['3.3b', '3.2c'], 'distributed-multiworker': ['3.3b', '3.2c'], 'distributed-tpu': ['3.3b', '3.3a'],
   'genai-eval-trajectory': ['6.2c', '2.3b'], 'genai-eval-tooluse': ['6.2c', '2.3b'],
   'gemini-chunks': ['1.2c'], 'fine-tune-varied': ['1.2c'], 'cost-stream': ['1.2d'],
+  // Pick two cases, units 1 to 3: two fixes both needed.
+  'transform-two': ['1.1b', '5.1c'], 'api-two': ['1.2b'], 'cost-two': ['1.2d'],
+  'leakage-two': ['2.1a', '2.3b'], 'pii-two': ['2.1d'], 'notebook-two': ['2.2a'],
+  'tuning-two': ['3.2e'], 'train-fail-two': ['3.2d', '3.3a'], 'fine-tune-two': ['3.2f', '1.2c'],
 };
 
 export const objectives = (): string[] => guide.flatMap(g => Object.keys(g.objectives));

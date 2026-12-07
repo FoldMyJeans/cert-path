@@ -29,10 +29,10 @@ const orchestrate: Idea = {
   facts: ['E1', 'E2', 'E3', 'E4', 'E5'],
   part: 'The returns pipeline on Agent Platform Pipelines: pull, train, evaluate, score',
   attempt: {
-    setup: 'In week 1 Mirae built the returns model by hand: a query to pull orders, CREATE MODEL with TRANSFORM, ML.EVALUATE, then a scheduled query that scores new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the four steps to run again each week on Agent Platform (formerly Vertex AI), in order, with a record of every input and output.',
+    setup: 'In week 1 Mirae built the returns model by hand: a query to pull orders, CREATE MODEL with TRANSFORM, ML.EVALUATE, then a scheduled query that scores new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the four steps to run again each week on Agent Platform (formerly Vertex AI), in order, and to say later which orders and settings made each model.',
     ask: 'What runs the steps?',
     before: only([
-      run('week 1, by hand', [['1 pull', 'a console query, saved nowhere', 'warn'], ['2 train', 'CREATE MODEL, settings in a chat message', 'warn'], ['3 evaluate', '72 caught in 100, on which rows?', 'warn'], ['4 score', 'every 15 minutes']]),
+      run('week 1, by hand', [['1 pull', 'a console query, saved nowhere'], ['2 train', 'CREATE MODEL, settings in a chat message'], ['3 evaluate', '72 caught in 100'], ['4 score', 'every 15 minutes']]),
       tiles(tile('Times retrained since', '0', 'bad'), tile('Weeks wrong before anyone saw', '3', 'bad'))]),
     options: [
       { id: 'airflow', label: 'A DAG on Managed Service for Apache Airflow (formerly Cloud Composer) with the four steps as tasks',
@@ -54,11 +54,11 @@ const orchestrate: Idea = {
   incidents: [
     { id: 'orch-airflow', from: 'ops', report: 'Freight\'s nightly schedule: 38 data tasks across Cloud Storage, Spark and BigQuery, already on Airflow. Task 39 retrains the late parcel model after the loads finish.',
       ask: 'Where does the retrain run?',
-      before: only([run('freight-nightly DAG', [['tasks 1 to 38', 'loads, Spark joins, BigQuery merges'], ['task 39', 'retrain late parcels, after 38', 'warn']])]),
+      before: only([run('freight-nightly DAG', [['tasks 1 to 38', 'loads, Spark joins, BigQuery merges'], ['task 39', 'retrain late parcels, after 38']])]),
       options: [
         { id: 'kfp', label: 'Move the retrain into its own Agent Platform Pipelines schedule, after the loads', consequence: 'Two schedulers that know nothing of each other. Some nights the retrain starts before the loads end, on half a day of parcels.', sim: only([bill('Nights trained on half the parcels', '4 of 30', 'bad')]) },
         { id: 'airflow', label: 'Leave it where it sits now, in the existing DAG', consequence: 'It starts only when the 38 loads succeed, on the schedule the data team already watches.', sim: only([run('freight-nightly', [['tasks 1 to 38', 'success', 'good'], ['task 39', 'retrain started 03:12', 'good']])]) },
-        { id: 'ray', label: 'A Ray cluster that runs task 39 for the late parcel model', consequence: 'Fast Python for a job that waits on loads, not on compute.', sim: only([bill('Retrain waiting on', 'the loads', 'warn')]) },
+        { id: 'ray', label: 'A Ray cluster that runs task 39 for the late parcel model', consequence: 'Fast Python for a job that waits on loads, not compute. On its own clock it starts before the loads end on 4 of 30 nights.', sim: only([bill('Nights trained on half the parcels', '4 of 30', 'bad')]) },
       ],
       correct: 'airflow', why: 'Pipelines is the usual home for ML steps. Here the retrain is one task in a wider data schedule across many services, and Airflow already runs it after its inputs land.' },
     { id: 'orch-ray', from: 'speed', report: 'Play\'s team wrote Ray code that simulates 2 million player sessions in Python. On one laptop it takes 30 hours. I said Thursday.',
@@ -66,11 +66,11 @@ const orchestrate: Idea = {
       before: only([tiles(tile('Sessions', '2 million'), tile('On one laptop', '30 hours', 'bad', 'by Thursday'))]),
       options: [
         { id: 'kfp', label: 'Rewrite the Ray code as Agent Platform Pipelines components', consequence: 'Two weeks rewriting Python that already runs on Ray.', sim: only([bill('Days to rewrite', '10', 'bad')]) },
-        { id: 'airflow', label: 'One Airflow task', consequence: 'One task on one worker: still 30 hours.', sim: only([bill('Run time', '30 hours', 'bad')]) },
+        { id: 'airflow', label: 'One Airflow task that runs the simulation', consequence: 'One task on one worker: still 30 hours.', sim: only([bill('Run time', '30 hours', 'bad')]) },
         { id: 'ray', label: 'Ray on Agent Platform, as it is', consequence: '64 machines, few code changes, done in 40 minutes. Delete the cluster after, or it keeps billing.', sim: only([tiles(tile('Run time', '40 minutes', 'good'), tile('Code changed', '6 lines', 'good'))]) },
       ],
       correct: 'ray', why: 'Ray scales Python across machines, and Ray on Agent Platform runs existing Ray code with few changes. It bills while the cluster exists, so delete it after.' },
-    { id: 'orch-lineage', from: 'risk', report: 'Bank\'s regulator asks which rows and which code made fraud v4. The notebook that trained it was edited 60 times since. Who can answer for v5?',
+    { id: 'orch-lineage', from: 'risk', report: 'Bank\'s regulator asks which rows and which code made fraud v4. The notebook that trained it was edited 60 times since. The regulator will ask the same of v5.',
       ask: 'What answers the regulator from now on?',
       before: only([tiles(tile('Notebook edits since v4', '60', 'warn'), tile('Rows behind v4', 'unknown', 'bad'))]),
       options: [
@@ -85,15 +85,15 @@ const orchestrate: Idea = {
       options: [
         { id: 'tfx', label: 'TFX, with its standard TensorFlow components', consequence: 'Its standard components validate, transform and train TensorFlow at terabyte scale, and the pipeline runs on Agent Platform Pipelines.', sim: only([bill('Steps written by hand', '1 of 6', 'good')]) },
         { id: 'kfp', label: 'Kubeflow Pipelines SDK, by hand', consequence: 'It works. Mirae writes the steps TFX already has for this case.', sim: only([bill('Steps written by hand', '6 of 6', 'warn')]) },
-        { id: 'ray', label: 'Ray', consequence: 'Distributed Python, with no pipeline steps or records.', sim: only([bill('Runs recorded', 'none', 'bad')]) },
+        { id: 'ray', label: 'Ray on Agent Platform, to spread the 6 TB over machines', consequence: 'Python spread over machines, with no pipeline steps: 0 of 6 steps prebuilt and no run records.', sim: only([bill('Runs recorded', 'none', 'bad')]) },
       ],
       correct: 'tfx', why: 'Google recommends TFX for TensorFlow pipelines over terabytes of structured or text data, and the Kubeflow Pipelines SDK for other cases. Both run on Agent Platform Pipelines.' },
-    { id: 'orch-cluster', from: 'cost', report: 'Kepler\'s Ray cluster ran the weekly returns retrain: 40 minutes of work. It billed 168 hours last week. $1,900. Why?',
+    { id: 'orch-cluster', from: 'cost', report: 'Kepler\'s Ray cluster ran the weekly returns retrain: 40 minutes of work. It billed 168 hours last week: $1,900.',
       ask: 'Where should the weekly retrain run?',
       before: only([tiles(tile('Work', '40 minutes a week'), tile('Billed', '168 hours', 'bad'))]),
       options: [
         { id: 'ray', label: 'Keep the cluster, on smaller machines', consequence: 'Cheaper hours, still 168 of them.', sim: only([bill('Billed', '168 hours', 'bad')]) },
-        { id: 'airflow', label: 'An Airflow environment', consequence: 'An environment that runs all week for one weekly job.', sim: only([bill('Running', 'all week', 'warn')]) },
+        { id: 'airflow', label: 'An Airflow environment with a weekly DAG', consequence: 'An environment that runs 168 hours a week for one 40 minute job.', sim: only([bill('Running', 'all week', 'warn')]) },
         { id: 'kfp', label: 'Agent Platform Pipelines, billed per run', consequence: 'Serverless: the run bills for the 40 minutes its steps use.', sim: only([bill('Billed', '40 minutes', 'good')]) },
       ],
       correct: 'kfp', why: 'Pipelines runs serverlessly, per run. A Ray cluster bills from creation until it is deleted, which suits big Python work, not a short weekly SQL job.' },
@@ -121,10 +121,10 @@ const pipelineCache: Idea = {
   part: 'Execution caching on the returns pipeline; the pull reads a dated snapshot',
   attempt: {
     setup: 'The returns pipeline has four steps: pull two years of orders (40 minutes, $18), train, evaluate, score. The pull reads a dated snapshot, orders_2026_11_29. Mirae is editing only the evaluate step and runs the pipeline after each edit. The runs are sent with enable_caching=False, copied from a tutorial. Yesterday she ran it eleven times.',
-    ask: 'How do the next runs stop paying for the pull?',
+    ask: 'What do you change?',
     before: only([
-      table('yesterday\'s runs', RUNS, [['1', '40 min', '6 min', '2 min', '$21'], ['2', '40 min', '6 min', '2 min', '$21'], ['11', '40 min', '6 min', '2 min', '$21']], { rowTones: [null, 'warn', 'warn'], note: 'Runs 3 to 10 look the same. Only evaluate changed.' }),
-      tiles(tile('Spent yesterday', '$231', 'bad'), tile('Runs where the pull\'s input changed', '0 of 11', 'warn'))]),
+      table('yesterday\'s runs', RUNS, [['1', '40 min', '6 min', '2 min', '$21'], ['2', '40 min', '6 min', '2 min', '$21'], ['11', '40 min', '6 min', '2 min', '$21']], { note: 'Runs 3 to 10 look the same.' }),
+      tiles(tile('Spent yesterday', '$231', 'bad'), tile('Runs where the pull\'s input changed', '0 of 11'))]),
     options: [
       { id: 'nocache', label: 'Keep enable_caching=False so every step is always fresh',
         consequence: 'Fresh, and the same 40 minutes on the same snapshot each time. Today\'s ten edits cost $210 and most of the day.',
@@ -147,12 +147,12 @@ const pipelineCache: Idea = {
       options: [
         { id: 'cache', label: 'Leave caching on for the pull step; it saved 40 minutes', consequence: 'It saves 40 minutes by skipping the new week. Cached results never expire, so next Sunday skips that one too.', sim: only([bill('New orders in training', '0', 'bad')]) },
         { id: 'nocache', label: 'Turn caching off for that one step', consequence: 'The pull reads the live table every run, and the steps after it rerun because its output changed.', sim: only([bill('New orders in training', '280,000', 'good')]) },
-        { id: 'template', label: 'Use a template', consequence: 'A new pipeline with the same question unanswered: what does the pull read?', sim: only([bill('New orders in training', 'unknown', 'warn')]) },
+        { id: 'template', label: 'Rebuild it from a Template Gallery template', consequence: 'Two days porting, and the new pull is cached the same way: 0 new orders next Sunday.', sim: only([bill('New orders in training', '0', 'bad')]) },
       ],
       correct: 'nocache', why: 'Caching is usually right. This pull runs the same query text on a table that changes, so the same inputs give new rows. Turn caching off for that step, or pass the date in as an input.' },
-    { id: 'cache-gallery', from: 'speed', report: 'Freight wants a tabular training pipeline by Friday: train, evaluate, deploy. Nobody there has written a pipeline. I said Friday.',
+    { id: 'cache-gallery', from: 'speed', report: 'Freight wants a tabular training pipeline by Friday: train, evaluate, deploy. Nobody there has written a pipeline.',
       ask: 'Where does Freight start?',
-      before: only([tiles(tile('Pipelines Freight has written', '0'), tile('Due', 'Friday', 'warn'))]),
+      before: only([tiles(tile('Pipelines Freight has written', '0'), tile('Due', 'Friday'))]),
       options: [
         { id: 'scratch', label: 'Write Freight\'s training pipeline from scratch by Friday', consequence: 'Two weeks to learn the SDK and write steps that already exist.', sim: only([bill('Days', '10', 'bad', 'by Friday')]) },
         { id: 'template', label: 'A Google template from the Template Gallery', consequence: 'A Google-authored tabular pipeline runs on Freight\'s table on Wednesday.', sim: only([bill('Days', '2', 'good', 'by Friday')]) },
@@ -174,16 +174,16 @@ const pipelineCache: Idea = {
       options: [
         { id: 'component', label: 'Google\'s prebuilt pipeline components', consequence: 'Three prebuilt steps replace 300 lines. Nobody maintains them at Play.', sim: only([bill('Upkeep', '$0', 'good')]) },
         { id: 'scratch', label: 'Keep the 300 lines and add tests to the training, upload and deploy code', consequence: 'Better tested code that still duplicates Google\'s.', sim: only([bill('Upkeep', '$2,100 a month', 'bad')]) },
-        { id: 'nocache', label: 'Turn caching off', consequence: 'Runs the same 300 lines more often.', sim: only([bill('Upkeep', '$1,800 a month', 'bad')]) },
+        { id: 'custom', label: 'Wrap the 300 lines as one custom Python component', consequence: 'A neater 300 lines, still Play\'s to maintain: $1,800 a month of time.', sim: only([bill('Upkeep', '$1,800 a month', 'bad')]) },
       ],
       correct: 'component', why: 'Google Cloud Pipeline Components are prebuilt steps for custom training, AutoML, model upload, endpoints and deployment. Use them before writing your own.' },
     { id: 'cache-param', from: 'quality', report: 'I changed the learning rate from 0.1 to 0.05. The run took 9 minutes: pull cached, train ran fresh. Did it skip something it should not?',
       ask: 'What do you do?',
-      before: only([table('run 14', RUNS, [['14', 'cached', '6 min', '2 min', '$4']], { cellTones: { '0,1': 'warn' } })]),
+      before: only([table('run 14', RUNS, [['14', 'cached', '6 min', '2 min', '$4']])]),
       options: [
         { id: 'nocache', label: 'Turn caching off for the whole run and run it again', consequence: 'Same model, 40 more minutes, $18 more.', sim: only([bill('Extra cost', '$18', 'bad')]) },
         { id: 'cache', label: 'Nothing; leave it as it is', consequence: 'The learning rate is an input to train, not to pull. Caching did its job.', sim: only([bill('Extra cost', '$0', 'good')]) },
-        { id: 'template', label: 'Start over from a template', consequence: 'Nothing was wrong to start over from.', sim: only([bill('Days lost', '1', 'warn')]) },
+        { id: 'nocache-pull', label: 'Turn caching off for the pull step only', consequence: 'The pull reruns on the same dated snapshot: the same rows, 40 more minutes, $18 more.', sim: only([bill('Extra cost', '$18', 'bad')]) },
       ],
       correct: 'cache', why: 'A step reruns when its own inputs change. The learning rate feeds train, so pull reused its cached snapshot and train ran fresh.' },
   ],
@@ -243,20 +243,20 @@ const validate: Idea = {
       correct: 'evalgate', why: 'Data checks guard what goes in; the evaluation gate guards what comes out. Compare the new model with the current one on the same rows, and promote it only if it does better.' },
     { id: 'val-samerows', from: 'quality', report: 'Freight\'s new parcel model scores 0.86 on its own new held back parcels. The champion scored 0.84 on last year\'s. The gate says ship.',
       ask: 'What should the gate compare?',
-      before: only([table('the gate', ['version', 'score', 'on which parcels'], [['champion', 0.84, 'last year\'s held back'], ['new', 0.86, 'this year\'s held back']], { cellTones: { '0,2': 'warn', '1,2': 'warn' } })]),
+      before: only([table('the gate', ['version', 'score', 'on which parcels'], [['champion', 0.84, 'last year\'s held back'], ['new', 0.86, 'this year\'s held back']])]),
       options: [
         { id: 'evalgate', label: 'Ship it: 0.86 on the new held back parcels beats 0.84', consequence: 'The new parcels were easier. On the same parcels the new model is behind.', sim: only([bill('Same parcels', 'not compared', 'bad')]) },
         { id: 'samerows', label: 'Compare both on one set of parcels', consequence: 'On the same parcels: new 0.83, champion 0.84. The new model is registered, not deployed.', sim: only([table('same 20,000 parcels', ['version', 'score'], [['champion', 0.84], ['new', 0.83]], { rowTones: ['good', null] })]) },
-        { id: 'validate', label: 'Check the data first', consequence: 'The data is fine. The comparison is not.', sim: only([bill('Checks failed', '0', 'idle')]) },
+        { id: 'validate', label: 'Add a data validation step before the gate', consequence: 'The new parcels pass every check, 0 anomalies. The gate still sets 0.86 on one set against 0.84 on another.', sim: only([bill('Checks failed', '0', 'idle')]) },
       ],
       correct: 'samerows', why: 'A gate is only as fair as its rows. Two scores on two sets of rows compare the rows, not the models. Score both versions on the same held back rows.' },
-    { id: 'val-schema', from: 'ops', report: 'returns-weekly 02:43: train failed, column size not found. The export now sends size_code. 40 minutes of pull spent first. Next week, same?',
+    { id: 'val-schema', from: 'ops', report: 'returns-weekly 02:43: train failed, column size not found. The export now sends size_code. 40 minutes of pull spent first.',
       ask: 'What catches it sooner?',
       before: only([run('returns-weekly', [['02:00 pull', 'done, 40 min'], ['02:43 train', 'column size not found', 'bad']])]),
       options: [
         { id: 'validate', label: 'A schema check right after the pull', consequence: 'Next time the check stops the run in a minute and names size_code.', sim: only([run('returns-weekly', [['02:41 validate', 'schema: size missing, size_code unexpected', 'bad'], ['run', 'stopped before training', 'good']])]) },
         { id: 'evalgate', label: 'An evaluation gate before the model is deployed', consequence: 'The gate never runs: training failed first.', sim: only([bill('Gate reached', 'no', 'bad')]) },
-        { id: 'nocache', label: 'Turn caching off', consequence: 'The same failure, without the cache.', sim: only([bill('Failure', 'unchanged', 'bad')]) },
+        { id: 'retry', label: 'Retry the train step automatically when it fails', consequence: 'It fails 3 times on the same missing column, each after the same 40 minute pull.', sim: only([bill('Failure', 'unchanged', 'bad')]) },
       ],
       correct: 'validate', why: 'A schema check compares the new rows\' columns and types with what training expects, and stops the run with the reason.' },
     { id: 'val-bq', from: 'cost', report: 'Freight\'s BigQuery ML model scores 2 million parcels a week. Checking this week\'s rows against training must cost cents, in SQL, with no new service.',
@@ -274,7 +274,7 @@ const validate: Idea = {
       options: [
         { id: 'validate', label: 'Keep the retrain blocked until the category shift falls back under 0.3', consequence: 'It never falls back. The model never learns furniture.', sim: only([bill('Weeks blocked', '6 and counting', 'bad')]) },
         { id: 'accept', label: 'Accept furniture as expected, and rerun', consequence: 'The check passes with furniture expected. The retrain learns it, and the gate still compares with the champion.', sim: only([bill('Retrain', 'ran Monday', 'good')]) },
-        { id: 'nocache', label: 'Rerun Sunday\'s retrain without caching', consequence: 'The same rows fail the same check.', sim: only([bill('Retrain', 'blocked', 'bad')]) },
+        { id: 'skip', label: 'Skip the data check this once; the gate still runs', consequence: 'The retrain runs, and next Sunday the same 0.34 stops it again, and every Sunday after.', sim: only([bill('Weeks the check is skipped', 'every week', 'bad')]) },
       ],
       correct: 'accept', why: 'A validation stop asks a person a question. Usually the answer is fix the data. Here the change is real, so update what the check expects and let the gate judge the model.' },
   ],
@@ -302,7 +302,7 @@ const samePrep: Idea = {
   part: 'Returns in the last 90 days, defined once in a feature table that training and checkout both read',
   attempt: {
     setup: 'Since week 9 the returns model also answers on the checkout page, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training. At checkout a Java service counts it again from its own cache, which holds web orders only. Held back, 72 in 100 caught. Live, 49.',
-    ask: 'How does checkout get the number training saw?',
+    ask: 'What do you change?',
     before: only([
       table('shopper 5521, one feature, two paths', PATHS, [['training SQL', 3, 0.41], ['checkout Java', 1, 0.12]], { rowTones: [null, 'bad'] }),
       tiles(tile('Caught, held back', '72 in 100', 'good'), tile('Caught, live', '49 in 100', 'bad', '72'))]),
@@ -324,12 +324,12 @@ const samePrep: Idea = {
     why: 'This feature is built from other rows, so define it once in a table both paths read. Feature Store serves the latest value online in milliseconds and gives training the value as it stood at each order. A shared function removes the second copy of the code but still has to fetch 90 days of history while the shopper waits.',
   },
   incidents: [
-    { id: 'prep-near', from: 'quality', report: 'Freight cuts weight bands in a nightly scoring view with each night\'s own edges; training used its own. BigQuery ML, ML.PREDICT, parcel columns only. Feature Store?',
+    { id: 'prep-near', from: 'quality', report: 'Freight cuts weight bands in a nightly scoring view with each night\'s own edges; training used its own. The model is BigQuery ML, scored with ML.PREDICT, and the bands use only each parcel\'s own weight.',
       ask: 'How do the two paths agree?',
       before: only([table('a 12 kg parcel', ['path', 'weight band'], [['training', '10 to 15 kg'], ['Tuesday\'s view', '5 to 10 kg']], { rowTones: [null, 'bad'] })]),
       options: [
         { id: 'featurestore', label: 'Serve the weight bands from Feature Store each night', consequence: 'An online store for a nightly batch, for values each parcel already carries.', sim: only([bill('Online lookups needed', '0', 'warn')]) },
-        { id: 'shared', label: 'Shared Python code', consequence: 'Scoring runs in SQL. Now it needs Python too.', sim: only([bill('Languages on the path', '2', 'warn')]) },
+        { id: 'shared', label: 'One shared Python function for both paths', consequence: 'Scoring runs in SQL. Now it needs Python too.', sim: only([bill('Languages on the path', '2', 'warn')]) },
         { id: 'transform', label: 'Move the bands into TRANSFORM', consequence: 'Training\'s edges are saved with the model. ML.PREDICT applies them to raw parcels every night.', sim: only([table('a 12 kg parcel', ['path', 'weight band'], [['training', '10 to 15 kg'], ['Tuesday', '10 to 15 kg']], { rowTones: ['good', 'good'] })]) },
       ],
       correct: 'transform', why: 'Feature Store pays when a feature needs other rows or an online lookup. These come from each parcel\'s own columns and scoring runs in BigQuery ML, so TRANSFORM keeps training\'s edges with the model.' },
@@ -339,10 +339,10 @@ const samePrep: Idea = {
       options: [
         { id: 'shared', label: 'One cleaning function that both paths call', consequence: 'Both paths call the same code. The note reads the same on each.', sim: only([table('one note, two paths', ['path', 'text the model reads'], [['training', 'refill 10 metformin'], ['serving', 'refill 10 metformin']], { rowTones: ['good', 'good'] })]) },
         { id: 'featurestore', label: 'Look up the cleaned notes from Feature Store at serving', consequence: 'The note arrives with the request. There is nothing to look up.', sim: only([bill('Lookups', 'none needed', 'warn')]) },
-        { id: 'transform', label: 'A TRANSFORM clause', consequence: 'The model is TensorFlow on Agent Platform, not BigQuery ML.', sim: only([bill('TRANSFORM available', 'no', 'bad')]) },
+        { id: 'transform', label: 'Move the cleaning into a TRANSFORM clause', consequence: 'The model is TensorFlow on Agent Platform, not BigQuery ML.', sim: only([bill('TRANSFORM available', 'no', 'bad')]) },
       ],
       correct: 'shared', why: 'The input comes whole with the request, so the fix is one copy of the cleaning code that both training and serving run.' },
-    { id: 'prep-pit', from: 'quality', report: 'Freight\'s training rows read each depot\'s delay rate as of today, even for parcels from last spring. Held back 0.91, live 0.77. Why?',
+    { id: 'prep-pit', from: 'quality', report: 'Freight\'s training rows read each depot\'s delay rate as of today, even for parcels from last spring. Held back 0.91, live 0.77.',
       ask: 'What should training read?',
       before: only([table('parcel from April', ['source', 'depot delay rate'], [['as of April', '6%'], ['as of today, used in training', '14%']], { rowTones: [null, 'bad'] })]),
       options: [
@@ -355,7 +355,7 @@ const samePrep: Idea = {
       ask: 'What runs each week?',
       before: only([tiles(tile('Scored a week', '280,000 orders'), tile('Budget', 'cents'))]),
       options: [
-        { id: 'featurestore', label: 'Move it all to Feature Store', consequence: 'A big move that still does not say when the rows changed.', sim: only([bill('Skew report', 'none', 'bad')]) },
+        { id: 'featurestore', label: 'Move the features to Feature Store and serve them from there', consequence: 'Weeks of moving, and Feature Store serves values; it compares 0 columns with training.', sim: only([bill('Skew report', 'none', 'bad')]) },
         { id: 'bqskew', label: 'A weekly ML.VALIDATE_DATA_SKEW query', consequence: 'Each Monday one row per column, with any column over 0.3 flagged.', sim: only([table('Monday', ['column', 'skew', 'anomaly'], [['price', 0.05, 'no'], ['basket size', 0.36, 'yes']], { rowTones: [null, 'bad'] })]) },
         { id: 'shared', label: 'A monthly code review of the scoring and training paths', consequence: 'Finds code copies, not changed rows.', sim: only([bill('Rows compared', '0', 'bad')]) },
       ],
@@ -378,6 +378,16 @@ const samePrep: Idea = {
         { id: 'dropcat', label: 'Drop the category column from the model', consequence: 'No category, no unknowns, and no signal: returns caught fall from 72 to 66 in 100.', sim: only([returns(264, 590)]) },
       ],
       correct: 'mlt', why: 'A vocabulary and the means are part of the model. tf.Transform exports them with each version, so serving applies exactly what training computed. In a Dataflow job, MLTransform does the same in read mode.' },
+    { id: 'prep-two', from: 'quality', report: 'Freight\'s late parcel model is BigQuery ML, scored each night with ML.PREDICT from a view that cuts weight bands with that night\'s own edges. Training rows read each depot\'s delay rate from today\'s table. Held back 0.91, live 0.74. Mirae traced one April parcel.',
+      ask: 'Which two changes do you make?',
+      before: only([table('a 12 kg parcel, weight band', ['path', 'band'], [['training', '10 to 15 kg'], ['nightly scoring view', '5 to 10 kg']]), table('the same parcel, shipped April 9', ['source', 'depot delay rate'], [['read by training', '14%'], ['true on April 9', '6%']])]),
+      options: [
+        { id: 'transform', label: 'Move the weight bands into TRANSFORM', consequence: 'Training\'s edges travel with the model, so the parcel reads 10 to 15 kg on both paths. Training still reads today\'s depot rates: held back 0.89, live 0.79.', sim: only([tiles(tile('Held back', '0.89'), tile('Live', '0.79', 'bad', '0.83 or more'))]) },
+        { id: 'featurestore', label: 'Point-in-time depot rates from Feature Store', consequence: 'April parcels learn from April\'s 6 percent. The nightly view still cuts its own bands: held back 0.85, live 0.78.', sim: only([tiles(tile('Held back', '0.85'), tile('Live', '0.78', 'bad', '0.83 or more'))]) },
+        { id: 'shared', label: 'One shared Python function for both paths', consequence: 'Scoring runs in SQL, so the path gains a second language, and training still reads today\'s rates: live 0.76.', sim: only([tiles(tile('Languages on the path', '2'), tile('Live', '0.76', 'bad', '0.83 or more'))]) },
+        { id: 'bqskew', label: 'A weekly ML.VALIDATE_DATA_SKEW query', consequence: 'Each Monday it flags the weight band at 0.41, over 0.3, and changes neither path: live stays 0.74.', sim: only([bill('Live', '0.74', 'bad', '0.83 or more')]) },
+      ],
+      correct: 'transform', also: 'featurestore', why: 'Two features, two kinds of copy. The bands come from each parcel\'s own weight, so TRANSFORM keeps training\'s edges with the model. The delay rate is built from other rows, so training reads it as it stood on the parcel\'s day. Together: held back 0.84, live 0.83.' },
   ],
   clue: {
     scenario: 'Checkout needs [[count]] for each shopper within [[ms]]. Training computes it [[sql]]. The checkout service is [[java]], and Kepler [[python]].',
@@ -406,7 +416,7 @@ const retrainPolicy: Idea = {
     setup: 'A return can arrive up to 30 days after the order, so an order\'s label is final a month later. In week 4 holiday shoppers came with bigger baskets of gifts, and caught fell from 72 to 41 in 100. Nobody saw it until the returns came in, three weeks later. The returns pipeline can now start itself.',
     ask: 'What should start the retrain?',
     before: only([
-      hist('basket size, training orders against week 4', BASKET, { name: 'training', v: [48, 26, 13, 7, 6] }, { name: 'week 4', v: [22, 24, 20, 16, 18], tone: 'warn' }, 'Week 4 baskets are much bigger than any in training. This was visible on day 1.'),
+      hist('basket size, training orders against week 4', BASKET, { name: 'training', v: [48, 26, 13, 7, 6] }, { name: 'week 4', v: [22, 24, 20, 16, 18], tone: 'warn' }, 'Week 4 baskets are much bigger than in training.'),
       curve('returns caught in 100, by week, known 30 days later', 'week', 'caught in 100', [{ name: 'caught', pts: [72, 72, 71, 41, 41, 40, 42], tone: 'bad' }], 'Caught falls from 72 to 41 in week 4 and stays there.', { mark: { at: 3, label: 'shoppers shift' }, target: { y: 70, label: '70' } })]),
     options: [
       { id: 'quality', label: 'Start a retrain when caught falls under 70 on newly labeled orders',
@@ -428,7 +438,7 @@ const retrainPolicy: Idea = {
   incidents: [
     { id: 'retrain-mature', from: 'quality', report: 'Sunday\'s retrain read every order up to Saturday. 31,000 orders from the last 30 days count as kept: their returns have not arrived yet. Caught fell to 58.',
       ask: 'Which orders should the retrain learn from?',
-      before: only([table('order 99120, placed 6 days ago', WEEK, [['99120', '$48', 'coats', 1, 'no, so far']], { label: 4, cellTones: { '0,4': 'warn' } }), returns(232, 600)]),
+      before: only([table('order 99120, placed 6 days ago', WEEK, [['99120', '$48', 'coats', 1, 'no, so far']], { label: 4 }), returns(232, 600)]),
       options: [
         { id: 'fresh', label: 'Keep every order up to Saturday: the freshest rows are best', consequence: 'The newest month teaches that almost nothing comes back.', sim: only([returns(232, 600)]) },
         { id: 'mature', label: 'Only orders whose 30 day window has closed', consequence: 'Every label is final. Caught is back to 72 in 100.', sim: only([returns(288, 641)]) },
@@ -471,6 +481,16 @@ const retrainPolicy: Idea = {
         { id: 'schedule', label: 'Run the retrain pipeline every hour, in case an alert fired', consequence: '168 runs a week to catch one alert.', sim: only([bill('Runs a week', '168', 'bad')]) },
       ],
       correct: 'pubsub', why: 'A pipeline run can start from an event: a Pub/Sub message triggers a Cloud Run function that creates the pipeline job with the message\'s parameters.' },
+    { id: 'retrain-two', from: 'speed', report: 'Holiday baskets are arriving, as every December. The returns pipeline runs on the 1st of each month and trains on every order up to the night before. A return can come 30 days after its order. Last year the slump ran three weeks before anyone saw it.',
+      ask: 'Which two changes do you make?',
+      before: only([tiles(tile('Next run', 'the 1st, in 3 weeks'), tile('Orders from the last 30 days', '31,000'), tile('Basket size drift today', '0.44'))]),
+      options: [
+        { id: 'drift', label: 'Start the run when basket size drift crosses 0.3', consequence: 'It starts on day 2 and trains on 31,000 recent orders whose returns have not come yet, all counted as kept. Caught: 58 in 100.', sim: only([tiles(tile('Run starts', 'day 2'), tile('Caught', '58 in 100', 'bad', '70 or more'))]) },
+        { id: 'mature', label: 'Train only on orders whose 30 day window has closed', consequence: 'Every label is final, last December\'s included. The run still waits for the 1st, three weeks into the slump: caught 43 until then.', sim: only([tiles(tile('Run starts', 'day 21'), tile('Caught', '43 in 100', 'bad', '70 or more'))]) },
+        { id: 'quality', label: 'Start the run when caught falls under 70 on labeled orders', consequence: 'Week 4\'s returns are final in week 8, so it fires on day 31 of the slump.', sim: only([bill('Run starts', 'day 31', 'bad')]) },
+        { id: 'daily', label: 'Retrain every night on every order up to the night before', consequence: 'Fast, at 30 runs and $630 a month, and each run learns that recent orders never come back: caught 58.', sim: only([tiles(tile('Runs a month', '30'), tile('Caught', '58 in 100', 'bad', '70 or more'))]) },
+      ],
+      correct: 'drift', also: 'mature', why: 'Two questions, two answers. Inputs move at once, so drift starts the run in days. Labels settle in 30 days, so the run learns only from closed orders, last December\'s holiday baskets among them. Together: caught 66 by day 3.' },
   ],
   clue: {
     scenario: 'Returns arrive [[late]]. Shoppers change [[twice]], and the change [[inputs]]. Market has [[years]] of orders, and a pipeline run costs [[cost]].',
@@ -495,7 +515,7 @@ const cicdCt: Idea = {
   part: 'A Cloud Build trigger: test, build into Artifact Registry, deploy the pipeline to test then production',
   attempt: {
     setup: 'Kepler changes pipeline code about twice a week. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran the new code until Sunday at 2:03, when the train step failed. The returns model missed a week\'s retrain.',
-    ask: 'What catches a broken change before Sunday?',
+    ask: 'What do you add?',
     before: only([
       run('Sunday, returns-weekly', [['02:00 pull', 'done'], ['02:03 train', 'KeyError: price_band', 'bad'], ['pipeline', 'failed; champion unchanged', 'warn']]),
       tiles(tile('Code changes a week', '2'), tile('Tested before Sunday', '0', 'bad'))]),
@@ -516,21 +536,21 @@ const cicdCt: Idea = {
     why: 'In ML, CI tests the feature code and how the steps fit together on each commit, and CD deploys the pipeline, first to test. CT is the pipeline retraining on its own trigger. A Sunday retrain tests the model, not the code, and finds a broken commit days late, in production.',
   },
   incidents: [
-    { id: 'ci-data', from: 'job', report: 'Asked: a week of orders has passed its 30 day window. No code changed. Does Kepler run the Cloud Build pipeline to retrain?',
+    { id: 'ci-data', from: 'job', report: 'Asked: a week of orders has passed its 30 day window. No code has changed since the last release.',
       ask: 'What runs?',
-      before: only([tiles(tile('Code changed', 'no'), tile('New final orders', '280,000', 'good'))]),
+      before: only([tiles(tile('Code changed', 'no'), tile('New final orders', '280,000'))]),
       options: [
-        { id: 'cloudbuild', label: 'Yes: run the Cloud Build pipeline so the new orders are tested', consequence: 'Rebuilds the same images and tests the same code. The model is not retrained.', sim: only([bill('Model retrained', 'no', 'bad')]) },
-        { id: 'ct', label: 'No: that is continuous training', consequence: 'Continuous training: the pipeline validates the rows, trains, and the gate compares with the champion.', sim: only([bill('Model retrained', 'yes, by the pipeline', 'good')]) },
-        { id: 'stages', label: 'Redeploy the pipeline', consequence: 'The same pipeline, deployed again.', sim: only([bill('Changed', 'nothing', 'warn')]) },
+        { id: 'cloudbuild', label: 'The Cloud Build trigger: test, build and push the step images again', consequence: 'Rebuilds the same images and tests the same code. The model is not retrained.', sim: only([bill('Model retrained', 'no', 'bad')]) },
+        { id: 'ct', label: 'The training pipeline itself: validate, train, gate, deploy', consequence: 'Continuous training: the pipeline validates the rows, trains, and the gate compares with the champion.', sim: only([bill('Model retrained', 'yes, by the pipeline', 'good')]) },
+        { id: 'stages', label: 'Redeploy the pipeline to test, then to production', consequence: 'The same pipeline deployed twice, with 0 code changes. The model is not retrained.', sim: only([bill('Model retrained', 'no', 'bad')]) },
       ],
       correct: 'ct', why: 'Cloud Build is the usual answer to a change. This change is new data, not code, so it starts CT, the pipeline\'s own retrain.' },
-    { id: 'ci-stages', from: 'risk', report: 'Bank deployed a pipeline change straight to production Friday. It retrained fraud on the wrong table and deployed the model by Saturday. Who was declined?',
+    { id: 'ci-stages', from: 'risk', report: 'Bank deployed a pipeline change straight to production Friday. It retrained fraud on the wrong table and deployed the model by Saturday.',
       ask: 'What changes in the release?',
       before: only([run('fraud pipeline, Friday', [['change', 'deployed to production', 'bad'], ['Saturday', 'fraud v9 trained on bank.swipes_test', 'bad']])]),
       options: [
         { id: 'stages', label: 'Deploy to test, then pre-production, first', consequence: 'In test the run reads bank.swipes_test and a reviewer sees it. Production never gets the change.', sim: only([bill('Reached production', 'no', 'good')]) },
-        { id: 'ct', label: 'Retrain more often', consequence: 'Faster retrains on the wrong table.', sim: only([bill('Wrong models a week', 'more', 'bad')]) },
+        { id: 'validate', label: 'A data validation step after the pull', consequence: 'bank.swipes_test has the same columns and plausible values: 0 anomalies. The wrong table passes.', sim: only([bill('Anomalies found', '0', 'bad')]) },
         { id: 'evalgate', label: 'Trust the evaluation gate', consequence: 'The test table is small and easy. v9 scored well on it.', sim: only([bill('Gate', 'passed v9', 'bad')]) },
       ],
       correct: 'stages', why: 'CD deploys the training pipeline, which then deploys models, so it goes to a test environment and then pre-production first.' },
@@ -539,11 +559,11 @@ const cicdCt: Idea = {
       before: only([tiles(tile('Fix merged', 'Tuesday'), tile('Fix shipped', 'Friday', 'bad', 'Wednesday'))]),
       options: [
         { id: 'checklist', label: 'A release checklist that reminds whoever merges to run gcloud builds submit', consequence: 'A list people forget, like the command.', sim: only([bill('Builds forgotten', '1 in 4', 'bad')]) },
-        { id: 'ct', label: 'The weekly retrain', consequence: 'The retrain runs whatever pipeline is deployed, not the fix.', sim: only([bill('Fix live', 'never', 'bad')]) },
+        { id: 'schedule', label: 'A scheduled build every Monday morning', consequence: 'Tuesday\'s fix waits six days for Monday\'s build, and ships the next Monday.', sim: only([bill('Days to ship', '6', 'bad')]) },
         { id: 'trigger', label: 'A trigger on pushes to the repository', consequence: 'Each push starts a build within a minute. Tuesday\'s fix ships Tuesday.', sim: only([bill('Fix shipped', 'Tuesday', 'good', 'Wednesday')]) },
       ],
       correct: 'trigger', why: 'A build trigger starts a build when code changes in a connected repository, so nobody has to remember.' },
-    { id: 'ci-tests', from: 'quality', report: 'The price band code returned bands 0 to 3 instead of 1 to 3 for a week. Every model since learned from it. Which check would have caught it?',
+    { id: 'ci-tests', from: 'quality', report: 'The price band code returned bands 0 to 3 instead of 1 to 3 for a week. Every model since learned from it.',
       ask: 'What catches it?',
       before: only([table('price bands', ['price', 'expected', 'code gave'], [['$12', 1, 0], ['$34', 2, 1]], { rowTones: ['bad', 'bad'] })]),
       options: [
@@ -558,9 +578,19 @@ const cicdCt: Idea = {
       options: [
         { id: 'ar', label: 'Cloud Build, then Artifact Registry', consequence: 'One place builds, one place stores. The pipeline names the exact image it runs.', sim: only([table('Artifact Registry', ['image', 'tag'], [['steps/train', 'commit 9e2a']], { rowTones: ['good'] })]) },
         { id: 'stages', label: 'Deploy to test before production', consequence: 'Good practice, still with four places that build.', sim: only([bill('Places images are built', '4', 'bad')]) },
-        { id: 'checklist', label: 'A checklist for the laptops', consequence: 'Four builders following a list.', sim: only([bill('Builds that differ', 'still', 'warn')]) },
+        { id: 'script', label: 'One shared build script that every laptop runs', consequence: 'The same script on four machines with different library versions: builds still differ 1 time in 3.', sim: only([bill('Builds that differ', '1 in 3', 'bad')]) },
       ],
       correct: 'ar', why: 'Cloud Build runs builds in containers from the repository and pushes images to Artifact Registry, one store that CI/CD systems read from.' },
+    { id: 'ci-two', from: 'ops', report: 'Kepler\'s returns pipeline had a bad month. A renamed column first ran in Sunday\'s production retrain, and failed it. On another Saturday a drift alert fired at 9:02, and the retrain started Monday, when Mirae read her email.',
+      ask: 'Which two do you add?',
+      before: only([run('returns-weekly, this month', [['Thu 14:10', 'commit built on a laptop, uploaded'], ['Sun 02:03', 'train failed: KeyError price_band'], ['Sat 09:02', 'basket_size drift 0.44, alert sent by email'], ['Mon 08:40', 'retrain started by hand']])]),
+      options: [
+        { id: 'cloudbuild', label: 'A Cloud Build trigger that tests and builds each commit', consequence: 'The next rename fails its test on the commit, in 3 minutes. Saturday\'s alerts still wait in an inbox until Monday, 2 days.', sim: only([bill('Alert to retrain', '2 days', 'bad')]) },
+        { id: 'pubsub', label: 'The alert sent to Pub/Sub, where a function starts the run', consequence: 'Saturday\'s alert starts the retrain at 9:03. Code changes still first run in Sunday\'s production retrain.', sim: only([bill('Commits tested before Sunday', '0', 'bad')]) },
+        { id: 'daily', label: 'Retrain every night, so code and data are checked daily', consequence: 'A broken commit now fails in production within a day, and drift waits up to 24 hours. 30 runs a month, $630.', sim: only([bill('Broken commits found', 'in production', 'bad')]) },
+        { id: 'evalgate', label: 'A stricter evaluation gate before deploy', consequence: 'The gate judges models. A broken commit never makes one, and an alert in an inbox starts 0 runs.', sim: only([bill('Gate reached', 'no', 'bad')]) },
+      ],
+      correct: 'cloudbuild', also: 'pubsub', why: 'Two loops, two triggers. A commit starts CI: Cloud Build tests it before it ships. Drift starts CT: the alert goes to Pub/Sub and a function starts the pipeline run. A nightly retrain only moves both failures closer, still in production.' },
   ],
   clue: {
     scenario: 'Kepler [[commits]]. Last month [[broke]]. The pipeline also [[sunday]]. The team [[six]] and keeps code [[github]].',
