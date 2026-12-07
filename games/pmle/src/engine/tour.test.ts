@@ -19,6 +19,9 @@ describe('tour: How a model learns', () => {
   it('whichever best line the player found, it beats the wiggly rule on new parcels', () => {
     for (const c of bestLine(trainParcels).cuts) expect(right(lineRule(c), newParcels), `cut ${c}`).toBeGreaterThan(3);
   });
+  it('no best line scores higher on new parcels than on the past ones', () => {
+    for (const c of bestLine(trainParcels).cuts) expect(right(lineRule(c), newParcels), `cut ${c}`).toBeLessThanOrEqual(6);
+  });
   it('the machine\'s error falls, and it learned an earlier cut for rain', () => {
     const m = machineRounds();
     expect(m.wrong[0]).toBeGreaterThan(m.wrong[m.wrong.length - 1]);

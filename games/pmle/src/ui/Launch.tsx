@@ -160,7 +160,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <Avatar who={change.by} size={32} />
               <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
             </div>
-          ) : <span className="chip" style={{ alignSelf: 'flex-start' }}>{record.tries ? `Twist: ${spec.twist}` : 'One fact here changes an answer from the levels'}</span>}
+          ) : <span className="chip chip-wrap" style={{ alignSelf: 'flex-start' }}>{record.tries ? `Twist: ${spec.twist}` : 'One fact here changes an answer from the levels'}</span>}
           <p className="lead" style={{ color: 'var(--ink)' }}>{spec.brief}</p>
           <div className="stack" style={{ gap: 8 }}>
             {checks.map((c, i) => {
@@ -204,7 +204,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               )}
               {result.passed === result.total && !change && unit.closing && (
                 <div className="stack" style={{ gap: 10 }}>
-                  {unit.condition && <span className="chip" data-good="true" style={{ alignSelf: 'flex-start' }}>Review condition met: {unit.condition}</span>}
+                  {unit.condition && <span className="chip chip-wrap" data-good="true" style={{ alignSelf: 'flex-start' }}>Review condition met: {unit.condition}</span>}
                   <Speech who={unit.closing.by} text={unit.closing.text} />
                 </div>
               )}

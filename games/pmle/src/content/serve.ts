@@ -777,13 +777,17 @@ const launch: LaunchSpec = {
     const opt = (k: string) => (off.has(k) ? undefined : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k]));
     const tone = (o: 'job' | 'quality' | 'speed' | 'risk'): Tone | undefined => (v ? (v.marks[o]?.ok ? 'good' : 'bad') : undefined);
     const m = opt('mode'), f = opt('feat'), mo = opt('model'), s = opt('scale'), r = opt('roll');
+    // Each part is tinted by the check it decides: a per swipe query fails speed, not the replicas.
+    const slowFeat = !!v && p.feat === 'bq' && !v.marks.speed?.ok;
+    const featTone: Tone | undefined = v ? (slowFeat || !v.marks.quality?.ok ? 'bad' : 'good') : undefined;
+    const scaleTone: Tone | undefined = v ? (!v.marks.speed?.ok && !slowFeat && p.mode !== 'batch' ? 'bad' : 'good') : undefined;
     const nodes = [
       n('pos', 'Checkout', '40 to 900 swipes a second'),
-      n('net', m?.short ?? 'How checkout reaches it', m ? `$${m.cost} a month` : 'not built', tone('risk'), !m),
-      n('feat', f?.short ?? 'Card history', f ? `$${f.cost} a month` : 'not built', tone('quality'), !f),
-      n('model', mo?.short ?? 'Model', mo ? `$${mo.cost} a month` : 'not built', undefined, !mo),
-      off.has('scale') ? n('scale', 'No replicas', 'batch job', 'idle') : n('scale', s?.short ?? 'Replicas', s ? `$${s.cost} a month` : 'not built', tone('speed'), !s),
-      n('roll', r?.short ?? 'New versions', r ? `$${r.cost} a month` : 'not built', undefined, !r),
+      n('net', m?.short ?? 'How checkout reaches it', m ? `$${m.cost.toLocaleString('en-US')} a month` : 'not built', tone('risk'), !m),
+      n('feat', f?.short ?? 'Card history', f ? `$${f.cost.toLocaleString('en-US')} a month` : 'not built', featTone, !f),
+      n('model', mo?.short ?? 'Model', mo ? `$${mo.cost.toLocaleString('en-US')} a month` : 'not built', undefined, !mo),
+      off.has('scale') ? n('scale', 'No replicas', 'batch job', 'idle') : n('scale', s?.short ?? 'Replicas', s ? `$${s.cost.toLocaleString('en-US')} a month` : 'not built', scaleTone, !s),
+      n('roll', r?.short ?? 'New versions', r ? `$${r.cost.toLocaleString('en-US')} a month` : 'not built', undefined, !r),
     ];
     const flow = v ? 2 : 0;
     const art = v ? [
@@ -796,8 +800,8 @@ const launch: LaunchSpec = {
       edges: [
         e('pos', 'net', flow, tone('job') ?? 'idle'),
         e('net', 'model', flow, tone('speed') ?? 'idle'),
-        e('feat', 'model', flow, tone('quality') ?? 'idle', 'card history'),
-        e('scale', 'model', flow, tone('speed') ?? 'idle'),
+        e('feat', 'model', flow, featTone ?? 'idle', 'card history'),
+        e('scale', 'model', flow, scaleTone ?? 'idle'),
         e('roll', 'model', flow, 'idle', 'new version'),
       ],
       log: v ? (v.marks.job?.ok && v.marks.speed?.ok ? 'Every swipe scored at checkout, payday noon included.' : 'Some swipes go through unscored.') : undefined,

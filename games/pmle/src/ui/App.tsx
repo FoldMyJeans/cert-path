@@ -25,7 +25,7 @@ import { newWords } from '../engine/terms';
 const words = newWords(course);
 
 
-function useHash(): [string, (to: string) => void] {
+function useHash(): [string, (to: string) => void, (to: string) => void] {
   // Plain #name routes only: the artifact host passes nothing else between the page and its URL.
   const read = () => location.hash.replace(/^#\/?/, '').replace(/^level-/, 'level/');
   const [h, setH] = useState(read);
@@ -34,7 +34,12 @@ function useHash(): [string, (to: string) => void] {
     addEventListener('hashchange', f);
     return () => removeEventListener('hashchange', f);
   }, []);
-  return [h, (to: string) => { location.hash = to.replace('/', '-'); }];
+  // Swaps the address without a new history entry, so Back does not bounce to the locked link.
+  const replace = (to: string) => {
+    try { history.replaceState(null, '', to ? `#${to}` : location.pathname + location.search); } catch { location.replace(`#${to}`); }
+    setH(read());
+  };
+  return [h, (to: string) => { location.hash = to.replace('/', '-'); }, replace];
 }
 
 /** Test hook: ?now=2026-12-09 pretends it is that day, so spaced returns can be checked without waiting. */
@@ -50,7 +55,7 @@ function clock(): Date {
 
 export function App() {
   const [s, setS] = useState<G.GameState>(() => load());
-  const [route, go] = useHash();
+  const [route, go, replaceRoute] = useHash();
   const [settings, setSettings] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
   useEffect(() => { save(s); cloud.queueSave(JSON.stringify(s)); }, [s]);
@@ -85,6 +90,8 @@ export function App() {
   const plan = O.plan(s, course, now);
 
   let screen: React.ReactNode;
+  let fallback = false;
+  useEffect(() => { if (fallback && route) replaceRoute(''); });
   if (route === 'start') {
     screen = (
       <Tutorial
@@ -134,6 +141,8 @@ export function App() {
     screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now).length} nextDue={O.nextDue(s, now)}
       plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;
   } else {
+    // A link to a screen that is not open yet lands here: the address follows, so a reload or a share shows this screen.
+    fallback = true;
     screen = <Home s={s} course={course} plan={plan} now={now} oncall={O.onCallQueue(s, course, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
   }
 

@@ -773,10 +773,10 @@ const launch: LaunchSpec = {
     const m = opt('model'), f = opt('feat'), c = opt('cut'), s = opt('score');
     const nodes = [
       n('bq', 'Orders in BigQuery', '40,000 a day'),
-      off.has('feat') ? n('feat', 'Features', 'AutoML builds its own', 'idle') : n('feat', f?.short ?? 'Features', f ? `$${f.cost} a month` : 'not built', tone('job'), !f),
-      n('model', m?.short ?? 'Model', m ? `$${m.cost} a month` : 'not built', tone('job'), !m),
+      off.has('feat') ? n('feat', 'Features', 'AutoML builds its own', 'idle') : n('feat', f?.short ?? 'Features', f ? `$${f.cost.toLocaleString('en-US')} a month` : 'not built', tone('job'), !f),
+      n('model', m?.short ?? 'Model', m ? `$${m.cost.toLocaleString('en-US')} a month` : 'not built', tone('job'), !m),
       off.has('cut') ? n('cut', 'No cutoff', 'not a yes or no model', 'idle') : n('cut', c?.short ?? 'Cutoff', c ? 'yes or no' : 'not built', tone('quality'), !c),
-      n('score', s?.short ?? 'Scoring', s ? `$${s.cost} a month` : 'not built', tone('speed'), !s),
+      n('score', s?.short ?? 'Scoring', s ? `$${s.cost.toLocaleString('en-US')} a month` : 'not built', tone('speed'), !s),
       n('wh', 'Warehouse', 'packs at 2 hours'),
     ];
     const flow = v ? 2 : 0;

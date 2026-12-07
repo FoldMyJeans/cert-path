@@ -25,13 +25,13 @@ export const trainParcels: Parcel[] = [
   { id: 'T-8', km: 38, rain: true, late: true },
 ];
 
-/** Step 4: eight new parcels the rules never saw. One is an odd one out, as real parcels are. */
+/** Step 4: eight new parcels the rules never saw. Two are odd ones out, as real parcels are, so no rule scores better here than on the past. */
 export const newParcels: Parcel[] = [
   { id: 'N-1', km: 7, rain: false, late: false },
   { id: 'N-2', km: 12, rain: false, late: false },
-  { id: 'N-3', km: 13, rain: true, late: false },
+  { id: 'N-3', km: 13, rain: true, late: true },
   { id: 'N-4', km: 17, rain: true, late: true },
-  { id: 'N-5', km: 23, rain: false, late: true },
+  { id: 'N-5', km: 23, rain: false, late: false },
   { id: 'N-6', km: 26, rain: false, late: true },
   { id: 'N-7', km: 27, rain: true, late: true },
   { id: 'N-8', km: 41, rain: false, late: true },

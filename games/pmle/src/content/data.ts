@@ -32,7 +32,7 @@ const leakage: Idea = {
     setup: 'Freight\'s analysts built a late parcel model in a notebook. At the 8 am pickup it should say late or on time for each parcel, so dispatch can reroute. Every column came from the delivered parcels table. On held back rows it caught 99 of 100 late parcels. Its first live week: 58.',
     ask: 'What do you change before anyone trusts this model?',
     before: only([
-      table('delivered parcels table, used for training', PARCEL, [['P-1031', 42, 'North', 8, 31, 'yes'], ['P-1032', 12, 'River', 8, 9, 'no'], ['P-1033', 88, 'East', 9, 40, 'yes']], { label: 5, cellTones: { '0,4': 'warn', '1,4': 'warn', '2,4': 'warn' } }),
+      table('delivered parcels table, used for training', PARCEL, [['P-1031', 42, 'North', 8, 31, 'yes'], ['P-1032', 12, 'River', 8, 9, 'no'], ['P-1033', 88, 'East', 9, 40, 'yes']], { label: 5 }),
       table('one parcel at the 8 am pickup', PARCEL, [['P-2210', 35, 'North', 8, 'not yet', '?']], { label: 5, cellTones: { '0,4': 'idle' }, note: 'At pickup, nobody knows how long it will be in transit.' }),
       pair(99, 58)]),
     options: [
@@ -649,7 +649,7 @@ const launch: LaunchSpec = {
     const opt = (k: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k]);
     const tone = (o: 'job' | 'quality' | 'risk'): Tone | undefined => (v ? (v.marks[o]?.ok ? 'good' : 'bad') : undefined);
     const d = opt('data'), s = opt('split'), pr = opt('prep'), pi = opt('pii');
-    const meter = (o?: { cost: number }) => (o ? `$${o.cost} a month` : 'not built');
+    const meter = (o?: { cost: number }) => (o ? `$${o.cost.toLocaleString('en-US')} a month` : 'not built');
     const nodes = [
       n('log', 'Scan log', '6 TB in BigQuery'),
       n('prep', pr?.short ?? 'Feature build', meter(pr), tone('job'), !pr),

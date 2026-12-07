@@ -657,11 +657,11 @@ const launch: LaunchSpec = {
     const flow = v ? 2 : 0;
     const nodes = [
       n('orders', 'Market orders', '40,000 a day'),
-      n('data', d?.short ?? 'Training rows', d ? `$${d.cost} a month` : 'not built', tone('quality'), !d),
-      n('orch', o?.short ?? 'Runs the steps', o ? `$${o.cost} a month` : 'not built', tone('job'), !o),
-      n('gate', g?.short ?? 'Checks', g ? `$${g.cost} a month` : 'not built', tone('quality'), !g),
-      off.has('trigger') ? n('trig', 'No trigger', 'by hand', 'idle') : n('trig', t?.short ?? 'Retrain trigger', t ? `$${t.cost} a month` : 'not built', tone('speed'), !t),
-      off.has('ship') ? n('ship', 'No code path', 'by hand', 'idle') : n('ship', s?.short ?? 'Code path', s ? `$${s.cost} a month` : 'not built', tone('job'), !s),
+      n('data', d?.short ?? 'Training rows', d ? `$${d.cost.toLocaleString('en-US')} a month` : 'not built', tone('quality'), !d),
+      n('orch', o?.short ?? 'Runs the steps', o ? `$${o.cost.toLocaleString('en-US')} a month` : 'not built', tone('job'), !o),
+      n('gate', g?.short ?? 'Checks', g ? `$${g.cost.toLocaleString('en-US')} a month` : 'not built', tone('quality'), !g),
+      off.has('trigger') ? n('trig', 'No trigger', 'by hand', 'idle') : n('trig', t?.short ?? 'Retrain trigger', t ? `$${t.cost.toLocaleString('en-US')} a month` : 'not built', tone('speed'), !t),
+      off.has('ship') ? n('ship', 'No code path', 'by hand', 'idle') : n('ship', s?.short ?? 'Code path', s ? `$${s.cost.toLocaleString('en-US')} a month` : 'not built', tone('job'), !s),
     ];
     const caught = !v ? '' : v.marks.quality?.ok ? '72' : p.data === 'recent' ? '9' : p.data === 'all' ? '58' : '63';
     const art = v ? [tiles(

@@ -5,7 +5,7 @@ import { termsServe } from './terms-serve';
 import { termsPipeline } from './terms-pipeline';
 import { termsMonitor } from './terms-monitor';
 
-// One plain line per term, and the level where the game first names it. A term is underlined only from that level on.
+// One plain line per term, and the level where the game first names it (jargon.test checks no level uses a term before that).
 // Keys are matched case-insensitively, longest first, whole words only. Earlier units win a clash.
 
 /** Named in the tour, "How a model learns". */

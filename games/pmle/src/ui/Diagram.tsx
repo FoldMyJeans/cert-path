@@ -72,6 +72,30 @@ export function layout(frames: Sim[], vertical: boolean, box?: { w: number; h: n
   return { pos, w, h };
 }
 
+/**
+ * A link that skips a layer can run straight under a node in between. Then it takes a lane: the gap above,
+ * between or below the nodes it passes, nearest its own line. Returns that lane's cross position, or null
+ * when the straight link is clear.
+ */
+export function detour(a: Placed, b: Placed, nodes: Placed[], vertical: boolean): number | null {
+  const main = (p: Placed) => (vertical ? p.y : p.x), cross = (p: Placed) => (vertical ? p.x : p.y);
+  const MS = vertical ? NH : NW, CS = vertical ? NW : NH, gap = vertical ? GH : GY;
+  const m1 = main(a) + MS, m2 = main(b);
+  if (m2 <= m1) return null;
+  const c1 = cross(a) + CS / 2, c2 = cross(b) + CS / 2;
+  const between = nodes.filter(p => p.id !== a.id && p.id !== b.id && main(p) >= m1 && main(p) + MS <= m2);
+  const hit = between.some(p => {
+    const c = c1 + (c2 - c1) * ((main(p) + MS / 2 - m1) / (m2 - m1));
+    return c > cross(p) - 4 && c < cross(p) + CS + 4;
+  });
+  if (!hit) return null;
+  const free = (c: number) => between.every(p => c < cross(p) - 4 || c > cross(p) + CS + 4);
+  const lanes = between.flatMap(p => [cross(p) - gap / 2, cross(p) + CS + gap / 2]).filter(free);
+  if (!lanes.length) return null;
+  const mid = (c1 + c2) / 2;
+  return lanes.reduce((best, c) => (Math.abs(c - mid) < Math.abs(best - mid) ? c : best));
+}
+
 function wrap(text: string, max: number): string[] {
   const words = text.split(' ');
   const lines: string[] = [];
@@ -188,8 +212,13 @@ function SystemDiagram({ sim, frames, label, version, compact, rush }: DiagramPr
           const x1 = vertical ? a.x + NW / 2 : a.x + NW, y1 = vertical ? a.y + NH : a.y + NH / 2;
           const x2 = vertical ? b.x + NW / 2 : b.x, y2 = vertical ? b.y : b.y + NH / 2;
           const back = vertical ? y2 <= y1 : x2 <= x1;
+          const lane = back ? null : detour(a, b, sim.nodes.filter(n => present.has(n.id)).map(n => pos.get(n.id)!).filter(Boolean), vertical);
           const d = back
             ? `M${a.x + NW / 2} ${a.y + NH} C${a.x + NW / 2} ${a.y + NH + 40} ${b.x + NW / 2} ${b.y + NH + 40} ${b.x + NW / 2} ${b.y + NH}`
+            : lane !== null
+              ? vertical
+                ? `M${x1} ${y1} C${x1} ${y1 + GV / 2} ${lane} ${y1 + GV / 2} ${lane} ${y1 + GV} V${y2 - GV} C${lane} ${y2 - GV / 2} ${x2} ${y2 - GV / 2} ${x2} ${y2}`
+                : `M${x1} ${y1} C${x1 + GX / 2} ${y1} ${x1 + GX / 2} ${lane} ${x1 + GX} ${lane} H${x2 - GX} C${x2 - GX / 2} ${lane} ${x2 - GX / 2} ${y2} ${x2} ${y2}`
             : vertical
               ? `M${x1} ${y1} C${x1} ${y1 + GV / 2} ${x2} ${y2 - GV / 2} ${x2} ${y2}`
               : `M${x1} ${y1} C${x1 + GX / 2} ${y1} ${x2 - GX / 2} ${y2} ${x2} ${y2}`;
@@ -200,7 +229,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush }: DiagramPr
           const id = `e-${uid}-${i}`;
           const len = Math.hypot(x2 - x1, y2 - y1) + 20;
           const dur = Math.min(4, Math.max(1.2, len / 120)) / (rush ? 2 : 1);
-          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const mx = lane !== null && vertical ? lane : (x1 + x2) / 2, my = lane !== null && !vertical ? lane : (y1 + y2) / 2;
           return (
             <g key={`${e.from}-${e.to}`} className={built.has(e.to) || built.has(e.from) ? 'edge build' : 'edge'}>
               <path id={id} className="line" pathLength={idle ? undefined : 100} d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />

@@ -26,6 +26,7 @@ h1:focus { outline: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0; }
 .top .grow { flex: 1; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--body); }
+.chip-wrap { height: auto; min-height: 32px; padding: 6px 12px; border-radius: 16px; line-height: 1.35; }
 .iconbtn { width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); }
 .iconbtn:hover { background: #EDF0F4; }
 .wrap { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) 48px; }

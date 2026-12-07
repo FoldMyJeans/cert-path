@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
 import type { Sim } from '../engine/types';
-import { layout } from './Diagram';
+import { detour, layout } from './Diagram';
 import { enumerate } from '../engine/launch';
 
 const isSim = (x: unknown): x is Sim => !!x && typeof x === 'object' && Array.isArray((x as Sim).nodes) && Array.isArray((x as Sim).edges);
@@ -59,5 +59,35 @@ describe('diagram layout', () => {
       }
     }
     expect([...new Set(bad)]).toEqual([]);
+  });
+});
+
+describe('links', () => {
+  it('a link that would run under a node takes a lane around it', () => {
+    const bad: string[] = [];
+    let lanes = 0;
+    for (const g of groups()) for (const vertical of [false, true]) {
+      const frame = layout(g.frames, vertical);
+      for (const sim of g.frames) {
+        const { pos } = layout([sim], vertical, { w: frame.w, h: frame.h });
+        const placed = [...pos.values()];
+        for (const e of sim.edges) {
+          const a = pos.get(e.from), b = pos.get(e.to);
+          if (!a || !b) continue;
+          const [m, c, MS, CS] = vertical ? ['y', 'x', 72, 160] as const : ['x', 'y', 160, 72] as const;
+          const m1 = a[m] + MS, m2 = b[m];
+          if (m2 <= m1) continue;
+          const c1 = a[c] + CS / 2, c2 = b[c] + CS / 2;
+          const under = placed.some(p => p.id !== a.id && p.id !== b.id && p[m] >= m1 && p[m] + MS <= m2
+            && (c1 + (c2 - c1) * ((p[m] + MS / 2 - m1) / (m2 - m1))) > p[c] - 4 && (c1 + (c2 - c1) * ((p[m] + MS / 2 - m1) / (m2 - m1))) < p[c] + CS + 4);
+          if (!under) continue;
+          const lane = detour(a, b, placed, vertical);
+          if (lane === null) bad.push(`${g.where} ${e.from} to ${e.to}${vertical ? ' (tall)' : ''}`);
+          else { lanes++; for (const p of placed) if (p[m] >= m1 && p[m] + MS <= m2 && lane > p[c] && lane < p[c] + CS) bad.push(`${g.where} ${e.from} lane hits ${p.id}`); }
+        }
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+    expect(lanes).toBeGreaterThan(0);
   });
 });
