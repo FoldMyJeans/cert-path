@@ -303,6 +303,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             </div>
           )}
           <div className="card stack">
+            {!card && <MapStrip sim={spec.sim(normalise(spec, picks), null)} />}
             <div className="slots" role="group" aria-label="Parts of the pipeline">
               {spec.columns.map(c => {
                 const builtIn = !need.includes(c.key);
@@ -343,6 +344,18 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
  * While you build, data already runs between parts you have built: one packet on each link whose two ends exist.
  * The build answers each pick on the map; Launch then shows whether the whole design holds.
  */
+/**
+ * On a phone the map is too tall to pin, so while you pick, a strip of its parts stays in view at the top of the
+ * picking card: dashed until built, filled once built. The slots carry the same state for screen readers.
+ */
+function MapStrip({ sim }: { sim: Sim }) {
+  return (
+    <div className="mapstrip" aria-hidden="true">
+      {sim.nodes.map(n => <span key={n.id} className="sn" data-dashed={n.dashed || undefined}>{n.label}</span>)}
+    </div>
+  );
+}
+
 function building(sim: Sim): Sim {
   const built = new Set(sim.nodes.filter(n => !n.dashed && n.tone !== 'idle').map(n => n.id));
   return { ...sim, edges: sim.edges.map(e => ((e.flow ?? 0) > 0 || !built.has(e.from) || !built.has(e.to) ? e : { ...e, flow: 1 })) };

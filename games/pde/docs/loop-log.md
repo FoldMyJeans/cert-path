@@ -578,3 +578,13 @@ Round 5 visual #1 and #5, its biggest lever. At 1440 by 900, pressing Improve af
 
 Measured in the browser at 1440 by 900, scrolled to the bottom before each pick: every focused option and the Launch button sat at y=374 to 402 with the map ending at 358; after Improve from scrollY 600 the focused slot sat below the map.
 Checked: 168 tests, type check.
+
+## Loop 56: the build stays in view on a phone (2026-12-07)
+
+Round 5 visual #2 and buyer #5, planned since round 4. At 375 px the launch map is too tall to pin, so through all five picks it sat above the screen: a phone player never saw the build happen.
+- Under 600 px, a strip of the pipeline's parts pins to the top of the picking card while you pick: dashed until built, filled in blue once built, at 13 px. It is hidden from screen readers, since the slots carry the same state.
+- Buttons in the launch keep a scroll margin under the strip, so the next option or the Launch button is never focused beneath it.
+- At 600 px and wider nothing changes: the full map stays pinned there (loop 44).
+
+Measured at 375 by 812 on the Design launch: the strip pinned at y=0 (117 px tall), and after each of four picks the focused option or Launch button sat at y=236 to 764, below it.
+Checked: 168 tests, type check.

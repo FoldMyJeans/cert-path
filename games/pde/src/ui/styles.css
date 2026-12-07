@@ -308,3 +308,13 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 /* Letter keys work everywhere; the hint shows only where there is a keyboard and a pointer. */
 .keyhint { margin: 2px 4px 0; }
 @media (hover: none), (pointer: coarse) { .keyhint { display: none; } }
+
+/* Phones: the launch map is too tall to pin, so a strip of its parts stays in view while you pick. */
+.mapstrip { display: none; }
+@media (max-width: 599px) {
+  .mapstrip { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 3; background: var(--card); padding: 10px 0; margin: -10px 0 0; border-bottom: 1px solid var(--line); }
+  .mapstrip .sn { font-size: 13px; line-height: 18px; font-weight: 650; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--blue); background: var(--blue-surface); color: var(--ink); transition: background var(--t-base), border-color var(--t-base); }
+  .mapstrip .sn[data-dashed] { border-style: dashed; border-color: var(--dash); background: var(--card); color: var(--muted); }
+  /* A focused slot, option or Launch button lands below the strip, not under it. */
+  .launchplay button { scroll-margin-top: 140px; }
+}
