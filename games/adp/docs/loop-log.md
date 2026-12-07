@@ -131,3 +131,16 @@ Weakest: learning (LS 6). Each level taught its idea on one incident, and the pl
 - **Recall knows.** The cases a player saw are stored on the idea, so a later recall picks a case they have not met.
 
 Played intake-2: after Avro passes, the first new case opens under a blue "New case" chip with three options. Tests 139 pass (new: two cases per level, one with a different answer; seen cases recorded).
+
+### Loop 14: the opening counts are answered (2026-12-06)
+Weakest: learning and story (LS 5, GD 3). The game opens on three counts that disagree, and it never said why two of them were wrong (backlog 11). After the tour's cleaning step, a short list now closes the question:
+- The app, 44,010: every copy the docks resent.
+- Gus, 41,200: every bike that left a dock, 1,330 of them his own vans.
+- Bea, 38,950: payments, and 920 rides were free with a first ride code.
+The sums hold against the cleaned 39,870.
+
+From the loop 13 reviewer (no bugs, two small points):
+- New cases skip the "Sure / Not sure" step. They are not scored, so they get one Check button.
+- The heading reads "New case 1 of 2", so a screen reader hears which case it is on.
+
+Played: the cleaning step, end to end, shows the three lines under Ines. Tests 146 pass.

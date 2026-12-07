@@ -359,7 +359,12 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                     ['Data type', 'what a column may hold: numbers, text or times. N/A is text, so it does not fit a number column.'],
                     ['Cleaning', 'fixing records so the answers are true. Clean before you count.'],
                   ]} />
-                  <p className="lead">The same two fixes ran on the whole month. The app had counted every copy the docks resent. Cleaned, last month had <b>39,870</b> rides.</p>
+                  <p className="lead">The same two fixes ran on the whole month. Cleaned, November had <b>39,870</b> rides. Now all three counts make sense:</p>
+                  <ul className="reconcile">
+                    <li><b>The app, 44,010.</b> It counted every copy the docks resent.</li>
+                    <li><b>Gus, 41,200.</b> He counted every bike that left a dock, and 1,330 of those were his own vans moving bikes.</li>
+                    <li><b>Bea, 38,950.</b> She counted payments, and 920 rides were free with a first ride code.</li>
+                  </ul>
                 </>
               )}
               <Done items={[['Every ride counts once', removed], ['The average is a real number', fix === 'blank']]} />

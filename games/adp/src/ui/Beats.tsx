@@ -142,11 +142,17 @@ export function IncidentBeat({ v, why, onDone, practice }: { v: IncidentVariant;
         <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={v.correct} shownWrongAnswer={committed && !correct} />
         {!committed && (
           <div className="stack" style={{ gap: 8 }}>
-            <span className="small">How sure are you? You answer first, then see it.</span>
-            <div className="row">
-              <button type="button" className="btn btn-primary" disabled={!pick} onClick={() => commit('sure')}>Sure</button>
-              <button type="button" className="btn btn-quiet" disabled={!pick} onClick={() => commit('unsure')}>Not sure</button>
-            </div>
+            {practice ? (
+              <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={!pick} onClick={() => commit('unsure')}>Check</button>
+            ) : (
+              <>
+                <span className="small">How sure are you? You answer first, then see it.</span>
+                <div className="row">
+                  <button type="button" className="btn btn-primary" disabled={!pick} onClick={() => commit('sure')}>Sure</button>
+                  <button type="button" className="btn btn-quiet" disabled={!pick} onClick={() => commit('unsure')}>Not sure</button>
+                </div>
+              </>
+            )}
           </div>
         )}
         {committed && (

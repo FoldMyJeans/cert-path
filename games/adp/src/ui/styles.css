@@ -352,3 +352,6 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 .place[data-ok='false'] { border-color: var(--amber-line); background: var(--amber-surface); }
 .place b { display: block; font-size: 17px; color: var(--ink); }
 .place span { font-size: 14px; line-height: 20px; color: var(--body); font-weight: 600; }
+
+.reconcile { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.reconcile li { padding: 10px 14px; border-left: 3px solid var(--line-strong); background: var(--page); border-radius: 0 8px 8px 0; font-size: 16px; line-height: 24px; }

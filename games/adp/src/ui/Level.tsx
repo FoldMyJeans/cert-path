@@ -47,7 +47,7 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
           </button>
           <div>
             <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{beat === 'hook' ? level.title : labels[beat]}</h1>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{beat === 'hook' ? level.title : beat === 'cases' ? `New case ${caseAt + 1} of ${cases.length}` : labels[beat]}</h1>
           </div>
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
@@ -89,7 +89,7 @@ export function LevelScreen({ unit, level, incident, done, met, onIncident, onFi
 
       {beat === 'cases' && cases[caseAt] && (
         <IncidentBeat key={cases[caseAt].id} v={cases[caseAt]} practice
-          why={`Same idea, new case, ${caseAt + 1} of ${cases.length}.`}
+          why="The same idea as the one you just tried."
           onDone={() => { if (caseAt + 1 < cases.length) setCaseAt(caseAt + 1); else next(); }}
         />
       )}

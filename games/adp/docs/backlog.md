@@ -83,3 +83,9 @@ Every judge was hit by Vite error overlays from edits in progress; judges need a
   - Night-3 is cut to three options, and its right answer no longer spells out the mechanism.
   - A test caps Try it at three options.
 
+- Loop 8: Check says which pick is missing (P22 7). "For the record" is no longer glossed, and definitions show inline (VD 7).
+- Loop 9: hearing day rests on the launches and the morning, with a probation ending; City Hall lights; Monday shows every place built (GD 2, VD 8).
+- Loop 10: the tour survives a reload; no box holds more than three new words; the grid leads on data steps (P22 2, VD 3, VD 4, GD 5).
+- Loop 11: phone diagrams wrap layers into rows; labels at 11.5 px on a 375 px phone (VD 5).
+- Loop 12: the dashed-to-solid build draw (VD 2, first half).
+- Loop 13: two unscored new cases after Try it, at least one with a different answer; recall prefers unseen cases (LS 2 in part, GD 6 in part).
