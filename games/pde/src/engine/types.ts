@@ -155,6 +155,8 @@ export interface Verdict {
   safeWhy: string;
   /** False when the design builds nothing Theo can judge: his check is then not scored, like Priya's before the job works. */
   safeScored?: boolean;
+  /** Rows can land twice, where the brief forbids it: the job check failed on repeats, not on lateness. */
+  twice?: boolean;
   /** Which chart row the design sits in, for units whose rows are not lateness. */
   lane?: string;
   /** Per part (column key): did this part hold? The map tints each part from this, so a change order can move the blame. */

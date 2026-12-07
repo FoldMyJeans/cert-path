@@ -47,6 +47,8 @@ export interface PlayerRecord {
   /** When the player said Sure, how often they were right, in percent; null under 5 Sure answers. */
   sureRate: number | null;
   daysPlayed: number;
+  /** Minutes spent in levels and On call, as the game timed them. */
+  minutes: number;
   firstDay: string | null;
   lastDay: string | null;
 }
@@ -107,26 +109,28 @@ export function playerRecord(s: GameState, course: Course): PlayerRecord {
     recallRight,
     sureRate: calibration(s.events).sureRate,
     daysPlayed: days.length,
+    minutes: Object.values(s.minutes).reduce((a, b) => a + b, 0),
     firstDay: days[0] ?? null,
     lastDay: days[days.length - 1] ?? null,
   };
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : 'none yet');
 
 /** The record as plain text, for pasting into a message or an application. */
 export function recordText(r: PlayerRecord, course: Course): string {
   const lines = [
     `Tycho, ${course.title}: my record`,
-    `Recorded by the game in my browser as I played${r.firstDay ? (r.firstDay === r.lastDay ? `, on ${r.firstDay}` : `, ${r.firstDay} to ${r.lastDay}`) : ''}. ${r.daysPlayed} days played. Unofficial, not affiliated with Google.`,
-    `It measures design judgement on scenarios: choosing and justifying Google Cloud designs. It does not test running Google Cloud by hand.`,
+    `Recorded by the game in my browser as I played${r.firstDay ? (r.firstDay === r.lastDay ? `, on ${r.firstDay}` : `, ${r.firstDay} to ${r.lastDay}`) : ''}: ${plural(r.daysPlayed, 'day')} played${r.minutes ? `, about ${plural(r.minutes, 'minute')} in levels and On call` : ''}. Unofficial, not affiliated with Google.`,
+    `It measures design judgement on scenarios: choosing and justifying Google Cloud designs. It does not test running Google Cloud by hand. It is not a certificate or an exam score, and since it is kept in the browser it could be edited.`,
     '',
     `Levels: ${r.levelsDone} of ${r.levelsTotal}.`,
-    ...r.sections.map(x => `${x.section} (${x.weight}% of the exam): first run right ${x.firstRight} of ${x.tries}; clue ${x.clueRight} of ${x.clueTotal} points; recall ${x.recallRight} of ${x.recalls}.`),
+    ...r.sections.map(x => `${x.section} (${x.weight}% of the exam): ${x.tries ? `first run right ${x.firstRight} of ${x.tries}; clue ${x.clueRight} of ${x.clueTotal} points` : 'no levels played yet'}; ${x.recalls ? `recall ${x.recallRight} of ${x.recalls}` : 'no recall yet'}.`),
     '',
     ...r.launches.map(l => `${l.title} launch: ${l.firstPassed === null ? 'not launched' : `first launch ${l.firstPassed} of 4${l.par ? ', par reached' : ''}${l.changes ? `, change orders at par ${l.changesPassed} of ${l.changes}` : ''}`}.`),
     '',
-    `Recall: ${r.recallRight} of ${r.recalls} right (${pct(r.recallRight, r.recalls)}).${r.sureRate !== null ? ` When I said Sure, I was right ${r.sureRate}% of the time.` : ''}`,
+    `Recall, on a later day than first met: ${r.recalls ? `${r.recallRight} of ${r.recalls} right (${pct(r.recallRight, r.recalls)})` : 'none yet'}.${r.sureRate !== null ? ` When I said Sure, I was right ${r.sureRate}% of the time.` : ''}`,
   ];
   return lines.join('\n');
 }

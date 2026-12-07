@@ -77,3 +77,19 @@ describe('Priya on a failed launch', () => {
     }
   });
 });
+
+describe('change order headlines', () => {
+  it('a repeat failure on the no repeats order blames the write, not lateness', () => {
+    const ingest = course.units.find(u => u.id === 'ingest')!;
+    const change = ingest.changes!.find(c => c.id === 'norepeat')!;
+    const spec = withChange(ingest.launch, change);
+    const sp = space(spec);
+    const alo = sp.all.find(d => d.p.write === 'alo' && ingest.launch.judge(d.p).job && ingest.launch.judge(d.p).fast)!;
+    const v = spec.judge(alo.p);
+    expect(v.job).toBe(false);
+    expect(spec.outcome(v)).toMatch(/land twice/);
+    expect(spec.outcome(v)).not.toMatch(/late/);
+    const map = spec.sim(alo.p, v).nodes.find(n => n.id === 'map')!;
+    expect(map.meter).toBe('some pings twice');
+  });
+});

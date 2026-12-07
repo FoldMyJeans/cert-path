@@ -539,3 +539,12 @@ Round 5 game designer #2 and #3. Deciding phrases leaned on "never", "must" and 
 Not done: a second passing route in the Design launch. Every honest second route needs Sensitive Data Protection to clean BigQuery tables in place, and its de-identify action works on Cloud Storage only, so it would be a wrong fact. Kept on the list in case the brief itself can change.
 
 Checked: 166 tests, type check, all 20 clue scenarios printed and read with their phrases in place.
+
+## Loop 52: a record a manager can read as written (2026-12-07)
+
+Round 5 buyer #3, #4 and #5.
+- The copied record: "1 day played", sections not played read "no levels played yet" and "no recall yet" instead of "0 of 0", recall says it counts only later days, and the text now keeps the disclaimer: not a certificate or an exam score, and kept in the browser so it could be edited. The page says the same.
+- Minutes in levels and On call, from the save, show on the page and in the text (hidden when there are none).
+- Ingest's "no repeats" change order, launched on an at-least-once design: the headline said "Live map runs 4 s late" and the map node said "empty", though the map was on time. The verdict now marks the repeat failure: "Live map is on time, but a ping can land twice: a wrong filing", the map reads "some pings twice" and the write part is tinted.
+
+Checked: 167 tests (a new one for the change order headline), type check, the Record page read in the browser.

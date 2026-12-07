@@ -413,8 +413,8 @@ function pipeSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
     ...(viaPubSub ? [] : [{ id: 'pings', label: 'Pub/Sub pings', meter: 'already running' }]),
     { id: 'billing', label: 'Billing', meter: v && shared ? 'half the pings' : 'every ping', tone: v ? (shared ? 'bad' as const : 'good' as const) : undefined },
     { id: 'work', label: off.has('work') ? 'Nothing' : workOpt?.id === 'stream' ? 'Streaming job' : workOpt?.short ?? 'Work on it', meter: off.has('work') ? 'no job' : workMeter, dashed: !off.has('work') && !workOpt, tone: off.has('work') ? 'idle' : undefined },
-    { id: 'write', label: writeOff ? 'Built in' : opt('write')?.short ?? 'Write', meter: writeOff ? (p.in === 'direct' ? 'rows land raw' : 'the subscription writes') : opt('write') ? `$${opt('write')!.cost} a month` : 'not built', dashed: !writeOff && !opt('write'), tone: writeOff ? 'idle' : undefined },
-    { id: 'map', label: 'Live map', meter: v ? (v.job ? (v.fast ? `on time, ${v.lag}` : `late, ${v.lag}`) : 'empty') : 'waiting', tone: okTone(v?.job && v?.fast) },
+    { id: 'write', label: writeOff ? 'Built in' : opt('write')?.short ?? 'Write', meter: writeOff ? (p.in === 'direct' ? 'rows land raw' : 'the subscription writes') : opt('write') ? `$${opt('write')!.cost} a month` : 'not built', dashed: !writeOff && !opt('write'), tone: writeOff ? 'idle' : v?.twice ? 'bad' : undefined },
+    { id: 'map', label: 'Live map', meter: v ? (v.twice ? 'some pings twice' : v.job ? (v.fast ? `on time, ${v.lag}` : `late, ${v.lag}`) : 'empty') : 'waiting', tone: okTone(v?.job && v?.fast) },
   ];
   const flow = (on: boolean) => (v ? (on ? 2 : 0) : 0);
   const src = viaPubSub ? 'in' : 'pings';
@@ -524,7 +524,7 @@ const launch: LaunchSpec = {
     { id: 'late', label: 'Up to 1 h late', test: v => v.lagSeconds >= 3600 && Number.isFinite(v.lagSeconds) },
     { id: 'never', label: 'Never arrives', test: v => !Number.isFinite(v.lagSeconds) },
   ],
-  outcome: v => (v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : `Live map runs ${v.lag} late.`),
+  outcome: v => (v.twice ? (v.fast ? 'Live map is on time, but a ping can land twice: a wrong filing.' : `Live map runs ${v.lag} late, and a ping can land twice.`) : v.job && v.fast ? 'Live map is green.' : v.lag === 'gaps' ? 'Live map has gaps: trucks jump and vanish.' : !Number.isFinite(v.lagSeconds) ? 'Live map stays blank: no averages arrive.' : `Live map runs ${v.lag} late.`),
   share: {
     headline: ['I launched a live', 'truck tracking pipeline'],
     sub: ['400 trucks, three times the load at rush hour,', 'one average speed per truck per minute.'],
@@ -585,7 +585,7 @@ const changes: ChangeOrder[] = [
     judge(p, v) {
       const off = new Set(launch.unused(p));
       if (!v.job || off.has('write')) return v;
-      if (p.write === 'alo') return { ...v, job: false, jobWhy: 'At-least-once can land a ping twice now and then. Every repeat is now a wrong filing.' };
+      if (p.write === 'alo') return { ...v, job: false, twice: true, jobWhy: 'At-least-once can land a ping twice now and then. Every repeat is now a wrong filing.' };
       if (p.write === 'eo') return { ...v, jobWhy: 'Exactly-once checks each append against its offset, so no ping lands twice.' };
       return v;
     } },
