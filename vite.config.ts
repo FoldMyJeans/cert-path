@@ -20,8 +20,8 @@ return {
     outDir: resolve(__dirname, 'dist', game),
     emptyOutDir: true,
     // Fixed file names, so a republish to the artifact host replaces files instead of piling up hashed copies.
-    rollupOptions: { output: { entryFileNames: 'assets/game.js', assetFileNames: 'assets/[name][extname]' } }
+    rollupOptions: { output: { entryFileNames: 'assets/game.js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' } }
   },
-  test: { root: __dirname, environment: 'node', include: ['games/*/src/**/*.test.ts'] }
+  test: { root: __dirname, environment: 'node', include: ['games/*/src/**/*.test.ts', 'shared/**/*.test.ts'] }
 };
 });
