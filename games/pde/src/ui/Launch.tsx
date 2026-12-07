@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchSpec, Picks, Sim, Unit } from '../engine/types';
-import { complete, needed, normalise, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import { complete, missedIdeas, needed, normalise, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
@@ -171,6 +171,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     { who: 'theo' as const, name: 'Theo, Security', text: spec.checks.theo },
   ];
   const first = record.first ? score(spec, sp, record.first) : null;
+  // A failed first launch sends the ideas behind its wrong slots back on call (game.ts launch).
+  const backOnCall = !change && record.first && first && first.passed < 4
+    ? missedIdeas(spec, sp, record.first).map(id => unit.levels.find(l => l.idea.id === id)?.title).filter((t): t is string => !!t).map(t => `“${t}”`) : [];
   const cheaper = result ? sp.all.filter(d => d.v.bill > result.v.bill).length : 0;
   const summary = result
     ? result.passed === 4
@@ -242,7 +245,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 </div>
               )}
               {!change && record.tries === 1 && card.passed < 4 && spare !== undefined && (
-                <div className="panel panel-warn"><b>That cost a week</b>A failed first launch means a week of rework, and the bank's lease still ends 31 January. {spare ? `${spare} days to spare.` : 'No days to spare now.'} Launch again as often as you like: the calendar only counts the first try.</div>
+                <div className="panel panel-warn"><b>That cost a week</b>A failed first launch means a week of rework, and the bank's lease still ends 31 January. {spare ? `${spare} days to spare.` : 'No days to spare now.'} Launch again as often as you like: the calendar only counts the first try.{backOnCall.length ? ` ${backOnCall.length > 1 ? 'These levels come' : 'This level comes'} back on call: ${backOnCall.length > 1 ? `${backOnCall.slice(0, -1).join(', ')} and ${backOnCall[backOnCall.length - 1]}` : backOnCall[0]}.` : ''}</div>
               )}
               {card.passed === 4 && !change && onEnding && waiting.length > 0 && (
                 <div className="panel panel-warn">

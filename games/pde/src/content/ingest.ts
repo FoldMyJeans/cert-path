@@ -450,7 +450,7 @@ const launch: LaunchSpec = {
       { id: 'gcs', name: 'Files to Cloud Storage', short: 'Cloud Storage', desc: 'Each truck uploads a file of pings every hour.', cost: 5, managed: 1 },
       { id: 'pubsub', name: 'The pings topic in Pub/Sub', short: 'Pub/Sub', desc: 'Trucks already publish here and billing reads billing-sub. A second subscription adds its delivery cost.', cost: 40, managed: 2 },
       { id: 'direct', name: 'Straight into BigQuery with the Storage Write API (REST)', short: 'Straight to BigQuery', desc: 'Each truck writes each ping to a table. The API used to be called insertAll.', cost: 60, managed: 3 } ] },
-    { key: 'work', title: 'Work on it', options: [
+    { key: 'work', title: 'Work on it', ideas: ['fixed-windows'], options: [
       { id: 'batch', name: 'Dataflow, batch', short: 'Dataflow batch', desc: 'Starts every hour, reads what arrived, stops.', cost: 90, managed: 1 },
       { id: 'bqsub', name: 'BigQuery subscription', short: 'BigQuery subscription', desc: 'Pub/Sub writes each message to a table as one row. No Dataflow.', cost: 20, managed: 3 },
       { id: 'stream', name: 'Dataflow, streaming', short: 'Dataflow streaming', desc: 'Always on. One minute windows. You pay for its workers.', cost: 0, price: 'plus workers', managed: 2 } ] },
@@ -458,11 +458,11 @@ const launch: LaunchSpec = {
       { id: 'auto', name: 'Horizontal Autoscaling, 2 to 6 workers', short: 'Autoscaling 2 to 6', desc: 'Adds workers when a backlog builds, removes them when it clears.', cost: 240, managed: 3, breadth: 2 },
       { id: 'fixed2', name: '2 workers, always on', short: '2 workers', desc: 'Enough for normal hours.', cost: 140, managed: 1, breadth: 1 },
       { id: 'fixed6', name: '6 workers, always on', short: '6 workers', desc: 'Enough for rush hour. Mostly idle the rest of the day.', cost: 420, managed: 2, breadth: 3 } ] },
-    { key: 'write', title: 'Write to BigQuery', options: [
+    { key: 'write', title: 'Write to BigQuery', ideas: ['alo-vs-eo'], options: [
       { id: 'eo', name: 'Storage Write API, exactly-once', short: 'Exactly-once', desc: 'Each append checked against an offset. The job does more work.', cost: 60, managed: 3 },
       { id: 'load', name: 'Load job every hour', short: 'Hourly load', desc: 'Free on the shared slot pool. One load per hour.', cost: 0, managed: 1 },
       { id: 'alo', name: 'Storage Write API, at-least-once', short: 'At-least-once', desc: 'Default stream, no offsets. A repeated row is possible.', cost: 30, managed: 2 } ] },
-    { key: 'access', title: 'How the job reads pings', options: [
+    { key: 'access', title: 'How the job reads pings', ideas: ['fanout', 'least-access'], options: [
       { id: 'shared', name: 'Pub/Sub Subscriber on billing-sub', short: 'Subscriber, billing-sub', desc: 'The subscription billing already reads.', cost: 0, breadth: 1, managed: 1 },
       { id: 'sub', name: 'New map-sub, Pub/Sub Subscriber on it', short: 'Subscriber, new map-sub', desc: 'Theo\'s team creates map-sub on the pings topic. The job gets Subscriber on it.', cost: 0, breadth: 1, managed: 2 },
       { id: 'editor', name: 'Pub/Sub Editor on the project', short: 'Editor, whole project', desc: 'The job creates its own subscription on the pings topic.', cost: 0, breadth: 2, managed: 3 },

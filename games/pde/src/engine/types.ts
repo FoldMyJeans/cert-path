@@ -135,6 +135,8 @@ export interface LaunchOption {
 export interface LaunchColumn {
   key: string;
   title: string;
+  /** The level ideas this slot tests. A failed first launch brings them back on call when the pick here was off. */
+  ideas?: string[];
   options: LaunchOption[];
 }
 

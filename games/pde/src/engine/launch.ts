@@ -113,6 +113,23 @@ export interface Score {
   safeScored: boolean;
 }
 
+/**
+ * Ideas a failed design got wrong: the slots whose pick no passing design shares, and the ideas they test.
+ * Empty when the design passes all four.
+ */
+export function missedIdeas(spec: LaunchSpec, sp: Space, raw: Picks): string[] {
+  const p = normalise(spec, raw);
+  if (score(spec, sp, p).passed === 4) return [];
+  const off = new Set(spec.unused?.(p) ?? []);
+  const out: string[] = [];
+  for (const c of spec.columns) {
+    if (!c.ideas || off.has(c.key)) continue;
+    if (sp.best.some(d => d.p[c.key] === p[c.key])) continue;
+    for (const i of c.ideas) if (!out.includes(i)) out.push(i);
+  }
+  return out;
+}
+
 /** How a bill reads in a sentence: "a month", or "in the first month" when it holds one-off costs. */
 export const per = (spec: LaunchSpec) => (spec.oneOff ? 'in the first month' : 'a month');
 

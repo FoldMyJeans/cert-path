@@ -401,7 +401,7 @@ const launch: LaunchSpec = {
   budget: 5500,
   oneOff: true,
   columns: [
-    { key: 'move', title: 'Move the card history to Cloud Storage, then load it', options: [
+    { key: 'move', title: 'Move the card history to Cloud Storage, then load it', ideas: ['migrate'], options: [
       { id: 'cp', name: 'Copy with gcloud storage from one admin\'s desktop, over the office\'s 100 Mbps line', short: 'Desktop copy', desc: 'No setup. One machine, one slow line.', cost: 0, managed: 1 },
       { id: 'sts', name: 'Storage Transfer Service for on-premises data, over the Interconnect', short: 'Storage Transfer', desc: 'Agents in the data centre push over the 10 Gbps link. Billed per GB.', cost: 3750, managed: 3 },
       { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 2100, managed: 2 } ] },
@@ -410,11 +410,11 @@ const launch: LaunchSpec = {
       { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous, straight into tables.', cost: 400, managed: 2 },
       { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job into BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, landing as files first.', cost: 650, managed: 1 },
       { id: 'dms', name: 'Database Migration Service, continuous replication', short: 'Migration Service', desc: 'Keeps a copy of the database in step.', cost: 250, managed: 3 } ] },
-    { key: 'keys', title: 'Encryption keys', options: [
+    { key: 'keys', title: 'Encryption keys', ideas: ['keys'], options: [
       { id: 'default', name: 'Default encryption at rest', short: 'Google-managed keys', desc: 'Encrypted, keys held by Google.', cost: 0, managed: 3 },
       { id: 'cmek', name: 'CMEK in Cloud KMS, the datasets\' default key', short: 'CMEK', desc: 'The bank rotates and can disable them.', cost: 30, managed: 2 },
       { id: 'ekm', name: 'Cloud External Key Manager, keys at a partner', short: 'External keys', desc: 'Key material never stored in Google Cloud.', cost: 700, managed: 1 } ] },
-    { key: 'pii', title: 'Card numbers in the notes', options: [
+    { key: 'pii', title: 'Card numbers in the notes', ideas: ['pii'], options: [
       { id: 'none', name: 'Trust analysts not to look', short: 'Notes as typed', desc: 'Nothing changes.', cost: 0, managed: 1 },
       { id: 'deid', name: 'Sensitive Data Protection de-identifies card numbers as the notes load', short: 'De-identified notes', desc: 'Card numbers replaced, the words kept.', cost: 300, managed: 2 },
       { id: 'remote', name: 'Sensitive Data Protection through a BigQuery remote function, at query time', short: 'De-identified at query', desc: 'Raw notes stored; every query result is cleaned.', cost: 600, managed: 1 },

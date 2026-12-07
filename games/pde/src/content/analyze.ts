@@ -384,19 +384,19 @@ const launch: LaunchSpec = {
   budget: 1000,
   // First and last options fail in every column, so no position is a winning habit.
   columns: [
-    { key: 'serve', title: 'Dashboard data', options: [
+    { key: 'serve', title: 'Dashboard data', ideas: ['matview'], options: [
       { id: 'raw', name: 'Query the parcels table on every load', short: 'Query parcels', desc: 'Each load reads today\'s scans.', cost: RAW, managed: 1 },
       { id: 'matview', name: 'A materialized view of on-time rate per shipper', short: 'Materialized view', desc: 'Kept ready, folds in new scans.', cost: 120, managed: 2 },
       { id: 'biengine', name: 'A BI Engine reservation on parcels', short: 'BI Engine', desc: 'Today\'s data in memory. On-demand, the part it serves bills no bytes.', cost: 760, managed: 2 },
       { id: 'scheduled', name: 'A scheduled query writing totals every hour', short: 'Hourly table', desc: 'A tiny table, rewritten each hour.', cost: 40, managed: 3 } ] },
-    { key: 'access', title: 'Who sees what', options: [
+    { key: 'access', title: 'Who sees what', ideas: ['rowsec'], options: [
       { id: 'rowpolicy', name: 'A row-level access policy per shipper on the data', short: 'Row policies', desc: '200 policies, shipper_id equals theirs.', cost: 0, breadth: 1, managed: 2 },
       { id: 'authview', name: 'One authorized view: rows where shipper matches SESSION_USER()', short: 'Authorized view', desc: 'Sits in its own dataset and joins a table of shipper emails. Shippers get BigQuery Job User and the view, never the data under it.', cost: 0, breadth: 1, managed: 1 },
       { id: 'dashfilter', name: 'Data Viewer for every shipper, and a shipper filter on the report', short: 'Report filter', desc: 'The report starts filtered to the shipper.', cost: 0, breadth: 3, managed: 3 } ] },
-    { key: 'creds', title: 'Report credentials', options: [
+    { key: 'creds', title: 'Report credentials', ideas: ['rowsec'], options: [
       { id: 'owner', name: 'Owner\'s Credentials', short: 'as the owner', desc: 'Every query runs as the report\'s owner.', cost: 0, managed: 3 },
       { id: 'viewer', name: 'Viewer\'s Credentials', short: 'as each viewer', desc: 'Every query runs as the shipper looking.', cost: 0, managed: 1 } ] },
-    { key: 'flags', title: 'Late flags', options: [
+    { key: 'flags', title: 'Late flags', ideas: ['bqml'], options: [
       { id: 'custom', name: 'Custom training on Agent Platform, with an always-on endpoint', short: 'Custom model', desc: 'Your own PyTorch model, served all day.', cost: 600, managed: 1 },
       { id: 'bqml', name: 'BigQuery ML logistic regression, retrained monthly', short: 'BigQuery ML', desc: 'CREATE MODEL and ML.PREDICT in SQL.', cost: 80, managed: 2 },
       { id: 'forecast', name: 'BigQuery ML ARIMA_PLUS forecast', short: 'ARIMA_PLUS', desc: 'Forecasts daily parcel counts.', cost: 40, managed: 3 } ] },

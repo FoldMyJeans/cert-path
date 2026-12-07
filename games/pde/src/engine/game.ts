@@ -1,7 +1,7 @@
 import type { ChangeOrder, Course, IncidentVariant, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
 import { gapReady, isDue, learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
-import { score, space, withChange, type Score } from './launch';
+import { missedIdeas, score, space, withChange, type Score } from './launch';
 import { isFresh, teaching } from '../content/teaching';
 
 export type Seat = 'engineer' | 'analyst' | 'manager';
@@ -247,11 +247,16 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
   const result = score(spec, sp, picks);
   const L = rec(s, key);
   const firstTime = L.first === null;
+  // A failed first launch is a test too: the ideas behind the slots it got wrong come back on call now.
+  // Not a lapse (the launch mixes several ideas at once), only an earlier review.
+  const missed = firstTime && !change ? missedIdeas(spec, sp, picks) : [];
+  const memories = missed.length ? s.memories.map(m => (missed.includes(m.ideaId) && new Date(m.card.due) > now ? { ...m, card: { ...m.card, due: new Date(now) } } : m)) : s.memories;
   const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null));
   return {
     result,
     state: {
       ...s,
+      memories,
       launches: { ...s.launches, [key]: {
         first: firstTime ? picks : L.first,
         firstPassed: firstTime ? result.passed : L.firstPassed,
@@ -263,7 +268,7 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
         par: !!L.par || result.par,
       } },
       ...played(s, now),
-      events: log(s, now, 'launch', { unit: unit.id, change: change?.id ?? null, picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
+      events: log(s, now, 'launch', { unit: unit.id, change: change?.id ?? null, picks, passed: result.passed, bill: result.v.bill, first: firstTime, ...(missed.length ? { recall: missed } : {}) }),
     },
   };
 }

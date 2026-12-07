@@ -379,7 +379,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
           <>
             <div className={`panel ${score === total ? 'panel-good' : 'panel-warn'}`}>
               <b>{score} of {total} points.</b>
-              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{found ? (ownersRight === found ? ', and named every owner' : `, and named the owner of ${ownersRight}`) : ''}.{extra ? ` ${extra} ${extra > 1 ? 'picks were' : 'pick was'} only detail, minus ${extra}.` : ''}</span>
+              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{found ? (ownersRight === found ? ', and named every owner' : `, and named the owner of ${ownersRight}`) : ''}.{extra ? ` ${extra} ${extra > 1 ? 'picks do' : 'pick does'} not decide it, minus ${extra}.` : ''}</span>
               <Gloss text={clue.verdict} />
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
@@ -390,7 +390,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} <Gloss text={p.why} />
+                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : p.id === 'lure' ? 'sounds like it decides it, but it does not here.' : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} <Gloss text={p.why} />
                     </span>
                   </li>
                 );

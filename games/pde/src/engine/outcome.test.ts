@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
-import { score, space, withChange } from './launch';
+import { missedIdeas, score, space, withChange } from './launch';
+import { finishLevel, fresh, launch } from './game';
 
 const unit = (id: string) => course.units.find(u => u.id === id)!.launch;
 
@@ -42,5 +43,25 @@ describe('change orders', () => {
         for (const d of sp.best.filter(d => d.v.bill === sp.par)) expect(score(spec2, sp2, d.p).par, `${u.id}:${c.id}`).toBe(false);
       }
     }
+  });
+});
+
+describe('launches feed memory', () => {
+  it('a failed first launch brings the ideas of its wrong slots back on call, without a lapse', () => {
+    const unit = course.units.find(u => u.id === 'store')!;
+    let s = fresh();
+    const t0 = new Date(2026, 11, 1, 9);
+    for (const l of unit.levels) s = finishLevel(s, t0, l.id, l.idea.id, true, 4, 4, 5);
+    const sp = space(unit.launch);
+    const bad = sp.all.find(d => !d.all4 && missedIdeas(unit.launch, sp, d.p).includes('lookups'))!;
+    const t1 = new Date(2026, 11, 2, 9);
+    const before = s.memories.find(m => m.ideaId === 'lookups')!;
+    expect(new Date(before.card.due) > t1).toBe(true);
+    const { state } = launch(s, unit, t1, bad.p);
+    const after = state.memories.find(m => m.ideaId === 'lookups')!;
+    expect(new Date(after.card.due) <= t1).toBe(true);
+    expect(after.lapses).toBe(before.lapses);
+    // A passing design sends nothing back.
+    expect(missedIdeas(unit.launch, sp, sp.best[0].p)).toEqual([]);
   });
 });

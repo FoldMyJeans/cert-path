@@ -439,20 +439,20 @@ const launch: LaunchSpec = {
   },
   budget: 3100,
   columns: [
-    { key: 'orch', title: 'Run the steps', options: [
+    { key: 'orch', title: 'Run the steps', ideas: ['orchestrate'], options: [
       { id: 'cron', name: 'Fixed times: Spark at 4:00, a scheduled query for invoices at 5:30', short: 'Fixed times', desc: 'Each step starts on the clock.', cost: 0, managed: 2 },
       { id: 'airflow', name: 'A DAG in Managed Service for Apache Airflow', short: 'Airflow DAG', desc: 'Tasks in order, with retries. The environment runs all month.', cost: 480, managed: 3 },
       { id: 'workflows', name: 'Workflows, started at 4:00 by Cloud Scheduler', short: 'Workflows', desc: 'Calls each step and waits for it to finish. Billed per step.', cost: 5, managed: 1 } ] },
-    { key: 'slots', title: 'Slots for the invoice build', options: [
+    { key: 'slots', title: 'Slots for the invoice build', ideas: ['capacity'], options: [
       { id: 'shared', name: 'Share the analysts\' reservation', short: 'Analysts\' slots', desc: 'Competes with whatever the analysts run.', cost: 0, managed: 1 },
       { id: 'own', name: 'Its own reservation: a 50-slot baseline, autoscaling to 300 while it runs', short: 'Own reservation', desc: 'A baseline nobody else takes. Autoscaled slots are added while it runs, when available.', cost: 2600, managed: 2 },
       { id: 'batch', name: 'Batch priority in the analysts\' reservation', short: 'Batch priority', desc: 'Starts when slots are idle.', cost: 0, managed: 1 },
       { id: 'bigbase', name: 'Its own reservation: a 300-slot baseline, always on', short: '300 slots always', desc: 'Never short of slots, billed every hour.', cost: 13100, managed: 3 } ] },
-    { key: 'watch', title: 'Who hears when it fails', options: [
+    { key: 'watch', title: 'Who hears when it fails', ideas: ['monitor'], options: [
       { id: 'dashboard', name: 'A Cloud Monitoring dashboard of the run', short: 'Dashboard', desc: 'Charts for whoever looks.', cost: 0, managed: 3 },
       { id: 'alert', name: 'An alerting policy: run failed, or no invoices by 5 am, notifies on-call', short: 'Alert to on-call', desc: 'Someone is notified at night.', cost: 0, managed: 2 },
       { id: 'none', name: 'Check the invoices in the morning', short: 'Morning check', desc: 'Someone looks at 8 am.', cost: 0, managed: 1 } ] },
-    { key: 'undo', title: 'Undo a bad night', options: [
+    { key: 'undo', title: 'Undo a bad night', ideas: ['recover'], options: [
       { id: 'tt2', name: 'Time travel window cut to 2 days', short: '2-day window', desc: 'On physical storage billing, less time travel storage to pay for.', cost: 0, managed: 1 },
       { id: 'tt7', name: 'The default 7 day time travel window', short: '7-day window', desc: 'Read any moment from the last 7 days.', cost: 10, managed: 2 },
       { id: 'snap', name: 'A table snapshot each night, kept 30 days', short: 'Nightly snapshots', desc: 'Read-only copies, billed for rows that later change.', cost: 40, managed: 3 } ] },

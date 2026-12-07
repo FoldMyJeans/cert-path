@@ -433,18 +433,18 @@ const launch: LaunchSpec = {
   budget: 950,
   // First and last options fail in every column, so no position is a winning habit.
   columns: [
-    { key: 'layout', title: 'History table', options: [
+    { key: 'layout', title: 'History table', ideas: ['partition', 'cluster'], options: [
       { id: 'parcel', name: 'Partition by parcel id ranges', short: 'By parcel id', desc: 'Support lookups read one range. Anything by date reads the whole table.', cost: 700, managed: 1 },
       { id: 'date', name: 'Partition by scan date', short: 'By scan date', desc: 'Reports read only their days. A parcel lookup reads whole days.', cost: 160, managed: 2 },
       { id: 'dateclust', name: 'Partition by scan date, cluster by parcel id', short: 'By date, then parcel', desc: 'Reports read their days; a parcel lookup reads a few blocks of each.', cost: 60, managed: 2 },
       { id: 'none', name: 'One table, no partitions', short: 'No partitions', desc: 'Every query reads all of it.', cost: 900, managed: 3 } ] },
-    { key: 'store', title: 'Latest scans', options: [
+    { key: 'store', title: 'Latest scans', ideas: ['lookups'], options: [
       { id: 'bq', name: 'BigQuery: query the history table', short: 'BigQuery', desc: 'No second database. Each check is a query job.', cost: 0, managed: 3 },
       { id: 'btgood', name: 'Bigtable, row key: parcel id, then reversed scan time', short: 'Bigtable, id first', desc: 'The newest scan sorts first: one short read per check. Six nodes.', cost: 600, managed: 2 },
       { id: 'spanner', name: 'Spanner, one region', short: 'Spanner', desc: 'Relational, strongly consistent, scales out.', cost: 900, managed: 2 },
       { id: 'bthot', name: 'Bigtable, row key: scan time, then parcel id', short: 'Bigtable, time first', desc: 'Rows sort by time. Six nodes.', cost: 600, managed: 2 },
       { id: 'sql', name: 'Cloud SQL for PostgreSQL, with an HA standby', short: 'Cloud SQL', desc: 'The largest machine, plus read replicas.', cost: 850, managed: 1 } ] },
-    { key: 'old', title: 'Old scans', options: [
+    { key: 'old', title: 'Old scans', ideas: ['lifecycle'], options: [
       { id: 'keep', name: 'Keep everything in BigQuery', short: 'Keep all', desc: 'Days unchanged for 90 days drop to long-term storage pricing.', cost: 260, managed: 3 },
       { id: 'expire', name: 'Partition expiration: 730 days', short: 'Expire at 2 years', desc: 'Each day is deleted at 2 years old. Year two stays in BigQuery at the long-term storage price.', cost: 200, managed: 2 },
       { id: 'export', name: 'Move each day to Coldline at 1 year old', short: 'Coldline after 1 year', desc: 'A daily export job. A lifecycle rule deletes each file a year later. Year two is never read.', cost: 170, managed: 1 },

@@ -6,10 +6,10 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 45: launch results feed memory, the lure feedback names its real category.
-2. Loop 46: a second passing route in the Design launch at a different price (game designer #1), then judging round 5.
-3. Loop 47: a compact map strip pinned on phones during a launch, with text at the floor.
-Then: New words at the start of levels 3 and 4; recall gets its own frame; the fanout giveaway moves after Keep it; autoscaling becomes a quick pick; letter key hint; a clock that can run out.
+1. Loop 46: act on the lowest round 5 dimension (round 5 is being judged on loop 45's build).
+2. Loop 47: a second passing route in the Design launch at a different price (game designer round 4 #1).
+3. Loop 48: a compact map strip pinned on phones during a launch, with text at the floor.
+Then: New words at the start of levels 3 and 4; recall incidents with frames of their own; the fanout giveaway moves after Keep it; autoscaling as a quick pick; letter key hint; a clock that can run out; exam weighting (Section 2).
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -470,3 +470,13 @@ Visual, round 4 (biggest lever): at 1024 by 768 the Ingest map flipped from wide
 - Phones keep the readable tall map for now: a capped map there shrank node text to about 7 px. A compact pinned strip for phones is planned.
 
 Checked: 158 tests, type check, all of the above measured in the browser.
+
+## Loop 45: a failed launch is a test too (2026-12-07)
+
+Learning, rounds 3 and 4: launch results never reached memory. Learning round 4 #5: the clue's lure was called "only detail", the wrong category.
+- Each launch slot names the level ideas it tests (17 slots across the five units). A failed first launch brings forward the ideas behind every slot whose pick no passing design shares: they come back on call now. It is not a lapse, since a launch mixes several ideas at once, and a change order does not do it.
+- The "That cost a week" panel names them: "These levels come back on call: “Yesterday, not forever” and “Ten milliseconds”."
+- The clue's lure now reads "sounds like it decides it, but it does not here", and the score line says picks that "do not decide it", not "only detail".
+- A test: a failed Store launch brings lookups forward without a lapse; a passing design sends nothing back.
+
+Checked: 159 tests, type check, a failed first Store launch in the browser.
