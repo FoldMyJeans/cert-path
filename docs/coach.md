@@ -58,10 +58,11 @@ function WhyButton({ level, picked }) {
 - **Announce answers.** Put them in an `aria-live="polite"` region. Show "Thinking…" while waiting.
 - **The signed out state.** If `reason === 'signed-out'`, show the message with a link to the hub to sign in.
 
-## Setup still needed in Firebase (owner only)
+## Firebase setup (done 2026-12-07)
 
-1. **Firebase AI Logic.** Turn on AI Logic with the Gemini Developer API (the free plan). This enables the Gemini Developer API and the Firebase AI Logic API on the project.
-2. **App Check.** Register the web app with reCAPTCHA v3, which is free. Put the site key in `shared/coach/config.ts`. If you register reCAPTCHA Enterprise instead, set `provider: 'enterprise'`.
-3. **Enforce App Check** for AI Logic. Firebase may already enforce it; check that the console shows it as enforced.
+- **AI Logic.** Firebase AI Logic is on, with the Gemini Developer API (the no-cost option). The project is still on the Spark plan with no billing.
+- **App Check.** It uses Fraud Defense (formerly reCAPTCHA Enterprise), free up to 10k checks a month. The key is label tycho-web, score based, for the domains foldmyjeans.github.io and localhost. The site key is in `shared/coach/config.ts`.
+- **Enforcement.** App Check is enforced for AI Logic only. Firestore and Authentication are not enforced, because cloud save does not send App Check tokens.
+- **Local testing.** Calls from localhost may need an App Check debug token (App Check > Apps > tycho-web > Manage debug tokens).
 
 On the free plan, Google may use what is sent to improve its products. That is why the consent text says so, and why the coach sends only game text and what the player types.
