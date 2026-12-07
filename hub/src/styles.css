@@ -177,3 +177,16 @@ h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08; margin: 0 0 14px; l
 }
 
 .notice.demo { background: var(--blue-surface); border-color: #C9DAFB; color: var(--blue-deep); margin: 16px 0 0; }
+
+/* #cast design review page */
+.cast-page { width: 100%; max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+.cast-page h1 { font-size: 28px; font-weight: 800; margin: 0 0 16px; }
+.cast-page h2 { font-size: 18px; font-weight: 650; margin: 32px 0 12px; color: var(--body); }
+.cast-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.cast-controls button { font: inherit; font-size: 15px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; }
+.cast-controls button[aria-pressed="true"] { background: var(--blue-surface); border-color: var(--blue); color: var(--blue-deep); }
+.cast-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 20px; }
+.cast-row figure { margin: 0; }
+.cast-row figcaption { display: grid; gap: 2px; margin-top: 8px; font-size: 14px; }
+.cast-row figcaption span { color: var(--muted); }
+.cast-badges { display: flex; align-items: center; gap: 8px; margin-top: 10px; }

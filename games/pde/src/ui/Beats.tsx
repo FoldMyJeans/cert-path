@@ -7,11 +7,7 @@ import { define, termPattern } from '../content/glossary';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
-
-const clock = (ms: number) => {
-  const s = Math.max(1, Math.round(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
+import { CoachWhy } from './Coach';
 
 function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, tried = [] }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
@@ -48,6 +44,7 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
         );
       })}
       {!committed && terms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={terms.join(', ')} /></p>}
+      {!committed && <p className="small keyhint" aria-hidden="true">Keys: {ordered.slice(0, -1).map((_, i) => String.fromCharCode(65 + i)).join(', ')} or {String.fromCharCode(64 + ordered.length)} to pick, Enter to go on.</p>}
     </div>
   );
 }
@@ -96,12 +93,19 @@ export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string;
 
 // ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
 
-export function IncidentBeat({ v, why, after, today, fresh, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; /** Learned today: a right answer does not push it out. */ today?: boolean; /** Brings in something never taught: a miss does not count. */ fresh?: boolean; onDone: (correct: boolean, conf: Confidence) => void }) {
+/** Why this incident is here, in one line. */
+export function whyNow(k: { fresh?: boolean; gap?: boolean; today?: boolean; due?: boolean; final?: boolean }): string {
+  if (k.fresh) return 'New at Tycho: an idea you know meets something you have not seen yet.';
+  if (k.gap) return 'Back from last time: the new thing you met before, in the same setting.';
+  if (k.final) return 'Final review. Weakest ideas come last.';
+  if (k.today) return 'You met this earlier today. One more look now helps it stick.';
+  return k.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.';
+}
+
+export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; /** Learned today: a right answer does not push it out. */ today?: boolean; /** Brings in something never taught: a miss does not count. */ fresh?: boolean; /** A new thing on its own clock: the idea's schedule is left alone. */ gap?: boolean; onDone: (correct: boolean, conf: Confidence) => void }) {
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
-  const t0 = useRef(Date.now());
-  const [took, setTook] = useState(0);
   const committed = conf !== null;
   const correct = pick === v.correct;
   const chosen = v.options.find(o => o.id === pick);
@@ -111,7 +115,6 @@ export function IncidentBeat({ v, why, after, today, fresh, onDone }: { v: Incid
   const commit = (c: Confidence) => {
     if (!pick) return;
     setConf(c);
-    setTook(Date.now() - t0.current);
     const ok = pick === v.correct;
     announce(ok ? `Resolved. ${chosen!.consequence}` : `Not this one. ${chosen!.consequence} The fix is: ${right.label}.`);
   };
@@ -151,7 +154,7 @@ export function IncidentBeat({ v, why, after, today, fresh, onDone }: { v: Incid
         {committed && (
           <div className="stack">
             {correct ? (
-              <div className="panel panel-good"><b>Resolved in {clock(took)}</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
+              <div className="panel panel-good"><b>Resolved</b><Gloss text={`${chosen!.consequence} ${v.why}`} /></div>
             ) : (
               <div className="panel panel-warn">
                 <b>{conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>
@@ -161,7 +164,7 @@ export function IncidentBeat({ v, why, after, today, fresh, onDone }: { v: Incid
               </div>
             )}
             <WhyNot options={v.options} skip={[pick!, v.correct]} />
-            <p className="small" style={{ margin: 0 }}>{correct ? (today ? 'You learned this today, so a right answer now does not push it further out. It still comes back on its first review day.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : fresh ? 'New to you, so this miss does not count against the idea. Now you have seen it; it comes back.' : 'It comes back soon, in new wording.'}</p>
+            <p className="small" style={{ margin: 0 }}>{correct ? (gap ? 'Right. The idea keeps its own schedule; the next new thing comes in a few days.' : today ? 'You learned this today, so a right answer now does not push it further out. It still comes back on its first review day.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : fresh || gap ? 'New to you, so this miss does not count against the idea. It comes back in a few days, until you get it once.' : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}
@@ -202,7 +205,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const run = () => {
     if (!pick) return;
     setRan(true);
-    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not quite. ${chosen!.consequence}`);
+    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not this one. ${chosen!.consequence}`);
   };
   const run2 = () => {
     if (!pick2) return;
@@ -248,10 +251,10 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         )}
         {ran && !correct && (
           <>
-            <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
+            <div className="panel panel-warn"><b>{showRight || ran2 ? 'Your first pick' : 'Not this one'}</b><Gloss text={chosen!.consequence} /></div>
             {!retrying && !showRight && (
               <div className="row">
-                <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); }}>Pick again</button>
+                <button type="button" className="btn btn-ink" autoFocus onClick={() => { setRetrying(true); announce('Pick again from the options left. This run does not change your score.'); setTimeout(() => document.querySelector<HTMLElement>('.opts .opt:not([disabled])')?.focus(), 0); }}>Pick again</button>
                 <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
               </div>
             )}
@@ -273,6 +276,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
                 {ran2 && <div className="panel panel-warn"><b>Not that one either</b><Gloss text={chosen2!.consequence} /></div>}
                 <div className="panel panel-good"><b>The fix: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} skip={[pick!, a.correct, ...(pick2 ? [pick2] : [])]} />
+                <CoachWhy facts={[a.setup, ...a.options.map(o => `${o.label}: ${o.consequence}`), a.why]} situation={a.ask} picked={(chosen2 ?? chosen)!.label} right={right.label} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
@@ -309,10 +313,12 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
   const found = sel.filter(id => phrase(id).owner).length;
   const extra = sel.length - found;
   const ownersRight = sel.filter(ownerOk).length;
-  const score = Math.max(0, found - extra);
+  // A point for each deciding phrase found and a point for naming its owner; each detail picked costs one.
+  const total = need * 2;
+  const score = Math.max(0, found + ownersRight - extra);
   const check = () => {
     setChecked(true);
-    announce(`${found} of ${need} found${extra ? `, ${extra} extra` : ''}. ${clue.verdict}`);
+    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} ${ownersRight === 1 ? 'owner' : 'owners'} right${extra ? `, ${extra} detail picked` : ''}. ${clue.verdict}`);
   };
 
   const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
@@ -343,7 +349,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
         {!checked ? (
           <>
             <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap every phrase that decides the design, and only those. Then say whose concern each one is.</p>
-            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} Each phrase that decides it scores a point. Each extra pick takes one away.</span>
+            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} A point for each phrase that decides it, and a point for each owner you name right. Each extra pick takes one away.</span>
             {sel.map(id => {
               const p = clue.phrases.find(x => x.id === id)!;
               return (
@@ -359,15 +365,15 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                 </div>
               );
             })}
-            <button type="button" className="btn btn-primary btn-wide" disabled={!ready} onClick={check}>Check</button>
+            <button type="button" className="btn btn-primary btn-wide" disabled={!ready} aria-describedby="check-why" onClick={check}>Check</button>
+            {!ready && <span className="small" id="check-why">{sel.length ? `Name whose concern ${sel.length === 1 ? 'it is' : 'each one is'}, then check.` : 'Tap a phrase that decides it to begin.'}</span>}
             {!sel.length && <span className="small">The job: what the result must be. Dana: how fast. Priya: what it costs. Theo: who can touch what.</span>}
           </>
         ) : (
           <>
-            <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
-              <b>{score} of {need} points.</b>
-              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{extra ? `, and ${extra} ${extra > 1 ? 'picks were' : 'pick was'} only detail, minus ${extra}` : ''}.{found ? (ownersRight === found ? ' Every owner right.' : ` Owner right on ${ownersRight} of ${found}.`) : ''}</span>
-              {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
+            <div className={`panel ${score === total ? 'panel-good' : 'panel-warn'}`}>
+              <b>{score} of {total} points.</b>
+              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{found ? (ownersRight === found ? ', and named every owner' : `, and named the owner of ${ownersRight}`) : ''}.{extra ? ` ${extra} ${extra > 1 ? 'picks do' : 'pick does'} not decide it, minus ${extra}.` : ''}</span>
               <Gloss text={clue.verdict} />
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
@@ -378,13 +384,13 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} <Gloss text={p.why} />
+                      <strong>“{p.text}”</strong> {ok ? `decides it: ${concern[p.owner!]}, so ${ownerName(p.owner!)}${p.alt ? ` or ${ownerName(p.alt)}` : ''}.` : p.id === 'lure' ? 'sounds like it decides it, but it does not here.' : 'is only detail.'}{picked && !ok ? ' You picked it.' : ''}{!picked && ok ? ' You missed it.' : ''}{picked && ok && !ownerOk(p.id) ? ` You said ${ownerName(own[p.id])}.` : ''} <Gloss text={p.why} />
                     </span>
                   </li>
                 );
               })}
             </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, need)}>Continue</button>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, total)}>Continue</button>
           </>
         )}
       </div>

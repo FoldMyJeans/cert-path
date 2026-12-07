@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
-import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
+import { AttemptBeat, ClueBeat, IncidentBeat, Speech, whyNow } from './Beats';
+import { CoachSayItBack } from './Coach';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
+import { useMotion } from './motion';
 import { define } from '../content/glossary';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number }
@@ -13,7 +15,7 @@ type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
-  incident: { variant: IncidentVariant; due: boolean; today?: boolean; fresh?: boolean; fromLevel: LevelT } | null;
+  incident: { variant: IncidentVariant; due: boolean; today?: boolean; fresh?: boolean; gap?: boolean; fromLevel: LevelT } | null;
   done: string[];
   /** Words this level's brief is the first to use. */
   words?: string[];
@@ -33,6 +35,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
+  // Each step starts with an empty status region, so the last step's announcement is not read again.
+  const { announce } = useMotion();
+  useEffect(() => { announce(''); }, [beat, announce]);
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
   const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
@@ -88,7 +93,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
           v={incident.variant}
           today={incident.today}
           fresh={incident.fresh}
-          why={incident.fresh ? 'New at Tycho: an idea you know meets something you have not seen yet.' : incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
+          gap={incident.gap}
+          why={whyNow(incident)}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />
@@ -125,6 +131,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               <>
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
                 <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea</b>{level.idea.idea}</div>
+                <CoachSayItBack facts={[level.idea.idea, level.idea.attempt.setup, level.idea.attempt.why, ...level.idea.attempt.options.map(o => `${o.label}: ${o.consequence}`)]}
+                  task={`${level.idea.attempt.ask} Why did the fix work?`} answer={said} />
               </>
             )}
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>

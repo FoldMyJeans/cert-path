@@ -3,8 +3,8 @@ import type { Course } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { rec, slack, SLACK_DAYS } from '../engine/game';
 import { normalise, withChange } from '../engine/launch';
-import type { Picks } from '../engine/types';
-import { story, priyaEnding } from '../content/story';
+import type { Picks, Sim } from '../engine/types';
+import { story, danaEnding, priyaEnding } from '../content/story';
 import { Diagram } from './Diagram';
 import { Avatar, cast } from './Cast';
 import { useMotion } from './motion';
@@ -21,7 +21,6 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
   const h1 = useRef<HTMLHeadingElement>(null);
   const { announce } = useMotion();
   const atPar = course.units.filter(u => rec(s, u.id).par).length;
-  const lines = story.ending.lines.map(l => (l.text === '{par}' ? { ...l, text: priyaEnding(atPar, course.units.length) } : l));
   useEffect(() => {
     h1.current?.focus();
     window.scrollTo({ top: 0 });
@@ -32,19 +31,24 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
     const p = r.best ?? r.last;
     return p ? { u, r, sim: u.launch.sim(normalise(u.launch, p), u.launch.judge(normalise(u.launch, p))) } : null;
   }).filter(x => x !== null);
+  // The bank's data centre is dark, so its payments database has moved out with everything else.
+  const movedOut = (sim: Sim): Sim => ({ ...sim, nodes: sim.nodes.map(n => (n.id === 'p' && n.label === 'Payments DB' ? { ...n, meter: 'live, moved out last' } : n)) });
   // The hero map is the design that is live now: the latest launch of the last unit that passed all four, change orders included.
   const lastUnit = course.units[course.units.length - 1];
   const liveEvent = [...s.events].reverse().find(e => e.kind === 'launch' && e.data?.unit === lastUnit.id && e.data?.passed === 4);
   const liveChange = lastUnit.changes?.find(c => c.id === liveEvent?.data?.change);
   const liveSpec = liveChange ? withChange(lastUnit.launch, liveChange) : lastUnit.launch;
   const livePicks = (liveEvent?.data?.picks as Picks | undefined) ?? built[built.length - 1]?.r.best ?? built[built.length - 1]?.r.last ?? null;
-  const live = livePicks ? (() => { const p = normalise(liveSpec, livePicks); const v = liveSpec.judge(p); return { sim: liveSpec.sim(p, v), outcome: liveSpec.outcome(v) }; })() : null;
+  const live = livePicks ? (() => { const p = normalise(liveSpec, livePicks); const v = liveSpec.judge(p); return { sim: movedOut(liveSpec.sim(p, v)), outcome: liveSpec.outcome(v) }; })() : null;
   const conds = course.units.filter(u => u.condition);
+  const clock = slack(s, course);
+  const lines = story.ending.lines.map(l => (l.text === '{par}' ? { ...l, text: priyaEnding(atPar, course.units.length) }
+    : l.text === '{dana}' ? { ...l, text: danaEnding(clock.slips, clock.days, liveChange?.id === 'twomonths' && livePicks?.move === 'appliance') } : l));
 
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
       <div className="stack" style={{ gap: 6, maxWidth: 760 }}>
-        <span className="kicker">{story.ending.stamp} {spareLine(slack(s, course).days)}</span>
+        <span className="kicker">{story.ending.stamp} {spareLine(clock.days)}</span>
         <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(30px, 3.4vw, 44px)' }}>{story.ending.title}</h1>
       </div>
       <ol className="conds" aria-label="The bank's four conditions">
@@ -66,7 +70,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
               </g>
             ))}
           </svg>
-          <span className="small" style={{ color: 'var(--ink)' }}>Powered off. Nothing left in it.</span>
+          <span className="small" style={{ color: 'var(--ink)' }}>Powered off. The payments database moved out last.</span>
         </li>
       </ol>
       <div className="play">

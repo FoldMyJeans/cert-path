@@ -26,7 +26,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
     <div className="wrap">
       <section className="play homeplay">
         <div className="stack" style={{ gap: 22, maxWidth: 560 }}>
-          <span className="kicker">Unofficial study game for the Google Cloud Professional Data Engineer exam</span>
+          <span className="kicker">A data intelligence game · unofficial, for the Google Cloud Professional Data Engineer exam</span>
           <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(34px, 4.2vw, 56px)' }}>Learn data engineering by running a company's data.</h1>
           <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>{story.premise}</p>
           <p className="lead">You fix what breaks, then build what is missing. Every build is ranked against every design that could have worked.</p>

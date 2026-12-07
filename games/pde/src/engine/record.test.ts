@@ -34,3 +34,16 @@ describe('player record', () => {
     expect(text).not.toMatch(/[\u2013\u2014]/);
   });
 });
+
+describe('record recall', () => {
+  it('counts recall only on a later day than the idea was met', () => {
+    const t = new Date('2026-12-01T10:00:00');
+    let s = { ...fresh(), onboarded: true };
+    s = finishLevel(s, t, 'ingest-1', 'fanout', true, 2, 2, 5);
+    s = answerIncident(s, new Date('2026-12-01T18:00:00'), 'fanout', 'fanout-freight', true, 'sure');
+    expect(playerRecord(s, course).recalls).toBe(0);
+    s = answerIncident(s, new Date('2026-12-04T10:00:00'), 'fanout', 'fanout-freight', false, 'sure');
+    const r = playerRecord(s, course);
+    expect([r.recalls, r.recallRight]).toEqual([1, 0]);
+  });
+});

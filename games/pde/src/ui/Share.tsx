@@ -23,7 +23,7 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillStyle = '#FFFFFF'; g.font = font(800, 44); g.fillText('tycho', x + 108, 120);
 
   g.fillStyle = '#A3AAB5'; g.font = font(650, 30);
-  g.fillText('A data engineering study game · fictional company', x, 270);
+  g.fillText('Data engineering · a data intelligence game · fictional company', x, 270);
   g.fillStyle = '#FFFFFF'; g.font = font(800, 76);
   unit.launch.share.headline.forEach((l, i) => g.fillText(l, x, 370 + i * 90));
   g.fillStyle = '#C9CFD8'; g.font = font(500, 34);
@@ -52,12 +52,12 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   });
 
   // score: lead with the best thing that is true. Par first, then a clean first launch, then the first try.
-  const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i] && (i !== 2 || first.costScored));
+  const missed = ['the job', 'speed', 'cost', 'access'].filter((_, i) => !first.marks[i] && (i !== 2 || first.costScored) && (i !== 3 || first.safeScored));
   const big = parHit ? 'Par' : `${first.passed} of 4`;
   const line1 = parHit ? 'the cheapest design that passes all four checks' : 'checks passed on the first launch';
   const line2 = parHit
-    ? `${usd(f.par)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass. First try ${first.passed} of 4.`
-    : first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; par is ${usd(f.par)}.`
+    ? `${usd(f.par)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs ${f.passing === 1 ? 'passes' : 'pass'}. First try ${first.passed} of 4.`
+    : first.passed === 4 ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs ${f.passing === 1 ? 'passes' : 'pass'}; par is ${usd(f.par)}.`
     : `${missed.length ? `Missed ${missed.join(' and ')} on the first try. ` : ''}Fixed on the next.`;
   g.fillStyle = parHit || first.passed === 4 ? '#6FD39C' : '#FFFFFF'; g.font = font(800, 120);
   g.fillText(big, x, 1000);
@@ -81,7 +81,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
   const opener = useRef<Element | null>(document.activeElement);
   const [text, setText] = useState(
     `${unit.launch.share.post}\n\n` +
-    `First launch: ${first.passed} of 4 checks (the job, speed, cost, least privilege).${parHit ? ' Then I found par: the cheapest design that passes all four.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
+    `First launch: ${first.passed} of 4 checks (the job, speed, cost, least privilege).${first.par ? ' At par on the first try: the cheapest design that passes all four.' : parHit ? ' Then I found par: the cheapest design that passes all four.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
     `Play it free: ${PLAY_URL}
 Unofficial and not affiliated with Google.`,
   );

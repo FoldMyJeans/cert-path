@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Sim, SimEdge, SimNode, Tone } from '../engine/types';
 import { Diagram } from './Diagram';
 import { Check } from './Cast';
-import { Speech } from './Beats';
+import { Speech, useRevealStage } from './Beats';
 import { useMotion } from './motion';
 
 // "How data moves": the tour before the first incident. It assumes the player knows nothing.
@@ -28,7 +28,7 @@ const sims = {
   move0: { nodes: [checkout('every order'), n('ship', 'Shipping', 'no orders yet', 'idle', true)], edges: [] } as Sim,
   move1: { nodes: [checkout('every order'), topic, n('shipsub', 'shipping-sub'), n('ship', 'Shipping', 'every order', 'good'), n('rew', 'Receipts', 'no orders yet', 'idle', true)], edges: shipLink } as Sim,
   move2: { nodes: moved, edges: movedEdges } as Sim,
-  store0: { nodes: [...moved, n('table', 'orders table', 'not built', 'idle', true)], edges: movedEdges, log: 'Read orders are gone. Last month\'s orders are nowhere.' } as Sim,
+  store0: { nodes: [...moved, n('table', 'orders table', 'not built', 'idle', true)], edges: movedEdges, log: 'Once an order is read, it leaves the queue. Last month\'s orders are nowhere.' } as Sim,
   store1: { nodes: stored, edges: storedEdges } as Sim,
   use0: { nodes: monthOn, edges: storedEdges } as Sim,
   use1: { nodes: [...monthOn, n('dash', 'Dashboard', 'Dana checks it daily', 'good')], edges: [...storedEdges, e('table', 'dash', 1, 'good')] } as Sim,
@@ -102,6 +102,8 @@ export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
   const [q, setQ] = useState<Q | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [step]);
+  // On a phone the diagram sits above the buttons: after each action, bring it back so the change is seen.
+  const stageRef = useRevealStage(`${step}-${sold}-${linked}-${rewards}-${kept}-${q?.id}`, true);
 
   const sim = step === 'source' ? (sold ? sims.source1 : sims.source0)
     : step === 'move' ? (!linked ? sims.move0 : rewards ? sims.move2 : sims.move1)
@@ -134,7 +136,7 @@ export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
       </div>
 
       <div className="play">
-        <div className="stage">
+        <div className="stage" ref={stageRef}>
           <Diagram sim={sim} frames={framesFor[step]} key={step} version={`${step}-${sold}-${linked}-${rewards}-${kept}-${q?.id}`}
             label={`Tycho Market. ${sim.nodes.map(x => `${x.label}${x.meter ? `: ${x.meter}` : ''}`).join('. ')}.`} />
           {step === 'source' && sold && (

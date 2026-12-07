@@ -123,8 +123,8 @@ function GoogleButton({ compact = false }: { compact?: boolean }) {
 function Welcome({ status }: { status: CloudStatus }) {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title" tabIndex={-1}>Learn cloud data and machine learning by running a company's data.</h1>
-      <p className="lede">Three separate games. Each starts from zero, with its own story and its own tutorial. Play any one first.</p>
+      <h1 id="hero-title" tabIndex={-1}>Learn data intelligence by running a company's data.</h1>
+      <p className="lede">Data intelligence is how a company turns raw data into answers and smart products: collecting it, storing it, analysing it and teaching machines with it. Each game covers one part, starts from zero and has its own story and tutorial. Play any one first. More parts are on the way.</p>
       {status !== 'off' && (
         <div className="keep">
           <div>

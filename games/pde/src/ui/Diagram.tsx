@@ -10,6 +10,7 @@ const GV = 46; // gap between layers when vertical
 const GH = 12; // gap between nodes side by side when vertical: two fit a phone at MIN_SCALE
 /** Smallest scale at which the smallest diagram text (14 units) still renders at 12.5px or more. */
 const MIN_SCALE = 0.893;
+const FIT_SCALE = 0.72;
 const PAD = 12;
 /** The node box as a path, starting top centre, for the outline draw. */
 const BOX = `M${NW / 2} 0H${NW - 14}A14 14 0 0 1 ${NW} 14V${NH - 14}A14 14 0 0 1 ${NW - 14} ${NH}H14A14 14 0 0 1 0 ${NH - 14}V14A14 14 0 0 1 14 0Z`;
@@ -95,6 +96,8 @@ export interface DiagramProps {
   compact?: boolean;
   /** Rush hour: packets run faster and more of them. */
   rush?: boolean;
+  /** Keep the whole map in a short box (the launch, where it must stay in view while you pick): it may shrink further, and its height is capped. */
+  fit?: boolean;
 }
 
 /** Nodes that were dashed or missing before and are solid now: the build moment plays on them. */
@@ -110,7 +113,7 @@ function builtSince(prev: Sim | null, next: Sim): Set<string> {
 }
 const shape = (s: Sim) => s.nodes.map(n => `${n.id}:${n.dashed ? 1 : 0}`).join('|');
 
-export function Diagram({ sim, frames, label, version, compact, rush }: DiagramProps) {
+export function Diagram({ sim, frames, label, version, compact, rush, fit }: DiagramProps) {
   const { reduced } = useMotion();
   // The build moment: a part that was dashed draws its solid outline, then its link draws, then packets arrive
   // and it tints (docs/motion.md). Worked out from the last different shape, so a re-render never restarts it.
@@ -125,7 +128,10 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
   const all = useMemo(() => [sim, ...(frames ?? [])], [sim, frames]);
   const [boxW, setBoxW] = useState(0);
   const horiz = useMemo(() => layout(all, false), [all]);
-  const vertical = boxW > 0 && boxW - 28 < horiz.w * MIN_SCALE;
+  // A fitted map stays wide down to a smaller scale, so it does not turn into a tall column on a laptop.
+  // Not on a phone: there a capped map would shrink its text below the floor. It keeps the readable tall layout.
+  const fitted = !!fit && boxW >= 600;
+  const vertical = boxW > 0 && boxW - 28 < horiz.w * (fitted ? FIT_SCALE : MIN_SCALE);
   // The frame (viewBox) comes from every state, so the diagram never rescales. Positions come from the
   // current state, so present nodes stay centred; a node that moves glides there (see .node in styles.css).
   const { pos, w, h } = useMemo(() => {
@@ -183,7 +189,7 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           Never shrink below MIN_SCALE either: a layout too wide for a phone scrolls sideways instead. */}
       <div className="dscroll">
       <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined}
-        style={{ maxWidth: Math.round(w * zoom), minWidth: Math.ceil(w * MIN_SCALE), marginInline: 'auto', display: 'block' }}>
+        style={fitted ? { maxWidth: Math.round(w * zoom), maxHeight: '34vh', width: '100%', marginInline: 'auto', display: 'block' } : { maxWidth: Math.round(w * zoom), minWidth: Math.ceil(w * MIN_SCALE), marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);
           if (!a || !b || !present.has(e.from) || !present.has(e.to)) return null;

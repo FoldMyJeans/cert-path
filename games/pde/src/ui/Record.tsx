@@ -30,14 +30,14 @@ export function RecordScreen({ s, course, onPath }: { s: GameState; course: Cour
         <span className="kicker">{course.title} · unofficial, not affiliated with Google</span>
         <h1 className="h1" ref={h1} tabIndex={-1}>Your record</h1>
         <p className="lead" style={{ maxWidth: 720 }}>
-          Recorded by the game in this browser as you played{span(r.firstDay, r.lastDay)}: {r.daysPlayed} {r.daysPlayed === 1 ? 'day' : 'days'} played, {r.levelsDone} of {r.levelsTotal} levels.
-          It measures design judgement on scenarios, choosing and justifying Google Cloud designs. It does not test running Google Cloud by hand, and it is not a certificate.
+          Recorded by the game in this browser as you played{span(r.firstDay, r.lastDay)}: {r.daysPlayed} {r.daysPlayed === 1 ? 'day' : 'days'} played{r.minutes ? `, about ${r.minutes} ${r.minutes === 1 ? 'minute' : 'minutes'} in levels and On call` : ''}, {r.levelsDone} of {r.levelsTotal} levels.
+          It measures design judgement on scenarios, choosing and justifying Google Cloud designs. It does not test running Google Cloud by hand, and it is not a certificate. It is kept in this browser, so the player could edit it.
         </p>
       </div>
 
       <section className="card stack" aria-labelledby="rec-sections" style={{ gap: 10 }}>
         <h2 className="h2" id="rec-sections">By exam guide section</h2>
-        <p className="small" style={{ margin: 0 }}>First run: your first answer in each level, before you saw what it does. Replays do not count. Recall: ideas that came back days later as incidents.</p>
+        <p className="small" style={{ margin: 0 }}>First run: your first answer in each level, before you saw what it does. Replays do not count. Recall: ideas that came back as incidents on a later day than you first met them.</p>
         <div className="tablescroll">
           <table className="rtable">
             <thead><tr><th scope="col">Section</th><th scope="col">Weight</th><th scope="col">First run right</th><th scope="col">Clue points</th><th scope="col">Recall right</th></tr></thead>
@@ -69,7 +69,7 @@ export function RecordScreen({ s, course, onPath }: { s: GameState; course: Cour
                   <td>{l.firstPassed === null ? <span className="small">not launched</span> : `${l.firstPassed} of 4`}</td>
                   <td>{l.tries ? `${l.best} of 4` : ''}</td>
                   <td>{l.tries ? (l.par ? 'Reached' : 'Not yet') : ''}</td>
-                  <td>{l.changes ? `${l.changesPassed} of ${l.changes} passed` : <span className="small">none</span>}</td>
+                  <td>{l.changes ? `${l.changesPassed} of ${l.changes} at par` : <span className="small">none</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -79,7 +79,7 @@ export function RecordScreen({ s, course, onPath }: { s: GameState; course: Cour
 
       <section className="card stack" aria-labelledby="rec-recall" style={{ gap: 6 }}>
         <h2 className="h2" id="rec-recall">Recall</h2>
-        <p style={{ margin: 0 }}>{r.recalls ? `${r.recallRight} of ${r.recalls} incidents answered right.` : 'No incidents answered yet. Ideas come back days after you learn them.'}{r.sureRate !== null ? ` When you said Sure, you were right ${r.sureRate}% of the time.` : ''}</p>
+        <p style={{ margin: 0 }}>{r.recalls ? `${r.recallRight} of ${r.recalls} incidents answered right.` : 'No recall yet. Ideas come back as incidents on later days.'}{r.sureRate !== null ? ` When you said Sure, you were right ${r.sureRate}% of the time.` : ''}</p>
       </section>
 
       <div className="row noprint">

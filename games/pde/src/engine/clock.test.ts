@@ -14,3 +14,14 @@ describe('story clock', () => {
     expect(slack(all, course).days).toBe(0);
   });
 });
+
+describe('ending lines', () => {
+  it('Dana says what the move took and what rework cost', async () => {
+    const { danaEnding } = await import('../content/story');
+    expect(danaEnding(0, 35, false)).toMatch(/^Two weeks, as promised/);
+    expect(danaEnding(0, 35, true)).toMatch(/^Two months, not two weeks/);
+    expect(danaEnding(2, 21, false)).toMatch(/Two weeks of rework/);
+    expect(danaEnding(5, 0, true)).toMatch(/not one day left/);
+    for (const l of [danaEnding(1, 28, true), danaEnding(5, 0, false)]) expect(l).not.toMatch(/[\u2013\u2014]/);
+  });
+});

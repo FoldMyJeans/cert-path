@@ -36,7 +36,9 @@ describe('teaching variants', () => {
     const later = new Date('2026-12-09T10:00:00');
     const meet = review(m, later, false, 'sure', 'look-firestore', true);
     expect(meet.lapses).toBe(0);
-    expect(meet.card).toEqual(m.card);
+    // Nothing learned about the idea itself, but it was due: it waits for tomorrow, not a second showing today.
+    expect({ ...meet.card, due: m.card.due }).toEqual(m.card);
+    expect(new Date(meet.card.due)).toEqual(new Date('2026-12-10T00:00:00'));
     expect(meet.seen).toContain('look-firestore');
     const again = review(meet, new Date('2026-12-10T10:00:00'), false, 'sure', 'look-firestore', false);
     expect(again.lapses).toBe(1);

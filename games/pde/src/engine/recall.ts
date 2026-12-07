@@ -12,6 +12,24 @@ export interface Memory {
   lapses: number;
   /** When it last came back as an incident (ISO). A same-day retrieval is a learning step, not a full review. */
   shown?: string;
+  /**
+   * The idea's second clock, for the new things it brings in (content/teaching.ts). From the idea's first
+   * review on, one of them comes back every few days, whatever the idea's own schedule, until each was met and
+   * got right once. Unset: the next one may come as soon as the idea has been seen once.
+   */
+  gapAt?: string;
+  /** New things met and missed: they come back first. */
+  retry?: string[];
+}
+
+/** Days between one new thing and the next, for the same idea. */
+export const GAP_DAYS = 3;
+
+/** A new thing for this idea may come back now: the idea was seen once, and its gap clock has run. */
+export function gapReady(m: Memory, now: Date): boolean {
+  // Never the same day the idea already came back: an idea comes back at most once a day.
+  if (m.shown && new Date(m.shown).toDateString() === now.toDateString()) return false;
+  return m.seen.length > 0 && (!m.gapAt || new Date(m.gapAt).getTime() <= now.getTime());
 }
 
 export type Confidence = 'sure' | 'unsure';
@@ -30,22 +48,42 @@ export function learn(ideaId: string, now: Date, firstTryCorrect: boolean, weakC
   return { ideaId, card: r.card, seen: [], lapses: firstTryCorrect ? 0 : 1 };
 }
 
-const sameDay = (iso: string | Date | undefined, now: Date) => !!iso && new Date(iso).toDateString() === now.toDateString();
+export const sameDay = (iso: string | Date | undefined, now: Date) => !!iso && new Date(iso).toDateString() === now.toDateString();
 
-export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string, fresh = false): Memory {
+/** The start of the next calendar day. */
+export const tomorrow = (now: Date) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+/** Shown today already: an idea comes back at most once a day. Saves from before `shown`: a second rep today. */
+export const shownToday = (m: Memory, now: Date) => (m.shown ? sameDay(m.shown, now) : sameDay(m.card.last_review, now) && m.card.reps > 1);
+
+/**
+ * fresh: the variant brings in something never taught, met for the first time.
+ * gap: a new thing served on its own clock while the idea itself is not due. It leaves the idea's schedule alone.
+ * teaches: the variant is one of the idea's new things, so it moves the gap clock and the retry list.
+ */
+export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string, fresh = false, gap = false, teaches = fresh || gap): Memory {
   // Minutes after learning, a right answer proves little about tomorrow: it keeps the schedule as it was,
   // so a missed first run is still due tomorrow. A miss the same day is still a miss.
   // A fresh variant brings in something never taught: a miss there is a first meeting, not a lapse.
-  const step = (sameDay(m.card.last_review, now) && correct) || (fresh && !correct);
-  const card = step ? m.card : scheduler.next(m.card, now, grade(correct, confidence)).card;
-  return {
+  const step = gap || (sameDay(m.card.last_review, now) && correct) || (fresh && !correct);
+  // A step that leaves the card due would serve the idea again today: it waits until tomorrow instead.
+  const card = !step ? scheduler.next(m.card, now, grade(correct, confidence)).card
+    : !gap && new Date(m.card.due).getTime() <= now.getTime() ? { ...m.card, due: tomorrow(now) } : m.card;
+  const retry = (m.retry ?? []).filter(x => x !== variantId);
+  const out: Memory = {
     ideaId: m.ideaId,
     card,
     shown: now.toISOString(),
     // Most recent last, so the oldest seen variant is first in line once all have been shown.
     seen: [...m.seen.filter(x => x !== variantId), variantId],
-    lapses: m.lapses + (correct || fresh ? 0 : 1),
+    lapses: m.lapses + (correct || fresh || gap ? 0 : 1),
   };
+  // A new thing missed comes back on the gap clock until it is right once.
+  if (teaches && !correct) retry.push(variantId);
+  if (retry.length) out.retry = retry;
+  if (teaches) out.gapAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + GAP_DAYS).toISOString();
+  else if (m.gapAt) out.gapAt = m.gapAt;
+  return out;
 }
 
 export function isDue(m: Memory, now: Date): boolean {
@@ -58,32 +96,34 @@ export function isDue(m: Memory, now: Date): boolean {
  * a first retrieval soon after learning is the strongest single boost (the testing effect),
  * and FSRS handles an early review correctly.
  */
-export function pickIncident(memories: Memory[], now: Date, exclude: string[] = []): { memory: Memory; due: boolean } | null {
+export function pickIncident(memories: Memory[], now: Date, exclude: string[] = [], gapDue: (m: Memory) => boolean = () => false): { memory: Memory; due: boolean; gap: boolean } | null {
   const today = (m: Memory) => sameDay(m.card.last_review, now);
-  // Saves from before `shown` existed: a second rep today meant it already came back today.
-  const shownToday = (m: Memory) => (m.shown ? sameDay(m.shown, now) : today(m) && m.card.reps > 1);
   // An idea comes back at most once a day. An idea learned today may come back once the same day.
   // The newest one waits until another level has come between, unless its first run was missed:
   // then it comes back at the start of the very next level, as the level promised.
   const missed = (m: Memory) => today(m) && m.card.reps <= 1 && m.lapses > 0;
   const newest = memories.filter(m => today(m) && m.card.reps <= 1)
     .sort((a, b) => +new Date(b.card.last_review!) - +new Date(a.card.last_review!))[0];
-  const pool = memories.filter(m => !exclude.includes(m.ideaId) && !shownToday(m) && (m !== newest || missed(m)));
+  const pool = memories.filter(m => !exclude.includes(m.ideaId) && !shownToday(m, now) && (m !== newest || missed(m)));
   if (!pool.length) return null;
   const miss = pool.filter(missed).sort((a, b) => +new Date(a.card.last_review!) - +new Date(b.card.last_review!));
-  if (miss.length) return { memory: miss[0], due: true };
+  if (miss.length) return { memory: miss[0], due: true, gap: false };
   const due = pool.filter(m => isDue(m, now)).sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due));
-  if (due.length) return { memory: due[0], due: true };
+  if (due.length) return { memory: due[0], due: true, gap: false };
+  // A new thing on its own clock comes before an early review: it is due in its own right.
+  const gaps = pool.filter(gapDue).sort((a, b) => +new Date(a.gapAt ?? a.shown ?? 0) - +new Date(b.gapAt ?? b.shown ?? 0));
+  if (gaps.length) return { memory: gaps[0], due: true, gap: true };
   const early = [...pool].sort((a, b) => +new Date(a.card.last_review ?? a.card.due) - +new Date(b.card.last_review ?? b.card.due));
-  return { memory: early[0], due: false };
+  return { memory: early[0], due: false, gap: false };
 }
 
 /**
  * Next variant. Unseen first, and among those one whose answer differs from the last one shown,
  * so the same fix never comes back twice in a row. Once all are seen, the one shown longest ago.
  */
-export function pickVariant<T extends { id: string; correct?: string }>(variants: T[], seen: string[], teaches: (id: string) => boolean = () => false): T {
-  const last = variants.find(v => v.id === seen[seen.length - 1]);
+export function pickVariant<T extends { id: string; correct?: string }>(variants: T[], seen: string[], teaches: (id: string) => boolean = () => false, taught?: string): T {
+  // Before any showing, the level's own Try it counts as the last one: the first recall should not have its answer.
+  const last: { correct?: string } | undefined = variants.find(v => v.id === seen[seen.length - 1]) ?? (taught ? { correct: taught } : undefined);
   // The first showing tests the idea as taught. From the second on, variants that bring in something new come
   // first, so every player meets them in the few reviews before an exam instead of only the most patient ones.
   const all = variants.filter(v => !seen.includes(v.id));

@@ -1,7 +1,7 @@
-import type { ChangeOrder, Course, Picks, Unit } from './types';
+import type { ChangeOrder, Course, IncidentVariant, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
-import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
-import { score, space, withChange, type Score } from './launch';
+import { gapReady, isDue, learn, review, pickIncident, pickVariant, sameDay, tomorrow, type Confidence, type Memory } from './recall';
+import { missedIdeas, score, space, withChange, type Score } from './launch';
 import { isFresh, teaching } from '../content/teaching';
 
 export type Seat = 'engineer' | 'analyst' | 'manager';
@@ -63,6 +63,16 @@ export function fresh(): GameState {
     minutes: {},
     events: [],
   };
+}
+
+/** A parsed save, checked and brought up to date. Anything unreadable or from another version starts fresh. */
+export function fromSave(raw: unknown): GameState {
+  if (!raw || typeof raw !== 'object') return fresh();
+  const s = raw as GameState & { launch?: LaunchRecord };
+  if (s.version !== 1) return fresh();
+  // Saves from before units: one launch record, which was Ingest's.
+  if (s.launch && !s.launches) { s.launches = { ingest: s.launch }; delete s.launch; }
+  return { ...fresh(), ...s };
 }
 
 export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0, par: false });
@@ -175,24 +185,43 @@ export function chooseSeat(s: GameState, now: Date, seat: Seat): GameState {
   return { ...s, seat, events: log(s, now, 'seat', { seat }) };
 }
 
+/** The idea's new things still to meet or get right once: missed ones first, then the ones never shown. */
+export function pendingNew(course: Course, m: Memory): IncidentVariant[] {
+  const vs = levelOfIdea(course, m.ideaId)?.idea.incidents ?? [];
+  const retry = (m.retry ?? []).map(id => vs.find(v => v.id === id)).filter((v): v is IncidentVariant => !!v);
+  return [...retry, ...vs.filter(v => teaching.has(v.id) && !m.seen.includes(v.id))];
+}
+
+/** A new thing for this idea is due on its own clock, while the idea itself is not. */
+export const gapDue = (course: Course, m: Memory, now: Date) => !isDue(m, now) && gapReady(m, now) && pendingNew(course, m).length > 0;
+
+/** The variant to show for a memory: on the gap clock, the next new thing; otherwise the usual pick. */
+export function variantFor(course: Course, m: Memory, gap: boolean): IncidentVariant | null {
+  const level = levelOfIdea(course, m.ideaId);
+  if (!level) return null;
+  return (gap && pendingNew(course, m)[0]) || pickVariant(level.idea.incidents, m.seen, id => teaching.has(id), level.idea.attempt.correct);
+}
+
 /** What the next level opens with. Null when nothing has been learned yet. */
 export function nextIncident(s: GameState, course: Course, now: Date, exclude: string[] = []) {
-  const pick = pickIncident(s.memories, now, exclude);
+  const pick = pickIncident(s.memories, now, exclude, m => gapDue(course, m, now));
   if (!pick) return null;
   const level = levelOfIdea(course, pick.memory.ideaId);
-  if (!level) return null;
-  const variant = pickVariant(level.idea.incidents, pick.memory.seen, id => teaching.has(id));
+  const variant = variantFor(course, pick.memory, pick.gap);
+  if (!level || !variant) return null;
   // Learned today: a right answer now is a learning step, and the idea still comes back tomorrow.
   const today = !!pick.memory.card.last_review && new Date(pick.memory.card.last_review).toDateString() === now.toDateString();
-  return { level, variant, due: pick.due, today, fresh: isFresh(variant.id, pick.memory.seen) };
+  return { level, variant, due: pick.due, today, fresh: isFresh(variant.id, pick.memory.seen), gap: pick.gap };
 }
 
 export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {
+  const seen = s.memories.find(m => m.ideaId === ideaId)?.seen ?? [];
   return {
     ...s,
-    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, isFresh(variantId, m.seen)) : m)),
+    // A new thing shown while the idea is not due is on its own clock: it leaves the idea's schedule alone.
+    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, isFresh(variantId, m.seen), teaching.has(variantId) && !isDue(m, now), teaching.has(variantId)) : m)),
     ...played(s, now),
-    events: log(s, now, 'incident', { ideaId, variantId, correct, confidence }),
+    events: log(s, now, 'incident', { ideaId, variantId, correct, confidence, ...(isFresh(variantId, seen) ? { fresh: true } : {}) }),
   };
 }
 
@@ -219,11 +248,18 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
   const result = score(spec, sp, picks);
   const L = rec(s, key);
   const firstTime = L.first === null;
+  // A failed first launch is a test too: the ideas behind the slots it got wrong come back on call now.
+  // Not a lapse (the launch mixes several ideas at once), only an earlier review.
+  const missed = firstTime && !change ? missedIdeas(spec, sp, picks) : [];
+  const memories = missed.length ? s.memories.map(m => (missed.includes(m.ideaId) && new Date(m.card.due) > now
+    // Reviewed today already: it comes back tomorrow, not twice in one day.
+    ? { ...m, card: { ...m.card, due: sameDay(m.shown ?? m.card.last_review, now) ? tomorrow(now) : new Date(now) } } : m)) : s.memories;
   const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null));
   return {
     result,
     state: {
       ...s,
+      memories,
       launches: { ...s.launches, [key]: {
         first: firstTime ? picks : L.first,
         firstPassed: firstTime ? result.passed : L.firstPassed,
@@ -235,7 +271,7 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
         par: !!L.par || result.par,
       } },
       ...played(s, now),
-      events: log(s, now, 'launch', { unit: unit.id, change: change?.id ?? null, picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
+      events: log(s, now, 'launch', { unit: unit.id, change: change?.id ?? null, picks, passed: result.passed, bill: result.v.bill, first: firstTime, ...(missed.length ? { recall: missed } : {}) }),
     },
   };
 }

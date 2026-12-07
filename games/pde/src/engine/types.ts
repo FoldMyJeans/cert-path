@@ -130,11 +130,15 @@ export interface LaunchOption {
   managed?: number;
   /** Rough "how broad" rank for access options: lower means less access. */
   breadth?: number;
+  /** The ideas this wrong pick shows a gap in, when narrower than its column's. */
+  ideas?: string[];
 }
 
 export interface LaunchColumn {
   key: string;
   title: string;
+  /** The level ideas this slot tests. A failed first launch brings them back on call when the pick here was off. */
+  ideas?: string[];
   options: LaunchOption[];
 }
 
@@ -151,6 +155,10 @@ export interface Verdict {
   lag: string;
   safe: boolean;
   safeWhy: string;
+  /** False when the design builds nothing Theo can judge: his check is then not scored, like Priya's before the job works. */
+  safeScored?: boolean;
+  /** Rows can land twice, where the brief forbids it: the job check failed on repeats, not on lateness. */
+  twice?: boolean;
   /** Which chart row the design sits in, for units whose rows are not lateness. */
   lane?: string;
   /** Per part (column key): did this part hold? The map tints each part from this, so a change order can move the blame. */

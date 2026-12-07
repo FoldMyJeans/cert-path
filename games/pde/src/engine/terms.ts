@@ -27,15 +27,28 @@ export function briefText(l: Level): string {
   return [l.hook, l.idea.attempt.setup, l.idea.attempt.ask].join(' ');
 }
 
+/** The brief and the option labels: everything a player reads before the first pick. */
+export function beforePickText(l: Level): string {
+  return [briefText(l), ...l.idea.attempt.options.map(o => o.label)].join(' ');
+}
+
 /**
- * For each level, the glossary terms its brief is the first in the course to use.
- * Words seen anywhere in an earlier level count as met. Option labels define their own terms where they appear.
+ * For each level, the glossary terms that its brief or its options are the first in the course to use, so the
+ * level opens by saying what they mean, before the first pick. Words seen anywhere in an earlier level count as met.
  */
 export function newWords(course: Course): Map<string, string[]> {
   const seen = new Set(TOUR_TERMS.map(t => t.toLowerCase()));
   const out = new Map<string, string[]>();
   for (const u of course.units) for (const l of u.levels) {
-    out.set(l.id, termsIn(briefText(l)).filter(t => !seen.has(t.toLowerCase())));
+    // The brief's own words first, then the options' while there is room: four at most, so the list stays a glance.
+    // An option term left out still has its Terms line under the options.
+    const fresh = (ts: string[]) => ts.filter(t => !seen.has(t.toLowerCase()));
+    const brief = fresh(termsIn(briefText(l)));
+    const more = fresh(termsIn(beforePickText(l))).filter(t => !brief.includes(t));
+    // A word comes before the longer words built on it: "windows" before "fixed windows".
+    const base = (t: string) => more.filter(o => o !== t && o.toLowerCase().includes(t.toLowerCase())).length;
+    more.sort((a, b) => base(b) - base(a));
+    out.set(l.id, [...brief, ...more].slice(0, Math.max(4, brief.length)));
     termsIn(levelText(l)).forEach(t => seen.add(t.toLowerCase()));
   }
   return out;

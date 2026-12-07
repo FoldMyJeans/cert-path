@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchSpec, Picks, Sim, Unit } from '../engine/types';
-import { complete, needed, normalise, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import { complete, missedIdeas, needed, normalise, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
@@ -8,10 +8,21 @@ import { useMotion } from './motion';
 import { ShareDialog } from './Share';
 import { Speech } from './Beats';
 
+/** Priya is scored once the job works; Theo once there is something to judge. */
+const scored = (r: Score, i: number) => (i === 2 ? r.costScored : i === 3 ? r.safeScored : true);
+
+/** Names only the checks that were scored and missed: "Missed: Dana and Theo." */
+function failNote(r: Score) {
+  const names = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i] && scored(r, i));
+  if (!names.length) return '';
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `Missed: ${list}.`;
+}
+
 function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
-  const W = 680, H = 290, L = 132, R = 28, T = 16, B = 34;
+  const W = 680, H = 298, L = 132, R = 28, T = 24, B = 34;
   const maxBill = Math.max(...sp.all.map(d => d.v.bill)) + 20;
   const lh = (H - T - B) / lanes.length;
   const x = (b: number) => L + (b / maxBill) * (W - L - R);
@@ -48,7 +59,8 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       ))}
       {parDot && <text x={parDot.cx} y={parDot.cy - 13} textAnchor="middle" fontSize={12} fontWeight={750} fill="#1B7A4B">Par</text>}
       <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T} y2={H - B} stroke="#9D2E6B" strokeWidth={1.5} strokeDasharray="4 4" />
-      <text x={x(spec.budget) - 6} y={H - B - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="#9D2E6B">Priya's budget</text>
+      {/* Above the plot, where no dot can sit under it. */}
+      <text x={Math.min(x(spec.budget), W - 48)} y={T - 8} textAnchor="middle" fontSize={12} fontWeight={700} fill="#9D2E6B">Priya's budget</text>
       {me && <circle cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
     </svg>
   );
@@ -94,8 +106,16 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const unusedActive = !need.includes(active);
   const optsRef = useRef<HTMLDivElement>(null);
   const launchRef = useRef<HTMLButtonElement>(null);
-  const resRef = useRef<HTMLParagraphElement>(null);
+  const resRef = useRef<HTMLHeadingElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  // One frame for every design that could be built, so the map keeps one layout from the first pick to the last.
+  const frames = useMemo(() => {
+    const seen = new Set<string>();
+    return sp.all.map(d => spec.sim(d.p, null)).filter(f => {
+      const k = f.nodes.map(n => n.id).sort().join() + '|' + f.edges.map(e => `${e.from}>${e.to}`).sort().join();
+      return seen.has(k) ? false : (seen.add(k), true);
+    });
+  }, [spec, sp]);
   const [stick, setStick] = useState(false);
   useEffect(() => {
     const el = stageRef.current;
@@ -107,7 +127,26 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     window.addEventListener('resize', fit);
     return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
   }, []);
+  // While the map is pinned, the page scrolls as if its top were below the map, so a focused slot, option or
+  // Launch button never sits under it (WCAG 2.4.11).
+  useEffect(() => {
+    const el = stageRef.current, root = document.documentElement;
+    if (!el || !stick || card) { root.style.scrollPaddingTop = ''; return; }
+    const pad = () => { root.style.scrollPaddingTop = `${el.offsetHeight + 16}px`; };
+    pad();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(pad) : null;
+    ro?.observe(el);
+    return () => { ro?.disconnect(); root.style.scrollPaddingTop = ''; };
+  }, [stick, card]);
 
+  /** Focus an element and bring it fully into view, below the pinned map. */
+  const show = (el: HTMLElement | null | undefined) => {
+    if (!el) return;
+    const st = stageRef.current;
+    if (st?.dataset.stick === 'true') document.documentElement.style.scrollPaddingTop = `${st.offsetHeight + 16}px`;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest' });
+  };
   const pick = (id: string) => {
     if (result) setResult(null);
     setCard(null);
@@ -119,14 +158,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     announce(`${col.title}: ${chosen.short}. ${gapCol ? `Next: ${gapCol.title}.` : 'Every part is chosen. Ready to launch.'}`);
     if (gap) setActive(gap);
     // The clicked option leaves the page when the next column opens, so focus moves on with it.
-    setTimeout(() => (gap ? optsRef.current?.querySelector<HTMLElement>('button') : launchRef.current)?.focus(), 0);
+    setTimeout(() => show(gap ? optsRef.current?.querySelector<HTMLElement>('button') : launchRef.current), 0);
   };
 
   const go = () => {
     const r = onLaunch(normalise(spec, picks));
     setResult(r);
     setRevealed(0);
-    const missed = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i]);
+    const missed = ['the job', 'Dana', 'Priya', 'Theo'].filter((_, i) => !r.marks[i] && scored(r, i));
     // The outcome is read when focus reaches the result headline, so it is not announced twice.
     announce(`${r.passed} of 4 checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}.`);
   };
@@ -142,7 +181,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   useEffect(() => {
     if (!card) return;
     resRef.current?.focus({ preventScroll: true });
-    resRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    // At once, and to the top: on a phone the result is taller than the screen, and a smooth scroll can stall
+    // in a background tab and leave the player looking at the options again.
+    resRef.current?.scrollIntoView({ block: 'start' });
   }, [card]);
 
   const checks = [
@@ -152,13 +193,18 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     { who: 'theo' as const, name: 'Theo, Security', text: spec.checks.theo },
   ];
   const first = record.first ? score(spec, sp, record.first) : null;
+  // A failed first launch sends the ideas behind its wrong slots back on call (game.ts launch).
+  const backOnCall = !change && record.first && first && first.passed < 4
+    ? missedIdeas(spec, sp, record.first).map(id => unit.levels.find(l => l.idea.id === id)?.title).filter((t): t is string => !!t).map(t => `“${t}”`) : [];
   const cheaper = result ? sp.all.filter(d => d.v.bill > result.v.bill).length : 0;
   const summary = result
     ? result.passed === 4
       ? result.par
-        ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
-        : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.`
-      : `${result.passed} of 4 checks at ${usd(result.v.bill)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass all four. Change a part and launch again.`
+        ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs ${sp.best.length === 1 ? 'passes' : 'pass'} all four, and none costs less.`
+        : change && sameDesign(normalise(spec, picks), normalise(spec, (base ?? start) ?? {}))
+          ? `Your old design still passes, at ${usd(result.v.bill)}. The new fact makes a cheaper design possible: par is now ${usd(sp.par)}. Reach the new par to close this order.`
+          : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.${change ? ' Reach it to close this order.' : ''}`
+      : `${result.passed} of 4 checks at ${usd(result.v.bill)} ${per(spec)}. ${failNote(result)} Change a part and launch again.`
     : null;
 
   return (
@@ -170,17 +216,17 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           </button>
           <div>
             <div className="small" style={{ fontWeight: 650 }}>{unit.title} · {change ? 'Change order' : 'Launch'}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Build the whole pipeline, from blank'}</h1>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Find the new par.' : 'Build the whole pipeline, from blank'}</h1>
           </div>
         </div>
-        {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of 4{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of 4` : ''}</span>}
+        {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of 4{change && first.passed === 4 ? (first.par ? ', par' : ', not par') : ''}{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of 4` : ''}{change && record.par && !first.par ? ' · Par found' : ''}</span>}
       </div>
 
       <div className="play launchplay">
         {/* While you build, the map spans the screen above the brief and the options, and stays in view while you pick
             when it is short enough to (under half the screen). Every pick lands where you can see it. */}
         <div className="launchstage" ref={stageRef} data-stick={stick && !card ? 'true' : undefined}>
-          <Diagram sim={result ? spec.sim(normalise(spec, picks), result.v) : building(spec.sim(normalise(spec, picks), null))} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+          <Diagram sim={result ? spec.sim(normalise(spec, picks), result.v) : building(spec.sim(normalise(spec, picks), null))} frames={frames} fit label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
         </div>
         <aside className="card stack launchbrief">
           <span className="kicker">{spec.kicker}</span>
@@ -195,14 +241,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             {checks.map((c, i) => {
               const shown = result && revealed > i;
               return (
-                <div key={c.who} className="check" data-ok={shown && (i !== 2 || result!.costScored) ? String(result!.marks[i]) : undefined}>
+                <div key={c.who} className="check" data-ok={shown && scored(result!, i) ? String(result!.marks[i]) : undefined}>
                   <Avatar who={c.who} size={32} />
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>
                     {shown && <div className="why" style={{ animation: 'fade 250ms both' }}>{result!.whys[i]}</div>}
                   </div>
-                  {shown && (i !== 2 || result!.costScored ? <Check ok={result!.marks[i]} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
+                  {shown && (scored(result!, i) ? <Check ok={result!.marks[i]} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
                 </div>
               );
             })}
@@ -213,7 +259,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
         <div className="stack launchmain">
           {card && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
-              <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(card.v)}</p>
+              <h2 className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none', margin: 0, scrollMarginTop: 16 }}>{spec.outcome(card.v)}</h2>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               {!change && (
                 <div className={card.passed === 4 ? 'panel panel-good' : 'panel panel-info'}>
@@ -221,7 +267,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 </div>
               )}
               {!change && record.tries === 1 && card.passed < 4 && spare !== undefined && (
-                <div className="panel panel-warn"><b>That cost a week</b>A failed first launch means a week of rework, and the bank's lease still ends 31 January. {spare ? `${spare} days to spare.` : 'No days to spare now.'} Launch again as often as you like: the calendar only counts the first try.</div>
+                <div className="panel panel-warn"><b>That cost a week</b>A failed first launch means a week of rework, and the bank's lease still ends 31 January. {spare ? `${spare} days to spare.` : 'No days to spare now.'} Launch again as often as you like: the calendar only counts the first try.{backOnCall.length ? ` ${backOnCall.length > 1 ? 'These levels come' : 'This level comes'} back on call: ${backOnCall.length > 1 ? `${backOnCall.slice(0, -1).join(', ')} and ${backOnCall[backOnCall.length - 1]}` : backOnCall[0]}.` : ''}</div>
               )}
               {card.passed === 4 && !change && onEnding && waiting.length > 0 && (
                 <div className="panel panel-warn">
@@ -253,12 +299,13 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="row">
                 {card.passed === 4 && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
                 {card.passed === 4 && !change && <button type="button" className={onEnding && !waiting.length ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setShare(true)}>Share</button>}
-                {!card.par && <button type="button" className={card.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setCard(null); setActive(spec.columns[0].key); setTimeout(() => document.querySelector<HTMLElement>('.slot:not([disabled])')?.focus(), 0); }}>{card.passed === 4 ? 'Go for par' : 'Improve'}</button>}
+                {!card.par && <button type="button" className={card.passed === 4 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setResult(null); setCard(null); setActive(spec.columns[0].key); setTimeout(() => show(document.querySelector<HTMLElement>('.slot:not([disabled])')), 0); }}>{card.passed === 4 ? 'Go for par' : 'Improve'}</button>}
                 <button type="button" className="btn btn-quiet" onClick={onLeave}>Back to the path</button>
               </div>
             </div>
           )}
           <div className="card stack">
+            {!card && <MapStrip sim={spec.sim(normalise(spec, picks), null)} />}
             <div className="slots" role="group" aria-label="Parts of the pipeline">
               {spec.columns.map(c => {
                 const builtIn = !need.includes(c.key);
@@ -299,6 +346,18 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
  * While you build, data already runs between parts you have built: one packet on each link whose two ends exist.
  * The build answers each pick on the map; Launch then shows whether the whole design holds.
  */
+/**
+ * On a phone the map is too tall to pin, so while you pick, a strip of its parts stays in view at the top of the
+ * picking card: dashed until built, filled once built. The slots carry the same state for screen readers.
+ */
+function MapStrip({ sim }: { sim: Sim }) {
+  return (
+    <div className="mapstrip" aria-hidden="true">
+      {sim.nodes.map(n => <span key={n.id} className="sn" data-dashed={n.dashed || undefined}>{n.label}</span>)}
+    </div>
+  );
+}
+
 function building(sim: Sim): Sim {
   const built = new Set(sim.nodes.filter(n => !n.dashed && n.tone !== 'idle').map(n => n.id));
   return { ...sim, edges: sim.edges.map(e => ((e.flow ?? 0) > 0 || !built.has(e.from) || !built.has(e.to) ? e : { ...e, flow: 1 })) };

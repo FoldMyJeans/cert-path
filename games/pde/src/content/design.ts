@@ -183,10 +183,10 @@ const pii: Idea = {
   clue: {
     scenario: 'Tycho Media sends listener comments to a sentiment vendor. Listeners sometimes type email addresses into them, and [[noemail]]. The vendor [[needs]]. The comments [[lure]], and [[volume]].',
     phrases: [
-      { id: 'noemail', text: 'no email address may ever reach the vendor', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
+      { id: 'noemail', text: 'the vendor\'s contract bars it from holding personal data', owner: 'theo', why: 'Values to find and replace inside the text before it leaves.' },
       { id: 'needs', text: 'needs every word around them', owner: 'job', why: 'Blocking the column would lose the wording. De-identify just the addresses.' },
       { id: 'lure', text: 'sit in one BigQuery column', owner: null, why: 'A policy tag could lock that column, but it hides the wording along with the addresses.' },
-      { id: 'volume', text: 'about 2 million arrive a month', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
+      { id: 'volume', text: 'about 2 million arrive a month, every one to be scored', owner: null, why: 'Volume changes the inspection bill, not what to apply.' },
     ],
     verdict: 'Sensitive Data Protection de-identification of the email addresses in the text.',
   },
@@ -280,7 +280,7 @@ const migrate: Idea = {
     phrases: [
       { id: 'size', text: '80 TB', owner: 'job', why: 'A lot of data for a small link: bandwidth will decide.' },
       { id: 'link', text: 'only internet link is 50 Mbps', owner: 'job', why: '80 TB at 50 Mbps takes about five months at full speed, far past the one week line.' },
-      { id: 'deadline', text: 'must land within 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
+      { id: 'deadline', text: 'is due in 3 months', owner: 'dana', why: 'The network cannot meet it. An appliance can. Google\'s example: under 25 days to receive and fill one, then about 10 business days to land.' },
       { id: 'lure', text: 'can copy straight from the office\'s file servers', owner: null, why: 'It can, with transfer agents on the office machines, but at 50 Mbps it would still take about five months.' },
       { id: 'files', text: 'about 4 million files', owner: null, why: 'File count slows any copy a little. The link speed is what rules the network out.' },
     ],
@@ -346,7 +346,7 @@ const govern: Idea = {
       correct: 'profile', why: 'Data profiling reports statistics such as null percentages, uniqueness and value distributions for each column.' },
   ],
   clue: {
-    scenario: 'Tycho Retail has 2,000 tables across 60 projects, and analysts [[find]]. They [[official]]. Three teams [[meaning]]. Every table [[lure]], and most [[nightly]].',
+    scenario: 'Tycho Market has 2,000 tables across 60 projects, and analysts [[find]]. They [[official]]. Three teams [[meaning]]. Every table [[lure]], and most [[nightly]].',
     phrases: [
       { id: 'find', text: 'must find any table in minutes, not days', owner: 'dana', why: 'One search across all 60 projects: Knowledge Catalog.' },
       { id: 'official', text: 'cannot tell which of five sales tables is official', owner: 'job', why: 'An aspect in the catalog marks the official table and its owner.' },
@@ -374,7 +374,7 @@ function bankSim(p: Picks, v: Verdict | null): Sim {
       n('h', 'Card history', v && moveOk ? '300 TB, moved' : '300 TB on site'),
       n('p', 'Payments DB', 'live, on site'),
       n('m', mv?.short ?? 'Move history', !mv ? 'not set' : v && p.move === 'appliance' && !moveOk ? 'about 5 weeks' : v && p.move === 'cp' ? 'about 9 months' : mv.cost ? `${money(mv.cost)}` : 'no extra cost', tone(v ? moveOk : undefined), !mv),
-      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: v && !syncOk ? 'card numbers as typed' : 'every change', dsflow: 'every change, cleaned', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
+      n('s', sy?.short ?? 'Feed payments', sy ? ({ nightly: 'once a night', datastream: v && !syncOk ? 'raw card numbers' : 'every change', dsflow: v && syncOk ? 'cleaned on the way' : 'every change', dms: 'a copy kept in step' } as Record<string, string>)[sy.id] : 'not set', tone(v ? syncOk : undefined), !sy),
       n('b', 'BigQuery', ky ? ky.short : 'keys?', tone(v ? keyOk : undefined), !ky),
       n('a', 'Analysts', pi ? pi.short : 'notes?', tone(v ? piiOk : undefined), !pi),
     ],
@@ -401,20 +401,20 @@ const launch: LaunchSpec = {
   budget: 5500,
   oneOff: true,
   columns: [
-    { key: 'move', title: 'Move the card history to Cloud Storage, then load it', options: [
+    { key: 'move', title: 'Move the card history to Cloud Storage, then load it', ideas: ['migrate'], options: [
       { id: 'cp', name: 'Copy with gcloud storage from one admin\'s desktop, over the office\'s 100 Mbps line', short: 'Desktop copy', desc: 'No setup. One machine, one slow line.', cost: 0, managed: 1 },
       { id: 'sts', name: 'Storage Transfer Service for on-premises data, over the Interconnect', short: 'Storage Transfer', desc: 'Agents in the data centre push over the 10 Gbps link. Billed per GB.', cost: 3750, managed: 3 },
       { id: 'appliance', name: 'Transfer Appliance, shipped to Google', short: 'Transfer Appliance', desc: 'Copy onto the appliance and courier it.', cost: 2100, managed: 2 } ] },
-    { key: 'sync', title: 'Feed the live payments', options: [
+    { key: 'sync', title: 'Feed the live payments', ideas: ['migrate'], options: [
       { id: 'nightly', name: 'A nightly export to Cloud Storage, then a load job', short: 'Nightly load', desc: 'One batch a night.', cost: 20, managed: 1 },
-      { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous. Rows land as they are.', cost: 400, managed: 2 },
-      { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job that de-identifies card numbers and writes BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, cleaned on the way in.', cost: 650, managed: 1 },
+      { id: 'datastream', name: 'Datastream from the payments database straight into BigQuery', short: 'Datastream', desc: 'Change data capture, continuous, straight into tables.', cost: 400, managed: 2 },
+      { id: 'dsflow', name: 'Datastream into Cloud Storage, then a Dataflow job into BigQuery', short: 'Datastream and Dataflow', desc: 'Change data capture, landing as files first.', cost: 650, managed: 1 },
       { id: 'dms', name: 'Database Migration Service, continuous replication', short: 'Migration Service', desc: 'Keeps a copy of the database in step.', cost: 250, managed: 3 } ] },
-    { key: 'keys', title: 'Encryption keys', options: [
+    { key: 'keys', title: 'Encryption keys', ideas: ['keys'], options: [
       { id: 'default', name: 'Default encryption at rest', short: 'Google-managed keys', desc: 'Encrypted, keys held by Google.', cost: 0, managed: 3 },
       { id: 'cmek', name: 'CMEK in Cloud KMS, the datasets\' default key', short: 'CMEK', desc: 'The bank rotates and can disable them.', cost: 30, managed: 2 },
       { id: 'ekm', name: 'Cloud External Key Manager, keys at a partner', short: 'External keys', desc: 'Key material never stored in Google Cloud.', cost: 700, managed: 1 } ] },
-    { key: 'pii', title: 'Card numbers in the notes', options: [
+    { key: 'pii', title: 'Card numbers in the notes', ideas: ['pii'], options: [
       { id: 'none', name: 'Trust analysts not to look', short: 'Notes as typed', desc: 'Nothing changes.', cost: 0, managed: 1 },
       { id: 'deid', name: 'Sensitive Data Protection de-identifies card numbers as the notes load', short: 'De-identified notes', desc: 'Card numbers replaced, the words kept.', cost: 300, managed: 2 },
       { id: 'remote', name: 'Sensitive Data Protection through a BigQuery remote function, at query time', short: 'De-identified at query', desc: 'Raw notes stored; every query result is cleaned.', cost: 600, managed: 1 },
@@ -428,12 +428,13 @@ const launch: LaunchSpec = {
     if (p.sync === 'dms') { job = false; jobWhy = 'Database Migration Service keeps a copy of the database in Cloud SQL. Nothing reaches BigQuery.'; }
     else if (p.pii === 'colpolicy') { job = false; jobWhy = 'The policy tag hides every word of the notes. Analysts cannot read the disputes they need.'; }
     else if (p.pii === 'none') jobWhy = 'Analysts read the notes, card numbers and all.';
+    else if (p.sync === 'datastream' && p.pii === 'deid') jobWhy = 'History and payments both land in BigQuery, and analysts can read every note.';
     let fast = true;
     let fastWhy = 'Over the 10 Gbps Interconnect, 300 TB moves in three or four days, and Datastream brings each payment in minutes after it happens.';
     if (p.move === 'cp') { fast = false; fastWhy = 'At 100 Mbps, 300 TB takes about nine months, even at full speed.'; }
     else if (p.move === 'appliance') { fast = false; fastWhy = 'The appliance is the cheaper route, but it takes weeks: up to 25 days to fill and ship it, then about 10 business days to load. The deadline is two weeks.'; }
     else if (p.sync === 'nightly') { fast = false; fastWhy = 'A nightly load leaves each payment up to a day behind.'; }
-    else if (p.sync === 'dms') fastWhy = 'History moves in days. The payments copy is current, but in Cloud SQL.';
+    else if (p.sync === 'dms') { fast = false; fastWhy = 'History moves in days, but the payments copy is in Cloud SQL. No payment reaches BigQuery, within the hour or ever.'; }
     let safe = true;
     let safeWhy = 'The bank holds the keys, and analysts never see a card number.';
     if (p.keys === 'default') { safe = false; safeWhy = 'Default encryption leaves the keys with Google. The regulator wants the bank to control them.'; }
@@ -459,7 +460,7 @@ const launch: LaunchSpec = {
     { id: 'slow', label: 'Too slow', test: v => v.lane === 'slow' },
     { id: 'broken', label: 'Missing data', test: v => v.lane === 'broken' },
   ],
-  outcome: v => (v.lane === 'ok' ? 'The bank is moved, live and protected.' : v.lane === 'exposed' ? 'The data moved, but keys or card numbers fail the regulator.' : v.lane === 'slow' ? 'The move or the payments feed is too slow.' : 'Analysts are missing data they need.'),
+  outcome: v => (v.lane === 'ok' ? 'The bank is moved, live and protected.' : v.lane === 'exposed' ? (v.parts?.keys === false ? 'The data moved, but Google still holds the keys.' : 'The data moved, but card numbers reach analysts.') : v.lane === 'slow' ? (v.parts?.move === false ? 'The 300 TB move misses the two weeks.' : 'The payments copy runs a day behind.') : 'Analysts are missing data they need.'),
   share: {
     headline: ["I designed a bank's move", 'to Google Cloud'],
     sub: ['300 TB in days, payments live,', 'its own keys, no card numbers leaked.'],
