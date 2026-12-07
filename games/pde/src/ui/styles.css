@@ -109,11 +109,9 @@ h1:focus { outline: none; }
 /* Diagram */
 .diagram { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 14px; }
 .diagram svg { width: 100%; height: auto; display: block; overflow: visible; }
-.diagram svg { max-height: 440px; }
-.diagram svg.compact { max-height: 260px; }
+.diagram .dscroll { overflow-x: auto; overscroll-behavior-x: contain; contain: inline-size; }
 @media (max-width: 700px) {
   .diagram { padding: 10px; border-radius: 18px; }
-  .diagram svg, .diagram svg.compact { max-height: 250px; }
   .bubble { font-size: 17px; line-height: 26px; }
   .scenario { font-size: 17px; line-height: 30px; }
   .card { border-radius: 18px; }

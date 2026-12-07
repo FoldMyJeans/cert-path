@@ -6,9 +6,10 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Finish judging round 1: read judging/round1-*.md in the session notes folder (buyer is in: Pitch 5, all else 7 or 8; four judges were still running), then review loops 6 to 10 against it. A reviewer was still checking loops 7 to 9 when this session hit its usage limit.
-2. Loop 11, Visual and Story: the Design launch diagram (Datastream node shows twice, no links to Payments DB or BigQuery, stays dashed after launch); one name for the cloud ("Tycho's cloud" vs "Google Cloud"); share headline "I moved a bank" to "I designed"; check the share card fit in the browser.
-3. Loop 12, Game loop: at least one Try it per unit acted on the diagram, not picked from a list; then judging round 2 after loop 15.
+1. Loop 17, Game loop and Motion: the Design launch map tints the wrong part on a fail (appliance green while Dana fails, Analysts red while Theo passes; design.ts sim). Guard the ending's "What you built" on an empty list; fix the stitched list "breaks., Store:" on the Design result.
+2. Loop 18, Learning: keep the recall promise. A missed first run comes back as the next level's opening incident; a re-test minutes after learning counts as a learning step, not a full review.
+3. Loop 19, Smoothness: new words computed over the whole level (Try it options included) and over recall variants; untaught terms in variants (dead-letter topic, ordering key, seek, BigLake, Bucket Lock) get a glossary line or a level. Wait for the coverage writer's content first.
+Then: the tour no longer gives away the first incident; Try its capped at 3 options; launch slots coupled so par needs a trade-off; a failed first launch costs a week on the clock; exam section shown as a caption; clue deciders owned by one person.
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -128,3 +129,30 @@ Rubric 2 says no keyword matching may pass; round 0 listed accessibility gaps st
 - Quiet buttons have a disabled style.
 
 Checked: 123 tests, type check, launch picks and tab keys in the browser.
+
+## Judging round 2 (after loop 15, 2026-12-06)
+
+Five judges on the built copy, from fresh saves. Notes in `judging/round2-*.md`. The build they played predates parts of loop 15.
+
+| Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Game designer (Opus) | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 7 | 7 | 8 |
+| Learning scientist and PDE holder (Opus) | 7 | 7 | 7 | 7 | 7 | 7 | 8 | 7 | 9 | 7 |
+| Buyer and hiring panel (Fable) | 7 | 7 | 8 | 7 | 7 | 8 | 8 | 7 | 7 | 7 |
+| Three players (Sonnet) | 8 | 8 | 8 | 7 | 7 | 8 | 7 | 7 | 6 | 7 |
+| Visual, motion, accessibility (Fable) | 6 | 7 | 7 | 8 | 7 | 6 | 8 | 6 | 8 | 7 |
+
+Up from round 1 on Story, Copy and Pitch; nothing at 9 yet except the learning judge's Accuracy. Two accuracy flags were checked against Google's docs and are not errors: the streaming page now calls the REST method "Storage Write API (REST)", previously tabledata.insertAll; Dataflow's security page says Pub/Sub Subscriber is required to consume and Viewer only recommended.
+
+Shared findings: the Design launch map blames the wrong part; the first incident repeats the tour's button; a missed first run promises a quick return that does not come in the same session; terms appear in Try it options and recall variants without a definition; diagram text too small outside the wide layout; launch result below the fold; launch slots add up with no trade-off; the clock has no teeth.
+
+## Loop 16: readable diagrams and the launch result in view (2026-12-06)
+
+Visual judge, rounds 1 and 2, top finding: diagram text rendered at 5.5 to 11.6 px.
+- Diagram: the height caps that shrank tall layouts are gone. A diagram zooms up to 1.15, shrinks to fit a screen height, and never below the scale where its smallest text renders at 12.5 px; a layout wider than a phone scrolls sideways inside its card instead of shrinking. Small text is now 14 units, nodes 160 wide, and two nodes side by side fit a 375 px phone.
+- Packets: the budget is shared across every flowing link, at least one each, so the newest link is never dead.
+- Launch: the result sits directly under the diagram, takes focus and scrolls to the centre of the screen. Launch again turns quiet, so the next step is the one primary button.
+- Level Done names what comes next ("Next: Billing reads it too. Two apps, one feed."). The status region clears on every route change.
+
+Checked: 123 tests, type check; rendered text measured at 1440, 1348 and 375 on level, path and launch screens (smallest 12.5 px, no page overflow); launch result focus in the browser.
+

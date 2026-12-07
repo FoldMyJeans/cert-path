@@ -129,6 +129,11 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               <li>Find the clue: {clue[0]} of {clue[1]} points </li>
               <li>Time: about {minutes} min</li>
             </ul>
+            {compared && (
+              <p className="small" style={{ margin: 0 }}>
+                <strong>Next:</strong> {idx < unit.levels.length ? `${unit.levels[idx].title}. ${unit.levels[idx].symptom}.` : `the ${unit.title} launch. Build the whole pipeline from blank.`}
+              </p>
+            )}
             {compared && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>}
           </div>
         </div>

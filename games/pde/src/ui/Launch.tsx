@@ -86,6 +86,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const unusedActive = !need.includes(active);
   const optsRef = useRef<HTMLDivElement>(null);
   const launchRef = useRef<HTMLButtonElement>(null);
+  const resRef = useRef<HTMLParagraphElement>(null);
 
   const pick = (id: string) => {
     if (result) setResult(null);
@@ -109,8 +110,12 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   };
   useEffect(() => {
     if (!result) return;
+    if (revealed >= 4) {
+      // The outcome is the best moment of the unit: bring it into view and put focus on it.
+      const t = setTimeout(() => { resRef.current?.focus({ preventScroll: true }); resRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }, 0);
+      return () => clearTimeout(t);
+    }
     if (reduced) { setRevealed(4); return; }
-    if (revealed >= 4) return;
     const t = setTimeout(() => setRevealed(n => n + 1), revealed === 0 ? 700 : 250);
     return () => clearTimeout(t);
   }, [result, revealed, reduced]);
@@ -177,39 +182,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
         <div className="stack">
           <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
-          <div className="card stack">
-            <div className="slots" role="group" aria-label="Parts of the pipeline">
-              {spec.columns.map(c => {
-                const builtIn = !need.includes(c.key);
-                const o = c.options.find(x => x.id === picks[c.key]);
-                return (
-                  <button key={c.key} type="button" className="slot" data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
-                    aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}>
-                    <span className="k">{c.title}</span>
-                    <span className="v">{builtIn ? 'Built in' : o ? o.short : 'Choose'}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {!unusedActive && (
-              <div className="opts" role="group" aria-label={col.title} ref={optsRef}>
-                {col.options.map(o => (
-                  <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
-                    <span style={{ flex: 1 }}>{o.name}<small>{o.desc}</small></span>
-                    <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>${o.cost.toLocaleString('en-US')}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First-month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
-              <button type="button" className="btn btn-primary" ref={launchRef} disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
-            </div>
-          </div>
-
           {result && revealed >= 4 && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
-              <p className="h1" style={{ fontSize: 'clamp(24px, 2.2vw, 30px)' }}>{spec.outcome(result.v)}</p>
+              <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(result.v)}</p>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               {!change && (
                 <div className={result.passed === 4 ? 'panel panel-good' : 'panel panel-info'}>
@@ -250,6 +225,36 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               </div>
             </div>
           )}
+          <div className="card stack">
+            <div className="slots" role="group" aria-label="Parts of the pipeline">
+              {spec.columns.map(c => {
+                const builtIn = !need.includes(c.key);
+                const o = c.options.find(x => x.id === picks[c.key]);
+                return (
+                  <button key={c.key} type="button" className="slot" data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
+                    aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}>
+                    <span className="k">{c.title}</span>
+                    <span className="v">{builtIn ? 'Built in' : o ? o.short : 'Choose'}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {!unusedActive && (
+              <div className="opts" role="group" aria-label={col.title} ref={optsRef}>
+                {col.options.map(o => (
+                  <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
+                    <span style={{ flex: 1 }}>{o.name}<small>{o.desc}</small></span>
+                    <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>${o.cost.toLocaleString('en-US')}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First-month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
+              <button type="button" className={result ? 'btn btn-quiet' : 'btn btn-primary'} ref={launchRef} disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
+            </div>
+          </div>
+
         </div>
       </div>
       {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={sp.par} parHit={!!record.par} seat={seat} onClose={() => setShare(false)} />}
