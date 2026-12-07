@@ -62,6 +62,13 @@ Every judge was hit by Vite error overlays from edits in progress; judges need a
 30. Ride ids show as "7,781" in some tables. A `minutes` header sits over photo bytes. "Object table" is never defined. (VD 7, GD 7)
 31. The window launch's keys column passes with both default and CMEK. Board.ts mentions Kofi before he is met.
 
+## Round 1 (2026-12-07), still open
+32. The tour cleans the file before loading it (ETL), while the Intake teaches Google's advice to load first and clean inside BigQuery (ELT). Reorder the tour (Load, then Clean on the table) or bridge it in intake level 4. (opus accuracy)
+33. Long pages have one h1 and no h2 (home, path). (fable a11y)
+34. On a phone the launch needs two screens of scrolling before the first pick. (fable)
+35. In the launch's 192 design chart, labels collide with the budget line. (fable visual)
+36. A buyer wants an exam style mock check; the record screen (loop 39) shows per section readiness but no timed mixed check. (fable buyer)
+
 ## Done
 - Loops 28 to 32: items 7 and 8 (every exam consideration guaranteed but client libraries; draft case held for the round 1 pacing verdict), item 31 (the window keys column is decided by the city key change order; Kofi speaks in intake level 3 before board names him). Cloud save and the coach wired. Data Fusion priced the same in every unit.
 - Loop 3: AC findings 1 to 8 (wrong facts) fixed and verified by the panel.

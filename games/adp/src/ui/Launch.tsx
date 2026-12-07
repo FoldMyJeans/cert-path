@@ -11,7 +11,8 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
   // Lane labels sit above each lane, so no label is ever cut by a margin, whatever its length.
-  const W = 680, L = 16, R = 16, T = 8, B = 34, lh = 76;
+  // The budget label has its own band on top, clear of every dot.
+  const W = 680, L = 16, R = 16, T = 26, B = 34, lh = 76;
   const H = T + B + lanes.length * lh;
   const maxBill = Math.max(...sp.all.map(d => d.v.bill)) + 20;
   const x = (b: number) => L + (b / maxBill) * (W - L - R);
@@ -32,10 +33,11 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
+      <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T - 6} y2={H - B} stroke="#6E3A93" strokeWidth={1.5} strokeDasharray="4 4" />
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
-          <text x={L} y={T + i * lh + 15} fontSize={13} fontWeight={650} fill="#3C4350">{l.label}</text>
+          <text x={L} y={T + i * lh + 15} fontSize={13} fontWeight={650} fill="#3C4350" stroke="#fff" strokeWidth={4} paintOrder="stroke">{l.label}</text>
         </g>
       ))}
       {ticks(maxBill).map(v => (
@@ -44,8 +46,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       {dots.map((o, i) => (
         <circle key={i} cx={o.cx} cy={o.cy} r={o.d.all4 && o.d.v.bill === sp.par ? 7 : 5} fill={o.d.all4 ? '#22915A' : o.d.works ? '#8FB4F5' : '#D5DAE1'} />
       ))}
-      <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T} y2={H - B} stroke="#6E3A93" strokeWidth={1.5} strokeDasharray="4 4" />
-      <text x={x(spec.budget) - 6} y={H - B - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="#6E3A93">Bea's budget</text>
+      <text x={x(spec.budget) + (x(spec.budget) > W / 2 ? -6 : 6)} y={14} textAnchor={x(spec.budget) > W / 2 ? 'end' : 'start'} fontSize={12} fontWeight={700} fill="#6E3A93">Bea's budget</text>
       {me && <circle cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
     </svg>
   );
