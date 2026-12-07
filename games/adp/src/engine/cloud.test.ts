@@ -21,6 +21,9 @@ describe('cloud save stats', () => {
     expect(statsFor(done).launchesDone).toBe(1);
     expect(progressScore(done)).toBeGreaterThan(progressScore(part));
   });
+  it('counts an idea learned once its level is done, even before it is in memory', () => {
+    expect(statsFor({ ...fresh(), levelsDone: ['intake-1', 'intake-2'] }).ideasLearned).toBe(2);
+  });
   it('reads a bad or foreign save as a fresh one', () => {
     expect(fromSave(null)).toEqual(fresh());
     expect(fromSave({ version: 2 })).toEqual(fresh());

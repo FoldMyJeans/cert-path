@@ -4,8 +4,11 @@ import { useState, useSyncExternalStore } from 'react';
 import { createCoach, CONSENT_TEXT, type CoachResult } from '../../../../shared/coach/coach';
 import type { Check } from '../../../../shared/coach/prompt';
 import { useCoachRequest, type CoachState } from '../../../../shared/coach/react';
+import { onSite } from './Account';
 
 export const coach = createCoach();
+/** App Check only passes on the Tycho site, so the coach is offered nowhere else (a preview or artifact host). */
+const offered = () => coach.enabled && (typeof location === 'undefined' || onSite());
 const LABEL = 'Coach, powered by Gemini';
 
 // Consent lives in localStorage; a tiny store so the Settings switch and every button agree at once.
@@ -34,7 +37,7 @@ function ConsentSwitch({ id }: { id: string }) {
 
 /** The Settings block. Nothing at all while the coach is off. */
 export function CoachSettings() {
-  if (!coach.enabled) return null;
+  if (!offered()) return null;
   return <ConsentSwitch id="coach-switch-settings" />;
 }
 
@@ -53,18 +56,19 @@ function Answer<T>({ state, show }: { state: CoachState<T>; show: (v: T) => Reac
 /** Offer, don't push: one button, and the consent switch first if the player has not turned the coach on. */
 function Ask<T>({ label, id, go, show }: { label: string; id: string; go: () => Promise<CoachResult<T>>; show: (v: T) => React.ReactNode }) {
   const on = useConsent();
-  const [asked, setAsked] = useState(false);
+  // Set when the player asks before turning the coach on: the switch shows first, and stays with its Ask button.
+  const [needConsent, setNeedConsent] = useState(false);
   const { state, run } = useCoachRequest<T>();
-  if (!coach.enabled) return null;
+  if (!offered()) return null;
   return (
     <div className="stack coach" style={{ gap: 8 }}>
-      {state.phase === 'idle' && (
-        <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => { setAsked(true); if (on) void run(go); }}>{label}</button>
+      {state.phase === 'idle' && !needConsent && (
+        <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => { if (on) void run(go); else setNeedConsent(true); }}>{label}</button>
       )}
-      {asked && !on && state.phase === 'idle' && (
+      {needConsent && state.phase === 'idle' && (
         <div className="panel">
           <ConsentSwitch id={`coach-switch-${id}`} />
-          <button type="button" className="btn btn-quiet" style={{ marginTop: 8 }} disabled={!on} onClick={() => void run(go)}>Ask the coach</button>
+          <button type="button" className="btn btn-quiet" style={{ marginTop: 8 }} disabled={!on} onClick={() => { setNeedConsent(false); void run(go); }}>{label}</button>
         </div>
       )}
       <Answer state={state} show={show} />

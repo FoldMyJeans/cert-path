@@ -247,7 +247,16 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
-### Loop 32: workflow templates reach every player
+### Loop 33: the coach goes live
+
+- Merged build/playable-unit c110553: the coach is on (App Check key filled).
+- The coach is offered only on the Tycho site (and localhost), since App Check passes nowhere else: the artifact and preview hosts never show it.
+- Bug found in play: turning the switch on inside the consent panel hid the panel and its Ask button, so a player had to ask twice. The panel now stays until the player asks.
+- ideasLearned counts a level's idea once the level is done, as PDE fixed in its loop 40.
+- Browser, signed out: Check mine with the coach answers "Sign in with Google to use the coach." with a link to the home page. Not signed in, by rule; Reza tests a real answer.
+- Item 22 (second tap) does not reproduce on the built game: one click picks, one click runs. It came from the dev server's hot reload.
+
+## Loop 32: workflow templates reach every player
 
 - Weakest: coverage. The Spark workflow template case (steps-order-planners) existed but only some players drew it, and the coverage test's pattern was case sensitive, so it read as a gap.
 - Fix: night level 4 names it as a must-meet new case; the pattern now ignores case. Its answer differs from Try it, so it carries the idea to new ground.
