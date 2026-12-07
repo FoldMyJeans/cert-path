@@ -18,6 +18,7 @@ const e = (from: string, to: string, flow = 2, tone?: Tone): SimEdge => ({ from,
 type Step = 'count' | 'ride' | 'clean' | 'load' | 'ask' | 'show' | 'map';
 const steps: [Step, string][] = [['count', 'Count'], ['ride', 'Ride'], ['clean', 'Clean'], ['load', 'Load'], ['ask', 'Ask'], ['show', 'Show'], ['map', 'The map']];
 const order = steps.map(s => s[0]);
+const TOUR_KEY = 'tycho.adp.tour';
 
 /** The pipeline grows one solid box per step. Everything not built yet is dashed. */
 function pipeline(upTo: number, extra: { meter?: Partial<Record<string, string>>; flow?: boolean; stale?: boolean } = {}): Sim {
@@ -86,19 +87,24 @@ const fmt = (m: Row['minutes'], blank: boolean) => (m === 'N/A' ? (blank ? null 
 
 export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirst: boolean | null }) => void }) {
   const { announce } = useMotion();
-  const [step, setStep] = useState<Step>('count');
-  const [told, setTold] = useState(0); // the three counts appear one at a time
-  const [rode, setRode] = useState(false);
-  const [opened, setOpened] = useState(false);
-  const [raw, setRaw] = useState(true);
+  // A reload in the middle of the tour comes back to the same step, with what the steps before it built.
+  const [at] = useState(() => { const v = sessionStorage.getItem(TOUR_KEY) as Step | null; return v && order.includes(v) ? order.indexOf(v) : 0; });
+  const past = (s: Step) => at > order.indexOf(s);
+  const [step, setStep] = useState<Step>(order[at]);
+  const [told, setTold] = useState(at > 0 ? 3 : 0); // the three counts appear one at a time
+  const [rode, setRode] = useState(past('ride'));
+  const [opened, setOpened] = useState(past('ride'));
+  const [raw, setRaw] = useState(!past('ride'));
   const [picked, setPicked] = useState<number | null>(null);
-  const [removed, setRemoved] = useState(false);
-  const [fix, setFix] = useState<null | 'zero' | 'blank'>(null);
-  const [firstFix, setFirstFix] = useState<null | 'zero' | 'blank'>(null);
-  const [loaded, setLoaded] = useState(0);
-  const [q, setQ] = useState<Q | null>(null);
-  const [tried, setTried] = useState<string[]>([]);
-  const [pinned, setPinned] = useState(false);
+  const [removed, setRemoved] = useState(past('clean'));
+  const [fix, setFix] = useState<null | 'zero' | 'blank'>(past('clean') ? 'blank' : null);
+  const [firstFix, setFirstFix] = useState<null | 'zero' | 'blank'>(past('clean') ? 'blank' : null);
+  const [loaded, setLoaded] = useState(past('load') ? 39870 : 0);
+  const [q, setQ] = useState<Q | null>(past('ask') ? questions[0] : null);
+  const [tried, setTried] = useState<string[]>(past('ask') ? [questions[0].id] : []);
+  const [pinned, setPinned] = useState(past('show'));
+  useEffect(() => { sessionStorage.setItem(TOUR_KEY, step); }, [step]);
+  const finish = (r: { skipped: boolean; blankFirst: boolean | null }) => { sessionStorage.removeItem(TOUR_KEY); onDone(r); };
   const [mapBeat, setMapBeat] = useState(0);
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [step]);
@@ -159,7 +165,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
             {steps.map(([s, l], i) => <span key={s} className="beat" data-on={i < idx ? 'done' : i === idx ? 'now' : 'later'}><i /><span>{l}</span></span>)}
             <span className="beat-count" aria-hidden="true">{idx + 1} of {steps.length}</span>
           </div>
-          {step !== 'map' && <button type="button" className="linkbtn" onClick={() => onDone({ skipped: true, blankFirst: null })}>I know the basics, skip</button>}
+          {step !== 'map' && <button type="button" className="linkbtn" onClick={() => finish({ skipped: true, blankFirst: null })}>I know the basics, skip</button>}
         </div>
       </div>
 
@@ -175,8 +181,11 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               ))}
             </div>
           ) : (
-            <Diagram sim={sim} frames={[pipeline(5)]} key="tour" version={`${step}-${upTo}-${mapBeat}`}
-              label={`Tycho Bikes. ${sim.nodes.map(x => `${x.label}${x.dashed ? ', not built yet' : x.meter ? `: ${x.meter}` : ''}`).join('. ')}.`} />
+            // On the grid and the query steps the data is the task, so the pipeline steps aside and returns on the next step, one box more solid.
+            step === 'clean' || step === 'ask' ? null : <div>
+              <Diagram sim={sim} frames={[pipeline(5)]} key="tour" version={`${step}-${upTo}-${mapBeat}`}
+                label={`Tycho Bikes. ${sim.nodes.map(x => `${x.label}${x.dashed ? ', not built yet' : x.meter ? `: ${x.meter}` : ''}`).join('. ')}.`} />
+            </div>
           )}
 
           {step === 'ride' && rode && !opened && (
@@ -297,7 +306,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               ) : !opened ? (
                 <>
                   <p className="lead">The dock wrote down the ride: where, when, how long. That one row of facts is what every answer in this game is made of.</p>
-                  <Named terms={[['Record', 'one row of facts about one thing. Here, ride 5535.']]} />
+                  <Named terms={[['Record', 'one row of facts about one thing. Here, ride 5535.'], ['File', 'data saved in one piece. Here, one day of rides.']]} />
                   <p className="lead">The docks save each day's rides in one file.</p>
                   <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setOpened(true); announce('Yesterday\'s file. 1,329 rides.'); }}>Open a day's file</button>
                 </>
@@ -305,7 +314,6 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 <>
                   <p className="lead">The same rides, first as plain text, then as a grid. Each line is one ride. Commas split the facts.</p>
                   <Named terms={[
-                    ['File', 'data saved in one piece. Here, one day of rides.'],
                     ['CSV', 'a file where each line is one record and commas split the values.'],
                     ['Row', 'one record laid out across the grid.'],
                     ['Column', 'one kind of fact, the same for every row. Here, minutes.'],
@@ -326,6 +334,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                   <button type="button" className="btn btn-ink" style={{ marginTop: 10 }} onClick={() => { setRemoved(true); setPicked(null); announce('Copy removed. 7 rides.'); }}>Remove the copy</button></div>
               )}
               {removed && <div className="panel panel-good"><b>Copy removed</b>The count went from 8 to 7. Every copy left in makes the count too big.</div>}
+              {removed && !cleaned && <Named terms={[['Duplicate', 'the same record twice. It makes every count too big.']]} />}
               {picked === BAD && fix !== 'blank' && (
                 <div className="panel panel-warn"><b>Ride 5536: minutes says N/A</b>That is text, in a column of numbers. So nothing can be added up. What do you put there?
                   {fix === null && (
@@ -362,13 +371,16 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
             <>
               <p className="lead">The month's 30 files sit in cloud storage. You can open them, but you cannot ask them questions fast. Load the rides into a table.</p>
               {loaded === 0
-                ? <button type="button" className="btn btn-primary btn-wide" onClick={() => { setLoaded(6645); announce('Loading. 39,870 rides in the table.'); }}>Load into a table</button>
+                ? <>
+                  <Named terms={[
+                    ['Bucket', 'a place in the cloud that holds files. Google\'s is Cloud Storage. Here, tycho-bikes-raw.'],
+                    ['Load', 'copy a file\'s rows into a table.'],
+                  ]} />
+                  <button type="button" className="btn btn-primary btn-wide" onClick={() => { setLoaded(6645); announce('Loading. 39,870 rides in the table.'); }}>Load into a table</button>
+                </>
                 : <Named terms={[
-                  ['Bucket', 'a place in the cloud that holds files. Google\'s is Cloud Storage. Here, tycho-bikes-raw.'],
-                  ['Load', 'copy a file\'s rows into a table.'],
-                  ['Schema', 'a table\'s list of columns and the type of each.'],
                   ['Table', 'rows and columns a computer can search fast. One row per ride.'],
-                  ['Dataset', 'a folder of tables. Here, bikes.'],
+                  ['Schema', 'a table\'s list of columns and the type of each.'],
                   ['Warehouse', 'where tables live so people can ask them questions. Google\'s is BigQuery.'],
                 ]} />}
               <Done items={[['Every ride is in a table', loaded >= 39870]]} />
@@ -392,6 +404,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               {q?.right && <Named terms={[
                 ['Query', 'a question asked of a table. It reads the rows and gives back an answer.'],
                 ['SQL', 'the language the query is written in. You just wrote one by picking.'],
+                ['Dataset', 'a folder of tables. In bikes.rides, the dataset is bikes.'],
               ]} />}
               <Done items={[['Answer the city\'s question', !!q?.right]]} />
               {q?.right && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Continue</button>}
@@ -433,7 +446,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                 <>
                   <p className="lead">You did the first two stops by hand. The game is the whole route, done so it holds up.</p>
                   <div className="panel panel-info"><b>How the game works</b>Each stop is a part of the exam. Each level is one thing going wrong at Tycho Bikes. You try a fix first, then see what it does. Ideas come back later as incidents, so you keep them.</div>
-                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone({ skipped: false, blankFirst: firstFix === 'blank' })}>Open your first level</button>
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => finish({ skipped: false, blankFirst: firstFix === 'blank' })}>Open your first level</button>
                 </>
               )}
             </>

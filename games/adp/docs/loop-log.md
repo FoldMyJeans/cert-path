@@ -97,3 +97,12 @@ Visual payoff:
 - Monday opens with what the player built: the four places, each with its one line, or "not passing yet", above the lit route.
 
 Tests: `verdict` gets three tests (137 pass). Played: board one check short, two calls missed. The result was six months on probation for "the Depot Board", an amber City Hall, and Monday shows the board marked.
+
+### Loop 10: the tour holds up (2026-12-06)
+Weakest: smoothness (P22 3, VD 6). Four tour fixes:
+- **Reload.** A reload sent the player back to step 1. The tour now keeps its step for the session and rebuilds what the earlier steps made: the copy removed, the blank kept, the table loaded, the question answered. Finishing or skipping clears it.
+- **New words.** The load step named six new words in one box (VD 4, GD 5). No box now holds more than three. File moves to the moment a file opens. Duplicate shows when the copy goes. Bucket and Load come before the button, and Table, Schema and Warehouse after. Dataset goes to the query, where `bikes.rides` shows it.
+- **Diagram.** On the grid and query steps the pipeline diagram took the top half, and on narrow screens it stacked five boxes above the task (VD 3). It now steps aside on those two steps and returns on the next, one box more solid.
+- **Grid scroll.** The 44 px row buttons had pushed the grid into an inner scroll. They now fit their cells.
+
+Played: a reload at "ask" opens on the query with the table at 39,870 rows. The clean step opens with the grid at the top and no inner scroll.
