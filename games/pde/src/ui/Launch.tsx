@@ -168,7 +168,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     ? result.passed === 4
       ? result.par
         ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
-        : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.`
+        : change && sameDesign(normalise(spec, picks), normalise(spec, (base ?? start) ?? {}))
+          ? `Your old design still passes, at ${usd(result.v.bill)}. The new fact makes a cheaper design possible: par is now ${usd(sp.par)}. The order is done at par.`
+          : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.${change ? ' The order is done at par.' : ''}`
       : `${result.passed} of 4 checks at ${usd(result.v.bill)} ${per(spec)}. ${failNote(result)} Change a part and launch again.`
     : null;
 
@@ -181,10 +183,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           </button>
           <div>
             <div className="small" style={{ fontWeight: 650 }}>{unit.title} · {change ? 'Change order' : 'Launch'}</div>
-            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Build the whole pipeline, from blank'}</h1>
+            <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Find the new par.' : 'Build the whole pipeline, from blank'}</h1>
           </div>
         </div>
-        {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of 4{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of 4` : ''}</span>}
+        {first && <span className="chip">{change ? 'First try' : 'First launch'}: {first.passed} of 4{change && first.passed === 4 ? (first.par ? ', par' : ', not par') : ''}{record.bestPassed > first.passed ? ` · Best: ${record.bestPassed} of 4` : ''}{change && record.par && !first.par ? ' · Par found' : ''}</span>}
       </div>
 
       <div className="play launchplay">

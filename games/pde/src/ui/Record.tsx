@@ -69,7 +69,7 @@ export function RecordScreen({ s, course, onPath }: { s: GameState; course: Cour
                   <td>{l.firstPassed === null ? <span className="small">not launched</span> : `${l.firstPassed} of 4`}</td>
                   <td>{l.tries ? `${l.best} of 4` : ''}</td>
                   <td>{l.tries ? (l.par ? 'Reached' : 'Not yet') : ''}</td>
-                  <td>{l.changes ? `${l.changesPassed} of ${l.changes} passed` : <span className="small">none</span>}</td>
+                  <td>{l.changes ? `${l.changesPassed} of ${l.changes} at par` : <span className="small">none</span>}</td>
                 </tr>
               ))}
             </tbody>

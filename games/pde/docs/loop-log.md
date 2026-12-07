@@ -6,9 +6,9 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 43: launches are solved by reading (game designer #1, players #1): options stop naming each other, two capstone routes pass at different prices, and change orders cannot pass unchanged.
-2. Loop 44: the launch map stays in view at 1024 and on phones (visual's biggest lever).
-3. Loop 45: launch results feed memory, the lure feedback names its real category, then judging round 5.
+1. Loop 44: the launch map stays in view at 1024 and on phones (visual's biggest lever).
+2. Loop 45: launch results feed memory, the lure feedback names its real category.
+3. Loop 46: a second passing route in the Design launch at a different price (game designer #1), then judging round 5.
 Then: New words at the start of levels 3 and 4; recall gets its own frame; the fanout giveaway moves after Keep it; autoscaling becomes a quick pick; letter key hint; a clock that can run out.
 
 ## Loop 0: baseline judging round (2026-12-06)
@@ -450,3 +450,13 @@ Learning, round 4 (biggest lever): the 16 incident variants that bring in someth
 - Tests: reach in days for a perfect player; a new thing missed once comes back until right, with no lapse on the idea.
 
 Checked: 157 tests, type check, a new thing served and missed in On call in the browser.
+
+## Loop 43: a change order is done at its new par (2026-12-07)
+
+Game designer, round 4 #2: launching the old design under a change order scored "First try: 4 of 4" under "One fact changed. Fix your design." Players and game designer #1: the feed options described what they solve.
+- A change order asks for the new par ("One fact changed. Find the new par."). An unchanged design that still passes says so: "Your old design still passes, at $4,730. The new fact makes a cheaper design possible: par is now $3,080. The order is done at par." The chip reads "4 of 4, not par".
+- The record counts change orders at par, as the Path already did.
+- The two Datastream options say what they are, not what they solve: "straight into tables" and "landing as files first". Knowing that Dataflow can clean rows on the way is now the player's part.
+- A test: no unit's par design is par under any of its change orders.
+
+Checked: 158 tests, type check, the two months change order launched unchanged in the browser.
