@@ -73,3 +73,13 @@ Every judge was hit by Vite error overlays from edits in progress; judges need a
   - Harbour has one spelling.
   - The tour's Continue buttons take focus (VD 6).
   - Panel headings no longer split inline bold text (VD 4).
+- Loop 5:
+  - The launch chart's lane labels sit above the lanes (VD 1).
+  - "Ask yourself" hides after a result (GD 7).
+  - The twist pill wraps (VD 4).
+  - Reviewer: the sticky diagram could cover focused controls, so it was dropped; the chart scrolls below 560 px rather than shrink its labels.
+- Loop 6:
+  - A miss in Try it strikes the failed option, and the player chooses again (GD 3, LS 8).
+  - Night-3 is cut to three options, and its right answer no longer spells out the mechanism.
+  - A test caps Try it at three options.
+

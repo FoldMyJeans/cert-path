@@ -13,8 +13,10 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer }: {
+function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, struck }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
+  /** Options already run and missed: marked, and not pickable again. */
+  struck?: string[];
 }) {
   const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
   // Option labels are buttons, so terms in them cannot be tapped in place. List them once below instead.
@@ -26,20 +28,22 @@ function Options({ qkey, options, pick, setPick, committed, correct, shownWrongA
   return (
     <div className="opts" role="group" aria-label="Options">
       {ordered.map((o, i) => {
+        const tried = !!struck?.includes(o.id) && o.id !== correct;
         let state: string | undefined;
-        if (committed) {
+        if (tried) state = 'wrong';
+        else if (committed) {
           if (o.id === pick) state = o.id === correct ? 'right' : 'wrong';
           else if (o.id === correct && shownWrongAnswer) state = 'right';
           else state = 'dim';
         }
         return (
-          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id} data-state={state} disabled={committed}
+          <button key={o.id} type="button" className="opt" aria-pressed={pick === o.id && !tried} data-state={state} disabled={committed || tried}
             onClick={() => setPick(o.id)}>
             <span className="mark" aria-hidden="true">
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
                 : pick === o.id ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
             </span>
-            <span>{o.label}</span>
+            <span>{o.label}{tried && <span className="sr">, tried, did not work</span>}</span>
           </button>
         );
       })}
@@ -170,56 +174,68 @@ export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: stri
 export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a: Attempt; qkey: string; onDone: (correct: boolean) => void; runLabel?: string; title?: string }) {
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
-  const [ran, setRan] = useState(false);
-  const [showRight, setShowRight] = useState(false);
-  const chosen = a.options.find(o => o.id === pick);
+  // Every option the player has run, in order. Only the first run is scored; after a miss they choose again.
+  const [tries, setTries] = useState<string[]>([]);
+  const ran = tries.length > 0;
+  const last = a.options.find(o => o.id === tries[tries.length - 1]);
+  const solved = last?.id === a.correct;
+  const firstRight = tries[0] === a.correct;
   const right = a.options.find(o => o.id === a.correct)!;
   const runner = a.options.find(o => o.id === a.runnerUp)!;
-  const correct = pick === a.correct;
-  const run = () => {
-    if (!pick) return;
-    setRan(true);
-    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not quite. ${chosen!.consequence}`);
+  const left = a.options.filter(o => !tries.includes(o.id));
+  const canRun = !!pick && !tries.includes(pick) && !solved;
+  const runOne = (id: string) => {
+    const o = a.options.find(x => x.id === id)!;
+    setPick(id);
+    setTries(t => [...t, id]);
+    announce(id === a.correct ? `It works. ${o.consequence}` : `Not quite. ${o.consequence}`);
   };
+  const run = () => { if (canRun) runOne(pick!); };
   const ordered = orderFor(qkey, a.options);
   useKeys({
-    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !ran && setPick(o.id)])),
-    enter: () => { if (!ran && pick) run(); },
+    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !solved && !tries.includes(o.id) && setPick(o.id)])),
+    enter: () => run(),
   }, true);
-  const sim = !ran ? a.before : showRight ? right.sim : chosen!.sim;
-  const stage = useRevealStage(`${ran}-${showRight}`, ran);
+  const sim = last ? last.sim : a.before;
+  const stage = useRevealStage(`${tries.length}`, ran);
   return (
     <div className="play">
       <div className="stage" ref={stage}>
-        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho Bikes. ${sim.log ?? ''}`} version={`${ran}-${showRight}`} />
+        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho Bikes. ${sim.log ?? ''}`} version={`run-${tries.length}`} />
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}
         <p className="lead"><Gloss text={a.setup} /></p>
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
-        <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />
+        <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={solved} correct={a.correct} shownWrongAnswer={false} struck={tries} />
         {!ran && (
           <>
             <span className="small">Your first run is the one that counts. You see what it does either way.</span>
             <button type="button" className="btn btn-primary btn-wide" disabled={!pick} onClick={run}>{runLabel}</button>
           </>
         )}
-        {ran && correct && (
+        {solved && firstRight && (
           <>
-            <div className="panel panel-good"><b>It works</b><Gloss text={chosen!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
+            <div className="panel panel-good"><b>It works</b><Gloss text={last!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(true)}>Continue</button>
           </>
         )}
-        {ran && !correct && (
+        {solved && !firstRight && (
           <>
-            <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
-            {!showRight ? (
-              <button type="button" className="btn btn-ink btn-wide" autoFocus onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Run the fix</button>
-            ) : (
+            <div className="panel panel-good"><b>That one works</b><Gloss text={last!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
+          </>
+        )}
+        {ran && !solved && (
+          <>
+            <div className="panel panel-warn" role="status"><b>Not quite</b><Gloss text={last!.consequence} /></div>
+            {left.length > 1 ? (
               <>
-                <div className="panel panel-good"><b>{right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
-                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
+                <span className="small">Pick another and run it. Your first run is the one that was scored.</span>
+                <button type="button" className="btn btn-primary btn-wide" disabled={!canRun} onClick={run}>Run it again</button>
               </>
+            ) : (
+              <button type="button" className="btn btn-ink btn-wide" autoFocus onClick={() => runOne(right.id)}>Run the last one</button>
             )}
           </>
         )}

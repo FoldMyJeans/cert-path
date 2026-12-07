@@ -59,8 +59,6 @@ h1:focus { outline: none; }
 .play > .stage { position: sticky; top: 12px; }
 .play.homeplay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; min-height: 68vh; }
 .play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); }
-/* The pipeline stays in view while the player picks parts, so every pick is seen to change it. */
-@media (min-width: 900px) and (min-height: 760px) { .launchdiag { position: sticky; top: 8px; z-index: 2; } }
 @media (max-width: 1023px) {
   .play, .play.launchplay, .play.homeplay { grid-template-columns: minmax(0, 1fr); }
   .play.homeplay { min-height: 0; }
@@ -179,7 +177,8 @@ svg[data-still] .node { transition: none; }
 .bill { font-variant-numeric: tabular-nums; }
 /* The results chart keeps readable labels on phones and scrolls sideways instead of shrinking. */
 .chartscroll { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; }
-.chartscroll > svg { min-width: 480px; }
+/* Below 560 px the chart scrolls sideways rather than shrink its 13 px labels under 11 px. */
+.chartscroll > svg { min-width: 560px; }
 
 /* Dialog */
 dialog { border: 0; border-radius: 24px; padding: 0; max-width: min(640px, calc(100vw - 32px)); width: 100%; box-shadow: 0 20px 60px rgba(22, 24, 29, 0.25); }

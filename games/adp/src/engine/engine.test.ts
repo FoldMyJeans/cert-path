@@ -157,3 +157,9 @@ describe('exam pace', () => {
     expect(pace('2026-12-04', today, 292, 44, 13).status).toBe('after');
   });
 });
+
+describe('Try it', () => {
+  it('offers at most three options, so a miss leaves a real second choice and never a guessing grid', () => {
+    for (const l of [course.tour!, ...levelsOf(course)]) expect(l.idea.attempt.options.length, l.id).toBeLessThanOrEqual(3);
+  });
+});

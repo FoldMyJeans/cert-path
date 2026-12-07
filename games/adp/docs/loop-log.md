@@ -63,3 +63,12 @@ All five round 0 reports are in; their 31 open findings are ranked in `docs/back
 
 ### Loop 5: the launch chart reads whole (2026-12-06)
 Weakest: visual (VD 5). The result chart is the demo's money shot, and it cut its own lane labels to "eeks of rides missing" because they sat in a 132 px margin. Labels now sit above each lane, the plot uses the full width, and a stack of dots that would run past the right edge grows leftwards instead. The chart's minimum width is down from 600 to 480 px. Two more fixes: the "Ask yourself" question hides once a result is in, and the launch diagram stays in view (sticky) on screens at least 900 by 760, so each pick is seen to change it. The twist pill wraps instead of overflowing its 32 px height. Played: the intake launch at par shows all four lane labels whole.
+
+### Loop 6: a miss leads to a second choice (2026-12-06)
+Weakest: core loop (GD 5). After a wrong first run, Try it used to show "Run the fix", which played the right answer for the player. Now the missed option is struck (marked, disabled, and read as "tried, did not work"). The player picks another and runs it again. When only one option is left, the button says "Run the last one". Only the first run is scored, and the copy says so. Night-3 had four options; it now has three, and its right answer reads "Keep the four steps as SQL files in Dataform, inside BigQuery" instead of describing how Dataform orders them. A new test caps every Try it at three options.
+The review of loops 4 and 5 (Sonnet) found four real issues, all fixed:
+- The sticky launch diagram could cover the focused control (WCAG 2.4.11), so it is dropped.
+- The stale chart day is now Wednesday 2 December, holding yesterday's file, so the dates add up.
+- "The real average" wording was wrong when the copy was still in.
+- The chart scrolls below 560 px rather than shrink its labels under 11 px.
+Played intake-2: a CSV miss, then a JSON miss, then "Run the last one" gives Avro. The two missed options stay amber and disabled. Tests 134 pass.

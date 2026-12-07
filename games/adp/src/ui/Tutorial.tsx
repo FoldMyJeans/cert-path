@@ -264,9 +264,9 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
 
           {(step === 'show' && pinned) || step === 'map' ? (
             <figure className="art art-tile" data-tone={step === 'map' && mapBeat >= 1 ? 'warn' : undefined} style={{ margin: 0 }}
-              aria-label={`Dashboard tile: morning rides out, by station. Harbour St 2,120. ${step === 'map' && mapBeat >= 1 ? 'Still rides to 30 November. Last night\'s file is not loaded.' : 'Rides to 30 November.'}`}>
+              aria-label={`Dashboard tile: morning rides out, by station. Harbour St 2,120. ${step === 'map' && mapBeat >= 1 ? 'Still rides to 30 November. Yesterday\'s file is not loaded.' : 'Rides to 30 November.'}`}>
               <div className="tile-top"><span className="tile-title">Morning rides out, by station</span>
-                <span className="tile-fresh" data-tone={step === 'map' && mapBeat >= 1 ? 'warn' : undefined}>{step === 'map' && mapBeat >= 1 ? 'Tue 7:00 · still rides to 30 Nov' : 'Rides to 30 Nov'}</span></div>
+                <span className="tile-fresh" data-tone={step === 'map' && mapBeat >= 1 ? 'warn' : undefined}>{step === 'map' && mapBeat >= 1 ? 'Wed 7:00 · still rides to 30 Nov' : 'Rides to 30 Nov'}</span></div>
               <div className="tile-bars" aria-hidden="true">
                 {questions[0].result.map(([k, v]) => <div key={k} className="tile-bar"><span className="tb-k">{k}</span><span className="tb-v" style={{ width: `${(v / 2120) * 100}%`, background: k === 'Harbour St' ? 'var(--ink)' : undefined }} /><span className="tb-n">{v.toLocaleString('en-US')}</span></div>)}
               </div>
@@ -335,7 +335,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                     </div>
                   )}
                   {fix === 'zero' && <>
-                    <span style={{ display: 'block', marginTop: 8 }}>The average dropped to <strong>{zeroAvg}</strong>. Nobody rode for 0 minutes, so the 0 pulls every average down. The real average of the rides we know is {blankAvg}.</span>
+                    <span style={{ display: 'block', marginTop: 8 }}>The average dropped to <strong>{zeroAvg}</strong>. Nobody rode for 0 minutes, so the 0 pulls every average down. Without the 0, these rows average {blankAvg}.</span>
                     <button type="button" className="btn btn-ink" style={{ marginTop: 10 }} autoFocus onClick={() => { setFix('blank'); announce(`Average ${blankAvg} minutes.`); }}>Leave it blank instead</button>
                   </>}
                 </div>
@@ -346,7 +346,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
                   <Speech who="ines" text="For the record, that is a count I would stand behind. Every ride once. Unknowns left unknown." />
                   <Named terms={[
                     ['Duplicate', 'the same record twice. It makes every count too big.'],
-                    ['Null', 'a blank that means "we do not know". Averages skip it. Tables print it as NULL.'],
+                    ['Null', 'a blank that means "we do not know". Averages skip it. In BigQuery tables it shows as NULL.'],
                     ['Data type', 'what a column may hold: numbers, text or times. N/A is text, so it does not fit a number column.'],
                     ['Cleaning', 'fixing records so the answers are true. Clean before you count.'],
                   ]} />
@@ -419,8 +419,8 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
             <>
               {mapBeat === 0 && (
                 <>
-                  <p className="lead">It is the next morning, Tuesday 1 December, 7:00. Last night's file landed in the bucket. Look at the chart.</p>
-                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setMapBeat(1); announce('The chart still stops at 30 November. Last night\'s file is not loaded.'); }}>Check the chart</button>
+                  <p className="lead">It is Wednesday 2 December, 7:00. Yesterday's file landed in the bucket overnight. Look at the chart.</p>
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setMapBeat(1); announce('The chart still stops at 30 November. Yesterday\'s file is not loaded.'); }}>Check the chart</button>
                 </>
               )}
               {mapBeat === 1 && (
