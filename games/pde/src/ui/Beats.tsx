@@ -309,10 +309,12 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
   const found = sel.filter(id => phrase(id).owner).length;
   const extra = sel.length - found;
   const ownersRight = sel.filter(ownerOk).length;
-  const score = Math.max(0, found - extra);
+  // A point for each deciding phrase found and a point for naming its owner; each detail picked costs one.
+  const total = need * 2;
+  const score = Math.max(0, found + ownersRight - extra);
   const check = () => {
     setChecked(true);
-    announce(`${found} of ${need} found${extra ? `, ${extra} extra` : ''}. ${clue.verdict}`);
+    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} owners right${extra ? `, ${extra} detail picked` : ''}. ${clue.verdict}`);
   };
 
   const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
@@ -343,7 +345,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
         {!checked ? (
           <>
             <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap every phrase that decides the design, and only those. Then say whose concern each one is.</p>
-            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} Each phrase that decides it scores a point. Each extra pick takes one away.</span>
+            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} A point for each phrase that decides it, and a point for each owner you name right. Each extra pick takes one away.</span>
             {sel.map(id => {
               const p = clue.phrases.find(x => x.id === id)!;
               return (
@@ -364,10 +366,9 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
           </>
         ) : (
           <>
-            <div className={`panel ${found === need && !extra ? 'panel-good' : 'panel-warn'}`}>
-              <b>{score} of {need} points.</b>
-              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{extra ? `, and ${extra} ${extra > 1 ? 'picks were' : 'pick was'} only detail, minus ${extra}` : ''}.{found ? (ownersRight === found ? ' Every owner right.' : ` Owner right on ${ownersRight} of ${found}.`) : ''}</span>
-              {found > 0 && ownersRight < found && <span className="small" style={{ display: 'block' }}>Owners are practice: they do not change your score.</span>}
+            <div className={`panel ${score === total ? 'panel-good' : 'panel-warn'}`}>
+              <b>{score} of {total} points.</b>
+              <span style={{ display: 'block' }}>You found {found} of the {need} phrases that decide it{found ? (ownersRight === found ? ', and named every owner' : `, and named the owner of ${ownersRight}`) : ''}.{extra ? ` ${extra} ${extra > 1 ? 'picks were' : 'pick was'} only detail, minus ${extra}.` : ''}</span>
               <Gloss text={clue.verdict} />
             </div>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
@@ -384,7 +385,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                 );
               })}
             </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, need)}>Continue</button>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, total)}>Continue</button>
           </>
         )}
       </div>

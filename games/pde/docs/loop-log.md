@@ -6,10 +6,10 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 28, Learning: the clue writer's pass. Every deciding phrase owned by one person, decoys tempting, every term in a clue already taught. Review for accuracy before it lands.
-2. Loop 29, Game loop: couple the launch slots so par needs a real trade (the cheapest pick on one slot forces a cost on another), and teach Ingest autoscaling before the Ingest launch asks about it.
-3. Loop 30, whatever round 3 ranks lowest, then judging round 4.
-Then: a second try after a missed incident; why-not panel names a different runner up than the explainer; sliding-window miss shows its cost on the map; an ending climax; layout polish at 1440 (top anchored, stable card height).
+1. Loop 38: act on the lowest round 4 dimension (round 4 is being judged on loop 35's build).
+2. Loop 39: launches feed memory: an idea a launch tested counts as a review, so a launch miss brings it back sooner.
+3. Loop 40: the fail headline names the part that failed, and Theo does not pass an empty design; then judging round 5.
+Then: New words list at the start of levels 3 and 4; the fanout Try it explainer stops giving away the next question; recall incidents with frames of their own; owner picker tab order.
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -376,3 +376,11 @@ Buyer, rounds 2 and 3 (biggest lever in round 3): a hiring manager could not tru
 - A test builds a record from real game calls: a replay is ignored, sections and launches read right, and the text has no dashes and states its limits.
 
 Checked: 149 tests, type check, the screen at 1440.
+
+## Loop 37: the owner counts (2026-12-06)
+
+Game designer, rounds 2 and 3: "Owners are practice: they do not change your score" made half of every clue free to skip.
+- A clue is now out of twice its deciding phrases: a point for each phrase found, a point for each owner named right, minus one for each detail picked. The instructions say so before the first tap, and the result says how many owners were right.
+- The level summary, the weak clue check (under half) and the record all read the new total, so a player who finds phrases but guesses owners now comes back to that idea.
+
+Checked: 149 tests, type check, a clue played in the browser (2 of 2 phrases, 1 owner right, 1 detail: 2 of 4).
