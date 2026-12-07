@@ -1,6 +1,6 @@
 import type { Course } from './types';
 import type { GameState } from './game';
-import { launchKey, rec } from './game';
+import { launchKey, localDay, rec } from './game';
 import { levelOfIdea, levelsOf } from './course';
 import { calibration } from './oncall';
 import { coverage, guide } from '../content/coverage';
@@ -58,10 +58,15 @@ export function playerRecord(s: GameState, course: Course): PlayerRecord {
   const levels = levelsOf(course);
   const seenLevel = new Set<string>();
   let recalls = 0, recallRight = 0;
+  // Recall counts an idea only on a later day than the one it was first met: a same-day Keep it is not recall.
+  const firstDay = new Map<string, string>();
   for (const e of s.events) {
     const d = e.data ?? {};
+    const day = localDay(new Date(e.t));
     if (e.kind === 'level.done') {
       const id = String(d.levelId);
+      const idea = levels.find(l => l.id === id)?.idea.id;
+      if (idea && !firstDay.has(idea)) firstDay.set(idea, day);
       // Only the first finish counts: a replay knows the answer.
       if (seenLevel.has(id)) continue;
       seenLevel.add(id);
@@ -73,6 +78,10 @@ export function playerRecord(s: GameState, course: Course): PlayerRecord {
       row.clueRight += Number(d.clueRight ?? 0);
       row.clueTotal += Number(d.clueTotal ?? 0);
     } else if (e.kind === 'incident') {
+      const met = firstDay.get(String(d.ideaId));
+      if (!met) firstDay.set(String(d.ideaId), day);
+      // A first meeting with a new thing is learning, not recall: the game says it does not count.
+      if (!met || met === day || d.fresh) continue;
       recalls += 1;
       if (d.correct) recallRight += 1;
       const level = levelOfIdea(course, String(d.ideaId));

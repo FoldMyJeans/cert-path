@@ -12,13 +12,21 @@ export const story: Story = {
     stamp: '31 January, 6:00. The bank\'s old data centre goes dark.',
     title: 'Tycho Bank is live on Google Cloud.',
     lines: [
-      { by: 'dana', text: 'Two weeks, as promised. I promised it before I knew it was possible.' },
+      { by: 'dana', text: '{dana}' },
       { by: 'priya', text: '{par}' },
       { by: 'theo', text: 'No analyst saw a card number. I looked.' },
     ],
     close: 'Twenty years of data, and somebody can finally read it. The pager is yours now.',
   },
 };
+
+/** Dana's line in the ending: what the move took, and what the rework cost the calendar. */
+export function danaEnding(slips: number, spare: number, longMove: boolean): string {
+  const move = longMove ? 'Two months, not two weeks. The history came by truck, and the bank never asked how.' : 'Two weeks, as promised. I promised it before I knew it was possible.';
+  if (slips === 0) return move;
+  const weeks = slips === 1 ? 'One week' : `${['', 'One', 'Two', 'Three', 'Four', 'Five'][slips] ?? slips} weeks`;
+  return spare > 0 ? `${move} ${weeks} of rework I did not promise. We still made the lease.` : `${move} ${weeks} of rework, and not one day left on the lease. Never again.`;
+}
 
 /** Priya's line in the ending depends on the player's own launches. */
 export function priyaEnding(atPar: number, total: number): string {

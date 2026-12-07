@@ -215,12 +215,13 @@ export function nextIncident(s: GameState, course: Course, now: Date, exclude: s
 }
 
 export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {
+  const seen = s.memories.find(m => m.ideaId === ideaId)?.seen ?? [];
   return {
     ...s,
     // A new thing shown while the idea is not due is on its own clock: it leaves the idea's schedule alone.
     memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, isFresh(variantId, m.seen), teaching.has(variantId) && !isDue(m, now), teaching.has(variantId)) : m)),
     ...played(s, now),
-    events: log(s, now, 'incident', { ideaId, variantId, correct, confidence }),
+    events: log(s, now, 'incident', { ideaId, variantId, correct, confidence, ...(isFresh(variantId, seen) ? { fresh: true } : {}) }),
   };
 }
 

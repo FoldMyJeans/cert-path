@@ -142,7 +142,8 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   let cheapWhy: string;
   if (!works) cheapWhy = `${usd(v.bill)} ${per(spec)}. Not scored until the job and Dana pass.`;
   else if (!within) cheapWhy = `${usd(v.bill)} ${per(spec)}, over the ${usd(spec.budget)} budget.`;
-  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
+  else if (v.bill <= sp.par && v.safe && v.safeScored !== false) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes all four costs less.`;
+  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. The cheapest design that passes all four costs ${usd(sp.par)}.`;
   else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. A design that passes all four costs ${usd(v.bill - sp.par)} less.`;
   const safeScored = v.safeScored !== false;
   const marks: [boolean, boolean, boolean, boolean] = [v.job, v.fast, within, v.safe && safeScored];

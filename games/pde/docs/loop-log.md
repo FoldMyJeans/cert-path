@@ -507,3 +507,13 @@ Game designer, rounds 3 and 4 #4: the first incident's Fix feedback said "More i
 - An idea's first recall treats the level's own Try it as the last showing, so it never has the same answer. Before: 3 of 20 ideas came back first with their Try it's answer (Just enough access among them). Now: none. The first recall is still a plain variant, never a new thing.
 
 Checked: 159 tests, type check, all 20 first recalls counted in the browser.
+
+## Loop 49: an honest record and an ending that matches the play (2026-12-07)
+
+Round 5 game designer #4, #5 and #8, learning #4 (both judged on loop 45's build).
+- Record: recall counts an incident only on a later day than the idea was first met, and never a first meeting with a new thing (the incident log now marks those). Before, one day of play could read "Recall right 3 of 3, 100%".
+- Priya no longer says "Nothing that passes all four costs less" under a design that fails a check: she names par instead. A test runs every design of every launch.
+- Change orders: "The order is done at par" read as done. It now says "Reach the new par to close this order".
+- Ending: Dana's line follows the play. "Two months, not two weeks" only when the live design moved the history by appliance, and the weeks of rework are named, with "not one day left on the lease" at zero. The old data centre and the hero map now agree: the payments database "moved out last".
+
+Checked: 162 tests, type check, the ending read in the browser on a save with one slip and the two-month order launched on the old design.

@@ -65,3 +65,15 @@ describe('launches feed memory', () => {
     expect(missedIdeas(unit.launch, sp, sp.best[0].p)).toEqual([]);
   });
 });
+
+describe('Priya on a failed launch', () => {
+  it('never says nothing that passes costs less under a design that fails a check', () => {
+    for (const u of course.units) {
+      const sp = space(u.launch);
+      for (const d of sp.all) {
+        const r = score(u.launch, sp, d.p);
+        if (r.passed < 4) expect(r.whys[2]).not.toMatch(/Nothing that passes all four costs less/);
+      }
+    }
+  });
+});

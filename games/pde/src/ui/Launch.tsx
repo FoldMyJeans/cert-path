@@ -181,8 +181,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
       ? result.par
         ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass all four, and none costs less.`
         : change && sameDesign(normalise(spec, picks), normalise(spec, (base ?? start) ?? {}))
-          ? `Your old design still passes, at ${usd(result.v.bill)}. The new fact makes a cheaper design possible: par is now ${usd(sp.par)}. The order is done at par.`
-          : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.${change ? ' The order is done at par.' : ''}`
+          ? `Your old design still passes, at ${usd(result.v.bill)}. The new fact makes a cheaper design possible: par is now ${usd(sp.par)}. Reach the new par to close this order.`
+          : `Passes all four at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.${change ? ' Reach it to close this order.' : ''}`
       : `${result.passed} of 4 checks at ${usd(result.v.bill)} ${per(spec)}. ${failNote(result)} Change a part and launch again.`
     : null;
 
