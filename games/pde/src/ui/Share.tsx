@@ -23,7 +23,7 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillStyle = '#FFFFFF'; g.font = font(800, 44); g.fillText('tycho', x + 108, 120);
 
   g.fillStyle = '#A3AAB5'; g.font = font(650, 30);
-  g.fillText('A data engineering study game · fictional company', x, 270);
+  g.fillText('Data engineering · a data intelligence game · fictional company', x, 270);
   g.fillStyle = '#FFFFFF'; g.font = font(800, 76);
   unit.launch.share.headline.forEach((l, i) => g.fillText(l, x, 370 + i * 90));
   g.fillStyle = '#C9CFD8'; g.font = font(500, 34);

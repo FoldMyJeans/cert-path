@@ -1,6 +1,6 @@
-import type { ChangeOrder, Course, Picks, Unit } from './types';
+import type { ChangeOrder, Course, IncidentVariant, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
-import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
+import { gapReady, isDue, learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
 import { score, space, withChange, type Score } from './launch';
 import { isFresh, teaching } from '../content/teaching';
 
@@ -185,22 +185,40 @@ export function chooseSeat(s: GameState, now: Date, seat: Seat): GameState {
   return { ...s, seat, events: log(s, now, 'seat', { seat }) };
 }
 
+/** The idea's new things still to meet or get right once: missed ones first, then the ones never shown. */
+export function pendingNew(course: Course, m: Memory): IncidentVariant[] {
+  const vs = levelOfIdea(course, m.ideaId)?.idea.incidents ?? [];
+  const retry = (m.retry ?? []).map(id => vs.find(v => v.id === id)).filter((v): v is IncidentVariant => !!v);
+  return [...retry, ...vs.filter(v => teaching.has(v.id) && !m.seen.includes(v.id))];
+}
+
+/** A new thing for this idea is due on its own clock, while the idea itself is not. */
+export const gapDue = (course: Course, m: Memory, now: Date) => !isDue(m, now) && gapReady(m, now) && pendingNew(course, m).length > 0;
+
+/** The variant to show for a memory: on the gap clock, the next new thing; otherwise the usual pick. */
+export function variantFor(course: Course, m: Memory, gap: boolean): IncidentVariant | null {
+  const level = levelOfIdea(course, m.ideaId);
+  if (!level) return null;
+  return (gap && pendingNew(course, m)[0]) || pickVariant(level.idea.incidents, m.seen, id => teaching.has(id));
+}
+
 /** What the next level opens with. Null when nothing has been learned yet. */
 export function nextIncident(s: GameState, course: Course, now: Date, exclude: string[] = []) {
-  const pick = pickIncident(s.memories, now, exclude);
+  const pick = pickIncident(s.memories, now, exclude, m => gapDue(course, m, now));
   if (!pick) return null;
   const level = levelOfIdea(course, pick.memory.ideaId);
-  if (!level) return null;
-  const variant = pickVariant(level.idea.incidents, pick.memory.seen, id => teaching.has(id));
+  const variant = variantFor(course, pick.memory, pick.gap);
+  if (!level || !variant) return null;
   // Learned today: a right answer now is a learning step, and the idea still comes back tomorrow.
   const today = !!pick.memory.card.last_review && new Date(pick.memory.card.last_review).toDateString() === now.toDateString();
-  return { level, variant, due: pick.due, today, fresh: isFresh(variant.id, pick.memory.seen) };
+  return { level, variant, due: pick.due, today, fresh: isFresh(variant.id, pick.memory.seen), gap: pick.gap };
 }
 
 export function answerIncident(s: GameState, now: Date, ideaId: string, variantId: string, correct: boolean, confidence: Confidence): GameState {
   return {
     ...s,
-    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, isFresh(variantId, m.seen)) : m)),
+    // A new thing shown while the idea is not due is on its own clock: it leaves the idea's schedule alone.
+    memories: s.memories.map(m => (m.ideaId === ideaId ? review(m, now, correct, confidence, variantId, isFresh(variantId, m.seen), teaching.has(variantId) && !isDue(m, now), teaching.has(variantId)) : m)),
     ...played(s, now),
     events: log(s, now, 'incident', { ideaId, variantId, correct, confidence }),
   };

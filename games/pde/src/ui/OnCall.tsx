@@ -3,7 +3,7 @@ import type { Confidence } from '../engine/recall';
 import type { Call } from '../engine/oncall';
 import { calibration } from '../engine/oncall';
 import type { GameEvent } from '../engine/game';
-import { IncidentBeat } from './Beats';
+import { IncidentBeat, whyNow } from './Beats';
 import { Check } from './Cast';
 
 interface Answer { call: Call; correct: boolean; conf: Confidence }
@@ -73,7 +73,7 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
               <li key={a.call.memory.ideaId} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <Check ok={a.correct} />
                 <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                  <strong>{a.call.level.title}{/[?.!]$/.test(a.call.level.title) ? '' : '.'}</strong> {a.correct ? (a.conf === 'sure' ? 'Right, and sure. It comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : a.conf === 'sure' ? 'Sure, and wrong. This is the one to watch: it comes back first.' : 'Missed, and you knew you were unsure. It comes back soon.'}
+                  <strong>{a.call.level.title}{/[?.!]$/.test(a.call.level.title) ? '' : '.'}</strong> {(a.call.gap || (a.call.fresh && !a.correct)) ? (a.correct ? 'Right on something new. The idea keeps its own schedule.' : 'New to you, so this miss does not count. It comes back in a few days.') : a.correct ? (a.conf === 'sure' ? 'Right, and sure. It comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : a.conf === 'sure' ? 'Sure, and wrong. This is the one to watch: it comes back first.' : 'Missed, and you knew you were unsure. It comes back soon.'}
                 </span>
               </li>
             ))}
@@ -97,7 +97,8 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
       {header}
       <IncidentBeat key={c.variant.id + i} v={c.variant}
         fresh={c.fresh}
-        why={c.fresh ? 'New at Tycho: an idea you know meets something you have not seen yet.' : c.why === 'final' ? 'Final review. Weakest ideas come last.' : 'Due today.'}
+        gap={c.gap}
+        why={whyNow({ fresh: c.fresh, gap: c.gap, final: c.why === 'final', due: true })}
         after={`From “${c.level.title}”.`}
         onDone={(correct, conf) => { onAnswer(c, correct, conf); setAnswers(a => [...a, { call: c, correct, conf }]); setI(n => n + 1); }} />
     </div>

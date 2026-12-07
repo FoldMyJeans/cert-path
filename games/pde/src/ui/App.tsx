@@ -5,6 +5,7 @@ import * as G from '../engine/game';
 import { load, save, wipe } from '../engine/store';
 import { onCloudApply } from '../engine/cloud';
 import { AccountSettings, useAccount } from './Account';
+import { CoachSettings } from './Coach';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
 import { Onboard } from './Onboard';
@@ -71,7 +72,7 @@ export function App() {
   function makeIncident() {
     if (!level) return null;
     const pick = G.nextIncident(s, course, now, [level.idea.id]);
-    return pick ? { variant: pick.variant, due: pick.due, today: pick.today, fresh: pick.fresh, fromLevel: pick.level } : null;
+    return pick ? { variant: pick.variant, due: pick.due, today: pick.today, fresh: pick.fresh, gap: pick.gap, fromLevel: pick.level } : null;
   }
   if (level && incidentRef.current?.key !== level.id) incidentRef.current = { key: level.id, value: makeIncident() };
   if (!level) incidentRef.current = null;
@@ -146,7 +147,7 @@ export function App() {
         </button>}
       </header>
       <main id="main" tabIndex={-1} style={{ outline: 'none' }}>{screen}</main>
-      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. {account.shown && account.user ? 'Progress is kept in this browser and in your Tycho account.' : 'Progress is kept in this browser.'}</footer>
+      <footer className="foot">An unofficial data intelligence game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. {account.shown && account.user ? 'Progress is kept in this browser and in your Tycho account.' : 'Progress is kept in this browser.'}</footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); save(f, true); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>
@@ -177,6 +178,7 @@ function Settings({ s, onMotion, onReset, onClose }: { s: G.GameState; onMotion:
           <span className="small">Reduced stops moving packets and shows still dots with arrows instead.</span>
         </fieldset>
         <AccountSettings />
+        <CoachSettings />
         <div className="stack" style={{ gap: 8 }}>
           <span style={{ fontWeight: 800 }}>Progress</span>
           {!confirm

@@ -1,6 +1,6 @@
 import type { Course } from './types';
 import type { GameState } from './game';
-import { rec } from './game';
+import { launchKey, rec } from './game';
 import { levelOfIdea, levelsOf } from './course';
 import { calibration } from './oncall';
 import { coverage, guide } from '../content/coverage';
@@ -32,6 +32,7 @@ export interface LaunchRow {
   best: number;
   par: boolean;
   /** Change orders passed all four after the launch. */
+  /** Change orders done: brought to the new par. */
   changesPassed: number;
   changes: number;
 }
@@ -84,8 +85,8 @@ export function playerRecord(s: GameState, course: Course): PlayerRecord {
   const launches: LaunchRow[] = course.units.map(u => {
     const r = rec(s, u.id);
     const changes = u.changes ?? [];
-    const passed = new Set(s.events.filter(e => e.kind === 'launch' && e.data?.unit === u.id && e.data?.change && e.data?.passed === 4).map(e => String(e.data!.change)));
-    return { unitId: u.id, title: u.title, tries: r.tries, firstPassed: r.tries ? r.firstPassed : null, best: r.bestPassed, par: !!r.par, changesPassed: changes.filter(c => passed.has(c.id)).length, changes: changes.length };
+    // A change order is done at its new par: an old design that still passes has not answered it.
+    return { unitId: u.id, title: u.title, tries: r.tries, firstPassed: r.tries ? r.firstPassed : null, best: r.bestPassed, par: !!r.par, changesPassed: changes.filter(c => rec(s, launchKey(u.id, c)).par).length, changes: changes.length };
   });
   const days = [...s.days].sort();
   return {
@@ -114,7 +115,7 @@ export function recordText(r: PlayerRecord, course: Course): string {
     `Levels: ${r.levelsDone} of ${r.levelsTotal}.`,
     ...r.sections.map(x => `${x.section} (${x.weight}% of the exam): first run right ${x.firstRight} of ${x.tries}; clue ${x.clueRight} of ${x.clueTotal} points; recall ${x.recallRight} of ${x.recalls}.`),
     '',
-    ...r.launches.map(l => `${l.title} launch: ${l.firstPassed === null ? 'not launched' : `first launch ${l.firstPassed} of 4${l.par ? ', par reached' : ''}${l.changes ? `, change orders ${l.changesPassed} of ${l.changes}` : ''}`}.`),
+    ...r.launches.map(l => `${l.title} launch: ${l.firstPassed === null ? 'not launched' : `first launch ${l.firstPassed} of 4${l.par ? ', par reached' : ''}${l.changes ? `, change orders at par ${l.changesPassed} of ${l.changes}` : ''}`}.`),
     '',
     `Recall: ${r.recallRight} of ${r.recalls} right (${pct(r.recallRight, r.recalls)}).${r.sureRate !== null ? ` When I said Sure, I was right ${r.sureRate}% of the time.` : ''}`,
   ];

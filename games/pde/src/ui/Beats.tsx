@@ -7,6 +7,7 @@ import { define, termPattern } from '../content/glossary';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
+import { CoachWhy } from './Coach';
 
 const clock = (ms: number) => {
   const s = Math.max(1, Math.round(ms / 1000));
@@ -96,7 +97,16 @@ export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string;
 
 // ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
 
-export function IncidentBeat({ v, why, after, today, fresh, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; /** Learned today: a right answer does not push it out. */ today?: boolean; /** Brings in something never taught: a miss does not count. */ fresh?: boolean; onDone: (correct: boolean, conf: Confidence) => void }) {
+/** Why this incident is here, in one line. */
+export function whyNow(k: { fresh?: boolean; gap?: boolean; today?: boolean; due?: boolean; final?: boolean }): string {
+  if (k.fresh) return 'New at Tycho: an idea you know meets something you have not seen yet.';
+  if (k.gap) return 'Back from last time: the new thing you met before, in the same setting.';
+  if (k.final) return 'Final review. Weakest ideas come last.';
+  if (k.today) return 'You met this earlier today. One more look now helps it stick.';
+  return k.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.';
+}
+
+export function IncidentBeat({ v, why, after, today, fresh, gap, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; /** Learned today: a right answer does not push it out. */ today?: boolean; /** Brings in something never taught: a miss does not count. */ fresh?: boolean; /** A new thing on its own clock: the idea's schedule is left alone. */ gap?: boolean; onDone: (correct: boolean, conf: Confidence) => void }) {
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
@@ -161,7 +171,7 @@ export function IncidentBeat({ v, why, after, today, fresh, onDone }: { v: Incid
               </div>
             )}
             <WhyNot options={v.options} skip={[pick!, v.correct]} />
-            <p className="small" style={{ margin: 0 }}>{correct ? (today ? 'You learned this today, so a right answer now does not push it further out. It still comes back on its first review day.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : fresh ? 'New to you, so this miss does not count against the idea. Now you have seen it; it comes back.' : 'It comes back soon, in new wording.'}</p>
+            <p className="small" style={{ margin: 0 }}>{correct ? (gap ? 'Right. The idea keeps its own schedule; the next new thing comes in a few days.' : today ? 'You learned this today, so a right answer now does not push it further out. It still comes back on its first review day.' : conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : fresh || gap ? 'New to you, so this miss does not count against the idea. It comes back in a few days, until you get it once.' : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}
@@ -273,6 +283,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
                 {ran2 && <div className="panel panel-warn"><b>Not that one either</b><Gloss text={chosen2!.consequence} /></div>}
                 <div className="panel panel-good"><b>The fix: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} skip={[pick!, a.correct, ...(pick2 ? [pick2] : [])]} />
+                <CoachWhy facts={[a.setup, ...a.options.map(o => `${o.label}: ${o.consequence}`), a.why]} situation={a.ask} picked={(chosen2 ?? chosen)!.label} right={right.label} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
