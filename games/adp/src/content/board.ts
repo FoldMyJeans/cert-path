@@ -104,7 +104,7 @@ const readLess: Idea = {
       correct: 'groupby', why: 'A business question names its grain. The contract counts each district, so the answer has one row per district.' },
   ],
   clue: {
-    scenario: 'Bea\'s weekly report needs [[lastweek]] of rides, by district. The query runs [[monday]], reads [[selectall]] from bikes.rides, and returns [[rows]]. The rides table is stored one partition per day of started_at.',
+    scenario: 'A weekly report needs [[lastweek]] of rides, listed by district. The query runs [[monday]], reads [[selectall]] from bikes.rides, and returns [[rows]]. The rides table is stored one partition per day of started_at.',
     phrases: [
       { id: 'lastweek', text: 'only last week', owner: 'bea', why: 'Seven days of 1,096: a filter on started_at skips the rest, and the bill drops with it.' },
       { id: 'selectall', text: 'every column', owner: 'bea', why: 'The report uses two columns. Naming them skips the other seven.' },
@@ -208,7 +208,7 @@ const oneMeasure: Idea = {
       correct: 'connector', why: 'The Looker connector adds a Looker Explore as a Data Studio data source, so the governed measures come along. An Explore is where Looker users start a question.' },
   ],
   clue: {
-    scenario: 'Port Alder\'s board shows stations with bikes on [[tiles]]. Ines says [[same]]. The [[colors]] were chosen by the city, and the board is reviewed [[weekly]]. Tycho already pays for Looker.',
+    scenario: 'Port Alder\'s board shows stations with bikes on [[tiles]], and [[same]]. The [[colors]] were chosen by the city, and the board is reviewed [[weekly]]. Tycho already pays for Looker.',
     phrases: [
       { id: 'tiles', text: '14 tiles in three dashboards', owner: 'ines', why: 'Many tiles share the number, so it must be defined once: a LookML measure.' },
       { id: 'same', text: 'every tile must give the same number', owner: 'ines', why: 'One definition is the only way 14 tiles agree for good.' },
@@ -306,7 +306,7 @@ const whoseLogin: Idea = {
       correct: 'grant-table', why: 'Someone whose job is querying the table needs access to the table. Report settings never give that.' },
   ],
   clue: {
-    scenario: 'Ines opens the board [[phone]] with her city account. She has [[noaccess]], and she says [[nottable]]. The report has [[pages]].',
+    scenario: 'The city reviewer opens the board [[phone]]. Her city account has [[noaccess]], and [[nottable]]. The report has [[pages]].',
     phrases: [
       { id: 'noaccess', text: 'no BigQuery access', owner: 'ines', why: 'With viewer\'s credentials she sees nothing. The report has to read with the owner\'s login.' },
       { id: 'nottable', text: 'she wants the board, not the rides table', owner: 'kofi', alt: 'ines', why: 'Table access would hand her rider ids. Owner\'s credentials show the board and nothing past it.' },
@@ -405,7 +405,7 @@ const arima: Idea = {
       correct: 'steps', why: 'You cannot train without rows, and you should not act on a model you have not evaluated.' },
   ],
   clue: {
-    scenario: 'Gus wants [[tomorrow]] rides out of each station, 7 to 9. You have [[history]] of daily counts, and [[holidays]]. He has [[vans]], and each station has [[docks]].',
+    scenario: 'The vans need [[tomorrow]] rides out of each station, 7 to 9. You have [[history]] of daily counts, and [[holidays]]. There are [[vans]], and each station has [[docks]].',
     phrases: [
       { id: 'tomorrow', text: 'tomorrow\'s', owner: 'gus', why: 'A number ahead in time, from its own past: a time series forecast, ARIMA_PLUS.' },
       { id: 'holidays', text: 'public holidays empty the rush', owner: 'gus', alt: 'ines', why: 'ARIMA_PLUS models holidays in daily series, which a straight line cannot.' },
@@ -496,7 +496,7 @@ const remoteLlm: Idea = {
       correct: 'remote', why: 'Translating and summarizing are language tasks a pretrained model already does. Nothing to label, nothing to train.' },
   ],
   clue: {
-    scenario: 'Kofi\'s inbox gets [[count]] a week. [[nolabels]]. He wants them sorted by topic [[monday]]. The emails arrive [[form]].',
+    scenario: 'The help inbox gets [[count]] a week. [[nolabels]]. They must be sorted by topic [[monday]]. The emails arrive [[form]].',
     phrases: [
       { id: 'nolabels', text: 'Nobody has ever marked a topic', owner: 'nell', alt: 'kofi', why: 'No labels means nothing to train a classifier on. A pretrained model needs none.' },
       { id: 'monday', text: 'from this Monday', owner: 'gus', alt: 'kofi', why: 'No weeks of hand marking first: a model that is already trained, called from SQL.' },

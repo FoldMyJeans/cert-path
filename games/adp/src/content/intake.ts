@@ -113,7 +113,7 @@ const shapes: Idea = {
       correct: 'multi', why: 'A multi-region spans a large area and suits content served across it. A region is cheapest; a dual-region is for choosing exactly where two copies live.' },
   ],
   clue: {
-    scenario: 'The workshop takes [[photos]] of every damaged bike, about [[size]]. Nell wants them kept [[asis]]. Ines wants [[count]] she can compare with ride counts. The mechanics use [[brand]].',
+    scenario: 'The workshop takes [[photos]] of every damaged bike, about [[size]]. The photos are kept [[asis]], and the review needs [[count]] to set beside ride counts. The mechanics use [[brand]].',
     phrases: [
       { id: 'photos', text: 'three photos', owner: null, why: 'How many photos a bike gets changes the bill, not where pictures live.' },
       { id: 'size', text: '4 MB each', owner: null, why: 'Size does not change the shape: a picture has no columns at any size.' },
@@ -203,7 +203,7 @@ const selfSchema: Idea = {
       correct: 'avro', why: 'Auto-detection is not used for Avro: the schema is read from the file. The guess that failed twice is simply gone.' },
   ],
   clue: {
-    scenario: 'The app maker offers [[formats]]. Ines needs [[types]] exactly as the app stored them, and each ride\'s [[stops]] as one list. The export runs [[nightly]] and is [[size]].',
+    scenario: 'The app maker offers [[formats]]. The count needs [[types]] exactly as the app stored them, and each ride\'s [[stops]] as one list. The export runs [[nightly]] and is [[size]].',
     phrases: [
       { id: 'formats', text: 'four export formats', owner: null, why: 'The menu does not decide; what you need from the file does.' },
       { id: 'types', text: 'every column type', owner: 'ines', why: 'Exact types with no guessing: a format that carries its own schema.' },
@@ -413,7 +413,7 @@ const eltFirst: Idea = {
       correct: 'safecast', why: 'SAFE_CAST returns NULL when a value will not convert, and an unknown stays blank, never 0. Ines\'s 13.2 and yours now match.' },
   ],
   clue: {
-    scenario: 'Ines will [[rerun]] the count herself and wants to [[see]] every row that was dropped. The dock file has [[rows]], lands [[time]], and holds [[nothing]].',
+    scenario: 'The count will be [[rerun]] from scratch, and every dropped row must be there to [[see]]. The dock file has [[rows]], lands [[time]], and holds [[nothing]].',
     phrases: [
       { id: 'rerun', text: 'rerun', owner: 'ines', why: 'The cleaning must be something she can run: SQL inside BigQuery.' },
       { id: 'see', text: 'see', owner: 'ines', why: 'Dropped rows must still exist somewhere: the raw rows are loaded and kept.' },
@@ -511,7 +511,7 @@ const qualityRules: Idea = {
       correct: 'notify', why: 'Data quality scans can email a report when a score falls below a target or a job fails. The cheapest part is the one you do not add.' },
   ],
   clue: {
-    scenario: 'Ines wants [[unique]] true every night, and Nell wants [[nocode]]. The rides table [[size]], and the dock maker [[vendor]].',
+    scenario: 'Every night the checks must hold [[unique]], with [[nocode]]. The rides table [[size]], and the dock maker [[vendor]].',
     phrases: [
       { id: 'unique', text: 'ride_id unique and a station on every ride', owner: 'ines', why: 'Two plain rules: a uniqueness check and a null check.' },
       { id: 'nocode', text: 'no code, and an email if a rule fails', owner: 'nell', why: 'Rules picked from a list, with an email: a data quality scan, not a Dataflow job.' },

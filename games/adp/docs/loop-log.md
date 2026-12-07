@@ -201,3 +201,13 @@ From the loops 16 to 17 reviewer:
 - The clue phrase's extra tap area reached into the lines above and below it. The phrase is already a full 34 px line tall, so the extra area is gone.
 
 Tests 146 pass.
+
+### Loop 20: clues in a neutral voice (2026-12-06)
+Weakest: game design (GD 4, backlog 4). Find the clue asks whose concern each phrase is, but the scenario often said "Nell wants it kept exactly as taken", which hands over the answer. The intake and board scenarios now state the facts:
+- "The photos are kept exactly as taken."
+- "The count will be rerun from scratch, and every dropped row must be there to see."
+- "The vans need tomorrow's rides."
+
+The player infers the owner from what each person cares about. A new test checks that no scenario names the owner of one of its phrases. It catches night-1 ("Bea"), which the night and window subagent is fixing in its files, so the test is committed with that work.
+
+Tests 146 pass on the content (the new test waits for night and window).
