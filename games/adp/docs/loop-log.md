@@ -247,6 +247,12 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
 
+### Loop 45: the longest option is no longer the answer
+
+- Learning and accuracy (round 1 aside, both judges): across the 153 questions the right option was the longest 69% of the time, and in 79 it was more than 1.3 times the longest wrong one, so a player could pass by length alone. A writer (Opus) rewrote 169 labels in the four units: long right labels lost detail their consequence already gives, short wrong labels gained their own specifics (a time, a scope, a target) in the same shape. Now the right option is longest in 31%, shortest in 20%, and never more than 1.22 times the longest wrong one.
+- New test `option-length.test.ts` holds both lines: longest in at most 40% of questions, none over 1.3 times.
+- Checked: every wrong label still matches its consequence, no consequence quotes a changed label, no dashes. 172 tests pass, tsc clean.
+
 ### Loop 44: the tour's clean before load, explained
 
 - Accuracy (opus, backlog 32): the tour cleans the day's file before loading it, while the Intake teaches Google's advice to load first and clean inside BigQuery. Reordering the tour would rework a step machine whose three counts reconcile exactly, so the Clean step now says why it differs: eight rows, cleaned by hand before loading; at Tycho's full size every row loads first and SQL cleans it inside BigQuery.
