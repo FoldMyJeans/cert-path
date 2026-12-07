@@ -379,3 +379,7 @@ main:focus { outline: none; }
 .record-facts dd { margin: 0; font-weight: 650; color: var(--ink); }
 /* One column: the parts to pick come before the diagram they draw, so the first pick is not two screens down. */
 @media (max-width: 1023px) { .launchplay .launchdiag { order: 1; } }
+/* Launch dot strip: every design lands left to right by bill within 500 ms, your ring at 600 ms. Reduced: all at once. */
+.chartscroll .dot { animation: fade 250ms ease-out both; }
+.chartscroll .ring { animation: rise 250ms ease-out 600ms both; transform-box: fill-box; }
+[data-motion='reduced'] .chartscroll .dot, [data-motion='reduced'] .chartscroll .ring { animation: none; }

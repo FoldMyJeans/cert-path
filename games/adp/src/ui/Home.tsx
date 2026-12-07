@@ -63,7 +63,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
             <li><b>Build the whole thing.</b> Each stop ends in a launch. You pick the parts, the people who will use it check them, each for what they need, and a chart sets your design against every design that could be built.</li>
             <li><b>Keep it.</b> Old problems come back as incidents, spaced out by how sure you were, until exam day.</li>
           </ol>
-          <p className="small">{levelsOf(course).length} levels across the four sections of the exam guide, weighted like the exam. About {Math.round(minutesLeft(s, course) / 60)} hours to the end.</p>
+          <p className="small">{levelsOf(course).length} levels across the four sections of the exam guide, weighted like the exam. About {Math.round(minutesLeft(s, course) / 60)} hours to the end. Free, with no sign up: a course shows you the answer, and here you run the system and see what breaks. Your record shows each exam section as you go.</p>
         </section>
       )}
     </div>

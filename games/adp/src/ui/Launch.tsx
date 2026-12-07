@@ -30,6 +30,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       return { d, cx: bx + col > W - R - 6 ? bx - col : bx + col, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
     });
   const me = dots.find(d => d.mine);
+  // The dots land left to right, cheapest first, and your ring last (docs/motion.md, launch dot strip).
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
@@ -44,10 +45,10 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
         <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v >= 1000 ? `${v / 1000}k` : v}</text>
       ))}
       {dots.map((o, i) => (
-        <circle key={i} cx={o.cx} cy={o.cy} r={o.d.all4 && o.d.v.bill === sp.par ? 7 : 5} fill={o.d.all4 ? '#22915A' : o.d.works ? '#8FB4F5' : '#D5DAE1'} />
+        <circle key={i} className="dot" style={{ animationDelay: `${Math.round(((o.cx - L) / (W - L - R)) * 500)}ms` }} cx={o.cx} cy={o.cy} r={o.d.all4 && o.d.v.bill === sp.par ? 7 : 5} fill={o.d.all4 ? '#22915A' : o.d.works ? '#8FB4F5' : '#D5DAE1'} />
       ))}
       <text x={x(spec.budget) + (x(spec.budget) > W / 2 ? -6 : 6)} y={14} textAnchor={x(spec.budget) > W / 2 ? 'end' : 'start'} fontSize={12} fontWeight={700} fill="#6E3A93">Bea's budget</text>
-      {me && <circle cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
+      {me && <circle className="ring" cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
     </svg>
   );
 }
