@@ -95,7 +95,7 @@ const readLess: Idea = {
       correct: 'notebook', why: 'Exploring with Python and charts, and keeping the steps, is what a notebook is for. Data Studio is for a dashboard people check.' },
     { id: 'read-less-east', from: 'ines', report: 'For the record, your report says 96% of stations had bikes at 8:00. The contract counts each district. Mill Lane had none.',
       ask: 'What does the query need?',
-      before: only([query('SELECT AVG(has_bikes) AS share\nFROM bikes.docks\nWHERE DATE(minute) = \'2026-12-01\'', 'Read 1.1 GB', { result: { columns: ['share'], rows: [['96%']] } }), tile('Stations with bikes, 8:00', '96%', { tone: 'warn', sub: 'all 60 together' })]),
+      before: only([query('SELECT AVG(IF(bikes >= 1, 1, 0)) AS share\nFROM bikes.docks\nWHERE DATE(minute) = \'2026-12-01\'', 'Read 1.1 GB', { result: { columns: ['share'], rows: [['96%']] } }), tile('Stations with bikes, 8:00', '96%', { tone: 'warn', sub: 'all 60 together' })]),
       options: [
         { id: 'groupby', label: 'GROUP BY district: one share per district', consequence: 'Five rows. Four districts sit near 99%. East reads 71%.', sim: only([tile('Stations with bikes, 8:00', 'East 71%', { tone: 'bad', bars: [['North', 99], ['Harbour', 99], ['Center', 98], ['West', 99], ['East', 71]] })]) },
         { id: 'limit', label: 'Add LIMIT 5', consequence: 'There is one row. It still says 96%.', sim: only([tile('Stations with bikes, 8:00', '96%', { tone: 'bad' })]) },
@@ -142,7 +142,7 @@ const oneMeasure: Idea = {
         sim: only(eastTiles('91%', '88%', '93%', 'warn'), 'Three views, three definitions.') },
       { id: 'measure', label: 'One LookML measure, stations with bikes, in the Looker view of the docks table. Every tile uses it.',
         consequence: 'The rule is written once: bikes above 0, 7:00 to 9:00. All three tiles say 88%, and so does Ines\'s clipboard.',
-        sim: only([...eastTiles('88%', '88%', '88%', 'good'), query('measure: share_with_bikes {\n  type: average\n  sql: ${has_bikes} ;;\n}', 'Defined once', { tone: 'good' })]) },
+        sim: only([...eastTiles('88%', '88%', '88%', 'good'), query('measure: share_with_bikes {\n  type: average\n  sql: IF(${TABLE}.bikes >= 1, 1, 0) ;;\n}', 'Defined once', { tone: 'good' })]) },
       { id: 'studio', label: 'Rebuild all three in Data Studio',
         consequence: 'Each report gets its own calculated field. Three copies of the rule again, and by Friday one of them differs.',
         sim: only(eastTiles('88%', '88%', '93%', 'warn'), 'Three reports, three copies of the rule.') },
@@ -157,7 +157,7 @@ const oneMeasure: Idea = {
       before: only([tile('Tiles using stations with bikes', '14', { tone: 'warn', sub: 'rule changes Monday' })]),
       options: [
         { id: 'view', label: 'Edit each tile\'s BigQuery view', consequence: 'Fourteen edits. One is missed, and one tile still counts 1 bike as fine.', sim: only([tile('Tiles on the new rule', '13 of 14', { tone: 'bad' })]) },
-        { id: 'measure', label: 'Edit the one LookML measure', consequence: 'One line changes. All 14 tiles move together.', sim: only([tile('Tiles on the new rule', '14 of 14', { tone: 'good' }), query('sql: ${bikes} >= 2 ;;', 'One edit', { tone: 'good' })]) },
+        { id: 'measure', label: 'Edit the one LookML measure', consequence: 'One line changes. All 14 tiles move together.', sim: only([tile('Tiles on the new rule', '14 of 14', { tone: 'good' }), query('sql: IF(${TABLE}.bikes >= 2, 1, 0) ;;', 'One edit', { tone: 'good' })]) },
         { id: 'studio', label: 'Edit the calculated field in each report', consequence: 'Fourteen edits again, in a different tool.', sim: only([tile('Tiles on the new rule', 'maybe 14', { tone: 'warn' })]) },
       ],
       correct: 'measure', why: 'Defined once means changed once. That is the point of the measure.' },
@@ -268,13 +268,13 @@ const whoseLogin: Idea = {
         { id: 'editor', label: 'Make Ines an editor so she can fetch it', consequence: 'She has to remember. Nothing arrives.', sim: only([tile('Board to Ines', 'not sent', { tone: 'bad' })]) },
       ],
       correct: 'schedule', why: 'Scheduled delivery emails the report on a timetable. Once a day needs no paid tier.' },
-    { id: 'whose-login-stale', from: 'gus', report: '8:00 and the board still shows last night\'s numbers. The table loaded at 4:30. The tile says data from 18:05.',
+    { id: 'whose-login-stale', from: 'gus', report: '8:00 and the board still shows last night\'s numbers. The table loaded at 4:30. The tile says data from 21:05.',
       ask: 'What do you change?',
-      before: only([tile('East, stations with bikes', '88%', { tone: 'warn', fresh: 'data from 18:05' })]),
+      before: only([tile('East, stations with bikes', '88%', { tone: 'warn', fresh: 'data from 21:05' })]),
       options: [
         { id: 'freshness', label: 'Data freshness from 12 hours to 1 hour', consequence: 'The report keeps results for an hour at most. By 6:00 it shows the 4:30 load.', sim: only([tile('East, stations with bikes', '79%', { tone: 'good', fresh: 'data from 5:31' })]) },
-        { id: 'schedule', label: 'Schedule delivery at 5:45', consequence: 'A schedule sends the report. It does not change how long results are kept.', sim: only([tile('East, stations with bikes', '88%', { tone: 'warn', fresh: 'data from 18:05' })]) },
-        { id: 'owner-creds', label: 'Owner\'s credentials', consequence: 'Whose login reads it does not change how old the result is.', sim: only([tile('East, stations with bikes', '88%', { tone: 'warn', fresh: 'data from 18:05' })]) },
+        { id: 'schedule', label: 'Schedule delivery at 5:45', consequence: 'A schedule sends the report. It does not change how long results are kept.', sim: only([tile('East, stations with bikes', '88%', { tone: 'warn', fresh: 'data from 21:05' })]) },
+        { id: 'owner-creds', label: 'Owner\'s credentials', consequence: 'Whose login reads it does not change how old the result is.', sim: only([tile('East, stations with bikes', '88%', { tone: 'warn', fresh: 'data from 21:05' })]) },
       ],
       correct: 'freshness', why: 'Data freshness is how long Data Studio keeps a result before asking BigQuery again. For BigQuery it is 12 hours unless you change it.' },
     { id: 'whose-login-gus', from: 'gus', report: 'I need to change the van tile and give it its own 5:30 delivery. With Can view I can do neither.',
@@ -435,7 +435,7 @@ const remoteLlm: Idea = {
     before: only([emails([null, null, null, null])], 'Four topics. Zero examples.'),
     options: [
       { id: 'automl', label: 'Train an AutoML model on Agent Platform (was Vertex AI)',
-        consequence: 'AutoML trains on examples with the answer filled in. There are none, so it has nothing to learn from.',
+        consequence: 'AutoML here trains on labelled images and tables, not email text. And nobody has labelled a single email.',
         sim: only([tile('AutoML training', 'No labelled examples', { tone: 'bad' })]) },
       { id: 'logreg', label: 'Train a classifier: CREATE MODEL with LOGISTIC_REG on the emails',
         consequence: 'CREATE MODEL needs a topic column to learn from. Someone must mark a few thousand emails by hand first. That someone is Kofi.',
@@ -455,7 +455,7 @@ const remoteLlm: Idea = {
       options: [
         { id: 'remote', label: 'The Gemini remote model, with a prompt asking for two lines per district', consequence: 'Five summaries from one query, every Monday.', sim: only([table('Weekly summary', ['district', 'summary'], [['East', 'Empty docks at 8:00, most at Mill Lane.']], { rowTone: { 0: 'good' } })]) },
         { id: 'logreg', label: 'A LOGISTIC_REG classifier', consequence: 'A classifier picks a class. It cannot write a sentence.', sim: only([tile('East', 'class 3', { tone: 'bad' })]) },
-        { id: 'automl', label: 'An AutoML model', consequence: 'Nothing to learn from, and a summary is not a category.', sim: only([tile('East', 'no model', { tone: 'bad' })]) },
+        { id: 'automl', label: 'An AutoML model', consequence: 'AutoML here trains on images and tables. It picks a category; it cannot write a summary.', sim: only([tile('East', 'no model', { tone: 'bad' })]) },
       ],
       correct: 'remote', why: 'Writing text from text is what a large language model does, with no training of your own.' },
     { id: 'remote-llm-photos', from: 'nell', report: 'Mechanics have coded 6,000 photos of damaged bikes with our own 14 repair codes. I want new photos coded the same way. Nobody here writes code.',
@@ -489,7 +489,7 @@ const remoteLlm: Idea = {
       ask: 'What do you use?',
       before: only([table('rider_emails', ['email', 'text'], [[9220, 'A bicicleta 88 está sem travão'], [9221, 'Dock at Quay Rd is jammed']])]),
       options: [
-        { id: 'automl', label: 'An AutoML text model', consequence: 'There are no translated examples to train on.', sim: only([tile('9220', 'no model', { tone: 'bad' })]) },
+        { id: 'automl', label: 'An AutoML model', consequence: 'AutoML here trains on images and tables, not text, and it does not translate.', sim: only([tile('9220', 'no model', { tone: 'bad' })]) },
         { id: 'logreg', label: 'A LOGISTIC_REG model', consequence: 'A classifier cannot write a summary in any language.', sim: only([tile('9220', 'class 2', { tone: 'bad' })]) },
         { id: 'remote', label: 'The Gemini remote model: summarize in English', consequence: 'Every email gets one English line beside it.', sim: only([table('rider_emails', ['email', 'summary'], [[9220, 'Bike 88 has no brake.'], [9221, 'Dock at Quay Rd is jammed.']], { rowTone: { 0: 'good' } })]) },
       ],
@@ -518,7 +518,7 @@ const peaks: Record<string, Level['peak']> = {
   'board-2': {
     by: 'ines', title: 'The rule changes',
     text: 'The contract moves empty to below 2 bikes. One line changes in one measure. All 14 tiles move together, and Ines\'s clipboard agrees.',
-    sim: only([...eastTiles('84%', '84%', '84%', 'good'), query('sql: ${bikes} >= 2 ;;', 'One edit', { tone: 'good' })]),
+    sim: only([...eastTiles('84%', '84%', '84%', 'good'), query('sql: IF(${TABLE}.bikes >= 2, 1, 0) ;;', 'One edit', { tone: 'good' })]),
   },
   'board-3': {
     by: 'ines', title: '6:10, City Hall',

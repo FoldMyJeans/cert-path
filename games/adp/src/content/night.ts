@@ -130,7 +130,7 @@ const fileEvent: Idea = {
         consequence: 'It catches the file, up to a minute late. It also wakes 172 times on Tuesday to find nothing, and the check is one more piece of code to look after.',
         sim: sim([n('wx', 'Weather office'), n('bucket', 'weather-in', 'landed 3:52'), n('cs', 'Check every minute', '172 empty checks', 'warn'), n('load', 'Load', '96 rows', 'good')],
           [e('wx', 'bucket', 1), e('cs', 'bucket', 3, 'warn', 'is it there?'), e('bucket', 'load', 2, 'good')], 'Loaded 3:53, after 172 checks that found nothing.',
-          [landing([['Sat', '1:14', '1:15', 96], ['Sun', '1:40', '1:41', 96], ['Mon', '1:22', '1:23', 96], ['Tue', '3:52', '3:53', 96]], {}, '510 checks over 4 nights, 4 of them useful.')]) },
+          [landing([['Sat', '1:14', '1:15', 96], ['Sun', '1:40', '1:41', 96], ['Mon', '1:22', '1:23', 96], ['Tue', '3:52', '3:53', 96]], {}, '252 checks over 4 nights, 4 of them useful.')]) },
       { id: 'event', label: 'An Eventarc trigger on weather-in: the moment a file lands, a Cloud Run function (was Cloud Functions) loads it',
         consequence: 'Tuesday replays: the file lands at 3:52 and the load starts at 3:52. Between files, nothing runs at all.',
         sim: sim([n('wx', 'Weather office'), n('bucket', 'weather-in', 'landed 3:52'), n('ev', 'Eventarc trigger', 'file landed', 'good'), n('fn', 'Load function', '96 rows', 'good'), n('plan', 'Van plan', 'tonight\'s rain', 'good')],
@@ -396,11 +396,11 @@ const stepsOrder: Idea = {
       ask: 'What starts the workflow?',
       before: only([landing([['Mon', '2:51', '3:00', 96], ['Tue', '3:40', '3:00', 61]], { '1,3': 'bad' }, 'Tuesday ran on 61 of 96 files.')]),
       options: [
-        { id: 'event', label: 'An Eventarc trigger on the bucket that starts the workflow', consequence: 'The workflow starts at 3:40 on Tuesday, with all 96 files in.', sim: only([landing([['Mon', '2:51', '2:51', 96], ['Tue', '3:40', '3:40', 96]], { '1,3': 'good' })]) },
+        { id: 'event', label: 'An Eventarc trigger on the bucket that starts the workflow on each file, and a first step that stops unless all 96 are in', consequence: 'Every file starts a run, and 95 stop at the first step. The 96th lands at 3:40 and its run goes on.', sim: only([landing([['Mon', '2:51', '2:51', 96], ['Tue', '3:40', '3:40', 96]], { '1,3': 'good' })]) },
         { id: 'scheduler', label: 'Move the Cloud Scheduler job to 3:45', consequence: 'Fine until a file lands at 3:50.', sim: only([tile('Next late file', 'missed', { tone: 'warn' })]) },
         { id: 'poll', label: 'Check every minute from 2:00 and start when all files are in', consequence: 'It starts by 3:41, after about 100 checks that found nothing.', sim: only([tile('Checks a night', '101', { sub: '1 useful', tone: 'warn' })]) },
       ],
-      correct: 'event', why: 'Eventarc can start a workflow directly when a file lands. No clock, no checking, no function in between.' },
+      correct: 'event', why: 'Cloud Storage fires one event per file, never one for the batch. So each file starts the workflow, and its first step counts the files and stops unless all are in. No clock and no function in between.' },
     { id: 'steps-order-teams', from: 'bea', report: 'Twelve teams now run 60 batch pipelines in Python, with reruns and backfills every week. Each team pays for its own homemade scheduler.',
       ask: 'What should they share?',
       before: only([tile('Schedulers', '12 homemade', { sub: '60 pipelines', tone: 'warn' })]),
@@ -478,7 +478,7 @@ const somebodyHears: Idea = {
       before: only([table('Runs', ['night', 'started', 'finished'], [['Fri', '3:41', '4:02'], ['Sat', '4:07', '4:28'], ['Sun', null, null]], { cellTone: { '2,1': 'bad', '2,2': 'bad' } })]),
       options: [
         { id: 'alert', label: 'The alerting policy on failed runs', consequence: 'Nothing failed. It stays silent, exactly as designed.', sim: only([tile('Alerts Sunday', '0', { tone: 'bad' })]) },
-        { id: 'absence', label: 'An alerting policy that fires when no finished run is recorded for 24 hours', consequence: 'Saturday\'s run finished at 4:28. At 4:28 Sunday nothing new has arrived, so Gus\'s phone buzzes 32 minutes before the vans.', sim: only([tile('Gus heard', '4:28 Sunday', { sub: 'no run recorded for 24 h', tone: 'good' })]) },
+        { id: 'absence', label: 'An alerting policy that fires when no finished run is recorded for 23 hours', consequence: 'Saturday\'s run finished at 4:28. At 3:28 Sunday nothing new has arrived, so Gus\'s phone buzzes 92 minutes before the vans.', sim: only([tile('Gus heard', '3:28 Sunday', { sub: 'no run recorded for 23 h', tone: 'good' })]) },
         { id: 'logs', label: 'Read the logs each morning', consequence: 'There is nothing to read. A run that never starts writes no error.', sim: only([tile('Errors Sunday', '0', { sub: 'and no run', tone: 'bad' })]) },
       ],
       correct: 'absence', why: 'An alert on failures cannot see a run that never happened. A metric-absence condition fires when the data stops arriving, which is exactly what silence looks like.' },
@@ -571,7 +571,7 @@ const launch: LaunchSpec = {
   columns: [
     { key: 'start', title: 'What starts it', options: [
       { id: 'clock2', name: 'Cloud Scheduler at 2:00', short: 'Clock at 2:00', desc: 'Starts the run at 2:00 every night.', cost: 1, managed: 2 },
-      { id: 'event', name: 'Eventarc, when the last file lands', short: 'Last file lands', desc: 'The bucket\'s file event starts the run the moment the last file is in.', cost: 2, managed: 3 },
+      { id: 'event', name: 'Eventarc on every file, with a first step that counts them', short: 'Each file, all in', desc: 'Each file that lands starts the run. Its first step stops at once unless every file is in, so the last file\'s run goes on.', cost: 2, managed: 3 },
       { id: 'poll', name: 'Cloud Scheduler every 5 minutes from 1:00', short: 'Check every 5 min', desc: 'Starts the run every 5 minutes; it stops at once unless every file is in.', cost: 6, managed: 1 },
       { id: 'clock445', name: 'Cloud Scheduler at 4:45', short: 'Clock at 4:45', desc: 'Starts after the latest file has ever landed.', cost: 1, managed: 2 } ] },
     { key: 'order', title: 'Steps in order', options: [
@@ -607,16 +607,16 @@ const launch: LaunchSpec = {
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.start === 'poll') tips.push('Checking every 5 minutes costs more than letting the last file start the run.');
+    if (p.start === 'poll') tips.push('Checking every 5 minutes costs more than letting each file start the run.');
     if (p.transform === 'fusion') tips.push('Data Fusion starts a Spark cluster each night for SQL that BigQuery runs in place.');
     if (p.order === 'airflow') tips.push('An Airflow environment is billed all month for three steps.');
     return tips.length ? tips.join(' ') : null;
   },
   share: {
     headline: ['I built a night run', 'that needs nobody at night'],
-    sub: ['It starts when the last file lands', 'and texts a person when a step fails.'],
+    sub: ['It runs once every file is in', 'and texts a person when a step fails.'],
     parts: ['Eventarc', 'Workflows', 'Dataform', 'Cloud Monitoring'],
-    post: 'I built the night run for a bike share in a study game about data: it starts when the last file lands, runs its steps in order, and texts a person when one fails.',
+    post: 'I built the night run for a bike share in a study game about data: it runs once every file is in, runs its steps in order, and texts a person when one fails.',
   },
   lanes: [
     { id: 'ready', label: 'Before 5:00, every file', test: v => v.lane === 'ready' },
@@ -738,7 +738,7 @@ function nightCloud(done: string[], launched: boolean): { title: string; sim: Si
     sim: {
       nodes: [
         n('files', 'Night files', 'last lands by 4:10'),
-        part('trigger', 'night-2', 'Eventarc trigger', 'starts on the last file'),
+        part('trigger', 'night-2', 'Eventarc trigger', 'each file, runs when all in'),
         part('steps', 'night-4', 'Workflows', 'steps in order'),
         part('sql', 'night-3', 'Dataform', 'counts in BigQuery'),
         part('clock', 'night-1', 'Scheduled query', 'city table 5:30'),

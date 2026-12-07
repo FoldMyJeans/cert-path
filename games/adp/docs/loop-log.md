@@ -29,3 +29,19 @@ Weakest: learning. The design promised scaffold fading across the four launches.
 Round 0 novice report (Haiku): the tour and levels 1 and 2 done; level 3 was blocked by a Vite error overlay from my edit in progress, because judges play the live dev server. I asked the main session for a frozen preview server (requests.md); until then, edits during a round are made whole file at a time. Round 0 accuracy panel: five critical wrong facts, now loop 3.
 
 Reviewer (Sonnet) found that the unit's start parts leaked into change orders through a null that fell back to them, that two unit 1 questions nearly restated the answer, and that the heading repeated the line above it. Fixed all three: start parts seed only a fresh launch, a revisit reopens the player's own last design, the questions now ask what BigQuery has to guess and what a clean can be rerun from, and the heading says "Pick one part for each step."
+
+### Loop 3: five wrong facts out (2026-12-06)
+Weakest: accuracy. Round 0's accuracy panel (Fable) checked 20 claims against live Google docs and found five wrong or misleading ones in graded answers. Fixed all five:
+- Cloud Storage fires one event per file and never one for a batch. The night-4 incident and the unit 3 launch now give Eventarc a first workflow step that stops unless all 96 files are in, and the fact row says so. This was the only wrong fact that decided par.
+- A metric-absence window tops out at 23.5 hours, so the alert is now 23 hours and fires at 3:28. It cites the how-to page.
+- Disabling a CMEK key takes effect within about a minute, not at once. The drill now fails at 10:01.
+- AutoML on Agent Platform trains image and tabular models, so the three AutoML distractors now say it cannot read or write text.
+- Dual-region now keeps files readable if one region goes down, rather than "losing nothing".
+The majors and minors went too:
+- The stale tile reads data from 21:05, a cache still live at 8:00.
+- The LookML is valid: an average of `IF(${TABLE}.bikes >= 1, 1, 0)`, and the one-line edit changes that line.
+- The board's SQL no longer averages a boolean.
+- The quality scan runs on a schedule after the nightly load.
+- The polling count is 252 checks, not 510.
+Tests 133 pass. The panel judge is re-checking the diff.
+Round 0 learning scientist (Fable): scores 6 to 8. Its critical finding: the tour's cleaning step shows two different averages. Next is loop 4.

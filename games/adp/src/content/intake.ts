@@ -93,7 +93,7 @@ const shapes: Idea = {
         { id: 'cloudsql', label: 'Cloud SQL', consequence: 'It answers, slowly, and every big question competes with the app taking bookings.', sim: only([tile('Booking app', 'slow', { sub: 'during Ines\'s query', tone: 'warn' })]) },
       ],
       correct: 'bq', why: 'Questions across millions of rows, asked in SQL by people who think of new ones, are BigQuery\'s job. Even Bigtable\'s docs point interactive analysis there.' },
-    { id: 'shapes-dual', from: 'ines', report: 'For the record, the city wants the raw ride files kept in two named regions inside this country, so losing one region loses nothing.',
+    { id: 'shapes-dual', from: 'ines', report: 'For the record, the city wants the raw ride files kept in two named regions inside this country, so the files stay readable if one region goes down.',
       ask: 'Which location type for the raw files bucket?',
       before: only([tile('Raw files bucket', '1 region', { sub: 'copies: one place', tone: 'warn' })]),
       options: [
@@ -444,7 +444,7 @@ const qualityRules: Idea = {
         consequence: 'It reports what the data looks like: station 15% null today. It holds no rule, so it never says that is wrong, and nobody is told.',
         sim: only([table('profile: rides', ['column', 'null %', 'min', 'max'], [['station', '15%', null, null], ['minutes', '0%', 1, 94]], { cellTone: { '0,1': 'warn' }, foot: 'A description, not a verdict.' })]) },
       { id: 'scan', label: 'A data quality scan in Knowledge Catalog (was Dataplex), with three rules',
-        consequence: 'You pick a uniqueness rule, a range rule and a null check from a list. The scan runs after each load and emails Nell when a rule fails. No code.',
+        consequence: 'You pick a uniqueness rule, a range rule and a null check from a list. The scan runs on a schedule after the nightly load and emails Nell when a rule fails. No code.',
         sim: only([table('quality scan: rides, Tuesday', ['rule', 'passing', 'result'], [['ride_id unique', '100%', 'pass'], ['minutes 0 to 600', '100%', 'pass'], ['station not null', '85%', 'FAIL']], { rowTone: { 0: 'good', 1: 'good', 2: 'bad' }, foot: 'Email to Nell at 2:14.' })]) },
       { id: 'dataflow', label: 'A Dataflow job that checks each row',
         consequence: 'It works, once someone writes it in Java or Python. Every new rule is a code change, and the job is one more thing to keep running.',
@@ -518,7 +518,7 @@ const qualityRules: Idea = {
       { id: 'size', text: 'grows by 1,400 rows a night', owner: null, why: 'Size does not change which tool checks it.' },
       { id: 'vendor', text: 'is in Denmark', owner: null, why: 'Where the dock maker sits changes nothing about the check.' },
     ],
-    verdict: 'A data quality scan with a uniqueness rule and a null check, after each load, emailing Nell.',
+    verdict: 'A data quality scan with a uniqueness rule and a null check, scheduled after the nightly load, emailing Nell.',
   },
 };
 
@@ -601,7 +601,7 @@ const launch: LaunchSpec = {
     ] },
     { key: 'check', title: 'Check every night', options: [
       { id: 'none', name: 'No checks', short: 'No checks', desc: 'Trust the files. Whatever arrives goes into the count.', cost: 0, managed: 0 },
-      { id: 'scan', name: 'Data quality scan in Knowledge Catalog (was Dataplex)', short: 'Quality scan', desc: 'Rules you pick from a list: ride_id unique, minutes 0 to 600, a station on every ride. Runs after each load and emails Nell if a rule fails. No code.', cost: 30, managed: 3 },
+      { id: 'scan', name: 'Data quality scan in Knowledge Catalog (was Dataplex)', short: 'Quality scan', desc: 'Rules you pick from a list: ride_id unique, minutes 0 to 600, a station on every ride. Runs on a schedule after the nightly load and emails Nell if a rule fails. No code.', cost: 30, managed: 3 },
       { id: 'dfcheck', name: 'A Dataflow job that checks each row', short: 'Dataflow checks', desc: 'Code that tests every row and writes failures to a table. Someone keeps it running and changes it when a rule changes.', cost: 140, managed: 1 },
       { id: 'eyes', name: 'Gus checks the dashboard at 5:00', short: 'Gus looks at 5:00', desc: 'Gus looks at the ride count tile before the vans leave and says if it looks wrong.', cost: 0, managed: 0 },
     ] },
@@ -732,7 +732,7 @@ function intakeCloud(done: string[], launched: boolean): { title: string; sim: S
         part('app', 'intake-2', 'App export', 'Avro'),
         part('move', 'intake-3', 'Data Transfer Service', 'nightly'),
         part('clean', 'intake-4', 'rides_raw to rides', 'SQL'),
-        part('scan', 'intake-5', 'Quality scan', 'after each load'),
+        part('scan', 'intake-5', 'Quality scan', 'after the nightly load'),
       ],
       edges: [
         e('docks', 'photos', has('intake-1') ? 1 : 0, has('intake-1') ? 'good' : 'idle'),

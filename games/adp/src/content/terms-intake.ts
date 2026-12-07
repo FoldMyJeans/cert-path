@@ -12,7 +12,7 @@ export const termsIntake: Record<string, [string, string]> = {
   'job': ['One piece of work a service runs for you, such as a query, a load or a clean up.', 'intake-1'],
   'region': ['One area where Google runs data centers, such as Iowa. Each has several zones.', 'intake-1'],
   'regional': ['Kept in one region: cheapest, close to the work that reads it.', 'intake-1'],
-  'dual-region': ['Kept in two regions at once, so losing one region loses nothing.', 'intake-1'],
+  'dual-region': ['Kept in two regions at once, so the files stay readable if one region goes down.', 'intake-1'],
   'multi-region': ['Spread over a large area with two or more regions, such as the US.', 'intake-1'],
   // intake-2
   'Avro': ['A file format that carries its own schema, so it loads with no guessing.', 'intake-2'],
