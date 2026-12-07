@@ -84,3 +84,18 @@ Checked: 116 tests, type check, tour and first incident played in the browser.
 - Loop 10, Pitch: games/pde/docs/pitch.md: one line, audience, competitor table, logic model with DOI citations, evaluation plan, revenue path, honest limits. Share card part names now fit their boxes.
 
 Checked: 121 tests and type check. Played in the browser: twist panel after an Ingest launch, the Done step's self explanation. Not yet: reviewer verdict on loops 7 to 9, a browser look at the share card, scores (judging round 1 incomplete).
+
+## Loop 11: review fixes for loops 7 to 9 (2026-12-06)
+
+Reviewer (fresh context) on loops 7 to 9, and the round 1 learning judge.
+- Launch: after the first launch the chip names the twist. The result panel no longer claims the twist broke a check it may not have ("If a check failed, see whether this is why"). Analyze 2 already teaches F33 (loop 10), so the Analyze twist is no longer a gotcha.
+- Done step: after Compare, focus moves to the idea panel so keyboard and screen reader users read "You said" and the idea before Continue. The box says typing is optional. Its border now meets 3:1 contrast.
+- Recall test now pins Again (due within a day), not just "sooner than Good".
+- First incident: the bridging line no longer says the two apps share one copy; the diagram shows it, and the player finds it.
+
+## Loop 12: incidents stop naming their source before the answer (2026-12-06)
+
+Weakest: Learning (6 from the learning judge: "Back from Just enough access" told the player which idea to use, so incidents tested matching, not retrieval).
+- Level and On call incidents now say only "Something you fixed before broke again" or "Due today" before the answer, and name the source level after it.
+
+Checked: 121 tests, type check.

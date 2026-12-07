@@ -96,7 +96,8 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
     <div className="wrap stack" style={{ gap: 20 }}>
       {header}
       <IncidentBeat key={c.variant.id + i} v={c.variant}
-        why={c.why === 'final' ? `Final review: “${c.level.title}”. Weakest ideas come last.` : `Back from “${c.level.title}”, due today.`}
+        why={c.why === 'final' ? 'Final review. Weakest ideas come last.' : 'Due today.'}
+        after={`From “${c.level.title}”.`}
         onDone={(correct, conf) => { onAnswer(c, correct, conf); setAnswers(a => [...a, { call: c, correct, conf }]); setI(n => n + 1); }} />
     </div>
   );

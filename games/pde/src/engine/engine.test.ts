@@ -338,6 +338,8 @@ describe('recall', () => {
   });
 
   it('a missed first run comes back sooner than a right one', () => {
+    // Graded Again: due the next day. Hard would wait two.
+    expect(+new Date(learn('fanout', t0, false).card.due) - +t0).toBeLessThanOrEqual(86_400_000);
     expect(+new Date(learn('fanout', t0, false).card.due)).toBeLessThan(+new Date(learn('fanout', t0, true).card.due));
   });
 

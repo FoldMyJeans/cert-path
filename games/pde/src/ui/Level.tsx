@@ -28,6 +28,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   // Self explanation: the player says why it worked before reading the idea, then compares.
   const [said, setSaid] = useState('');
   const [compared, setCompared] = useState(false);
+  const idea = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (compared) idea.current?.focus(); }, [compared]);
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
@@ -83,7 +85,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
-          why={incident.due ? `Back from “${incident.fromLevel.title}”, due today.` : `Back from “${incident.fromLevel.title}”. Sooner than you would expect. That is on purpose.`}
+          why={incident.due ? 'Something you fixed before broke again. Due today.' : 'Something you fixed before. Sooner than you would expect, on purpose.'}
+          after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />
       )}
@@ -111,14 +114,14 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
             <p className="h2">{level.idea.part}</p>
             {!compared ? (
               <form className="stack" style={{ gap: 8 }} onSubmit={ev => { ev.preventDefault(); setCompared(true); }}>
-                <label htmlFor="explain" style={{ fontWeight: 800 }}>Why did the fix work? Say it in one line, before you read the idea.</label>
+                <label htmlFor="explain" style={{ fontWeight: 800 }}>Why did the fix work? Say it in one line, before you read the idea. Typing is optional.</label>
                 <textarea id="explain" className="explain" rows={2} value={said} onChange={ev => setSaid(ev.target.value)} placeholder="Type it, or just say it to yourself" />
-                <button type="submit" className="btn btn-primary btn-wide" autoFocus>Compare with the idea</button>
+                <button type="submit" className="btn btn-primary btn-wide">Compare with the idea</button>
               </form>
             ) : (
               <>
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
-                <div className="panel panel-info"><b>The idea</b>{level.idea.idea}</div>
+                <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea</b>{level.idea.idea}</div>
               </>
             )}
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>
@@ -126,7 +129,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               <li>Find the clue: {clue[0]} of {clue[1]} points </li>
               <li>Time: about {minutes} min</li>
             </ul>
-            {compared && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>}
+            {compared && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes })}>Continue</button>}
           </div>
         </div>
       )}

@@ -92,7 +92,7 @@ export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string;
 
 // ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
 
-export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: string; onDone: (correct: boolean, conf: Confidence) => void }) {
+export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; onDone: (correct: boolean, conf: Confidence) => void }) {
   const { announce } = useMotion();
   const [pick, setPick] = useState<string | null>(null);
   const [conf, setConf] = useState<Confidence | null>(null);
@@ -130,7 +130,7 @@ export function IncidentBeat({ v, why, onDone }: { v: IncidentVariant; why: stri
           <span className="chip" style={{ background: 'var(--red-surface)', borderColor: '#F5C7C2', color: 'var(--red-text)' }}>
             <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--red)' }} /> Incident
           </span>
-          <span className="small">{why}</span>
+          <span className="small">{committed && after ? after : why}</span>
         </div>
         <Speech who={v.from} text={v.report} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>

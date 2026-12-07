@@ -78,7 +78,7 @@ export function Onboard({ idea, onFixed, onKept, onSeat, onLeave }: {
             <Diagram sim={findSim} frames={[before]} label={`Checkout publishes to the orders topic. Shipping and Rewards both read one subscription, orders-sub. ${both ? 'Shipping got 412, Rewards got 389.' : ''}`} version={found.join()} />
           </div>
           <div className="card stack">
-            <span className="small">{skipped ? 'Monday, your first day. This is how Tycho Market really runs.' : 'Monday, your first day. The tour showed how it should work. Here, Shipping and Rewards share one copy.'}</span>
+            <span className="small">{skipped ? 'Monday, your first day. This is how Tycho Market really runs.' : 'Monday, your first day. The tour showed how it should work. This is how Tycho Market really runs.'}</span>
             <div className="speaker">
               <Avatar who="dana" size={52} />
               <div>

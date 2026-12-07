@@ -144,7 +144,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <Avatar who={change.by} size={32} />
               <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
             </div>
-          ) : <span className="chip" style={{ alignSelf: 'flex-start' }}>One fact in this brief changes an answer from the levels</span>}
+          ) : <span className="chip" style={{ alignSelf: 'flex-start' }}>{record.tries ? `Twist: ${spec.twist}` : 'One fact here changes an answer from the levels'}</span>}
           <p className="lead" style={{ color: 'var(--ink)' }}>{spec.brief}</p>
           <div className="stack" style={{ gap: 8 }}>
             {checks.map((c, i) => {
@@ -203,7 +203,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               {!change && (
                 <div className={result.passed === 4 ? 'panel panel-good' : 'panel panel-info'}>
-                  <b>The twist</b>{spec.twist[0].toUpperCase() + spec.twist.slice(1)}. {result.passed === 4 ? 'Your design handled it.' : 'Find the check it breaks, then the part that answers it.'}
+                  <b>The twist</b>{spec.twist[0].toUpperCase() + spec.twist.slice(1)}. {result.passed === 4 ? 'Your design handled it.' : 'If a check failed, see whether this is why.'}
                 </div>
               )}
               {result.passed === 4 && !change && onEnding && waiting.length > 0 && (
