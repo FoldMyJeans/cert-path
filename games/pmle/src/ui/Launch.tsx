@@ -240,7 +240,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="row">
                 {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
                 {result.passed === result.total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share</button>}
-                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(spec.columns[0].key); requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus()); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
+                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(spec.columns[0].key); setTimeout(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
                 {/* After a pass the next unit is on the path, so that is the way on. */}
                 <button type="button" className={result.passed === result.total && !(onEnding && !waiting.length) ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
               </div>
