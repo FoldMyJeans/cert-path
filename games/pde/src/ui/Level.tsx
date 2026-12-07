@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
+import { CoachSayItBack } from './Coach';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
 import { define } from '../content/glossary';
@@ -125,6 +126,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               <>
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
                 <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea</b>{level.idea.idea}</div>
+                <CoachSayItBack facts={[level.idea.idea, level.idea.attempt.setup, level.idea.attempt.why, ...level.idea.attempt.options.map(o => `${o.label}: ${o.consequence}`)]}
+                  task={`${level.idea.attempt.ask} Why did the fix work?`} answer={said} />
               </>
             )}
             <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6, fontSize: 15 }}>

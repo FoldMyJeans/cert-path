@@ -7,6 +7,7 @@ import { define, termPattern } from '../content/glossary';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
+import { CoachWhy } from './Coach';
 
 const clock = (ms: number) => {
   const s = Math.max(1, Math.round(ms / 1000));
@@ -273,6 +274,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
                 {ran2 && <div className="panel panel-warn"><b>Not that one either</b><Gloss text={chosen2!.consequence} /></div>}
                 <div className="panel panel-good"><b>The fix: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} skip={[pick!, a.correct, ...(pick2 ? [pick2] : [])]} />
+                <CoachWhy facts={[a.setup, ...a.options.map(o => `${o.label}: ${o.consequence}`), a.why]} situation={a.ask} picked={(chosen2 ?? chosen)!.label} right={right.label} />
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}

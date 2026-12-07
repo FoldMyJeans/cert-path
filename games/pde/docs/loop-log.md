@@ -6,9 +6,9 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 41: wire in the Gemini coach (shared/coach, docs/coach.md): "Why not that?" after a wrong pick, an optional "Say it back", a Settings switch with the consent text. Hidden until the App Check key lands.
-2. Loop 42: launches are solved by reading (game designer #1, players #1): options stop naming each other, two capstone routes pass at different prices, and change orders cannot pass unchanged.
-3. Loop 43: the launch map stays in view at 1024 and on phones (visual's biggest lever), then judging round 5.
+1. Loop 42: each teaching variant gets its own memory, so even a perfect player meets the gap content within weeks; a missed new idea comes back (learning #1, #2).
+2. Loop 43: launches are solved by reading (game designer #1, players #1): options stop naming each other, two capstone routes pass at different prices, and change orders cannot pass unchanged.
+3. Loop 44: the launch map stays in view at 1024 and on phones (visual's biggest lever), then judging round 5.
 Then: New words at the start of levels 3 and 4; recall gets its own frame; the fanout giveaway moves after Keep it; autoscaling becomes a quick pick; letter key hint; a clock that can run out.
 
 ## Loop 0: baseline judging round (2026-12-06)
@@ -409,7 +409,7 @@ Checked: 152 tests, type check, build. Not yet played in the browser; no sign in
 
 ## Round 4 (2026-12-07)
 
-Judged on the loop 35 build (cddbab5); usage ran out mid round, so the learning judge finished later (see below). Full notes in `judging/round4-*.md`.
+Judged on the loop 35 build (cddbab5); usage ran out mid round; the learning and player judges finished after the restart, still on that build. Full notes in `judging/round4-*.md`.
 
 | Judge | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -417,8 +417,9 @@ Judged on the loop 35 build (cddbab5); usage ran out mid round, so the learning 
 | Buyer and hiring panel (Fable) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 7 | 8 | 7 |
 | Three players (Sonnet) | 8 | 7 | 8 | 7 | 8 | 7 | 7 | 8 | 8 | 7 |
 | Visual, motion, accessibility (Fable) | 7 | 8 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | 7 |
+| Learning scientist and PDE holder (Opus) | 7 | 7 | 7 | 7 | 8 | 7 | 7 | 7 | 9 | 7 |
 
-No critical finding and no wrong fact. Lowest: Core loop, Learning, Accessibility and Pitch at 7. Shared findings: launches can be solved by reading the option text; the launch map leaves the screen at 1024 and on phones; the capstone node label was cut; recall repeats the level's question; no New words at levels 3 and 4; Theo passed empty designs; the record and pitch evidence. Already fixed by loops 36 to 38: the record page, owner scoring, the fail copy, Theo's empty pass, the cut label, the stale pitch number.
+No critical finding and no wrong fact. Lowest: Core loop, Learning, Accessibility and Pitch at 7. Shared findings: launches can be solved by reading the option text; the launch map leaves the screen at 1024 and on phones; the capstone node label was cut; recall repeats the level's question; no New words at levels 3 and 4; Theo passed empty designs; the record and pitch evidence. Learning: the best players never meet some gap content (lookups queues 5 teaching variants on one memory), a missed new idea is not served again, launches never feed memory, the lure feedback says "only detail". The learning judge checked 24 claims against Google's docs and found none wrong. Already fixed by loops 36 to 38: the record page, owner scoring, the fail copy, Theo's empty pass, the cut label, the stale pitch number.
 
 ## Loop 40: cloud save checked, and the ending tile (2026-12-07)
 
@@ -428,3 +429,14 @@ No critical finding and no wrong fact. Lowest: Core loop, Learning, Accessibilit
 - Tests for the hub stats: the keys, the score growing with progress, change orders not counted as launches, unreadable saves.
 
 Checked: 155 tests, type check, the account block in the browser.
+
+## Loop 41: the Gemini coach, and the data intelligence framing (2026-12-07)
+
+The main session asked for it; the shared coach is in shared/coach (docs/coach.md).
+- After a missed Try it, once the fix is shown: "Why not that? Ask the coach" explains why the fix fits and the pick does not, from the level's own text only (setup, every option's consequence, the why).
+- On the Done step, after "Compare with the idea", a player who typed a line can check it with the coach. The verdict is feedback only, said so on screen, and never changes a score.
+- The first use asks for consent with the coach's own consent text; Settings has the same switch and the calls left today. Every coach answer is labelled "Coach, powered by Gemini" and announced politely. Signed out, it says so with a link to the Tycho home page to sign in.
+- All of it stays hidden until the App Check key is set, and on preview hosts.
+- Copy follows the hub: "A data intelligence game" on the landing kicker, the footer, the page description and the share card.
+
+Checked: 155 tests, type check. The coach itself cannot be seen until its key is set.
