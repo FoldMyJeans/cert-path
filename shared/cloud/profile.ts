@@ -2,7 +2,7 @@
 // deleting everything. No Firebase code is imported here; firebase.ts is loaded with import() only
 // when the player is signed in. Every function resolves to a Result and never throws.
 import { cloudEnabled } from './config';
-import { checkUsername, isOffline, SIGNED_IN_KEY, validGame } from './util';
+import { checkUsername, DELETING_KEY, isOffline, SIGNED_IN_KEY, validGame } from './util';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -112,11 +112,15 @@ export async function listHistory(game?: string): Promise<Result<HistoryPoint[]>
 export async function deleteAccountData(): Promise<Result<{ signInRecordRemoved: boolean }>> {
   const s = await session();
   if ('error' in s) return fail(s.error);
+  const flag = (on: boolean) => { try { if (on) globalThis.localStorage?.setItem(DELETING_KEY, s.uid); else globalThis.localStorage?.removeItem(DELETING_KEY); } catch { /* nothing to do */ } };
+  flag(true); // every game in every tab of this browser stops writing for this account
   try {
     const signInRecordRemoved = await s.m.deleteAccount(s.uid);
     try { globalThis.localStorage?.removeItem(SIGNED_IN_KEY); } catch { /* nothing to do */ }
     return done({ signInRecordRemoved });
   } catch (e) {
     return fail(messageFor(e));
+  } finally {
+    flag(false);
   }
 }

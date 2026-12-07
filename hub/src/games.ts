@@ -43,14 +43,14 @@ export interface GameStats {
   launchesDone?: number; launchesTotal?: number;
 }
 
-export interface LocalSummary { stats: GameStats; score: number; at: number }
+export interface LocalSummary { stats: GameStats; score: number; at: number; owner: string | null }
 
 export function localSummary(game: string): LocalSummary | null {
   try {
     const raw = globalThis.localStorage?.getItem(summaryKey(game));
     if (!raw) return null;
     const v = JSON.parse(raw) as LocalSummary;
-    return v && typeof v === 'object' && typeof v.at === 'number' ? { stats: v.stats ?? {}, score: Number(v.score) || 0, at: v.at } : null;
+    return v && typeof v === 'object' && typeof v.at === 'number' ? { stats: v.stats ?? {}, score: Number(v.score) || 0, at: v.at, owner: typeof v.owner === 'string' ? v.owner : null } : null;
   } catch {
     return null;
   }

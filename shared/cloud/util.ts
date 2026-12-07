@@ -3,7 +3,10 @@
 /** localStorage: '1' while signed in, shared by every game on the site, so a later visit loads Firebase. */
 export const SIGNED_IN_KEY = 'tycho.cloud.signedIn';
 
-/** localStorage key of a game's progress summary ({ stats, score, at }), written on every save for the hub page. */
+/** localStorage: the uid whose whole account is being deleted right now. Every game in every tab stops writing for it. */
+export const DELETING_KEY = 'tycho.cloud.deleting';
+
+/** localStorage key of a game's progress summary ({ stats, score, at, owner }), written on every save for the hub page. */
 export const summaryKey = (game: string) => `tycho.summary.${game}`;
 
 /** Game ids name the cloud docs; firestore.rules accepts these only. */

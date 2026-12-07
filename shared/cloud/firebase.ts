@@ -188,6 +188,9 @@ export async function deleteAccount(uid: string): Promise<boolean> {
     batch.delete(profileRef(uid));
     if (profile && (await nameOwner(profile.username)) === uid) batch.delete(nameRef(profile.username));
     await batch.commit();
+    // A second sweep, for anything a game on another device wrote while the first one ran.
+    const [games2, history2] = await Promise.all([players('games'), players('history')]);
+    await deleteAll([...games2.docs, ...history2.docs].map(d => d.ref));
     let recordRemoved = false;
     const user = start().auth.currentUser;
     if (user?.uid === uid) {

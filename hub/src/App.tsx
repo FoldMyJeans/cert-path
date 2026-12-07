@@ -6,8 +6,8 @@ import { checkUsername, dayOf } from '../../shared/cloud/util';
 import { GAMES, localSummary, progressOf, type GameInfo, type GameStats } from './games';
 import markSvg from '../../design/brand/tycho-mark.svg?raw';
 
-// The hub is not a game: it never saves, it only signs in and reads. 'hub' names no real save doc.
-const cloud = createCloudSave({ game: 'hub', storageKey: 'tycho.hub.none', score: () => 0, apply: () => {} });
+// The hub is not a game: it only signs in and reads. accountOnly: no game doc is read or written.
+const cloud = createCloudSave({ game: 'hub', storageKey: 'tycho.hub.none', score: () => 0, apply: () => {}, accountOnly: true });
 
 const signedIn = (s: CloudStatus) => s === 'syncing' || s === 'synced' || s === 'offline' || s === 'error';
 
@@ -49,7 +49,7 @@ export function App() {
         {isIn && profile && <Dashboard profile={profile} history={history} onChanged={refresh} />}
         {isIn && loadError && <p className="notice" role="alert">{loadError} <button className="link" onClick={() => void refresh()}>Try again</button></p>}
         {!isIn && !demo && <Welcome status={status} />}
-        <Games history={demo && !isIn ? sampleHistory() : history} signedIn={isIn || demo} />
+        <Games history={demo && !isIn ? sampleHistory() : history} signedIn={isIn || demo} uid={isIn ? user?.uid ?? null : null} />
       </main>
       <footer className="foot">
         <p>Free study games. Unofficial, not affiliated with or endorsed by Google. Tycho is a fictional company.</p>
@@ -295,20 +295,22 @@ function lastDays(n: number): string[] {
 
 // ---------- the game cards (signed in or not) ----------
 
-function Games({ history, signedIn: isIn }: { history: HistoryPoint[]; signedIn: boolean }) {
+function Games({ history, signedIn: isIn, uid }: { history: HistoryPoint[]; signedIn: boolean; uid: string | null }) {
   const latest = useMemo(() => latestByGame(history), [history]);
   return (
     <section className="games-sec" aria-labelledby="games-title">
       <h2 id="games-title" className={isIn ? '' : 'sr'}>Your games</h2>
       <div className="games">
-        {[...GAMES].sort((a, b) => a.order - b.order).map(g => <GameCard key={g.id} g={g} latest={latest.get(g.id)} />)}
+        {[...GAMES].sort((a, b) => a.order - b.order).map(g => <GameCard key={g.id} g={g} latest={latest.get(g.id)} uid={uid} />)}
       </div>
     </section>
   );
 }
 
-function GameCard({ g, latest }: { g: GameInfo; latest: Latest | undefined }) {
-  const local = localSummary(g.id);
+function GameCard({ g, latest, uid }: { g: GameInfo; latest: Latest | undefined; uid: string | null }) {
+  // This device's summary counts only if it is this account's progress (or nobody is signed in).
+  const summary = localSummary(g.id);
+  const local = summary && (!uid || !summary.owner || summary.owner === uid) ? summary : null;
   // The newer of this device's summary and the account's latest day.
   const stats: GameStats | undefined = local && (!latest || local.at >= latest.at) ? local.stats : latest?.stats;
   const p = progressOf(stats);
