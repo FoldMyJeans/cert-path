@@ -6,10 +6,12 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 58: Ingest launch options stop describing each other (players #2, buyer #6): the access slot names its own answer beside the trap, so par comes from reading.
-2. Loop 59: keep the launch verdict in view on a phone after Launch (players #1), and say why Check is disabled in a clue (players #5).
-3. Loop 60: full judging round 6 on a fresh frozen build.
-Then: recall variants that change the scenario noun and answer wording at levels 3 and 4 (players #6, learning #3: each new thing retrieved twice on separate days); New words at levels 3 and 4 with GroupByKey, Beam and trigger defined before wrong-answer text (players #7, buyer #7); ending cards and 1024 hero (visual #7); type scale (visual #8); calibration needs 15 Sure answers (learning #8); clues that ask for the verdict before showing it (learning #5).
+Paused on 2026-12-07 after loop 64, at the main session's request. Round 6 judging was started on the loop 60 build (820bf66) and stopped unfinished: no round 6 scores exist. On resume, rebuild and judge round 6 afresh on the latest commit.
+
+1. Round 6: a full judging round (five judges, two at a time) on a fresh frozen build.
+2. Fold in the shared cast kit (shared/cast, commit 2bdbff0, steps in cast-ready.md in the notes folder): Portrait in place of Avatar, busts on story and launch-check screens, mood tied to each person's check. The Gemini coach is now on (c110553): check Why not that? and Say it back on the real build.
+3. Loop 65: check loop 64's built links in the browser (not yet looked at), then the throughput readout and chart reveal from visual round 5 #6.
+Then: recall that asks for the verdict before showing it (learning #5); the clock's bite (game designer #4); 1024 ending hero; type scale (visual #8); the Design launch's second route if an honest one exists.
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -671,3 +673,9 @@ Round 5 visual #5. On the Design launch the stage grew from 264 to 316 px on the
 
 Measured at 1440 by 900: the stage stays 316 px and the slots stay at y=499 across the first pick.
 Checked: 169 tests, type check. Also noted: the players' "recall is the level question reworded" (round 5 #6) was judged on loop 45; loop 48 already makes each first recall a variant with a different answer (Ingest 3 now opens with the topic-reading Editor case, Ingest 4 with the lobby's sliding windows).
+
+## Loop 64: built links read as built (2026-12-07)
+
+Round 5 visual #6: while you build, a link between two built parts stayed the same pale grey (1.6:1) as an unbuilt dashed one. Built links now draw in blue with packets moving, unbuilt ones stay grey and dashed.
+
+Checked: 169 tests, type check. Not yet looked at in the browser: the session paused before that check.

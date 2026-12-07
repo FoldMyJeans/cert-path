@@ -360,7 +360,7 @@ function MapStrip({ sim }: { sim: Sim }) {
 
 function building(sim: Sim): Sim {
   const built = new Set(sim.nodes.filter(n => !n.dashed && n.tone !== 'idle').map(n => n.id));
-  return { ...sim, edges: sim.edges.map(e => ((e.flow ?? 0) > 0 || !built.has(e.from) || !built.has(e.to) ? e : { ...e, flow: 1 })) };
+  return { ...sim, edges: sim.edges.map(e => ((e.flow ?? 0) > 0 || !built.has(e.from) || !built.has(e.to) ? e : { ...e, flow: 1, tone: undefined })) };
 }
 
 /** Round dollar ticks, about five across the chart. */
