@@ -27,6 +27,7 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
       return { d, cx: x(d.v.bill) + Math.floor(k / 4) * 11, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
     });
   const me = dots.find(d => d.mine);
+  const parDot = dots.find(d => d.d.all4 && d.d.v.bill === sp.par);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass all four checks; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
@@ -43,8 +44,9 @@ function Chart({ spec, mine }: { spec: LaunchSpec; mine: Picks }) {
         o.d.all4 ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" />
           // Shape, not only colour: passing designs are solid, working ones hollow, broken ones small.
           : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2} />
-          : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#9AA1AC" />
+          : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#77808C" />
       ))}
+      {parDot && <text x={parDot.cx} y={parDot.cy - 13} textAnchor="middle" fontSize={12} fontWeight={750} fill="#1B7A4B">Par</text>}
       <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T} y2={H - B} stroke="#9D2E6B" strokeWidth={1.5} strokeDasharray="4 4" />
       <text x={x(spec.budget) - 6} y={H - B - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="#9D2E6B">Priya's budget</text>
       {me && <circle cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}

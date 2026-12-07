@@ -6,10 +6,10 @@ Dimensions: 1 Motion, 2 Game loop, 3 Story, 4 Learning, 5 Smoothness, 6 Visual, 
 
 ## Next planned loops
 
-1. Loop 17, Game loop and Motion: the Design launch map tints the wrong part on a fail (appliance green while Dana fails, Analysts red while Theo passes; design.ts sim). Guard the ending's "What you built" on an empty list; fix the stitched list "breaks., Store:" on the Design result.
-2. Loop 18, Learning: keep the recall promise. A missed first run comes back as the next level's opening incident; a re-test minutes after learning counts as a learning step, not a full review.
-3. Loop 19, Smoothness: new words computed over the whole level (Try it options included) and over recall variants; untaught terms in variants (dead-letter topic, ordering key, seek, BigLake, Bucket Lock) get a glossary line or a level. Wait for the coverage writer's content first.
-Then: the tour no longer gives away the first incident; Try its capped at 3 options; launch slots coupled so par needs a trade-off; a failed first launch costs a week on the clock; exam section shown as a caption; clue deciders owned by one person.
+1. Loop 28, Learning: the clue writer's pass. Every deciding phrase owned by one person, decoys tempting, every term in a clue already taught. Review for accuracy before it lands.
+2. Loop 29, Game loop: couple the launch slots so par needs a real trade (the cheapest pick on one slot forces a cost on another), and teach Ingest autoscaling before the Ingest launch asks about it.
+3. Loop 30, whatever round 3 ranks lowest, then judging round 4.
+Then: a second try after a missed incident; why-not panel names a different runner up than the explainer; sliding-window miss shows its cost on the map; an ending climax; layout polish at 1440 (top anchored, stable card height).
 
 ## Loop 0: baseline judging round (2026-12-06)
 
@@ -262,3 +262,12 @@ Players, round 2: the clue score was a bare number and the per-phrase notes read
 - A skip link ("Skip to the game") is the first stop for the keyboard and moves focus into the screen.
 
 Checked: 144 tests, type check.
+
+## Loop 28: the ending has a climax (2026-12-06)
+
+Game designer, round 2: the ending was a static diagram and three signed lines; nothing marked the bank's four conditions closing or the old data centre going dark. Visual judge, round 2: the results chart had no par label and its grey dots were too faint.
+- The ending opens on the bank's four conditions. Each one stamps Met in turn (350 ms apart), then the old data centre's rack lights go out one by one and the rack dims. The sign off starts only after that, at 2.6 s. Screen readers hear "All 4 bank conditions met. The old data centre is powered off."
+- Reduced motion shows the finished state at once.
+- The results chart labels the par dot "Par", and broken designs are a darker grey.
+
+Checked: 144 tests, type check, the ending at 1440 with a seeded save (five cards, stamps and dimmed rack after the animations finish).

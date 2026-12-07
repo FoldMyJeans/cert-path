@@ -24,7 +24,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
   useEffect(() => {
     h1.current?.focus();
     window.scrollTo({ top: 0 });
-    announce(`${story.ending.title} Signed by ${lines.map(l => cast[l.by].name).join(', ')}.`);
+    announce(`${story.ending.title} All ${course.units.filter(u => u.condition).length} bank conditions met. The old data centre is powered off. Signed by ${lines.map(l => cast[l.by].name).join(', ')}.`);
   }, []);
   const built = course.units.map(u => {
     const r = rec(s, u.id);
@@ -32,6 +32,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
     return p ? { u, r, sim: u.launch.sim(normalise(u.launch, p), u.launch.judge(normalise(u.launch, p))) } : null;
   }).filter(x => x !== null);
   const last = built[built.length - 1];
+  const conds = course.units.filter(u => u.condition);
 
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
@@ -39,6 +40,28 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
         <span className="kicker">{story.ending.stamp} {spareLine(slack(s, course).days)}</span>
         <h1 className="h1" ref={h1} tabIndex={-1} style={{ fontSize: 'clamp(30px, 3.4vw, 44px)' }}>{story.ending.title}</h1>
       </div>
+      <ol className="conds" aria-label="The bank's four conditions">
+        {conds.map((u, i) => (
+          <li key={u.id} className="cond" style={{ '--i': i } as React.CSSProperties}>
+            <span className="kicker">Condition {i + 1} · {u.title}</span>
+            <span className="small" style={{ color: 'var(--ink)' }}>{u.condition}</span>
+            <span className="met">Met</span>
+          </li>
+        ))}
+        <li className="cond dark" style={{ '--i': conds.length } as React.CSSProperties}>
+          <span className="kicker">The old data centre</span>
+          <svg className="rack" width="44" height="52" viewBox="0 0 44 52" aria-hidden="true">
+            {[0, 1, 2, 3].map(k => (
+              <g key={k}>
+                <rect x="2" y={2 + k * 12} width="40" height="10" rx="2" fill="#16181D" />
+                <circle className="led" cx="9" cy={7 + k * 12} r="2" fill="#4ADE80" style={{ '--k': k } as React.CSSProperties} />
+                <rect x="16" y={6 + k * 12} width="20" height="2" rx="1" fill="#3C4350" />
+              </g>
+            ))}
+          </svg>
+          <span className="small" style={{ color: 'var(--ink)' }}>Powered off. Nothing left in it.</span>
+        </li>
+      </ol>
       <div className="play">
         <div className="stage">
           {last && <Diagram sim={last.sim} rush label={`Tycho Bank, live on the design you launched. ${last.u.launch.outcome(last.u.launch.judge(normalise(last.u.launch, last.r.best ?? last.r.last!)))}`} />}
