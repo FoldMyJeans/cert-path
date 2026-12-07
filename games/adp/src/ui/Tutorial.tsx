@@ -138,7 +138,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
 
   const upTo = { count: 0, ride: rode ? (opened ? 2 : 1) : 0, clean: cleaned ? 3 : 2, load: loaded >= 39870 ? 4 : 3, ask: 4, show: pinned ? 5 : 4, map: 5 }[step];
   const sim = pipeline(upTo, {
-    flow: step === 'show' && pinned || step === 'map',
+    flow: step === 'show' && pinned, // nothing flows on the map step: the point there is that nobody loaded last night's file
     stale: step === 'map' && mapBeat >= 1,
     meter: { table: loaded ? `${Math.min(loaded, 39870).toLocaleString('en-US')} rows` : undefined, dash: step === 'map' && mapBeat >= 1 ? 'rides to 30 Nov' : undefined },
   });

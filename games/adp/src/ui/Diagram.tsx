@@ -144,6 +144,22 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
     if (paused || offscreen) s.pauseAnimations(); else s.unpauseAnimations();
   }, [paused, offscreen, version, sim]);
 
+  // The build moment (docs/motion.md): a part that was dashed and is now built draws its solid outline over
+  // the dashed one, then the link into it draws, then packets start. Only on the change, never on first paint.
+  const wasDashed = useRef<Map<string, boolean> | null>(null);
+  const [drawing, setDrawing] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const now = new Map(sim.nodes.map(n => [n.id, !!n.dashed]));
+    const prev = wasDashed.current;
+    wasDashed.current = now;
+    if (!prev || reduced) return;
+    const built = new Set(sim.nodes.filter(n => !n.dashed && prev.get(n.id) === true).map(n => n.id));
+    if (!built.size) return;
+    setDrawing(built);
+    const t = setTimeout(() => setDrawing(new Set()), 1300);
+    return () => clearTimeout(t);
+  }, [sim, reduced]);
+
   const present = new Set(sim.nodes.map(n => n.id));
   // Edge labels sit under the gap between nodes, so they never cover a node. Reserve room for them.
   const labelRoom = !vertical && all.some(f => f.edges.some(e => e.label)) ? 36 : 0;
@@ -176,8 +192,18 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
           return (
             <g key={`${e.from}-${e.to}-${version}`} className="edge">
-              <path id={id} className="line" d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />
-              {!reduced && Array.from({ length: flow }).map((_, k) => (
+              {drawing.has(e.to) && !idle
+                ? <path id={id} className="line draw" d={d} fill="none" stroke={stroke} strokeWidth={3} strokeLinecap="round" pathLength={1} style={{ '--len': 1, animationDelay: '600ms', animationDuration: '250ms' } as React.CSSProperties} />
+                : <path id={id} className="line" d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />}
+              {!reduced && Array.from({ length: flow }).map((_, k) => drawing.has(e.to) ? (
+                <g key={k} style={{ animation: 'fade 150ms 850ms both' }}>
+                  <circle r={6} fill={tone === 'bad' ? '#E0483B' : '#16181D'}>
+                    <animateMotion dur={`${dur}s`} begin={`${(-dur * k) / Math.max(flow, 1)}s`} repeatCount="indefinite" rotate="auto">
+                      <mpath href={`#${id}`} />
+                    </animateMotion>
+                  </circle>
+                </g>
+              ) : (
                 <circle key={k} r={6} fill={tone === 'bad' ? '#E0483B' : '#16181D'}>
                   <animateMotion dur={`${dur}s`} begin={`${(-dur * k) / Math.max(flow, 1)}s`} repeatCount="indefinite" rotate="auto">
                     <mpath href={`#${id}`} />
@@ -206,9 +232,15 @@ export function Diagram({ sim, frames, label, version, compact, rush }: DiagramP
           const ty = NH / 2 - ((label.length - 1) * 18 + meter.length * 16) / 2 + 5;
           return (
             <g key={n.id} className="node enter" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-              <rect width={NW} height={NH} rx={14} fill={n.dashed ? '#fff' : tone ? toneFill[tone] : '#fff'}
-                stroke={n.dashed ? '#767C85' : tone ? toneStroke[tone] : '#16181D'} strokeWidth={n.dashed ? 2 : tone && tone !== 'idle' ? 2.5 : 2}
-                strokeDasharray={n.dashed ? '7 5' : undefined} />
+              {drawing.has(n.id) ? <>
+                <rect width={NW} height={NH} rx={14} fill={tone ? toneFill[tone] : '#fff'} stroke="#767C85" strokeWidth={2} strokeDasharray="7 5" style={{ transition: 'fill 250ms' }} />
+                <rect className="draw" width={NW} height={NH} rx={14} fill="none" pathLength={1} style={{ '--len': 1 } as React.CSSProperties}
+                  stroke={tone ? toneStroke[tone] : '#16181D'} strokeWidth={tone && tone !== 'idle' ? 2.5 : 2} />
+              </> : (
+                <rect width={NW} height={NH} rx={14} fill={n.dashed ? '#fff' : tone ? toneFill[tone] : '#fff'}
+                  stroke={n.dashed ? '#767C85' : tone ? toneStroke[tone] : '#16181D'} strokeWidth={n.dashed ? 2 : tone && tone !== 'idle' ? 2.5 : 2}
+                  strokeDasharray={n.dashed ? '7 5' : undefined} />
+              )}
               {label.map((l, i) => (
                 <text key={i} x={NW / 2} y={ty + i * 18} textAnchor="middle" fontSize={15} fontWeight={800} fill={n.dashed ? '#5A6270' : '#16181D'}>{l}</text>
               ))}

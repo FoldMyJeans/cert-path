@@ -114,3 +114,12 @@ Weakest: visual (VD 5). On a phone the night-1 diagram drew its 12.5 px labels a
 
 Measured: night-1 on a 375 px phone draws labels at 11.5 px (was 4.6). At 1348 px, where the stage still picks the tall layout, they are 14.4 px (was about 10.6).
 The launch subagent (loop 7) is still running. Round 1 waits on a frozen preview server, which I asked the main session for; a skip-worktree workaround was denied, and I did not retry it.
+
+### Loop 12: the build moment (2026-12-06)
+Weakest: motion (VD 5). The focal moment in docs/motion.md was never built, and the `.draw` class was unused. A built part simply faded in. Now, when a part goes from dashed to built:
+- its solid outline draws over the dashed one in 600 ms (`--ease-draw`);
+- a flowing link into it draws 250 ms later;
+- its packets fade in at 850 ms.
+
+It happens only on the change, never on first paint. With reduced motion, the part simply changes. Packets also no longer flow on the tour's last step, where the point is that nobody loaded yesterday's file.
+Checked in the intake launch: picking BigQuery Data Transfer Service draws one `rect.draw` (0.6 s), which clears after the draw. Tests 137 pass.
