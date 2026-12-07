@@ -4,7 +4,7 @@ Each loop fixes the weakest dimension, runs the tests, builds, plays it in the b
 
 Rubric dimensions (1 to 10): exam coverage, exam depth, zero knowledge onboarding, show don't tell, story, game feel, accessibility, fairness of the launch, copy voice, correctness of facts.
 
-Playtest artifact: published from `dist/pmle/` as "Tycho ML engineer playtest". Slug: (set at first publish).
+Playtest artifact: published from `dist/pmle/` (Firebase bundle left out; sign in cannot work in the artifact sandbox) as "Tycho ML engineer playtest". Slug: 218b66cc-38fd-4eaf-b9c1-08598d718d45, https://claude.ai/artifact/59FSK5pNBWiXyGtwerw78x.
 
 ## Loop 0: design round and first build
 - Council and design doc (`docs/design.md`): Kepler, thirteen weeks, six models; the turn at the end of unit 3; two numbers that should agree.
@@ -22,3 +22,4 @@ Playtest artifact: published from `dist/pmle/` as "Tycho ML engineer playtest". 
 - Header fits a 375 px phone (it was 484 px wide with the sign in button).
 - Played in the frozen preview: tour (guess, slider to 6 of 8, the machine's 54 to 9.7 percent, the trap 7 of 8 against 3 of 8, the memo), then level 1 Try it, reveal and clue.
 - Two facts to watch: Vertex Explainable AI is deprecated (shutdown 2027-03-16); optimized online serving sunsets 2027-02-17.
+- Live at https://foldmyjeans.github.io/tycho/pmle/ (deploy green). Playtest artifact published, version 1796651975-76ba.
