@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { course } from '../content/course';
+import { fresh, finishLevel, finishMock, type GameState } from './game';
+import { MOCK_PACE_MIN, MOCK_SIZE, mockOpen, mockPaper, mockResult, quotas } from './mock';
+import { levelsOf } from './course';
+import { parseSave } from './store';
+import { progressScore } from './progress';
+
+const now = new Date('2026-12-07T10:00:00');
+const ALL = ['lowcode', 'data', 'train', 'serve', 'pipeline', 'monitor'];
+
+function learnedAll(): GameState {
+  return levelsOf(course).reduce((s, l) => finishLevel(s, now, l.id, l.idea.id, true, 3, 3, 6), fresh());
+}
+
+describe('practice check', () => {
+  it('splits questions by the exam weights', () => {
+    expect(quotas(MOCK_SIZE, ALL)).toEqual({ lowcode: 2, data: 2, train: 3, serve: 3, pipeline: 3, monitor: 2 });
+    expect(Object.values(quotas(MOCK_SIZE, ['lowcode', 'monitor'])).reduce((a, b) => a + b, 0)).toBe(MOCK_SIZE);
+  });
+  it('paces like the exam: two hours for 50 to 60 questions', () => {
+    expect(MOCK_PACE_MIN).toBeGreaterThanOrEqual(120 / 60);
+    expect(MOCK_PACE_MIN).toBeLessThanOrEqual(120 / 50);
+  });
+  it('opens only after a few ideas are learned', () => {
+    expect(mockOpen(fresh(), course)).toBe(false);
+    expect(mockOpen(learnedAll(), course)).toBe(true);
+  });
+  it('draws a full, mixed paper in exam proportions with no repeated case', () => {
+    const paper = mockPaper(learnedAll(), course, 7);
+    expect(paper).toHaveLength(MOCK_SIZE);
+    expect(new Set(paper.map(q => q.variant.id)).size).toBe(MOCK_SIZE);
+    const count = (id: string) => paper.filter(q => q.unitId === id).length;
+    expect(ALL.map(count)).toEqual([2, 2, 3, 3, 3, 2]);
+    // Interleaved, not section by section.
+    expect(paper.slice(0, 3).every(q => q.unitId === paper[0].unitId)).toBe(false);
+    // Repeatable from its seed.
+    expect(mockPaper(learnedAll(), course, 7).map(q => q.variant.id)).toEqual(paper.map(q => q.variant.id));
+  });
+  it('draws only from learned ideas, spreading one section across its ideas', () => {
+    const ls = course.units[0].levels.slice(0, 2);
+    const s = ls.reduce((x, l) => finishLevel(x, now, l.id, l.idea.id, true, 3, 3, 6), fresh());
+    const paper = mockPaper(s, course, 1);
+    expect(paper.every(q => ls.some(l => l.id === q.level.id))).toBe(true);
+    const per = ls.map(l => paper.filter(q => q.level.id === l.id).length);
+    // Ideas take turns: each gets half, unless it runs out of cases and the other fills in.
+    ls.forEach((l, k) => expect(per[k]).toBe(Math.min(l.idea.incidents.length, paper.length - Math.min(ls[1 - k].idea.incidents.length, Math.floor(paper.length / 2)))));
+  });
+  it('scores by section, counts a blank as wrong, and never moves the recall schedule', () => {
+    const s = learnedAll();
+    const paper = mockPaper(s, course, 3);
+    const picks = paper.map((q, i) => (i === 0 ? null : q.variant.correct));
+    const r = mockResult(paper, picks, 25, now);
+    expect(r.right).toBe(MOCK_SIZE - 1);
+    expect(Object.values(r.bySection).reduce((a, x) => a + x[1], 0)).toBe(MOCK_SIZE);
+    const after = finishMock(s, now, r);
+    expect(after.mocks).toHaveLength(1);
+    expect(after.memories).toEqual(s.memories);
+    // The cloud copy's score counts real play only: a check neither raises nor lowers it.
+    expect(progressScore(after)).toBe(progressScore(s));
+  });
+  it('asks other cases next time where the section has them', () => {
+    const s = learnedAll();
+    const first = mockPaper(s, course, 3);
+    const after = finishMock(s, now, mockResult(first, first.map(() => null), 25, now));
+    const again = mockPaper(after, course, 4);
+    expect(again.filter(q => first.some(f => f.variant.id === q.variant.id))).toHaveLength(0);
+  });
+  it('keeps at most ten checks', () => {
+    const s = learnedAll();
+    const paper = mockPaper(s, course, 3);
+    let x = s;
+    for (let k = 0; k < 12; k++) x = finishMock(x, now, mockResult(paper, paper.map(() => null), 25, now));
+    expect(x.mocks).toHaveLength(10);
+  });
+  it('loads a save from before checks existed, and keeps checks through a save', () => {
+    const old = JSON.parse(JSON.stringify(fresh()));
+    delete old.mocks;
+    const loaded = parseSave(JSON.stringify(old))!;
+    expect(loaded).not.toBeNull();
+    expect(loaded.mocks).toBeUndefined();
+    expect(mockPaper(loaded, course, 1)).toEqual([]);
+    const s = learnedAll();
+    const paper = mockPaper(s, course, 3);
+    const withMock = finishMock(s, now, mockResult(paper, paper.map(() => null), 25, now));
+    expect(parseSave(JSON.stringify(withMock))!.mocks).toEqual(withMock.mocks);
+  });
+});

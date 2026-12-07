@@ -86,5 +86,11 @@ Units are written from one brief (private notes, `pmle-unit-writer-brief.md`) an
 - Every fact cites a row in the facts table with a URL and a check date; a test fails on stale rows.
 - Every guide objective and bullet maps to a level or incident; a test fails on a gap.
 
+## Record and practice check (ported from the sister ADP game)
+- `#record`: one card per unit, under its guide section and weight (read from `guide` in `src/content/coverage.ts`, so 13, 16, 21, 20, 18 and 13, which sum to 101 as published). Levels, first run right, incidents held, recall now, launch. A section is holding at every level, a launch that passes every check, incidents held 80% of the time and recall at 85%. Next hour points at the heaviest section not holding. Copy as text. Linked from the Path once a level is done.
+- `#mock`: 15 of the game's own incidents from learned ideas, split by the guide weights (largest remainder: 2, 2, 3, 3, 3, 2 with every section reached), interleaved, unseen wording and cases the last check did not ask first. No diagram; a case's table or chart shows. No answers until the end, free to go back. Pace 2 minutes a question (the exam: 50 to 60 questions in 2 hours). Opens at 4 learned ideas, linked from the Path and the record.
+- The check never moves the recall schedule (`finishMock` leaves memories alone, tested). It adds play minutes and a day played. The last 10 results are kept in the optional `mocks` field, so older saves still load.
+- Both screens say it is practice in a game, counted in one browser, and not an exam score.
+
 ## Sources
 Exam guide transcription and current names: private notes `pmle-exam-guide.md`. Council: `pmle-council-game.md`. Curriculum: `pmle-curriculum.md`. Google's official learning path was read for emphasis and naming only; notes stay private.

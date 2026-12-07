@@ -8,6 +8,7 @@ import { Avatar, cast, type Speaker } from './Cast';
 import { fmtDay } from './Exam';
 import { useMotion } from './motion';
 import type { PacePlan } from '../engine/exam';
+import { mockOpen } from '../engine/mock';
 
 function when(d: Date, now: Date): string {
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -110,6 +111,12 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           <h1 className="h1" ref={h1} tabIndex={-1}>{unit.title}: {unit.subtitle}</h1>
           {unit.clock && <p className="clock">{unit.clock} {course.units.indexOf(unit) >= 3 ? 'Models you can vouch for' : 'Models live'}: <strong>{met} of {conditions}</strong>.</p>}
           <ExamStrip s={s} plan={plan} onPlan={onPlan} onPassed={onPassed} />
+          {s.levelsDone.length > 0 && (
+            <div className="strip">
+              <button type="button" className="linkbtn" onClick={() => onOpen('record')}>Your record by exam section</button>
+              {mockOpen(s, course) && <button type="button" className="linkbtn" onClick={() => onOpen('mock')}>Take a practice check</button>}
+            </div>
+          )}
         </div>
         <div className="row">
           <span className="chip" title="Days in a row you played. Misses are never counted against you.">

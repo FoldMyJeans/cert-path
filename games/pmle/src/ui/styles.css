@@ -344,3 +344,20 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 .loopmap li span:last-child { grid-column: 2; font-size: 14px; line-height: 20px; color: var(--body); }
 .loopnum { grid-row: span 2; width: 32px; height: 32px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 520px) { .loopmap { grid-template-columns: 1fr; } }
+
+/* Record by exam section: plain facts per section. */
+.record-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 15px; line-height: 22px; }
+.record-facts dt { color: var(--muted); }
+.record-facts dd { margin: 0; font-weight: 650; color: var(--ink); }
+/* Practice check: numbered questions to jump between, answered ones filled; section bars on the result. */
+.mock-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.mock-dot { min-width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--card); font-weight: 700; cursor: pointer; color: var(--body); font-variant-numeric: tabular-nums; }
+.mock-dot[data-done] { background: var(--blue-surface); border-color: #C7D7F8; color: var(--blue-text); }
+.mock-dot[aria-current='step'] { border-color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--ink); }
+.mock-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mock-clock b { color: var(--ink); font-size: 18px; }
+.mock-section { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.mock-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.mock-score { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mock-bar { width: 120px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.mock-bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }

@@ -16,6 +16,9 @@ import { Home } from './Home';
 import { OnCallScreen } from './OnCall';
 import { ExamDialog } from './Exam';
 import { Ending } from './Ending';
+import { MockScreen } from './Mock';
+import { RecordScreen } from './Record';
+import { mockOpen } from '../engine/mock';
 import * as O from '../engine/oncall';
 import { newWords } from '../engine/terms';
 
@@ -122,6 +125,11 @@ export function App() {
         onFinish={(n, m) => { update(x => G.finishOnCall(x, clock(), n, m)); go('path'); }}
         onLeave={() => go('path')} />
     );
+  } else if (route === 'mock' && s.onboarded && mockOpen(s, course)) {
+    // The check reads the save and never moves the recall schedule: finishMock keeps memories as they are.
+    screen = <MockScreen s={s} course={course} onFinish={r => update(x => G.finishMock(x, clock(), r))} onLeave={() => go('record')} />;
+  } else if (route === 'record' && s.onboarded) {
+    screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (route === 'path' && s.onboarded) {
     screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now).length} nextDue={O.nextDue(s, now)}
       plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;
@@ -136,7 +144,7 @@ export function App() {
   const weekStarts = [1, 3, 5, 8, 10, 12];
   const curUnit = course.units.findIndex(u => !G.rec(s, u.id).cleared);
   const week = curUnit < 0 ? 13 : weekStarts[curUnit] + (course.units[curUnit].levels.filter(l => s.levelsDone.includes(l.id)).length >= course.units[curUnit].levels.length / 2 ? 1 : 0);
-  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall';
+  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'mock';
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">

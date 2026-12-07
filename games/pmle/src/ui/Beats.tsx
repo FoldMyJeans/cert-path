@@ -14,7 +14,7 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
 }) {
   const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
@@ -61,7 +61,7 @@ export function useRevealStage(key: string, active: boolean) {
   return ref;
 }
 
-function useKeys(map: Record<string, () => void>, on: boolean) {
+export function useKeys(map: Record<string, () => void>, on: boolean) {
   const ref = useRef(map);
   ref.current = map;
   useEffect(() => {

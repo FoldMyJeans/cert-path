@@ -77,3 +77,10 @@ Judges: Opus (learning and exam readiness), Fable (game design, product and visu
 - 30 or so new glossary terms (RMSE, MAE, MAPE, RAG, embedding, vector index, Vector Search, function calling, ADK, agent, transfer learning, data augmentation, cross validation, tf.Transform, RunInference, Bigtable, temperature, system instruction and more). Pub/Sub is now named at serve-1, its first use.
 - Loop 6 review wording: unit 2's weather feed no longer says "forecast" (that word is the glossary's time series sense); ROC AUC is "the chance a random yes row scores above a random no row"; an A/B test gives set shares, not even ones.
 - Loop 7 review: lane names split at the most even break; Improve focuses the active part.
+
+## Loop 9: practice check and record by exam section
+- Ported from the sister ADP game by a subagent, adapted to PMLE's six sections (weights read from the guide map: 13, 16, 21, 20, 18, 13).
+- `#record`: a card per section with levels, first run right, incidents held, recall now and the launch; "Next hour" points at the heaviest open section not holding yet (ADP pointed at locked units; tested).
+- `#mock`: 15 of the game's own incidents from learned ideas, split by exam weight, interleaved, unseen wording first, no answers until the end, a 2 minute a question pace clock that never stops anyone. It never moves the recall schedule (tested). Opens once 4 ideas are learned. Last 10 results kept in an optional field, so older saves and cloud saves still load.
+- Both say plainly: practice in a game, counted in one browser, not an exam score.
+- "Ninety-nine percent" level title lost its hyphen.

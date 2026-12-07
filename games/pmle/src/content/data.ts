@@ -739,7 +739,7 @@ const peaks: Record<string, Level['peak']> = {
 };
 
 const levels: Level[] = [
-  { id: 'data-1', title: 'Ninety-nine percent', hook: '99 of 100 late parcels caught on held back rows. Live, 58. Which of those two numbers did the notebook earn?', hookBy: 'quality', symptom: 'A notebook that scores 99 and fails live', idea: leakage, peak: peaks['data-1'],
+  { id: 'data-1', title: 'Ninety nine percent', hook: '99 of 100 late parcels caught on held back rows. Live, 58. Which of those two numbers did the notebook earn?', hookBy: 'quality', symptom: 'A notebook that scores 99 and fails live', idea: leakage, peak: peaks['data-1'],
     after: { by: 'quality', text: 'The late model reads only what dispatch knows at 8 am. Held back 81, live 79. I would still like a test on weeks it never saw.' } },
   { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', symptom: 'Held back 84, live 71', idea: timeSplit, peak: peaks['data-2'],
     after: { by: 'quality', text: 'October said 79 and November said 78. I would like December before I sign, and I will sign.' } },
