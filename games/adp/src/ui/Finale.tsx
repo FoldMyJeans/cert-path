@@ -111,7 +111,7 @@ export function FinaleScreen({ shift, places, freshOf, onAnswer, onFinish, onLea
             <Route stops={stops} built={places.length} label="The route, and City Hall" hall={line >= 3 ? (out === 'probation' ? 'probation' : 'renewed') : undefined} />
           </div>
           <div className="card stack">
-            <Speech who="ines" text={hearing[0]} more={hearing.slice(1, line + 1)} />
+            <Speech who="ines" bust mood={line >= 3 ? (out === 'probation' ? 'worried' : 'pleased') : 'calm'} text={hearing[0]} more={hearing.slice(1, line + 1)} />
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setLine(line + 1); if (line < 3) announce(hearing[line + 1]); }}>{line < 3 ? 'Next' : 'Leave City Hall'}</button>
           </div>
         </div>
@@ -136,10 +136,10 @@ export function FinaleScreen({ shift, places, freshOf, onAnswer, onFinish, onLea
               <Artefacts art={[tile('Bikes on the street', '940', { tone: 'good', sub: '40 more than week 1', fresh: 'Monday 5:00' })]} />
             </div>
             <div className="card stack">
-              <Speech who="gus" text="Vans left at 5:00. The board told them where to go before I did." />
-              <Speech who="bea" text="What we did not spend on bigger machines bought 40 bikes. They are on the east side." />
-              <Speech who="kofi" text="Nobody outside Tycho can see a rider's name. I checked. Twice." />
-              <Speech who="nell" text={out === 'probation' ? `Six months. Fix ${short.join(' and ')} first, then the city gets its three years.` : 'Four places, and I can run every one of them myself. Count them. That is the job.'} />
+              <Speech who="gus" mood={out === 'probation' ? 'calm' : 'pleased'} text="Vans left at 5:00. The board told them where to go before I did." />
+              <Speech who="bea" mood={out === 'probation' ? 'calm' : 'pleased'} text="What we did not spend on bigger machines bought 40 bikes. They are on the east side." />
+              <Speech who="kofi" mood={out === 'probation' ? 'calm' : 'pleased'} text="Nobody outside Tycho can see a rider's name. I checked. Twice." />
+              <Speech who="nell" bust mood={out === 'probation' ? 'worried' : 'pleased'} text={out === 'probation' ? `Six months. Fix ${short.join(' and ')} first, then the city gets its three years.` : 'Four places, and I can run every one of them myself. Count them. That is the job.'} />
               <div className="panel panel-good"><b>{out === 'probation' ? 'The story waits on your fix. The exam does not.' : 'The game is done. The exam is next.'}</b>On call keeps every idea you built coming back just before you would forget it. Set an exam date on the path and it plans the rest.</div>
               <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish(held)}>Back to the route</button>
             </div>

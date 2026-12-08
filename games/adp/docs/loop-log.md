@@ -4,10 +4,10 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
-## Next three loops (paused 2026-12-07 after loop 46, at Reza's word)
-1. Judging round 2: rerun from the start. Both judges were stopped before writing a report. The brief is judging-adp/round2-brief.md in the session notes. Rebuild dist first (`npm run build:adp`) and serve it on the frozen preview, port 5183.
-2. Loop 47, cast: the shared cartoon cast is merged (c69776a). Swap the people in Avatar (ui/Cast.tsx) for `<Portrait spec={CASTS.adp[who]} />`, keep the depot icon, set animate off when Motion is Reduced, use the bust on story and launch-check screens, and tie mood to launch checks (worried on fail, pleased on pass, text and icons stay).
-3. Loop 48: the client libraries case for intake level 3. The draft is client-lib-draft.md in the session scratchpad; it adds fact A35 and the term 'client library', with labels already short enough for the option-length test.
+## Next three loops (2026-12-08, resumed: bring ADP to the PMLE game's level)
+1. Judging round 2 on the loop 48 build, both judges, with the PMLE style brief (judging-adp/round2-brief.md), adding 11, exam readiness.
+2. Loop 49: exam length cases, as PMLE has them: `exam: true`, 60 to 120 words, two or more constraints, three or four options, asked first in the practice check, with a content gate. About one per idea first.
+3. Loop 50: round 2's weakest dimension.
 
 All round 0 findings are in `docs/backlog.md`.
 
@@ -246,6 +246,12 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
+
+### Loop 48: a client library case (2026-12-08)
+Coverage: the exam guide names client libraries among the ways to move data in, and no case asked when a program, not a person, should write to Cloud Storage. Name the destination (intake-3) gains 'move-app': the rider app makes a receipt as each ride ends and must put it in the private bucket with nobody typing. Right: the Cloud Storage client library. Wrong: gcloud storage cp typed each evening (someone must type, receipts wait), Storage Transfer Service hourly (it moves between storage systems on a schedule; late, and needs a source it can read). Fact A35 (Cloud Client Libraries, the Python upload call), checked today against both Google pages by a fact check agent. Term 'client library' added at intake-3. Reviewer: the first ask ("What does the app's code use?") and the label "in the app" pointed at each other; the ask is now "What gets each receipt there?" and the label is "The Cloud Storage client library". Tests 178 pass.
+
+### Loop 47: the cartoon cast, with moods tied to play (2026-12-08)
+The shared cast kit (merged in c69776a) replaces the flat busts. `Avatar` (ui/Cast.tsx) draws Ines, Gus, Nell, Bea and Kofi with `Portrait` from shared/cast and keeps the night log icon; animation stops when Motion is Reduced. Moods: on a launch each check's face is worried when it fails and pleased when it passes (calm before the result, and for Bea when cost is not scored), the same rule as the check mark. Change orders: worried while open, pleased once all checks pass. Busts on the story moments: Nell's first line in the tour, Ines at City Hall (pleased or worried with the outcome), Nell on Monday. Text and check marks still carry every result. Layout check (layout-check.js) on 13 routes at 375, 1024 and 1440: nothing sticks out. Reviewer (Sonnet): no hook or logic bugs; Monday faces were pleased on probation (now calm) and the path face ignored a met change order (fixed).
 
 ### Loop 46: a practice check shaped like the exam
 

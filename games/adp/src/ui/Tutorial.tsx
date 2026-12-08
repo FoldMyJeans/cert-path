@@ -287,11 +287,11 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
         <div className="card stack">
           {step === 'count' && (
             <>
-              <Speech who="nell" text="Morning. I am Nell. I run Tycho Bikes, and until today I also ran the numbers. The city asked one question: how many rides did we have last month?" />
+              <Speech who="nell" bust text="Morning. I am Nell. I run Tycho Bikes, and until today I also ran the numbers. The city asked one question: how many rides did we have last month?" />
               {told < 3
                 ? <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => { setTold(3); announce('Gus says 41,200. Bea says 38,950. The app says 44,010.'); }}>Ask the team</button>
                 : <>
-                  <Speech who="nell" text="Same month. Same bikes. Before you say who is right, look at what they counted. The city's contract is up in 12 weeks." />
+                  <Speech who="nell" mood="worried" text="Same month. Same bikes. Before you say who is right, look at what they counted. The city's contract is up in 12 weeks." />
                   <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Look at the rides</button>
                 </>}
             </>
@@ -353,7 +353,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               {fix === 'blank' && <div className="panel panel-good"><b>Left blank: {blankAvg} minutes</b>Blank means we do not know. The average skips it. {firstFix === 'zero' ? 'You tried 0 first. ' : ''}{`On these rows a 0 would say ${zeroAvg}, and nobody rides for 0 minutes.`}</div>}
               {cleaned && (
                 <>
-                  <Speech who="ines" text="For the record, that is a count I would stand behind. Every ride once. Unknowns left unknown." />
+                  <Speech who="ines" mood="pleased" text="For the record, that is a count I would stand behind. Every ride once. Unknowns left unknown." />
                   <Named terms={[
                     ['Duplicate', 'the same record twice. It makes every count too big.'],
                     ['Null', 'a blank that means "we do not know". Averages skip it. In BigQuery tables it shows as NULL.'],

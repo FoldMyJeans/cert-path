@@ -73,4 +73,6 @@ export const factsIntake: FactRow[] = [
     source: 'https://docs.cloud.google.com/bigquery/docs/loading-data-local', checked },
   { id: 'A34', claim: 'bq load also takes a fully qualified Cloud Storage URI (gs://...) as its source, to load a file from a bucket into a table.',
     source: 'https://docs.cloud.google.com/bigquery/docs/loading-data-cloud-storage-csv', checked },
+  { id: 'A35', claim: 'Cloud Client Libraries are Google\'s recommended way to call Google Cloud APIs from your own code, in languages such as Python, Java, Go and Node.js. The Cloud Storage client library uploads an object from a program (in Python, blob.upload_from_filename).',
+    source: 'https://docs.cloud.google.com/storage/docs/uploading-objects', checked: '2026-12-08' },
 ];

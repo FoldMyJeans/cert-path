@@ -140,7 +140,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
           <span className="kicker">{spec.kicker}</span>
           {change ? (
             <div className="check" style={{ background: 'var(--blue-surface)' }}>
-              <Avatar who={change.by} size={32} />
+              <Avatar who={change.by} size={40} mood="worried" />
               <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
             </div>
           ) : <span className="chip" style={{ alignSelf: 'flex-start' }}>Twist: {spec.twist}</span>}
@@ -150,7 +150,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, change, start }:
               const shown = result && revealed > i;
               return (
                 <div key={c.who} className="check" data-ok={shown && (c.who !== 'bea' || result!.costScored) ? String(result!.marks[i]) : undefined}>
-                  <Avatar who={c.who} size={32} />
+                  <Avatar who={c.who} size={40} mood={shown && (c.who !== 'bea' || result!.costScored) ? (result!.marks[i] ? 'pleased' : 'worried') : 'calm'} />
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>

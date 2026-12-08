@@ -204,7 +204,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
                 return (
                   <button key={c.id} type="button" className="check changeorder" onClick={() => onOpen(`change-${unit.id}-${c.id}`)}
                     aria-label={`Change order from ${cast[c.by].name}: ${c.text} Status: ${status}.`}>
-                    <Avatar who={c.by} size={32} />
+                    <Avatar who={c.by} size={40} mood={cr.bestPassed === total ? 'pleased' : cr.last ? 'worried' : 'calm'} />
                     <span style={{ flex: 1, textAlign: 'left' }}>{c.text}</span>
                     <span className="chip" data-good={cr.par || undefined}>{status}</span>
                   </button>

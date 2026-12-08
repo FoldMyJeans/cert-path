@@ -7,6 +7,7 @@ import { Gloss } from './Gloss';
 import { define, termPattern } from '../content/glossary';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
+import type { Mood } from '../../../../shared/cast/types';
 import { useMotion } from './motion';
 
 const clock = (ms: number) => {
@@ -83,11 +84,11 @@ function useKeys(map: Record<string, () => void>, on: boolean) {
   }, [on]);
 }
 
-export function Speech({ who, text, label, more }: { who: Owner | 'depot'; text: string; label?: string; /** Further lines from the same speaker, under one header. */ more?: string[] }) {
+export function Speech({ who, text, label, more, mood, bust }: { who: Owner | 'depot'; text: string; label?: string; /** Further lines from the same speaker, under one header. */ more?: string[]; mood?: Mood; /** The larger card, for story moments. */ bust?: boolean }) {
   const c = cast[who];
   return (
-    <div className="speaker">
-      <Avatar who={who} size={52} />
+    <div className="speaker" data-bust={bust || undefined}>
+      <Avatar who={who} size={bust ? 96 : 52} mood={mood} variant={bust ? 'bust' : 'badge'} />
       <div className="stack" style={{ gap: 8 }}>
         <div className="who">{label ?? (who === 'depot' ? 'Night log' : `${c.name}, ${c.role}`)}</div>
         <p className="bubble"><Gloss text={text} /></p>

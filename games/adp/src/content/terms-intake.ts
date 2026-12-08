@@ -30,6 +30,7 @@ export const termsIntake: Record<string, [string, string]> = {
   'command line': ['Typing a command in a terminal instead of clicking through a web page.', 'intake-3'],
   'gcloud storage cp': ['A command that copies files to or from a Cloud Storage bucket.', 'intake-3'],
   'bq load': ['A command that loads a file, from your computer or a bucket, into a BigQuery table.', 'intake-3'],
+  'client library': ['Code Google publishes so your own program can call a Google Cloud service in its own language, such as Python.', 'intake-3'],
   // intake-4
   'Dataflow': ['Google\'s service that runs data jobs with code: read, reshape, write, on a stream or a batch.', 'intake-4'],
   'ETL': ['Extract, transform, load: clean the data before it reaches the warehouse.', 'intake-4'],
