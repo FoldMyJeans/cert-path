@@ -8,6 +8,7 @@ import { Avatar, cast, type Speaker } from './Cast';
 import { fmtDay } from './Exam';
 import { useMotion } from './motion';
 import type { PacePlan } from '../engine/exam';
+import { SHIFT } from '../engine/oncall';
 import { mockOpen } from '../engine/mock';
 
 function when(d: Date, now: Date): string {
@@ -158,7 +159,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
                 <span className="pager" aria-hidden="true" />
                 <div>
-                  <div className="t">{plan.status === 'final' ? 'Final review' : 'On call'}: {oncall} incident{oncall === 1 ? '' : 's'} waiting</div>
+                  <div className="t">{plan.status === 'final' ? 'Final review' : 'On call'}: {oncall > SHIFT ? `${SHIFT} incidents this shift, ${oncall} due in all` : `${oncall} incident${oncall === 1 ? '' : 's'} waiting`}</div>
                   <div className="s">{plan.status === 'final' ? 'Every idea once before the exam, weakest last.' : 'Ideas you built, back just before you would forget them.'}</div>
                 </div>
               </div>

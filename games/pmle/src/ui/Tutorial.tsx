@@ -29,12 +29,13 @@ function Line({ rows, cut, zones, guessOf, label }: { rows: Parcel[]; cut?: numb
         <text x={X(cut) + 6} y={26} fontSize={13} fontWeight={800} fill="#B3261E">late past here</text>
       </>}
       {rows.map((p, i, all) => {
-        // Two rows of dots; a parcel goes to the other row when its own would touch the one before it.
-        const rowOf = (j: number): number => {
-          const want = j % 2;
-          return all.slice(0, j).some((q, k) => rowOf(k) === want && Math.abs(X(q.km) - X(all[j].km)) < 22) ? 1 - want : want;
-        };
-        const y = 82 - rowOf(i) * 26;
+        // Up to three rows of dots; a parcel takes the first row where neither it nor a dashed ring around it touches another.
+        const row: number[] = [];
+        for (let j = 0; j <= i; j++) {
+          const free = (r: number) => !all.slice(0, j).some((q, k) => row[k] === r && Math.abs(X(q.km) - X(all[j].km)) < 32);
+          row[j] = [j % 2, 1 - (j % 2), 2].find(free) ?? j % 2;
+        }
+        const y = 84 - row[i] * 31;
         const wrong = guessOf ? guessOf(p) !== p.late : false;
         const c = p.late ? '#B3261E' : '#17733A';
         return (

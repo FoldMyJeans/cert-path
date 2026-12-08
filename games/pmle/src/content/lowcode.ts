@@ -35,6 +35,7 @@ const modelType: Idea = {
   id: 'model-type',
   idea: 'The shape of the answer picks the model. Yes or no for each row is classification; a number is regression, or forecasting when it runs over time; no answer column at all is clustering.',
   nearMiss: 'The shape of the answer picks the model. Yes or no for each row is regression; a number is classification, or forecasting when it runs over time; no answer column at all is clustering.',
+  nearMissAlt: 'The size of the table picks the model. Under a million rows is classification; more is regression, or forecasting when it runs over time; no answer column at all is clustering.',
   runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
   facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A52', 'A27'],
   part: 'A returns model in BigQuery ML: classification, trained on two years of orders',
@@ -63,7 +64,7 @@ const modelType: Idea = {
   incidents: [
     { id: 'model-type-coats', from: 'job', report: 'Asked: how many winter coats will Market sell each day for the next 8 weeks? Three years of daily sales sit in BigQuery, with every holiday in them.',
       ask: 'Which model does Market build?',
-      before: only([curve('coats sold per day, 3 years', 'month', 'coats', [{ name: 'sold', pts: [40, 35, 30, 60, 210, 380, 45, 38, 33, 64, 230, 410] }], 'Coat sales peak every winter and drop every spring.')]),
+      before: only([curve('coats sold per day, 3 years', 'quarter', 'coats', [{ name: 'sold', pts: [40, 35, 60, 380, 42, 36, 64, 400, 45, 38, 66, 410] }], 'Coat sales peak every winter and drop every spring.')]),
       options: [
         { id: 'forecast', label: 'ARIMA_PLUS on the daily sales, with holidays for the region', consequence: 'It learns the winter rise and the holiday spikes from the series itself. 8 weeks of daily numbers, each with a range.', sim: only([curve('coats, next 8 weeks', 'week', 'coats a day', [{ name: 'forecast', pts: [220, 260, 310, 380, 410, 300, 120, 60], tone: 'good', dashed: true }], 'The forecast rises to a peak in week 5 and falls.')]) },
         { id: 'regress', label: 'Linear regression on day of year, price and a holiday flag', consequence: 'One weight per column, so the winter rise comes out as a straight slope. It misses the peak week by 150 coats a day.', sim: only([bill('Peak week miss', '150 coats a day', 'bad')]) },

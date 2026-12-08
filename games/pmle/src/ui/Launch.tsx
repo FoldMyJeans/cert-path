@@ -9,7 +9,7 @@ import { ShareDialog } from './Share';
 import { Speech } from './Beats';
 
 /** reveal: par is found, so every dot may name its parts. Before that only the player's own dot does, so the chart never hands over par. */
-function Chart({ spec, mine, reveal }: { spec: LaunchSpec; mine: Picks; reveal: boolean }) {
+function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Picks; reveal: boolean; labelsOnly?: boolean }) {
   const sp = useMemo(() => space(spec), [spec]);
   const lanes = spec.lanes;
   const W = 680, H = 300, L = 150, R = 28, T = 30, B = 34;
@@ -32,6 +32,13 @@ function Chart({ spec, mine, reveal }: { spec: LaunchSpec; mine: Picks; reveal: 
       return { d, cx, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
     });
   const me = dots.find(d => d.mine);
+  const names = lanes.map((l, i) => (
+    <text key={l.id} x={L - 10} y={T + i * lh + lh / 2 + 4 - (twoLines(l.label).length - 1) * 8} textAnchor="end" fontSize={13} fontWeight={650} fill="#3C4350">
+      {twoLines(l.label).map((t, j) => <tspan key={j} x={L - 10} dy={j ? 16 : 0}>{t}</tspan>)}
+    </text>
+  ));
+  // On a phone the chart scrolls sideways; this copy of the row names stays pinned over its left edge.
+  if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true"><rect y={T - 2} width={L} height={H - T + 2} fill="#FFFFFF" />{names}</svg>;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="group"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
@@ -39,9 +46,7 @@ function Chart({ spec, mine, reveal }: { spec: LaunchSpec; mine: Picks; reveal: 
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
           {/* Lane names wrap to two lines inside the gutter, so none is clipped at any width. */}
-          <text x={L - 10} y={T + i * lh + lh / 2 + 4 - (twoLines(l.label).length - 1) * 8} textAnchor="end" fontSize={13} fontWeight={650} fill="#3C4350">
-            {twoLines(l.label).map((t, j) => <tspan key={j} x={L - 10} dy={j ? 16 : 0}>{t}</tspan>)}
-          </text>
+          {names[i]}
         </g>
       ))}
       {ticks(maxBill).map(v => (
@@ -55,7 +60,7 @@ function Chart({ spec, mine, reveal }: { spec: LaunchSpec; mine: Picks; reveal: 
         return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" tabIndex={0} role="img" aria-label={text} className="dotfocus">{tip}</circle>
           // Shape, not only colour: passing designs are solid, working ones hollow, broken ones small.
           : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2}>{tip}</circle>
-          : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#9AA1AC">{tip}</circle>;
+          : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#868D99">{tip}</circle>;
       })}
       <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T - 4} y2={H - B} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
       {/* The budget label sits above the lanes, clear of every dot. */}
@@ -125,6 +130,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     el?.focus();
   }, [focusTo]);
   const resRef = useRef<HTMLParagraphElement>(null);
+  const diagRef = useRef<HTMLDivElement>(null);
 
   const pick = (id: string) => {
     if (result) { setPrev(result); setResult(null); }
@@ -143,6 +149,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     const r = onLaunch(normalise(spec, picks));
     setResult(r);
     setRevealed(0);
+    // The build is the reward: bring the diagram into view before it plays, so a phone does not watch the options list.
+    setTimeout(() => diagRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }), 0);
     // Only scored checks can be missed: a check that does not apply to this design is not a miss.
     const missed = r.checks.filter(c => c.scored && !c.ok).map(c => cast[c.owner].name);
     const unscored = r.checks.filter(c => !c.scored).map(c => cast[c.owner].name);
@@ -207,10 +215,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>
-                    {shown && <div className="why" style={{ animation: 'fade 250ms both' }}>{r!.why}</div>}
+                    {shown && <div className="why" style={{ animation: 'fade 250ms both' }}>{!r!.scored && <strong>Not scored. </strong>}{r!.why}</div>}
                     {!result && prev?.checks[i] && <div className="why lastwhy"><strong>Last launch, {prev.checks[i].scored ? (prev.checks[i].ok ? 'passed' : 'missed') : 'not scored'}:</strong> {prev.checks[i].why}</div>}
                   </div>
-                  {shown && (r!.scored ? <Check ok={r!.ok} /> : <span className="small" style={{ fontWeight: 650 }}>Not scored</span>)}
+                  {shown && r!.scored && <Check ok={r!.ok} />}
                 </div>
               );
             })}
@@ -220,7 +228,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
         <div className={result ? 'stack' : 'stack launchsplit'}>
           {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
-          <div className={result ? undefined : 'launchpin'}>
+          <div ref={diagRef} className={result ? undefined : 'launchpin'} style={{ scrollMarginTop: 8 }}>
             <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
           </div>
           {result && revealed >= checks.length && (
@@ -268,11 +276,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <details className="designs" open={wideScreen()} onToggle={e => ringInView(e.currentTarget)}>
               <summary className="kicker">Every design that could be built, by {spec.oneOff ? 'first month bill' : 'monthly bill'}</summary>
               <p className="small swipehint">Swipe the chart sideways: designs over the budget sit to the right.</p>
-              <div className="chartscroll"><Chart spec={spec} mine={picks} reveal={record.par || !!result?.par} /></div>
+              <div className="chartwrap">
+                <div className="chartscroll" tabIndex={0} role="region" aria-label="Chart of every design, scrolls sideways"><Chart spec={spec} mine={picks} reveal={record.par || !!result?.par} /></div>
+                <Chart spec={spec} mine={picks} reveal={false} labelsOnly />
+              </div>
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes every check <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
                 <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget{ownersOf(spec).includes('risk') ? ` or fails ${cast.risk.name}'s check` : ''}</span>
-                <span><Dot c="#9AA1AC" /> late or broken</span>
+                <span><Dot c="#868D99" /> late or broken</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
               </details>

@@ -75,7 +75,8 @@ function Curve({ a }: { a: CurveArt }) {
         <text x={L - 4} y={H - B} textAnchor="end" fontSize={12} fill="#5A6270">{fmt(lo)}</text>
         {a.target && <>
           <line x1={L} x2={W - R} y1={y(a.target.y)} y2={y(a.target.y)} stroke="#9D2E6B" strokeDasharray="4 4" />
-          <text x={W - R} y={y(a.target.y) - 4} textAnchor="end" fontSize={12} fontWeight={700} fill="#9D2E6B">{a.target.label}</text>
+          {/* The target label sits at the right end, or at the left under its line when a mark line runs through the right end. */}
+          <text x={a.mark && x(a.mark.at) > W - R - 90 ? L + 4 : W - R} y={a.mark && x(a.mark.at) > W - R - 90 ? y(a.target.y) + 14 : y(a.target.y) - 4} textAnchor={a.mark && x(a.mark.at) > W - R - 90 ? 'start' : 'end'} fontSize={12} fontWeight={700} fill="#9D2E6B">{a.target.label}</text>
         </>}
         {a.mark && <>
           <line x1={x(a.mark.at)} x2={x(a.mark.at)} y1={T} y2={H - B} stroke="#16181D" strokeDasharray="2 3" />
@@ -111,6 +112,9 @@ const directed = /(or more|or less|or fewer|or under|or over|at least|at most|un
  */
 export function targetText(t: TilesArt['tiles'][number]): string | undefined {
   const tg = t.target;
+  // One phrasing everywhere: "80 or more" reads "at least 80", "$400 or less" reads "at most $400".
+  const or = tg?.match(/^([\d$][^ ]*(?: [a-zA-Z%]+)?) or (more|less|fewer)$/);
+  if (or) return `${or[2] === 'more' ? 'at least' : 'at most'} ${or[1]}`;
   if (!tg || !/^[\d$]/.test(tg) || directed.test(tg)) return tg;
   if (/^0(\s|$)/.test(tg)) return 'target: none';
   if (/^\d{1,2}(:\d\d)?\s*(am|pm)?$/i.test(tg) && /:|am|pm/i.test(tg)) return `by ${tg}`;
@@ -132,7 +136,9 @@ function Tiles({ a }: { a: TilesArt }) {
           <span className="tile-label">{t.label}</span>
           <span className="tile-value">{t.value}</span>
           {t.target && <span className="tile-target">{targetText(t)}</span>}
-          {t.tone && t.tone !== 'idle' && <span className="sr">{t.tone === 'good' ? 'on target' : t.tone === 'bad' ? 'off target' : 'near the limit'}</span>}
+          {/* A colored tile with no target says in words what its color means, for everyone, not only screen readers. */}
+          {!t.target && (t.tone === 'bad' || t.tone === 'warn') && <span className="tile-target">{t.tone === 'bad' ? 'a problem' : 'near the limit'}</span>}
+          {t.tone && t.tone !== 'idle' && (t.target || t.tone === 'good') && <span className="sr">{t.tone === 'good' ? 'on target' : t.tone === 'bad' ? 'off target' : 'near the limit'}</span>}
         </div>
       ))}
     </div>

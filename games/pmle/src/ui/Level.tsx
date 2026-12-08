@@ -5,6 +5,7 @@ import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
+import { Gloss } from './Gloss';
 import { define, namedFor, termPattern } from '../content/glossary';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
@@ -107,11 +108,12 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
     });
     pool.sort((a, b) => +!taught(a) - +!taught(b));
     // One decoy is this idea's own near miss, a believable wrong version on the same topic; the other is the nearest other idea.
-    const two = [level.idea.nearMiss, ...pool].filter(Boolean).slice(0, 2);
+    const two = [level.idea.nearMiss, level.idea.nearMissAlt, ...pool].filter((x): x is string => !!x).slice(0, 2);
     let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);
     return out;
   }, [unit, level]);
+  const ideaTerms = useMemo(() => [...new Set(ideaChoices.flatMap(t => [...t.matchAll(termPattern)].map(m => m[0].toLowerCase())))], [ideaChoices]);
   // The Google pages this idea was checked against, one link each.
   const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
   const t0 = useRef(Date.now());
@@ -221,6 +223,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                     })}
                     <button type="button" className="opt" disabled={!!match} aria-pressed={picked === -1 ? true : undefined} data-state={picked === -1 ? 'wrong' : undefined} onClick={() => { setPicked(-1); setMatch('no'); }}><span>None of these says what I said</span></button>
                   </div>
+                  {/* A term inside a button cannot be tapped, so the terms of every line are listed once below them. */}
+                  {ideaTerms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={ideaTerms.join(', ')} /></p>}
                 </div>
                 {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{picked !== null && picked >= 0 && ideaChoices[picked] === level.idea.nearMiss && wordDiff(level.idea.idea, level.idea.nearMiss).some(p => p.changed)
                   ? <><Marked parts={wordDiff(level.idea.nearMiss, level.idea.idea)} /> <span style={{ display: 'block', margin: '6px 0' }}>The line you picked changed the marked words: <Marked parts={wordDiff(level.idea.idea, level.idea.nearMiss)} /></span></>

@@ -192,7 +192,7 @@ export function App() {
   } else if (route === 'record' && s.onboarded) {
     screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (route === 'path' && s.onboarded) {
-    screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now).length} nextDue={O.nextDue(s, now)}
+    screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now, Infinity).length} nextDue={O.nextDue(s, now)}
       plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;
   } else {
     // A link to a screen that is not open yet lands here: the address follows, so a reload or a share shows this screen.

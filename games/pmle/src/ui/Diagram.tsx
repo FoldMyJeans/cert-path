@@ -243,8 +243,9 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: Di
           const len = Math.hypot(x2 - x1, y2 - y1) + 20;
           const dur = Math.min(4, Math.max(1.2, len / 120)) / (rush ? 2 : 1);
           const mx = lane !== null && vertical ? lane : (x1 + x2) / 2, my = lane !== null && !vertical ? lane : (y1 + y2) / 2;
-          // A link in a lane runs through a narrow gap between nodes, so its arrowhead sits just before the node it feeds.
-          const ax = lane !== null ? (vertical ? x2 : x2 - 12) : mx, ay = lane !== null ? (vertical ? y2 - 12 : y2) : my;
+          // A link's midpoint can fall in the narrow gap between two side by side nodes, so every arrowhead sits just
+          // before the node it feeds, where the link always runs straight into it.
+          const ax = vertical ? x2 : Math.max(x1 + 6, x2 - 12), ay = vertical ? Math.max(y1 + 6, y2 - 12) : y2;
           return (
             <g key={`${e.from}-${e.to}`} className={built.has(e.to) || built.has(e.from) ? 'edge build' : 'edge'}>
               <path id={id} className="line" pathLength={idle ? undefined : 100} d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />

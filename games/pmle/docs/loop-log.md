@@ -262,3 +262,19 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Reports say a table is "shown here", not "below", since it sits above or beside the text; the practice review still drops those sentences.
 - Idea check decoys prefer ideas already met and push last any that name a term a later level teaches.
 - decision tree(s), quantize and quantized are tappable terms. The tour's two 12 km parcels sit in different rows.
+
+## Loop 27
+- Round 13 Opus: 9 9 9 9 9 9 8 9 9 9, exam readiness 9 (copy 8).
+- The first idea check (lowcode-1) has its own second near miss, so no decoy borrows a later idea's words; the idea check lists its terms once below the lines, since a term inside a button cannot be tapped.
+- The loan monitoring review no longer says the training data decides nothing: skew needs it to compare against; only how many years it covers decides nothing.
+- The Care change order's skew pass says nurses label a sample of voicemails by hand that week, so the retrain does not wait for the late labels.
+- A red or amber tile with no target says "a problem" or "near the limit" on screen, not only to screen readers.
+- Round 13 Fable: 8 9 9 9 9 8 9 9 9 9 (motion 8, visual 8).
+- On Launch the diagram scrolls into view first, so the build plays on screen on a phone and at 1440; the result comes up after.
+- Every forward link's arrowhead in reduced motion sits just above or before the node it feeds, so none lands in the gap between two side by side nodes.
+- Practice check tables wrap at word ends, not inside words.
+- On a phone the chart of every design keeps its row names pinned at its left while it scrolls; the scroller is a focusable region. Late or broken dots are darker (3.3 to 1).
+- The path card says "8 incidents this shift, 16 due in all" when more than a shift is due.
+- The practice review says a folded table is "in the case notes"; "bucketized" is a term; tile targets read "at least" and "at most" everywhere; the coats chart shows three winters over 12 quarters.
+- A chart's target label moves to the left, under its line, when a mark runs through the right end. Check and cross icons keep their size. "Not scored" sits in the check's text, so the brief column stays readable at 1024. Tour dots use a third row so wrong rings never touch.
+- The ending already shows the best design; Fable's red ending came from a jump save with bestPassed 4 and no best design, which play cannot reach.

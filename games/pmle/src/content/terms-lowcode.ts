@@ -15,6 +15,7 @@ export const termsLowcode: Record<string, [string, string]> = {
   'TRANSFORM clause': ['The part of a BigQuery ML CREATE MODEL that holds feature steps, so the model repeats them on every new row.', 'lowcode-3'],
   'one hot encoding': ['Turning a category column into one yes or no column per value.', 'lowcode-3'],
   'bucketize': ['Cut a number into bands, like price under 20, 20 to 50, and over 50.', 'lowcode-3'],
+  'bucketized': ['Cut into bands: a number turned into a few ranges, like price under 20, 20 to 50, and over 50.', 'lowcode-3'],
   'feature importance': ['How much each feature column helped the model\'s answers.', 'lowcode-3'],
   'Agent Platform': ['Google Cloud\'s platform for training, serving and watching models and agents. It used to be called Vertex AI.', 'lowcode-4'],
   'AutoML': ['Agent Platform trains a model on your labeled examples for you. No model code.', 'lowcode-4'],

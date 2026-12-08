@@ -204,6 +204,10 @@ svg[data-still] .node { transition: none; }
 /* The results chart keeps readable labels on phones and scrolls sideways instead of shrinking. */
 .chartscroll { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; }
 .chartscroll > svg { min-width: 600px; }
+.chartwrap { position: relative; }
+.chartnames { display: none; }
+/* Below 640px the chart is drawn 600px wide and scrolls; the row names (150 of its 680 units) stay pinned at its left. */
+@media (max-width: 640px) { .chartnames { display: block; position: absolute; left: 0; top: 0; width: calc(600px * 150 / 680); height: auto; pointer-events: none; } }
 
 /* Dialog */
 dialog { border: 0; border-radius: 24px; padding: 0; max-width: min(640px, calc(100vw - 32px)); width: 100%; box-shadow: 0 20px 60px rgba(22, 24, 29, 0.25); }
@@ -440,7 +444,7 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 .stilltab[aria-selected='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
 
 /* Practice check: wide tables wrap their cells so the case fits without a scrollbar; the review uses the width. */
-.mock-case .art-table th, .mock-case .art-table td { white-space: normal; overflow-wrap: anywhere; }
+.mock-case .art-table th, .mock-case .art-table td { white-space: normal; overflow-wrap: break-word; }
 .mock-case .art-table td.num { white-space: nowrap; overflow-wrap: normal; }
 .mock-misses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
 /* A wrong pick in the brief shows a cross, as the result list does. */

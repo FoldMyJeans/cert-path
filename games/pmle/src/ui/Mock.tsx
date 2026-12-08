@@ -18,6 +18,8 @@ const mmss = (ms: number) => {
 // The review shows no artefacts, so a sentence that points at them ("the log is shown here", "the rule below") goes;
 // "drops below 0.82" stays.
 const pointsBelow = /\b(?:are|is|sit|sits|shown|listed|quoted|follow|follows|rule|note|table|log|chart|curves?|results|statement|query|output|columns|config|card|trace|sample|numbers|plan|message|data|run|runs|files?)\s+below\b|\bbelow\s+(?:are|is)\b|\bbelow[.:]?$|\b(?:shown|quoted) here\b/i;
+// When the case's tables are folded under the text, "shown here" points at the fold instead.
+const toNotes = (text: string) => text.replace(/\b(?:is|are) (?:shown|quoted) here\b/g, m => `${m.split(' ')[0]} in the case notes`).replace(/\b(?:shown|quoted) here\b/g, 'in the case notes');
 const withoutBelow = (text: string) => text.split(/(?<=[.!?])\s+/).filter(x => !pointsBelow.test(x.trim())).join(' ');
 const mins = (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
 
@@ -194,7 +196,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
                 return (
                   <li key={m.variant.id} className="card stack" style={{ gap: 6 }}>
                     <span className="small">{SECTIONS[m.unitId].name} · {m.level.title}</span>
-                    <span><Gloss text={m.variant.before.art?.length ? m.variant.report : withoutBelow(m.variant.report)} /> <strong><Gloss text={m.variant.ask} /></strong></span>
+                    <span><Gloss text={m.variant.before.art?.length ? toNotes(m.variant.report) : withoutBelow(m.variant.report)} /> <strong><Gloss text={m.variant.ask} /></strong></span>
                     {/* The fix often turns on a number in the case's tables, so they stay one tap away. */}
                     {m.variant.before.art?.length ? (
                       <details className="mock-case">
