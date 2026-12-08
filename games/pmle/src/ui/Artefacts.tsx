@@ -3,7 +3,7 @@ import { Gloss } from './Gloss';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 // What an ML engineer reads besides the system diagram: a few rows, a training curve, the numbers that matter,
-// two distributions, a confusion grid. Each one is real markup or a labelled chart, so a screen reader gets it all.
+// two distributions, a confusion grid. Each one is real markup or a labeled chart, so a screen reader gets it all.
 
 const stroke: Record<Tone, string> = { good: '#22915A', bad: '#E0483B', warn: '#B7860B', idle: '#767C85' };
 const text: Record<Tone, string> = { good: '#17733A', bad: '#B3261E', warn: '#6B4A00', idle: '#5A6270' };

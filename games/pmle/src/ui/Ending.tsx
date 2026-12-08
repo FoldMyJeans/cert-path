@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Course, Owner } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { rec } from '../engine/game';
-import { normalise, ownersOf, works } from '../engine/launch';
+import { normalize, ownersOf, works } from '../engine/launch';
 import { story, costEnding } from '../content/story';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
@@ -22,7 +22,7 @@ export function Ending({ s, course, due, onShift, onPath }: { s: GameState; cour
   const built = course.units.map(u => {
     const r = rec(s, u.id);
     const p = r.best ?? r.last;
-    return p ? { u, r, sim: u.launch.sim(normalise(u.launch, p), u.launch.judge(normalise(u.launch, p))) } : null;
+    return p ? { u, r, sim: u.launch.sim(normalize(u.launch, p), u.launch.judge(normalize(u.launch, p))) } : null;
   }).filter(x => x !== null);
   const last = built[built.length - 1];
 
@@ -34,7 +34,7 @@ export function Ending({ s, course, due, onShift, onPath }: { s: GameState; cour
       </div>
       <div className="play">
         <div className="stage">
-          {last && <Diagram sim={last.sim} rush label={`Tycho Care, live on the design you launched. ${last.u.launch.outcome(last.u.launch.judge(normalise(last.u.launch, last.r.best ?? last.r.last!)))}`} />}
+          {last && <Diagram sim={last.sim} rush label={`Tycho Care, live on the design you launched. ${last.u.launch.outcome(last.u.launch.judge(normalize(last.u.launch, last.r.best ?? last.r.last!)))}`} />}
         </div>
         <div className="card stack signoff" aria-label="Sign off">
           <span className="kicker">Sign off</span>
@@ -82,7 +82,7 @@ const COLS: Owner[] = ['job', 'quality', 'speed', 'cost', 'risk'];
 function QuarterGrid({ s, course }: { s: GameState; course: Course }) {
   const rows = course.units.map(u => {
     const r = rec(s, u.id);
-    const judge = (p: typeof r.first) => (p ? u.launch.judge(normalise(u.launch, p)) : null);
+    const judge = (p: typeof r.first) => (p ? u.launch.judge(normalize(u.launch, p)) : null);
     return { u, owners: ownersOf(u.launch), first: judge(r.first), now: judge(r.best ?? r.last) };
   });
   if (!rows.some(r => r.first)) return null;

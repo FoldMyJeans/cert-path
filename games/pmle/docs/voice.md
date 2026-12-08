@@ -21,7 +21,8 @@ They are not children. Don't explain what a percentage is, and don't use cute la
 ## House style
 
 - **Numbers:** use digits (20 years, 13 weeks, 6 models). Write 40,000, not 40K. Always use the % sign, never the word "percent". Write chances and cutoffs as percentages (a 41% chance, a 50% cutoff), not decimals like 0.41. A code view may show the raw value in small type next to it.
-- **Units and keys:** a number always carries its unit, and every colour on a chart or table has a key.
+- **Spelling:** US English everywhere: color, center, labeled, normalize, gray, analyze.
+- **Units and keys:** a number always carries its unit, and every color on a chart or table has a key.
 - **Axes:** every chart names both axes in plain words, for example "tries" across and "% of parcels it gets wrong" up.
 - **People:** in the first unit, give the role first and the name in brackets, for example "the research scientist (Mirae)". After that, the name alone is fine. Never mention a team or person before a one-line introduction, and use at most one named person per screen early on.
 - **Google names:** keep exact product and function names (BigQuery ML, ARIMA_PLUS, ML.EVALUATE), because the exam asks for them by name. Put them after the plain task word (Classify, logistic regression) and explain each one where it appears.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
-import { complete, needed, normalise, ownersOf, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import { complete, needed, normalize, ownersOf, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
@@ -29,7 +29,7 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
       stacks.set(key, k + 1);
       const spread = x(d.v.bill) + (under ? -1 : 1) * Math.floor(k / 4) * 11;
       const cx = under ? Math.max(L + 6, Math.min(spread, x(spec.budget) - 6)) : Math.max(spread, x(spec.budget) + 6);
-      return { d, cx, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalise(spec, mine)) };
+      return { d, cx, cy: T + lane * lh + lh - 12 - (k % 4) * 12, k, mine: sameDesign(d.p, normalize(spec, mine)) };
     });
   const me = dots.find(d => d.mine);
   const names = lanes.map((l, i) => (
@@ -59,7 +59,7 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
         const text = `${parts}${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (o.d.v.bill === sp.par ? 'par, the cheapest design that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`;
         const tip = <title>{text}</title>;
         return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" tabIndex={0} role="img" aria-label={text} className="dotfocus">{tip}</circle>
-          // Shape, not only colour: passing designs are solid, working ones hollow, broken ones small.
+          // Shape, not only color: passing designs are solid, working ones hollow, broken ones small.
           : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2}>{tip}</circle>
           : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#868D99">{tip}</circle>;
       })}
@@ -76,7 +76,7 @@ function ringInView(d: HTMLDetailsElement) {
   if (!d.open) return;
   const box = d.querySelector<HTMLElement>('.chartscroll'); const ring = d.querySelector('[data-mine]');
   if (!box || !ring || box.scrollWidth <= box.clientWidth) return;
-  // The frozen names cover the left of the box: centre the ring in the part to their right, and keep the budget line
+  // The frozen names cover the left of the box: center the ring in the part to their right, and keep the budget line
   // in that part too when both fit.
   const frozen = d.querySelector('.chartnames')?.getBoundingClientRect().width ?? 0;
   const b = box.getBoundingClientRect();
@@ -86,7 +86,7 @@ function ringInView(d: HTMLDetailsElement) {
   const line = d.querySelector('[data-budget]');
   if (line) {
     const bx = at(line);
-    // The budget label is centred on its line and about 120 px wide, so the line keeps 64 px clear on either side.
+    // The budget label is centerd on its line and about 120 px wide, so the line keeps 64 px clear on either side.
     const lo = Math.max(rx + 16, bx + 64) - b.width, hi = Math.min(rx - 16, bx - 64) - frozen;
     if (lo <= hi) s = Math.min(hi, Math.max(lo, s));
   }
@@ -163,7 +163,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const [arriving, setArriving] = useState(false);
   const go = () => {
     if (going.current) return;
-    const r = onLaunch(normalise(spec, picks));
+    const r = onLaunch(normalize(spec, picks));
     // Only scored checks can be missed: a check that does not apply to this design is not a miss.
     // The first unit names people role first, "the research scientist (Mirae)"; later units by name.
     const nm = (o: Owner) => (unit.number === 1 ? roleFirst(o) : cast[o].name);
@@ -260,7 +260,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
           {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. On a wide screen the result takes a full row under both, so nothing else moves. */}
           <div ref={diagRef} className={result && revealed >= checks.length ? 'launchdiag' : 'launchdiag launchpin'} style={{ scrollMarginTop: 8 }}>
-            <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
           </div>
           {result && revealed >= checks.length && (
             <div className="card stack launchresult" style={{ animation: 'rise 250ms both' }}>

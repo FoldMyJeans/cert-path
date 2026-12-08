@@ -45,6 +45,13 @@ describe('voice: house style', () => {
     expect(bad).toEqual([]);
   });
 
+  it('US spelling: color, center, labeled, normalize, gray', () => {
+    const uk = /\b(colour|centre|labelled\b|normalis|grey\b|travelled|honour|favour|behaviour|organis|optimis|summaris|catalogue|licence|whilst|amongst)/i;
+    const bad: string[] = [];
+    for (const [name, src] of content) for (const s of literals(src)) if (uk.test(s)) bad.push(`${name}: ${s.slice(0, 90)}`);
+    for (const line of tour.split('\n')) if (uk.test(line)) bad.push(`Tutorial.tsx: ${line.trim().slice(0, 90)}`);
+    expect(bad).toEqual([]);
+  });
   it('no "40K" shorthand in prose: write 40,000', () => {
     const bad: string[] = [];
     for (const u of course.units) {

@@ -43,13 +43,13 @@ it('every numeric tile target says which way is good', () => {
   for (const u of course.units) { walk(u, u.id); for (const d of enumerate(u.launch)) walk(u.launch.sim(d.p, d.v), `${u.id}.launch`); }
   const vague = [...shown].filter(([, s]) => s.startsWith('target ') && !s.startsWith('target:')).map(([k, s]) => `${k} -> ${s}`);
   expect(vague.length).toBeLessThan(8);
-  // The direction shown must agree with the tile's colour.
+  // The direction shown must agree with the tile's color.
   const n = (x: string) => { const m = x.replace(/,/g, '').match(/^\$?(\d+(?:\.\d+)?)\s*([a-zA-Z%]*)/); return m ? { v: +m[1], u: m[2] } : null; };
   const clash: string[] = [];
   for (const [k, s] of shown) {
     const m = s.match(/^at (least|most) (.*)$/); if (!m) continue;
     const val = k.match(/: (.*) vs /)![1];
-    // A value with a second part ("3.5 h, or a restart") is coloured by that part.
+    // A value with a second part ("3.5 h, or a restart") is colored by that part.
     const a = n(val), b = n(m[2]); if (!a || !b || val.includes(',') || a.u !== b.u || a.v === b.v) continue;
     const ok = m[1] === 'least' ? a.v > b.v : a.v < b.v;
     if (k.includes('|tone=good') && !ok || k.includes('|tone=bad') && ok) clash.push(`${k} -> ${s}`);

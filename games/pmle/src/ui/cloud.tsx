@@ -1,9 +1,9 @@
 import type { Picks, Sim, Unit } from '../engine/types';
-import { normalise } from '../engine/launch';
+import { normalize } from '../engine/launch';
 import { Diagram } from './Diagram';
 
 function launchLane(unit: Unit, picks: Picks): { title: string; sim: Sim } {
-  const p = normalise(unit.launch, picks);
+  const p = normalize(unit.launch, picks);
   return { title: 'Your launch, as you built it', sim: unit.launch.sim(p, unit.launch.judge(p)) };
 }
 

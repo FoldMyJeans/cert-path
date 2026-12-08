@@ -36,7 +36,7 @@ function Mark({ ok, x, y }: { ok: boolean; x: number; y: number }) {
 }
 
 /**
- * Parcels on a distance line. Late ones are squares, on time ones are circles: shape, not only colour.
+ * Parcels on a distance line. Late ones are squares, on time ones are circles: shape, not only color.
  * With onCut the line itself is the control: drag it, or focus it and use the arrow keys.
  */
 function Line({ rows, cut, zones, rule, sides, onCut, label }: {
@@ -264,7 +264,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
               ) : (
                 <>
                   <div className="panel panel-info"><b>You called {hits} of {guessParcels.length} from distance alone</b>
-                    Look back: every late parcel travelled more than 30 km. Nobody told you a rule. You saw parcels with their answers and a pattern started to show: long trips run late.</div>
+                    Look back: every late parcel traveled more than 30 km. Nobody told you a rule. You saw parcels with their answers and a pattern started to show: long trips run late.</div>
                   <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Write the pattern down</button>
                 </>
               )}

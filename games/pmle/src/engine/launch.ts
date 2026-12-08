@@ -52,12 +52,12 @@ export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
 
 /** How many parts differ between two designs: the size of a change. */
 export function swaps(spec: LaunchSpec, a: Picks, b: Picks): number {
-  const x = normalise(spec, a), y = normalise(spec, b);
+  const x = normalize(spec, a), y = normalize(spec, b);
   return spec.columns.filter(c => (x[c.key] ?? null) !== (y[c.key] ?? null)).length;
 }
 
-/** Normalise picks: unused columns become null so two equal designs compare equal. */
-export function normalise(spec: LaunchSpec, p: Picks): Picks {
+/** Normalize picks: unused columns become null so two equal designs compare equal. */
+export function normalize(spec: LaunchSpec, p: Picks): Picks {
   const off = new Set(spec.unused(p));
   const out: Picks = {};
   for (const c of spec.columns) out[c.key] = off.has(c.key) ? null : (p[c.key] ?? null);
@@ -91,7 +91,7 @@ export function enumerate(spec: LaunchSpec): Design[] {
   const out: Picks[] = [];
   const walk = (i: number, p: Picks) => {
     if (i === spec.columns.length) {
-      const n = normalise(spec, p);
+      const n = normalize(spec, p);
       if (!out.some(q => sameDesign(q, n))) out.push(n);
       return;
     }
@@ -131,7 +131,7 @@ export interface Score {
 export const per = (spec: LaunchSpec) => (spec.oneOff ? 'in the first month' : 'a month');
 
 export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
-  const p = normalise(spec, raw);
+  const p = normalize(spec, raw);
   const d = rate(spec, p);
   const v = d.v;
   let cheapWhy: string;
@@ -163,7 +163,7 @@ export type Bot = (spec: LaunchSpec, rng: () => number) => Picks;
 function pickBy(spec: LaunchSpec, f: (key: string, opts: LaunchSpec['columns'][number]['options']) => string): Picks {
   const p: Picks = {};
   for (const c of spec.columns) p[c.key] = f(c.key, c.options);
-  return normalise(spec, p);
+  return normalize(spec, p);
 }
 
 export const bots: Record<string, Bot> = {

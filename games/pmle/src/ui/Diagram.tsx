@@ -12,7 +12,7 @@ const GH = 12; // gap between nodes side by side when vertical: two fit a phone 
 /** Smallest scale at which the smallest diagram text (14 units) still renders at 12.5px or more. */
 const MIN_SCALE = 0.893;
 const PAD = 12;
-/** The node box as a path, starting top centre, for the outline draw. */
+/** The node box as a path, starting top center, for the outline draw. */
 const BOX = `M${NW / 2} 0H${NW - 14}A14 14 0 0 1 ${NW} 14V${NH - 14}A14 14 0 0 1 ${NW - 14} ${NH}H14A14 14 0 0 1 0 ${NH - 14}V14A14 14 0 0 1 14 0Z`;
 
 const toneFill: Record<Tone, string> = { good: '#E3F4EA', bad: '#FFF4F2', warn: '#FFF6E0', idle: '#F6F8FB' };
@@ -167,7 +167,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim 
   const horiz = useMemo(() => layout(all, false), [all]);
   const vertical = boxW > 0 && boxW - 28 < horiz.w * MIN_SCALE;
   // The frame (viewBox) comes from every state, so the diagram never rescales. Positions come from the
-  // current state, so present nodes stay centred; a node that moves glides there (see .node in styles.css).
+  // current state, so present nodes stay centerd; a node that moves glides there (see .node in styles.css).
   const { pos, w, h } = useMemo(() => {
     const frame = vertical ? layout(all, true) : horiz;
     return layout([sim], vertical, { w: frame.w, h: frame.h });
@@ -283,7 +283,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim 
             <g key={n.id} className={`${built.has(n.id) ? 'node enter build' : 'node enter'}${faint.has(n.id) ? ' faint' : ''}`} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
               {built.has(n.id) && <rect className="was" width={NW} height={NH} rx={14} fill="#fff" stroke="#767C85" strokeWidth={2} strokeDasharray="7 5" />}
               {built.has(n.id)
-                // A path, not a rect: pathLength on a rect is not honoured everywhere, and the outline would stay dashed.
+                // A path, not a rect: pathLength on a rect is not honored everywhere, and the outline would stay dashed.
                 ? <path className="solid" pathLength={100} d={BOX} fill={tone ? toneFill[tone] : '#fff'} stroke={tone ? toneStroke[tone] : '#16181D'} strokeWidth={tone && tone !== 'idle' ? 2.5 : 2} />
                 : <rect className="solid" width={NW} height={NH} rx={14} fill={n.dashed ? '#fff' : tone ? toneFill[tone] : '#fff'}
                   stroke={n.dashed ? '#767C85' : tone ? toneStroke[tone] : '#16181D'} strokeWidth={n.dashed ? 2 : tone && tone !== 'idle' ? 2.5 : 2}

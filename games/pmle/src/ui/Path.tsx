@@ -103,7 +103,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
     // Onboarding finishes the first level, so the first unit's opening shows until the second is done.
     : (lastDone && !(isFirst && lastDone === unit.levels[0]) ? lastDone.after : undefined) ?? unit.opening ?? { by: 'job', text: 'Every model you ship stays running at Tycho.' };
   const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
-  // A gentle wind: nodes sway left and right of the centre line.
+  // A gentle wind: nodes sway left and right of the center line.
   const sway = [0, 60, 90, 40, -30];
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
