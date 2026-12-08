@@ -10,6 +10,7 @@ import { Tutorial } from './Tutorial';
 import { Account, CloudSettings } from './Account';
 import { CoachSettings } from './Coach';
 import { cloud, whenCloudApplies } from './cloudSave';
+import { useOneUnderlinePerScreen } from './Gloss';
 import { useCloud } from '../../../../shared/cloud/react';
 import { PathScreen } from './Path';
 import { LevelScreen } from './Level';
@@ -67,6 +68,7 @@ function clock(): Date {
 }
 
 export function App() {
+  useOneUnderlinePerScreen();
   const [s, setS] = useState<G.GameState>(() => load());
   const hashGuard = useRef<((to: string) => boolean) | null>(null);
   const [route, go, replaceRoute] = useHash(hashGuard);

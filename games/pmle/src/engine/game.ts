@@ -30,7 +30,7 @@ export interface GameEvent {
   data?: Record<string, unknown>;
 }
 
-/** Where Find the clue stands: each phrase sorted, then (from the second unit) an owner for each phrase that decides the model. */
+/** Where Find the clue stands: each phrase sorted, then (from the second unit) an owner for each phrase that points to the answer. */
 export type ClueStep = 'sort' | 'sorted' | 'owners' | 'done';
 export interface ClueSave {
   sorts: Record<string, 'decides' | 'detail'>;

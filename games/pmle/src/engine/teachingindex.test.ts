@@ -20,6 +20,17 @@ function relyText(l: Level): string {
   return [a.ask, ...a.options.map(o => `${o.label}. ${o.consequence}`), clue].join(' ');
 }
 
+/** The scene before the ask: the hook, its plain words and the attempt's setup. A new term is taught when it appears here. */
+function sceneText(l: Level): string {
+  return [l.hook, l.hookPlain ?? '', l.idea.attempt.setup].join(' ');
+}
+
+/** Terms this level relies on that it is the first to name, but that its scene does not teach before the ask. */
+export function untaughtHere(l: Level): string[] {
+  const scene = new Set(termsIn(sceneText(l)).map(t => t.toLowerCase()));
+  return termsIn(relyText(l)).filter(k => namedAt[k] === l.id && !scene.has(k.toLowerCase()));
+}
+
 export function teachingIndex(): string {
   const order = ['tour', ...course.units.flatMap(u => u.levels.map(l => l.id))];
   const at = (id: string) => order.indexOf(id);
@@ -33,8 +44,8 @@ export function teachingIndex(): string {
     `The tour teaches: ${list([...fromTour])}.`,
     '',
     'For each level: the terms the glossary says it is the first to teach, the terms its ask, options and clue rely on,',
-    'and any relied on term that neither the tour nor an earlier level taught. A term taught in the same level is marked "(here)":',
-    'it must appear in the scene before the ask uses it.',
+    'and any relied on term that neither the tour, an earlier level nor the scene before this level\'s ask taught.',
+    'A term this level names first but only in its options or clue is marked "(here)": the scene must teach it before the ask uses it.',
     '',
   ];
   for (const u of course.units) {
@@ -43,7 +54,8 @@ export function teachingIndex(): string {
       const first = Object.keys(namedAt).filter(k => namedAt[k] === l.id);
       const rely = termsIn(relyText(l));
       const early = (k: string) => fromTour.has(k.toLowerCase()) || (namedAt[k] !== undefined && at(namedAt[k]) < at(l.id));
-      const gaps = rely.filter(k => !early(k)).map(k => (namedAt[k] === l.id ? `${k} (here)` : `${k} (named at ${namedAt[k] ?? 'nowhere'})`));
+      const late = untaughtHere(l);
+      const gaps = rely.filter(k => !early(k) && (namedAt[k] !== l.id || late.includes(k))).map(k => (namedAt[k] === l.id ? `${k} (here)` : `${k} (named at ${namedAt[k] ?? 'nowhere'})`));
       out.push(`### ${l.id}: ${l.title}`, '', `- First to teach: ${list(first)}`, `- Relies on: ${list(rely)}`, `- Not taught before this level: ${list(gaps)}`, '');
     }
   }
@@ -51,6 +63,11 @@ export function teachingIndex(): string {
 }
 
 describe('teaching index', () => {
+  it('units 1 and 2 teach every new term in the scene before the ask relies on it', () => {
+    const late = course.units.slice(0, 2).flatMap(u => u.levels.flatMap(l => untaughtHere(l).map(k => `${l.id}: ${k}`)));
+    expect(late).toEqual([]);
+  });
+
   it.skipIf(!env.TEACHING_INDEX)('writes docs/teaching-index.md', async () => {
     const md = teachingIndex();
     (await fs()).writeFileSync(DOC, md);

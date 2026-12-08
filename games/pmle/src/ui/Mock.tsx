@@ -255,6 +255,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
       <div className="mock-q">
       <div className="card stack mock-case">
         <Speech who={v.from} text={v.report} />
+        {v.plain && <p className="small" style={{ margin: 0 }}><b>In plain words: </b><Gloss text={v.plain} /></p>}
         {(v.before.art?.length || v.before.log) ? (
           <figure className="stack" style={{ margin: 0, gap: 8 }}>
             {v.before.art?.length ? <Artefacts art={v.before.art} version={v.id} /> : null}

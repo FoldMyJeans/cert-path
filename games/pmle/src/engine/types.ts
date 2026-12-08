@@ -31,6 +31,8 @@ export interface TableArt {
   /** Per cell tone, keyed "row,col". */
   cellTones?: Record<string, Tone>;
   note?: string;
+  /** What the table shows, in plain words: what each column holds and why the marked rows matter. Never the fix. */
+  plain?: string;
 }
 
 /** A line chart: training curves, a metric over time, latency over load. */
@@ -81,6 +83,8 @@ export interface TextArt {
   kind: 'text';
   title: string;
   lines: { k?: string; v: string; tone?: Tone }[];
+  /** The log, config or code in plain words: what happened, and what each field name, error or status word means. Never the fix. */
+  plain?: string;
 }
 
 export type Artefact = TableArt | CurveArt | TilesArt | HistArt | GridArt | TextArt;
@@ -126,6 +130,8 @@ export interface IncidentVariant {
   id: string;
   /** What is going wrong, as a report from the cast or a dashboard. */
   report: string;
+  /** The report in plain words, shown under it: who noticed, what broke, why it matters, and what each field or status word means. Never the fix. */
+  plain?: string;
   from: Owner | 'ops';
   ask: string;
   before: Sim;
@@ -133,6 +139,8 @@ export interface IncidentVariant {
   correct: string;
   /** A second right option. The case then asks for two, as some exam questions do, and has four options. */
   also?: string;
+  /** One optional hint, 1 sentence: points at the key ingredient in the report, never names or rules out an option. Costs nothing. */
+  nudge?: string;
   /** An exam length case: a longer report with two or more constraints and four options, as the real exam reads. Practice checks ask these first. */
   exam?: boolean;
   why: string;
@@ -151,6 +159,8 @@ export interface Attempt {
   /** The ask comes first. The player commits before any teaching. */
   setup: string;
   ask: string;
+  /** One optional hint, 1 sentence: points at the key ingredient in the setup, never names or rules out an option. Costs nothing. */
+  nudge?: string;
   before: Sim;
   options: Choice[];
   correct: string;
@@ -164,6 +174,8 @@ export interface CluePhrase {
   text: string;
   /** Also accepted as owner, when the phrase honestly fits two concerns. */
   alt?: Owner;
+  /** A phrase a thoughtful player could fairly read either way: either sort counts as right, and why gives both readings. */
+  either?: true;
   /** Owner when this phrase decides the design; null for a decoy. */
   owner: Owner | null;
   /** For a decider: what it rules in or out. For a decoy: why it does not decide. */
@@ -171,6 +183,8 @@ export interface CluePhrase {
 }
 
 export interface Clue {
+  /** What this clue decides, shown above the sorting grid: "What are we deciding? Where the price bands get worked out." */
+  question?: string;
   /** The scenario with phrases marked as [[phraseId]]. Under 70 words. */
   scenario: string;
   phrases: CluePhrase[];
@@ -201,6 +215,10 @@ export interface Level {
   /** The cast line that opens the level. */
   hook: string;
   hookBy: Owner | 'ops';
+  /** The warm opening, 2 to 4 sentences: what happened last time, where we are now, and what today is about. Never the answer. */
+  brief?: string;
+  /** For a hook that is a raw log line: the same news in plain words, shown under it. */
+  hookPlain?: string;
   /** What is wrong, shown on the path before the level is played. Never the answer. */
   symptom: string;
   idea: Idea;
@@ -246,6 +264,8 @@ export interface Verdict {
 }
 
 export interface LaunchSpec {
+  /** The warm opening of the launch: what the unit built, and what building it whole from blank means. Set in story.ts. */
+  recap?: string;
   brief: string;
   /** What each owner checks, in their own voice. Cost is always present. */
   checks: Partial<Record<Owner, string>> & { cost: string };

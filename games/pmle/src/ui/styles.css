@@ -519,3 +519,5 @@ mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: ins
 .dots { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .dots li { width: 10px; height: 10px; border-radius: 5px; background: var(--line-strong); }
 .dots li[data-on] { background: var(--blue); width: 24px; }
+/* A term already underlined higher on this screen reads as a plain word. */
+button.term[data-repeat] { all: unset; display: inline; color: inherit; font: inherit; }

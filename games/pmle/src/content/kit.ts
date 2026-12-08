@@ -22,4 +22,4 @@ export const hist = (title: string, bins: string[], a: HistArt['a'], b: HistArt[
 /** What the model said against what was true: [caught, missed, false alarms, correct rejections]. */
 export const grid = (title: string, pos: string, neg: string, cells: GridArt['cells'], tones?: GridArt['tones']): GridArt => ({ kind: 'grid', title, pos, neg, cells, tones });
 /** A prompt and reply, a log, a config, a SQL statement. */
-export const text = (title: string, lines: TextArt['lines']): TextArt => ({ kind: 'text', title, lines });
+export const text = (title: string, lines: TextArt['lines'], plain?: string): TextArt => (plain ? { kind: 'text', title, lines, plain } : { kind: 'text', title, lines });

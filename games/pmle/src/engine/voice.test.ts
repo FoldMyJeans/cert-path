@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { course } from '../content/course';
+import { glossary } from '../content/glossary';
 import type { Level, Unit } from './types';
 
 // The house style in docs/voice.md, for the rules a program can check.
@@ -98,6 +99,85 @@ describe('voice: house style', () => {
 
   it('no reflection asks why a fix worked unless the level fixed something', () => {
     const bad = course.units.flatMap(u => u.levels.filter(l => /why did the fix/i.test(l.reflect ?? '')).map(l => where(u, l)));
+    expect(bad).toEqual([]);
+  });
+
+  // Rules 8 and 9: a warm opening for every level, and every report explained in plain words.
+  const sentences = (t: string) => (t.match(/[.!?](?=\s|$)/g) ?? []).length;
+  const hyphenOk = new Set(Object.keys(glossary).filter(k => k.includes('-')).map(k => k.toLowerCase()));
+  /** Dashes and hyphenated words, except glossary terms and names the explained line itself shows. */
+  const dashes = (t: string, source = '') => [...t.matchAll(/[‒–—―]| - |\b[A-Za-z]+(?:-[A-Za-z]+)+\b/g)].map(m => m[0])
+    .filter(w => !hyphenOk.has(w.toLowerCase()) && !source.includes(w));
+  const incidents = () => course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents.map(v => [`${where(u, l)}/${v.id}`, v] as const)));
+
+  it('every level opens with a warm brief of 2 to 4 sentences', () => {
+    const bad = course.units.flatMap(u => u.levels.filter(l => { const n = sentences(l.brief ?? ''); return n < 2 || n > 4; }).map(l => `${where(u, l)}: ${sentences(l.brief ?? '')}`));
+    expect(bad).toEqual([]);
+  });
+
+  it('every incident report has a plain explanation of 1 to 3 sentences', () => {
+    const bad = incidents().filter(([, v]) => { const n = sentences(v.plain ?? ''); return n < 1 || n > 3; }).map(([w, v]) => `${w}: ${sentences(v.plain ?? '')}`);
+    expect(bad).toEqual([]);
+  });
+
+  it('every hook that is a raw log line comes with plain words', () => {
+    const bad = course.units.flatMap(u => u.levels.filter(l => l.hookBy === 'ops' && !l.hookPlain?.trim()).map(l => where(u, l)));
+    expect(bad).toEqual([]);
+  });
+
+  it('briefs and plain explanations use no dashes or hyphenated words', () => {
+    const bad: string[] = [];
+    for (const u of course.units) for (const l of u.levels) {
+      for (const w of dashes(l.brief ?? '')) bad.push(`${where(u, l)} brief: ${w}`);
+      for (const w of dashes(l.hookPlain ?? '', l.hook)) bad.push(`${where(u, l)} hookPlain: ${w}`);
+    }
+    for (const [w, v] of incidents()) for (const d of dashes(v.plain ?? '', v.report)) bad.push(`${w}: ${d}`);
+    for (const u of course.units) for (const d of dashes(u.launch.recap ?? '')) bad.push(`${u.id} recap: ${d}`);
+    expect(bad).toEqual([]);
+  });
+
+  it('every launch opens with a recap', () => {
+    expect(course.units.filter(u => !u.launch.recap?.trim()).map(u => u.id)).toEqual([]);
+  });
+
+  // Rule 10: every question has one nudge toward the key ingredient, never the answer.
+  const questions = () => course.units.flatMap(u => u.levels.flatMap(l => [
+    [`${where(u, l)}/attempt`, l.idea.attempt, `${l.idea.attempt.setup} ${l.idea.attempt.ask}`] as const,
+    ...l.idea.incidents.map(v => [`${where(u, l)}/${v.id}`, v, `${v.report} ${v.plain ?? ''} ${v.ask}`] as const),
+  ]));
+  const products = Object.keys(glossary).filter(k => /^[A-Z]/.test(k));
+  const lower = (t: string) => t.toLowerCase();
+  const has = (text: string, w: string) => new RegExp(String.raw`(?<![\w-])` + w.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + String.raw`(?![\w-])`, 'i').test(text);
+
+  it('every attempt and incident has a nudge of 1 sentence', () => {
+    const bad = questions().filter(([, q]) => sentences(q.nudge ?? '') !== 1).map(([w]) => w);
+    expect(bad).toEqual([]);
+  });
+
+  it('no nudge repeats an option label or names a product only the options name', () => {
+    const bad: string[] = [];
+    for (const [w, q, scene] of questions()) {
+      const nudge = q.nudge ?? '';
+      if (!nudge) continue;
+      for (const o of q.options) {
+        if (lower(nudge).includes(lower(o.label))) bad.push(`${w}: label "${o.label}"`);
+        const named = [...products.filter(p => has(o.label, p)), ...(o.label.match(/\b[A-Z][A-Z0-9]*(?:[._][A-Z0-9_]+)+\b/g) ?? [])];
+        for (const p of named) if (has(nudge, p) && !has(scene, p)) bad.push(`${w}: names ${p}`);
+      }
+      for (const d of dashes(nudge, scene)) bad.push(`${w}: dash ${d}`);
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
+  // Rules 11 and 12: every clue says what is being decided, and a phrase read either way gives both readings.
+  it('every clue names its question, and an either phrase explains both readings', () => {
+    const bad: string[] = [];
+    for (const u of course.units) for (const l of u.levels) {
+      const c = l.idea.clue;
+      if (!/^What are we deciding\? \S/.test(c.question ?? '')) bad.push(`${where(u, l)}: question`);
+      for (const d of dashes(c.question ?? '')) bad.push(`${where(u, l)}: dash ${d}`);
+      for (const p of c.phrases) if (p.either && sentences(p.why) < 2) bad.push(`${where(u, l)}/${p.id}: either why needs both readings`);
+    }
     expect(bad).toEqual([]);
   });
 });

@@ -77,18 +77,22 @@ function Table({ a }: { a: TableArt }) {
         </table>
       </div>
       {a.note && <p className="art-note"><Gloss text={a.note} /></p>}
+      {a.plain && <p className="art-note"><Gloss text={a.plain} /></p>}
     </figure>
   );
 }
 
 function Curve({ a }: { a: CurveArt }) {
-  const W = 320, H = 150, L = 40, R = 10, T = 12, B = 12;
+  const W = 320, H = 166, L = 40, R = 10, T = 12, B = 28;
   const all = a.series.flatMap(s => s.pts).concat(a.target ? [a.target.y] : []);
   const lo = Math.min(0, ...all), hi = Math.max(...all) * 1.08 || 1;
   const n = Math.max(...a.series.map(s => s.pts.length));
   const x = (i: number) => L + (i / Math.max(1, n - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const top = Math.max(...all);
+  // "step, 100 to 700" puts its range at the ends of the across axis; a bare name sits alone in the middle.
+  const m = a.x.match(/^(.*?),?\s*(\S+) to (\S+)$/);
+  const span = m ? { name: m[1], from: m[2], to: m[3] } : null;
   // Two lines in one tone would read as one: a later line that matches an earlier one is drawn dashed.
   const series = a.series.map((s, i) => (!s.dashed && a.series.slice(0, i).some(p => (p.tone ?? 'idle') === (s.tone ?? 'idle') && !p.dashed) ? { ...s, dashed: true } : s));
   return (
@@ -100,6 +104,10 @@ function Curve({ a }: { a: CurveArt }) {
         {/* Axis names sit under the chart; here, the numbers at the ends of the up axis. */}
         <text x={L - 4} y={y(top) + 4} textAnchor="end" fontSize={12} fill="#5A6270">{fmt(top)}</text>
         <text x={L - 4} y={H - B} textAnchor="end" fontSize={12} fill="#5A6270">{fmt(lo)}</text>
+        {/* The across axis: where it starts and ends, and its name between. */}
+        {span && <text x={L} y={H - B + 15} textAnchor="start" fontSize={12} fill="#5A6270">{span.from}</text>}
+        {span && <text x={W - R} y={H - B + 15} textAnchor="end" fontSize={12} fill="#5A6270">{span.to}</text>}
+        <text x={(L + W - R) / 2} y={H - B + 15} textAnchor="middle" fontSize={12} fontWeight={700} fill="#5A6270">{span ? span.name : a.x} →</text>
         {a.target && <>
           <line x1={L} x2={W - R} y1={y(a.target.y)} y2={y(a.target.y)} stroke="#9D2E6B" strokeDasharray="4 4" />
           {/* The target label sits at the right end, or at the left under its line when a mark line runs through the right end. */}
@@ -233,6 +241,7 @@ function Text({ a }: { a: TextArt }) {
           <div key={i} data-tone={l.tone}>{l.k && <dt>{l.k}</dt>}<dd>{l.v}</dd></div>
         ))}
       </dl>
+      {a.plain && <p className="art-note"><Gloss text={a.plain} /></p>}
     </figure>
   );
 }

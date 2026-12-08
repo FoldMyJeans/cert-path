@@ -191,6 +191,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
         <div className="play hookplay">
           <div className="card stack">
             <Speech who={level.hookBy} text={level.hook} first={first} />
+            {level.hookPlain && <p className="small" style={{ margin: 0 }}><b>In plain words: </b><Gloss text={level.hookPlain} /></p>}
             {words.length > 0 && (
               <div className="panel panel-info" role="note" aria-label="New words in this level">
                 <b>New words in this level</b>
@@ -199,7 +200,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
             )}
             <div className="panel panel-plain">
               <b>This level</b>
-              {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find.' : 'One new idea to try, then a clue to find.'}
+              {level.brief && <Gloss text={level.brief} />}
+              <span className="small" style={{ display: 'block', marginTop: level.brief ? 8 : 0 }}>{incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find.' : 'One new idea to try, then a clue to find.'}</span>
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
           </div>

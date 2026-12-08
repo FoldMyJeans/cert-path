@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { define, termPattern } from '../content/glossary';
 
 /** Text with each glossary term underlined once. Tap a term for its plain meaning. */
@@ -30,4 +30,28 @@ export function Gloss({ text }: { text: string }) {
   }
   out.push(text.slice(last));
   return <>{out}</>;
+}
+
+/**
+ * One underline per term per screen: the first time a term appears, top to bottom, it can be tapped for its meaning;
+ * later mentions on the same screen read as plain words. Watches the page, so it follows every step change.
+ */
+export function useOneUnderlinePerScreen() {
+  useEffect(() => {
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const seen = new Set<string>();
+      document.querySelectorAll<HTMLButtonElement>('main button.term, dialog button.term').forEach(b => {
+        const k = (b.textContent ?? '').trim().toLowerCase();
+        const repeat = seen.has(k) && b.getAttribute('aria-expanded') !== 'true';
+        seen.add(k);
+        if (repeat) { b.dataset.repeat = ''; b.tabIndex = -1; } else if ('repeat' in b.dataset) { delete b.dataset.repeat; b.removeAttribute('tabindex'); }
+      });
+    };
+    const obs = new MutationObserver(() => { if (!raf) raf = window.setTimeout(run, 0); });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    run();
+    return () => { obs.disconnect(); if (raf) clearTimeout(raf); };
+  }, []);
 }
