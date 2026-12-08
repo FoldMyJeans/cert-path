@@ -9,6 +9,7 @@ import { Options, Speech, useKeys } from './Beats';
 import { Artefacts } from './Artefacts';
 import { Gloss } from './Gloss';
 import { useMotion } from './motion';
+import { AskCoach } from './AskCoach';
 
 const mmss = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -190,7 +191,10 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
         </div>
         {misses.length > 0 && (
           <section className="stack" style={{ gap: 12 }} aria-labelledby="mock-misses">
-            <h2 className="h2" id="mock-misses" style={{ fontSize: 18 }}>The ones to look at again</h2>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <h2 className="h2" id="mock-misses" style={{ fontSize: 18 }}>The ones to look at again</h2>
+              <AskCoach />
+            </div>
             <ol className="mock-misses">
               {misses.map(({ m, pick }) => {
                 const chosen = (pick?.split('+') ?? []).map(id => m.variant.options.find(o => o.id === id)!).filter(Boolean);

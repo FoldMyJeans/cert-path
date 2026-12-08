@@ -331,3 +331,6 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 
 ## Loop 33
 - SkillCertPro gap pass: two agents read all 1,243 questions in every set but 22 (first lines only, nothing saved), grouped them into 104 patterns, found 65 already taught, and wrote 31 original exam questions for the rest, each checked on Google's docs with a fact row (49 new fact rows, 34 new terms). Skipped as outdated or too thin: Explainable AI methods, recompiling TensorFlow Serving, Deep Learning VM framing, RNNs for sequences, and about 180 plain definition questions. Still to do: 10 patterns, listed in the notes folder's gap-pass files.
+
+## Loop 34
+- Ask the coach: an open chat on the map, in every level and in the practice review, so a player can ask any machine learning or Google Cloud question without leaving the game. It uses the shared Gemini coach (sign in, consent, daily limit), keeps the last three exchanges, and never changes score or progress. Inside a level the coach learns the level's idea only after the player has tried the attempt, so it cannot hand out the answer first. Checked at 375: the dialog fits, no overflow.

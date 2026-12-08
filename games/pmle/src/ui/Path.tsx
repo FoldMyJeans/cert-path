@@ -7,6 +7,7 @@ import { Speech } from './Beats';
 import { Avatar, cast, type Speaker } from './Cast';
 import { fmtDay } from './Exam';
 import { useMotion } from './motion';
+import { AskCoach } from './AskCoach';
 import type { PacePlan } from '../engine/exam';
 import { SHIFT } from '../engine/oncall';
 import { mockOpen } from '../engine/mock';
@@ -118,6 +119,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               {mockOpen(s, course) && <button type="button" className="linkbtn" onClick={() => onOpen('mock')}>Take a practice check</button>}
             </div>
           )}
+          <div className="strip"><AskCoach className="linkbtn" /></div>
         </div>
         <div className="row">
           <span className="chip" title="Days in a row you played. Misses are never counted against you.">

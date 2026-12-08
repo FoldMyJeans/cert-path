@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMotion } from './motion';
+import { AskCoach } from './AskCoach';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
@@ -139,6 +140,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
             <div className="small" style={{ fontWeight: 650 }}>{unit.title} · Level {idx}</div>
             <h1 className="h2" ref={h1} tabIndex={-1}>{beat === 'hook' ? level.title : labels[beat]}</h1>
           </div>
+        </div>
+        <div className="row" style={{ gap: 8 }}>
+          <AskCoach context={{ title: level.title, idea: beat === 'clue' || beat === 'done' ? level.idea.idea : undefined }} />
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
           {shown.map(b => {
