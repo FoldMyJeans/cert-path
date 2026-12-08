@@ -68,7 +68,7 @@ export function RecordScreen({ s, course, now, onPath, onMock }: { s: GameState;
       <div className="panel panel-plain small">
         <b>What this is, and is not</b>
         A section is holding when every level is done, its launch passes every check, at least as many incidents as levels held {Math.round(HOLDING.incidentShare * 100)}% of the time, and the recall model puts your chance of remembering its ideas now at {Math.round(HOLDING.recall * 100)}% or more.
-        It counts practice in this game, in this browser. It is not an exam score. The real exam is 50 to 60 questions in two hours, written in its own words.
+        It counts practice in this game. It is not an exam score. The real exam is 50 to 60 questions in two hours, written in its own words.
       </div>
       <div className="row">
         <button type="button" className="btn btn-primary" onClick={onPath}>Back to the path</button>

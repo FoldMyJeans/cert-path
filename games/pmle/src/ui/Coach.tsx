@@ -44,7 +44,7 @@ export function CoachSettings() {
   return (
     <div className="stack" style={{ gap: 8 }}>
       <span style={{ fontWeight: 800 }}>Coach, powered by Gemini</span>
-      <span className="small">{CONSENT_TEXT} It explains only from what the game has shown you, and never changes a score. {coach.left()} questions left today.</span>
+      <span className="small">{CONSENT_TEXT} It can be wrong, so check what matters in the Google Cloud docs. It never changes a score. {coach.left()} questions left today.</span>
       <button type="button" className="btn btn-quiet" aria-pressed={on} onClick={() => { coach.setConsent(!on); redraw(n => n + 1); }}>{on ? 'Coach is on. Turn it off' : 'Turn the coach on'}</button>
     </div>
   );

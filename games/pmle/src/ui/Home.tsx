@@ -114,7 +114,7 @@ function HowItWorks({ course, onStart, started }: { course: Course; onStart: () 
       </div>
       <div className="row" style={{ gap: 12 }}>
         <button type="button" className="btn btn-primary" onClick={onStart}>{started ? 'Back to the path' : 'Start playing'}</button>
-        {!started && <span className="small">The tour takes three minutes. Your progress stays in this browser.</span>}
+        {!started && <span className="small">The tour takes three minutes. Your progress stays in this browser, and follows you to any device once you sign in.</span>}
       </div>
     </section>
   );
