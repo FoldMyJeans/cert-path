@@ -92,7 +92,10 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
     return () => clearInterval(t);
   }, [step, reduced, machine.wrong.length]);
   const trained = round >= machine.wrong.length;
+  const shipRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (step === 'machine' && trained) announce(`Training done. Wrong on ${machine.wrong[machine.wrong.length - 1]} percent of parcels, down from ${machine.wrong[0]}.`); }, [trained, step]);
+  // Once training finishes the button appears: move focus to it, since the heading focus came earlier.
+  useEffect(() => { if (step === 'machine' && trained) shipRef.current?.focus(); }, [trained, step]);
 
   // Step 4: the trap
   const yourCut = atBest ? cut : 20;
@@ -165,7 +168,7 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
           </div>
           <div className="card stack">
             <Speech who="quality" text="Write your pattern as a rule. Past this distance, late. Before it, on time. Drag the line until it gets the most parcels right." />
-            <p className="h2" aria-live="polite">{mine} of 8 right</p>
+            <p className="h2" aria-live="polite">{moved ? `${mine} of 8 right` : 'Drag the line to see how many it gets right.'}</p>
             {moved && atBest && <div className="panel panel-good"><b>{best.score} of 8 is the best a straight line can do</b>Two parcels break the pattern. No line gets all eight. That is normal: real data has odd ones out.</div>}
             {moved && !atBest && <span className="small">Keep sliding. The best line gets {best.score} of 8.</span>}
             {atBest && moved && <div className="panel panel-info"><b>That rule is a model</b>A model is a rule learned from examples. It takes what you know about a parcel and gives an answer.</div>}
@@ -197,7 +200,7 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
                   <span style={{ display: 'block' }}><strong>Label:</strong> the answer it learns to give: late or not. Marked in the table.</span>
                   <span style={{ display: 'block' }}><strong>Training:</strong> trying rules on examples until the misses stop falling.</span>
                 </div>
-                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Ship a rule</button>
+                <button type="button" className="btn btn-primary btn-wide" ref={shipRef} onClick={next}>Ship a rule</button>
               </>
             )}
           </div>

@@ -14,6 +14,11 @@ const mmss = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+/** The review shows no tables or curves, so a sentence that points at them ("its curves are below") is left out. */
+// The review shows no artefacts, so a sentence that points at them ("the log is below", "the rule below") goes;
+// "drops below 0.82" stays.
+const pointsBelow = /\b(?:are|is|sit|sits|shown|listed|quoted|follow|follows|rule|note|table|log|chart|curves?|results|statement|query|output|columns|config|card|trace|sample|numbers|plan|message|data|run|runs|files?)\s+below\b|\bbelow\s+(?:are|is)\b|\bbelow[.:]?$/i;
+const withoutBelow = (text: string) => text.split(/(?<=[.!?])\s+/).filter(x => !pointsBelow.test(x.trim())).join(' ');
 const mins = (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
 
 /**
@@ -44,10 +49,15 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   const q = phase === 'asking' ? paper[i] : undefined;
   const setPick = (id: string) => setPicks(ps => ps.map((p, k) => (k === i ? id || null : p)));
   // A pick two case: a letter toggles that option, and at most two stay picked.
+  // A letter key picks silently, so say it in the polite live region.
   const keyPick = (id: string) => {
-    if (!q?.variant.also) return setPick(id);
+    const letter = String.fromCharCode(65 + orderFor(q!.variant.id, q!.variant.options).findIndex(o => o.id === id));
+    if (!q?.variant.also) { setPick(id); announce(`${letter} picked`); return; }
     const cur = picks[i]?.split('+') ?? [];
-    setPick(answerKey(cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id].slice(-2)));
+    const had = cur.includes(id);
+    const next = had ? cur.filter(x => x !== id) : [...cur, id].slice(-2);
+    setPick(answerKey(next));
+    announce(`${letter} ${had ? 'dropped' : 'picked'}. ${next.length} of 2 picked.`);
   };
 
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [phase, i]);
@@ -163,23 +173,23 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
           <p className="small" style={{ margin: 0 }}>Practice in a game, not an exam score. {result.total} questions is a small sample, and they come from what you learned here. The real exam is 50 to 60 questions in two hours, in its own words. Play next in a section where you got under half.</p>
         </div>
         {misses.length > 0 && (
-          <div className="card stack" style={{ maxWidth: 760 }}>
-            <h2 className="h2" style={{ fontSize: 18 }}>The ones to look at again</h2>
-            <ol className="stack" style={{ margin: 0, paddingLeft: 20, gap: 16 }}>
+          <section className="stack" style={{ gap: 12 }} aria-labelledby="mock-misses">
+            <h2 className="h2" id="mock-misses" style={{ fontSize: 18 }}>The ones to look at again</h2>
+            <ol className="mock-misses">
               {misses.map(({ m, pick }) => {
                 const chosen = (pick?.split('+') ?? []).map(id => m.variant.options.find(o => o.id === id)!).filter(Boolean);
                 const right = rightIds(m.variant).map(id => m.variant.options.find(o => o.id === id)!);
                 return (
-                  <li key={m.variant.id} className="stack" style={{ gap: 6 }}>
+                  <li key={m.variant.id} className="card stack" style={{ gap: 6 }}>
                     <span className="small">{SECTIONS[m.unitId].name} · {m.level.title}</span>
-                    <span><Gloss text={m.variant.report} /> <strong><Gloss text={m.variant.ask} /></strong></span>
+                    <span><Gloss text={withoutBelow(m.variant.report)} /> <strong><Gloss text={m.variant.ask} /></strong></span>
                     <span><strong>You picked:</strong> {chosen.length ? chosen.map(o => <span key={o.id}>{o.label}. <Gloss text={o.consequence} /> </span>) : 'nothing.'}</span>
                     <span><strong>The fix:</strong> {right.map(o => o.label).join(' and ')}. <Gloss text={m.variant.why} /></span>
                   </li>
                 );
               })}
             </ol>
-          </div>
+          </section>
         )}
         <div className="row">
           <button type="button" className="btn btn-primary" onClick={onLeave}>Back to your record</button>

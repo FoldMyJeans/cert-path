@@ -430,3 +430,18 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 .caststrip li > span:last-child { display: flex; flex-direction: column; }
 .stilltab { cursor: pointer; min-height: 40px; border: 1.5px solid var(--line-strong); background: var(--card); font-weight: 650; }
 .stilltab[aria-selected='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* Practice check: wide tables wrap their cells so the case fits without a scrollbar; the review uses the width. */
+.mock-case .art-table th, .mock-case .art-table td { white-space: normal; overflow-wrap: anywhere; }
+.mock-case .art-table td.num { white-space: nowrap; overflow-wrap: normal; }
+.mock-misses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
+/* A wrong pick in the brief shows a cross, as the result list does. */
+.phrase[data-state='wrong']::before { content: '\2715\00a0'; }
+/* Ending on a phone: the Signed pill takes its own line under the words. */
+@media (max-width: 600px) {
+  .signoff .sign { flex-wrap: wrap; }
+  .signoff .sign > div { flex: 1 1 calc(100% - 68px) !important; min-width: 0; }
+  .signoff .signed { margin-left: 68px; }
+}
+/* The results chart scrolls sideways only where it would be too small to read: on a tablet width it fits its box. */
+@media (min-width: 700px) { .chartscroll > svg { min-width: 0; } }

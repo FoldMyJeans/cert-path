@@ -157,3 +157,11 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Accessibility: launch focus moves to the next part's first option after the render, not on a timer. Enter on the practice check's last answered question moves to Finish; the key hint says so.
 - Exam readiness: a course wide test keeps every length rank at 35 percent or less of four option exam cases (3rd longest was 37 percent; three right labels trimmed). Three soft fourths replaced: Spot GPUs that can be stopped mid window, two GPUs for the train step that still rebuild features, and a shorthand copy of the training notes.
 - Accuracy: D13 now claims the default alias only for deploys.
+
+## Round 5, Fable (product)
+- 8 8 8 8 8 8 8 8, accuracy 7, pitch 8. No wrong Google fact. Main gaps: home promised source links that did not exist, 78 against 81 caught, the idea check passable by position (fixed above), the launch picker below the fold at 1440 by 900, and keyboard and visual leftovers.
+
+## Loop 16, Fable's findings
+- Accuracy: each finished idea links to the Google pages it was checked against, and home says so. The data closing line reads 78 in 100. Level 1 no longer says 2 million orders. R2 says only what its page says. Boosted tree has a definition. The home still names par once and says the tiles show three of the five checks.
+- A Sonnet helper fixed: practice check tables wrap at 1440 and 1024; review misses sit in a two column grid; review cases drop sentences that point at artefacts not shown; the ending's Signed pill gets its own line on phones; the design chart scroller fits at 1024; a wrong clue pick shows a cross; tutorial step 2 waits for the first move before counting; a locked #mock says when it opens, even on the path; letter keys announce the pick, and On call moves focus to Sure; graded options say right or wrong in text for screen readers; focus moves to Ship a rule after training.
+- Open: at 1440 by 900 the launch parts and Launch sit below the fold. Capping the diagram's height made the tall data diagram unreadable, so it needs a layout change. The section weights could not be confirmed on the page fact R1 cites.

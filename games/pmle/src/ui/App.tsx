@@ -60,7 +60,8 @@ export function App() {
   const [settings, setSettings] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
   // A link to a screen that is not open yet says so once, on the path, instead of landing silently on home.
-  const [bounced, setBounced] = useState(false);
+  const [bounced, setBounced] = useState<string | null>(null);
+  const armed = useRef(false);
   // False when the browser would not keep the save (storage full or blocked): the player is told once.
   const [kept, setKept] = useState(true);
   useEffect(() => { setKept(save(s)); cloud.queueSave(JSON.stringify(s)); }, [s]);
@@ -109,12 +110,14 @@ export function App() {
   let fallback = false;
   useEffect(() => {
     if (!fallback || !route) return;
-    if (s.onboarded) { setBounced(true); replaceRoute('path'); } else replaceRoute('');
+    if (s.onboarded) { setBounced(route === 'mock' ? 'The practice check opens once you have learned four ideas.' : 'That screen is not open yet. Here is where you are now.'); replaceRoute('path'); } else replaceRoute('');
   });
   useEffect(() => {
-    if (!bounced) return;
-    if (route !== 'path') return setBounced(false);
-    const t = setTimeout(() => setBounced(false), 6000);
+    if (!bounced) { armed.current = false; return; }
+    // The route may still be the locked one for a moment: only leaving the path afterwards clears the note.
+    if (route !== 'path') { if (armed.current) setBounced(null); return; }
+    armed.current = true;
+    const t = setTimeout(() => setBounced(null), 6000);
     return () => clearTimeout(t);
   }, [route, bounced]);
   if (route === 'start') {
@@ -193,7 +196,7 @@ export function App() {
       </header>
       <main>
         {!kept && <p className="toastnote" role="alert">This browser is not keeping your progress. Storage is full or blocked. Download it from Settings on the path before you close this tab.</p>}
-        {bounced && route === 'path' && <p className="toastnote" role="status">That screen is not open yet. Here is where you are now.</p>}
+        {bounced && route === 'path' && <p className="toastnote" role="status">{bounced}</p>}
         {screen}
       </main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>

@@ -56,7 +56,7 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
                 : on ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
             </span>
-            <span>{o.label}{out && <span className="sr"> Already run: missed.</span>}</span>
+            <span>{o.label}{out && <span className="sr"> Already run: missed.</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}</span>
           </button>
         );
       })}
@@ -139,10 +139,18 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
     announce(isRight(v, ids) ? `Resolved. ${said}` : `Not this one. ${said} The fix is: ${fixLabel}.`);
   };
   const ordered = orderFor(v.id, v.options);
+  // A letter key picks silently, so say it, and hand focus to Sure once the pick is complete: it saves eight Tabs.
+  const sureRef = useRef<HTMLButtonElement>(null);
+  const [nudge, setNudge] = useState(0);
+  useEffect(() => { if (nudge) sureRef.current?.focus(); }, [nudge]);
   const keyPick = (id: string) => {
-    if (!two) return setPick(id);
-    const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id].slice(-2);
+    const letter = String.fromCharCode(65 + ordered.findIndex(o => o.id === id));
+    if (!two) { setPick(id); announce(`${letter} picked. Sure or not sure?`); setNudge(n => n + 1); return; }
+    const had = ids.includes(id);
+    const next = had ? ids.filter(x => x !== id) : [...ids, id].slice(-2);
     setPick(answerKey(next));
+    announce(`${letter} ${had ? 'dropped' : 'picked'}. ${next.length} of 2 picked.`);
+    if (next.length === 2) setNudge(n => n + 1);
   };
   useKeys({
     ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => !committed && keyPick(o.id)])),
@@ -172,7 +180,7 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
           <div className="stack" style={{ gap: 8 }}>
             <span className="small">How sure are you? You answer first, then see it.</span>
             <div className="row">
-              <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => commit('sure')}>Sure</button>
+              <button type="button" className="btn btn-primary" ref={sureRef} disabled={!ready} onClick={() => commit('sure')}>Sure</button>
               <button type="button" className="btn btn-quiet" disabled={!ready} onClick={() => commit('unsure')}>Not sure</button>
             </div>
           </div>
@@ -262,7 +270,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const ordered = orderFor(qkey, a.options);
   const picking = !ran || (retry && !ran2);
   useKeys({
-    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => { if (!ran) setPick(o.id); else if (retry && !ran2 && o.id !== pick) setPick2(o.id); }])),
+    ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => { if (!ran) { setPick(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } else if (retry && !ran2 && o.id !== pick) { setPick2(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } }])),
     enter: () => { if (!ran && pick) run(); else if (retry && !ran2 && pick2) run2(); },
   }, picking);
   const sim = !ran ? a.before : ran2 ? (correct2 ? chosen2!.sim : right.sim) : showRight ? right.sim : chosen!.sim;
