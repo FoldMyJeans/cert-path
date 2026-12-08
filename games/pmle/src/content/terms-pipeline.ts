@@ -27,4 +27,8 @@ export const termsPipeline: Record<string, [string, string]> = {
   'continuous training': ['The pipeline retraining the model by itself when its trigger fires. CT for short.', 'pipeline-6'],
   'Cloud Build': ['Google Cloud\'s service that runs build steps, each in a container, when code changes.', 'pipeline-6'],
   'build trigger': ['A Cloud Build rule that starts a build when code changes in a connected repository.', 'pipeline-6'],
+  'exit handler': ['A pipeline block whose exit task runs when the pipeline ends, whether its steps passed or failed.', 'pipeline-1'],
+  'Eventarc': ['Google Cloud\'s event router: an event, such as a new file in a bucket, calls a service or function.', 'pipeline-1'],
+  'ParallelFor': ['A pipeline loop that runs the same steps for each item of a list, a set number at a time.', 'pipeline-2'],
+  'resource labels': ['Key and value tags, such as team and fraud, put on cloud resources so they can be filtered and their bill split.', 'pipeline-2'],
 };

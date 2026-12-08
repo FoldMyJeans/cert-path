@@ -31,4 +31,7 @@ export const termsMonitor: Record<string, [string, string]> = {
   'trajectory': ['The tool calls an agent made to reach its answer, in the order it made them.', 'monitor-6'],
   'in order match': ['A trajectory score: 1 when the agent made every reference tool call in the reference order, extra calls allowed.', 'monitor-6'],
   'single tool use': ['A trajectory score that checks only whether one named tool was called. It needs no reference.', 'monitor-6'],
+  'notification channels': ['Where Cloud Monitoring sends an alert: email, Slack, SMS, a webhook or a Pub/Sub message.', 'monitor-1'],
+  'service agent': ['A service account Google creates and manages for a service. Agent Platform jobs run as one unless you set your own.', 'monitor-5'],
+  'Secret Manager': ['Google Cloud\'s store for API keys and passwords. Each change is a new version, and IAM decides who may read it.', 'monitor-5'],
 };
