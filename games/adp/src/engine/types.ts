@@ -101,6 +101,8 @@ export interface IncidentVariant {
   why: string;
   /** Same answer as the level's Try it: plain recall. Untagged cases carry the idea to new ground (a new product or setting), and a first miss there is not a lapse. */
   recall?: true;
+  /** An exam length case: 60 to 120 words with two or more constraints and three or four options, as the real exam reads. Practice checks ask these first. */
+  exam?: true;
 }
 
 export interface Attempt {

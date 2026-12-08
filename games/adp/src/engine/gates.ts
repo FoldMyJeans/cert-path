@@ -31,9 +31,28 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
         for (const v of i.incidents) {
           expect(v.options.some(o => o.id === v.correct), v.id).toBe(true);
           expect(v.options.length, v.id).toBeGreaterThanOrEqual(3);
-          expect(words(v.report), v.id).toBeLessThanOrEqual(30);
+          if (v.exam) {
+            // An exam length case reads like the exam: 60 to 120 words of case, three or four options.
+            expect(words(v.report), v.id).toBeGreaterThanOrEqual(60);
+            expect(words(v.report), v.id).toBeLessThanOrEqual(120);
+            expect([3, 4], v.id).toContain(v.options.length);
+          } else {
+            expect(words(v.report), v.id).toBeLessThanOrEqual(30);
+            expect(v.options.length, v.id).toBe(3);
+          }
         }
       }
+    });
+
+    it('exam cases do not give the answer away by its length', () => {
+      const exams = ideas.flatMap(i => i.incidents).filter(v => v.exam);
+      if (!exams.length) return;
+      // A testwise player who picks the longest label should do no better than chance.
+      const longest = exams.filter(v => {
+        const right = v.options.find(o => o.id === v.correct)!.label.length;
+        return v.options.every(o => o.id === v.correct || o.label.length < right);
+      }).length;
+      expect(longest / exams.length, `${exams.length} exam cases`).toBeLessThanOrEqual(0.34);
     });
 
     it('does not always put the answer in the same place', () => {

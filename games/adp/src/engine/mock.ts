@@ -55,8 +55,9 @@ export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_S
       // another check. Ideas take turns so one idea never fills a section.
       const queues = levels.map(l => {
         const seen = seenOf(l.idea.id);
-        const rank = (id: string) => (lastAsked.has(id) ? 2 : 0) + (seen.includes(id) ? 1 : 0);
-        return [...l.idea.incidents].sort((a, b) => rank(a.id) - rank(b.id)).map(v => ({ unitId: u.id, level: l, variant: v }));
+        // Exam length cases first among the rest: the check should read like the exam.
+        const rank = (v: { id: string; exam?: true }) => (lastAsked.has(v.id) ? 4 : 0) + (seen.includes(v.id) ? 2 : 0) + (v.exam ? 0 : 1);
+        return [...l.idea.incidents].sort((a, b) => rank(a) - rank(b)).map(v => ({ unitId: u.id, level: l, variant: v }));
       });
       const pool: MockQuestion[] = [];
       for (let k = 0; queues.some(q => q.length > k); k++) for (const q of queues) if (q[k]) pool.push(q[k]);
