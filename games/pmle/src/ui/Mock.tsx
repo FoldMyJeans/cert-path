@@ -33,6 +33,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   // The full length paper: as many as the learned ideas can fill, up to the exam's size.
   const [full] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now() + 1, MOCK_FULL));
   const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>(kept ? 'asking' : 'intro');
+  const finishRef = useRef<HTMLButtonElement>(null);
   const [i, setI] = useState(kept?.i ?? 0);
   const [picks, setPicks] = useState<(string | null)[]>(kept?.picks ?? []);
   const [t0, setT0] = useState(kept?.t0 ?? 0);
@@ -65,7 +66,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   // Enter on a picked answer, or the right arrow, moves on; the left arrow goes back. No tabbing past the question list.
   useKeys(q ? {
     ...Object.fromEntries(orderFor(q.variant.id, q.variant.options).map((o, k) => [String.fromCharCode(97 + k), () => keyPick(o.id)])),
-    enter: () => { if (picks[i] !== null && i < paper.length - 1) setI(i + 1); },
+    enter: () => { if (picks[i] === null) return; if (i < paper.length - 1) setI(i + 1); else finishRef.current?.focus(); },
     arrowright: () => { if (i < paper.length - 1) setI(i + 1); },
     arrowleft: () => { if (i > 0) setI(i - 1); },
   } : {}, !!q);
@@ -228,10 +229,10 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
         <div className="row">
           <button type="button" className="btn btn-quiet" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
           {lastQ
-            ? <button type="button" className="btn btn-primary" onClick={finish}>Finish and see answers</button>
+            ? <button type="button" className="btn btn-primary" ref={finishRef} onClick={finish}>Finish and see answers</button>
             : <button type="button" className={picks[i] === null ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setI(i + 1)}>{picks[i] === null ? 'Skip for now' : 'Next'}</button>}
         </div>
-        <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter goes on; the arrow keys move between questions.</p>
+        <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter goes on, and on the last question it moves to Finish; the arrow keys move between questions.</p>
         {lastQ && blank > 0 && <p className="small" style={{ margin: 0 }}>{blank} left blank. A blank counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>}
       </div>
       </div>

@@ -5,6 +5,8 @@ import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
 import { define } from '../content/glossary';
+import { course } from '../content/course';
+import { levelsOf } from '../engine/course';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | null }
 
@@ -33,14 +35,18 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   const pickRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (compared) pickRef.current?.querySelector('button')?.focus(); }, [compared]);
   useEffect(() => { if (match) idea.current?.focus(); }, [match]);
-  // The check on the self explanation: the idea beside two from other levels of the unit, in a fixed order.
+  // The check on the self explanation: the idea beside two ideas the player has already met (this unit
+  // first, then earlier units), at a place set by the level id, so no slot is always the right one.
   const ideaChoices = useMemo(() => {
-    const others = unit.levels.filter(l => l !== level).map(l => l.idea.idea);
-    const k = Math.max(0, unit.levels.indexOf(level));
-    const two = [others[k % others.length], others[(k + 2) % others.length]].filter((x, j, a) => x && a.indexOf(x) === j);
-    const all = [level.idea.idea, ...two];
-    const rot = level.id.length % all.length;
-    return [...all.slice(rot), ...all.slice(0, rot)];
+    const all = levelsOf(course);
+    const at = all.indexOf(level);
+    const met = all.slice(0, Math.max(0, at)).reverse();
+    const pool = [...met.filter(l => unit.levels.includes(l)), ...met.filter(l => !unit.levels.includes(l)), ...all.slice(at + 1)]
+      .map(l => l.idea.idea).filter((x, j, a) => x !== level.idea.idea && a.indexOf(x) === j);
+    const two = pool.slice(0, 2);
+    let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);
+    return out;
   }, [unit, level]);
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
@@ -146,6 +152,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                         </button>
                       );
                     })}
+                    <button type="button" className="opt" disabled={!!match} onClick={() => setMatch('no')}><span>None of these says what I said</span></button>
                   </div>
                 </div>
                 {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{level.idea.idea} {match === 'yes'

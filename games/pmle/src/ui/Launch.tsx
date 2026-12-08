@@ -103,6 +103,12 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const unusedActive = !need.includes(active);
   const optsRef = useRef<HTMLDivElement>(null);
   const launchRef = useRef<HTMLButtonElement>(null);
+  const [focusTo, setFocusTo] = useState<{ to: 'opts' | 'launch'; n: number } | null>(null);
+  useEffect(() => {
+    if (!focusTo) return;
+    const el = focusTo.to === 'opts' ? optsRef.current?.querySelector<HTMLElement>('button:not([disabled])') : launchRef.current;
+    el?.focus();
+  }, [focusTo]);
   const resRef = useRef<HTMLParagraphElement>(null);
 
   const pick = (id: string) => {
@@ -114,8 +120,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     const gapCol = gap ? spec.columns.find(c => c.key === gap) : null;
     announce(`${col.title}: ${chosen.short}. ${gapCol ? `Next: ${gapCol.title}.` : 'Every part is chosen. Ready to launch.'}`);
     if (gap) setActive(gap);
-    // The clicked option leaves the page when the next column opens, so focus moves on with it.
-    setTimeout(() => (gap ? optsRef.current?.querySelector<HTMLElement>('button') : launchRef.current)?.focus(), 0);
+    // The clicked option leaves the page when the next column opens, so focus moves on with it, after the render.
+    setFocusTo({ to: gap ? 'opts' : 'launch', n: Date.now() });
   };
 
   const go = () => {
