@@ -156,6 +156,18 @@ const leakage: Idea = {
     ],
     verdict: 'Train only on columns known at the 8 am pickup. Hours in transit goes.',
   },
+  practice: {
+    question: 'What are we deciding? Which columns the return warning model may learn from.',
+    scenario: 'Tycho Market, the online shop, wants a return warning [[when]]. The table holds [[refund]], [[price]] and [[rows]]. On held back orders the model shows [[score]].',
+    phrases: [
+      { id: 'when', text: 'the moment an order is placed', owner: 'job', why: 'The warning goes out at checkout, so the model may learn only from facts that exist at checkout.' },
+      { id: 'refund', text: 'refund paid (for example $64, filled in only after the customer sends the order back)', owner: 'quality', why: 'A refund exists only once the order is returned, so it hands the model the answer. It must be left out.' },
+      { id: 'score', text: '98 of 100 returns caught', owner: 'quality', why: 'Returns are hard to predict, so a score this high is a sign that some column already knows the answer.' },
+      { id: 'price', text: 'the price', owner: null, either: true, why: 'Price is known at checkout, so it is a fair column to keep, which makes it a clue about what is allowed. It is also just background, because it does not change which column must go.' },
+      { id: 'rows', text: '2 years of orders', owner: null, why: 'More rows do not fix a column that holds facts from the future.' },
+    ],
+    verdict: 'Train only on what is known at checkout. Refund paid goes.',
+  },
 };
 
 // ---------- Level 2: split by time ----------
@@ -299,6 +311,18 @@ const timeSplit: Idea = {
       { id: 'rare', text: '8 in 100 are late', owner: null, either: true, why: 'Late parcels are rare, which is a reason for class weights, so it does not choose how the rows are split. It can still matter for the split, because each set needs enough late parcels to score the model fairly.' },
     ],
     verdict: 'Split by date: train on the past, choose settings on September, test once on October.',
+  },
+  practice: {
+    question: 'What are we deciding? How the payments are split into training, settings and test sets.',
+    scenario: 'Tycho Bank, the cards business, trains a fraud model. Fraud [[tricks]], and [[bursts]]. The model [[use]]. The team has [[rows]], and [[rare]].',
+    phrases: [
+      { id: 'tricks', text: 'changed when tap to pay arrived in May', owner: 'quality', why: 'The pattern moves over time, so a random split would mix old and new months and hide the change.' },
+      { id: 'bursts', text: 'a stolen card is often used 20 times in one hour', owner: 'quality', why: 'Payments close in time look alike, so a random split puts one burst on both sides and makes the test too easy.' },
+      { id: 'use', text: 'will check next month\'s payments', owner: 'job', why: 'The test should look like what the model will face, the newest weeks, so the split should follow the calendar.' },
+      { id: 'rows', text: '30 million payments', owner: null, why: 'The number of rows does not change how they should be split.' },
+      { id: 'rare', text: '1 in 500 payments is fraud', owner: null, either: true, why: 'Rare fraud is a reason for class weights in the training rows, so it does not choose how the rows are split. It can still matter for the split, because each set needs enough frauds to score the model fairly.' },
+    ],
+    verdict: 'Split by date: train on the oldest months, choose settings on the next month, test once on the newest.',
   },
 };
 
@@ -444,6 +468,18 @@ const prepTool: Idea = {
       { id: 'python', text: 'likes Python (a general programming language, unlike SQL)', owner: null, either: true, why: 'A taste for Python could point to a Python tool, but the work is a plain grouping that SQL says in a few lines, so it does not decide the tool. A player who counts the team\'s skills as a real limit is also right.' },
     ],
     verdict: 'SQL in BigQuery, scheduled nightly: features made where the scans live.',
+  },
+  practice: {
+    question: 'What are we deciding? Which tool builds the shopper counts from the click log.',
+    scenario: 'Tycho Market, the online shop, keeps [[clicks]] [[inbq]]. The model needs counts per shopper [[daily]]. The analysts [[pandas]], and the clicks [[source]].',
+    phrases: [
+      { id: 'clicks', text: '4 TB of page clicks (far more than one notebook machine can hold in memory)', owner: 'cost', alt: 'speed', why: 'No single machine can load this, so the tool has to work on the data where it sits. pandas on a notebook is out.' },
+      { id: 'inbq', text: 'in BigQuery', owner: 'cost', alt: 'job', why: 'The data already lives in BigQuery, so SQL there can build the counts without moving anything.' },
+      { id: 'daily', text: 'once a day (a batch, not a live feed)', owner: 'speed', alt: 'job', why: 'The counts are needed once a day, not as each click lands, so no tool for live streams is needed.' },
+      { id: 'pandas', text: 'know pandas well (a Python library for tables)', owner: null, either: true, why: 'A taste for pandas could point to a notebook, but pandas works in one machine\'s memory and 4 TB will not fit, so it does not decide the tool. A player who counts the team\'s skills as a real limit is also right.' },
+      { id: 'source', text: 'come from the website', owner: null, why: 'Where the clicks came from does not change where they sit now, and that is what picks the tool.' },
+    ],
+    verdict: 'SQL in BigQuery, scheduled once a day: the counts made where the clicks live.',
   },
 };
 
@@ -601,6 +637,18 @@ const pii: Idea = {
       { id: 'size', text: '41,000 rows', owner: null, why: 'The number of rows does not change what personal data the table holds.' },
     ],
     verdict: 'Sensitive Data Protection: names and phones dropped, driver id tokenized so shifts still join.',
+  },
+  practice: {
+    question: 'What are we deciding? How to handle the personal data in the missed visit table.',
+    scenario: 'Tycho Care, the clinics, is building a missed visit model. The table holds [[contact]] and [[birth]]. The model must [[link]]. [[firm]] will train it, and the table [[encrypted]].',
+    phrases: [
+      { id: 'contact', text: 'patient names and email addresses', owner: 'risk', why: 'The model never uses names or emails, so they should be dropped from the table.' },
+      { id: 'birth', text: 'exact birth dates', owner: 'risk', alt: 'quality', why: 'The model only needs a rough age, so a band such as 30 to 39 keeps what it learns from and hides the exact date.' },
+      { id: 'link', text: 'join past visits on patient number', owner: 'risk', alt: 'quality', either: true, why: 'The model needs this link, so the number has to stay in some form, which is a reason to keep it. The raw number still points to one patient, so it is also a reason to swap it for a token that joins the same way.' },
+      { id: 'firm', text: 'An outside analytics firm', owner: 'risk', why: 'People outside Tycho will read the rows, so access rules alone are not enough. The personal data should be out of the table.' },
+      { id: 'encrypted', text: 'is encrypted at rest', owner: null, why: 'Encryption stops someone who steals the disks, but anyone allowed to read the table still sees every patient. It does not change how to handle the data.' },
+    ],
+    verdict: 'Sensitive Data Protection: names and emails dropped, birth dates banded, patient number tokenized so visits still join.',
   },
 };
 
@@ -799,6 +847,18 @@ const notebook: Idea = {
     ],
     verdict: 'Colab Enterprise: shared through IAM, each user\'s own access, idle runtimes stopped.',
   },
+  practice: {
+    question: 'What are we deciding? Which notebook tool Bank\'s analysts work in.',
+    scenario: 'At Tycho Bank, the cards business, [[four]] open each other\'s notebooks daily, and [[noserver]]. Bank\'s auditors want [[audit]]. Some runs [[gpu]], and the data needs [[key]].',
+    phrases: [
+      { id: 'four', text: '4 analysts', owner: 'risk', alt: 'cost', either: true, why: 'Sharing among 4 people points to a tool that shares through IAM, Google Cloud\'s access control. Both tools can share, so it can also be read as background.' },
+      { id: 'noserver', text: 'nobody wants to patch or stop a machine', owner: 'cost', why: 'A tool whose runtimes Google runs, and stops when idle, leaves no machine for anyone to look after.' },
+      { id: 'audit', text: 'each run tied to the person who ran it', owner: 'risk', why: 'Each analyst must run code under their own access, so every run carries a name.' },
+      { id: 'gpu', text: 'need a GPU', owner: null, why: 'Both Colab Enterprise and Workbench can use GPUs, so it does not separate the tools.' },
+      { id: 'key', text: 'a customer managed key (an encryption key Bank controls)', owner: null, why: 'Both tools support a customer managed key, so it does not separate them.' },
+    ],
+    verdict: 'Colab Enterprise: shared through IAM, each analyst under their own access, idle runtimes stopped.',
+  },
 };
 
 // ---------- Level 6: tracking experiments ----------
@@ -921,6 +981,18 @@ const experiments: Idea = {
       { id: 'size', text: '2 million rows', owner: null, why: 'Any number of rows can be logged the same way, so size does not pick where runs are tracked.' },
     ],
     verdict: 'Experiments on Agent Platform: every run logged and compared.',
+  },
+  practice: {
+    question: 'What are we deciding? Where the quit model\'s training runs get tracked.',
+    scenario: 'At Tycho Play, the games studio, an analyst [[tries]] on a model of which players quit. She must [[best]]. She [[git]]. The model is [[net]] and trains [[gpu]].',
+    phrases: [
+      { id: 'tries', text: 'tries 10 settings a day', owner: 'speed', either: true, why: 'Many quick tries point to logging each run as it happens, not building a pipeline for every idea. It can also be read as background, because how often she runs does not say where runs are kept.' },
+      { id: 'best', text: 'find which run scored best last week, and with which settings', owner: 'quality', alt: 'job', why: 'Finding the best of many runs needs each run\'s settings and score kept side by side, which is what Experiments is for.' },
+      { id: 'git', text: 'saves her notebook to Git each night', owner: null, why: 'Saving the code keeps the code, not each run\'s settings and score, so it does not track the runs.' },
+      { id: 'net', text: 'a small deep network', owner: null, why: 'Runs from any kind of model are logged the same way, so the model type does not pick the tool.' },
+      { id: 'gpu', text: 'on 1 GPU', owner: null, why: 'The hardware does not pick where runs are tracked.' },
+    ],
+    verdict: 'Experiments on Agent Platform: every run\'s settings and score logged and compared.',
   },
 };
 
@@ -1048,7 +1120,7 @@ const launch: LaunchSpec = {
 
 const peaks: Record<string, Level['peak']> = {
   'data-1': {
-    by: 'quality', title: 'November, week one',
+    by: 'quality', title: 'November, week 1',
     text: 'The model reads only what dispatch knows at 8 am. Held back 81, live 79. 2 numbers that agree.',
     sim: only([pair(81, 79), table('one parcel at the 8 am pickup', ['parcel', 'km', 'depot', 'weather', 'late?'], [['P-2210', 35, 'North', 'rain', 'late, 0.71']], { label: 4, cellTones: { '0,4': 'good' } })]),
   },
@@ -1084,11 +1156,11 @@ const levels: Level[] = [
     after: { by: 'quality', text: 'The late model reads only what dispatch knows at 8 am. Held back 81, live 79. I would still like a test on weeks it never saw.' } },
   { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave away the answer out of the late parcel model, and its test score and its live score finally agreed: 81 and 79. Mirae, the research scientist, would still like a test on weeks the model never saw. So far the test rows were picked at random from January to October, but the model will be used on next month\'s parcels. Today is about whether that test was fair to the future.', symptom: 'Held back 84, live 71', idea: timeSplit, peak: peaks['data-2'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
     after: { by: 'quality', text: 'October said 79 and November said 78. I would like December before I sign, and I will sign.' } },
-  { id: 'data-3', title: 'Six terabytes', hook: 'MemoryError at row 41,000,000 of 9,800,000,000. Kernel restarted. Source: freight.scan_log, 6 TB.', hookBy: 'ops', brief: 'Last time the late parcel test came out honest: 79 on October, and 78 live in November. Now the model needs fresh inputs every night from Freight\'s scan log, the record of every time a parcel is scanned at a depot or on a van. That log is huge, 6 TB, or about 6,000 GB, and the analysts\' notebook has started crashing on it. Today you decide where those inputs get built.', hookPlain: 'The analysts\' notebook tried to load Freight\'s scan log, the record of every parcel scan, and stopped after 41 million of its 9.8 billion rows. MemoryError means the machine ran out of working memory, and "kernel restarted" means the program that runs the notebook shut down and started over. Without that log the model has no fresh inputs for tomorrow\'s warnings, and freight.scan_log is the name of the table, 6 TB in size. The notebook holds tables in memory with pandas, a Python tool that is quick on a sample but stuck when the data outgrows the machine.', symptom: 'A notebook that dies at row 41 million', idea: prepTool, peak: peaks['data-3'], reflect: 'Why was SQL in BigQuery the right place to build these features? One line, in your own words.', proof: 'The nightly SQL read 6.1 TB of scans in 4 minutes and wrote 2,000,000 rows, and the notebook that died at row 41 million now reads 300 MB without restarting.',
+  { id: 'data-3', title: '6 terabytes', hook: 'MemoryError at row 41,000,000 of 9,800,000,000. Kernel restarted. Source: freight.scan_log, 6 TB.', hookBy: 'ops', brief: 'Last time the late parcel test came out honest: 79 on October, and 78 live in November. Now the model needs fresh inputs every night from Freight\'s scan log, the record of every time a parcel is scanned at a depot or on a van. That log is huge, 6 TB, or about 6,000 GB, and the analysts\' notebook has started crashing on it. Today you decide where those inputs get built.', hookPlain: 'The analysts\' notebook tried to load Freight\'s scan log, the record of every parcel scan, and stopped after 41 million of its 9.8 billion rows. MemoryError means the machine ran out of working memory, and "kernel restarted" means the program that runs the notebook shut down and started over. Without that log the model has no fresh inputs for tomorrow\'s warnings, and freight.scan_log is the name of the table, 6 TB in size. The notebook holds tables in memory with pandas, a Python tool that is quick on a sample but stuck when the data outgrows the machine.', symptom: 'A notebook that dies at row 41 million', idea: prepTool, peak: peaks['data-3'], reflect: 'Why was SQL in BigQuery the right place to build these features? One line, in your own words.', proof: 'The nightly SQL read 6.1 TB of scans in 4 minutes and wrote 2,000,000 rows, and the notebook that died at row 41 million now reads 300 MB without restarting.',
     after: { by: 'speed', text: 'Features are ready at 2:04 every night. I told dispatch the 8 am warnings start Monday.' } },
   { id: 'data-4', title: 'Names in the table', hook: 'The training table has every driver\'s name and phone. Who will open it, and does the model need to know who drove?', hookBy: 'risk', brief: 'Last time the nightly features were set to be ready by 2:04 every morning, and dispatch was told the 8 am warnings start Monday. Before more people touch the data, Yara, the model risk lead, looks at the table the model trains on. Freight\'s drivers are in it, and 6 analysts and an agency contractor are about to work in it. Today is about the people inside the data.', symptom: 'Driver names in the training data', idea: pii, peak: peaks['data-4'], reflect: 'Why did removing names and tokenizing driver id fit better than hiding the columns from some readers? One line, in your own words.', proof: 'With names and phones gone and driver id tokenized, the model still caught 81 in 100 late parcels on held back rows, and 80 live.',
     after: { by: 'risk', text: 'The training table holds tokens, not drivers. Who can find a driver from it now? Nobody, not even us.' } },
-  { id: 'data-5', title: 'One login, 5 people', hook: 'One notebook machine, $5 an hour, ran 62 hours over the weekend. Nobody touched it after Friday at six.', hookBy: 'cost', hookPlain: 'A notebook machine is a rented computer that runs the team\'s notebooks and bills for every hour it is on. Workbench is the kind you control yourself: its image, GPUs, network settings and the account it runs as. Idle shutdown is a setting that stops a machine on its own after a set time with nothing running.', brief: 'Last time the drivers\' names and phones came out of the training table, so the data is in good shape. Now it is the team\'s own setup that needs a look. 5 people work on the late model from one shared notebook machine with one login, and it ran all weekend while nobody was using it. Today you decide where the team works from Monday.', symptom: 'A shared login and a weekend bill', idea: notebook, peak: peaks['data-5'], reflect: 'Why did Colab Enterprise fit this team better than one Workbench instance each? One line, in your own words.', proof: 'The first weekend after the move, the notebook bill was $0 and every run carried a name.',
+  { id: 'data-5', title: '1 login, 5 people', hook: 'One notebook machine, $5 an hour, ran 62 hours over the weekend. Nobody touched it after Friday at six.', hookBy: 'cost', hookPlain: 'A notebook machine is a rented computer that runs the team\'s notebooks and bills for every hour it is on. Workbench is the kind you control yourself: its image, GPUs, network settings and the account it runs as. Idle shutdown is a setting that stops a machine on its own after a set time with nothing running.', brief: 'Last time the drivers\' names and phones came out of the training table, so the data is in good shape. Now it is the team\'s own setup that needs a look. 5 people work on the late model from one shared notebook machine with one login, and it ran all weekend while nobody was using it. Today you decide where the team works from Monday.', symptom: 'A shared login and a weekend bill', idea: notebook, peak: peaks['data-5'], reflect: 'Why did Colab Enterprise fit this team better than one Workbench instance each? One line, in your own words.', proof: 'The first weekend after the move, the notebook bill was $0 and every run carried a name.',
     after: { by: 'cost', text: 'Notebooks cost $0 at the weekend now. 5 people, one line on the bill, $140 a month.' } },
   { id: 'data-6', title: 'Run 23', hook: 'The best run caught 83 of 100. Which weeks, which settings, which version of the notebook? Nobody can say.', hookBy: 'quality', hookPlain: 'Mirae\'s best try scored well, but nobody wrote down what made it. The chain from data and code to a model, meaning which weeks, which settings and which notebook version, is called its lineage.', brief: 'Last time the team moved to shared notebooks, and the weekend bill dropped to $0. Since then Mirae has tried the late model 40 times in 2 weeks, changing the weeks of data and the settings each time. Her best try caught 83 of 100 late parcels, and now nobody can say how it was made. Today is about keeping track of the tries.', symptom: 'A best model nobody can rebuild', idea: experiments, peak: peaks['data-6'], reflect: 'Why did logging every run to Experiments help more than a pipeline while Mirae was still trying ideas? One line, in your own words.', proof: 'Rerun from its logged weeks and settings, run 23 caught 83 in 100 again, the same as before.',
     after: { by: 'quality', text: '40 runs, each with its weeks and settings. Run 23 rebuilt twice, 83 both times. One more experiment and I can say why.' } },

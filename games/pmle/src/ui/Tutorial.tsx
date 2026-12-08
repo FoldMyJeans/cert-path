@@ -4,6 +4,17 @@ import { Gloss } from './Gloss';
 import { useMotion } from './motion';
 import { bestLine, guessParcels, lineRule, machineRounds, newParcels, right, trainParcels, wigglyRule, wigglyZones, type Parcel } from '../content/tour';
 import { story } from '../content/story';
+import { course } from '../content/course';
+
+// The map shown before the first ticket: one plain line per unit, in the order the player meets them.
+const AHEAD: Record<string, string> = {
+  lowcode: 'Your first models, built with a few lines of SQL or a ready made Google model.',
+  data: 'Getting the data right: cleaning it, splitting it and keeping track of experiments.',
+  train: 'Training bigger models on more data, faster, and for less.',
+  serve: 'Putting models where people use them, quickly and at the right cost.',
+  pipeline: 'Making retraining and releases run by themselves, safely.',
+  monitor: 'Watching live models for drift and unfair results, and fixing them.',
+};
 
 // "How a model learns": about three minutes, before level 1. The player makes a gut call first,
 // then draws a rule, then watches the machine draw one, then falls into overfitting before it has a name.
@@ -408,6 +419,12 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
             <div className="stage card stack">
               <p style={{ margin: 0 }}>Your job is to take rules like the one you just built and run them for real. You gather the data, train the model, put it where people use it, and keep an eye on it once it is live.</p>
               <div className="row" style={{ gap: 8 }}><span className="chip">Week 1 of 13</span><span className="chip">Models live: 0 of 6</span></div>
+              <div className="stack" style={{ gap: 6 }}>
+                <b>What is ahead</b>
+                <ol className="small" style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 4 }}>
+                  {course.units.map(u => <li key={u.id}><strong>{u.title}.</strong> {AHEAD[u.id] ?? u.subtitle}</li>)}
+                </ol>
+              </div>
             </div>
             <div className="card stack">
               <span className="kicker">Your first ticket</span>

@@ -180,4 +180,23 @@ describe('voice: house style', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  // Try a similar one: every level has a practice case of the same kind, with new phrases, that holds together.
+  it('every level has a practice clue case that is whole and new', () => {
+    const bad: string[] = [];
+    for (const u of course.units) for (const l of u.levels) {
+      const c = l.idea.practice;
+      if (!c) { bad.push(`${where(u, l)}: no practice`); continue; }
+      if (!/^What are we deciding\? \S/.test(c.question ?? '')) bad.push(`${where(u, l)}: practice question`);
+      const ids = [...c.scenario.matchAll(/\[\[(\w+)\]\]/g)].map(m => m[1]);
+      const phraseIds = c.phrases.map(p => p.id);
+      if (ids.length !== new Set(ids).size || ids.sort().join() !== [...phraseIds].sort().join()) bad.push(`${where(u, l)}: practice markers and phrases differ`);
+      if (!c.phrases.some(p => p.owner) || !c.phrases.some(p => !p.owner)) bad.push(`${where(u, l)}: practice needs a phrase each way`);
+      const old = new Set(l.idea.clue.phrases.map(p => p.text.toLowerCase()));
+      for (const p of c.phrases) if (old.has(p.text.toLowerCase())) bad.push(`${where(u, l)}/${p.id}: practice phrase repeats the clue`);
+      for (const t of [c.scenario, c.verdict, ...c.phrases.flatMap(p => [p.text, p.why])]) for (const d of dashes(t)) bad.push(`${where(u, l)}: practice dash ${d}`);
+      if (c.scenario.split(/\s+/).length > 70) bad.push(`${where(u, l)}: practice scenario over 70 words`);
+    }
+    expect(bad).toEqual([]);
+  });
 });

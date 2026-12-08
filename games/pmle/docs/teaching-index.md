@@ -22,7 +22,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: cutoff, ML.ROC_CURVE, model, class weights, training
 - Not taught before this level: none
 
-### lowcode-3: Missing at six
+### lowcode-3: Missing at 6
 
 - First to teach: TRANSFORM clause, one hot encoding, bucketize, bucketized, feature importance, ML.PREDICT, feature cross, ML.FEATURE_CROSS, PCA, PCA_EXPLAINED_VARIANCE_RATIO
 - Relies on: features, TRANSFORM clause, CREATE MODEL, model, ML.PREDICT, training, feature, SQL, BigQuery ML, one hot encoding
@@ -60,7 +60,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: validation rows, model
 - Not taught before this level: none
 
-### data-3: Six terabytes
+### data-3: 6 terabytes
 
 - First to teach: Dataflow, pandas, BigQuery DataFrames, Managed Service for Apache Spark, Spark, tf.Transform, MLTransform, vocabulary, Cloud Data Fusion, kernel, pipeline
 - Relies on: features, Dataflow, pipeline, BigQuery, SQL, notebook, pandas
@@ -72,7 +72,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: policy tags, training, notebook, Sensitive Data Protection, model, token, CMEK, example
 - Not taught before this level: none
 
-### data-5: One login, 5 people
+### data-5: 1 login, 5 people
 
 - First to teach: IAM, service account, Colab Enterprise, Workbench, idle shutdown, scikit-learn, runtime template, scheduled notebook run, GitHub, Git, Cloud Scheduler, JAX, Compute Engine, conda environment
 - Relies on: Workbench, Agent Platform, idle shutdown, CMEK, Colab Enterprise, IAM, runtime template, notebook, model, scikit-learn, training, features
@@ -92,7 +92,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: deep network, training, Agent Platform, AUC, held back rows, boosted trees, BigQuery ML, CREATE MODEL, SQL, ARIMA_PLUS, model, BigQuery, label
 - Not taught before this level: none
 
-### train-2: Two curves
+### train-2: 2 curves
 
 - First to teach: L2, hidden units, epoch, loss, early stopping, underfitting, regularization, dropout, GPUs, epochs, data augmentation, L1, L1_REG, L2_REG
 - Relies on: epochs, training, loss, epoch, AUC, layers, early stopping, GPUs
@@ -136,7 +136,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 
 ## 4. Serving
 
-### serve-1: A hundred milliseconds
+### serve-1: 100 milliseconds
 
 - First to teach: endpoint, online prediction, batch prediction, Cloud Run, Pub/Sub, RunInference
 - Relies on: model, Agent Platform, endpoint, BigQuery, ML.PREDICT, BigQuery ML
@@ -198,7 +198,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: evaluation gate, training, champion, data validation, drift, model, pipeline, example, logistic regression
 - Not taught before this level: none
 
-### pipeline-4: One number, two paths
+### pipeline-4: 1 number, 2 paths
 
 - First to teach: feature table
 - Relies on: training, endpoint, feature table, Feature Store, SQL

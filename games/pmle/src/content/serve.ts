@@ -165,6 +165,17 @@ const batchOnline: Idea = {
     ],
     verdict: 'An online endpoint: each swipe sent with its own amount and place, answered inside 100 ms.',
   },
+  practice: {
+    question: 'What are we deciding? How the address check answers while the shopper waits.',
+    scenario: 'Tycho Market, the online shop, wants to warn a shopper when [[typed]] looks undeliverable. The page waits [[wait]] before the order goes through. The model is [[xgb]], and Market also [[night]].',
+    phrases: [
+      { id: 'typed', text: 'the address just typed at checkout', owner: 'job', why: 'The address exists only once the shopper types it, so a score made the night before cannot know it.' },
+      { id: 'wait', text: 'at most 200 ms', owner: 'speed', why: '200 ms rules out a query per address, and an online endpoint answers in tens of milliseconds.' },
+      { id: 'xgb', text: 'an XGBoost model saved in Cloud Storage', owner: null, why: 'Where the model file sits does not pick how it answers. It can be deployed to an endpoint either way.' },
+      { id: 'night', text: 'scores its product stock in a nightly batch job', owner: null, why: 'The stock job is a different pile with nobody waiting, so it says nothing about the address check.' },
+    ],
+    verdict: 'An online endpoint: each typed address sent at checkout, answered inside 200 ms.',
+  },
 };
 
 // ---------- Level 2: the container ----------
@@ -306,6 +317,18 @@ const containers: Idea = {
     ],
     verdict: 'The prebuilt PyTorch container: no server code to write.',
   },
+  practice: {
+    question: 'What are we deciding? What serves the clinic wait time model.',
+    scenario: 'Tycho Care, the clinics, trained [[xgb]] to predict waiting room times. Each request [[plain]]. The clinics want it live [[soon]]. Care\'s engineers [[python]], and the model file [[file]].',
+    phrases: [
+      { id: 'xgb', text: 'an XGBoost model (a popular library for tree models)', owner: 'job', why: 'Google already offers a prebuilt container for XGBoost, so nothing has to be built to serve it.' },
+      { id: 'plain', text: 'sends the same columns the model was trained on', owner: 'job', alt: 'cost', why: 'With nothing to reshape before or after the model, there is no code to wrap around it, so a custom container adds nothing.' },
+      { id: 'soon', text: 'by Monday', owner: 'speed', why: 'With only days to go, the prebuilt container is the quickest way to a live endpoint.' },
+      { id: 'python', text: 'write Python every day', owner: null, either: true, why: 'Read as a pointer, Python skills could build a custom server, which counts toward that option. Read as background, being able to build one is no reason to when a prebuilt container already fits.' },
+      { id: 'file', text: 'is 15 MB', owner: null, why: 'A 15 MB file fits any container, so size does not choose between prebuilt and custom.' },
+    ],
+    verdict: 'The prebuilt XGBoost container: no server code to write.',
+  },
 };
 
 // ---------- Level 3: Model Registry ----------
@@ -440,6 +463,18 @@ const registry: Idea = {
     ],
     verdict: 'Move the champion alias back to v3; the deploy step does the rest.',
   },
+  practice: {
+    question: 'What are we deciding? How to put the old matchmaking model back.',
+    scenario: 'Tycho Play, the games studio, shipped matchmaking v7 [[when]], and [[quits]]. v6 [[stored]]. Play\'s deploy job [[alias]]. The v7 file [[size]].',
+    phrases: [
+      { id: 'when', text: 'last night', owner: null, why: 'When v7 went live does not change how to undo it.' },
+      { id: 'quits', text: 'players now quit 3 times as many matches', owner: 'risk', why: 'Players are leaving right now, so the way back has to take minutes, not a rebuild.' },
+      { id: 'stored', text: 'still sits in Model Registry with its evaluation scores', owner: 'cost', alt: 'speed', why: 'v6 is still stored as a version, so nothing has to be trained or uploaded again.' },
+      { id: 'alias', text: 'serves whichever version carries the default alias', owner: 'speed', why: 'Moving that alias back to v6 and rerunning the deploy puts it live in minutes.' },
+      { id: 'size', text: 'is twice the size of v6', owner: null, why: 'Size does not change the way back, because the alias moves the same either way.' },
+    ],
+    verdict: 'Move the default alias back to v6 and let the deploy job serve it.',
+  },
 };
 
 // ---------- Level 4: rollout ----------
@@ -562,6 +597,18 @@ const rollout: Idea = {
       { id: 'same', text: 'read the same features', owner: null, why: 'Both versions take the same inputs under every method, so this does not help choose.' },
     ],
     verdict: 'A canary: 5% on the same endpoint for a day, then 100.',
+  },
+  practice: {
+    question: 'What are we deciding? How the new delivery time model first meets live parcels.',
+    scenario: 'Tycho Freight, the delivery service, has a new delivery time model that [[won]]. A wrong time may reach [[limit]]. Freight wants it fully live [[days]]. It runs [[region]] and serves [[volume]].',
+    phrases: [
+      { id: 'won', text: 'already beat the old one on held back parcels', owner: 'quality', why: 'The offline comparison is done, so a 50/50 A/B test would only repeat it on live customers.' },
+      { id: 'limit', text: 'only a small slice of customers', owner: 'risk', why: 'A bad version may reach only a few customers, which rules out switching everyone at once and a 50/50 split.' },
+      { id: 'days', text: 'within 3 days', owner: 'speed', why: '3 days rules out weeks of shadow, where the new answers decide nothing.' },
+      { id: 'region', text: 'in one region', owner: null, why: 'Where the endpoint runs is the same under every rollout, so it does not choose one.' },
+      { id: 'volume', text: '200,000 parcels a day', owner: null, why: 'A 5% slice is 10,000 parcels a day, enough to show trouble, but the volume fits every method and does not choose one.' },
+    ],
+    verdict: 'A canary: a small slice on the same endpoint for a day, then 100%.',
   },
 };
 
@@ -704,6 +751,17 @@ const serveFeatures: Idea = {
       { id: 'region', text: 'all in one region', owner: null, why: 'Where the data sits does not choose how history is looked up.' },
     ],
     verdict: 'Feature Store online serving from the same BigQuery tables, looked up by card.',
+  },
+  practice: {
+    question: 'What are we deciding? Where the player\'s recent history comes from when an offer is picked.',
+    scenario: 'Tycho Play, the games studio, picks an offer when a player opens the game\'s shop. The model needs [[history]], which training built in BigQuery. The shop screen waits [[wait]], and the numbers must [[match]]. Play has [[players]].',
+    phrases: [
+      { id: 'history', text: 'each player\'s spend over the last 7 days', owner: 'job', why: 'The request carries only the player ID, so this history must be looked up for each player.' },
+      { id: 'wait', text: 'at most 150 ms', owner: 'speed', why: '150 ms rules out running a BigQuery query each time a player opens the shop.' },
+      { id: 'match', text: 'match training exactly', owner: 'quality', why: 'Matching training rules out a second count written inside the game server, which drifts from the BigQuery one.' },
+      { id: 'players', text: '12 million players', owner: null, why: 'The number of players does not pick where the history comes from.' },
+    ],
+    verdict: 'Feature Store online serving from the same BigQuery tables, looked up by player ID.',
   },
 };
 
@@ -898,6 +956,18 @@ const endpointScale: Idea = {
     ],
     verdict: 'Autoscaling, min 3 max 20, behind a Private Service Connect endpoint.',
   },
+  practice: {
+    question: 'What are we deciding? How the booking model\'s endpoint is sized and connected.',
+    scenario: 'Tycho Care, the clinics, scores each new booking. Load climbs from [[quiet]] to [[peak]] when phone lines open. The [[early]] cannot wait for a copy to start. Patient details [[network]]. The model was [[trained]].',
+    phrases: [
+      { id: 'quiet', text: '5 requests a second overnight', owner: null, either: true, why: 'Read as background, night load mostly sets the bill. Read as a pointer, it shows load swings widely, which argues for autoscaling over a fixed size, so it is fair to count it either way.' },
+      { id: 'peak', text: '300 a second at 8 am', owner: 'speed', why: 'Enough copies must run at the peak that no booking waits in a queue, which sets the maximum.' },
+      { id: 'early', text: 'first booking of the day', owner: 'speed', why: 'A booking must not wait while a copy starts, so the minimum stays above 0.' },
+      { id: 'network', text: 'must stay on a private network', owner: 'risk', why: 'Keeping patient details off the public internet calls for Private Service Connect.' },
+      { id: 'trained', text: 'trained in BigQuery ML', owner: null, why: 'Where the model was trained does not change how many copies serve it.' },
+    ],
+    verdict: 'Autoscaling with a minimum above 0 and a maximum for the 8 am peak, behind Private Service Connect.',
+  },
 };
 
 // ---------- Level 7: serving hardware and smaller models ----------
@@ -1024,6 +1094,18 @@ const serveHardware: Idea = {
       { id: 'bill', text: 'cannot grow', owner: 'cost', why: 'A bill that cannot grow rules out paying for GPU replicas.' },
       { id: 'trained', text: 'trained on GPUs', owner: null, either: true, why: 'A network trained on GPUs might seem to belong on GPUs when serving. But training hardware does not decide serving hardware, and the bill rules GPUs out here.' },
       { id: 'layers', text: '12 layers', owner: null, why: 'Depth alone does not say how to make the model faster.' },
+    ],
+    verdict: 'Quantize to 8 bits and keep the CPU replicas.',
+  },
+  practice: {
+    question: 'What are we deciding? How to make the search ranking network fast enough.',
+    scenario: 'Tycho Market, the online shop, ranks search results with a network that takes 250 ms on CPU replicas. The page waits [[limit]]. Click quality may drop [[drop]]. The serving budget [[flat]]. The network [[made]] and [[lang]].',
+    phrases: [
+      { id: 'limit', text: '150 ms', owner: 'speed', why: 'The answer must drop from 250 ms to 150 ms, so the model has to get clearly faster.' },
+      { id: 'drop', text: 'by half a point at most', owner: 'quality', why: 'A tiny allowed loss rules out distilling into a new small model, which usually loses more. Quantizing to 8 bits usually loses little.' },
+      { id: 'flat', text: 'stays as it is', owner: 'cost', why: 'A budget that stays flat rules out paying for GPU replicas.' },
+      { id: 'made', text: 'was built in TensorFlow', owner: null, why: 'The framework does not decide the hardware, and TensorFlow models can be quantized too.' },
+      { id: 'lang', text: 'reads product titles in 4 languages', owner: null, why: 'The languages it reads do not change how to make it faster.' },
     ],
     verdict: 'Quantize to 8 bits and keep the CPU replicas.',
   },
@@ -1195,7 +1277,7 @@ const peaks: Record<string, Level['peak']> = {
     sim: only([table('fraud model in Model Registry', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', '', 0.93, 960]], { rowTones: ['good', null] }), bill('False alarms per 100k, live', '480', 'good')]),
   },
   'serve-4': {
-    by: 'risk', title: 'Canary, day one',
+    by: 'risk', title: 'Canary, day 1',
     text: 'v4 takes 5%: 60,000 swipes. Its false alarms and speed match v3. Wednesday it takes 100%, and nobody outside Kepler noticed the change.',
     sim: only([table('day one, live', ['version', 'swipes', 'false alarms per 100k'], [['v3', '1,140,000', 478], ['v4', '60,000', 483]], { rowTones: [null, 'good'] }), split('v3', 0, 'v4', 100)]),
   },
@@ -1217,7 +1299,7 @@ const peaks: Record<string, Level['peak']> = {
 };
 
 const levels: Level[] = [
-  { id: 'serve-1', title: 'A hundred milliseconds', hook: 'A swipe at checkout gives us 100 milliseconds. Mirae\'s model is trained. Nothing calls it yet.', hookBy: 'speed', brief: 'Last time, Market found that the returns model had been wrong for three weeks, because holiday shoppers do not look like October shoppers and nobody was watching. Now Kepler moves to Tycho Bank, which runs the company\'s cards. Mirae has trained a fraud model, but nothing asks it a question yet, and a card swipe at checkout gives any answer only 100 milliseconds. Today you work out how checkout gets the model\'s answer in time.', symptom: 'A fraud model nobody can call', idea: batchOnline, peak: peaks['serve-1'],
+  { id: 'serve-1', title: '100 milliseconds', hook: 'A swipe at checkout gives us 100 milliseconds. Mirae\'s model is trained. Nothing calls it yet.', hookBy: 'speed', brief: 'Last time, Market found that the returns model had been wrong for three weeks, because holiday shoppers do not look like October shoppers and nobody was watching. Now Kepler moves to Tycho Bank, which runs the company\'s cards. Mirae has trained a fraud model, but nothing asks it a question yet, and a card swipe at checkout gives any answer only 100 milliseconds. Today you work out how checkout gets the model\'s answer in time.', symptom: 'A fraud model nobody can call', idea: batchOnline, peak: peaks['serve-1'],
     reflect: 'Why does a fraud check at checkout need an online endpoint when a nightly batch job is cheaper? One line, in your own words.',
     proof: 'On 100,000 held back swipes, the online endpoint caught 84 of the 100 frauds, where the nightly batch job caught 31.',
     after: { by: 'job', text: 'Asked: score each swipe at checkout. Each swipe now gets an answer in 38 ms; loan scores still land at 1:40 am.' } },

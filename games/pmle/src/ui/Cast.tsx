@@ -55,3 +55,23 @@ export function Check({ ok, size = 20 }: { ok: boolean; size?: number }) {
     ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#17733A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M4 12l5 5L20 6" /></svg>
     : <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#B3261E" strokeWidth="3" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M6 6l12 12M18 6L6 18" /></svg>;
 }
+
+/** The level header's "Team" button: the 4 people who ask for things, with what each cares about. Open on demand, so it costs nothing to skip. */
+export function TeamCard() {
+  const people: Speaker[] = ['quality', 'speed', 'cost', 'risk'];
+  return (
+    <details className="teamcard">
+      <summary className="btn btn-quiet">Team</summary>
+      <div className="teamcard-panel card stack" role="group" aria-label="Your team">
+        <b>Who asks you for things</b>
+        {people.map(w => (
+          <div key={w} className="row" style={{ gap: 10, alignItems: 'flex-start', flexWrap: 'nowrap' }}>
+            <Avatar who={w} size={36} />
+            <span className="small"><strong>{cast[w].name}, {cast[w].role}.</strong> Watches {cast[w].concern}.</span>
+          </div>
+        ))}
+        <span className="small">Tickets come from the teams Kepler builds for, and On call posts alerts when something breaks.</span>
+      </div>
+    </details>
+  );
+}

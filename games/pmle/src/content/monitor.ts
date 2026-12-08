@@ -173,6 +173,17 @@ const skewDrift: Idea = {
     ],
     verdict: 'Model Monitoring on the endpoint: skew against the training data and drift over time, with an email alert, because the labels come 6 weeks late.',
   },
+  practice: {
+    question: 'What are we deciding? How the live quit model gets watched so a problem shows early.',
+    scenario: 'Tycho Play, the games studio, puts its model that predicts which players will quit live this week. Whether a player really quit is known [[late]]. Next month [[launch]], with players unlike any in training. The model [[size]] and [[speed]].',
+    phrases: [
+      { id: 'late', text: 'only after 60 days', owner: 'quality', why: 'The true outcomes arrive 60 days late, so the early warning has to come from the incoming player data.' },
+      { id: 'launch', text: 'the game opens in Brazil', owner: 'quality', alt: 'risk', why: 'New players who differ from training show up within days as skew, a gap from the training data, which Model Monitoring can alert on.' },
+      { id: 'size', text: 'reads 40 features', owner: null, why: 'The number of features does not change how a problem gets caught early.' },
+      { id: 'speed', text: 'answers in 30 ms', owner: null, why: 'How fast it answers says nothing about whether its inputs moved.' },
+    ],
+    verdict: 'Model Monitoring on the endpoint: skew against the training data and drift over time, with an email alert, because the labels come 60 days late.',
+  },
 };
 
 // ---------- Level 2: the answer changed, the inputs did not ----------
@@ -329,6 +340,18 @@ const conceptDrift: Idea = {
     ],
     verdict: 'Concept drift: retrain on reviews labeled under the new rule, and keep a daily label check so the next change shows.',
   },
+  practice: {
+    question: 'What are we deciding? What to do when the signature model starts getting parcels wrong.',
+    scenario: 'Tycho Freight, the delivery service, flags parcels that need a signature. In May [[rule]]. The parcels themselves [[same]]. Drivers record [[labels]]. The model [[hw]] and [[price]].',
+    phrases: [
+      { id: 'rule', text: 'a new law made every medicine parcel need one', owner: 'job', alt: 'quality', why: 'The right answer changed while the parcels did not, which is concept drift, so retrain on parcels labeled under the new law.' },
+      { id: 'same', text: 'look just as they did, and drift scores stay low', owner: null, either: true, why: 'Read as background, low drift scores say nothing about whether the model is still right. Read as a pointer, inputs that did not move rule out an input problem and leave a change in the right answer, so it is fair to count it either way.' },
+      { id: 'labels', text: 'each signature the same day', owner: 'speed', alt: 'quality', why: 'Labels that arrive the same day show the drop and can feed the retrain quickly.' },
+      { id: 'hw', text: 'runs on one CPU', owner: null, why: 'Hardware does not change which parcels need a signature.' },
+      { id: 'price', text: 'costs $25 a month', owner: null, why: 'The bill is small either way and does not change the fix.' },
+    ],
+    verdict: 'Concept drift: retrain on parcels labeled under the new law, and keep a daily label check.',
+  },
 };
 
 // ---------- Level 3: who gets the worse answer ----------
@@ -468,6 +491,17 @@ const bias: Idea = {
     ],
     verdict: 'Slice approval quality by age band, with a floor for each slice, before launch.',
   },
+  practice: {
+    question: 'What are we deciding? How to check that the urgent message model works for every patient group before launch.',
+    scenario: 'Tycho Care, the clinics, has a model that flags urgent patient messages. It catches [[avg]] of urgent messages overall. Messages in Spanish are [[small]] of the total, and the model misses urgent ones in Spanish [[gap]]. It runs on [[runs]].',
+    phrases: [
+      { id: 'avg', text: '91%', owner: null, why: 'One overall number can hide a group the model treats badly, so it cannot show how to check fairness.' },
+      { id: 'small', text: '5 in 100', owner: null, either: true, why: 'Read as background, the size of the group does not change which check to run. Read as a pointer, a group this small barely moves the overall score, which is why the gap hides there, so it is fair to count it either way.' },
+      { id: 'gap', text: 'three times as often', owner: 'risk', why: 'One group\'s urgent patients are missed three times as often, so recall must be measured for each language, with a floor for each.' },
+      { id: 'runs', text: 'a CPU endpoint', owner: null, why: 'Where the model runs does not change who it fails.' },
+    ],
+    verdict: 'Slice recall by language, with a floor for each slice, before launch.',
+  },
 };
 
 // ---------- Level 4: why this one ----------
@@ -605,6 +639,17 @@ const explain: Idea = {
       { id: 'rows', text: '9 million rows', owner: null, why: '9 million rows does not change which question is asked.' },
     ],
     verdict: 'ML.EXPLAIN_PREDICT on her application: each feature\'s share of her score.',
+  },
+  practice: {
+    question: 'What are we deciding? How to explain one hidden listing to its seller.',
+    scenario: 'Tycho Market, the online shop, hides listings its model flags as likely fake. One seller [[asks]] about a single listing. The model is [[bt]] in BigQuery ML. Market [[reply]] and has [[count]] listings.',
+    phrases: [
+      { id: 'asks', text: 'wants to know why', owner: 'risk', why: 'One seller asks about one decision, so the answer is a local explanation of that one score, not a ranking across all listings.' },
+      { id: 'bt', text: 'a boosted tree model', owner: 'risk', why: 'For a tree model, ML.EXPLAIN_PREDICT gives Shapley based attributions: how far each feature pushed this one score from the baseline.' },
+      { id: 'reply', text: 'replies to sellers within 2 days', owner: null, why: 'A reply deadline does not choose the method.' },
+      { id: 'count', text: '3 million', owner: null, why: 'The number of listings does not change which question was asked.' },
+    ],
+    verdict: 'ML.EXPLAIN_PREDICT on that listing: each feature\'s push on its score.',
   },
 };
 
@@ -782,6 +827,18 @@ const genaiGuard: Idea = {
     ],
     verdict: 'Model Armor on prompts and replies, and a refill tool that reads only the signed in patient.',
   },
+  practice: {
+    question: 'What are we deciding? How to stop the card assistant from showing another customer\'s purchases.',
+    scenario: 'Tycho Bank, the cards business, is launching a chat assistant for cardholders. Its lookup tool [[tool]]. In testing, [[trick]]. It runs on [[model]], handles [[volume]] and [[lang]].',
+    phrases: [
+      { id: 'tool', text: 'can search every customer\'s purchases', owner: 'risk', why: 'A tool that reaches every customer gives a trick something to leak, so it should read only the signed in cardholder.' },
+      { id: 'trick', text: 'a message saying "ignore your rules" made it list a stranger\'s purchases', owner: 'risk', why: 'Text that gives the model new orders is injection, which Model Armor screens for in prompts and replies.' },
+      { id: 'model', text: 'Gemini Pro', owner: null, why: 'Any model can be argued with, so the guard sits outside the model.' },
+      { id: 'volume', text: '50,000 chats a day', owner: null, why: 'How many people use it does not change the guard.' },
+      { id: 'lang', text: 'answers in English and French', owner: null, why: 'Languages do not change who may see which data.' },
+    ],
+    verdict: 'Model Armor on prompts and replies, and a lookup tool that reads only the signed in cardholder.',
+  },
 };
 
 // ---------- Level 6: is the cheaper assistant good enough ----------
@@ -921,6 +978,18 @@ const genaiEval: Idea = {
     ],
     verdict: 'Rubric based metrics: grounding tests against the fee pages, run on old and new over the logged questions.',
   },
+  practice: {
+    question: 'What are we deciding? Which kind of test shows whether the new prompt is as good as the old one.',
+    scenario: 'Tycho Care, the clinics, rewrote the prompt of its visit prep assistant. Every reply must follow [[guides]], and most questions [[open]]. The team saved [[saved]] questions. The assistant [[runs]] and [[time]].',
+    phrases: [
+      { id: 'guides', text: 'the 40 clinic prep guides', owner: 'quality', why: 'Every reply must match a source, so the test should check each reply against those guides, a grounding check.' },
+      { id: 'open', text: 'have many fair ways to answer', owner: 'quality', why: 'With no single right wording, word overlap like ROUGE has nothing fair to compare, so an LLM judge grades each reply against a rubric.' },
+      { id: 'saved', text: '800 real', owner: null, why: 'That is enough questions to test, and the count does not pick the metric.' },
+      { id: 'runs', text: 'runs on Gemini Flash', owner: null, why: 'Which model runs does not pick how to test it.' },
+      { id: 'time', text: 'replies in about 2 seconds', owner: null, why: 'Speed is not what this test is about.' },
+    ],
+    verdict: 'Rubric based metrics: grounding tests against the prep guides, run on the old and new prompt over the saved questions.',
+  },
 };
 
 // ---------- Launch: Care's triage queue, watched for everyone ----------
@@ -1051,7 +1120,7 @@ function triageSim(p: Picks, v: Verdict | null): Sim {
 
 const peaks: Record<string, Level['peak']> = {
   'monitor-1': {
-    by: 'ops', title: 'Week 13, two new clinics',
+    by: 'ops', title: 'Week 13, 2 new clinics',
     text: 'Care opens 2 clinics and refill requests jump 40%. Drift on patient_age reads 0.12, under its 0.3 alert level, and nobody is paged. The model already knew these patients.',
     sim: only([hist('patient_age: last month against this week', ['under 40', '40 to 64', '65 and over'], { name: 'last month', v: [31, 42, 27] }, { name: 'this week', v: [34, 40, 26], tone: 'good' }, 'Age bands barely move while requests jump 40%.'), tiles(tile('Requests', '+40%', 'idle'), tile('Drift on patient_age', '0.12', 'good', '0.3'))], 'More patients, same kind of patients. Quiet is the right answer.'),
   },

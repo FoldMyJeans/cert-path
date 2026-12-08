@@ -208,6 +208,8 @@ export interface Idea {
   incidents: IncidentVariant[];
   attempt: Attempt;
   clue: Clue;
+  /** A second, shorter case of the same pattern with different phrases, offered after the clue check as practice. Not scored. */
+  practice?: Clue;
 }
 
 export interface Level {

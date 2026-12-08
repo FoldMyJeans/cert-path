@@ -11,7 +11,7 @@ export const story: Story = {
   premise: 'Tycho runs an online shop, a delivery service, clinics, a bank and a games studio. It has 20 years of data and not one prediction model in daily use. Its board has given Kepler, the new machine learning team, 13 weeks to put 6 models live. You are Kepler\'s engineer.',
   ending: {
     stamp: 'Week 13, Friday. The board review.',
-    title: 'Six models live, and Kepler can vouch for them.',
+    title: '6 models live, and Kepler can vouch for them.',
     lines: [
       { by: 'quality', text: 'Every number on that grid came from rows the model never saw. Where we missed, we said so first.' },
       { by: 'speed', text: 'Six models, and every answer landed before anyone was waiting on it. I timed them all.' },

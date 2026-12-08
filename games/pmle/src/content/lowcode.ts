@@ -172,6 +172,17 @@ const modelType: Idea = {
     ],
     verdict: 'Classification: returned is the label, and each order gets a % chance of being returned.',
   },
+  practice: {
+    question: 'What are we deciding? Which kind of model answers Care\'s question.',
+    scenario: 'Tycho Care, the clinics, wants to know [[each]] patients will miss, so staff can send a reminder. Past bookings have a [[label]] column. BigQuery holds [[count]], and Care sees [[mondays]].',
+    phrases: [
+      { id: 'each', text: 'which booked visits', owner: 'job', why: 'The answer is one for each booked visit, not a count for the day, so a forecast is out.' },
+      { id: 'label', text: 'missed, yes or no', owner: 'job', why: 'Past visits hold the answer, so the model can learn it from examples. That makes it classification, not clustering.' },
+      { id: 'count', text: '900,000 past visits', owner: null, why: 'How many past visits there are does not change the shape of the answer.' },
+      { id: 'mondays', text: 'more missed visits on Mondays', owner: null, why: 'A weekly rhythm tempts a forecast, but the question is still one yes or no per visit. The day of the week can simply be a column the model learns from.' },
+    ],
+    verdict: 'Classification: missed is the label, and each booked visit gets a % chance of being missed.',
+  },
 };
 
 // ---------- Level 2: right 96% of the time, and most returns missed ----------
@@ -345,6 +356,18 @@ const threshold: Idea = {
     ],
     verdict: 'A 25% cutoff: 72 in 100 returns caught, and 31 in 100 messages reach a real return, chosen from what each mistake costs.',
   },
+  practice: {
+    question: 'What are we deciding? What to change so the fraud model catches enough fraud at a fair cost.',
+    scenario: 'Tycho Bank, the cards business, wants [[most]] fraud payments caught. A text asking the cardholder to confirm costs [[text]], and a missed fraud costs $100. Fraud is [[rare]]. At the 50% cutoff the model is [[acc]], and Bank handles [[volume]].',
+    phrases: [
+      { id: 'most', text: '80 in 100', owner: 'quality', why: 'The model must catch at least 8 in 10 frauds. That is the floor, so the cutoff has to move down until it does.' },
+      { id: 'text', text: '50 cents', owner: 'cost', why: 'A text is cheap next to a fraud, so the cutoff can go low. Each text that reaches a real fraud saves $100, which is 200 times 50 cents, so the texts pay as long as more than 1 in 200 of them reach a real fraud.' },
+      { id: 'rare', text: '2 in 1,000 payments', owner: 'quality', alt: 'job', why: 'So rare that a model calling every payment safe is 99.8% right. Accuracy cannot judge it; recall and precision can.' },
+      { id: 'acc', text: '99.8% right', owner: null, why: 'This is the trap: the same score as calling every payment safe.' },
+      { id: 'volume', text: '5 million payments a day', owner: null, why: 'Volume sets how many texts go out in all, not where the cutoff sits.' },
+    ],
+    verdict: 'A lower cutoff, picked from recall and precision: at least 80 in 100 frauds caught, and more than 1 in 200 texts reaching a real one.',
+  },
 };
 
 // ---------- Level 3: the feature that was not there at prediction ----------
@@ -515,6 +538,17 @@ const transform: Idea = {
       { id: 'sql', text: 'writes SQL all day (so a view of the band steps is easy for them to build)', owner: null, either: true, why: 'Read one way, it is background: a view and a TRANSFORM clause are both SQL, so SQL skill does not pick where the bands get worked out. Read the other way, it does rule out tools this team could not use, but both options pass that test, so it does not settle the question.' },
     ],
     verdict: 'A TRANSFORM clause: the bands and their edges from training, saved with the model and applied in every ML.PREDICT.',
+  },
+  practice: {
+    question: 'What are we deciding? Where the weight scaling gets worked out.',
+    scenario: 'Tycho Freight, the delivery service, has a BigQuery ML model that [[scale]]. New parcels reach ML.PREDICT [[raw]]. The model [[retrain]], and Freight keeps [[history]].',
+    phrases: [
+      { id: 'scale', text: 'scales parcel weight by the training average and spread (for example an average of 4 kg and a spread of 3 kg)', owner: 'quality', why: 'Those two numbers come from the training parcels and must stay the same when new parcels are scored. So they belong with the model, in a TRANSFORM clause, not worked out again on each day\'s parcels.' },
+      { id: 'raw', text: 'as raw rows from the booking app (exactly as booked, with no scaled weight)', owner: 'job', why: 'The rows arrive with no scaled column, so any step that is not stored with the model is missing when the parcels are scored.' },
+      { id: 'retrain', text: 'is retrained every Sunday', owner: null, why: 'A retrain sets a new average and spread, but a TRANSFORM clause saves the new ones with the new model. It does not change where the scaling lives.' },
+      { id: 'history', text: '3 years of parcels', owner: null, why: 'How much history there is does not change where the scaling gets worked out.' },
+    ],
+    verdict: 'A TRANSFORM clause: the weight scaling, with its training average and spread, saved with the model and applied in every ML.PREDICT.',
   },
 };
 
@@ -698,6 +732,18 @@ const automlOrApi: Idea = {
       { id: 'gcs', text: 'in Cloud Storage (Google\'s file storage, where the photo files sit)', owner: null, why: 'Every option can read photos from Cloud Storage, so where they sit does not pick between them.' },
     ],
     verdict: 'AutoML image classification: Market\'s own labels, enough examples, no model code.',
+  },
+  practice: {
+    question: 'What are we deciding? Which way to build the tool that sorts the damage photos.',
+    scenario: 'Tycho Freight, the delivery service, wants its depot photos sorted into [[types]]. Staff have [[labeled]]. The depot team [[nocode]]. The photos are [[size]] and taken [[phones]].',
+    phrases: [
+      { id: 'types', text: 'its own 3 damage types (crushed corner, water stain, torn tape)', owner: 'job', why: 'These labels are Freight\'s own, and no general prebuilt API knows them. That rules out the Vision API.' },
+      { id: 'labeled', text: 'sorted 5,000 photos of each type', owner: 'quality', why: 'A model learns each type from examples of it, and 5,000 per type is plenty to train AutoML.' },
+      { id: 'nocode', text: 'has nobody who writes model code', owner: 'cost', alt: 'speed', why: 'Custom training needs someone to write and keep the model code, so a team without one rules it out.' },
+      { id: 'size', text: 'about 2 MB each', owner: null, why: 'All three ways read photos this size, so it does not pick between them.' },
+      { id: 'phones', text: 'on the drivers\' phones', owner: null, why: 'Where a photo was taken does not change who knows the labels. Every option can sort a photo from any camera.' },
+    ],
+    verdict: 'AutoML image classification: Freight\'s own damage types, enough sorted photos, no model code.',
   },
 };
 
@@ -889,6 +935,18 @@ const pickGemini: Idea = {
     ],
     verdict: 'Gemini Flash, grounded on the 40 help pages, prompted first and tuned never, for now.',
   },
+  practice: {
+    question: 'What are we deciding? How the clinic assistant gets Care\'s own booking rules right.',
+    scenario: 'Tycho Care, the clinics, wants an assistant that answers patients from [[rules]], which [[weekly]]. It must go live [[soon]]. Care expects [[volume]], and an old system left [[logs]].',
+    phrases: [
+      { id: 'rules', text: 'its own 25 pages of clinic hours and booking rules', owner: 'job', why: 'These facts are Care\'s own and no model has seen them, so each answer needs the right page handed to it.' },
+      { id: 'weekly', text: 'are updated every week', owner: 'quality', why: 'Facts that change need a method that reads the current pages each time. A model tuned on last week\'s hours would give last week\'s answers.' },
+      { id: 'soon', text: 'in 3 days', owner: 'speed', why: '3 days leave no time to build training pairs and tune a model, so a prompt and grounding come first.' },
+      { id: 'volume', text: '2,000 questions a day', owner: null, why: 'Volume sets the bill, not how the assistant learns the rules.' },
+      { id: 'logs', text: '5,000 old chat logs', owner: null, either: true, why: 'Read one way, it is background: having data you could tune on is not a reason to tune. Read the other way, it points toward tuning, since logs are what tuning needs, but they hold old hours and rules that have since changed.' },
+    ],
+    verdict: 'Gemini Flash, grounded on Care\'s 25 pages, prompted first and not tuned.',
+  },
 };
 
 // ---------- Level 6: the bill and the wait ----------
@@ -1051,6 +1109,17 @@ const geminiCost: Idea = {
       { id: 'change', text: 'change monthly', owner: null, either: true, why: 'Read one way, it is background: a stored copy is simply rebuilt when the pages change, once a month. Read the other way, it could count against storing the pages, but a monthly rebuild is tiny next to 6,000 questions a day.' },
     ],
     verdict: 'Context caching on the help pages: 0.6 cents an answer, still live.',
+  },
+  practice: {
+    question: 'What are we deciding? Which lever cuts the cost of each card helper answer.',
+    scenario: 'Tycho Bank, the cards business, runs a chat helper. Every question goes out with [[terms]] in front. Cardholders [[live]]. Bank gets [[count]], and answers are [[good]].',
+    phrases: [
+      { id: 'terms', text: 'the same 20,000 tokens of card terms (about 80,000 characters)', owner: 'cost', why: 'A long opening that repeats on every call can be stored once and read back at a tenth of the price.' },
+      { id: 'live', text: 'read each reply as it arrives', owner: 'speed', why: 'Someone waits for every reply, so a batch that answers within hours is out.' },
+      { id: 'count', text: '9,000 questions a day', owner: null, why: 'Volume sets the size of the bill, not which lever cuts it.' },
+      { id: 'good', text: 'rated good 9 times in 10', owner: null, why: 'Quality is fine already, so nothing calls for a different model. It does not pick a lever for the cost.' },
+    ],
+    verdict: 'Context caching on the card terms: stored once and read back cheaply on every live answer.',
   },
 };
 
@@ -1242,7 +1311,7 @@ const levels: Level[] = [
     reflect: 'The model was right 96% of the time. Why was that not good enough for Market? One line, in your own words.',
     proof: 'On the 10,000 held back orders, the 25% cutoff caught 288 of 400 returns, and 31 in 100 messages reached a real return, above the 27 in 100 it needs to pay for itself: a message to a real return saves about $3.67 ($11 for the return, stopped 1 time in 3), so $1 per message pays once more than 27 in 100 reach a real return. The same check works for any flag, with any costs: work out what the flags save on the real ones and what they cost on the rest. If they cost more than they save, raise the cutoff; if they save more, lowering it can catch more.',
     after: { by: 'quality', text: '72 in 100 caught at a 25% cutoff, and 31 in 100 messages reach a real return. Same held back orders. Would 27% be better? One more run.' } },
-  { id: 'lowcode-3', title: 'Missing at six', hook: 'ml.predict market.returns 06:00: Column price_band is not found in the input data. 3,400 orders unscored.', hookBy: 'ops', brief: 'Last time you set the cutoff for the returns model, so a flag now means a real chance of a return. The model went live this week, and every morning at 6 a scheduled query, a saved query that runs on a timer, sends the day\'s orders to it. This morning it sent nothing back. Today you find out why, and make sure it cannot happen again.', hookPlain: 'At 6 this morning the returns model gave no return chance to 3,400 orders, so the warehouse packed them unchecked. The model expected a column called price_band, which sorts each order into a price range, and the table of today\'s orders did not have one. "ml.predict" is the step that asks a model for its scores, and "unscored" means an order got none.', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
+  { id: 'lowcode-3', title: 'Missing at 6', hook: 'ml.predict market.returns 06:00: Column price_band is not found in the input data. 3,400 orders unscored.', hookBy: 'ops', brief: 'Last time you set the cutoff for the returns model, so a flag now means a real chance of a return. The model went live this week, and every morning at 6 a scheduled query, a saved query that runs on a timer, sends the day\'s orders to it. This morning it sent nothing back. Today you find out why, and make sure it cannot happen again.', hookPlain: 'At 6 this morning the returns model gave no return chance to 3,400 orders, so the warehouse packed them unchecked. The model expected a column called price_band, which sorts each order into a price range, and the table of today\'s orders did not have one. "ml.predict" is the step that asks a model for its scores, and "unscored" means an order got none.', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
     reflect: 'Why did moving the bands and scaling into the TRANSFORM clause fix the 6 am failure? One line, in your own words.',
     proof: 'At 6 am, 3,412 raw orders went into ML.PREDICT and all 3,412 were scored, with the price bands cut at training\'s own points.',
     after: { by: 'ops', text: 'ml.predict market.returns_v2 06:00: 3,412 rows in, 3,412 scored. Bands from TRANSFORM.' } },

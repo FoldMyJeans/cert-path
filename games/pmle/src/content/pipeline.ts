@@ -162,6 +162,17 @@ const orchestrate: Idea = {
     ],
     verdict: 'Agent Platform Pipelines: the steps as components, every run recorded with its lineage.',
   },
+  practice: {
+    question: 'What are we deciding? Which tool runs the no show retrain and keeps its record.',
+    scenario: 'Tycho Care, the clinics, retrains its no show model every month. The job is [[chain]]. Care\'s auditors [[audit]]. The model is [[tree]], and Care\'s finance team [[cron]].',
+    phrases: [
+      { id: 'chain', text: 'only ML steps: pull visits, train, evaluate, deploy', owner: 'job', why: 'The whole job is a chain of ML steps, not one task inside a wider data schedule.' },
+      { id: 'audit', text: 'must see which visits made each model', owner: 'risk', alt: 'quality', why: 'An audit needs each model traced to its data. Pipelines records every input and output, so lineage follows it back.' },
+      { id: 'tree', text: 'a boosted tree model in BigQuery ML', owner: null, why: 'Pipeline steps can run BigQuery ML whatever the model type, so this does not change where the retrain runs.' },
+      { id: 'cron', text: 'runs its reports on Airflow', owner: null, either: true, why: 'Read as background, it is another team\'s scheduler, and the retrain is not a task inside it. Read as a pointer, a team that already runs Airflow could host the retrain, so it is fair to count it either way.' },
+    ],
+    verdict: 'Agent Platform Pipelines: the steps as components, each run recorded with its lineage.',
+  },
 };
 
 // ---------- Level 2: steps that need not run again ----------
@@ -305,6 +316,18 @@ const pipelineCache: Idea = {
     ],
     verdict: 'Execution caching on: the pull reuses its output, and only the edited step reruns.',
   },
+  practice: {
+    question: 'What are we deciding? Whether the feature step should run again on every rerun.',
+    scenario: 'Tycho Freight, the delivery service, is tuning the train step of its delay pipeline and reruns it [[reruns]]. The feature step reads [[frozen]] and takes [[long]]. The pipeline [[lang]] and [[owner]].',
+    phrases: [
+      { id: 'reruns', text: '6 times a day', owner: 'cost', why: 'Each rerun pays for the feature step again unless its saved output is reused.' },
+      { id: 'frozen', text: 'last quarter\'s parcels, a table that never changes', owner: 'cost', alt: 'speed', why: 'The same inputs give the same rows, so a saved result is still right and reuse is safe.' },
+      { id: 'long', text: '25 minutes', owner: 'speed', why: 'A reused feature step returns in seconds, not 25 minutes.' },
+      { id: 'lang', text: 'is written in Python', owner: null, why: 'The language of the steps does not say whether a step gives the same answer twice.' },
+      { id: 'owner', text: 'belongs to a team of 4', owner: null, why: 'Team size does not change whether a saved result is still right.' },
+    ],
+    verdict: 'Execution caching on: the feature step reuses its output, and only the train step reruns.',
+  },
 };
 
 // ---------- Level 3: checks before training and before deploy ----------
@@ -426,6 +449,18 @@ const validate: Idea = {
       { id: 'small', text: 'a small logistic regression (a model that gives each order a return chance)', owner: null, why: 'This is background because small models fail on bad data too, so size does not remove the need for checks.' },
     ],
     verdict: 'A data validation step before training, and an evaluation gate against the champion before deploy.',
+  },
+  practice: {
+    question: 'What are we deciding? Which checks the nightly pipeline needs before it ships a model.',
+    scenario: 'Tycho Play, the games studio, has a pipeline that [[nightly]] to predict which players will quit. Last month [[zeros]]. The studio wants [[gate]]. The pipeline [[cost]] and [[gpu]].',
+    phrases: [
+      { id: 'nightly', text: 'retrains every night', owner: null, why: 'Retraining is why checks are needed, but it does not say which checks.' },
+      { id: 'zeros', text: 'a game update sent the playtime column as all zeros', owner: 'quality', alt: 'job', why: 'A data validation step after the pull catches values that shift this far and stops the run before training.' },
+      { id: 'gate', text: 'a new model live only if it beats the current one on the same held back players', owner: 'quality', why: 'This describes an evaluation gate against the champion before deploy.' },
+      { id: 'cost', text: 'costs $8 a run', owner: null, why: 'The cost of a run does not change which checks are needed.' },
+      { id: 'gpu', text: 'trains on one GPU', owner: null, why: 'Hardware does not remove the need to check the data or the result.' },
+    ],
+    verdict: 'A data validation step before training, and an evaluation gate against the live model before deploy.',
   },
 };
 
@@ -570,6 +605,18 @@ const samePrep: Idea = {
       { id: 'python', text: 'writes Python', owner: null, why: 'This is background because a shared Python function would still fetch the history at request time.' },
     ],
     verdict: 'Feature Store: the count defined once, served online by shopper ID, and read point in time for training.',
+  },
+  practice: {
+    question: 'What are we deciding? Where the card\'s recent decline count gets defined and read from.',
+    scenario: 'Tycho Bank, the cards business, scores each swipe with [[declines]]. Checkout allows [[budget]] for the lookup. Training counts it [[query]], while the payments app keeps [[second]]. The app is [[go]].',
+    phrases: [
+      { id: 'declines', text: 'the card\'s declines in the last 24 hours', owner: 'quality', why: 'The count is built from other rows, so it should be defined once in a table that training and serving both read.' },
+      { id: 'budget', text: '50 ms', owner: 'speed', why: 'Counting a day of swipes per request is too slow, and an online lookup by card ID takes milliseconds.' },
+      { id: 'query', text: 'in a SQL query', owner: null, either: true, why: 'Read as background, where training counts it does not matter. Read as a pointer, it is one of 2 copies of the count, and 2 copies is the problem, so it is fair to count it either way.' },
+      { id: 'second', text: 'its own running count', owner: 'quality', why: 'A second copy of the count drifts from training, which is training serving skew, so the count must live in one place.' },
+      { id: 'go', text: 'written in Go', owner: null, why: 'The language is not the problem; the second copy is.' },
+    ],
+    verdict: 'Feature Store: the decline count defined once, served online by card ID, and read point in time for training.',
   },
 };
 
@@ -717,6 +764,17 @@ const retrainPolicy: Idea = {
     ],
     verdict: 'Retrain when input drift crosses the threshold; the labels come too late to start it.',
   },
+  practice: {
+    question: 'What are we deciding? What should start a retrain of the loan model.',
+    scenario: 'Tycho Bank, the cards business, scores small loans. Whether a loan is repaid is known [[slow]]. When a new store partner joins, [[shift]]. The bank has [[hist]], and [[quick]].',
+    phrases: [
+      { id: 'slow', text: '6 months later', owner: 'quality', why: 'A quality trigger needs real outcomes, and outcomes 6 months late would start the retrain 6 months after the harm.' },
+      { id: 'shift', text: 'applicant incomes shift within a week (for example the typical income drops from $58,000 to $41,000)', owner: 'speed', why: 'Inputs are known at once, so a drift monitor sees the shift within days and its alert can start the pipeline.' },
+      { id: 'hist', text: '8 years of loans', owner: null, why: 'How much history there is does not pick what starts a retrain.' },
+      { id: 'quick', text: 'a retrain takes 20 minutes', owner: null, why: 'A quick retrain makes any trigger affordable, so timing decides, not run time.' },
+    ],
+    verdict: 'Retrain when input drift crosses the threshold; repayments come too late to start it.',
+  },
 };
 
 // ---------- Level 6: CI, CD and CT ----------
@@ -846,6 +904,18 @@ const cicdCt: Idea = {
       { id: 'sunday', text: 'retrains itself on drift (starts a new training run when the incoming orders stop looking like the old ones)', owner: null, why: 'This is background because retraining on drift is CT (continuous training), and it tests models, not code.' },
       { id: 'six', text: 'has 6 people', owner: null, why: 'This is background because team size does not change how code is tested and shipped.' },
       { id: 'github', text: 'on GitHub (a website that stores the code and its history)', owner: null, either: true, why: 'Read as background, a build trigger connects to the repository wherever it lives. Read as a pointer, the code sits in a repository the trigger can watch for each commit, so it is fair to count it either way.' },
+    ],
+    verdict: 'A Cloud Build trigger: test and build on each commit, deploy the pipeline to test then production; the pipeline retrains on its own trigger.',
+  },
+  practice: {
+    question: 'What are we deciding? How Freight\'s pipeline code gets tested and shipped.',
+    scenario: 'Tycho Freight, the delivery service, has 3 engineers who [[daily]]. Last week [[typo]]. The pipeline [[retrain]]. Freight [[test]], and the team [[chat]].',
+    phrases: [
+      { id: 'daily', text: 'commit feature code every day', owner: 'quality', alt: 'cost', why: 'Every commit needs its tests and a build, which is CI on Cloud Build.' },
+      { id: 'typo', text: 'a typo in a feature step reached production', owner: 'risk', alt: 'quality', why: 'The typo should have failed a test at commit time, before the pipeline was deployed to production.' },
+      { id: 'retrain', text: 'retrains itself when new parcels arrive', owner: null, why: 'Retraining on new data is CT, and it tests the model, not the code.' },
+      { id: 'test', text: 'already has a test project', owner: null, either: true, why: 'Read as background, a test project does not test anything by itself. Read as a pointer, it is where CD deploys the pipeline before production, so it is fair to count it either way.' },
+      { id: 'chat', text: 'talks in Google Chat', owner: null, why: 'How the team talks does not change how code is tested and shipped.' },
     ],
     verdict: 'A Cloud Build trigger: test and build on each commit, deploy the pipeline to test then production; the pipeline retrains on its own trigger.',
   },
@@ -993,7 +1063,7 @@ const peaks: Record<string, Level['peak']> = {
     sim: only([table('Thursday\'s runs', RUNS, [['1', '40 min', '6 min', '2 min', '$21'], ['2', 'cached', 'cached', '2 min', '$2'], ['11', 'cached', 'cached', '2 min', '$2']], { rowTones: [null, 'good', 'good'] }), bill('Spent Thursday', '$41', 'good')]),
   },
   'pipeline-3': {
-    by: 'quality', title: 'Two Sundays',
+    by: 'quality', title: '2 Sundays',
     text: 'The export breaks again, and validation stops the run at 2:04 with the column\'s name. The Sunday after, v9 beats v6 on the same held back orders, 74 to 72, and ships.',
     sim: only([table('returns-weekly', ['Sunday', 'stopped at', 'result'], [['Dec 13', 'validate', 'past_returns 38% empty, v6 kept'], ['Dec 20', 'none', 'v9 74 against v6 72, shipped']], { rowTones: ['warn', 'good'] })]),
   },
@@ -1027,7 +1097,7 @@ const levels: Level[] = [
     reflect: 'Why does a retraining pipeline need a data check before training and a gate before deploy? One line, in your own words.',
     proof: 'On the same held back orders, v9 caught 74 in 100 against v6\'s 72, and shipped. The broken week was stopped at 2:04, before any training.',
     after: { by: 'quality', text: 'Rows checked before training, models checked before deploy. 2 versions held back this month. I would like to know why each one lost.' } },
-  { id: 'pipeline-4', title: 'One number, two paths', hook: 'Held back, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. Since week 9 the returns model has also answered on Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that the model looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Held back and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
+  { id: 'pipeline-4', title: '1 number, 2 paths', hook: 'Held back, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. Since week 9 the returns model has also answered on Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that the model looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Held back and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
     reflect: 'Why did one feature table close the gap when a shared function could not? One line, in your own words.',
     proof: 'At checkout, live, the model now catches 71 in 100, against 72 on held back orders.',
     after: { by: 'quality', text: 'Held back 72, live 71, and the count is defined once. I still want a month of live labels before I believe it.' } },

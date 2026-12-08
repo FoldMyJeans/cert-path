@@ -139,6 +139,7 @@ h1:focus { outline: none; }
 .speaker .who { font-size: 13px; font-weight: 650; color: var(--muted); }
 .bubble { font-size: 20px; line-height: 30px; font-weight: 650; margin: 2px 0 0; }
 .bubble[data-long] { font-size: 17px; line-height: 27px; font-weight: 450; }
+.narration { font-size: 17px; line-height: 27px; font-weight: 450; margin: 2px 0 0; color: var(--ink); }
 
 /* Diagram */
 .diagram { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 14px; }
@@ -527,3 +528,12 @@ button.term[data-repeat] { all: unset; display: inline; color: inherit; font: in
 .simtabs button { font: inherit; font-size: 14px; font-weight: 700; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--body); cursor: pointer; }
 .simtabs button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .simtabs button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* The level header's Team card */
+.teamcard { position: relative; }
+.teamcard > summary { list-style: none; }
+.teamcard > summary::-webkit-details-marker { display: none; }
+.teamcard-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(360px, 86vw); box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16); }
+
+/* "Try a similar one": the practice clue case under the scored one */
+.practice { margin-top: 20px; padding-top: 16px; border-top: 2px dashed var(--dash); gap: 10px; }

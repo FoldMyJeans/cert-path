@@ -169,6 +169,18 @@ const modelFamily: Idea = {
     ],
     verdict: 'Boosted trees in BigQuery ML, classifying each player.',
   },
+  practice: {
+    question: 'What are we deciding? Which kind of model answers Market\'s question.',
+    scenario: 'Tycho Market, the online shop, wants to know [[which]] will order again within 30 days. The data is [[table]], and past rows carry [[label]]. There are [[size]], and a report [[weekly]].',
+    phrases: [
+      { id: 'which', text: 'which shoppers', owner: 'job', why: 'One answer per shopper, not one total for the week, so a forecast like ARIMA_PLUS is out.' },
+      { id: 'table', text: 'a table of 45 columns (visits, basket size, days since last order)', owner: 'job', why: 'Rows and columns of numbers and categories are the home ground of boosted trees. Nothing here is images or free text, so a deep network is not needed.' },
+      { id: 'label', text: 'a yes or no answer', owner: 'job', why: 'One label per row makes this classification on a table, which points to boosted trees.' },
+      { id: 'size', text: '9 million shoppers', owner: null, why: 'BigQuery ML trains on tables this size, so the count does not change the kind of model.' },
+      { id: 'weekly', text: 'shows repeat orders by week', owner: null, why: 'A weekly report tempts a forecast, but the question is still one answer per shopper.' },
+    ],
+    verdict: 'Boosted trees in BigQuery ML, classifying each shopper.',
+  },
 };
 
 // ---------- Level 2: two curves that should agree ----------
@@ -321,6 +333,17 @@ const overfit: Idea = {
     ],
     verdict: 'Overfitting: early stopping, keeping the best validation epoch.',
   },
+  practice: {
+    question: 'What are we deciding? What is going wrong in the photo model\'s training, and what to change.',
+    scenario: 'Tycho Market, the online shop, trains a photo model for 40 epochs. [[trainloss]] the whole way, but [[valloss]]. It learns from [[photos]] [[tpu]].',
+    phrases: [
+      { id: 'trainloss', text: 'Its error on the training photos keeps dropping', owner: 'quality', why: 'A falling training error looks healthy on its own. Next to the validation curve, it shows the gap.' },
+      { id: 'valloss', text: 'its error on held back photos climbs after epoch 8', owner: 'quality', why: 'The two curves part at epoch 8, so the model is memorizing the training photos. Stop early and keep epoch 8.' },
+      { id: 'photos', text: '200,000 photos', owner: null, why: 'The trouble is training past the best epoch, and the photo count does not show that. So it does not say what to change.' },
+      { id: 'tpu', text: 'on a TPU', owner: null, why: 'The chip sets how fast the model trains, not whether it memorizes.' },
+    ],
+    verdict: 'Overfitting: early stopping, keeping the model from epoch 8.',
+  },
 };
 
 // ---------- Level 3: forty trials ----------
@@ -458,6 +481,18 @@ const tuning: Idea = {
       { id: 'where', text: 'in Cloud Storage', owner: null, why: 'Where the data sits does not change how trials are chosen, so it is background.' },
     ],
     verdict: 'A tuning job with a few trials at a time, each picked from earlier results.',
+  },
+  practice: {
+    question: 'What are we deciding? How the tuning trials for Freight\'s model should be run.',
+    scenario: 'Tycho Freight, the delivery service, needs its delivery time model tuned. The budget allows [[budget]], each [[hours]]. The goal is [[goal]], due [[due]]. The code is [[tf]].',
+    phrases: [
+      { id: 'budget', text: '20 trials and no more', owner: 'cost', why: 'With so few trials each one must count, so later trials should learn from the results of earlier ones.' },
+      { id: 'goal', text: 'the lowest error those trials can reach', owner: 'quality', why: 'The best score from a few trials matters more than speed. So run a few at a time and let Bayesian optimization pick each next set from past results.' },
+      { id: 'due', text: 'in 2 weeks', owner: 'speed', why: 'At 2 hours each, 20 trials take 40 hours of work, which fits easily in 2 weeks in small sets. So there is no reason to run them all at once.' },
+      { id: 'hours', text: 'about 2 hours long', owner: null, either: true, why: 'It is just background, because run length sets the total time but not the method when the deadline is loose. It can also point to the answer, since it shows that 20 runs of 2 hours fit in 2 weeks in small sets.' },
+      { id: 'tf', text: 'TensorFlow', owner: null, why: 'Tuning jobs run any framework the container holds, so it does not change how trials are run.' },
+    ],
+    verdict: 'A tuning job running a few trials at a time, each picked from earlier results.',
   },
 };
 
@@ -650,6 +685,18 @@ const trainFail: Idea = {
     ],
     verdict: 'Fix the input: TFRecord files read in parallel, the next batch prefetched.',
   },
+  practice: {
+    question: 'What are we deciding? What to fix to make Freight\'s weekly run faster.',
+    scenario: 'Tycho Freight, the delivery service, has a weekly training run that [[time]]. Its [[busy]] while the job [[files]]. The model is [[size]], and the team [[budget]].',
+    phrases: [
+      { id: 'busy', text: '8 GPUs show 20% busy', owner: 'speed', why: 'The GPUs wait 80% of the time, so data is not reaching them fast enough. More GPUs would just wait too.' },
+      { id: 'files', text: 'opens 3 million small photo files one at a time', owner: 'speed', why: 'Opening millions of small files one by one starves the chips. Packing them into larger files read in parallel feeds them.' },
+      { id: 'time', text: 'takes 2 days', owner: null, why: 'A slow run could mean too few chips or too slow an input, and the busy share says which. So the time alone does not say what to fix.' },
+      { id: 'size', text: 'a mid sized vision network', owner: null, why: 'Model size sets how much math each step has, not why the chips sit idle.' },
+      { id: 'budget', text: 'has money to rent more GPUs', owner: null, either: true, why: 'It is just background, because money for chips does not show where the time goes. It can also point to the answer, since spending it on chips that already sit idle would buy nothing.' },
+    ],
+    verdict: 'Fix the input: photos packed into TFRecord files, read in parallel, the next batch prefetched.',
+  },
 };
 
 // ---------- Level 5: bring your own container ----------
@@ -772,6 +819,18 @@ const customTraining: Idea = {
     ],
     verdict: 'A custom container in Artifact Registry, run as a custom training job.',
   },
+  practice: {
+    question: 'What are we deciding? How Care\'s training code is packaged and run.',
+    scenario: 'Tycho Care, the clinics, has a waiting time model [[lang]]. [[noteam]] at Care runs clusters. It trains [[weekly]] on [[data]], and [[cpu]].',
+    phrases: [
+      { id: 'lang', text: 'written in R (a statistics language that no ready made training image includes)', owner: 'job', why: 'The ready made images cover Python frameworks such as PyTorch and TensorFlow, not R. So the code must ship in a custom container that has R in it.' },
+      { id: 'noteam', text: 'No team', owner: 'cost', alt: 'speed', either: true, why: 'It points to the answer because with nobody to run GKE and Kubeflow, the job runs as a managed custom training job on Agent Platform. It is also just background, because R alone already forces a custom container.' },
+      { id: 'weekly', text: 'once a week', owner: null, why: 'How often it trains does not change how the code is packaged.' },
+      { id: 'data', text: 'a table in BigQuery', owner: null, why: 'Both kinds of container read BigQuery, so where the data sits does not change the packaging.' },
+      { id: 'cpu', text: 'needs only CPUs', owner: null, why: 'Ready made and custom containers both run on CPUs, so the machine does not change the packaging.' },
+    ],
+    verdict: 'A custom container with R, stored in Artifact Registry, run as a custom training job.',
+  },
 };
 
 // ---------- Level 6: CPU, GPU or TPU ----------
@@ -889,6 +948,18 @@ const accelerator: Idea = {
       { id: 'ops', text: 'no custom operations (no hand written steps that the chip\'s standard parts cannot do)', owner: 'job', why: 'Nothing has to fall back to the host CPU, the ordinary processor beside the chips, so nothing pushes the model toward GPUs.' },
       { id: 'fw', text: 'written in JAX', owner: null, either: true, why: 'It is just background, because JAX runs on GPUs and TPUs alike, so it does not choose between them. It can also point to the answer, since JAX is a framework that runs well on TPUs, so it does not rule the TPU out.' },
       { id: 'night', text: 'every night', owner: null, why: 'Retraining often raises the stakes of the bill, not the choice of chip, so it is background.' },
+    ],
+    verdict: 'A TPU slice.',
+  },
+  practice: {
+    question: 'What are we deciding? Which kind of chip trains the product recommender.',
+    scenario: 'Tycho Market, the online shop, has a product recommender with [[emb]]. It trains on [[batch]] and has [[ops]]. It is [[tf]], and the team [[spot]].',
+    phrases: [
+      { id: 'emb', text: 'a huge table of learned numbers, one list for each of 50 million products', owner: 'speed', why: 'Huge tables of learned numbers are one of the jobs TPUs are built for, so this favors a TPU.' },
+      { id: 'batch', text: 'batches of 65,536 rows', owner: 'speed', why: 'Batches this large keep every TPU chip full, so a TPU would not sit idle.' },
+      { id: 'ops', text: 'no custom operations', owner: 'job', why: 'Nothing has to fall back to the host CPU, so nothing pushes the model toward GPUs.' },
+      { id: 'tf', text: 'written in TensorFlow', owner: null, either: true, why: 'It is just background, because TensorFlow runs on GPUs and TPUs alike, so it does not choose between them. It can also point to the answer, since TensorFlow runs well on TPUs, so it does not rule the TPU out.' },
+      { id: 'spot', text: 'wants Spot VMs with checkpoints', owner: null, why: 'Spot VMs cut the bill on any kind of chip, so they do not pick which chip.' },
     ],
     verdict: 'A TPU slice.',
   },
@@ -1044,6 +1115,18 @@ const distributed: Idea = {
       { id: 'spot', text: 'uses Spot VMs', owner: null, why: 'Spot VMs set the price and need checkpoints, but they do not change how the work is split across GPUs.' },
     ],
     verdict: 'Data parallel across several GPUs, a full copy on each.',
+  },
+  practice: {
+    question: 'What are we deciding? How to spread Freight\'s training across several GPUs.',
+    scenario: 'Tycho Freight, the delivery service, has a model that [[fits]]. One GPU [[slow]], but the run must end [[deadline]]. The code is [[tf]], and the data [[data]].',
+    phrases: [
+      { id: 'fits', text: 'needs 5 GB on a 40 GB GPU', owner: 'job', why: 'The whole model fits on one GPU, so each GPU can hold a full copy and train on its own share of the rows. That is data parallel, not model parallel.' },
+      { id: 'deadline', text: 'within 6 hours', owner: 'speed', why: '20 hours of work in 6 hours needs at least 4 GPUs (20 divided by 6 is more than 3), and a few more since each one spends part of every step sharing updates. So the work must be spread out.' },
+      { id: 'slow', text: 'needs 20 hours', owner: null, either: true, why: 'It is just background, because the size of the gap says how many GPUs are needed, not how to split the work. It can also point to the answer, since 20 hours against a 6 hour limit shows that one GPU is not enough.' },
+      { id: 'tf', text: 'TensorFlow', owner: null, why: 'TensorFlow does data parallel and model parallel both, so it does not choose how to split the work.' },
+      { id: 'data', text: 'sits in Cloud Storage', owner: null, why: 'Where the rows sit does not change how the work is split across GPUs.' },
+    ],
+    verdict: 'Data parallel across 4 or more GPUs, a full copy of the model on each.',
   },
 };
 
@@ -1230,6 +1313,18 @@ const fineTune: Idea = {
       { id: 'calls', text: 'answers 40,000 questions a day', owner: null, why: 'Volume matters for cost, not for how to fix the voice, so it is background.' },
     ],
     verdict: 'Supervised, parameter efficient tuning on the rated replies.',
+  },
+  practice: {
+    question: 'What are we deciding? How to fix the way the letter helper writes.',
+    scenario: 'Tycho Bank, the cards business, has a letter helper that [[layout]]. The prompt [[prompt]], and staff [[checked]]. Its facts come from [[rates]], and Bank [[count]].',
+    phrases: [
+      { id: 'layout', text: 'drops the required letter layout in 1 letter in 4', owner: 'job', why: 'The complaint is about form and style, not facts, and tuning is what teaches a model a style.' },
+      { id: 'prompt', text: 'already spells out the layout and shows 10 sample letters', owner: 'quality', why: 'Prompting has been tried properly and still fails, so the next step up is tuning.' },
+      { id: 'checked', text: 'have checked 1,500 letters (each marked good or bad)', owner: 'quality', why: '1,500 checked examples are enough to tune on, so tuning is possible here.' },
+      { id: 'rates', text: 'a rate sheet that changes daily', owner: null, either: true, why: 'It is just background, because the facts are not the complaint. It can also point to the answer, since facts that change daily should stay in grounding, which leaves tuning only for the layout.' },
+      { id: 'count', text: 'sends 3,000 letters a day', owner: null, why: 'Volume matters for cost, not for how to fix the layout, so it is background.' },
+    ],
+    verdict: 'Supervised, parameter efficient tuning of Gemini on the checked letters.',
   },
 };
 
@@ -1484,7 +1579,7 @@ const levels: Level[] = [
     reflect: 'Why did boosted trees in BigQuery ML fit this table better than a deep network or a forecast? One line, in your own words.',
     proof: 'On last week\'s 410,000 players, rows it never trained on, the trees scored AUC 0.86, the same as on test day.',
     after: L('job', 'Asked: Play now gets a list each Monday of players likely to stop. Next they want a level picked for each one.') },
-  { id: 'train-2', title: 'Two curves', hook: 'Training AUC 0.97, held back 0.79. Where does a gap of 0.18 come from?', hookBy: 'quality', brief: 'Last time you trained a first model for Play on its player table, and it flagged 31,000 players likely to stop playing. Play liked the list, so Kepler is now building a harder model, one that picks the next level for each player. Its first run looks great on the rows it learned from and much worse on rows it never saw. Today you work out why.', symptom: '0.97 in training, 0.79 on held back rows', idea: overfit, peak: peaks['train-2'],
+  { id: 'train-2', title: '2 curves', hook: 'Training AUC 0.97, held back 0.79. Where does a gap of 0.18 come from?', hookBy: 'quality', brief: 'Last time you trained a first model for Play on its player table, and it flagged 31,000 players likely to stop playing. Play liked the list, so Kepler is now building a harder model, one that picks the next level for each player. Its first run looks great on the rows it learned from and much worse on rows it never saw. Today you work out why.', symptom: '0.97 in training, 0.79 on held back rows', idea: overfit, peak: peaks['train-2'],
     reflect: 'Why did keeping the best epoch close the gap between the two curves? One line, in your own words.',
     proof: 'On a week of play it never saw, AUC was 0.83 against 0.88 in training, so the two numbers agree.',
     after: L('quality', 'The level picker scores 0.83 on rows it never saw, and its two curves agree. I would still like one more experiment.') },

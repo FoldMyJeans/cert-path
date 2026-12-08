@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMotion } from './motion';
 import { AskCoach } from './AskCoach';
+import { TeamCard } from './Cast';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
@@ -176,6 +177,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
+          <TeamCard />
           <AskCoach context={{ title: level.title, idea: beat === 'clue' || beat === 'done' ? level.idea.idea : undefined, screen: true }} />
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
@@ -228,7 +230,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
       )}
 
       {beat === 'clue' && (
-        <ClueBeat clue={level.idea.clue} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
+        <ClueBeat clue={level.idea.clue} practice={level.idea.practice} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
       )}
 
       {beat === 'done' && (

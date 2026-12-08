@@ -114,14 +114,14 @@ export function useKeys(map: Record<string, () => void>, on: boolean) {
   }, [on]);
 }
 
-export function Speech({ who, text, label, first }: { who: Owner | 'ops'; text: string; label?: string; /** The first unit: the role leads, the name follows in brackets. */ first?: boolean }) {
+export function Speech({ who, text, label, first, narrate }: { who: Owner | 'ops'; text: string; label?: string; /** The first unit: the role leads, the name follows in brackets. */ first?: boolean; /** A telling about what this person raised, in the third person: a plain card, not a speech bubble. */ narrate?: boolean }) {
   const c = cast[who];
   return (
     <div className="speaker">
       <Avatar who={who} size={52} />
       <div>
-        <div className="who">{label ?? (who === 'ops' ? 'Incident report' : first && who !== 'job' ? RoleFirst(who) : `${c.name}, ${c.role}`)}</div>
-        <p className="bubble" data-long={text.split(/\s+/).length > 40 || undefined}><Gloss text={text} /></p>
+        <div className="who">{label ?? <>{narrate && who !== 'ops' ? 'Raised by ' : ''}{who === 'ops' ? 'Incident report' : first && who !== 'job' ? RoleFirst(who) : `${c.name}, ${c.role}`}</>}</div>
+        <p className={narrate ? 'narration' : 'bubble'} data-long={text.split(/\s+/).length > 40 || undefined}><Gloss text={text} /></p>
       </div>
     </div>
   );
@@ -209,7 +209,7 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
           <span className="small">{committed && after ? after : why}</span>
         </div>
         {/* The plain telling holds everything the report says, and the numbers, so it replaces it rather than repeating it. */}
-        <Speech who={v.from} text={v.plain ?? v.report} />
+        <Speech who={v.from} text={v.plain ?? v.report} narrate={!!v.plain} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
         <Nudge key={v.id} text={v.nudge} hidden={committed} />
         {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked{ids.length === 2 ? '. Unpick one to change' : ''}</span>}
@@ -405,7 +405,7 @@ const ownerName = (o: Owner) => (o === 'job' ? 'the ticket' : cast[o].name);
  * Check opens once every row is sorted. From the second unit, a second step asks whose concern each deciding phrase is.
  * Nothing is taken away for a wrong sort; the result says why, one short line a phrase.
  */
-export function ClueBeat({ clue, askOwners, saved, onSave, onDone }: { clue: Clue; askOwners: boolean; saved?: ClueSave; onSave?: (c: ClueSave) => void; onDone: (right: number, total: number) => void }) {
+export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, practicing }: { clue: Clue; askOwners: boolean; saved?: ClueSave; onSave?: (c: ClueSave) => void; /** A fresh case of the same pattern, offered after the check. */ practice?: Clue; /** This is the practice case itself: no score, a different last button. */ practicing?: boolean; onDone: (right: number, total: number) => void }) {
   const { announce } = useMotion();
   const [sorts, setSorts] = useState<ClueSave['sorts']>(saved?.sorts ?? {});
   const [own, setOwn] = useState<ClueSave['owners']>(saved?.owners ?? {});
@@ -420,6 +420,12 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone }: { clue: Clu
   const sc = clueScore(clue, { sorts, owners: own }, withOwners);
   const head = useRef<HTMLDivElement>(null);
   useEffect(() => { if (step !== 'sort') head.current?.focus(); }, [step]);
+  // The practice case opens below the clue, full width; each new try starts it fresh.
+  const [drill, setDrill] = useState(false);
+  const [drilled, setDrilled] = useState<[number, number] | null>(null);
+  const [round, setRound] = useState(0);
+  const drillRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (drill) drillRef.current?.scrollIntoView({ block: 'start' }); }, [drill]);
 
   const checkSorts = () => {
     setStep(withOwners ? 'sorted' : 'done');
@@ -462,6 +468,7 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone }: { clue: Clu
   };
 
   return (
+    <>
     <div className="play">
       <div className="stage stack">
         <div className="card stack">
@@ -543,8 +550,23 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone }: { clue: Clu
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>{deciders.map(ownerLine)}</ul>
           </>
         )}
-        {step === 'done' && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(sc.right, sc.total)}>Continue</button>}
+        {step === 'done' && practice && !practicing && !drill && (
+          <div className="stack" style={{ gap: 4 }}>
+            <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setDrill(true)}>{drilled ? 'Try the similar one again' : 'Try a similar one'}</button>
+            <span className="small">{drilled ? `Practice: ${drilled[0]} of ${drilled[1]} right. It does not count toward your score.` : 'A new case with different phrases, the same kind of decision. It does not count toward your score.'}</span>
+          </div>
+        )}
+        {step === 'done' && <button type="button" className={practicing ? 'btn btn-quiet btn-wide' : 'btn btn-primary btn-wide'} autoFocus={!practicing} onClick={() => onDone(sc.right, sc.total)}>{practicing ? 'Close the practice case' : 'Continue'}</button>}
       </div>
     </div>
+    {drill && practice && (
+      <section ref={drillRef} className="practice stack" aria-label="Practice case">
+        <span className="kicker">Practice case, not scored</span>
+        <ClueBeat key={round} clue={practice} askOwners={askOwners} practicing onDone={(r, t) => { setDrilled([r, t]); setDrill(false); setRound(n => n + 1); }} />
+      </section>
+    )}
+    </>
   );
 }
+
+
