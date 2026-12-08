@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMotion } from './motion';
 import type { Confidence } from '../engine/recall';
 import type { Call } from '../engine/oncall';
-import { calibration } from '../engine/oncall';
+import { calibration, SHIFT } from '../engine/oncall';
 import type { GameEvent } from '../engine/game';
 import { IncidentBeat } from './Beats';
 import { Check } from './Cast';
@@ -12,8 +12,10 @@ interface Answer { call: Call; correct: boolean; conf: Confidence }
 const dayName = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
 
 /** A shift of due incidents, one after another, then how sure you were against how right you were. */
-export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave }: {
+export function OnCallScreen({ queue, left = 0, events, next, onAnswer, onFinish, onLeave }: {
   queue: Call[];
+  /** Ideas due beyond this shift, served by the next one. */
+  left?: number;
   events: GameEvent[];
   next: Date | null;
   onAnswer: (c: Call, correct: boolean, conf: Confidence) => void;
@@ -70,6 +72,7 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
         {header}
         <div className="card stack" style={{ maxWidth: 760 }}>
           <span className="kicker">{right} of {answers.length} resolved first time</span>
+          {left > 0 && <p style={{ margin: 0 }}>{left} more {left === 1 ? 'idea is' : 'ideas are'} due. A shift takes {SHIFT} at most, so they come in the next one.</p>}
           <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 10 }}>
             {answers.map(a => (
               <li key={a.call.memory.ideaId} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>

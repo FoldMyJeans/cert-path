@@ -983,7 +983,7 @@ const changes: ChangeOrder[] = [
       if (q.ok && !skew) {
         // No retrain lands before week 6, so the slice report can show the gap but never a fixed number.
         const risk = v.marks.risk?.ok ? { ok: true, why: 'Recall for every slice from the join, now a month late. Voicemails show 0.40 in the first report, in week 5, and no retrain lands before week 6.' } : v.marks.risk!;
-        return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'The daily check now reads labels a month old. Voicemails are missed for 30 days before anyone sees, and recall sits at 0.82 through week 4.' }, risk } };
+        return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'The daily check now reads labels a month old. Voicemails are missed for 30 days before anyone sees, and recall sits at 0.82 through week 6.' + (p.watch === 'drift' ? ' The drift watch cannot help: it compares live weeks with each other, and voicemails were there from day one.' : '') }, risk } };
       }
       if (q.ok && skew) return { ...v, marks: { ...v.marks, risk: v.marks.risk?.ok && p.labels === 'daily' ? { ok: true, why: 'Recall for every slice from the join, now a month late. Skew named voicemails on day 1, so the first report, in week 5, already shows them at 0.86 after the fix.' } : v.marks.risk!, quality: { ok: true, why: 'Skew against the training data fires on day 1, a month before the first audited label. Voicemails are labeled for a retrain at once.' } } };
       return v;

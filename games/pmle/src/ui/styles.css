@@ -308,7 +308,7 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .swatch { display: inline-block; width: 18px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; }
 .swatch.fillsw { width: 12px; height: 12px; border: 0; border-radius: 3px; vertical-align: -1px; }
 .trace { stroke-dasharray: 100; animation: trace var(--t-focal) var(--ease-draw) both; }
-polyline.trace[stroke-dasharray='5 4'] { animation: fade var(--t-base) both; }
+polyline.trace[stroke-dasharray='5 4'] { stroke-dasharray: 5 4; animation: fade var(--t-base) both; }
 @keyframes trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .art-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; padding: 8px; }
 .tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--page); border: 1px solid var(--line); }

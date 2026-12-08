@@ -126,7 +126,9 @@ export function App() {
 
   // The shift is fixed when On call opens, so answering does not shrink the list under the player.
   const shiftRef = useRef<O.Call[] | null>(null);
-  if (route === 'oncall' && !shiftRef.current) shiftRef.current = O.onCallQueue(s, course, now);
+  const shiftLeft = useRef(0);
+  // How many wait beyond this shift is counted when the shift starts; answered ideas leave the due list as the shift goes.
+  if (route === 'oncall' && !shiftRef.current) { shiftRef.current = O.onCallQueue(s, course, now); shiftLeft.current = O.onCallQueue(s, course, now, Infinity).length - shiftRef.current.length; }
   if (route !== 'oncall') shiftRef.current = null;
   const plan = O.plan(s, course, now);
 
@@ -179,7 +181,7 @@ export function App() {
     );
   } else if (route === 'oncall' && s.onboarded) {
     screen = (
-      <OnCallScreen queue={shiftRef.current ?? []} events={s.events} next={O.nextDue(s, now)}
+      <OnCallScreen queue={shiftRef.current ?? []} left={shiftLeft.current} events={s.events} next={O.nextDue(s, now)}
         onAnswer={(c, ok, conf) => update(x => G.answerIncident(x, clock(), c.memory.ideaId, c.variant.id, ok, conf))}
         onFinish={(n, m) => { update(x => G.finishOnCall(x, clock(), n, m)); go('path'); }}
         onLeave={() => go('path')} />

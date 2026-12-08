@@ -56,7 +56,10 @@ function finalStart(s: GameState, course: Course, now: Date): number | null {
  * In final review, every idea not yet reviewed since final review began comes back once,
  * strongest first and weakest last, so the shakiest ideas are freshest on exam day.
  */
-export function onCallQueue(s: GameState, course: Course, now: Date): Call[] {
+/** One shift serves the most overdue ideas first, and at most this many; the rest wait for the next shift. */
+export const SHIFT = 8;
+
+export function onCallQueue(s: GameState, course: Course, now: Date, cap = SHIFT): Call[] {
   const levelOf = (m: Memory) => levelOfIdea(course, m.ideaId);
   const toCall = (m: Memory, why: Call['why']): Call | null => {
     const level = levelOf(m);
@@ -69,18 +72,16 @@ export function onCallQueue(s: GameState, course: Course, now: Date): Call[] {
       .filter(m => since(m) < start)
       .sort((a, b) => b.card.stability - a.card.stability)
       .map(m => toCall(m, 'final'))
-      .filter((c): c is Call => !!c);
+      .filter((c): c is Call => !!c)
+      .slice(0, cap);
   }
   return s.memories
     .filter(m => isDue(m, now))
     .sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due))
     .map(m => toCall(m, 'due'))
     .filter((c): c is Call => !!c)
-    .slice(0, SHIFT);
+    .slice(0, cap);
 }
-
-/** One shift serves the most overdue ideas first, and at most this many; the rest wait for the next shift. */
-export const SHIFT = 8;
 
 /** When the next idea falls due, for a quiet On call card. Null with nothing learned. */
 export function nextDue(s: GameState, now: Date): Date | null {

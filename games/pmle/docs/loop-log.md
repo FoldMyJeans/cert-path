@@ -243,3 +243,11 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - The leave dialog has the same padding as Settings; an opened term closes when the practice check moves to another question; chart mark labels past the middle sit left of the mark, and at the foot of the chart when a target line labels the top.
 - A clock set back no longer crashes a review (test in recall.test.ts).
 - Clues for label delay no longer accept speed as an owner; "joins on day 10" accepts risk.
+
+## Loop 25
+- Round 12: Opus 9 9 9 9 8 9 8 9 9 9, exam readiness 9; Fable 9 9 9 9 9 8 9 8 9 9.
+- weights, layers, L2 and hidden units are tappable terms (not the singular weight, which the game also uses for parcel and patient weight).
+- The Care change order says why a drift watch misses voicemails, and its recall line runs through week 6 like the tile.
+- A clue with a second owner names both owners and both worries.
+- The final review serves 8 a shift as well; the shift over screen says how many ideas wait for the next shift.
+- Dashed chart lines draw dashed again, so series differ by line style as well as color.

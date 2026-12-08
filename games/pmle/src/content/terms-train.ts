@@ -1,5 +1,7 @@
 // Terms this unit names first: term to [plain definition, level id].
 export const termsTrain: Record<string, [string, string]> = {
+  'L2': ['A kind of regularization: a penalty on large weights, so no single input can carry the answer alone.', 'train-2'],
+  'hidden units': ['The small calculators inside each layer of a neural network, each one weighing its inputs. More units means more room to memorize.', 'train-2'],
   'boosted trees': ['Many small decision trees, each fixing the last one\'s mistakes. Strong on rows and columns.', 'data-6'],
   'deep network': ['A model of many layers of simple units. It learns its own features from images, text or very wide data.', 'train-1'],
   'DNN': ['Deep neural network: a deep network.', 'train-1'],
