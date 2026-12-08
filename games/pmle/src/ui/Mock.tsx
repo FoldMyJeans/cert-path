@@ -38,6 +38,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
   const { announce } = useMotion();
   // A check in progress survives a reload of the tab: its cases, picks and clock sit in session storage.
   const [kept] = useState(() => restore(course));
+  const [nudge, setNudge] = useState(false);
   const [paper, setPaper] = useState<MockQuestion[]>(() => kept?.paper ?? mockPaper(s, course, Date.now()));
   // The full length paper: as many as the learned ideas can fill, up to the exam's size.
   const [full] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now() + 1, MOCK_FULL));
@@ -86,11 +87,12 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
       else sessionStorage.removeItem(RUN_KEY);
     } catch { /* storage blocked: the check still runs */ }
   }, [phase, paper, picks, i, t0]);
+  useEffect(() => setNudge(false), [i, picks]);
   // Keyboard play: the letters pick the option with that letter, as in an incident.
   // Enter on a picked answer, or the right arrow, moves on; the left arrow goes back. No tabbing past the question list.
   useKeys(q ? {
     ...Object.fromEntries(orderFor(q.variant.id, q.variant.options).map((o, k) => [String.fromCharCode(97 + k), () => keyPick(o.id)])),
-    enter: () => { if (picks[i] === null) return; if (i < paper.length - 1) setI(i + 1); else finishRef.current?.focus(); },
+    enter: () => { if (picks[i] === null) { setNudge(true); announce('Pick an answer first. The arrow keys move between questions.'); return; } if (i < paper.length - 1) setI(i + 1); else finishRef.current?.focus(); },
     arrowright: () => { if (i < paper.length - 1) setI(i + 1); },
     arrowleft: () => { if (i > 0) setI(i - 1); },
   } : {}, !!q);
@@ -266,7 +268,8 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
             ? <button type="button" className={askBlank ? 'btn btn-quiet' : 'btn btn-primary'} ref={finishRef} onClick={() => (blank > 0 && !askBlank ? setAskBlank(true) : finish())}>{askBlank && blank > 0 ? `Finish with ${blank} not finished` : 'Finish and see answers'}</button>
             : <button type="button" className={picks[i] === null ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setI(i + 1)}>{picks[i] === null ? 'Skip for now' : 'Next'}</button>}
         </div>
-        <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter goes on, and on the last question it moves to Finish; the arrow keys move between questions.</p>
+        {nudge && <p className="small" style={{ margin: 0, fontWeight: 650 }}>{lastQ ? 'Pick an answer first, or press Finish.' : 'Pick an answer first, or press Skip for now.'}</p>}
+        <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter on a picked answer goes on, and on the last question it moves to Finish; the arrow keys move between questions.</p>
         {lastQ && blank > 0 && (askBlank
           ? <div className="panel panel-warn" role="status"><b>{blank} {blank === 1 ? 'question is' : 'questions are'} not finished</b>A blank, or a pick two with one pick, counts as wrong, as on the exam.
               <div className="row" style={{ marginTop: 8 }}><button type="button" className="btn btn-primary" ref={toBlankRef} onClick={() => { setAskBlank(false); setI(firstOpen); }}>Go to question {firstOpen + 1}</button></div></div>

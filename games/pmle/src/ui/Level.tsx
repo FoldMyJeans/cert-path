@@ -113,6 +113,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
     const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);
     return out;
   }, [unit, level]);
+  // A picked near miss (either one) is shown against the idea with its changed words marked.
+  const nearPick = picked !== null && picked >= 0 && [level.idea.nearMiss, level.idea.nearMissAlt].includes(ideaChoices[picked]) ? ideaChoices[picked] : null;
   const ideaTerms = useMemo(() => [...new Set(ideaChoices.flatMap(t => [...t.matchAll(termPattern)].map(m => termKey(m[0]))))], [ideaChoices]);
   // The Google pages this idea was checked against, one link each.
   const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
@@ -226,8 +228,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                   {/* A term inside a button cannot be tapped, so the terms of every line are listed once below them. */}
                   {ideaTerms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={ideaTerms.join(', ')} /></p>}
                 </div>
-                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{picked !== null && picked >= 0 && ideaChoices[picked] === level.idea.nearMiss && wordDiff(level.idea.idea, level.idea.nearMiss).some(p => p.changed)
-                  ? <><Marked parts={wordDiff(level.idea.nearMiss, level.idea.idea)} /> <span style={{ display: 'block', margin: '6px 0' }}>The line you picked changed the marked words: <Marked parts={wordDiff(level.idea.idea, level.idea.nearMiss)} /></span></>
+                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{nearPick && wordDiff(level.idea.idea, nearPick).some(p => p.changed)
+                  ? <><Marked parts={wordDiff(nearPick, level.idea.idea)} /> <span style={{ display: 'block', margin: '6px 0' }}>The line you picked changed the marked words: <Marked parts={wordDiff(level.idea.idea, nearPick)} /></span></>
                   : level.idea.idea} {match === 'yes'
                   ? 'The incidents will check it in new settings.'
                   : 'Say it once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'}

@@ -38,8 +38,8 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
     </text>
   ));
   // On a phone the chart scrolls sideways; this copy of the row names stays frozen over its left edge, like a frozen
-  // column in a sheet. It covers the rows only, so the budget label above and the bill axis below stay in view.
-  if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true"><rect y={T - 2} width={L - 4} height={H - B - T + 2} fill="#FFFFFF" /><line x1={L - 4} x2={L - 4} y1={T - 2} y2={H - B} stroke="#C9CFD8" strokeWidth={1.5} />{names}</svg>;
+  // column in a sheet. It covers the rows and the bill axis below them, so the budget label above stays in view.
+  if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true"><rect y={T - 2} width={L - 4} height={H - T + 2} fill="#FFFFFF" /><line x1={L - 4} x2={L - 4} y1={T - 2} y2={H} stroke="#C9CFD8" strokeWidth={1.5} />{names}</svg>;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="group"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
@@ -51,7 +51,7 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
         </g>
       ))}
       {ticks(maxBill).map(v => (
-        <text key={v} x={x(v)} y={H - 10} textAnchor="middle" fontSize={13} fill="#5A6270">${v >= 1000 ? `${v / 1000}k` : v}</text>
+        <text key={v} x={v ? x(v) : x(v) - 2} y={H - 10} textAnchor={v ? 'middle' : 'start'} fontSize={13} fill="#5A6270">${v >= 1000 ? `${v / 1000}k` : v}</text>
       ))}
       {dots.map((o, i) => {
         // A hover tip on every dot: its bill and how it did. Passing designs are few, so each one is a tab stop.
@@ -86,7 +86,8 @@ function ringInView(d: HTMLDetailsElement) {
   const line = d.querySelector('[data-budget]');
   if (line) {
     const bx = at(line);
-    const lo = Math.max(rx, bx) - b.width + 16, hi = Math.min(rx, bx) - frozen - 16;
+    // The budget label is centred on its line and about 120 px wide, so the line keeps 64 px clear on either side.
+    const lo = Math.max(rx + 16, bx + 64) - b.width, hi = Math.min(rx - 16, bx - 64) - frozen;
     if (lo <= hi) s = Math.min(hi, Math.max(lo, s));
   }
   box.scrollLeft = Math.max(0, s);
@@ -253,14 +254,14 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Tycho. Their order is right; the dollar amounts are not quotes.</p>
         </aside>
 
-        <div className={result && revealed >= checks.length ? 'stack' : 'stack launchsplit'}>
+        <div className="stack launchsplit">
           {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
-          {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. */}
-          <div ref={diagRef} className={result && revealed >= checks.length ? undefined : 'launchpin'} style={{ scrollMarginTop: 8 }}>
+          {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. On a wide screen the result takes a full row under both, so nothing else moves. */}
+          <div ref={diagRef} className={result && revealed >= checks.length ? 'launchdiag' : 'launchdiag launchpin'} style={{ scrollMarginTop: 8 }}>
             <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
           </div>
           {result && revealed >= checks.length && (
-            <div className="card stack" style={{ animation: 'rise 250ms both' }}>
+            <div className="card stack launchresult" style={{ animation: 'rise 250ms both' }}>
               <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none', scrollMarginTop: 16 }}>{spec.outcome(result.v)}</p>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               {/* On a phone the cast sits far above, so their verdicts repeat here, one line each. */}

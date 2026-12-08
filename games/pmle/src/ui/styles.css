@@ -73,6 +73,9 @@ h1:focus { outline: none; }
 @media (min-width: 1280px) {
   .launchsplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr); align-items: start; gap: 16px; }
   .launchsplit > .launchpin { position: sticky; top: 8px; }
+  /* The pinned diagram, its log line and its tiles must fit one window, so the drawing gives up the height. */
+  .launchsplit > .launchdiag svg[role="img"] { max-height: max(220px, calc(100vh - 360px)); }
+  .launchsplit > .launchresult { grid-column: 1 / -1; grid-row: 2; }
 }
 .phoneverdicts { display: grid; list-style: none; margin: 0; padding: 0; gap: 6px; font-size: 15px; line-height: 22px; }
 .phoneverdicts li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
@@ -209,7 +212,7 @@ svg[data-still] .node { transition: none; }
 .chartnames text { paint-order: stroke; stroke: #FFFFFF; stroke-width: 5px; stroke-linejoin: round; }
 .chartscroll:focus-visible { outline-offset: -3px; }
 /* Below 640px the chart is drawn 600px wide and scrolls; the row names (150 of its 680 units) stay pinned at its left. */
-@media (max-width: 640px) { .chartscroll .lanenames { display: none; } .chartnames { display: block; position: absolute; left: 0; top: 0; width: calc(600px * 150 / 680); height: auto; pointer-events: none; } }
+@media (max-width: 640px) { .chartscroll .lanenames { display: none; } .chartnames { display: block; position: absolute; left: 0; top: 0; width: calc(600px * 150 / 680); height: auto; pointer-events: none; box-shadow: -4px 0 0 #FFFFFF; } }
 
 /* Dialog */
 dialog { border: 0; border-radius: 24px; padding: 0; max-width: min(640px, calc(100vw - 32px)); width: 100%; box-shadow: 0 20px 60px rgba(22, 24, 29, 0.25); }
@@ -462,6 +465,6 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: inset 0 -2px 0 var(--amber-line); padding: 0 2px; border-radius: 3px; font-weight: 700; }
 /* A phone: practice check tables tighten their padding so four columns fit, and scroll rather than clip if not. */
 @media (max-width: 480px) {
-  .mock-case .art-table th, .mock-case .art-table td { padding: 6px 5px; font-size: 13px; }
+  .mock-case .art-table th, .mock-case .art-table td { padding: 6px 5px; font-size: 13px; overflow-wrap: anywhere; }
   .mock-case .art { overflow-x: auto; }
 }

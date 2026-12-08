@@ -297,3 +297,12 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Practice check tables on a phone tighten their padding and scroll rather than clip.
 - lowcode-2 has its own second near miss, so its idea check no longer offers level 1's idea; lowcode-1 links only pages about picking the model.
 - The practice check offers "Exam pace" (not "Full length"); its review labels an exam case by its section only, not by a level title that does not fit it.
+
+## Loop 30
+- Round 16: Opus 9 9 9 9 9 9 9 9 9 9, exam readiness 9 (all 9s); Fable 8 9 9 9 9 8 9 9 9 9.
+- Pressing Enter on a practice question with no answer now shows "Pick an answer first, or press Skip for now" (Finish on the last one) and announces it; the key line says Enter goes on from a picked answer.
+- The frozen phone chart panel covers the axis strip as well, with a soft edge shadow, so ticks never show under the names; the $0 tick starts at its line, and the opening scroll keeps the budget label clear of both edges.
+- The wide launch diagram is capped below the window height while it is pinned, so it fits a 900 px window (checked: 846 px).
+- Both near misses in an idea check mark the words they change.
+- Two practice tables fit at 375: Care admissions has shorter headers, and the long strategy name in the one night pilot can break.
+- On a wide screen the launch keeps its two columns after the build; the result takes a full row under the diagram and the parts, so nothing jumps when the diagram unpins (checked at 1440 by 900: both columns kept their place and width).
