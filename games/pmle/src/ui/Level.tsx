@@ -6,6 +6,7 @@ import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
 import { define } from '../content/glossary';
 import { course } from '../content/course';
+import { facts } from '../content/facts';
 import { levelsOf } from '../engine/course';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | null }
@@ -48,6 +49,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
     const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);
     return out;
   }, [unit, level]);
+  // The Google pages this idea was checked against, one link each.
+  const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
@@ -157,7 +160,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                 </div>
                 {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{level.idea.idea} {match === 'yes'
                   ? 'The incidents will check it in new settings.'
-                  : 'Say it once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'}</div>}
+                  : 'Say it once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'}
+                  {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noreferrer" aria-label={`Google page ${k + 1} for this idea, opens in a new tab`}>page {k + 1}</a></span>)}</span>}</div>}
               </>
             )}
             <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>

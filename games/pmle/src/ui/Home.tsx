@@ -104,7 +104,7 @@ function HowItWorks({ course, onStart, started }: { course: Course; onStart: () 
           <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>Why a game, not notes</h3>
           <p style={{ margin: 0 }}>Reading a page of Google docs feels like learning and fades in a week. Deciding first, being wrong where it is cheap, and meeting the idea again later is what makes it stick.</p>
           <p style={{ margin: 0 }}>Skills Boost labs teach the console step by step, flashcard apps drill the names, and puzzle courses teach the math. Here you make the engineer's call (which service, which split, which threshold) and watch it hold or break.</p>
-          <p style={{ margin: 0 }}>Every answer is a system that runs or breaks, with the number that shows it. The names are Google's current ones, and each fact links to the page it came from.</p>
+          <p style={{ margin: 0 }}>Every answer is a system that runs or breaks, with the number that shows it. The names are Google's current ones, and each idea you finish links to the Google pages it was checked against.</p>
         </div>
         <div className="card stack" style={{ gap: 10 }}>
           <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>Who it is for</h3>
@@ -141,7 +141,7 @@ function LaunchStill({ course }: { course: Course }) {
   const { sp, first, better } = steps;
   const shown = at === 0 || !better ? first : better;
   const line = at === 2
-    ? `Par: every check passes at ${usd(sp.par)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass; none costs less. You find which.`
+    ? `every check passes at ${usd(sp.par)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass; none costs less. You find which.`
     : `${shown.r.passed} of ${shown.r.total} checks pass at ${usd(shown.r.v.bill)} ${per(spec)}.${at === 1 ? ` ${swaps(spec, first.p, shown.p)} parts changed after reading why the checks failed.` : ''}`;
   return (
     <figure className="card stack howstill" style={{ gap: 10, margin: 0 }}>
@@ -153,7 +153,7 @@ function LaunchStill({ course }: { course: Course }) {
           )))}
         </div>
         <strong style={{ fontSize: 18 }} aria-live="polite">{unit.title}: {line}</strong>
-        <span className="small">The team says which check failed and why; you change parts and launch again until you find the cheapest design that holds.</span>
+        <span className="small">The tiles show quality, speed and cost; the job and risk checks are read from the parts. The team says which check failed and why; you change parts and launch again until you find the cheapest design that holds.</span>
       </figcaption>
       {at === 2
         ? <div className="panel panel-good"><b>Par found</b>The cheapest design that passes every check. Which parts it uses is yours to find in the game.</div>

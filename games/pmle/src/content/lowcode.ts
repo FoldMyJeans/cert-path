@@ -1065,7 +1065,7 @@ const launch: LaunchSpec = {
 const peaks: Record<string, Level['peak']> = {
   'lowcode-1': {
     by: 'job', title: 'Monday, 6 am',
-    text: 'CREATE MODEL ran for 4 minutes on 2 million orders. Monday\'s first 40,000 orders each carry a chance of coming back.',
+    text: 'CREATE MODEL ran for 4 minutes on two years of orders. Monday\'s first 40,000 orders each carry a chance of coming back.',
     sim: only([table('Monday\'s orders, scored', ['order', 'price', 'size', 'chance of return'], [['90001', '$129', 'S', 0.47], ['90002', '$22', 'M', 0.02], ['90003', '$64', 'L', 0.11]], { pred: 3, rowTones: ['warn', null, null] })]),
   },
   'lowcode-2': {

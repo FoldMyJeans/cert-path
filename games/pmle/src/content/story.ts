@@ -47,7 +47,7 @@ const units: Record<string, UnitStory> = {
     opening: L('quality', 'Freight sent a notebook that scores 99 percent on late parcels. Nothing scores 99 percent. Where did that number come from?'),
     kicker: 'Model 2 of 6 · Tycho Freight',
     condition: 'Data the model will really have, split so the test is honest, with nobody\'s name in it.',
-    closing: L('quality', 'Late parcels, 81 percent caught, on rows from after the training data ended. Lower than 99. Real.'),
+    closing: L('quality', 'Late parcels, 78 in 100 caught, on rows from after the training data ended. Lower than 99. Real.'),
   },
   train: {
     clock: 'Weeks 5 to 7 of 13.',

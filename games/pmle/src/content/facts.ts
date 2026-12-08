@@ -11,7 +11,7 @@ import { factsMonitor } from './facts-monitor';
 
 export const nameFacts: FactRow[] = [
   { id: 'R1', claim: 'The Professional Machine Learning Engineer exam guide is dated as of June 1, 2026, in six sections weighted about 13, 16, 21, 20, 18 and 13 percent. It names Gemini Enterprise Agent Platform throughout.', source: 'https://cloud.google.com/learn/certification/machine-learning-engineer', checked: '2026-12-06' },
-  { id: 'R2', claim: 'Vertex AI is now called Gemini Enterprise Agent Platform, short Agent Platform. Its features are renamed to match, such as Agent Platform Workbench, Agent Platform Pipelines and Agent Platform Feature Store. Vertex Explainable AI keeps its name.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes', checked: '2026-12-06' },
+  { id: 'R2', claim: 'Vertex AI is now called Gemini Enterprise Agent Platform, short Agent Platform. Its features are renamed to match, such as Agent Platform Workbench, Agent Platform Pipelines and Feature Store on Agent Platform.', source: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes', checked: '2026-12-06' },
   { id: 'R3', claim: 'Dataproc is now called Managed Service for Apache Spark (April 2026). API, CLI and IAM names are unchanged.', source: 'https://docs.cloud.google.com/bigquery/docs/release-notes', checked: '2026-12-06' },
   { id: 'R4', claim: 'Cloud Composer is now called Managed Service for Apache Airflow (April 2026).', source: 'https://docs.cloud.google.com/dataform/docs/release-notes', checked: '2026-12-06' },
 ];

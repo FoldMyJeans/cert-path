@@ -28,6 +28,7 @@ export const termsLowcode: Record<string, [string, string]> = {
   'BigQuery': ['Google Cloud\'s data warehouse: tables of any size, asked with SQL.', 'lowcode-1'],
   'CREATE MODEL': ['The BigQuery ML statement that trains a model. Its options name the kind of model and the label column.', 'lowcode-1'],
   'logistic regression': ['A classification model: it adds up weighted features and turns the total into a chance between 0 and 1.', 'lowcode-1'],
+  'boosted tree': ['Many small decision trees built one after another, each one fixing the misses of those before. Strong on table data.', 'lowcode-2'],
   'linear regression': ['A regression model: a weighted sum of the features gives the number.', 'lowcode-1'],
   'k-means': ['A clustering model: it sorts rows into k groups by how close they sit. There is no label.', 'lowcode-1'],
   'ARIMA_PLUS': ['BigQuery ML\'s forecasting model: the next values of one series over time, such as returns per day, from its own past.', 'lowcode-1'],
