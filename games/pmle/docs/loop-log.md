@@ -131,3 +131,16 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Bug hunt subagent (judging-pmle/bughunt-loop14.md), 2 major and 9 minor:
   - Fixed: focus after Try another (now an effect, checked with keys); a save with bad entries no longer blanks the page (repair plus an error screen with Back to the path, Download your save and Start over); an unreadable save is kept aside; a practice check survives a reload; a locked link lands on the path with a notice; touch targets on phones; scrollable grids are focusable; "label LABEL"; hyphens; Pause flow buttons are named per diagram.
   - Left as designed: a reload before Continue in On call drops an unconfirmed answer, and a reload mid level restarts the step.
+
+## Round 4 judging
+- Opus (learning and exam): 7 8 8 8 8 7 8 7 8 8, exam readiness 8. Asked afterwards, the judge said its 7s on motion, visual design and accessibility were not tested, so round 5 must test every dimension. A 9 in learning needs a checked self explanation; in exam readiness, four options of similar length on exam cases with a gate against the length cue.
+- Fable (product): 8 8 8 8 7 8 8 8 7 7. Main gaps: level 1 options naming models the game had not shown, Continue on level Done going back to the path, the locked link notice hard to see, Enter not moving on in the practice check, weights that did not sum, Yara's hour against a day, $40 against $400 for fraud, and a pitch without the cast or a difference line.
+- What each judge said a 9 needs is in judging-pmle/round5-nine-list.md, with what loop 15 changed.
+
+## Loop 15: what a 9 needs
+- Learning: after "Check it" the player picks which of three idea lines matches what they said. A wrong pick marks the idea weak and brings it back sooner. The self rating is gone. Checked on a phone: a wrong pick shows "Not quite" with the idea, and Continue opens the next level with focus on its title.
+- Exam readiness: every exam case in all six units has four options where an honest fourth exists (3 of 78 stay at three). Each new wrong option fails one stated constraint, and the why covers it. Gates per unit: at least 75 percent of exam cases have four options, and the right label is strictly the longest in at most 34 percent (13 percent overall now). Filler options were replaced. New facts D31, E29 and F33.
+- Smoothness: Continue on level Done opens the next level; a locked link shows a toast on the path that clears after 6 seconds or on the next route; Enter on a picked answer moves on in the practice check and arrows move between questions; Enter runs the picked option after Try another; level 1 options lead with plain meaning.
+- Accuracy: weights are the June 2026 guide's own, shown as "about N%", with a note that rounding makes them add to 101. Yara's line says a day. The fraud cost is $400 in both places. hw-tpu has no price ratio: Play's own load test decides.
+- Pitch: the home page names the cast and what each asks, says how it differs from Skills Boost labs, flashcard apps and puzzle courses, and steps the launch still from first try through After Improve to par. The price line is gone by the owner's decision; player proof waits for real playtests.
+- Practice check: two columns on desktop (case on the left, answers on the right), roomier on phones. Checked at 1440, 1024 and 375: keys, layout, and a reload keeps the run.
