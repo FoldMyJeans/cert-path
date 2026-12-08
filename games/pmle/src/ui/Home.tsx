@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
 import { levelsOf } from '../engine/course';
 import { conditions, rec, storyEnded } from '../engine/game';
@@ -9,8 +9,9 @@ import { minutesLeft, paceMinutes } from '../engine/oncall';
 import { fmtDay, verdict } from './Exam';
 import { story } from '../content/story';
 import { SECTIONS } from '../engine/record';
-import { normalise, score, space, usd, per } from '../engine/launch';
+import { normalise, score, space, swaps, usd, per } from '../engine/launch';
 import { Diagram } from './Diagram';
+import { Avatar, cast } from './Cast';
 
 export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
   const v = verdict(plan, minutesLeft(s, course), paceMinutes(s, now));
@@ -83,15 +84,26 @@ function HowItWorks({ course, onStart, started }: { course: Course; onStart: () 
         <li><b>Meet it again on call</b>Ideas come back as new incidents, spaced out by how sure you were, until they hold.</li>
       </ol>
       <LaunchStill course={course} />
+      <section className="card stack" aria-labelledby="cast-title" style={{ gap: 12 }}>
+        <h3 className="h2" id="cast-title" style={{ fontSize: 18, margin: 0 }}>The team that signs off every build</h3>
+        <ul className="caststrip">
+          {(['quality', 'speed', 'cost', 'risk'] as const).map(w => (
+            <li key={w}><Avatar who={w} size={52} /><span><strong>{cast[w].name}</strong><span className="small">{cast[w].role[0].toUpperCase() + cast[w].role.slice(1)}. Asks {cast[w].concern}.</span></span></li>
+          ))}
+        </ul>
+        <p className="small" style={{ margin: 0 }}>Each check you fail comes from one of them, in their words, with the number that shows it.</p>
+      </section>
       <div className="howgrid">
         <div className="card stack" style={{ gap: 10 }}>
           <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>What it covers</h3>
           <p style={{ margin: 0 }}>All six sections of the exam guide, weighted as the exam guide weights them: {levels} levels, {designs} launches and {cases} on call cases.</p>
           <ul className="howlist">{course.units.filter(u => SECTIONS[u.id]).map(u => <li key={u.id}><span>{SECTIONS[u.id].name}</span><span className="small">about {SECTIONS[u.id].weight}%</span></li>)}</ul>
+          <p className="small" style={{ margin: 0 }}>Shares as the June 2026 exam guide gives them. Each is rounded, so they add to 101.</p>
         </div>
         <div className="card stack" style={{ gap: 10 }}>
           <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>Why a game, not notes</h3>
           <p style={{ margin: 0 }}>Reading a page of Google docs feels like learning and fades in a week. Deciding first, being wrong where it is cheap, and meeting the idea again later is what makes it stick.</p>
+          <p style={{ margin: 0 }}>Skills Boost labs teach the console step by step, flashcard apps drill the names, and puzzle courses teach the math. Here you make the engineer's call (which service, which split, which threshold) and watch it hold or break.</p>
           <p style={{ margin: 0 }}>Every answer is a system that runs or breaks, with the number that shows it. The names are Google's current ones, and each fact links to the page it came from.</p>
         </div>
         <div className="card stack" style={{ gap: 10 }}>
@@ -112,20 +124,40 @@ function HowItWorks({ course, onStart, started }: { course: Course; onStart: () 
 function LaunchStill({ course }: { course: Course }) {
   const unit = course.units.find(u => u.id === 'serve') ?? course.units[0];
   const spec = unit.launch;
-  const { sim, res, sp } = useMemo(() => {
-    const picks = normalise(spec, Object.fromEntries(spec.columns.map(c => [c.key, c.options[0].id])));
+  // Three moments of one launch: a first try, a second after reading the verdicts, and par. Par shows its numbers,
+  // never its parts, so the home page does not hand over the answer.
+  const steps = useMemo(() => {
     const sp = space(spec);
-    const res = score(spec, sp, picks);
-    return { sim: spec.sim(picks, res.v), res, sp };
+    const first = normalise(spec, Object.fromEntries(spec.columns.map(c => [c.key, c.options[0].id])));
+    const r1 = score(spec, sp, first);
+    const better = sp.all
+      .map(d => ({ p: d.p, r: score(spec, sp, d.p) }))
+      .filter(x => x.r.passed > r1.passed && x.r.passed < x.r.total)
+      .sort((a, b) => b.r.passed - a.r.passed || swaps(spec, first, a.p) - swaps(spec, first, b.p))[0];
+    return { sp, first: { p: first, r: r1 }, better };
   }, [spec]);
+  const [at, setAt] = useState(0);
+  const labels = ['First try', 'After Improve', 'Par'];
+  const { sp, first, better } = steps;
+  const shown = at === 0 || !better ? first : better;
+  const line = at === 2
+    ? `Par: every check passes at ${usd(sp.par)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass; none costs less. You find which.`
+    : `${shown.r.passed} of ${shown.r.total} checks pass at ${usd(shown.r.v.bill)} ${per(spec)}.${at === 1 ? ` ${swaps(spec, first.p, shown.p)} parts changed after reading why the checks failed.` : ''}`;
   return (
     <figure className="card stack howstill" style={{ gap: 10, margin: 0 }}>
-      <figcaption className="stack" style={{ gap: 4 }}>
-        <span className="kicker">A launch, from a first try</span>
-        <strong style={{ fontSize: 18 }}>{unit.title}: {res.passed} of {res.total} checks pass at {usd(res.v.bill)} {per(spec)}.</strong>
-        <span className="small">{sp.best.length} of {sp.all.length} possible designs pass every check. The team says which check failed and why; you change parts and launch again until you find the cheapest that holds.</span>
+      <figcaption className="stack" style={{ gap: 6 }}>
+        <span className="kicker">One launch, from first try to par</span>
+        <div className="row" role="tablist" aria-label="Moments of the launch" style={{ gap: 6 }}>
+          {labels.map((l, k) => (k === 1 && !better ? null : (
+            <button key={l} type="button" role="tab" aria-selected={at === k} className="chip stilltab" onClick={() => setAt(k)}>{k + 1}. {l}</button>
+          )))}
+        </div>
+        <strong style={{ fontSize: 18 }} aria-live="polite">{unit.title}: {line}</strong>
+        <span className="small">The team says which check failed and why; you change parts and launch again until you find the cheapest design that holds.</span>
       </figcaption>
-      <Diagram sim={sim} compact label={`${unit.title} launch, a first try: ${res.passed} of ${res.total} checks pass.`} />
+      {at === 2
+        ? <div className="panel panel-good"><b>Par found</b>The cheapest design that passes every check. Which parts it uses is yours to find in the game.</div>
+        : <Diagram sim={spec.sim(shown.p, shown.r.v)} compact label={`${unit.title} launch, ${labels[at].toLowerCase()}: ${shown.r.passed} of ${shown.r.total} checks pass.`} />}
     </figure>
   );
 }

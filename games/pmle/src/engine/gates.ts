@@ -74,6 +74,19 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
       }
     });
 
+    it('exam cases mostly have four options, and the right one is not the longest more often than chance', () => {
+      const exams = ideas.flatMap(i => i.incidents).filter(v => v.exam);
+      if (!exams.length) return;
+      // The exam gives four options; three is allowed only where no fourth real approach exists.
+      expect(exams.filter(v => v.options.length === 4).length / exams.length).toBeGreaterThanOrEqual(0.75);
+      // A testwise player who picks the longest label should do no better than chance.
+      const longest = exams.filter(v => {
+        const right = v.options.find(o => o.id === v.correct)!.label.length;
+        return v.options.every(o => o.id === v.correct || o.id === v.also || o.label.length < right);
+      }).length;
+      expect(longest / exams.length).toBeLessThanOrEqual(0.34);
+    });
+
     it('does not always put the answer in the same place', () => {
       const qs = ideas.flatMap(i => [{ key: i.id, q: i.attempt }, ...i.incidents.map(v => ({ key: v.id, q: v }))]);
       const spots = qs.map(({ key, q }) => orderFor(key, q.options).findIndex(o => o.id === q.correct));

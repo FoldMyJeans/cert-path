@@ -28,9 +28,20 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   // Self explanation: the player says why it worked before reading the idea, then compares.
   const [said, setSaid] = useState('');
   const [compared, setCompared] = useState(false);
-  const [match, setMatch] = useState<'yes' | 'part' | 'no' | null>(null);
+  const [match, setMatch] = useState<'yes' | 'no' | null>(null);
   const idea = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (compared) idea.current?.focus(); }, [compared]);
+  const pickRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (compared) pickRef.current?.querySelector('button')?.focus(); }, [compared]);
+  useEffect(() => { if (match) idea.current?.focus(); }, [match]);
+  // The check on the self explanation: the idea beside two from other levels of the unit, in a fixed order.
+  const ideaChoices = useMemo(() => {
+    const others = unit.levels.filter(l => l !== level).map(l => l.idea.idea);
+    const k = Math.max(0, unit.levels.indexOf(level));
+    const two = [others[k % others.length], others[(k + 2) % others.length]].filter((x, j, a) => x && a.indexOf(x) === j);
+    const all = [level.idea.idea, ...two];
+    const rot = level.id.length % all.length;
+    return [...all.slice(rot), ...all.slice(0, rot)];
+  }, [unit, level]);
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
@@ -117,25 +128,29 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               <form className="stack" style={{ gap: 8 }} onSubmit={ev => { ev.preventDefault(); setCompared(true); }}>
                 <label htmlFor="explain" style={{ fontWeight: 800 }}>Why did the fix work? Say it in one line, before you read the idea. Typing is optional.</label>
                 <textarea id="explain" className="explain" rows={2} value={said} onChange={ev => setSaid(ev.target.value)} placeholder="Type it, or just say it to yourself" />
-                <button type="submit" className="btn btn-primary btn-wide">Compare with the idea</button>
+                <button type="submit" className="btn btn-primary btn-wide">Check it</button>
               </form>
             ) : (
               <>
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
-                <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea</b>{level.idea.idea}</div>
-                <div className="stack" style={{ gap: 6 }}>
-                  <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Did your line say the same thing?' : 'Did what you said to yourself say the same thing?'}</span>
-                  <div className="row" role="group" aria-labelledby="match-q" style={{ gap: 8, flexWrap: 'wrap' }}>
-                    {([['yes', 'Yes'], ['part', 'Partly'], ['no', 'Not really']] as const).map(([k, t]) => (
-                      <button key={k} type="button" className="btn btn-quiet" aria-pressed={match === k} onClick={() => setMatch(k)}>{t}</button>
-                    ))}
+                <div className="stack" style={{ gap: 6 }} ref={pickRef}>
+                  <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Which of these says what your line said?' : 'Which of these says what you said to yourself?'}</span>
+                  <div className="stack" role="group" aria-labelledby="match-q" style={{ gap: 8 }}>
+                    {ideaChoices.map((t, k) => {
+                      const right = t === level.idea.idea;
+                      return (
+                        <button key={k} type="button" className="opt" aria-pressed={!!match && right ? true : undefined} disabled={!!match}
+                          data-state={match ? (right ? 'right' : undefined) : undefined}
+                          onClick={() => setMatch(right ? 'yes' : 'no')}>
+                          <span>{t}</span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  {match && <p className="small" role="status" style={{ margin: 0 }}>{match === 'yes'
-                    ? 'Then you can use it. The incidents will check it in new settings.'
-                    : match === 'no'
-                      ? 'Say the idea once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'
-                      : 'Say the idea once more in your own words, without looking. Saying it beats reading it twice.'}</p>}
                 </div>
+                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{level.idea.idea} {match === 'yes'
+                  ? 'The incidents will check it in new settings.'
+                  : 'Say it once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'}</div>}
               </>
             )}
             <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
@@ -148,7 +163,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                 <strong>Next:</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the ${unit.title} launch. Build the whole system from blank.`}
               </p>
             )}
-            {compared && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes, selfCheck: match })}>Continue</button>}
+            {compared && match && <button type="button" className="btn btn-primary btn-wide" onClick={() => onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes, selfCheck: match })}>Continue</button>}
           </div>
         </div>
       )}

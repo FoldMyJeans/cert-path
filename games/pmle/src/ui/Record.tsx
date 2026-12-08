@@ -32,13 +32,13 @@ export function RecordScreen({ s, course, now, onPath, onMock }: { s: GameState;
         <p className="lead">Each unit follows one section of the exam guide. This is what you have done in each, counted from your play.</p>
       </div>
       {focus && (
-        <div className="panel panel-info"><b>Next hour</b>{focus.section}, {focus.weight}% of the exam, is the biggest share open to you and not holding yet. {focus.levelsDone < focus.levelsTotal ? `${focus.levelsTotal - focus.levelsDone} of its levels are left.` : !focus.launchPassed ? 'Its launch does not pass every check yet.' : 'Keep meeting its incidents in On call.'}</div>
+        <div className="panel panel-info"><b>Next hour</b>{focus.section}, about {focus.weight}% of the exam, is the biggest share open to you and not holding yet. {focus.levelsDone < focus.levelsTotal ? `${focus.levelsTotal - focus.levelsDone} of its levels are left.` : !focus.launchPassed ? 'Its launch does not pass every check yet.' : 'Keep meeting its incidents in On call.'}</div>
       )}
       <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 12 }}>
         {rs.map(r => (
           <li key={r.unitId} className="card stack" style={{ gap: 8 }}>
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <h2 className="h2" style={{ fontSize: 18, margin: 0 }}>{r.section} <span className="small">· {r.weight}% of the exam · {r.unit}</span></h2>
+              <h2 className="h2" style={{ fontSize: 18, margin: 0 }}>{r.section} <span className="small">· about {r.weight}% of the exam · {r.unit}</span></h2>
               <span className="chip" style={tone[r.status]}>{label[r.status]}</span>
             </div>
             <dl className="record-facts">

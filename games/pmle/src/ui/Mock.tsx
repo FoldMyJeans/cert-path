@@ -62,7 +62,13 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
     } catch { /* storage blocked: the check still runs */ }
   }, [phase, paper, picks, i, t0]);
   // Keyboard play: the letters pick the option with that letter, as in an incident.
-  useKeys(q ? Object.fromEntries(orderFor(q.variant.id, q.variant.options).map((o, k) => [String.fromCharCode(97 + k), () => keyPick(o.id)])) : {}, !!q);
+  // Enter on a picked answer, or the right arrow, moves on; the left arrow goes back. No tabbing past the question list.
+  useKeys(q ? {
+    ...Object.fromEntries(orderFor(q.variant.id, q.variant.options).map((o, k) => [String.fromCharCode(97 + k), () => keyPick(o.id)])),
+    enter: () => { if (picks[i] !== null && i < paper.length - 1) setI(i + 1); },
+    arrowright: () => { if (i < paper.length - 1) setI(i + 1); },
+    arrowleft: () => { if (i > 0) setI(i - 1); },
+  } : {}, !!q);
 
   const start = (p = paper) => {
     setPaper(p);
@@ -142,7 +148,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
               const r = result.bySection[u.id];
               return (
                 <li key={u.id} className="mock-section">
-                  <span><strong>{SECTIONS[u.id].name}</strong> <span className="small">· {SECTIONS[u.id].weight}% of the exam</span></span>
+                  <span><strong>{SECTIONS[u.id].name}</strong> <span className="small">· about {SECTIONS[u.id].weight}% of the exam</span></span>
                   {r ? (
                     <span className="mock-score">
                       <span className="mock-bar" aria-hidden="true"><i style={{ width: `${(100 * r[0]) / r[1]}%` }} /></span>
@@ -204,7 +210,9 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
             aria-label={`Question ${k + 1}${picks[k] !== null ? ', answered' : ''}`} onClick={() => setI(k)}>{k + 1}</button>
         ))}
       </nav>
-      <div className="card stack" style={{ maxWidth: 760 }}>
+      {/* As on the exam screen: the case on the left, the question and answers beside it on a wide screen. */}
+      <div className="mock-q">
+      <div className="card stack mock-case">
         <Speech who={v.from} text={v.report} />
         {(v.before.art?.length || v.before.log) ? (
           <figure className="stack" style={{ margin: 0, gap: 8 }}>
@@ -212,6 +220,8 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
             {v.before.log && <figcaption className="mono small">{v.before.log}</figcaption>}
           </figure>
         ) : null}
+      </div>
+      <div className="card stack mock-ans">
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
         {v.also && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {picks[i]?.split('+').length ?? 0} of 2 picked</span>}
         <Options qkey={v.id} options={v.options} pick={picks[i]} committed={false} correct="" shownWrongAnswer={false} setPick={setPick} two={!!v.also} />
@@ -221,8 +231,9 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
             ? <button type="button" className="btn btn-primary" onClick={finish}>Finish and see answers</button>
             : <button type="button" className={picks[i] === null ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setI(i + 1)}>{picks[i] === null ? 'Skip for now' : 'Next'}</button>}
         </div>
-        <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer.</p>
+        <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter goes on; the arrow keys move between questions.</p>
         {lastQ && blank > 0 && <p className="small" style={{ margin: 0 }}>{blank} left blank. A blank counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>}
+      </div>
       </div>
     </div>
   );

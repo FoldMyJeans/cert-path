@@ -97,7 +97,12 @@ export function App() {
     if (!fallback || !route) return;
     if (s.onboarded) { setBounced(true); replaceRoute('path'); } else replaceRoute('');
   });
-  useEffect(() => { if (bounced && route !== 'path') setBounced(false); }, [route, bounced]);
+  useEffect(() => {
+    if (!bounced) return;
+    if (route !== 'path') return setBounced(false);
+    const t = setTimeout(() => setBounced(false), 6000);
+    return () => clearTimeout(t);
+  }, [route, bounced]);
   if (route === 'start') {
     screen = (
       <Tutorial
@@ -108,7 +113,7 @@ export function App() {
     screen = (
       <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone} words={words.get(level.id)}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
-        onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.selfCheck)); go('path'); }}
+        onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.selfCheck)); const nx = levelUnit!.levels[levelUnit!.levels.indexOf(level) + 1]; go(nx && !s.levelsDone.includes(nx.id) ? `level/${nx.id}` : 'path'); }}
         onLeave={() => go('path')} />
     );
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
@@ -173,7 +178,7 @@ export function App() {
         <Account />
       </header>
       <main>
-        {bounced && route === 'path' && <div className="wrap" style={{ paddingBottom: 0 }}><p className="panel panel-info" role="status" style={{ margin: 0 }}>That screen is not open yet. Here is where you are now.</p></div>}
+        {bounced && route === 'path' && <p className="toastnote" role="status">That screen is not open yet. Here is where you are now.</p>}
         {screen}
       </main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
