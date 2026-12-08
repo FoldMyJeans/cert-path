@@ -306,3 +306,14 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Both near misses in an idea check mark the words they change.
 - Two practice tables fit at 375: Care admissions has shorter headers, and the long strategy name in the one night pilot can break.
 - On a wide screen the launch keeps its two columns after the build; the result takes a full row under the diagram and the parts, so nothing jumps when the diagram unpins (checked at 1440 by 900: both columns kept their place and width).
+
+## Loop 31
+- Round 17: Opus 9 9 9 9 9 9 9 8 8 9, exam readiness 9 (accessibility 8, accuracy 8). Fable was stopped before scoring, so the layout sweep below could run first.
+- Layout sweep (scripts/layout-sweep.js, rerun each loop): in the dev page it opens every unit, steps through all 347 practice questions, walks every level by its main button and first options, and opens every launch, at 375 by 812, 768 by 1024, 1440 by 900 and 1440 by 700. It lists anything wider than its box (a table that scrolls or is cut, anything past the window edge) and any pinned launch diagram that does not fit the window.
+- A case table wider than its box (a phone) shows each row as label and value pairs, so none scrolls sideways or breaks a word; narrower tables stay tables, with tighter padding. Long tile words wrap inside the tile. The sweep found six such tables (five practice, one level) and one tile row at 375 before the fix.
+- The Care triage practice case no longer says Google patches the scikit-learn serving image every month; it asks for as few images as possible that the team builds and keeps up to date, which the prebuilt container still meets.
+- After a miss, a letter key moves focus to the newly picked option (the first pick stays pressed but disabled), so Enter runs what was picked.
+- The focus fix was checked by keyboard on lowcode-1: a miss on A, Try another, then C pressed while B had focus moved focus to C, and Enter ran C. In a pick two question focus goes to the option whose letter was pressed.
+- Review fixes: a stray closing brace at the end of styles.css removed; a table re-measures when its content changes and keeps its mode while hidden; the stacked labels are not read twice by screen readers; the Care triage routine option says the SDK builds its image.
+- The sweep also presses Launch on every unit (filling any part still on Choose) and measures the pin through the build. At 375 the pinned diagram grew to 560 to 615 px of 812 while the result tiles showed; on a phone the pin is now compact (a shorter drawing, tighter tiles, every number and target kept), 443 px at most, so the parts and checks keep 40 percent of the screen.
+- Sweep results before the judges: no findings at 375 by 812, 768 by 1024, 1440 by 900 or 1440 by 700 (practice, levels, launches and launch builds).

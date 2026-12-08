@@ -579,7 +579,7 @@ const customTraining: Idea = {
         { id: 'gke', label: 'Kubeflow on GKE', consequence: 'A cluster to run for a model that trains in 6 minutes.', sim: T(tile('Clusters to run', '1', 'bad')) },
         { id: 'prebuilt', label: 'The prebuilt scikit-learn container', consequence: 'Nothing to build. The job installs 3 small packages and trains.', sim: T(tile('Images to maintain', '0', 'good')) },
       ],
-      correct: 'prebuilt', why: 'Standard Python on a framework with a prebuilt image: nothing to build or patch. A custom image here is setup effort for no gain.' },
+      correct: 'prebuilt', why: 'Standard Python on a framework with a prebuilt image: nothing to build or keep up to date. A custom image here is setup effort for no gain.' },
     { id: 'custom-training-gke', from: 'risk', report: 'Bank\'s fraud model is ready to leave the notebook. Bank\'s platform team and its policy page are summed up below.',
       ask: 'Where does the fraud model train?',
       before: only([tiles(tile('GKE clusters, staffed', '12'), tile('Kubeflow', 'installed'), tile('GPU node pools', 'yes'), tile('Policy 7.2', 'all training on platform clusters'))]),

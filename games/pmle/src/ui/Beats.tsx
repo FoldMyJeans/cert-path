@@ -96,7 +96,10 @@ export function useKeys(map: Record<string, () => void>, on: boolean) {
         e.preventDefault(); fn();
         // A letter picked while focus sat on another option: focus follows the pick, so Enter runs what was picked.
         if (/^[a-z]$/.test(e.key.toLowerCase()) && e.target instanceof HTMLElement && e.target.closest('.opt')) {
-          setTimeout(() => document.querySelector<HTMLElement>('.opt[aria-pressed="true"]')?.focus(), 0);
+          // The option with that letter, in the same list; a disabled one (an earlier miss) passes focus to the pick that is live.
+          const list = [...(e.target.closest('.opts') ?? document).querySelectorAll<HTMLButtonElement>('.opt')];
+          const own = list[e.key.toLowerCase().charCodeAt(0) - 97];
+          setTimeout(() => (own && !own.disabled ? own : document.querySelector<HTMLElement>('.opt[aria-pressed="true"]:not([disabled])'))?.focus(), 0);
         }
       }
     };

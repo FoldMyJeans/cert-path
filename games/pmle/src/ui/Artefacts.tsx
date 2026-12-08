@@ -1,5 +1,6 @@
 import type { Artefact, CurveArt, GridArt, HistArt, TableArt, TextArt, TilesArt, Tone } from '../engine/types';
 import { Gloss } from './Gloss';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 // What an ML engineer reads besides the system diagram: a few rows, a training curve, the numbers that matter,
 // two distributions, a confusion grid. Each one is real markup or a labelled chart, so a screen reader gets it all.
@@ -29,20 +30,43 @@ function ArtCard({ a }: { a: Artefact }) {
 }
 
 function Table({ a }: { a: TableArt }) {
+  // A table wider than its box (a phone) shows each row as label and value pairs, so nothing scrolls or breaks mid word.
+  // Its natural width is measured while it is a table and kept, so stacking never flips it back and forth.
+  const box = useRef<HTMLDivElement>(null);
+  const need = useRef(0);
+  const [stacked, setStacked] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const check = () => {
+      if (el.clientWidth === 0) return; // hidden: keep the mode it has
+      const t = el.querySelector('table');
+      if (t && !t.classList.contains('stacked')) need.current = t.scrollWidth;
+      setStacked(need.current > el.clientWidth + 1);
+    };
+    // New content: measure it as a table, even if the last content left it stacked.
+    const t = el.querySelector('table');
+    if (t) { const was = t.classList.contains('stacked'); t.classList.remove('stacked'); need.current = t.scrollWidth; if (was) t.classList.add('stacked'); }
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [a]);
+  const head = (c: string, i: number) => c + (i === a.label && !/label/i.test(c) ? ' (label)' : '') + (i === a.pred ? ' (prediction)' : '');
   return (
     <figure className="art art-table">
       <figcaption className="art-title">{a.title}</figcaption>
-      <div className="tscroll" tabIndex={0} role="region" aria-label={`${a.title}. Scroll sideways on a small screen.`}>
-        <table>
-          <thead>
-            <tr>{a.cols.map((c, i) => <th key={i} scope="col" data-label={i === a.label || undefined}>{c}{i === a.label && !/label/i.test(c) && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
+      <div className="tscroll" ref={box} tabIndex={stacked ? undefined : 0} role="region" aria-label={a.title}>
+        <table className={stacked ? 'stacked' : undefined} role="table">
+          <thead role="rowgroup">
+            <tr role="row">{a.cols.map((c, i) => <th key={i} scope="col" role="columnheader" data-label={i === a.label || undefined}>{c}{i === a.label && !/label/i.test(c) && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {a.rows.map((r, ri) => (
-              <tr key={ri} data-tone={a.rowTones?.[ri] ?? undefined}>
+              <tr key={ri} role="row" data-tone={a.rowTones?.[ri] ?? undefined}>
                 {r.map((v, ci) => {
                   const t = a.cellTones?.[`${ri},${ci}`];
-                  return <td key={ci} data-label={ci === a.label || undefined} data-pred={ci === a.pred || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : v}</td>;
+                  return <td key={ci} role="cell" data-th={head(a.cols[ci], ci)} data-label={ci === a.label || undefined} data-pred={ci === a.pred || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : v}</td>;
                 })}
               </tr>
             ))}
