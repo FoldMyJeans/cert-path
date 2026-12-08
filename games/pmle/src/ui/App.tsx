@@ -26,12 +26,23 @@ import { newWords } from '../engine/terms';
 const words = newWords(course);
 
 
-function useHash(): [string, (to: string) => void, (to: string) => void] {
+function useHash(guard?: { current: ((to: string) => boolean) | null }): [string, (to: string) => void, (to: string) => void] {
   // Plain #name routes only: the artifact host passes nothing else between the page and its URL.
   const read = () => location.hash.replace(/^#\/?/, '').replace(/^level-/, 'level/');
   const [h, setH] = useState(read);
+  const cur = useRef(h);
+  cur.current = h;
   useEffect(() => {
-    const f = () => setH(read());
+    // Back, Forward or a typed address change the hash directly. If work would be lost, put the address
+    // back and let the guard ask; the player's answer decides where to go.
+    const f = () => {
+      const next = read();
+      if (next !== cur.current && guard?.current?.(next)) {
+        try { history.pushState(null, '', `#${cur.current.replace('/', '-')}`); } catch { /* the address stays changed; the dialog still asks */ }
+        return;
+      }
+      setH(next);
+    };
     addEventListener('hashchange', f);
     return () => removeEventListener('hashchange', f);
   }, []);
@@ -56,7 +67,8 @@ function clock(): Date {
 
 export function App() {
   const [s, setS] = useState<G.GameState>(() => load());
-  const [route, go, replaceRoute] = useHash();
+  const hashGuard = useRef<((to: string) => boolean) | null>(null);
+  const [route, go, replaceRoute] = useHash(hashGuard);
   const [settings, setSettings] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
   // A link to a screen that is not open yet says so once, on the path, instead of landing silently on home.
@@ -85,10 +97,11 @@ export function App() {
   const levelId = route.startsWith('level/') ? route.slice(6) : null;
   // Work in progress (a level past its brief, a practice check with answers) says so here. Leaving it inside
   // the game asks first in a dialog; leaving the page (the brand link, a reload) gets the browser's own prompt.
-  const dirty = useRef<'level' | 'mock' | null>(null);
-  const setDirty = useCallback((d: 'level' | 'mock' | null) => { dirty.current = d; }, []);
-  const [pending, setPending] = useState<{ to: string; what: 'level' | 'mock' } | null>(null);
+  const dirty = useRef<'level' | 'mock' | 'launch' | null>(null);
+  const setDirty = useCallback((d: 'level' | 'mock' | 'launch' | null) => { dirty.current = d; }, []);
+  const [pending, setPending] = useState<{ to: string; what: 'level' | 'mock' | 'launch' } | null>(null);
   const leave = (to: string) => { if (dirty.current) setPending({ to, what: dirty.current }); else go(to); };
+  hashGuard.current = to => { if (!dirty.current) return false; setPending({ to, what: dirty.current }); return true; };
   useEffect(() => {
     const f = (e: BeforeUnloadEvent) => { if (!dirty.current) return; e.preventDefault(); e.returnValue = ''; };
     addEventListener('beforeunload', f);
@@ -147,12 +160,12 @@ export function App() {
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
     const unit = launchUnit;
     screen = (
-      <LaunchScreen key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat} start={G.rec(s, unit.id).best ?? undefined}
+      <LaunchScreen onDirty={setDirty} key={unit.id} unit={unit} record={G.rec(s, unit.id)} seat={s.seat} start={G.rec(s, unit.id).best ?? undefined}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p); setS(r.state); return r.result; }}
         onEnding={unit.id === course.units[course.units.length - 1].id ? () => go('ending') : undefined}
         waiting={unit.id === course.units[course.units.length - 1].id ? G.conditions(s, course).open : []}
         onUnit={id => go(`launch-${id}`)}
-        onLeave={() => go('path')} />
+        onLeave={() => leave('path')} />
     );
   } else if (route === 'ending' && G.storyEnded(s, course)) {
     screen = <Ending s={s} course={course} due={O.onCallQueue(s, course, now).length} onShift={() => go('oncall')} onPath={() => go('path')} />;
@@ -160,9 +173,9 @@ export function App() {
     const unit = changeUnit;
     const own = G.rec(s, G.launchKey(unit.id, change));
     screen = (
-      <LaunchScreen key={route} unit={unit} change={change} start={own.last ?? G.rec(s, unit.id).best ?? undefined} record={own} seat={s.seat}
+      <LaunchScreen onDirty={setDirty} key={route} unit={unit} change={change} start={own.last ?? G.rec(s, unit.id).best ?? undefined} record={own} seat={s.seat}
         onLaunch={p => { const r = G.launch(s, unit, clock(), p, change); setS(r.state); return r.result; }}
-        onLeave={() => go('path')} />
+        onLeave={() => leave('path')} />
     );
   } else if (route === 'oncall' && s.onboarded) {
     screen = (
@@ -276,15 +289,15 @@ function Settings({ s, onLoad, onMotion, onReset, onClose }: { s: G.GameState; o
 }
 
 /** Asks before work in progress is dropped. Stay has focus, so Enter or Escape keeps the player where they were. */
-function LeaveDialog({ what, onStay, onLeave }: { what: 'level' | 'mock'; onStay: () => void; onLeave: () => void }) {
+function LeaveDialog({ what, onStay, onLeave }: { what: 'level' | 'mock' | 'launch'; onStay: () => void; onLeave: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const stay = useRef<HTMLButtonElement>(null);
   useEffect(() => { ref.current?.showModal(); stay.current?.focus(); }, []);
   return (
     <dialog ref={ref} onClose={onStay} aria-labelledby="leave-title" aria-describedby="leave-text">
       <div className="stack" style={{ gap: 12, maxWidth: 420 }}>
-        <h2 className="h2" id="leave-title" style={{ fontSize: 20 }}>{what === 'level' ? 'Leave this level?' : 'Leave the practice check?'}</h2>
-        <p id="leave-text" style={{ margin: 0 }}>{what === 'level' ? 'Your steps in it are lost. Next time it starts again from its brief.' : 'Your answers in this check are lost. A new check starts with new questions.'}</p>
+        <h2 className="h2" id="leave-title" style={{ fontSize: 20 }}>{what === 'level' ? 'Leave this level?' : what === 'launch' ? 'Leave this build?' : 'Leave the practice check?'}</h2>
+        <p id="leave-text" style={{ margin: 0 }}>{what === 'level' ? 'Your steps in it are lost. Next time it starts again from its brief.' : what === 'launch' ? 'The parts you picked and have not launched are lost.' : 'Your answers in this check are lost. A new check starts with new questions.'}</p>
         <div className="row">
           <button type="button" className="btn btn-primary" ref={stay} onClick={onStay}>Stay</button>
           <button type="button" className="btn btn-quiet" onClick={onLeave}>Leave</button>

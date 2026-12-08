@@ -212,3 +212,13 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - cache-exam-care compute sums add up (32 hours a day, 36 minute cached run); the Care batch scores are ready Sunday 23:40.
 - Grounding results read as tests passed out of 100, matching the rubric test wording.
 - Source links read as product and topic ("BigQuery: create k means"), with a test.
+
+## Loop 22
+- Round 9: Opus 9 9 9 9 9 9 8 9 9 9, exam readiness 9; Fable 9 9 9 9 8 9 9 9 9 9.
+- The browser Back and Forward buttons go through the leave guard too: the address is put back and the dialog asks.
+- A half picked, unlaunched build asks before leaving as well.
+- Stay on the practice check keeps the saved run; it is cleared only when the check is really left.
+- The tutorial keeps its slider on reload, so step 4 restores with the player's own line.
+- Source links show each page's own title, fetched from the pages (content/pagetitles.ts), hyphens as spaces.
+- "AUC" and "AUC PR" are tappable terms.
+- The Care risk check no longer claims a voicemail fix that never ran; one lowcode line gives the real return rates.

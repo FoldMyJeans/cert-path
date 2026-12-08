@@ -8,6 +8,7 @@ import { define } from '../content/glossary';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
 import { coverage } from '../content/coverage';
+import { pageTitles } from '../content/pagetitles';
 import { levelsOf } from '../engine/course';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | null }
@@ -23,6 +24,7 @@ const PRODUCTS: Record<string, string> = {
 };
 const WORDS: Record<string, string> = { ai: 'AI', ml: 'ML', bqml: 'BigQuery ML', bigqueryml: '', syntax: '', glm: 'linear and logistic regression', kmeans: 'k means', gpu: 'GPU', gpus: 'GPUs', tpu: 'TPU', tpus: 'TPUs', automl: 'AutoML', llm: 'LLM', rag: 'RAG', vpc: 'VPC', sc: 'Service Controls', api: 'API', sdk: 'SDK', xai: 'Explainable AI', pca: 'PCA', arima: 'ARIMA', tf: 'TensorFlow', tfx: 'TFX', kfp: 'Kubeflow Pipelines', mlops: 'MLOps', bigquery: 'BigQuery', vertex: 'Vertex', gemini: 'Gemini' };
 export function pageName(u: string): string {
+  if (pageTitles[u]) return pageTitles[u];
   let path = '';
   try { path = new URL(u).pathname; } catch { return u; }
   const parts = path.replace(/\.(md|html|txt|pdf)$/, '').split('/').filter(Boolean);

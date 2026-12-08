@@ -864,7 +864,11 @@ const launch: LaunchSpec = {
     if (p.fair === 'overall') risk = { ok: false, why: 'One overall number. Voicemails at 0.40 sit inside it, and the board never sees them.' };
     else if (p.fair === 'drop') risk = { ok: false, why: 'With channel, language and age gone, nobody can split recall by them. Transcript length still gives voicemails away.' };
     else if (p.labels === 'nolabels') risk = { ok: false, why: 'Recall per slice needs nurse labels, and nothing joins them to the predictions.' };
-    else risk = { ok: true, why: p.labels === 'daily' ? 'Every slice\'s recall from the daily join. Voicemails show 0.40 in the first report, then 0.86 after the fix.' : 'The audit sample covers every slice each month. Voicemails show 0.40 in the first, 0.86 after the fix.' };
+    else {
+      // The fix only lands when the watch works; otherwise the slice report shows the gap and stops there.
+      const after = quality.ok ? ', then 0.86 after the fix.' : ', and it stays there: the model under it never improves.';
+      risk = { ok: true, why: p.labels === 'daily' ? `Every slice\'s recall from the daily join. Voicemails show 0.40 in the first report${after}` : `The audit sample covers every slice each month. Voicemails show 0.40 in the first${after}` };
+    }
 
     return { bill, marks: { job, quality, risk } };
   },

@@ -54,13 +54,13 @@ function Legend() {
 }
 
 export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; onSkip: () => void }) {
-  const forget = () => { try { sessionStorage.removeItem('tycho.pmle.tour'); } catch { /* nothing kept */ } };
+  const forget = () => { try { sessionStorage.removeItem('tycho.pmle.tour'); sessionStorage.removeItem('tycho.pmle.tour.cut'); } catch { /* nothing kept */ } };
   const onDone = () => { forget(); done(); };
   const onSkip = () => { forget(); skip(); };
   const { announce, reduced } = useMotion();
   // A reload keeps the step reached, for this tab only; each step stands on its own.
   const [step, setStep] = useState<Step>(() => {
-    try { const k = sessionStorage.getItem('tycho.pmle.tour') as Step | null; return k === 'trap' ? 'rule' : k && steps.some(([s]) => s === k) ? k : 'guess'; } catch { return 'guess'; }
+    try { const k = sessionStorage.getItem('tycho.pmle.tour') as Step | null; return k && steps.some(([s]) => s === k) ? k : 'guess'; } catch { return 'guess'; }
   });
   useEffect(() => { try { sessionStorage.setItem('tycho.pmle.tour', step); } catch { /* private mode: the tour starts over */ } }, [step]);
   const h1 = useRef<HTMLHeadingElement>(null);
@@ -83,7 +83,9 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
 
   // Step 2: your rule
   const best = useMemo(() => bestLine(trainParcels), []);
-  const [cut, setCut] = useState(42);
+  // The slider survives a reload too, so a later step still uses the player's own line.
+  const [cut, setCut] = useState(() => { try { const c = Number(sessionStorage.getItem('tycho.pmle.tour.cut')); return c > 0 ? c : 42; } catch { return 42; } });
+  useEffect(() => { try { sessionStorage.setItem('tycho.pmle.tour.cut', String(cut)); } catch { /* the slider starts over */ } }, [cut]);
   const [moved, setMoved] = useState(false);
   const mine = right(lineRule(cut), trainParcels);
   const atBest = mine === best.score;

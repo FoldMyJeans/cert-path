@@ -65,7 +65,7 @@ function Chart({ spec, mine, reveal }: { spec: LaunchSpec; mine: Picks; reveal: 
   );
 }
 
-export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit }: {
+export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit, onDirty }: {
   unit: Unit;
   /** A change order: the same brief with one fact changed, starting from the player's own design. */
   change?: ChangeOrder;
@@ -79,6 +79,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   /** Bank conditions still open: the ending waits for them. */
   waiting?: Unit[];
   onUnit?: (unitId: string) => void;
+  /** Says whether leaving now would lose parts picked for an unlaunched build. */
+  onDirty?: (d: 'launch' | null) => void;
 }) {
   const spec = useMemo(() => (change ? withChange(unit.launch, change) : unit.launch), [unit, change]);
   const { reduced, announce } = useMotion();
@@ -88,6 +90,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, origin?.[c.key] ?? null])));
   const [active, setActive] = useState<string>(spec.columns[0].key);
   const [result, setResult] = useState<Score | null>(null);
+  const differs = (base: Picks | null | undefined) => spec.columns.some(c => picks[c.key] !== (base?.[c.key] ?? null));
+  const changed = !result && differs(origin) && differs(record.last);
+  useEffect(() => { onDirty?.(changed ? 'launch' : null); }, [changed, onDirty]);
+  useEffect(() => () => onDirty?.(null), [onDirty]);
   // The last verdict stays beside each owner while the player changes parts, so nobody fixes from memory.
   const [prev, setPrev] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp

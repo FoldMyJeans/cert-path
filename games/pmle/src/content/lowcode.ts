@@ -53,7 +53,7 @@ const modelType: Idea = {
         sim: only([curve('returns per day', 'day', 'returns', [{ name: 'actual', pts: [221, 240, 236, 228, 251] }, { name: 'forecast', pts: [225, 236, 239, 231, 247], dashed: true }], 'The forecast follows the daily total closely and names no order.'),
           bill('Orders marked', '0', 'bad')]) },
       { id: 'cluster', label: 'Group shoppers who look alike, then find the groups that return: clustering, by k-means',
-        consequence: 'It finds three groups of shoppers. Group 3 returns twice as often as the rest. Order 88213 belongs to group 2. Nobody can say if it comes back.',
+        consequence: 'It finds three groups of shoppers. Group 3 returns 8 in 100 orders, the other two 3 and 4. Order 88213 belongs to group 2. Nobody can say if it comes back.',
         sim: only([table('k-means groups', ['group', 'shoppers', 'return rate'], [[1, '41,000', '3%'], [2, '18,000', '4%'], [3, '9,000', '8%']], { rowTones: [null, 'warn', null] }), bill('Orders marked', '0', 'bad')]) },
     ],
     correct: 'classify',

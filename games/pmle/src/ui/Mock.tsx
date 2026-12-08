@@ -76,6 +76,8 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [phase]);
+  // The saved run goes only when the check is really left (the screen unmounts), never while the leave dialog is open.
+  useEffect(() => () => { try { sessionStorage.removeItem(RUN_KEY); } catch { /* nothing kept */ } }, []);
   useEffect(() => {
     try {
       if (phase === 'asking') sessionStorage.setItem(RUN_KEY, JSON.stringify({ ids: paper.map(m => m.variant.id), picks, i, t0 }));
@@ -111,7 +113,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
   const pace = paper.length * MOCK_PACE_MIN;
   const kicker = <div className="small" style={{ fontWeight: 650 }}>Practice check · {course.title}</div>;
   const closeBtn = (
-    <button type="button" className="iconbtn" aria-label="Leave the practice check" onClick={() => { try { sessionStorage.removeItem(RUN_KEY); } catch { /* nothing kept */ } onLeave(); }}>
+    <button type="button" className="iconbtn" aria-label="Leave the practice check" onClick={onLeave}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   );

@@ -39,6 +39,8 @@ export const termsLowcode: Record<string, [string, string]> = {
   'accuracy': ['The share of all rows the model got right. It flatters a model when the thing you look for is rare.', 'lowcode-2'],
   'ML.EVALUATE': ['The BigQuery ML function that scores a model on held back rows: precision, recall, accuracy and more.', 'lowcode-2'],
   'ML.ROC_CURVE': ['The BigQuery ML function that lists recall and false alarms at each threshold, so you can choose one.', 'lowcode-2'],
+  'AUC PR': ['The name AutoML gives PR AUC as an objective: one number for precision against recall over every threshold, honest when the thing you look for is rare.', 'lowcode-2'],
+  'AUC': ['Area under the curve: one number for how well a model ranks yes rows above no rows, over every threshold. 1 is perfect; 0.5 is a coin toss.', 'lowcode-2'],
   'ROC AUC': ['The chance that a random yes row scores above a random no row, over every threshold. It looks good even when the thing is rare.', 'lowcode-2'],
   'ML.PREDICT': ['The BigQuery ML function that runs a trained model on new rows and returns its answers.', 'lowcode-3'],
   'API': ['A service your code sends a request to and gets an answer back from.', 'lowcode-4'],
