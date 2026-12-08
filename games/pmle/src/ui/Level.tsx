@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMotion } from './motion';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
@@ -109,7 +110,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
-  useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat]);
+  const { hush } = useMotion();
+  useEffect(() => { hush(); h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat, hush]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
   const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
   const shown = beats.filter((b): b is Exclude<Beat, 'hook'> => b !== 'hook');

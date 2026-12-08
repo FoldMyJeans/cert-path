@@ -85,8 +85,9 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
   const best = useMemo(() => bestLine(trainParcels), []);
   // The slider survives a reload too, so a later step still uses the player's own line.
   const [cut, setCut] = useState(() => { try { const c = Number(sessionStorage.getItem('tycho.pmle.tour.cut')); return c > 0 ? c : 42; } catch { return 42; } });
-  useEffect(() => { try { sessionStorage.setItem('tycho.pmle.tour.cut', String(cut)); } catch { /* the slider starts over */ } }, [cut]);
-  const [moved, setMoved] = useState(false);
+  // A slider restored after a reload counts as moved, so its result and the next button show at once.
+  const [moved, setMoved] = useState(() => { try { return !!sessionStorage.getItem('tycho.pmle.tour.cut'); } catch { return false; } });
+  useEffect(() => { if (moved) try { sessionStorage.setItem('tycho.pmle.tour.cut', String(cut)); } catch { /* the slider starts over */ } }, [cut, moved]);
   const mine = right(lineRule(cut), trainParcels);
   const atBest = mine === best.score;
 

@@ -37,4 +37,7 @@ export const termsData: Record<string, [string, string]> = {
   'scheduled notebook run': ['A notebook that Colab Enterprise runs by itself on a clock and saves, finished, to Cloud Storage.', 'data-5'],
   'GitHub': ['A website that stores code in Git repositories, with a record of every change, who made it and when.', 'data-5'],
   'Git': ['A tool that keeps every version of your files and who changed what.', 'data-5'],
+  'Cloud Scheduler': ['A Google Cloud service that starts a job on a timetable, like a cron line: every night at 2, the first of each month.', 'data-5'],
+  'JAX': ['A Python library from Google for fast number crunching and model training on GPUs and TPUs, used much like TensorFlow or PyTorch.', 'data-5'],
+  'Compute Engine': ['Google Cloud virtual machines: you pick the machine, start it, and pay while it runs.', 'data-5'],
 };

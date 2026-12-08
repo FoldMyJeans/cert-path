@@ -226,7 +226,7 @@ export function App() {
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onLoad={x => { setS(x); setKept(save(x)); cloud.replaceCloud(JSON.stringify(x)); go(x.onboarded ? 'path' : ''); setSettings(false); }} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); cloud.replaceCloud(JSON.stringify(f)); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
-      {pending && <LeaveDialog what={pending.what} onStay={() => setPending(null)} onLeave={() => { const to = pending.to; dirty.current = null; setPending(null); go(to); }} />}
+      {pending && <LeaveDialog what={pending.what} onStay={() => { setPending(null); requestAnimationFrame(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true }); }); }} onLeave={() => { const to = pending.to; dirty.current = null; setPending(null); go(to); }} />}
     </MotionProvider>
   );
 }

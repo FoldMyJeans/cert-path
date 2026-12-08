@@ -222,3 +222,12 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Source links show each page's own title, fetched from the pages (content/pagetitles.ts), hyphens as spaces.
 - "AUC" and "AUC PR" are tappable terms.
 - The Care risk check no longer claims a voicemail fix that never ran; one lowcode line gives the real return rates.
+
+## Loop 23
+- Round 10: Opus all 9, exam readiness 9; Fable 9 9 9 9 9 9 8 9 9 9 (copy 8).
+- The Care monthly audit option no longer contradicts the sim: only the monthly audit compares answers with nurse labels, the first is in week 4, and no retrain lands before week 6.
+- Eight names that showed untermed are tappable terms: Cloud Scheduler, JAX, Compute Engine, AUTO_CLASS_WEIGHTS, BOOSTED_TREE_CLASSIFIER, Flash Lite, random search, cloudml-hypertune.
+- The screen reader status clears when a level moves to its next step and when On call moves to the next incident, unless a message was just given.
+- Stay or Escape on a leave dialog opened by Back puts focus back on the page heading.
+- The tutorial keeps the slider's moved state on reload, and saves the cut only once it is moved.
+- The Care skew and drift lines say when the monthly audit's labels arrive; the risk line names the right cause; Stay keeps the scroll position.

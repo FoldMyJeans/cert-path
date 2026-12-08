@@ -78,4 +78,7 @@ export const termsLowcode: Record<string, [string, string]> = {
   'glossary': ['In Cloud Translation, your own list of terms and how each must be translated, or kept as is.', 'lowcode-4'],
   'RAG Engine': ['Agent Platform\'s managed RAG: it cuts your files into chunks, stores their embeddings and fetches the closest for each question.', 'lowcode-5'],
   'streaming': ['Sending a reply in pieces as it is written, so the first words show before the last are done.', 'lowcode-6'],
+  'AUTO_CLASS_WEIGHTS': ['A BigQuery ML training option. Set to TRUE, it weights each class by how rare it is, so the model does not just predict the common answer.', 'lowcode-2'],
+  'BOOSTED_TREE_CLASSIFIER': ['The BigQuery ML model type for boosted trees that predict a class, such as yes or no.', 'lowcode-2'],
+  'Flash Lite': ['The smallest, cheapest Gemini model in its family: fast and good for simple, high volume tasks, weaker on hard ones.', 'lowcode-5'],
 };

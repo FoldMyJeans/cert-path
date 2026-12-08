@@ -66,4 +66,6 @@ export const termsTrain: Record<string, [string, string]> = {
   'TPUStrategy': ['How TensorFlow code runs on a TPU. Without it the model runs on the host CPU.', 'train-7'],
   'TF_CONFIG': ['A setting each machine in a TensorFlow training job reads to learn the cluster and its own role. Agent Platform sets it.', 'train-7'],
   'few-shot examples': ['Sample inputs with the replies you want, placed in the prompt to show the pattern.', 'train-8'],
+  'random search': ['A way to tune: try settings picked at random, each trial on its own, with nothing learned from earlier trials.', 'train-3'],
+  'cloudml-hypertune': ['A small Python library your training code calls to report its metric, so an Agent Platform tuning job can compare trials.', 'train-3'],
 };

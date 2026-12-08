@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMotion } from './motion';
 import type { Confidence } from '../engine/recall';
 import type { Call } from '../engine/oncall';
 import { calibration } from '../engine/oncall';
@@ -24,7 +25,8 @@ export function OnCallScreen({ queue, events, next, onAnswer, onFinish, onLeave 
   const t0 = useRef(Date.now());
   const h1 = useRef<HTMLHeadingElement>(null);
   const done = i >= queue.length;
-  useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [i]);
+  const { hush } = useMotion();
+  useEffect(() => { hush(); h1.current?.focus(); window.scrollTo({ top: 0 }); }, [i, hush]);
   const minutes = Math.max(1, Math.round((Date.now() - t0.current) / 60000));
   const final = queue.some(c => c.why === 'final');
 

@@ -856,8 +856,9 @@ const launch: LaunchSpec = {
     let quality: Mark;
     if (p.explain === 'simple') quality = { ok: false, why: 'The logistic regression catches 0.81 of urgent messages on held back rows. The bar is 0.85.' };
     else if (p.labels === 'daily') quality = { ok: true, why: 'Phone messages are missed from day one. The daily check shows recall at 0.82 on day 2; a retrain with labeled voicemails reads 0.87 by week 2.' };
-    else if (skew) quality = { ok: true, why: 'Skew on transcript length and punctuation fires on day 1: voicemails look nothing like the training data. A retrain with labeled voicemails reads 0.87 by week 3.' };
-    else if (p.watch === 'drift') quality = { ok: false, why: 'Drift compares live weeks with each other. Voicemails were 15 in 100 from day one, so nothing moves and nothing fires. Recall sits at 0.82 through week 6.' };
+    else if (skew) quality = { ok: true, why: 'Skew on transcript length and punctuation fires on day 1: voicemails look nothing like the training data. ' + (p.labels === 'monthly' ? 'The week 4 audit brings the first nurse labels for voicemails, and a retrain with them reads 0.87 by week 6.' : 'A retrain with labeled voicemails reads 0.87 by week 3.') };
+    else if (p.watch === 'drift') quality = { ok: false, why: 'Drift compares live weeks with each other. Voicemails were 15 in 100 from day one, so nothing moves and nothing fires. ' + (p.labels === 'monthly' ? 'The week 4 audit shows recall at 0.82, and no retrain lands before week 6.' : 'Recall sits at 0.82 through week 6.') };
+    else if (p.labels === 'monthly') quality = { ok: false, why: 'Only the monthly audit compares answers with nurse labels. The first audit, in week 4, shows recall at 0.82, and no retrain lands before week 6.' };
     else quality = { ok: false, why: 'Nothing compares the messages or the answers with anything. Recall sits at 0.82 through week 6, and nobody knows.' };
 
     let risk: Mark;
@@ -866,8 +867,8 @@ const launch: LaunchSpec = {
     else if (p.labels === 'nolabels') risk = { ok: false, why: 'Recall per slice needs nurse labels, and nothing joins them to the predictions.' };
     else {
       // The fix only lands when the watch works; otherwise the slice report shows the gap and stops there.
-      const after = quality.ok ? ', then 0.86 after the fix.' : ', and it stays there: the model under it never improves.';
-      risk = { ok: true, why: p.labels === 'daily' ? `Every slice\'s recall from the daily join. Voicemails show 0.40 in the first report${after}` : `The audit sample covers every slice each month. Voicemails show 0.40 in the first${after}` };
+      const after = quality.ok ? ', then 0.86 after the fix.' : p.labels === 'monthly' ? ', and no retrain lands before week 6.' : ', and the model under it never improves.';
+      risk = { ok: true, why: p.labels === 'daily' ? `Every slice\'s recall from the daily join. Voicemails show 0.40 in the first report${after}` : `The audit sample covers every slice each month. Voicemails show 0.40 in the first audit${after}` };
     }
 
     return { bill, marks: { job, quality, risk } };
