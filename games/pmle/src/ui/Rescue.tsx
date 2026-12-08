@@ -14,7 +14,9 @@ export class Rescue extends Component<{ children: ReactNode }, { failed: boolean
       a.click();
     };
     const restart = () => {
-      try { localStorage.setItem(`${KEY}.unreadable`, localStorage.getItem(KEY) ?? ''); localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+      // The copy aside may not fit; the old save must still go, or the same crash comes back.
+      try { localStorage.setItem(`${KEY}.unreadable`, localStorage.getItem(KEY) ?? ''); } catch { /* storage full or blocked */ }
+      try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
       location.hash = '';
       location.reload();
     };

@@ -53,11 +53,15 @@ export function load(): GameState {
   }
 }
 
-export function save(s: GameState): void {
+/** True when the browser kept the save. False when storage is full or blocked (private mode): play goes on, progress is not kept. */
+export function save(s: GameState): boolean {
   try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify(s));
+    const ls = globalThis.localStorage;
+    if (!ls) return false;
+    ls.setItem(KEY, JSON.stringify(s));
+    return true;
   } catch {
-    // Storage full or blocked (private mode). Play continues; progress is not kept.
+    return false;
   }
 }
 

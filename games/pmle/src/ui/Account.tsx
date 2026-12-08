@@ -19,11 +19,14 @@ export function Account() {
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
   }, [open]);
   if (status === 'off') return null;
-  if (status === 'signed-out' || status === 'popup-blocked') {
+  // A failed sign in, offline or not, leaves no user: show the button again, never a signed in avatar.
+  const noUser = !user && (status === 'offline' || status === 'error');
+  if (status === 'signed-out' || status === 'popup-blocked' || noUser) {
     return (
       <div className="acct">
         <button type="button" className="btn btn-quiet acct-in" aria-label="Sign in with Google" onClick={() => cloud.signIn()}><span className="wide">Sign in with Google</span><span className="narrow" aria-hidden="true">Sign in</span></button>
         {status === 'popup-blocked' && <span className="small acct-hint" role="status">Allow pop ups for this site, then sign in again.</span>}
+        {noUser && <span className="small acct-hint" role="status">{status === 'offline' ? 'You are offline. The game still saves on this device.' : 'Could not sign in. Try again in a moment.'}</span>}
       </div>
     );
   }

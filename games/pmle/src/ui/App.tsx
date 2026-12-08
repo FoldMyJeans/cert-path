@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { course } from '../content/course';
 import { levelsOf, unitById, unitOfLevel } from '../engine/course';
 import * as G from '../engine/game';
-import { exportSave, importSave, load, save, wipe } from '../engine/store';
+import { KEY, exportSave, importSave, load, parseSave, save, wipe } from '../engine/store';
+import { progressScore } from '../engine/progress';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
 import { Tutorial } from './Tutorial';
@@ -60,9 +61,22 @@ export function App() {
   const [examOpen, setExamOpen] = useState(false);
   // A link to a screen that is not open yet says so once, on the path, instead of landing silently on home.
   const [bounced, setBounced] = useState(false);
-  useEffect(() => { save(s); cloud.queueSave(JSON.stringify(s)); }, [s]);
+  // False when the browser would not keep the save (storage full or blocked): the player is told once.
+  const [kept, setKept] = useState(true);
+  useEffect(() => { setKept(save(s)); cloud.queueSave(JSON.stringify(s)); }, [s]);
   // A cloud copy that wins at sign in (another device got further) replaces this one.
-  useEffect(() => whenCloudApplies(x => setS(x)), []);
+  // null means that copy cannot be read: keep this state and put it back in storage.
+  useEffect(() => whenCloudApplies(x => setS(prev => { if (!x) save(prev); return x ?? prev; })), []);
+  // Another tab on the same save got further: take its progress, so this tab never writes over it.
+  useEffect(() => {
+    const f = (ev: StorageEvent) => {
+      if (ev.key !== KEY || !ev.newValue) return;
+      const theirs = parseSave(ev.newValue);
+      if (theirs) setS(prev => (progressScore(theirs) > progressScore(prev) ? theirs : prev));
+    };
+    addEventListener('storage', f);
+    return () => removeEventListener('storage', f);
+  }, []);
   const update = useCallback((f: (s: G.GameState) => G.GameState) => setS(prev => f(prev)), []);
   const now = clock();
 
@@ -178,12 +192,13 @@ export function App() {
         <Account />
       </header>
       <main>
+        {!kept && <p className="toastnote" role="alert">This browser is not keeping your progress. Storage is full or blocked. Download it from Settings on the path before you close this tab.</p>}
         {bounced && route === 'path' && <p className="toastnote" role="status">That screen is not open yet. Here is where you are now.</p>}
         {screen}
       </main>
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
-      {settings && <Settings s={s} onLoad={x => { setS(x); save(x); go(x.onboarded ? 'path' : ''); setSettings(false); }} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); cloud.replaceCloud(JSON.stringify(f)); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
+      {settings && <Settings s={s} onLoad={x => { setS(x); setKept(save(x)); cloud.replaceCloud(JSON.stringify(x)); go(x.onboarded ? 'path' : ''); setSettings(false); }} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); cloud.replaceCloud(JSON.stringify(f)); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
     </MotionProvider>
   );
 }
