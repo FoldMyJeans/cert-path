@@ -95,6 +95,28 @@ describe('sign in merge', () => {
     expect(levelsOf(applied.at(-1))).toBe(9);
   });
 
+  it('a cloud copy the game cannot read never replaces a good local save', async () => {
+    localStorage.setItem(KEY, save(3, 'here'));
+    fake.docs.set('a/tst', { save: '{broken', score: 99, updatedAtMs: 5 });
+    const { cloud, applied } = await makeCloud();
+    await cloud.signIn();
+    await signIn('a');
+    expect(JSON.parse(local()!).tag).toBe('here');
+    expect(applied).toEqual([]);
+    expect(cloudDoc('a')?.save).toBe(save(3, 'here'));
+    expect(cloud.status).toBe('synced');
+  });
+
+  it('re-queuing an unchanged save on page load keeps its tie break time', async () => {
+    localStorage.setItem(KEY, save(2));
+    localStorage.setItem('tycho.cloud.tst.at', '7');
+    const { cloud } = await makeCloud();
+    cloud.queueSave(save(2));
+    expect(localStorage.getItem('tycho.cloud.tst.at')).toBe('7');
+    cloud.queueSave(save(3));
+    expect(localStorage.getItem('tycho.cloud.tst.at')).not.toBe('7');
+  });
+
   it('never moves one account\'s save into another account on a shared browser', async () => {
     localStorage.setItem(KEY, save(1));
     const { cloud, applied } = await makeCloud();
