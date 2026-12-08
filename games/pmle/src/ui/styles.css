@@ -31,7 +31,7 @@ h1:focus { outline: none; }
 .iconbtn:hover { background: #EDF0F4; }
 .wrap { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) 48px; }
 .foot { max-width: 1400px; margin: 0 auto; padding: 16px clamp(16px, 3vw, 40px) 32px; font-size: 13px; color: var(--muted); }
-.foot a { display: inline-block; padding-block: 12px; }
+.foot a { display: inline-block; padding-block: 14px; margin-block: -14px; } /* 44px touch target, no gap in the line */
 
 /* Buttons */
 .btn { min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; font-weight: 800; font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background var(--t-quick), transform var(--t-instant); }
@@ -238,8 +238,10 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 
 /* Level peak */
 .rush { align-self: flex-start; display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .02em; animation: rise var(--t-base) var(--ease-out) both; }
-.sway { display: flex; flex-direction: column; align-items: center; transform: translateX(var(--sway, 0px)); }
-@media (max-width: 700px) { .sway { transform: translateX(calc(var(--sway, 0px) * 0.25)); } .pnode { min-width: 0; max-width: 100%; } }
+.sway { display: flex; flex-direction: column; align-items: center; width: 100%; transform: translateX(var(--sway, 0px)); }
+/* A swayed node keeps its label inside the card: it gives up twice its sway in width. */
+.sway > .pnode { max-width: calc(100% - 2 * var(--swayabs, 0px)); }
+@media (max-width: 700px) { .sway { transform: translateX(calc(var(--sway, 0px) * 0.25)); } .pnode { min-width: 0; max-width: 100%; } .sway > .pnode { max-width: calc(100% - 0.5 * var(--swayabs, 0px)); } }
 
 /* Unit tabs above the path */
 .units { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }

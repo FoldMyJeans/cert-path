@@ -126,6 +126,8 @@ export interface DiagramProps {
   /** Changes when a new state should replay its arrival. */
   version?: string | number;
   compact?: boolean;
+  /** One fixed zoom for diagrams shown together, instead of fitting each to its height. */
+  scale?: number;
   /** Rush hour: packets run faster and more of them. */
   rush?: boolean;
 }
@@ -149,7 +151,7 @@ export function Diagram(props: DiagramProps) {
   return <SystemDiagram {...props} />;
 }
 
-function SystemDiagram({ sim, frames, label, version, compact, rush }: DiagramProps) {
+function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: DiagramProps) {
   const { reduced } = useMotion();
   // The build moment: a part that was dashed draws its solid outline, then its link draws, then packets arrive
   // and it tints (docs/motion.md). Worked out from the last different shape, so a re-render never restarts it.
@@ -207,7 +209,8 @@ function SystemDiagram({ sim, frames, label, version, compact, rush }: DiagramPr
   const budget = rush ? 20 : 12;
   const share = (f: number) => (f <= 0 ? 0 : wanted <= budget ? f : Math.max(1, Math.floor((f * budget) / wanted)));
   // Zoom up to 1.15 but keep a tall layout under a screenful, never below MIN_SCALE.
-  const zoom = Math.max(MIN_SCALE, Math.min(1.15, (compact ? 300 : 460) / (h + labelRoom)));
+  // A list of diagrams (the path) passes one fixed scale, so text is the same size in each.
+  const zoom = scale ?? Math.max(MIN_SCALE, Math.min(1.15, (compact ? 300 : 460) / (h + labelRoom)));
 
   return (
     <figure className="diagram" ref={boxRef} style={{ margin: 0 }}>

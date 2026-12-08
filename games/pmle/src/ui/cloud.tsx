@@ -17,7 +17,7 @@ export function Cloud({ unit, done, launched, compact, design }: { unit: Unit; d
       {[...unit.cloud(done, launched), ...(design ? [launchLane(unit, design)] : [])].map((lane, i) => (
         <div key={lane.title} className="stack" style={{ gap: 10 }}>
           <div className="small" style={{ fontWeight: 800, marginTop: i ? 6 : 0 }}>{lane.title}</div>
-          <Diagram sim={hide(lane.sim)} label={`${lane.title}: ${built(lane.sim)} of ${lane.sim.nodes.length} parts built.`} compact={compact} />
+          <Diagram sim={hide(lane.sim)} label={`${lane.title}: ${built(lane.sim)} of ${lane.sim.nodes.length} parts built.`} compact={compact} scale={1} />
         </div>
       ))}
     </div>

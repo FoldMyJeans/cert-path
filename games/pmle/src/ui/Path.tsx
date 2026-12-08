@@ -186,7 +186,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               const isNow = nextLevel === l.id;
               const state = done ? 'done' : isNow ? 'now' : 'locked';
               return (
-                <div key={l.id} role="listitem" className="sway" style={{ '--sway': `${sway[i] ?? 0}px` } as React.CSSProperties}>
+                <div key={l.id} role="listitem" className="sway" style={{ '--sway': `${sway[i] ?? 0}px`, '--swayabs': `${Math.abs(sway[i] ?? 0)}px` } as React.CSSProperties}>
                   {i > 0 && <div className="connector" data-done={done || isNow} />}
                   <button type="button" ref={isNow ? cur : undefined} className="pnode" data-state={state} disabled={state === 'locked'}
                     aria-label={`Level ${i + 1}, ${l.title}. ${done ? 'Done. Play again.' : isNow ? 'Next up.' : 'Opens after the level before.'}`}
@@ -201,7 +201,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
                 </div>
               );
             })}
-            <div className="sway" style={{ '--sway': `${sway[4]}px` } as React.CSSProperties}>
+            <div className="sway" style={{ '--sway': `${sway[4]}px`, '--swayabs': `${Math.abs(sway[4])}px` } as React.CSSProperties}>
               <div className="connector" data-done={launchNext || launched} />
               <button type="button" ref={launchNext ? cur : undefined} className="pnode" data-state={launched ? 'done' : launchNext ? 'now' : 'locked'} disabled={!launchNext && !launched}
                 aria-label={`Launch: build it all. ${launched ? `Launched, best ${r.bestPassed} of ${r.total}${r.par ? ', at par' : ''}.` : launchNext ? 'Next up.' : `Opens after level ${unit.levels.length}.`}`}
