@@ -43,4 +43,12 @@ export const termsData: Record<string, [string, string]> = {
   'Cloud Scheduler': ['A Google Cloud service that starts a job on a timetable: every night at 2, or the first of each month.', 'data-5'],
   'JAX': ['A Python library from Google for fast number crunching and model training on GPUs and TPUs, used much like TensorFlow or PyTorch.', 'data-5'],
   'Compute Engine': ['Google Cloud virtual machines: you pick the machine, start it, and pay while it runs.', 'data-5'],
+  'downsampling': ['Training on only a share of the common rows, so rare rows show up in more batches and training runs faster.', 'data-2'],
+  'upweighting': ['Making each kept row count more in the loss, by the same factor it was downsampled, so the model still learns the true rates.', 'data-2'],
+  'Cloud Data Fusion': ['A managed Google Cloud service for building data pipelines in a visual editor, with connectors to many sources, without writing code.', 'data-3'],
+  'kernel': ['The running Python process behind a notebook. Each kernel has its own installed libraries and versions.', 'data-3'],
+  'federated learning': ['Training where the data lives: each device improves the shared model on its own data and sends back only the change, never the data.', 'data-4'],
+  'differential privacy': ['A way to publish statistics about groups with just enough random noise that the data of no one person can be read from them.', 'data-4'],
+  'privacy unit': ['In a differential privacy query, the column that names one person, such as a customer ID, whose contribution is limited and hidden.', 'data-4'],
+  'conda environment': ['A separate set of Python libraries and versions inside one machine. In Workbench, each one shows up as its own kernel.', 'data-5'],
 };

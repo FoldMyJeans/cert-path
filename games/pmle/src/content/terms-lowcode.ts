@@ -86,4 +86,10 @@ export const termsLowcode: Record<string, [string, string]> = {
   'AUTO_CLASS_WEIGHTS': ['A BigQuery ML training option. Set to TRUE, it weights each class by how rare it is, so the model does not just predict the common answer.', 'lowcode-2'],
   'BOOSTED_TREE_CLASSIFIER': ['The BigQuery ML model type for boosted trees that predict a class, such as yes or no.', 'lowcode-2'],
   'Flash Lite': ['The smallest, cheapest Gemini model in its family: fast and good for simple, high volume tasks, weaker on hard ones.', 'lowcode-5'],
+  'F1': ['One score that rises only when precision and recall both rise: their harmonic mean, a kind of average that the lower one pulls down.', 'lowcode-2'],
+  'matrix factorization': ['A recommendation model that learns a short list of numbers for each user and each item from who used what, then scores every item for every user.', 'lowcode-1'],
+  'ML.RECOMMEND': ['The BigQuery ML function that scores items for users with a matrix factorization model.', 'lowcode-1'],
+  'FEEDBACK_TYPE': ['The matrix factorization option that says whether the data holds ratings users gave (EXPLICIT) or behavior such as purchases (IMPLICIT).', 'lowcode-1'],
+  'PCA': ['Principal component analysis: replaces many columns that move together with a few new ones, called components, that keep most of the variation.', 'lowcode-3'],
+  'PCA_EXPLAINED_VARIANCE_RATIO': ['The BigQuery ML PCA option that keeps as many components as it takes to hold that share of the variation, such as 0.9.', 'lowcode-3'],
 };
