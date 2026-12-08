@@ -236,6 +236,17 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                   <Speech who={unit.closing.by} text={unit.closing.text} />
                 </div>
               )}
+              <p className="small" style={{ margin: 0 }}>{origin ? `You changed ${swaps(spec, origin, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
+              {result.hint && !result.par && (hintFor === result
+                ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
+                : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
+              <div className="row">
+                {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
+                {result.passed === result.total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share</button>}
+                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(spec.columns[0].key); setTimeout(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
+                {/* After a pass the next unit is on the path, so that is the way on. */}
+                <button type="button" className={result.passed === result.total && !(onEnding && !waiting.length) ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
+              </div>
               {/* On a phone the chart folds away, so the parts to change stay near the result. */}
               <details className="designs" open={wideScreen()}>
               <summary className="kicker">Every design that could be built, by {spec.oneOff ? 'first month bill' : 'monthly bill'}</summary>
@@ -248,17 +259,6 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
               </details>
-              <p className="small" style={{ margin: 0 }}>{origin ? `You changed ${swaps(spec, origin, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
-              {result.hint && !result.par && (hintFor === result
-                ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
-                : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
-              <div className="row">
-                {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
-                {result.passed === result.total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share</button>}
-                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(spec.columns[0].key); setTimeout(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
-                {/* After a pass the next unit is on the path, so that is the way on. */}
-                <button type="button" className={result.passed === result.total && !(onEnding && !waiting.length) ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
-              </div>
             </div>
           )}
           <div className="card stack">

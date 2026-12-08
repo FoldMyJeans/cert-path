@@ -39,7 +39,12 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   const [full] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now() + 1, MOCK_FULL));
   const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>(kept ? 'asking' : 'intro');
   const finishRef = useRef<HTMLButtonElement>(null);
+  // With blanks left, the first Finish asks first and offers the first blank; a second press finishes.
+  const [askBlank, setAskBlank] = useState(false);
+  const toBlankRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (askBlank) toBlankRef.current?.focus(); }, [askBlank]);
   const [i, setI] = useState(kept?.i ?? 0);
+  useEffect(() => setAskBlank(false), [i]);
   const [picks, setPicks] = useState<(string | null)[]>(kept?.picks ?? []);
   const [t0, setT0] = useState(kept?.t0 ?? 0);
   const [now, setNow] = useState(() => (kept ? Date.now() : 0));
@@ -55,7 +60,8 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
     if (!q?.variant.also) { setPick(id); announce(`${letter} picked`); return; }
     const cur = picks[i]?.split('+') ?? [];
     const had = cur.includes(id);
-    const next = had ? cur.filter(x => x !== id) : [...cur, id].slice(-2);
+    if (!had && cur.length >= 2) { announce('Two are picked already. Press a picked letter to unpick it first.'); return; }
+    const next = had ? cur.filter(x => x !== id) : [...cur, id];
     setPick(answerKey(next));
     announce(`${letter} ${had ? 'dropped' : 'picked'}. ${next.length} of 2 picked.`);
   };
@@ -234,16 +240,19 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
       </div>
       <div className="card stack mock-ans">
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
-        {v.also && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {picks[i]?.split('+').length ?? 0} of 2 picked</span>}
+        {v.also && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {picks[i]?.split('+').length ?? 0} of 2 picked{picks[i]?.split('+').length === 2 ? '. Unpick one to change' : ''}</span>}
         <Options qkey={v.id} options={v.options} pick={picks[i]} committed={false} correct="" shownWrongAnswer={false} setPick={setPick} two={!!v.also} />
         <div className="row">
           <button type="button" className="btn btn-quiet" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
           {lastQ
-            ? <button type="button" className="btn btn-primary" ref={finishRef} onClick={finish}>Finish and see answers</button>
+            ? <button type="button" className={askBlank ? 'btn btn-quiet' : 'btn btn-primary'} ref={finishRef} onClick={() => (blank > 0 && !askBlank ? setAskBlank(true) : finish())}>{askBlank && blank > 0 ? `Finish with ${blank} blank` : 'Finish and see answers'}</button>
             : <button type="button" className={picks[i] === null ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setI(i + 1)}>{picks[i] === null ? 'Skip for now' : 'Next'}</button>}
         </div>
         <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter goes on, and on the last question it moves to Finish; the arrow keys move between questions.</p>
-        {lastQ && blank > 0 && <p className="small" style={{ margin: 0 }}>{blank} left blank. A blank counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>}
+        {lastQ && blank > 0 && (askBlank
+          ? <div className="panel panel-warn" role="status"><b>{blank} {blank === 1 ? 'question is' : 'questions are'} blank</b>A blank counts as wrong, as on the exam.
+              <div className="row" style={{ marginTop: 8 }}><button type="button" className="btn btn-primary" ref={toBlankRef} onClick={() => { setAskBlank(false); setI(picks.findIndex(p => p === null)); }}>Go to question {picks.findIndex(p => p === null) + 1}</button></div></div>
+          : <p className="small" style={{ margin: 0 }}>{blank} left blank. A blank counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>)}
       </div>
       </div>
     </div>

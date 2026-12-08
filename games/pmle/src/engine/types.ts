@@ -182,6 +182,8 @@ export interface Idea {
   id: string;
   /** One line: the idea itself. */
   idea: string;
+  /** One line on the same topic that sounds right but is wrong in one way a learner might believe. The idea check uses it as a decoy. */
+  nearMiss: string;
   runnerUp: string;
   facts: string[];
   /** The part added to Tycho's systems when the level is done. */

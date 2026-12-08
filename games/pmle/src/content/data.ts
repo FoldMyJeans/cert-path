@@ -24,6 +24,7 @@ const PARCEL = ['parcel', 'km', 'depot', 'pickup hour', 'hours in transit', 'lat
 const leakage: Idea = {
   id: 'leakage',
   idea: 'Train only on what is known at the moment of prediction. A column filled in later hands the model the answer: the held back score soars and the live score does not.',
+  nearMiss: 'Train on everything known by the time the model is judged. A column filled in later adds signal: the held back score soars and the live score follows it.',
   runnerUp: 'Split by date, so the test rows come after the training rows',
   facts: ['B1', 'B2', 'B9'],
   part: 'A training table with only the columns known at the 8 am pickup',
@@ -150,6 +151,7 @@ const leakage: Idea = {
 const timeSplit: Idea = {
   id: 'time-split',
   idea: 'When the pattern moves over time, split by time: train on the past, pick settings on the next weeks, test on the weeks after. Rare outcomes get class weights or upsampling, in training only.',
+  nearMiss: 'When the pattern moves over time, split by time: train on the past, pick settings on the next weeks, test on the weeks after. Rare outcomes get class weights or upsampling, in all three sets.',
   runnerUp: 'Weight late parcels more',
   facts: ['B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B2', 'B29'],
   part: 'A time split: January to August trains, September picks settings, October tests',
@@ -271,6 +273,7 @@ const timeSplit: Idea = {
 const prepTool: Idea = {
   id: 'prep-tool',
   idea: 'Prepare data where it lives and with the tool its shape asks for: SQL for tables in BigQuery, Dataflow for streams or work SQL cannot say, Spark for Spark code you already have, pandas for a sample that fits in memory.',
+  nearMiss: 'Prepare data where it lives and with the tool its shape asks for: pandas for tables in BigQuery, Dataflow for streams or work SQL cannot say, Spark for Spark code you already have, SQL for a sample that fits in memory.',
   runnerUp: 'A Dataflow pipeline that reads the scan log',
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38'],
   part: 'Parcel features built in BigQuery SQL, every night',
@@ -394,6 +397,7 @@ const DRIVERS = ['parcel', 'driver name', 'driver phone', 'driver id', 'km', 'la
 const pii: Idea = {
   id: 'pii',
   idea: 'Find the personal data, drop what the model does not need, and de-identify what it does: a token that still joins, a band instead of an exact value. Access rules protect a table; they do not take people out of it.',
+  nearMiss: 'Find the personal data, drop what the model does not need, and mask what it does: a token that still joins, a band instead of an exact value. Access rules protect a table and also take people out of it.',
   runnerUp: 'Policy tags, so only Freight HR reads names and phones',
   facts: ['B17', 'B18', 'B19'],
   part: 'De-identified training data: no names, no phones, driver id as a token',
@@ -516,6 +520,7 @@ const pii: Idea = {
 const notebook: Idea = {
   id: 'notebook',
   idea: 'Colab Enterprise when a team must share notebooks without running machines; Workbench when it needs control, such as its own container image or a service account. Both can use GPUs and a customer managed key, and idle machines stop either way.',
+  nearMiss: 'Workbench when a team must share notebooks without running machines; Colab Enterprise when it needs control, such as its own container image or a service account. Both can use GPUs and a customer managed key, and idle machines stop either way.',
   runnerUp: 'One Workbench instance per person',
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
@@ -686,6 +691,7 @@ const RUNS = ['run', 'weeks of data', 'depth', 'weights', 'caught of 100'];
 const experiments: Idea = {
   id: 'experiments',
   idea: 'Log every run\'s data, settings and scores to Experiments on Agent Platform so runs can be compared. ML Metadata keeps the lineage: which data and code made a model. Pipelines make a run repeatable once you know what to repeat.',
+  nearMiss: 'Log every run\'s data, settings and scores to ML Metadata on Agent Platform so runs can be compared. Experiments keeps the lineage: which data and code made a model. Pipelines make a run repeatable once you know what to repeat.',
   runnerUp: 'Turn the notebook into an Agent Platform Pipelines run',
   facts: ['B25', 'B26', 'B27', 'B28'],
   part: 'Experiments on Agent Platform: every late model run, compared',
@@ -733,11 +739,11 @@ const experiments: Idea = {
       ask: 'How do you compare them?',
       before: only([text('two emails, one parcel', [{ k: 'A', v: 'Your parcel is late. Sorry.' }, { k: 'B', v: 'Your parcel is a day behind; it reaches you Friday.' }])]),
       options: [
-        { id: 'judge', label: 'An LLM judge, pairwise, over all 500', consequence: 'B wins 412 of 500 on clarity and accuracy of the new date.', sim: only([tiles(tile('B preferred', '412 of 500', 'good'), tile('A preferred', '88'))]) },
+        { id: 'judge', label: 'An LLM judge running the same tests on A and B, over all 500', consequence: 'B passes the clarity and new date tests on 412 of 500 replies, A on 190.', sim: only([tiles(tile('B passes', '412 of 500', 'good'), tile('A passes', '190 of 500'))]) },
         { id: 'computed', label: 'Exact match against a reference email', consequence: 'No email matches a reference word for word. Both score 0.', sim: only([bill('Exact match', '0 and 0', 'bad')]) },
         { id: 'human', label: 'Three support agents rate all 1,000 emails', consequence: 'Fair scores, after two weeks of agents\' time. The prompts change three times before they finish.', sim: only([bill('Weeks to a verdict', '2', 'bad')]) },
       ],
-      correct: 'judge', why: 'With no single right wording, a formula has nothing to match. The Gen AI evaluation service scores with an LLM as a judge, and can compare two versions pairwise.' },
+      correct: 'judge', why: 'With no single right wording, a formula has nothing to match. The Gen AI evaluation service scores with an LLM as a judge, and running the same tests on both versions compares them.' },
     { id: 'experiments-computed', from: 'ops', report: 'gemini-extract pulls tracking numbers from 2,000 customer emails. Eval method: not set. Three rows of the test set are below.',
       ask: 'How is the extraction scored?',
       before: only([table('three emails', ['email', 'on file', 'extracted'], [['E-1', 'TY4410', 'TY4410'], ['E-2', 'TY9021', 'TY9012']], { rowTones: [null, 'bad'] })]),
@@ -774,10 +780,10 @@ const experiments: Idea = {
       options: [
         { id: 'computed', label: 'ROUGE between each leaflet and its source letter, as a computed metric', consequence: 'ROUGE rewards copying the letter\'s words, so the leaflet that keeps the jargon scores best. Without a reference leaflet there is no right text to measure against.', sim: only([bill('Higher ROUGE', 'the jargon leaflet', 'bad')]) },
         { id: 'human', label: 'The two nurses rate all 600 leaflets on clarity and doses', consequence: 'Careful ratings at about 3 minutes a leaflet: 30 hours, more than seven weeks of their 4 hours. The prompts change seven times before the board hears in week 8.', sim: only([bill('Weeks to a verdict', '8', 'bad')]) },
-        { id: 'pointwise', label: 'The Gen AI evaluation service, pointwise, on the new leaflets only', consequence: 'Each new leaflet gets a clarity and dose score from the judge, 4.1 of 5 on average. The current prompt is never scored, so the board cannot see that the new one beats it.', sim: only([bill('Current prompt scored', 'no', 'bad')]) },
-        { id: 'judge', label: 'The Gen AI evaluation service, pairwise, with an LLM judge over all 300', consequence: 'The judge compares each pair against criteria for clarity and dose fidelity: the new prompt wins 251 of 300. The nurses spend their 4 hours checking the 49 it lost.', sim: only([tiles(tile('New prompt preferred', '251 of 300', 'good'), tile('Nurse hours used', '4', 'good'))]) },
+        { id: 'pointwise', label: 'The Gen AI evaluation service, with an LLM judge, on the new leaflets only', consequence: 'Each new leaflet gets a clarity and dose score from the judge, 4.1 of 5 on average. The current prompt is never scored, so the board cannot see that the new one beats it.', sim: only([bill('Current prompt scored', 'no', 'bad')]) },
+        { id: 'judge', label: 'The Gen AI evaluation service, one LLM judge, the same tests on both prompts', consequence: 'The judge runs the same clarity and dose tests on both leaflets for each letter: the new prompt passes on 251 of 300, the current one on 140. The nurses spend their 4 hours on the 49 it failed.', sim: only([tiles(tile('New prompt passes', '251 of 300', 'good'), tile('Nurse hours used', '4', 'good'))]) },
       ],
-      correct: 'judge', why: 'Two versions, no single right wording and no reference: a model based pairwise metric with an LLM as judge fits, and the nurses check where it matters. Scoring only the new prompt shows nothing to beat. A computed metric needs ground truth; a full human review misses the weekly pace. Gemini as the writer rules nothing out.' },
+      correct: 'judge', why: 'Two versions, no single right wording and no reference: the same rubric tests, run by an LLM judge on both prompts, fit, and the nurses check where it matters. Scoring only the new prompt shows nothing to beat. A computed metric needs ground truth; a full human review misses the weekly pace. Gemini as the writer rules nothing out.' },
   ],
   clue: {
     scenario: 'Mirae runs [[six]], changing [[what]]. She needs to [[compare]]. The model is [[trees]], trained on [[size]].',

@@ -33,6 +33,7 @@ const ORDER_COLS = ['order', 'price', 'size', 'category', 'past returns', 'retur
 const modelType: Idea = {
   id: 'model-type',
   idea: 'The shape of the answer picks the model. Yes or no for each row is classification; a number is regression, or forecasting when it runs over time; no answer column at all is clustering.',
+  nearMiss: 'The shape of the answer picks the model. Yes or no for each row is regression; a number is classification, or forecasting when it runs over time; no answer column at all is clustering.',
   runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
   facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A52', 'A27'],
   part: 'A returns model in BigQuery ML: classification, trained on two years of orders',
@@ -154,6 +155,7 @@ const modelType: Idea = {
 const threshold: Idea = {
   id: 'threshold',
   idea: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then set the threshold where the cost of a miss meets the cost of a false alarm.',
+  nearMiss: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then keep the threshold at 0.5, the setting that already balances the two.',
   runnerUp: 'Retrain with class weights and keep the cutoff at 0.5',
   facts: ['A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A33', 'A34', 'A35'],
   part: 'A cutoff of 0.25 on the returns model, chosen from ML.ROC_CURVE',
@@ -301,6 +303,7 @@ const threshold: Idea = {
 const transform: Idea = {
   id: 'transform',
   idea: 'Feature steps written only in the training query are missing when new rows arrive. Put them in the TRANSFORM clause, so the model carries them, with training\'s own numbers, into every ML.PREDICT. Leave out columns that only identify a row.',
+  nearMiss: 'Feature steps written only in the training query are missing when new rows arrive. Put them in the TRANSFORM clause, so the model carries them, with each batch\'s own numbers, into every ML.PREDICT. Leave out columns that only identify a row.',
   runnerUp: 'Copy the feature SQL into a view that scoring reads too',
   facts: ['A11', 'A12', 'A13', 'A14', 'A36'],
   part: 'A TRANSFORM clause on the returns model: price bands and scaling travel with it',
@@ -435,6 +438,7 @@ const transform: Idea = {
 const automlOrApi: Idea = {
   id: 'automl-or-api',
   idea: 'A prebuilt API when the labels you need are general ones; AutoML when the labels are your own and you have labeled examples; custom training only when neither fits, such as mixed inputs or your own model code.',
+  nearMiss: 'AutoML when the labels you need are general ones; a prebuilt API when the labels are your own and you have labeled examples; custom training only when neither fits, such as mixed inputs or your own model code.',
   runnerUp: 'The Vision API\'s label detection',
   facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37', 'A45', 'A46', 'A47', 'A48', 'A53', 'A54'],
   part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
@@ -602,6 +606,7 @@ const ASK = 'Can I return opened earbuds?';
 const pickGemini: Idea = {
   id: 'pick-gemini',
   idea: 'Pick the model for the task in Model Garden, prompt it first, and ground it on your own pages when the facts are yours and change. Tune it only for a task or style that prompting and grounding cannot reach.',
+  nearMiss: 'Pick the model for the task in Model Garden, prompt it first, and tune it on your own pages when the facts are yours and change. Ground it only for a task or style that prompting and tuning cannot reach.',
   runnerUp: 'Supervised tuning of Gemini on 2,000 past chats',
   facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49', 'A57'],
   part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
@@ -773,6 +778,7 @@ const pickGemini: Idea = {
 const geminiCost: Idea = {
   id: 'gemini-cost',
   idea: 'Gemini bills by the token. A long start that repeats goes in the cache; work nobody waits for goes in a batch; a steady, promised rate buys Provisioned Throughput; refusals at peak go to the global endpoint unless the data must stay in a region; a smaller model or shorter reply does the rest.',
+  nearMiss: 'Gemini bills by the token. A long start that repeats goes in a batch; work nobody waits for goes in the cache; a steady, promised rate buys Provisioned Throughput; refusals at peak go to the global endpoint unless the data must stay in a region; a smaller model or shorter reply does the rest.',
   runnerUp: 'Send the questions as batch inference, at half price',
   facts: ['A28', 'A29', 'A30', 'A31', 'A32', 'A21', 'A38', 'A39', 'A40', 'A50', 'A55', 'A56'],
   part: 'Context caching on the assistant\'s 30,000 tokens of help pages',

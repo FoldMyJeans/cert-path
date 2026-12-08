@@ -25,9 +25,12 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
 }) {
   const picks = pick ? pick.split('+') : [];
   const rights = correct ? correct.split('+') : [];
+  const { announce } = useMotion();
   const toggle = (id: string) => {
     if (!two) return setPick(id);
-    const next = picks.includes(id) ? picks.filter(x => x !== id) : [...picks, id].slice(-2);
+    // A third pick is refused out loud, never swapped in silently.
+    if (!picks.includes(id) && picks.length >= 2) return announce('Two are picked already. Unpick one first.');
+    const next = picks.includes(id) ? picks.filter(x => x !== id) : [...picks, id];
     setPick(answerKey(next));
   };
   const ordered = useMemo(() => orderFor(qkey, options), [qkey, options]);
@@ -153,7 +156,8 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
     const letter = String.fromCharCode(65 + ordered.findIndex(o => o.id === id));
     if (!two) { setPick(id); announce(`${letter} picked. Sure or not sure?`); setNudge(n => n + 1); return; }
     const had = ids.includes(id);
-    const next = had ? ids.filter(x => x !== id) : [...ids, id].slice(-2);
+    if (!had && ids.length >= 2) { announce(`Two are picked already. Press a picked letter to unpick it first.`); return; }
+    const next = had ? ids.filter(x => x !== id) : [...ids, id];
     setPick(answerKey(next));
     announce(`${letter} ${had ? 'dropped' : 'picked'}. ${next.length} of 2 picked.`);
     if (next.length === 2) setNudge(n => n + 1);
@@ -180,7 +184,7 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
         </div>
         <Speech who={v.from} text={v.report} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
-        {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked</span>}
+        {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked{ids.length === 2 ? '. Unpick one to change' : ''}</span>}
         <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={answerKey(rightIds(v))} shownWrongAnswer={committed && !correct} two={two} />
         {!committed && (
           <div className="stack" style={{ gap: 8 }}>

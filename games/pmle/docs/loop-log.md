@@ -179,3 +179,13 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 ## Loop 18
 - Idea check decoys are ranked by exam objective: same objective first, then same section, so the topic alone no longer gives away the answer.
 - Practice review consequences no longer name policy numbers (4.1, 4.2, 7.1) from a table the review does not show; each says the rule in words.
+
+## Loop 19
+- Round 6 (Opus 9 8 8 8 8 9 8 8 7 9, exam readiness 9; Fable 9 8 9 8 8 9 8 8 8 9) fixes.
+- The Play launch's AutoML job line no longer blames pandas or names a 900 GB table; it says training never starts.
+- Every idea has a near miss: a believable wrong version on the same topic. The idea check uses it as one decoy, so the topic alone never gives the answer (lowcode 1 and 2 included). Test: nearmiss.test.ts.
+- A third pick in a pick two case is refused out loud, never swapped in silently. The chip says to unpick one first.
+- The practice check warns before finishing with blanks and moves focus to the first blank.
+- A wrong idea pick stays marked as the player's own, next to the right line.
+- Launch result: Improve and the other actions sit above the designs chart, so the keyboard reaches them before the chart's dots.
+- Gen AI evaluation: pairwise is now legacy in Google's docs. B28 and both evaluation cases say the same rubric tests run on both versions and their pass rates are compared.

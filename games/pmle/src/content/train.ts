@@ -15,6 +15,7 @@ const PLAYERS = ['player', 'sessions', 'minutes', 'levels', 'spend', 'back next 
 const modelFamily: Idea = {
   id: 'model-family',
   idea: 'The shape of the data picks the model: boosted trees for rows and columns, ARIMA_PLUS for one series over time, a deep network for images, text or very wide data, a large language model for language, a linear model when every weight must be read.',
+  nearMiss: 'The shape of the data picks the model: a deep network for rows and columns, ARIMA_PLUS for one series over time, boosted trees for images, text or very wide data, a large language model for language, a linear model when every weight must be read.',
   runnerUp: 'A deep network for everything',
   facts: ['C1', 'C2', 'C3', 'C4', 'C37', 'C47'],
   part: 'Boosted trees in BigQuery ML, scoring every player each Monday',
@@ -145,6 +146,7 @@ const VAL_LOSS = [0.64, 0.52, 0.47, 0.48, 0.5, 0.53, 0.56, 0.59, 0.62, 0.65];
 const overfit: Idea = {
   id: 'overfit',
   idea: 'When training loss keeps falling and validation loss turns up, the model is memorizing: stop early, regularize, or add data. When both stay high together, it is underfitting: train longer or give it more capacity.',
+  nearMiss: 'When training loss keeps falling and validation loss turns up, the model is underfitting: train longer or give it more capacity. When both stay high together, it is memorizing: stop early, regularize, or add data.',
   runnerUp: 'Train for more epochs',
   facts: ['C5', 'C6', 'C36'],
   part: 'Early stopping on the level picker, keeping the best validation epoch',
@@ -271,6 +273,7 @@ const overfit: Idea = {
 const tuning: Idea = {
   id: 'tuning',
   idea: 'A hyperparameter tuning job tries settings for you and maximizes the metric you name on validation rows. With few trials, run a few at a time so each learns from the last (Bayesian optimization); run them all at once only when the clock matters more.',
+  nearMiss: 'A hyperparameter tuning job tries settings for you and maximizes the metric you name on validation rows. With few trials, run them all at once so each gets the same fair start; run a few at a time only when the clock matters more.',
   runnerUp: 'All trials at once',
   facts: ['C7', 'C8', 'C9', 'C10', 'C11', 'C48'],
   part: 'Tuned learning rate and batch size for the level picker',
@@ -397,6 +400,7 @@ const tuning: Idea = {
 const trainFail: Idea = {
   id: 'train-fail',
   idea: 'Read the symptom before buying hardware: GPUs mostly idle means the input is slow; NaN loss means steps too big or bad inputs; out of memory means the batch is too big; restarts from zero mean no checkpoints.',
+  nearMiss: 'Read the symptom before buying hardware: GPUs mostly idle means the model is too small for them; NaN loss means steps too big or bad inputs; out of memory means the batch is too big; restarts from zero mean no checkpoints.',
   runnerUp: 'More GPUs',
   facts: ['C12', 'C13', 'C14', 'C15', 'C16', 'C20', 'C38', 'C39'],
   part: 'The level picker\'s data as 1,000 TFRecord files, read in parallel and prefetched',
@@ -541,6 +545,7 @@ const trainFail: Idea = {
 const customTraining: Idea = {
   id: 'custom-training',
   idea: 'Run your own training code on Agent Platform: a prebuilt container for common Python frameworks, a custom container for private libraries, other languages or slow installs. Kubeflow on GKE only when a team already runs the clusters; Tabular Workflows when you want AutoML with every step visible.',
+  nearMiss: 'Run your own training code on Agent Platform: a prebuilt container for private libraries, other languages or slow installs, a custom container for common Python frameworks. Kubeflow on GKE only when a team already runs the clusters; Tabular Workflows when you want AutoML with every step visible.',
   runnerUp: 'The prebuilt container, installing the library at start',
   facts: ['C17', 'C18', 'C19', 'C20', 'C21', 'C22'],
   part: 'The level picker as a custom container in Artifact Registry, run as a training job',
@@ -652,6 +657,7 @@ const customTraining: Idea = {
 const accelerator: Idea = {
   id: 'accelerator',
   idea: 'Match the chip to the math: CPUs for small models and quick prototypes, GPUs when custom operations must run partly on the CPU, TPUs for large batches of matrix math and huge lists of numbers per player. Spot VMs with checkpoints cut the bill on any of them.',
+  nearMiss: 'Match the chip to the math: CPUs for small models and quick prototypes, TPUs when custom operations must run partly on the CPU, GPUs for large batches of matrix math and huge lists of numbers per player. Spot VMs with checkpoints cut the bill on any of them.',
   runnerUp: 'GPUs for every deep network',
   facts: ['C23', 'C13', 'C15', 'C50'],
   part: 'A TPU slice for the level picker',
@@ -761,6 +767,7 @@ const accelerator: Idea = {
 const distributed: Idea = {
   id: 'distributed',
   idea: 'If the model fits on one device, copy it to every device and split the rows: data parallel. Split the model itself only when it does not fit. Every extra worker spends part of each step sharing updates, so more workers is never free.',
+  nearMiss: 'If the model fits on one device, split the model itself across every device: model parallel. Copy it to every device and split the rows only when it does not fit. Every extra worker spends part of each step sharing updates, so more workers is never free.',
   runnerUp: 'Model parallel across the GPUs',
   facts: ['C24', 'C25', 'C26', 'C16', 'C43', 'C44', 'C45', 'C49'],
   part: 'The season model trained data parallel on 4 GPUs',
@@ -900,6 +907,7 @@ const distributed: Idea = {
 const fineTune: Idea = {
   id: 'fine-tune',
   idea: 'Start with a prompt. Ground it on your own pages when facts change. Tune only when a style or task still fails and you have hundreds of rated examples: supervised, parameter efficient tuning of Gemini, or LoRA on an open model from Model Garden.',
+  nearMiss: 'Start with a prompt. Ground it on your own pages when facts change. Tune only when a style or task still fails and you have a handful of rated examples: supervised, parameter efficient tuning of Gemini, or LoRA on an open model from Model Garden.',
   runnerUp: 'Ground it on the help pages',
   facts: ['C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C40', 'C41', 'C42', 'C46'],
   part: 'A tuned adapter on the Play support helper',
@@ -1080,7 +1088,7 @@ const hrs = (h: number) => (h < 1 ? `${Math.round(h * 60)} min` : `${h} h`);
 
 function verdictOf(p: Picks, bill: number, r: Run, limit: number, limitText: string): Verdict {
   const job: Mark = r.crash
-    ? { ok: false, why: '900 GB does not fit in one machine\'s memory. pandas crashes loading it, and no level is picked.' }
+    ? { ok: false, why: p.method === 'automl' ? 'Training never starts, so no model exists and no level is picked.' : 'The table does not fit in one machine\'s memory. pandas crashes loading it, and no level is picked.' }
     : { ok: true, why: 'A next level for each of 3 million players, written before the refresh.' };
   const why: Record<string, string> = {
     linear: 'A linear model cannot learn a pattern per player and per level.',

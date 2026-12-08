@@ -25,6 +25,7 @@ const bill = (label: string, value: string, tone?: Tone, target?: string) => til
 const batchOnline: Idea = {
   id: 'batch-online',
   idea: 'When someone waits for the answer, deploy the model to an online endpoint. When nobody does, score the pile in a batch job, or with ML.PREDICT where the rows already live.',
+  nearMiss: 'When someone waits for the answer, score the pile in a batch job, or with ML.PREDICT where the rows already live. When nobody does, deploy the model to an online endpoint.',
   runnerUp: 'Score every card each night in a batch job',
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
@@ -158,6 +159,7 @@ const batchOnline: Idea = {
 const containers: Idea = {
   id: 'containers',
   idea: 'A model is served from a container. Use the prebuilt one when the framework has it; build a custom container for a framework without one or code the model needs around it.',
+  nearMiss: 'A model is served from a container. Use a custom container when the framework has a prebuilt one; use the prebuilt one for a framework without one or code the model needs around it.',
   runnerUp: 'Write your own server in a custom container',
   facts: ['D8', 'D9', 'D10', 'D11'],
   part: 'The prebuilt XGBoost container for the fraud model',
@@ -277,6 +279,7 @@ const VERS = ['version', 'aliases', 'AUC, held back', 'false alarms per 100k'];
 const registry: Idea = {
   id: 'registry',
   idea: 'Every model lives in Model Registry as numbered versions with their evaluations. Aliases like default and champion point at one version each, so a rollback is moving a pointer.',
+  nearMiss: 'Every model lives in Model Registry as numbered versions with their evaluations. Aliases like default and champion hold a copy of one version each, so a rollback is copying the old files back.',
   runnerUp: 'Upload the old file again as a new version',
   facts: ['D12', 'D13'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
@@ -391,6 +394,7 @@ const split = (oldName: string, oldPct: number, newName: string, newPct: number,
 const rollout: Idea = {
   id: 'rollout',
   idea: 'A new version meets live traffic a slice at a time: a canary on the same endpoint, 5 percent then 100. An A/B test compares an outcome; a shadow sees traffic but decides nothing.',
+  nearMiss: 'A new version meets live traffic a slice at a time: a canary on the same endpoint, 5 percent then 100. A shadow compares an outcome; an A/B test sees traffic but decides nothing.',
   runnerUp: 'A 50/50 A/B test for two weeks',
   facts: ['D14', 'D15', 'D13'],
   part: 'A traffic split on the fraud endpoint',
@@ -501,6 +505,7 @@ const HIST = ['path', 'swipes, last 10 min', 'avg spend, 30 days'];
 const serveFeatures: Idea = {
   id: 'serve-features',
   idea: 'Features the request does not carry are looked up at prediction time from Feature Store, which serves the same BigQuery feature tables training used. Pre and postprocessing at inference turn the request into inputs and the score into a decision.',
+  nearMiss: 'Features the request does not carry are rebuilt at prediction time by the calling app, from the same BigQuery tables training used. Pre and postprocessing at inference turn the request into inputs and the score into a decision.',
   runnerUp: 'Let the checkout app compute the history itself',
   facts: ['D16', 'D17', 'D18', 'D11', 'D28', 'D31'],
   part: 'Feature Store online serving for card history',
@@ -629,6 +634,7 @@ const serveFeatures: Idea = {
 const endpointScale: Idea = {
   id: 'endpoint-scale',
   idea: 'Throughput is replicas. Autoscale between a minimum that keeps the first request fast and a maximum that covers the peak; put the endpoint behind Private Service Connect when traffic must not cross the internet.',
+  nearMiss: 'Throughput is machine size. Pick a bigger machine type for the peak and keep one replica so the first request stays fast; put the endpoint behind Private Service Connect when traffic must not cross the internet.',
   runnerUp: 'One much bigger machine per replica',
   facts: ['D19', 'D20', 'D21', 'D22', 'D29', 'D30'],
   part: 'Autoscaling, min 3 max 20, on a private endpoint',
@@ -774,6 +780,7 @@ const endpointScale: Idea = {
 const serveHardware: Idea = {
   id: 'serve-hardware',
   idea: 'Match serving hardware to the model: CPU for trees, GPU for big networks under load, TPU for large transformers, the device itself when there is no network. Make a model smaller first: quantize, and distill when it must shrink a lot.',
+  nearMiss: 'Match serving hardware to the model: GPU for trees, CPU for big networks under load, TPU for large transformers, the device itself when there is no network. Make a model smaller first: quantize, and distill when it must shrink a lot.',
   runnerUp: 'Serve it on GPU replicas',
   facts: ['D7', 'D22', 'D23', 'D24', 'D25', 'D26', 'D6'],
   part: 'The 8 bit fraud network on CPU replicas',

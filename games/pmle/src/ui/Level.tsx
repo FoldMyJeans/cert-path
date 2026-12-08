@@ -33,6 +33,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   const [said, setSaid] = useState('');
   const [compared, setCompared] = useState(false);
   const [match, setMatch] = useState<'yes' | 'no' | null>(null);
+  // Which line the player picked, so their own pick stays marked next to the right one (-1: none of these).
+  const [picked, setPicked] = useState<number | null>(null);
   const idea = useRef<HTMLDivElement>(null);
   const pickRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (compared) pickRef.current?.querySelector('button')?.focus(); }, [compared]);
@@ -52,7 +54,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
     const order = [...met.filter(l => unit.levels.includes(l)), ...met.filter(l => !unit.levels.includes(l)), ...all.slice(at + 1)];
     const pool = order.map((l, j) => ({ l, j })).sort((a, b) => near(a.l) - near(b.l) || a.j - b.j)
       .map(({ l }) => l.idea.idea).filter((x, j, a) => x !== level.idea.idea && a.indexOf(x) === j);
-    const two = pool.slice(0, 2);
+    // One decoy is this idea's own near miss, a believable wrong version on the same topic; the other is the nearest other idea.
+    const two = [level.idea.nearMiss, ...pool].filter(Boolean).slice(0, 2);
     let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);
     return out;
@@ -156,14 +159,14 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                     {ideaChoices.map((t, k) => {
                       const right = t === level.idea.idea;
                       return (
-                        <button key={k} type="button" className="opt" aria-pressed={!!match && right ? true : undefined} disabled={!!match}
-                          data-state={match ? (right ? 'right' : undefined) : undefined}
-                          onClick={() => setMatch(right ? 'yes' : 'no')}>
-                          <span>{t}</span>
+                        <button key={k} type="button" className="opt" aria-pressed={picked === k ? true : undefined} disabled={!!match}
+                          data-state={match ? (right ? 'right' : picked === k ? 'wrong' : undefined) : undefined}
+                          onClick={() => { setPicked(k); setMatch(right ? 'yes' : 'no'); }}>
+                          <span>{t}</span>{match && (right ? <span className="sr"> (the idea)</span> : picked === k ? <span className="sr"> (your pick)</span> : null)}
                         </button>
                       );
                     })}
-                    <button type="button" className="opt" disabled={!!match} onClick={() => setMatch('no')}><span>None of these says what I said</span></button>
+                    <button type="button" className="opt" disabled={!!match} aria-pressed={picked === -1 ? true : undefined} data-state={picked === -1 ? 'wrong' : undefined} onClick={() => { setPicked(-1); setMatch('no'); }}><span>None of these says what I said</span></button>
                   </div>
                 </div>
                 {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{level.idea.idea} {match === 'yes'

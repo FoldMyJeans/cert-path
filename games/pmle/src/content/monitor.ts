@@ -11,6 +11,7 @@ import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './
 const skewDrift: Idea = {
   id: 'skew-drift',
   idea: 'When labels arrive late, watch the inputs now: Model Monitoring compares live inputs with the training data (skew) and with earlier weeks (drift), and emails when a feature passes its threshold.',
+  nearMiss: 'When labels arrive late, watch the inputs now: Model Monitoring compares live inputs with the training data (drift) and with earlier weeks (skew), and emails when a feature passes its threshold.',
   runnerUp: 'Wait for the labels and measure recall',
   facts: ['F1', 'F2', 'F3', 'F10', 'F16', 'F26', 'F27', 'F31', 'F32'],
   part: 'Model Monitoring on the refill model: skew and drift, alerts by email',
@@ -145,6 +146,7 @@ const skewDrift: Idea = {
 const conceptDrift: Idea = {
   id: 'concept-drift',
   idea: 'When the right answer changes and the inputs do not, input monitors stay green and only labels show it: that is concept drift, and the fix is to retrain on data labeled under the new rule.',
+  nearMiss: 'When the right answer changes and the inputs do not, input monitors stay green and only labels show it: that is data drift, and the fix is to retrain on data labeled under the new rule.',
   runnerUp: 'Tighter drift thresholds',
   facts: ['F7', 'F10', 'F25', 'F2', 'F27', 'F26'],
   part: 'Daily continuous evaluation on nurse labels, retraining when recall falls under 0.82',
@@ -287,6 +289,7 @@ const conceptDrift: Idea = {
 const bias: Idea = {
   id: 'bias',
   idea: 'An overall metric can hide one group: slice the evaluation by group, give each slice a floor, fix the slice that fails, and let the people accountable decide the trade.',
+  nearMiss: 'An overall metric can hide one group: drop the group columns, retrain, check the overall metric again, and let the people accountable decide the trade.',
   runnerUp: 'Drop the group columns',
   facts: ['F8', 'F11', 'F12'],
   part: 'Urgent recall per channel, language and age band, each with a floor of 0.85',
@@ -414,6 +417,7 @@ const bias: Idea = {
 const explain: Idea = {
   id: 'explain',
   idea: 'A question about one prediction needs a local explanation: how much each feature moved that score from a baseline. Global importance answers what matters overall, and a simpler model is the answer only when every decision must follow fixed reasons.',
+  nearMiss: 'A question about one prediction needs global importance: which features matter most across every row. Local explanation answers what matters overall, and a simpler model is the answer only when every decision must follow fixed reasons.',
   runnerUp: 'Global feature importance',
   facts: ['F13', 'F14', 'F15', 'F9', 'F4', 'F5', 'F6', 'F29'],
   part: 'ML.EXPLAIN_PREDICT reasons beside every flagged refill',
@@ -539,6 +543,7 @@ const explain: Idea = {
 const genaiGuard: Idea = {
   id: 'genai-guard',
   idea: 'A patient assistant needs guards on both sides: Model Armor screens prompts and replies for injection, jailbreaks and sensitive data, and every tool reaches only what the signed in patient may see.',
+  nearMiss: 'A patient assistant needs guards on both sides: Model Armor screens prompts and replies for injection, jailbreaks and sensitive data, and every tool reaches anything its service account may see.',
   runnerUp: 'A stricter system instruction',
   facts: ['F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F30', 'F33'],
   part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed in patient',
@@ -669,6 +674,7 @@ const genaiGuard: Idea = {
 const genaiEval: Idea = {
   id: 'genai-eval',
   idea: 'Judge a generative change on real questions before it ships: model based metrics with an LLM judge check grounding and safety and compare old and new side by side; word overlap needs one right text and misses meaning.',
+  nearMiss: 'Judge a generative change on real questions before it ships: word overlap metrics like ROUGE check grounding and safety and compare old and new side by side; an LLM judge needs one right text and misses meaning.',
   runnerUp: 'ROUGE against reference answers',
   facts: ['F23', 'F24', 'F10', 'F28'],
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',
