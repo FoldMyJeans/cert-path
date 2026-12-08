@@ -10,6 +10,7 @@ import { Tutorial } from './Tutorial';
 import { Account, CloudSettings } from './Account';
 import { CoachSettings } from './Coach';
 import { cloud, whenCloudApplies } from './cloudSave';
+import { useCloud } from '../../../../shared/cloud/react';
 import { PathScreen } from './Path';
 import { LevelScreen } from './Level';
 import { LaunchScreen } from './Launch';
@@ -237,6 +238,7 @@ function Settings({ s, onLoad, onMotion, onReset, onClose }: { s: G.GameState; o
   const ref = useRef<HTMLDialogElement>(null);
   const [confirm, setConfirm] = useState(false);
   const [loadMsg, setLoadMsg] = useState<string | null>(null);
+  const { user } = useCloud(cloud);
   useEffect(() => { ref.current?.showModal(); }, []);
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportSave(s)], { type: 'application/json' }));
@@ -269,21 +271,21 @@ function Settings({ s, onLoad, onMotion, onReset, onClose }: { s: G.GameState; o
           </div>
           <span className="small">Reduced stops moving packets and shows still dots with arrows instead.</span>
         </fieldset>
-        <div className="stack" style={{ gap: 8 }}>
+        {!user && <div className="stack" style={{ gap: 8 }}>
           <span style={{ fontWeight: 800 }}>Progress</span>
-          <span className="small">Progress lives in this browser only. To play on another computer, download it here and load it there.</span>
+          <span className="small">Without signing in, progress lives in this browser only. To play on another computer, download it here and load it there, or sign in.</span>
           <div className="row">
             <button type="button" className="btn btn-quiet" onClick={download}>Download my progress</button>
             <label className="btn btn-quiet" style={{ cursor: 'pointer' }}>Load progress<input type="file" accept="application/json,.json" className="sr" onChange={ev => pick(ev.target.files?.[0])} /></label>
           </div>
           {loadMsg && <div className="panel panel-warn" role="alert">{loadMsg}</div>}
-        </div>
+        </div>}
         <CloudSettings />
         <CoachSettings />
         <div className="stack" style={{ gap: 8 }}>
           {!confirm
-            ? <button type="button" className="btn btn-quiet" onClick={() => setConfirm(true)}>Start over</button>
-            : <div className="panel panel-warn"><b>Start over?</b>This clears every level, incident and launch, on this device and in your account if you are signed in. It cannot be undone.<div className="row" style={{ marginTop: 10 }}><button type="button" className="btn btn-ink" onClick={onReset}>Clear and start over</button><button type="button" className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep my progress</button></div></div>}
+            ? <button type="button" className="btn btn-quiet" onClick={() => setConfirm(true)}>Restart the game</button>
+            : <div className="panel panel-warn"><b>Restart the game?</b>This erases every level, incident and launch, on this device and in your account if you are signed in. It cannot be undone.<div className="row" style={{ marginTop: 10 }}><button type="button" className="btn btn-ink" onClick={onReset}>Erase and restart</button><button type="button" className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep my progress</button></div></div>}
         </div>
       </div>
     </dialog>

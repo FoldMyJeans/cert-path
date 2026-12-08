@@ -334,3 +334,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 
 ## Loop 34
 - Ask the coach: an open chat on the map, in every level and in the practice review, so a player can ask any machine learning or Google Cloud question without leaving the game. It uses the shared Gemini coach (sign in, consent, daily limit), keeps the last three exchanges, and never changes score or progress. Inside a level the coach learns the level's idea only after the player has tried the attempt, so it cannot hand out the answer first. Checked at 375: the dialog fits, no overflow.
+- Settings: the progress file buttons show only to a player who has not signed in (a signed in player's progress already follows the account), and Start over is now Restart the game, with Erase and restart to confirm.
