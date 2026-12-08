@@ -344,3 +344,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Level openings put the request before the system diagram, and dim parts not built yet.
 - US spelling across the game (color, center, labeled, normalize, gray), checked by the voice test.
 - Misses show a red cross again (clue results and missed picks), with kind wording kept; the owner will review this with real players.
+- Level 2 shows the math behind "27 in 100": a message to a real return saves about $3.67, so $1 messages pay once more than 27 in 100 reach one. Voice rule 5 now asks for the math wherever a derived number first appears.

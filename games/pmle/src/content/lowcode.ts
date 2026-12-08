@@ -313,7 +313,7 @@ const threshold: Idea = {
     scenario: 'Tycho Market wants [[most]] returns caught. A message costs [[call]] and stops 1 return in 3, and each return costs $11. Returns are [[rare]]. The model is [[acc]], scored on [[rows]].',
     phrases: [
       { id: 'most', text: '70 in 100', owner: 'quality', why: 'The model must catch at least 7 in 10 returns. That is the minimum, so the 50% cutoff is out.' },
-      { id: 'call', text: '$1', owner: 'cost', why: 'A message is cheap next to a return, so the cutoff can go low, as long as 30 in 100 flags are real.' },
+      { id: 'call', text: '$1', owner: 'cost', why: 'A message is cheap next to a return, so the cutoff can go low, as long as enough messages reach a real return to cover their $1. Each one that does saves about $3.67 ($11, stopped 1 time in 3), so more than 27 in 100 must.' },
       { id: 'rare', text: '4 in 100 orders', owner: 'quality', alt: 'job', why: 'So rare that a model saying no return to every order is 96% right. Accuracy cannot judge it; recall and precision can.' },
       { id: 'acc', text: '96% right', owner: null, why: 'This is the trap: the same score as saying no to every order.' },
       { id: 'rows', text: '10,000 held back orders', owner: null, why: 'The right orders to score on, but they do not move the cutoff.' },
@@ -1153,7 +1153,7 @@ const levels: Level[] = [
     after: { by: 'job', text: 'Asked: which orders are returned. Each new order now has a % chance of being returned. Coat sales have their own forecast.' } },
   { id: 'lowcode-2', title: 'Right 96% of the time', hook: 'Your returns model is right 96% of the time. Yet it missed 264 of the 400 orders customers returned. How can both be true?', hookBy: 'quality', symptom: '96% right, most returns missed', idea: threshold, peak: peaks['lowcode-2'],
     reflect: 'Why was a 96% accurate model still the wrong setting for Market, and why did the costs pick 25%? One line, in your own words.',
-    proof: 'On the 10,000 held back orders, the 25% cutoff caught 288 of 400 returns, and 31 in 100 messages reached a real return, above the 27 in 100 a message needs to pay for itself.',
+    proof: 'On the 10,000 held back orders, the 25% cutoff caught 288 of 400 returns, and 31 in 100 messages reached a real return, above the 27 in 100 it needs to pay for itself: a message to a real return saves about $3.67 ($11 for the return, stopped 1 time in 3), so $1 per message pays once more than 27 in 100 reach a real return.',
     after: { by: 'quality', text: '72 in 100 caught at a 25% cutoff, and 31 in 100 messages reach a real return. Same held back orders. Would 27% be better? One more run.' } },
   { id: 'lowcode-3', title: 'Missing at six', hook: 'ml.predict market.returns 06:00: Column price_band is not found in the input data. 3,400 orders unscored.', hookBy: 'ops', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
     reflect: 'Why did moving the bands and scaling into the TRANSFORM clause fix the 6 am failure? One line, in your own words.',
