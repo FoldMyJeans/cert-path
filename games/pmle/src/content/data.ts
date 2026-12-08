@@ -24,8 +24,9 @@ const PARCEL = ['parcel', 'km', 'depot', 'pickup hour', 'hours in transit', 'lat
 
 const leakage: Idea = {
   id: 'leakage',
-  idea: 'Train only on what is known at the moment of prediction. A column filled in later hands the model the answer: the held back score soars and the live score does not.',
-  nearMiss: 'Train on everything known by the time the model is judged. A column filled in later adds signal: the held back score soars and the live score follows it.',
+  idea: 'Train only on what is known at the moment of prediction (for an 8 am late warning, only what is known at 8 am). A column filled in later, like the delivery time, hands the model the answer: the held back score soars and the live score does not follow.',
+  nearMiss: 'Train on everything known by the time the model is judged (for an 8 am late warning, everything known by evening). A column filled in later, like the delivery time, adds useful signal: the held back score soars and the live score follows it.',
+  nearMissWhy: 'At 8 am the delivery time does not exist yet, so the live model never gets that column. A score built on it only looked good in testing.',
   runnerUp: 'Split by date, so the test rows come after the training rows',
   facts: ['B1', 'B2', 'B9'],
   part: 'A training table with only the columns known at the 8 am pickup',
@@ -161,8 +162,9 @@ const leakage: Idea = {
 
 const timeSplit: Idea = {
   id: 'time-split',
-  idea: 'When the pattern moves over time, split by time: train on the past, pick settings on the next weeks, test on the weeks after. Rare outcomes get class weights or upsampling, in training only.',
-  nearMiss: 'When the pattern moves over time, split by time: train on the past, pick settings on the next weeks, test on the weeks after. Rare outcomes get class weights or upsampling, in all 3 sets.',
+  idea: 'When the pattern changes over time, split by date: train on the oldest months, pick settings on the next month, and test on the month after (January to August, then September, then October). Fix rare outcomes with class weights or extra copies of them (upsampling) in the training rows only.',
+  nearMiss: 'When the pattern changes over time, split by date: train on the oldest months, pick settings on the next month, and test on the month after (January to August, then September, then October). Fix rare outcomes with class weights or extra copies of them (upsampling) in all 3 sets.',
+  nearMissWhy: 'The settings and test months must look like real life, with late parcels as rare as they really are. Extra copies there make the scores look better than the live model will be.',
   runnerUp: 'Weight late parcels more',
   facts: ['B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B2', 'B29', 'B41'],
   part: 'A time split: January to August trains, September picks settings, October tests',
@@ -304,8 +306,9 @@ const timeSplit: Idea = {
 
 const prepTool: Idea = {
   id: 'prep-tool',
-  idea: 'Prepare data where it lives and with the tool its shape asks for: SQL for tables in BigQuery, Dataflow for streams or work SQL cannot say, Spark for Spark code you already have, pandas for a sample that fits in memory.',
-  nearMiss: 'Prepare data where it lives and with the tool its shape asks for: pandas for tables in BigQuery, Dataflow for streams or work SQL cannot say, Spark for Spark code you already have, SQL for a sample that fits in memory.',
+  idea: 'Prepare data where it already lives, with the tool that fits its shape (the 6 TB scan log stays in BigQuery). Use SQL for tables in BigQuery, Dataflow for streams or steps SQL cannot express, Spark for Spark code you already have, and pandas for a sample small enough for one machine\'s memory.',
+  nearMiss: 'Prepare data where it already lives, with the tool that fits its shape (the 6 TB scan log stays in BigQuery). Use pandas for tables in BigQuery, Dataflow for streams or steps SQL cannot express, Spark for Spark code you already have, and SQL for a sample small enough for one machine\'s memory.',
+  nearMissWhy: 'pandas loads everything into one machine\'s memory, and a 6 TB table does not fit. SQL runs inside BigQuery, next to the data.',
   runnerUp: 'A Dataflow pipeline that reads the scan log',
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38', 'B44'],
   part: 'Parcel features built in BigQuery SQL, every night',
@@ -449,8 +452,9 @@ const prepTool: Idea = {
 const DRIVERS = ['parcel', 'driver name', 'driver phone', 'driver id', 'km', 'late?'];
 const pii: Idea = {
   id: 'pii',
-  idea: 'Find the personal data, drop what the model does not need, and de-identify what it does: a token that still joins, a band instead of an exact value. Access rules protect a table; they do not take people out of it.',
-  nearMiss: 'Find the personal data, drop what the model does not need, and mask what it does: a token that still joins, a band instead of an exact value. Access rules protect a table and also take people out of it.',
+  idea: 'Find the personal data, drop what the model does not need (names, phone numbers), and disguise what it does need: a token in place of the driver id, so rows still join, and a band in place of an exact value (age 30 to 39, not 34). Access rules only control who can open a table; the people are still in it.',
+  nearMiss: 'Find the personal data, drop what the model does not need (names, phone numbers), and disguise what it does need: a token in place of the driver id, so rows still join, and a band in place of an exact value (age 30 to 39, not 34). Access rules control who can open a table, and that takes the people out of it.',
+  nearMissWhy: 'An access rule hides a table from some users, but every name is still stored in it, and anyone let in sees them.',
   runnerUp: 'Policy tags, so only Freight HR reads names and phones',
   facts: ['B17', 'B18', 'B19', 'B42', 'B43'],
   part: 'De-identified training data: no names, no phones, driver id as a token',
@@ -604,8 +608,9 @@ const pii: Idea = {
 
 const notebook: Idea = {
   id: 'notebook',
-  idea: 'Colab Enterprise when a team must share notebooks without running machines; Workbench when it needs control, such as its own container image or a service account. Both can use GPUs and a customer managed key, and idle machines stop either way.',
-  nearMiss: 'Workbench when a team must share notebooks without running machines; Colab Enterprise when it needs control, such as its own container image or a service account. Both can use GPUs and a customer managed key, and idle machines stop either way.',
+  idea: 'Use Colab Enterprise when a team must share notebooks without looking after machines, since Google runs them. Use Workbench when the team needs control, such as its own container image or a service account (the identity the notebook runs as). Both can use GPUs and a customer managed key, and both stop idle machines.',
+  nearMiss: 'Use Workbench when a team must share notebooks without looking after machines, since Google runs them. Use Colab Enterprise when the team needs control, such as its own container image or a service account (the identity the notebook runs as). Both can use GPUs and a customer managed key, and both stop idle machines.',
+  nearMissWhy: 'Workbench is the one you set up yourself, with your own image and service account; Colab Enterprise is the one Google runs for you. This version swaps them.',
   runnerUp: 'One Workbench instance per person',
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
@@ -801,8 +806,9 @@ const notebook: Idea = {
 const RUNS = ['run', 'weeks of data', 'depth', 'weights', 'caught of 100'];
 const experiments: Idea = {
   id: 'experiments',
-  idea: 'Log every run\'s data, settings and scores to Experiments on Agent Platform so runs can be compared. ML Metadata keeps the lineage: which data and code made a model. Pipelines make a run repeatable once you know what to repeat.',
-  nearMiss: 'Log every run\'s data, settings and scores to ML Metadata on Agent Platform so runs can be compared. Experiments keeps the lineage: which data and code made a model. Pipelines make a run repeatable once you know what to repeat.',
+  idea: 'Log every training run\'s data, settings and scores to Experiments on Agent Platform, so runs can be compared side by side (run 4 used 3 months of parcels and caught 71% of late ones). ML Metadata keeps the lineage: which data and code made which model. Pipelines make a run repeatable once you know what to repeat.',
+  nearMiss: 'Log every training run\'s data, settings and scores to ML Metadata on Agent Platform, so runs can be compared side by side (run 4 used 3 months of parcels and caught 71% of late ones). Experiments keeps the lineage: which data and code made which model. Pipelines make a run repeatable once you know what to repeat.',
+  nearMissWhy: 'Experiments is where runs are compared; ML Metadata records where each model came from. This version swaps the two.',
   runnerUp: 'Turn the notebook into an Agent Platform Pipelines run',
   facts: ['B25', 'B26', 'B27', 'B28'],
   part: 'Experiments on Agent Platform: every late model run, compared',

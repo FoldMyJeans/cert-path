@@ -25,8 +25,9 @@ const bill = (label: string, value: string, tone?: Tone, target?: string) => til
 
 const batchOnline: Idea = {
   id: 'batch-online',
-  idea: 'When someone waits for the answer, deploy the model to an online endpoint. When nobody does, score the pile in a batch job, or with ML.PREDICT where the rows already live.',
-  nearMiss: 'When someone waits for the answer, score the pile in a batch job, or with ML.PREDICT where the rows already live. When nobody does, deploy the model to an online endpoint.',
+  idea: 'When someone waits for the answer (a card swipe at checkout), deploy the model to an online endpoint, which answers each request as it comes. When nobody waits, score the whole pile in a batch job, or with ML.PREDICT where the rows already live in BigQuery.',
+  nearMiss: 'When someone waits for the answer (a card swipe at checkout), score the whole pile in a batch job, or with ML.PREDICT where the rows already live in BigQuery. When nobody waits, deploy the model to an online endpoint, which answers each request as it comes.',
+  nearMissWhy: 'A batch job scores a pile and finishes later, so the shopper at checkout would be left waiting. An endpoint is for the wait; a batch is for the pile.',
   runnerUp: 'Score every card each night in a batch job',
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
@@ -170,8 +171,9 @@ const batchOnline: Idea = {
 
 const containers: Idea = {
   id: 'containers',
-  idea: 'A model is served from a container. Use the prebuilt one when the framework has it; build a custom container for a framework without one or code the model needs around it.',
-  nearMiss: 'A model is served from a container. Use a custom container when the framework has a prebuilt one; use the prebuilt one for a framework without one or code the model needs around it.',
+  idea: 'A model is served from a container, a package of the model and the code that runs it. Use the prebuilt one when your framework has one (XGBoost does); build a custom container for a framework without one, or when the model needs extra code around it.',
+  nearMiss: 'A model is served from a container, a package of the model and the code that runs it. Build a custom container even when your framework has a prebuilt one (XGBoost does); use the prebuilt one for a framework without one, or when the model needs extra code around it.',
+  nearMissWhy: 'Prebuilt containers exist only for frameworks Google supports, so a framework without one, or extra code, needs a custom container. For XGBoost the prebuilt one saves that work.',
   runnerUp: 'Write your own server in a custom container',
   facts: ['D8', 'D9', 'D10', 'D11', 'D35'],
   part: 'The prebuilt XGBoost container for the fraud model',
@@ -311,8 +313,9 @@ const containers: Idea = {
 const VERS = ['version', 'aliases', 'AUC, held back', 'false alarms per 100k'];
 const registry: Idea = {
   id: 'registry',
-  idea: 'Every model lives in Model Registry as numbered versions with their evaluations. Aliases like default and champion point at one version each, so a rollback is moving a pointer.',
-  nearMiss: 'Every model lives in Model Registry as numbered versions with their evaluations. Aliases like default and champion hold a copy of one version each, so a rollback is copying the old files back.',
+  idea: 'Every model lives in Model Registry as numbered versions, each with its evaluation scores. An alias, a name like default or champion, points at one version, so a rollback is just moving the pointer back to the old version.',
+  nearMiss: 'Every model lives in Model Registry as numbered versions, each with its evaluation scores. An alias, a name like default or champion, holds a copy of one version, so a rollback is copying the old model files back again.',
+  nearMissWhy: 'An alias stores no files; it only points at a version. Moving it is instant and nothing is copied.',
   runnerUp: 'Upload the old file again as a new version',
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
@@ -446,8 +449,9 @@ const split = (oldName: string, oldPct: number, newName: string, newPct: number,
 
 const rollout: Idea = {
   id: 'rollout',
-  idea: 'A new version meets live traffic a slice at a time: a canary on the same endpoint, 5% then 100. An A/B test compares an outcome; a shadow sees traffic but decides nothing.',
-  nearMiss: 'A new version meets live traffic a slice at a time: a canary on the same endpoint, 5% then 100. A shadow compares an outcome; an A/B test sees traffic but decides nothing.',
+  idea: 'A new version meets live traffic a slice at a time: a canary sends 5% of swipes to it on the same endpoint, then 100%. An A/B test compares an outcome between versions (fraud caught); a shadow gets a copy of the traffic, but its answers decide nothing.',
+  nearMiss: 'A new version meets live traffic a slice at a time: a canary sends 5% of swipes to it on the same endpoint, then 100%. A shadow compares an outcome between versions (fraud caught); an A/B test gets a copy of the traffic, but its answers decide nothing.',
+  nearMissWhy: 'A shadow\'s answers are never used, so it changes no outcome to compare. An A/B test lets each version make real decisions. This version swaps them.',
   runnerUp: 'A 50/50 A/B test for two weeks',
   facts: ['D14', 'D15', 'D13'],
   part: 'A traffic split on the fraud endpoint',
@@ -566,8 +570,9 @@ const rollout: Idea = {
 const HIST = ['path', 'swipes, last 10 min', 'avg spend, 30 days'];
 const serveFeatures: Idea = {
   id: 'serve-features',
-  idea: 'Features the request does not carry are looked up at prediction time from Feature Store, which serves the same BigQuery feature tables training used. Pre and postprocessing at inference turn the request into inputs and the score into a decision.',
-  nearMiss: 'Features the request does not carry are rebuilt at prediction time by the calling app, from the same BigQuery tables training used. Pre and postprocessing at inference turn the request into inputs and the score into a decision.',
+  idea: 'Features the request does not carry (the card\'s last 30 days of spending) are looked up at prediction time in Feature Store, which serves the same BigQuery feature tables training used. Code before and after the model turns the request into inputs, and the score into a decision (block or allow).',
+  nearMiss: 'Features the request does not carry (the card\'s last 30 days of spending) are rebuilt at prediction time by the calling app, from the same BigQuery tables training used. Code before and after the model turns the request into inputs, and the score into a decision (block or allow).',
+  nearMissWhy: 'Rebuilding them in the app is a second copy of the feature code that can drift from training, and a slow query on every swipe. Feature Store serves the values already built.',
   runnerUp: 'Let the checkout app compute the history itself',
   facts: ['D16', 'D17', 'D18', 'D11', 'D28', 'D31'],
   part: 'Feature Store online serving for card history',
@@ -706,8 +711,9 @@ const serveFeatures: Idea = {
 
 const endpointScale: Idea = {
   id: 'endpoint-scale',
-  idea: 'Throughput is replicas. Autoscale between a minimum that keeps the first request fast and a maximum that covers the peak; put the endpoint behind Private Service Connect when traffic must not cross the internet.',
-  nearMiss: 'Throughput is machine size. Pick a bigger machine type for the peak and keep one replica so the first request stays fast; put the endpoint behind Private Service Connect when traffic must not cross the internet.',
+  idea: 'Throughput, the requests answered each second, comes from replicas: copies of the model running side by side. Autoscale between a minimum that keeps the first request fast (3) and a maximum that covers the peak (20); put the endpoint behind Private Service Connect when traffic must not cross the internet.',
+  nearMiss: 'Throughput, the requests answered each second, comes from machine size: one bigger machine for the peak. Keep a single replica so the first request stays fast; put the endpoint behind Private Service Connect when traffic must not cross the internet.',
+  nearMissWhy: 'One machine, however big, has a ceiling and no spare if it fails. More replicas add throughput, and autoscaling adds them only when the peak comes.',
   runnerUp: 'One much bigger machine per replica',
   facts: ['D19', 'D20', 'D21', 'D22', 'D29', 'D30', 'D32', 'D33', 'D34', 'D36'],
   part: 'Autoscaling, min 3 max 20, on a private endpoint',
@@ -898,8 +904,9 @@ const endpointScale: Idea = {
 
 const serveHardware: Idea = {
   id: 'serve-hardware',
-  idea: 'Match serving hardware to the model: CPU for trees, GPU for big networks under load, TPU for large transformers, the device itself when there is no network. Make a model smaller first: quantize, and distill when it must shrink a lot.',
-  nearMiss: 'Match serving hardware to the model: GPU for trees, CPU for big networks under load, TPU for large transformers, the device itself when there is no network. Make a model smaller first: quantize, and distill when it must shrink a lot.',
+  idea: 'Match serving hardware to the model: CPU for trees, GPU for big networks under heavy load, TPU for large transformers, and the device itself (a phone or a till) when there is no network. Make the model smaller first: quantize it (store numbers in 8 bits instead of 32), and distill it (train a small model to copy the big one) when it must shrink a lot.',
+  nearMiss: 'Match serving hardware to the model: GPU for trees, CPU for big networks under heavy load, TPU for large transformers, and the device itself (a phone or a till) when there is no network. Make the model smaller first: quantize it (store numbers in 8 bits instead of 32), and distill it (train a small model to copy the big one) when it must shrink a lot.',
+  nearMissWhy: 'Trees run fast on plain CPUs and gain little from a GPU; GPUs pay off for big networks under heavy load. This version swaps them.',
   runnerUp: 'Serve it on GPU replicas',
   facts: ['D7', 'D22', 'D23', 'D24', 'D25', 'D26', 'D6'],
   part: 'The 8 bit fraud network on CPU replicas',

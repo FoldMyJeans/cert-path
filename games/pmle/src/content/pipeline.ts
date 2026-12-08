@@ -25,8 +25,9 @@ const run = (title: string, lines: [string, string, Tone?][], plain?: string) =>
 
 const orchestrate: Idea = {
   id: 'orchestrate',
-  idea: 'When the whole job is ML steps and you need to know what made each model, run them as Agent Platform Pipelines, which records every input and output. Airflow is for an ML step inside a wider data schedule; Ray is for scaling Python code.',
-  nearMiss: 'When the whole job is ML steps and you need to know what made each model, run them as a DAG on Airflow, which records every input and output. Agent Platform Pipelines is for an ML step inside a wider data schedule; Ray is for scaling Python code.',
+  idea: 'When the whole job is ML steps (pull, train, evaluate, score) and you need to know what made each model, run them as Agent Platform Pipelines, which records every input and output. Airflow suits an ML step inside a wider data schedule; Ray suits spreading Python code across many machines.',
+  nearMiss: 'When the whole job is ML steps (pull, train, evaluate, score) and you need to know what made each model, run them as a DAG on Airflow, which records every input and output. Agent Platform Pipelines suits an ML step inside a wider data schedule; Ray suits spreading Python code across many machines.',
+  nearMissWhy: 'Airflow runs steps on a schedule but does not keep the record of which data and code made each model; Agent Platform Pipelines does. This version swaps them.',
   runnerUp: 'A DAG on Managed Service for Apache Airflow',
   facts: ['E1', 'E2', 'E3', 'E4', 'E5', 'E28', 'E29', 'E30', 'E31', 'E32', 'E33'],
   part: 'The returns pipeline on Agent Platform Pipelines: pull, train, evaluate, score',
@@ -168,8 +169,9 @@ const orchestrate: Idea = {
 const RUNS = ['run', 'pull', 'train', 'evaluate', 'cost'];
 const pipelineCache: Idea = {
   id: 'pipeline-cache',
-  idea: 'With execution caching on, a step whose inputs and spec match an earlier run reuses its outputs. Keep it on for steps that give the same answer to the same inputs, and off for a step that reads something that changes. Reuse templates and prebuilt components instead of writing steps again.',
-  nearMiss: 'With execution caching on, a step whose name matches an earlier run reuses its outputs. Keep it on for steps that give the same answer to the same inputs, and off for a step that reads something that changes. Reuse templates and prebuilt components instead of writing steps again.',
+  idea: 'With execution caching on, a step whose inputs and settings match an earlier run reuses that run\'s outputs instead of running again. Keep it on for steps that give the same answer to the same inputs, and off for a step that reads something that changes (today\'s orders). Reuse templates and prebuilt components instead of writing steps again.',
+  nearMiss: 'With execution caching on, a step whose name matches an earlier run reuses that run\'s outputs instead of running again. Keep it on for steps that give the same answer to the same inputs, and off for a step that reads something that changes (today\'s orders). Reuse templates and prebuilt components instead of writing steps again.',
+  nearMissWhy: 'Caching checks a step\'s inputs and settings, not its name. Matching on the name alone would reuse old outputs after the data changed.',
   runnerUp: 'Keep caching off so every step is always fresh',
   facts: ['E6', 'E7', 'E8', 'E9', 'E10', 'E33', 'E35'],
   part: 'Execution caching on the returns pipeline; the pull reads a dated snapshot',
@@ -310,8 +312,9 @@ const pipelineCache: Idea = {
 const WEEK = ['order', 'price', 'category', 'past returns', 'returned?'];
 const validate: Idea = {
   id: 'validate',
-  idea: 'A pipeline that retrains on its own must check itself twice: a data validation step stops the run when the new rows break the schema or move too far, and an evaluation gate deploys a new model only if it beats the champion on the same held back rows.',
-  nearMiss: 'A pipeline that retrains on its own must check itself twice: a data validation step stops the run when the new rows break the schema or move too far, and an evaluation gate deploys a new model only if it beats the champion on the rows it trained on.',
+  idea: 'A pipeline that retrains on its own must check itself twice. A data validation step stops the run when new rows break the schema (the expected columns and types) or shift too far; an evaluation gate deploys the new model only if it beats the champion, the model now live, on the same held back rows.',
+  nearMiss: 'A pipeline that retrains on its own must check itself twice. A data validation step stops the run when new rows break the schema (the expected columns and types) or shift too far; an evaluation gate deploys the new model only if it beats the champion, the model now live, on the rows it trained on.',
+  nearMissWhy: 'A model always looks good on rows it trained on, so that test lets a worse model through. Both models must be scored on the same held back rows.',
   runnerUp: 'An evaluation gate after training only',
   facts: ['E11', 'E12', 'E13', 'E14'],
   part: 'Data validation after the pull, and a gate against the champion before deploy',
@@ -431,8 +434,9 @@ const validate: Idea = {
 const PATHS = ['path', 'returns, last 90 days', 'score'];
 const samePrep: Idea = {
   id: 'same-prep',
-  idea: '2 copies of a feature drift apart, and the model is judged on one and used on the other: training serving skew. Define each feature once: in TRANSFORM for a row\'s own columns, in one shared preprocessing function for a request\'s own fields, in Feature Store for anything built from other rows.',
-  nearMiss: '2 copies of a feature drift apart, and the model is judged on one and used on the other: training serving skew. Define each feature once: in TRANSFORM for anything built from other rows, in one shared preprocessing function for a request\'s own fields, in Feature Store for a row\'s own columns.',
+  idea: 'When a feature is built in 2 places, the copies drift apart, and the model is judged on one and used on the other: training serving skew. Define each feature once: in TRANSFORM for a row\'s own columns (price band), in one shared preprocessing function for a request\'s own fields, and in Feature Store for anything built from other rows (a shopper\'s returns in the last 90 days).',
+  nearMiss: 'When a feature is built in 2 places, the copies drift apart, and the model is judged on one and used on the other: training serving skew. Define each feature once: in TRANSFORM for anything built from other rows (a shopper\'s returns in the last 90 days), in one shared preprocessing function for a request\'s own fields, and in Feature Store for a row\'s own columns (price band).',
+  nearMissWhy: 'TRANSFORM sees only the row being scored, so it cannot count a shopper\'s other orders. A value built from other rows belongs in Feature Store.',
   runnerUp: 'One shared Python function for training and the endpoint',
   facts: ['E15', 'E16', 'E17', 'E26'],
   part: 'Returns in the last 90 days, defined once in a feature table that training and checkout both read',
@@ -574,8 +578,9 @@ const samePrep: Idea = {
 const BASKET = ['1 item', '2', '3', '4', '5 or more'];
 const retrainPolicy: Idea = {
   id: 'retrain-policy',
-  idea: 'Pick what starts a retrain from how fast the answers arrive. Labels a month late make a quality trigger a month late, so let input drift start it. Fast labels can trigger on quality; slow, steady change suits a schedule; rare labels wait until enough have arrived.',
-  nearMiss: 'Pick what starts a retrain from how fast the answers arrive. Labels a month late still allow a quality trigger, so let quality start it. Fast labels can trigger on quality; slow, steady change suits a schedule; rare labels wait until enough have arrived.',
+  idea: 'Pick what starts a retrain from how fast the true answers arrive. Returns show up to 30 days late, so a quality trigger would fire a month late; let input drift, a change in what orders look like, start it instead. Fast labels can trigger on quality; slow, steady change suits a schedule; rare labels wait until enough have arrived.',
+  nearMiss: 'Pick what starts a retrain from how fast the true answers arrive. Returns show up to 30 days late, but a quality trigger still works on time; let quality start it, not input drift, a change in what orders look like. Fast labels can trigger on quality; slow, steady change suits a schedule; rare labels wait until enough have arrived.',
+  nearMissWhy: 'Quality can only be measured once the returns are in, a month later, so a broken model would run for a month. Drift shows the day the orders change.',
   runnerUp: 'Start a retrain when caught falls under 70 on newly labeled orders',
   facts: ['E18', 'E19', 'E20', 'E21', 'E22', 'E34', 'E30', 'E24'],
   part: 'A drift alert on basket size and category that starts the returns pipeline',
@@ -718,8 +723,9 @@ const retrainPolicy: Idea = {
 
 const cicdCt: Idea = {
   id: 'cicd-ct',
-  idea: '3 loops, 3 triggers. A commit starts CI: Cloud Build tests the feature code and builds the step images into Artifact Registry. CD deploys the pipeline itself, to test before production. New data or drift starts CT: the pipeline retrains the model.',
-  nearMiss: '3 loops, 3 triggers. A commit starts CT: Cloud Build tests the feature code and builds the step images into Artifact Registry. CD deploys the pipeline itself, to test before production. New data or drift starts CI: the pipeline retrains the model.',
+  idea: '3 loops, 3 triggers. A code commit starts CI (continuous integration): Cloud Build tests the feature code and builds the step images into Artifact Registry, and CD (continuous delivery) deploys the pipeline itself, to test and then production. New data or drift starts CT (continuous training): the pipeline retrains the model.',
+  nearMiss: '3 loops, 3 triggers. A code commit starts CT (continuous training): Cloud Build tests the feature code and builds the step images into Artifact Registry, and CD (continuous delivery) deploys the pipeline itself, to test and then production. New data or drift starts CI (continuous integration): the pipeline retrains the model.',
+  nearMissWhy: 'A code change is checked by CI; CT is the pipeline retraining on new data. Swapped, a commit would retrain the model and new data would rerun the code tests.',
   runnerUp: 'Let the Sunday retrain be the test',
   facts: ['E23', 'E24', 'E25', 'E18', 'E27'],
   part: 'A Cloud Build trigger: test, build into Artifact Registry, deploy the pipeline to test then production',

@@ -10,8 +10,9 @@ import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './
 
 const skewDrift: Idea = {
   id: 'skew-drift',
-  idea: 'When labels arrive late, watch the inputs now: Model Monitoring compares live inputs with the training data (skew) and with earlier weeks (drift), and emails when a feature passes its threshold.',
-  nearMiss: 'When labels arrive late, watch the inputs now: Model Monitoring compares live inputs with the training data (drift) and with earlier weeks (skew), and emails when a feature passes its threshold.',
+  idea: 'When labels arrive late, watch the inputs now. Model Monitoring compares live inputs with the training data (skew) and with earlier weeks of live inputs (drift), and emails when a feature moves past its threshold (say, far more refill requests from the app than in training).',
+  nearMiss: 'When labels arrive late, watch the inputs now. Model Monitoring compares live inputs with the training data (drift) and with earlier weeks of live inputs (skew), and emails when a feature moves past its threshold (say, far more refill requests from the app than in training).',
+  nearMissWhy: 'Skew is the gap between live inputs and the training data; drift is change in live inputs over time. This version swaps the names.',
   runnerUp: 'Wait for the labels and measure recall',
   facts: ['F1', 'F2', 'F3', 'F10', 'F16', 'F26', 'F27', 'F31', 'F32', 'F37', 'F38', 'F25'],
   part: 'Model Monitoring on the refill model: skew and drift, alerts by email',
@@ -178,8 +179,9 @@ const skewDrift: Idea = {
 
 const conceptDrift: Idea = {
   id: 'concept-drift',
-  idea: 'When the right answer changes and the inputs do not, input monitors stay green and only labels show it: that is concept drift, and the fix is to retrain on data labeled under the new rule.',
-  nearMiss: 'When the right answer changes and the inputs do not, input monitors stay green and only labels show it: that is data drift, and the fix is to retrain on data labeled under the new rule.',
+  idea: 'When the right answer changes but the inputs do not (the same message is now urgent under a new clinic rule), input monitors stay green and only labels show it. That is concept drift, and the fix is to retrain on data labeled under the new rule.',
+  nearMiss: 'When the right answer changes but the inputs do not (the same message is now urgent under a new clinic rule), input monitors stay green and only labels show it. That is data drift, and the fix is to retrain on data labeled under the new rule.',
+  nearMissWhy: 'Data drift is a change in the inputs, which the input monitors would catch. Here the inputs stayed the same and their meaning changed: concept drift.',
   runnerUp: 'Tighter drift thresholds',
   facts: ['F7', 'F10', 'F25', 'F2', 'F27', 'F26'],
   part: 'Daily continuous evaluation on nurse labels, retraining when recall falls under 0.82',
@@ -333,8 +335,9 @@ const conceptDrift: Idea = {
 
 const bias: Idea = {
   id: 'bias',
-  idea: 'An overall metric can hide one group: slice the evaluation by group, give each slice a floor, fix the slice that fails, and let the people accountable decide the trade.',
-  nearMiss: 'An overall metric can hide one group: drop the group columns, retrain, check the overall metric again, and let the people accountable decide the trade.',
+  idea: 'An overall score can hide one group doing badly. Slice the evaluation by group (channel, language, age band), give each slice a floor (urgent recall of at least 85%), fix the slice that fails, and let the people accountable decide any trade.',
+  nearMiss: 'An overall score can hide one group doing badly. Drop the group columns (channel, language, age band), retrain, check the overall score again, and let the people accountable decide any trade.',
+  nearMissWhy: 'Dropping the columns hides the groups from you, not from the model: other columns still stand in for them, and the overall score still hides the gap.',
   runnerUp: 'Drop the group columns',
   facts: ['F8', 'F11', 'F12'],
   part: 'Urgent recall per channel, language and age band, each with a floor of 0.85',
@@ -471,8 +474,9 @@ const bias: Idea = {
 
 const explain: Idea = {
   id: 'explain',
-  idea: 'A question about one prediction needs a local explanation: how much each feature moved that score from a baseline. Global importance answers what matters overall, and a simpler model is the answer only when every decision must follow fixed reasons.',
-  nearMiss: 'A question about one prediction needs global importance: which features matter most across every row. Local explanation answers what matters overall, and a simpler model is the answer only when every decision must follow fixed reasons.',
+  idea: 'A question about one prediction needs a local explanation: how much each feature pushed that one score up or down from a baseline, a typical score. Global importance answers what matters most across all rows, and a simpler model is the answer only when every decision must follow fixed reasons.',
+  nearMiss: 'A question about one prediction needs global importance: which features matter most across all rows. A local explanation answers what matters overall, and a simpler model is the answer only when every decision must follow fixed reasons.',
+  nearMissWhy: 'Global importance is an average over every row, so it cannot say why this one refill was flagged. A local explanation is about that one prediction.',
   runnerUp: 'Global feature importance',
   facts: ['F13', 'F14', 'F15', 'F9', 'F4', 'F5', 'F6', 'F29'],
   part: 'ML.EXPLAIN_PREDICT reasons beside every flagged refill',
@@ -608,8 +612,9 @@ const explain: Idea = {
 
 const genaiGuard: Idea = {
   id: 'genai-guard',
-  idea: 'A patient assistant needs guards on both sides: Model Armor screens prompts and replies for injection, jailbreaks and sensitive data, and every tool reaches only what the signed in patient may see.',
-  nearMiss: 'A patient assistant needs guards on both sides: Model Armor screens prompts and replies for injection, jailbreaks and sensitive data, and every tool reaches anything its service account may see.',
+  idea: 'A patient assistant needs guards on both sides. Model Armor screens prompts and replies for injection (text that tries to give the model new orders), jailbreaks and sensitive data, and every tool the assistant calls reaches only what the signed in patient may see.',
+  nearMiss: 'A patient assistant needs guards on both sides. Model Armor screens prompts and replies for injection (text that tries to give the model new orders), jailbreaks and sensitive data, and every tool the assistant calls reaches anything its service account may see.',
+  nearMissWhy: 'A service account can often see every patient, so a tricked assistant could show one patient another\'s records. Scope each tool to the signed in patient.',
   runnerUp: 'A stricter system instruction',
   facts: ['F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F30', 'F33', 'F34', 'F35', 'F36'],
   part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed in patient',
@@ -783,8 +788,9 @@ const genaiGuard: Idea = {
 
 const genaiEval: Idea = {
   id: 'genai-eval',
-  idea: 'Judge a generative change on real questions before it ships: rubric based metrics with an LLM judge check grounding and safety, and the same tests on old and new compare them; word overlap needs one right text and misses meaning.',
-  nearMiss: 'Judge a generative change on real questions before it ships: word overlap metrics like ROUGE check grounding and safety, and the same tests on old and new compare them; an LLM judge needs one right text and misses meaning.',
+  idea: 'Judge a generative change on real questions before it ships. Rubric based metrics scored by an LLM judge (a model that grades answers against a checklist) check grounding and safety, and the same tests on old and new compare them. Word overlap metrics like ROUGE need one right text and miss meaning.',
+  nearMiss: 'Judge a generative change on real questions before it ships. Word overlap metrics like ROUGE (a count of words shared with a model answer) check grounding and safety, and the same tests on old and new compare them. Rubric based metrics with an LLM judge need one right text and miss meaning.',
+  nearMissWhy: 'ROUGE only counts words shared with one reference answer, so a right answer worded differently scores low. An LLM judge reads meaning against a rubric.',
   runnerUp: 'ROUGE against reference answers',
   facts: ['F23', 'F24', 'F10', 'F28'],
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',

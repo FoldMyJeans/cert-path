@@ -26,6 +26,8 @@ They are not children. Don't explain what a percentage is, and don't use cute la
 11. **Say what is being decided.** A judgment task names its question in plain words first ("What are we deciding? Where the price bands get worked out."). Sorting labels fit that question ("points to the answer" or "just background"); never use a generic label like "decides the model" when the decision is a design, a setting or a fix. A phrase a thoughtful player could fairly read either way, like "the team writes SQL all day", counts as right both ways, and the explanation says why.
 12. **Jargon in a phrase comes with an example.** "Cuts distance into bands by where training parcels fell" needs its picture: "(for example under 8 km, 8 to 20 km, over 20 km, set so each band holds a quarter of the training parcels)".
 
+13. **Show the working before you test it.** If a question or idea depends on a calculation (band edges set from the training data, scaling by the training average, recall from the four boxes), the scene first shows it once with real numbers: a small table or a two-line worked example. Then the question can lean on it.
+
 ## House style
 
 - **Numbers:** use digits (20 years, 13 weeks, 6 models). Write 40,000, not 40K. Always use the % sign, never the word "percent". Write chances and cutoffs as percentages (a 41% chance, a 50% cutoff), not decimals like 0.41. A code view may show the raw value in small type next to it.

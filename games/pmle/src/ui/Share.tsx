@@ -126,7 +126,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
               <button type="button" className="btn btn-quiet" onClick={() => copy(text, 'Post text')}>Copy post text</button>
               <button type="button" className="btn btn-quiet" onClick={() => copy(alt, 'Alt text')}>Copy alt text</button>
             </div>
-            <a href="https://www.linkedin.com/feed/" target="_blank" rel="noreferrer" style={{ fontWeight: 650 }}>Open LinkedIn</a>
+            <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" style={{ fontWeight: 650 }}>Open LinkedIn</a>
             <p className="small" style={{ margin: 0 }}>Nothing is uploaded. The image is made in your browser. Paste the text, attach the image, and add the alt text.</p>
           </div>
         </div>

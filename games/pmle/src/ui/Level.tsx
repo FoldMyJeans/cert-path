@@ -10,11 +10,10 @@ import { Gloss } from './Gloss';
 import { define, namedFor, termKey, termPattern } from '../content/glossary';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
-import { coverage } from '../content/coverage';
 import { pageTitles } from '../content/pagetitles';
 import { levelsOf } from '../engine/course';
 import type { ClueSave, LevelProgress } from '../engine/game';
-import { closest } from '../engine/match';
+import { closest, words as contentWords } from '../engine/match';
 import { MicButton, addSpoken } from './Mic';
 import { TidyButton } from './Tidy';
 
@@ -84,12 +83,14 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
   const [attemptPick, setAttemptPick] = useState<string | undefined>(resume?.attemptPick);
   const [clueSave, setClueSave] = useState<ClueSave | undefined>(resume?.clue);
   const [clue, setClue] = useState<[number, number]>(resume?.clueScore ?? [0, 0]);
+  // A committed incident pick, saved so a reload or a return opens it answered and locked.
+  const [incSave, setIncSave] = useState<{ pick: string; conf: Confidence } | null>(resume?.incidentPick && resume.incidentConf ? { pick: resume.incidentPick, conf: resume.incidentConf } : null);
   // Self explanation: the player says why it worked before reading the idea, then compares.
   const [said, setSaid] = useState(resume?.said ?? '');
   const [compared, setCompared] = useState(resume?.compared ?? false);
-  const [match, setMatch] = useState<'yes' | 'no' | null>(null);
-  // Which line the player picked, so their own pick stays marked next to the right one (-1: none of these).
-  const [picked, setPicked] = useState<number | null>(null);
+  // The idea check result and the line picked (-1: none of these). Both are saved, so a confirmed pick stays locked.
+  const [match, setMatch] = useState<'yes' | 'no' | null>(resume?.match ?? null);
+  const [picked, setPicked] = useState<number | null>(resume?.match ? resume.matchPick ?? null : null);
   // The line that clearly shares the most words with what the player wrote: preselected and tagged, never confirmed for them.
   const [suggested, setSuggested] = useState<number | null>(null);
   const first = unit === course.units[0];
@@ -98,37 +99,34 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
   const pickRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (compared) pickRef.current?.querySelector('button')?.focus(); }, [compared]);
   useEffect(() => { if (match) idea.current?.focus(); }, [match]);
-  // The check on the self explanation: the idea beside two ideas the player has already met (this unit
-  // first, then earlier units), at a place set by the level id, so no slot is always the right one.
+  // The check on the self explanation: the idea beside 1 or 2 ideas from other levels, clearly different ones, at a
+  // place set by the level id, so no slot is always the right one. The idea's own near miss is never one of the
+  // choices: a line that differs by a few words is a spot the difference trap at first meeting. It is shown after
+  // the pick instead, with its changed words marked and why it is wrong.
   const ideaChoices = useMemo(() => {
     const all = levelsOf(course);
     const at = all.indexOf(level);
     const met = all.slice(0, Math.max(0, at)).reverse();
-    // Ideas already met come first, so a decoy never uses words a later level teaches. Among them, near ideas make better
-    // decoys: same exam objective first, then same section, so the topic alone never gives the answer away.
-    const mine = coverage[level.idea.id] ?? [];
-    const near = (l: LevelT) => {
-      const theirs = coverage[l.idea.id] ?? [];
-      return theirs.some(b => mine.some(m => m.slice(0, 3) === b.slice(0, 3))) ? 0 : theirs.some(b => mine.some(m => m[0] === b[0])) ? 1 : 2;
-    };
+    // Ideas already met come first, this unit's first, the most recent first, so a foil never uses words a later level teaches.
     const order = [...met.filter(l => unit.levels.includes(l)), ...met.filter(l => !unit.levels.includes(l)), ...all.slice(at + 1)];
-    const pool = order.map((l, j) => ({ l, j })).sort((a, b) => +(a.j >= met.length) - +(b.j >= met.length) || near(a.l) - near(b.l) || a.j - b.j)
-      .map(({ l }) => l.idea.idea).filter((x, j, a) => x !== level.idea.idea && a.indexOf(x) === j);
-    // A decoy that names a term a later level teaches gives itself away, so those go last.
+    // A foil that names a term a later level teaches gives itself away, so those go last.
     const taught = (x: string) => [...x.matchAll(termPattern)].every(m => {
       const n = namedFor(m[0]); const k = n ? all.findIndex(l => l.id === n) : -1;
       return k <= at;
     });
-    pool.sort((a, b) => +!taught(a) - +!taught(b));
-    // One decoy is this idea's own near miss, a believable wrong version on the same topic; the other is the nearest other idea.
-    const two = [level.idea.nearMiss, level.idea.nearMissAlt, ...pool].filter((x): x is string => !!x).slice(0, 2);
+    // A foil that shares many words with the idea reads as a near copy, so those go last too.
+    const mine = new Set(contentWords(level.idea.idea));
+    const close = (x: string) => { const w = contentWords(x); return w.filter(t => mine.has(t)).length / Math.max(1, Math.min(w.length, mine.size)) > 0.4; };
+    const foils = order.map((l, j) => ({ l, j })).filter(({ l }) => l !== level && l.idea.idea !== level.idea.idea)
+      .sort((a, b) => +(a.j >= met.length) - +(b.j >= met.length) || +!taught(a.l.idea.idea) - +!taught(b.l.idea.idea) || +close(a.l.idea.idea) - +close(b.l.idea.idea) || a.j - b.j)
+      .slice(0, 2).map(({ l }) => ({ text: l.idea.idea, from: l as LevelT | null }));
     let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);
+    const out = [...foils]; out.splice(h % (foils.length + 1), 0, { text: level.idea.idea, from: null });
     return out;
   }, [unit, level]);
-  // A picked near miss (either one) is shown against the idea with its changed words marked.
-  const nearPick = picked !== null && picked >= 0 && [level.idea.nearMiss, level.idea.nearMissAlt].includes(ideaChoices[picked]) ? ideaChoices[picked] : null;
-  const ideaTerms = useMemo(() => [...new Set(ideaChoices.flatMap(t => [...t.matchAll(termPattern)].map(m => termKey(m[0]))))], [ideaChoices]);
+  const lines = useMemo(() => ideaChoices.map(c => c.text), [ideaChoices]);
+  const foilsFromLater = ideaChoices.some(c => c.from && levelsOf(course).indexOf(c.from) > levelsOf(course).indexOf(level));
+  const ideaTerms = useMemo(() => [...new Set(lines.flatMap(t => [...t.matchAll(termPattern)].map(m => termKey(m[0]))))], [lines]);
   // The Google pages this idea was checked against, one link each.
   const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
   const t0 = useRef(Date.now() - (resume?.ms ?? 0));
@@ -144,12 +142,14 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
       ...(beat === 'done' ? { clueScore: clue } : {}),
       ...(said ? { said } : {}),
       ...(compared ? { compared } : {}),
+      ...(incSave ? { incidentPick: incSave.pick, incidentConf: incSave.conf } : {}),
+      ...(match && picked !== null ? { matchPick: picked, match } : {}),
     });
-  }, [beat, level.id, hasIncident, attemptPick, attemptCorrect, clueSave, clue, said, compared]);
+  }, [beat, level.id, hasIncident, attemptPick, attemptCorrect, clueSave, clue, said, compared, incSave, match, picked]);
   // Once the player compares, the line closest to what they wrote is picked for them to confirm, only when it clearly wins.
   useEffect(() => {
     if (!compared || match) return;
-    const k = said.trim() ? closest(said, ideaChoices) : null;
+    const k = said.trim() ? closest(said, lines) : null;
     setSuggested(k);
     setPicked(p => p ?? k);
   }, [compared]);
@@ -159,7 +159,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
   useEffect(() => { hush(); h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat, hush]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
   const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
-  const confirm = () => { if (picked === null) return; setMatch(picked >= 0 && ideaChoices[picked] === level.idea.idea ? 'yes' : 'no'); };
+  const confirm = () => { if (picked === null || match) return; setMatch(picked >= 0 && ideaChoices[picked]?.from === null ? 'yes' : 'no'); };
   const shown = beats.filter((b): b is Exclude<Beat, 'hook'> => b !== 'hook');
   const minutes = Math.max(1, Math.round((Date.now() - t0.current) / 60000));
 
@@ -217,6 +217,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
           v={incident.variant}
           why={incident.due ? 'An idea you learned, in a new setting. Due today.' : 'An idea you learned, in a new setting. Sooner than you would expect, on purpose.'}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
+          saved={incSave} onCommit={(pick, conf) => setIncSave({ pick, conf })}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
         />
       )}
@@ -260,14 +261,15 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
                 <div className="stack" style={{ gap: 6 }} ref={pickRef}>
                   <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Which of these is closest to what you meant?' : 'Which of these is closest to what you said to yourself?'}</span>
-                  <div className="stack" role="group" aria-labelledby="match-q" style={{ gap: 8 }}>
-                    {ideaChoices.map((t, k) => {
-                      const right = t === level.idea.idea;
+                  <span className="small" id="match-note">One line is this level's idea. {ideaChoices.length > 2 ? `The other ${ideaChoices.length - 1} are ideas from ${foilsFromLater ? 'other' : 'earlier'} levels` : `The other is the idea from ${foilsFromLater ? 'another' : 'an earlier'} level`}, there on purpose, so you choose by meaning.</span>
+                  <div className="stack" role="group" aria-labelledby="match-q" aria-describedby="match-note" style={{ gap: 8 }}>
+                    {ideaChoices.map((c, k) => {
+                      const right = c.from === null;
                       return (
                         <button key={k} type="button" className="opt" aria-pressed={picked === k} disabled={!!match}
                           data-state={match ? (right ? 'right' : picked === k ? 'tried' : undefined) : undefined}
                           onClick={() => setPicked(k)}>
-                          <span>{t}{suggested === k && !match && <span className="tag">closest to what you wrote</span>}</span>{match && (right ? <span className="sr"> (the idea)</span> : picked === k ? <span className="sr"> (your pick)</span> : null)}
+                          <span>{c.text}{suggested === k && !match && <span className="tag">closest to what you wrote</span>}{match && c.from && <span className="tag">from “{c.from.title}”</span>}</span>{match && (right ? <span className="sr"> (the idea)</span> : picked === k ? <span className="sr"> (your pick)</span> : null)}
                         </button>
                       );
                     })}
@@ -277,12 +279,11 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
                   {/* A term inside a button cannot be tapped, so the terms of every line are listed once below them. */}
                   {ideaTerms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={ideaTerms.join(', ')} /></p>}
                 </div>
-                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'This is the idea'}</b>{nearPick && wordDiff(level.idea.idea, nearPick).some(p => p.changed)
-                  ? <><Marked parts={wordDiff(nearPick, level.idea.idea)} /> <span style={{ display: 'block', margin: '6px 0' }}>The line you picked changed the marked words: <Marked parts={wordDiff(level.idea.idea, nearPick)} /></span></>
-                  : level.idea.idea} {match === 'yes'
+                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'This is the idea'}</b>{level.idea.idea} {match === 'yes'
                   ? 'The incidents will check it in new settings.'
                   : 'Say it once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'}
-                  {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noreferrer" aria-label={`${pageName(u)}, Google page, opens in a new tab`}>{pageName(u)}</a></span>)}</span>}</div>}
+                  {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noopener noreferrer" aria-label={`${pageName(u)}, Google page, opens in a new tab`}>{pageName(u)}</a></span>)}</span>}</div>}
+                {match && <div className="panel panel-plain"><b>A close version that is wrong</b><Marked parts={wordDiff(level.idea.idea, level.idea.nearMiss)} /><span style={{ display: 'block', marginTop: 6 }}><strong>Why it is wrong:</strong> {level.idea.nearMissWhy}</span></div>}
               </>
             )}
             <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>

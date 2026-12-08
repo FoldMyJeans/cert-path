@@ -34,9 +34,9 @@ const ORDER_COLS = ['order ID', 'price', 'size', 'category', 'past returns', 're
 
 const modelType: Idea = {
   id: 'model-type',
-  idea: 'The shape of the answer picks the model. Yes or no for each row is classification; a number is regression, or forecasting when it runs over time; no answer column at all is clustering.',
-  nearMiss: 'The shape of the answer picks the model. Yes or no for each row is regression; a number is classification, or forecasting when it runs over time; no answer column at all is clustering.',
-  nearMissAlt: 'The size of the table picks the model. Under a million rows is classification; more is regression, or forecasting when it runs over time; no answer column at all is clustering.',
+  idea: 'The kind of answer you want picks the model. A yes or no for each order (will it be returned?) is classification. A number (how much will it cost?) is regression, or forecasting when it is a number over time (sales each week); with no answer column at all, just finding orders that look alike, it is clustering.',
+  nearMiss: 'The kind of answer you want picks the model. A yes or no for each order (will it be returned?) is regression. A number (how much will it cost?) is classification, or forecasting when it is a number over time (sales each week); with no answer column at all, just finding orders that look alike, it is clustering.',
+  nearMissWhy: 'Classification picks between answers like yes or no; regression predicts a number. This version swaps the two.',
   runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
   facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A61'],
   part: 'A returns model in BigQuery ML: classification, trained on 2 years of orders',
@@ -178,9 +178,9 @@ const modelType: Idea = {
 
 const threshold: Idea = {
   id: 'threshold',
-  idea: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then set the threshold where the cost of a miss meets the cost of a false alarm.',
-  nearMiss: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then keep the threshold at 50%, the setting that already balances the two.',
-  nearMissAlt: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then raise the threshold until no flag is ever wrong, since a false alarm costs the most.',
+  idea: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then pick the cutoff, the chance above which you act, by weighing what a missed return costs against what a wasted message costs.',
+  nearMiss: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then leave the cutoff, the chance above which you act, at 50%, which already weighs what a missed return costs against what a wasted message costs.',
+  nearMissWhy: '50% is only a default and knows nothing about costs. A missed return costs $11 and a message costs $1, so the best cutoff here is far lower.',
   runnerUp: 'Retrain with class weights and keep the cutoff at 50%',
   facts: ['A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A33', 'A34', 'A35', 'A58'],
   part: 'A 25% cutoff on the returns model, chosen from ML.ROC_CURVE',
@@ -351,8 +351,9 @@ const threshold: Idea = {
 
 const transform: Idea = {
   id: 'transform',
-  idea: 'Feature steps written only in the training query are missing when new rows arrive. Put them in the TRANSFORM clause, so the model carries them, with training\'s own numbers, into every ML.PREDICT. Leave out columns that only identify a row.',
-  nearMiss: 'Feature steps written only in the training query are missing when new rows arrive. Put them in the TRANSFORM clause, so the model carries them, with each batch\'s own numbers, into every ML.PREDICT. Leave out columns that only identify a row.',
+  idea: 'When you trained, the price band edges were set from the training orders (under $20, $20 to $50, over $50), and the scaling used their average and spread. Put both steps in the TRANSFORM clause, so the model keeps those exact edges and that average and applies them to every new order in ML.PREDICT. Leave out columns that only name a row, like the order id.',
+  nearMiss: 'When you trained, the price band edges were set from the training orders (under $20, $20 to $50, over $50), and the scaling used their average and spread. Put both steps in the TRANSFORM clause, so the model works out fresh edges and a fresh average from each new day of orders in ML.PREDICT. Leave out columns that only name a row, like the order id.',
+  nearMissWhy: 'Edges worked out again each day would move, so a $34 order could land in a different band than the one the model learned. TRANSFORM keeps the edges and average from training.',
   runnerUp: 'Copy the feature SQL into a view that scoring reads too',
   facts: ['A11', 'A12', 'A13', 'A14', 'A36', 'A59', 'A60'],
   part: 'A TRANSFORM clause on the returns model: price bands and scaling travel with it',
@@ -361,6 +362,7 @@ const transform: Idea = {
     ask: 'How do today\'s orders get the same features?',
     nudge: 'Look at which rows the band edges and the average came from in training, and which rows they would come from at 6:00.',
     before: only([
+      table('how training worked out the 2 features, for one order', ['feature', 'worked out once, from the training orders', 'a $34 order from a shopper with 2 past returns'], [['price_band', 'edges at $20 and $50: under $20, $20 to $50, over $50', '$20 to $50'], ['returns_scaled', 'average 1.2 past returns, typical spread 1', '2 is 0.8 above the average: 0.8']], { plain: 'Training worked out the band edges and the average once, from 2 years of training orders, and the model learned what each band and each scaled number means. If the 6:00 job worked them out again from that morning\'s orders alone, a sale morning of cheap orders could set the edges at $10 and $25, and the same $34 order would land in the top band, which in training meant over $50. A morning averaging 2 past returns would make this shopper read 0, just average.' }),
       table('what the model learned from, and what arrives today', ['path', 'price_band', 'returns_scaled', 'price', 'past returns'], [['training query', '$20 to $50', 0.8, 'dropped', 'dropped'], ['today, 6:00', 'missing', 'missing', '$34', 2]], { cellTones: { '1,1': 'bad', '1,2': 'bad' }, plain: 'The top row is what the model learned from: price_band sorts an order into a price range, and returns_scaled is the shopper\'s past returns shifted so the average reads 0. The bottom row is what arrived at 6:00 today, raw as the shop recorded it, and the red cells are the 2 columns it lacks.' }),
       text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns, TABLE market.orders_today)' }, { v: 'Error: Column price_band is not found in the input data to the PREDICT function', tone: 'bad' }, { k: 'orders unscored', v: '3,400', tone: 'bad' }], 'The first line asks the returns model to score every order in today\'s table. The error says the model looked for a column called price_band and the table did not have it, so 3,400 orders got no score.'),
     ]),
@@ -520,8 +522,9 @@ const transform: Idea = {
 
 const automlOrApi: Idea = {
   id: 'automl-or-api',
-  idea: 'A prebuilt API when the labels you need are general ones; AutoML when the labels are your own and you have labeled examples; custom training only when neither fits, such as mixed inputs or your own model code.',
-  nearMiss: 'AutoML when the labels you need are general ones; a prebuilt API when the labels are your own and you have labeled examples; custom training only when neither fits, such as mixed inputs or your own model code.',
+  idea: 'Use a prebuilt API when the labels you need are general ones anyone would use (shoe, shirt, text in a photo). Use AutoML when the labels are your own (Market\'s own return reasons) and you have labeled examples. Write custom training only when neither fits, such as mixed inputs or your own model code.',
+  nearMiss: 'Use AutoML when the labels you need are general ones anyone would use (shoe, shirt, text in a photo). Use a prebuilt API when the labels are your own (Market\'s own return reasons) and you have labeled examples. Write custom training only when neither fits, such as mixed inputs or your own model code.',
+  nearMissWhy: 'A prebuilt API only knows the general labels Google trained it on and cannot learn yours. AutoML learns your own labels from your examples. This version swaps them.',
   runnerUp: 'The Vision API\'s label detection',
   facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37', 'A45', 'A46', 'A47', 'A48', 'A53', 'A54'],
   part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
@@ -703,8 +706,9 @@ const automlOrApi: Idea = {
 const ASK = 'Can I return opened earbuds?';
 const pickGemini: Idea = {
   id: 'pick-gemini',
-  idea: 'Pick the model for the task in Model Garden, prompt it first, and ground it on your own pages when the facts are yours and change. Tune it only for a task or style that prompting and grounding cannot reach.',
-  nearMiss: 'Pick the model for the task in Model Garden, prompt it first, and tune it on your own pages when the facts are yours and change. Ground it only for a task or style that prompting and tuning cannot reach.',
+  idea: 'Pick a model for the task in Model Garden, Google\'s catalog of models, and try a prompt first. When the facts are your own and they change (Market\'s help pages), ground the model on them, so it looks them up each time it answers. Tune it only for a task or style that prompting and grounding cannot reach.',
+  nearMiss: 'Pick a model for the task in Model Garden, Google\'s catalog of models, and try a prompt first. When the facts are your own and they change (Market\'s help pages), tune the model on them, so it learns them once and keeps them. Ground it only for a task or style that prompting and tuning cannot reach.',
+  nearMissWhy: 'Tuning fixes facts in place at one moment, so a changed help page goes stale until you tune again. Grounding reads the current pages every time it answers.',
   runnerUp: 'Supervised tuning of Gemini on 2,000 past chats',
   facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49', 'A57'],
   part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
@@ -891,8 +895,9 @@ const pickGemini: Idea = {
 
 const geminiCost: Idea = {
   id: 'gemini-cost',
-  idea: 'Gemini bills by the token. A long start that repeats goes in the cache; work nobody waits for goes in a batch; a steady, promised rate buys Provisioned Throughput; refusals at peak go to the global endpoint unless the data must stay in a region; a smaller model or shorter reply does the rest.',
-  nearMiss: 'Gemini bills by the token. A long start that repeats goes in a batch; work nobody waits for goes in the cache; a steady, promised rate buys Provisioned Throughput; refusals at peak go to the global endpoint unless the data must stay in a region; a smaller model or shorter reply does the rest.',
+  idea: 'Gemini bills by the token, a piece of text about 4 characters long. Put a long opening that repeats on every call in the cache; send work nobody waits for as a batch; buy Provisioned Throughput for a steady rate you must promise; send refusals at peak to the global endpoint unless the data must stay in one region. A smaller model or a shorter reply does the rest.',
+  nearMiss: 'Gemini bills by the token, a piece of text about 4 characters long. Put a long opening that repeats on every call in a batch; send work nobody waits for to the cache; buy Provisioned Throughput for a steady rate you must promise; send refusals at peak to the global endpoint unless the data must stay in one region. A smaller model or a shorter reply does the rest.',
+  nearMissWhy: 'The cache stores text that repeats, so later calls pay less for it; a batch runs work that can wait, at a lower price. This version swaps the two.',
   runnerUp: 'Send the questions as batch inference, at half price',
   facts: ['A28', 'A29', 'A30', 'A31', 'A32', 'A21', 'A38', 'A39', 'A40', 'A50', 'A55', 'A56'],
   part: 'Context caching on the assistant\'s 30,000 tokens of help pages',
@@ -900,7 +905,7 @@ const geminiCost: Idea = {
     setup: 'The assistant sends the same 30,000 tokens of help pages with every question, then the 40 token question itself. A token is about 4 characters, and Gemini bills each one. 6,000 questions a day come one at a time from shoppers waiting in the chat. Three levers change the bill. Context caching stores a long start that repeats, and reads from the cache are billed at a tenth of the price. Batch inference sends many requests as one job at half price, with answers back within hours, not seconds. Provisioned Throughput reserves a fixed rate of capacity for a fixed monthly fee.',
     ask: 'What cuts the cost of each answer?',
     nudge: 'Look at how much of each request is identical, and at whether the shopper is waiting.',
-    before: only([text('one request', [{ k: 'help pages', v: '30,000 tokens, the same every time' }, { k: 'question', v: '40 tokens' }, { k: 'reply', v: '180 tokens' }], 'A token is a small piece of text, about 4 characters, and the model bills for every one it reads and writes. Every question carries the same 30,000 tokens of help pages, then the shopper\'s 40 token question, and the reply is 180 tokens.'),
+    before: only([text('one request', [{ k: 'help pages', v: '30,000 tokens, the same every time' }, { k: 'question', v: '40 tokens' }, { k: 'reply', v: '180 tokens' }, { k: 'the same in every request', v: '30,000 of 30,220 tokens, 99%' }], 'A token is a small piece of text, about 4 characters, and the model bills for every one it reads and writes. Every question carries the same 30,000 tokens of help pages, then the shopper\'s 40 token question, and the reply is 180 tokens.'),
       tiles(tile('Cost per answer', '4.0 cents', 'bad', 'under 3 cents'), tile('First words after', '3.9 s'))]),
     options: [
       { id: 'cache', label: 'Context caching for the 30,000 tokens of help pages',

@@ -138,10 +138,15 @@ export function Nudge({ text, hidden }: { text?: string; hidden?: boolean }) {
 
 // ---------- Incident: recall, auto graded, with a sure / not sure tap before the reveal ----------
 
-export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string; onDone: (correct: boolean, conf: Confidence) => void }) {
+export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
+  v: IncidentVariant; why: string; /** Shown in place of why once answered, e.g. which level the idea came from. */ after?: string;
+  /** A pick already committed, from the save: it opens answered and locked. */ saved?: { pick: string; conf: Confidence } | null;
+  /** Called once the pick is committed, so it can be saved before Continue. */ onCommit?: (pick: string, conf: Confidence) => void;
+  onDone: (correct: boolean, conf: Confidence) => void;
+}) {
   const { announce } = useMotion();
-  const [pick, setPick] = useState<string | null>(null);
-  const [conf, setConf] = useState<Confidence | null>(null);
+  const [pick, setPick] = useState<string | null>(saved?.pick ?? null);
+  const [conf, setConf] = useState<Confidence | null>(saved?.conf ?? null);
   const t0 = useRef(Date.now());
   const [took, setTook] = useState(0);
   const committed = conf !== null;
@@ -160,8 +165,9 @@ export function IncidentBeat({ v, why, after, onDone }: { v: IncidentVariant; wh
   const [showRight, setShowRight] = useState(false);
 
   const commit = (c: Confidence) => {
-    if (!ready) return;
+    if (!ready || committed) return;
     setConf(c);
+    onCommit?.(pick!, c);
     setTook(Date.now() - t0.current);
     announce(isRight(v, ids) ? `Resolved. ${said}` : `Not this one. ${said} The fix is: ${fixLabel}.`);
   };

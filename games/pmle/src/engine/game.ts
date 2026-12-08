@@ -58,6 +58,12 @@ export interface LevelProgress {
   /** The player's own line on the Done step. */
   said?: string;
   compared?: boolean;
+  /** The incident pick that opened the level, once committed, with how sure the player was. It stays locked. */
+  incidentPick?: string;
+  incidentConf?: 'sure' | 'unsure';
+  /** The line picked in the idea check on the Done step (-1: none of these), and its result. It stays locked. */
+  matchPick?: number;
+  match?: 'yes' | 'no';
 }
 
 export interface GameState {

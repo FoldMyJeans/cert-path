@@ -196,10 +196,11 @@ export interface Idea {
   id: string;
   /** One line: the idea itself. */
   idea: string;
-  /** One line on the same topic that sounds right but is wrong in one way a learner might believe. The idea check uses it as a decoy. */
+  /** The idea with a few words changed so it sounds right but is wrong in one way a learner might believe. Never offered
+   * as a choice at first meeting: the Done step shows it after the idea check, with the changed words marked. */
   nearMiss: string;
-  /** A second near miss on the same topic, for an early level that has too few ideas met to borrow a near one. */
-  nearMissAlt?: string;
+  /** One plain line on why the near miss is wrong. */
+  nearMissWhy: string;
   runnerUp: string;
   facts: string[];
   /** The part added to Tycho's systems when the level is done. */

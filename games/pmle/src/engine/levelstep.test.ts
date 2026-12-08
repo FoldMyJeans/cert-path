@@ -18,6 +18,13 @@ describe('saving inside a level', () => {
     expect(levelStep(importSave(exportSave(s))!, 'lowcode-1')).toEqual(step);
   });
 
+  it('keeps a committed incident pick, so it comes back answered and locked', () => {
+    const p: LevelProgress = { ...step, beat: 'incident', incident: true, incidentPick: 'b', incidentConf: 'sure' };
+    expect(levelStep(parseSave(JSON.stringify(saveLevelStep(fresh(), p)))!, 'lowcode-1')).toEqual(p);
+    const half = parseSave(JSON.stringify(saveLevelStep(fresh(), { ...p, incidentConf: undefined })))!;
+    expect(half.inLevel?.incidentPick).toBeUndefined();
+  });
+
   it('loads an old save that has no level in progress', () => {
     const old = fresh() as Partial<ReturnType<typeof fresh>>;
     delete old.inLevel;

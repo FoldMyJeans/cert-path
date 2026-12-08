@@ -58,6 +58,8 @@ function repairStep(x: unknown): LevelProgress | null {
   if (Array.isArray(x.clueScore) && x.clueScore.length === 2 && x.clueScore.every(n => typeof n === 'number')) out.clueScore = [x.clueScore[0], x.clueScore[1]];
   if (str(x.said)) out.said = x.said.slice(0, 2000);
   if (typeof x.compared === 'boolean') out.compared = x.compared;
+  if (str(x.incidentPick) && (x.incidentConf === 'sure' || x.incidentConf === 'unsure')) { out.incidentPick = x.incidentPick; out.incidentConf = x.incidentConf; }
+  if (Number.isInteger(x.matchPick) && (x.matchPick as number) >= -1 && (x.match === 'yes' || x.match === 'no')) { out.matchPick = x.matchPick as number; out.match = x.match; }
   return out;
 }
 
