@@ -3,6 +3,8 @@ export const termsTrain: Record<string, [string, string]> = {
   'L2': ['A kind of regularization: a penalty on large weights, so no single input can carry the answer alone.', 'train-2'],
   'hidden units': ['The small calculators inside each layer of a neural network, each one weighing its inputs. More units means more room to memorize.', 'train-2'],
   'boosted trees': ['Many small decision trees, each fixing the last one\'s mistakes. Strong on rows and columns.', 'data-6'],
+  'decision trees': ['Models that ask one yes or no question about a column at each step, such as is the order over $50, and give the answer at the end of the path.', 'data-6'],
+  'decision tree': ['A model that asks one yes or no question about a column at each step and gives the answer at the end of the path.', 'data-6'],
   'deep network': ['A model of many layers of simple units. It learns its own features from images, text or very wide data.', 'train-1'],
   'DNN': ['Deep neural network: a deep network.', 'train-1'],
   'large language model': ['A huge network trained on text that reads and writes language from a prompt. Gemini is one.', 'train-1'],

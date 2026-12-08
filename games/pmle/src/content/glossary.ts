@@ -39,3 +39,8 @@ export function define(word: string): string | undefined {
   const k = keys.find(x => x.toLowerCase() === word.toLowerCase());
   return k ? glossary[k] : undefined;
 }
+/** Where a word in any case is first named, or undefined when it is no term. */
+export function namedFor(word: string): string | undefined {
+  const k = keys.find(x => x.toLowerCase() === word.toLowerCase());
+  return k ? namedAt[k] : undefined;
+}

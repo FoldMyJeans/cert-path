@@ -122,7 +122,7 @@ const batchOnline: Idea = {
         { id: 'bqml', label: 'ML.PREDICT in a query scheduled every hour', consequence: 'Scores arrive up to an hour late, and each run scans the growing table again.', sim: only([bill('Score after the scan', 'up to 60 minutes', 'bad', '1 minute')]) },
       ],
       correct: 'stream', why: 'Events that stream in, with no caller waiting on each one, fit a streaming pipeline: Dataflow reads Pub/Sub, runs the model inside the pipeline with RunInference, and writes each score out within seconds.' },
-    { id: 'online-x-care', exam: true, from: 'cost', report: 'Tycho Care\'s refill reminder model is a PyTorch network trained on four GPUs; its saved file sits in Cloud Storage. Every Sunday night about 2 million refill records land as files in Cloud Storage, and the model must score each one so reminder texts can go out when clinics open on Monday. Oskar caps the serving bill at $300 a month. The engineers who run it already use Agent Platform for training, and Care\'s operations rule is below.',
+    { id: 'online-x-care', exam: true, from: 'cost', report: 'Tycho Care\'s refill reminder model is a PyTorch network trained on four GPUs; its saved file sits in Cloud Storage. Every Sunday night about 2 million refill records land as files in Cloud Storage, and the model must score each one so reminder texts can go out when clinics open on Monday. Oskar caps the serving bill at $300 a month. The engineers who run it already use Agent Platform for training, and Care\'s operations rule is shown here.',
       ask: 'What should you do?',
       before: only([tiles(tile('Records a week', '2,000,000'), tile('Input', 'files in Cloud Storage'), tile('Texts sent', 'Monday, 8:00'), tile('Serving budget', '$300 a month')), text('Care operations rule 3', [{ v: 'No serving code or images of our own: models run on managed Google serving.' }])]),
       options: [
@@ -195,7 +195,7 @@ const containers: Idea = {
         { id: 'bqml', label: 'Convert it to ONNX, import it into BigQuery ML, and call ML.PREDICT', consequence: 'BigQuery ML imports TensorFlow, TensorFlow Lite, ONNX and XGBoost models, so the import works. But each query takes about 2 seconds while the player waits on the menu.', sim: only([bill('Menu wait per query', '2 seconds', 'bad')]) },
       ],
       correct: 'custom', why: 'No prebuilt container exists for LightGBM, so a custom container brings the framework and a server that answers the health and predict routes.' },
-    { id: 'box-torch', from: 'speed', report: 'Freight\'s parcel photo model is PyTorch 2.4. Drivers get the live check Friday, I told them. The request and reply the drivers\' app uses are below.',
+    { id: 'box-torch', from: 'speed', report: 'Freight\'s parcel photo model is PyTorch 2.4. Drivers get the live check Friday, I told them. The request and reply the drivers\' app uses are shown here.',
       ask: 'What serves the PyTorch model?',
       before: only([text('model', [{ k: 'framework', v: 'PyTorch 2.4' }, { k: 'request', v: 'one photo, as the model reads it' }, { k: 'reply', v: 'one damage score, as the model writes it' }, { k: 'container', v: 'not chosen', tone: 'warn' }])]),
       options: [
@@ -363,7 +363,7 @@ const registry: Idea = {
         { id: 'wait', label: 'Wait for the audit to end, then move both aliases to v8 together', consequence: 'The audit is safe, and dispatch plans on v7 until month end, one weaker hourly run after another. Today fails.', sim: only([bill('Dispatch on v8', 'at month end', 'bad', 'today')]) },
       ],
       correct: 'default', why: 'A batch job that names the model with no version runs whatever carries the default alias, and each alias moves between versions on its own. Moving default moves dispatch\'s next job and leaves champion, and the frozen analyst jobs, where they are. Moving both breaks the audit, waiting for the audit misses today, and a separate model breaks the history.' },
-    { id: 'reg-x-bank', exam: true, from: 'risk', report: 'Tycho Bank\'s money laundering model is a BigQuery ML model that analysts retrain each month with CREATE MODEL. The platform team wants every model in Model Registry, with versions and evaluations side by side, so the model risk team can approve releases in one place. The bank\'s data policy, quoted below, applies to this model. The analysts write only SQL, and the model scores about 9 million transfers a month.',
+    { id: 'reg-x-bank', exam: true, from: 'risk', report: 'Tycho Bank\'s money laundering model is a BigQuery ML model that analysts retrain each month with CREATE MODEL. The platform team wants every model in Model Registry, with versions and evaluations side by side, so the model risk team can approve releases in one place. The bank\'s data policy, quoted here, applies to this model. The analysts write only SQL, and the model scores about 9 million transfers a month.',
       ask: 'Which approach meets these requirements?',
       before: only([text('Data policy 7.1', [{ v: 'Models trained on transfer data may not be exported out of BigQuery or copied to Cloud Storage.' }]), tiles(tile('Model', 'BigQuery ML'), tile('Retrained', 'monthly, in SQL'))]),
       options: [
@@ -466,7 +466,7 @@ const rollout: Idea = {
         { id: 'shadow', label: 'Shadow picker-2', consequence: 'No player plays its levels, so minutes played cannot be measured.', sim: only([bill('Minutes measured', '0', 'bad')]) },
       ],
       correct: 'ab', why: 'A canary limits harm on big traffic. With 200 players a day, 5 percent measures nothing. A level picker hurts nobody, so an even split gets an answer.' },
-    { id: 'roll-x-freight', exam: true, from: 'risk', report: 'Tycho Freight\'s delivery time model v9 beat v8 on the same held back parcels. Dispatch sends about 2 million requests a day to one endpoint. The operations lead\'s release rule, quoted below, applies to every new version. Tobi wants v9 deciding real deliveries this week, before the holiday rush starts. Both versions read the same features, and v9 is the same size as v8, so the replicas do not change.',
+    { id: 'roll-x-freight', exam: true, from: 'risk', report: 'Tycho Freight\'s delivery time model v9 beat v8 on the same held back parcels. Dispatch sends about 2 million requests a day to one endpoint. The operations lead\'s release rule, quoted here, applies to every new version. Tobi wants v9 deciding real deliveries this week, before the holiday rush starts. Both versions read the same features, and v9 is the same size as v8, so the replicas do not change.',
       ask: 'What should you do?',
       before: only([text('Release rule, operations', [{ v: 'A new version reaches at most 2 in 100 requests until it has run a full day, and a bad one is back off within minutes.' }]), table('same held back parcels', ['version', 'error'], [['v8', '41 min'], ['v9', '33 min']], { rowTones: [null, 'good'] })]),
       options: [
@@ -668,7 +668,7 @@ const endpointScale: Idea = {
         { id: 'maxreplicas', label: 'Raise max replicas to 40', consequence: 'More room at noon. At 6:02 there are still none awake.', sim: only([bill('Unscored at 6:02', '312', 'bad')]) },
       ],
       correct: 'minreplicas', why: 'With zero replicas, requests get 429 while one starts. A minimum above zero is the price of a fast first answer.' },
-    { id: 'scale-dev', from: 'cost', report: 'Care\'s research endpoint takes 30 test calls on Tuesdays, from the notebook shown below. Two replicas run all week: $410 a month for 30 calls.',
+    { id: 'scale-dev', from: 'cost', report: 'Care\'s research endpoint takes 30 test calls on Tuesdays, from the notebook shown here. Two replicas run all week: $410 a month for 30 calls.',
       ask: 'What do you set?',
       before: only([tiles(tile('Calls a week', '30'), tile('Replicas, always', '2'), tile('Bill', '$410 a month', 'bad')), text('research notebook', [{ v: 'for row in tuesday_rows: call_with_retry(endpoint, row, give_up_after="5 minutes")' }])]),
       options: [
@@ -805,7 +805,7 @@ const serveHardware: Idea = {
     why: 'Quantization keeps the model and shrinks its numbers: a small, measured loss for a big cut in size and time, on hardware already paid for. GPUs also meet 100 ms, at four times the bill. Distillation trains a new model, for when the first is far too big.',
   },
   incidents: [
-    { id: 'hw-cpu', from: 'cost', report: 'The fraud trees serve on GPU replicas. Oskar wants the $1,900 a month GPU line gone without slowing checkout. Last week\'s load test is below.',
+    { id: 'hw-cpu', from: 'cost', report: 'The fraud trees serve on GPU replicas. Oskar wants the $1,900 a month GPU line gone without slowing checkout. Last week\'s load test is shown here.',
       ask: 'What should the trees run on?',
       before: only([table('load test, the same trees, payday noon', ['replicas', 'busy', 'p95'], [['GPU', '4%', '22 ms'], ['CPU', '41%', '22 ms']])]),
       options: [

@@ -251,3 +251,14 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - A clue with a second owner names both owners and both worries.
 - The final review serves 8 a shift as well; the shift over screen says how many ideas wait for the next shift.
 - Dashed chart lines draw dashed again, so series differ by line style as well as color.
+
+## Loop 26
+- Fable round 12 F2, F4 and F5.
+- The launch on a phone keeps the X beside the title; the chart of every design opens scrolled to the ringed design; a lone metric tile spans its row (tiles wrap as flex items).
+- "Launch again" only after a launch in this visit; "First month bill" without a dash.
+- Every numeric tile target says its direction: at least, at most, by a time, all of a count, or none. A test counts what is left vague (under 8) and checks the direction agrees with the tile's color; it found one Market tile green under its target (now 0.71).
+- Chart labels in a wide level stage are drawn at 8 units, so they render near the size of the text around them.
+- In reduced motion a lane link's arrowhead sits just above the node it feeds, not in the gap between two side by side nodes.
+- Reports say a table is "shown here", not "below", since it sits above or beside the text; the practice review still drops those sentences.
+- Idea check decoys prefer ideas already met and push last any that name a term a later level teaches.
+- decision tree(s), quantize and quantized are tappable terms. The tour's two 12 km parcels sit in different rows.

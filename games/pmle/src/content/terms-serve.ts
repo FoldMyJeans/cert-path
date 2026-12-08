@@ -24,6 +24,8 @@ export const termsServe: Record<string, [string, string]> = {
   'p95': ['The time 95 of every 100 answers beat: the slowest 1 in 20 take longer. p50 is the typical answer.', 'serve-6'],
   'Private Service Connect': ['An endpoint on an internal address inside your own network, so traffic never crosses the internet.', 'serve-6'],
   'quantization': ['Storing a model\'s numbers with fewer bits, like 8 instead of 32: smaller and faster, a little less exact.', 'serve-7'],
+  'quantize': ['To apply quantization: store the numbers of a model with fewer bits so it is smaller and faster.', 'serve-7'],
+  'quantized': ['Stored with fewer bits through quantization: smaller and faster, a little less exact.', 'serve-7'],
   'distillation': ['Training a small student model to copy a big teacher model\'s answers.', 'serve-7'],
   'edge': ['Running the model on the device itself, such as a phone or scanner, with no network needed.', 'serve-7'],
   'Docker': ['A tool that packs code and everything it needs into a container that runs the same anywhere.', 'serve-2'],

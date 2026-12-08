@@ -60,9 +60,18 @@ function Chart({ spec, mine, reveal }: { spec: LaunchSpec; mine: Picks; reveal: 
       <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T - 4} y2={H - B} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
       {/* The budget label sits above the lanes, clear of every dot. */}
       <text x={x(spec.budget)} y={T - 10} textAnchor={x(spec.budget) > W - 90 ? 'end' : 'middle'} fontSize={12} fontWeight={700} fill="#334155">Oskar's budget {usd(spec.budget)}</text>
-      {me && <circle cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
+      {me && <circle data-mine="true" cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
     </svg>
   );
+}
+
+/** On a phone the chart scrolls sideways: when it opens, bring the ringed design to the middle, not $0. */
+function ringInView(d: HTMLDetailsElement) {
+  if (!d.open) return;
+  const box = d.querySelector<HTMLElement>('.chartscroll'); const ring = d.querySelector('[data-mine]');
+  if (!box || !ring || box.scrollWidth <= box.clientWidth) return;
+  const r = ring.getBoundingClientRect(), b = box.getBoundingClientRect();
+  box.scrollLeft += r.left + r.width / 2 - (b.left + b.width / 2);
 }
 
 export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit, onDirty }: {
@@ -165,11 +174,12 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div className="row" style={{ gap: 8 }}>
+        {/* The X stays beside the title on a phone: the title block shrinks and wraps instead. */}
+        <div className="row" style={{ gap: 8, flexWrap: 'nowrap', flex: '1 1 260px', minWidth: 0 }}>
           <button type="button" className="iconbtn" aria-label="Leave the launch" onClick={onLeave}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div className="small" style={{ fontWeight: 650 }}>{unit.title} · {change ? 'Change order' : 'Launch'}</div>
             <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Build the whole system, from blank'}</h1>
           </div>
@@ -255,7 +265,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <button type="button" className={result.passed === result.total && !(onEnding && !waiting.length) ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
               </div>
               {/* On a phone the chart folds away, so the parts to change stay near the result. */}
-              <details className="designs" open={wideScreen()}>
+              <details className="designs" open={wideScreen()} onToggle={e => ringInView(e.currentTarget)}>
               <summary className="kicker">Every design that could be built, by {spec.oneOff ? 'first month bill' : 'monthly bill'}</summary>
               <p className="small swipehint">Swipe the chart sideways: designs over the budget sit to the right.</p>
               <div className="chartscroll"><Chart spec={spec} mine={picks} reveal={record.par || !!result?.par} /></div>
@@ -293,8 +303,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               </div>
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First-month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
-              <button type="button" className={result ? 'btn btn-quiet' : 'btn btn-primary'} ref={launchRef} disabled={!ready} onClick={go}>{record.tries ? 'Launch again' : 'Launch'}</button>
+              <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
+              <button type="button" className={result ? 'btn btn-quiet' : 'btn btn-primary'} ref={launchRef} disabled={!ready} onClick={go}>{prev || result ? 'Launch again' : 'Launch'}</button>
             </div>
           </div>
 

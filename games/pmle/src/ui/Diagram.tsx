@@ -243,6 +243,8 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: Di
           const len = Math.hypot(x2 - x1, y2 - y1) + 20;
           const dur = Math.min(4, Math.max(1.2, len / 120)) / (rush ? 2 : 1);
           const mx = lane !== null && vertical ? lane : (x1 + x2) / 2, my = lane !== null && !vertical ? lane : (y1 + y2) / 2;
+          // A link in a lane runs through a narrow gap between nodes, so its arrowhead sits just before the node it feeds.
+          const ax = lane !== null ? (vertical ? x2 : x2 - 12) : mx, ay = lane !== null ? (vertical ? y2 - 12 : y2) : my;
           return (
             <g key={`${e.from}-${e.to}`} className={built.has(e.to) || built.has(e.from) ? 'edge build' : 'edge'}>
               <path id={id} className="line" pathLength={idle ? undefined : 100} d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />
@@ -254,7 +256,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: Di
                 </circle>
               ))}</g>}
               {reduced && flow > 0 && !back && (
-                <path d={vertical ? `M${mx - 7} ${my - 5} L${mx} ${my + 4} L${mx + 7} ${my - 5}` : `M${mx - 5} ${my - 7} L${mx + 4} ${my} L${mx - 5} ${my + 7}`} fill="none" stroke="#16181D" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+                <path d={vertical ? `M${ax - 7} ${ay - 5} L${ax} ${ay + 4} L${ax + 7} ${ay - 5}` : `M${ax - 5} ${ay - 7} L${ax + 4} ${ay} L${ax - 5} ${ay + 7}`} fill="none" stroke="#16181D" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
               )}
               {e.label && (
                 <g transform={`translate(${back ? (a.x + b.x + NW) / 2 : vertical ? mx + e.label.length * 4.4 + 20 : mx} ${back ? Math.max(a.y, b.y) + NH + 30 : vertical ? my : Math.max(a.y, b.y) + NH + 22})`}>

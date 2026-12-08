@@ -101,6 +101,29 @@ function fmt(v: number): string {
   return String(Number(v.toPrecision(2)));
 }
 
+const unitOf = (s: string) => { const m = s.replace(/,/g, '').match(/\d+(?:\.\d+)?\s*([a-zA-Z%]*)/); return m ? m[1] : ''; };
+const num = (s: string) => { const m = s.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : null; };
+const directed = /(or more|or less|or fewer|or under|or over|at least|at most|under|over|below|above|within|no more|up to|by |before|after|from|was|to |as |limit|budget|par)/i;
+/**
+ * A target that is only a number does not say which way is good. The label says it for the common metrics; otherwise
+ * the tile's own tone and value do: a good tile above its target, or a bad one under it, means more is better.
+ * A clock time reads "by"; a zero reads "none"; a full count such as 2 of 2 reads "all".
+ */
+export function targetText(t: TilesArt['tiles'][number]): string | undefined {
+  const tg = t.target;
+  if (!tg || !/^[\d$]/.test(tg) || directed.test(tg)) return tg;
+  if (/^0(\s|$)/.test(tg)) return 'target: none';
+  if (/^\d{1,2}(:\d\d)?\s*(am|pm)?$/i.test(tg) && /:|am|pm/i.test(tg)) return `by ${tg}`;
+  const all = tg.match(/^(\d+) of (\d+)$/);
+  if (all && all[1] === all[2]) return `all ${all[2]}`;
+  const unit = unitOf(tg);
+  if (/^(h|min|minutes?|s|ms|days?|GB)$/.test(unit) || /bill|cost|input|drift|skew|latency|p95|false|leak|through|error|wait|off style|memory|copies|conversions|replicas|places/i.test(t.label)) return `at most ${tg}`;
+  if (/recall|caught|precision|accuracy|auc|held back|passed|runs|busy|lowest|fields|apps|useful/i.test(t.label)) return `at least ${tg}`;
+  const v = num(t.value), n = num(tg);
+  if (v !== null && n !== null && v !== n && unitOf(t.value) === unit && (t.tone === 'good' || t.tone === 'bad')) return `${(t.tone === 'good') === (v > n) ? 'at least' : 'at most'} ${tg}`;
+  return `target ${tg}`;
+}
+
 function Tiles({ a }: { a: TilesArt }) {
   return (
     <div className="art art-tiles" role="list">
@@ -108,7 +131,7 @@ function Tiles({ a }: { a: TilesArt }) {
         <div key={i} className="tile" role="listitem" data-tone={t.tone}>
           <span className="tile-label">{t.label}</span>
           <span className="tile-value">{t.value}</span>
-          {t.target && <span className="tile-target">{t.target}</span>}
+          {t.target && <span className="tile-target">{targetText(t)}</span>}
           {t.tone && t.tone !== 'idle' && <span className="sr">{t.tone === 'good' ? 'on target' : t.tone === 'bad' ? 'off target' : 'near the limit'}</span>}
         </div>
       ))}

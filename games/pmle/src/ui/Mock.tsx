@@ -14,10 +14,10 @@ const mmss = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
-/** The review shows no tables or curves, so a sentence that points at them ("its curves are below") is left out. */
-// The review shows no artefacts, so a sentence that points at them ("the log is below", "the rule below") goes;
+/** The review shows no tables or curves, so a sentence that points at them ("its curves are shown here") is left out. */
+// The review shows no artefacts, so a sentence that points at them ("the log is shown here", "the rule below") goes;
 // "drops below 0.82" stays.
-const pointsBelow = /\b(?:are|is|sit|sits|shown|listed|quoted|follow|follows|rule|note|table|log|chart|curves?|results|statement|query|output|columns|config|card|trace|sample|numbers|plan|message|data|run|runs|files?)\s+below\b|\bbelow\s+(?:are|is)\b|\bbelow[.:]?$/i;
+const pointsBelow = /\b(?:are|is|sit|sits|shown|listed|quoted|follow|follows|rule|note|table|log|chart|curves?|results|statement|query|output|columns|config|card|trace|sample|numbers|plan|message|data|run|runs|files?)\s+below\b|\bbelow\s+(?:are|is)\b|\bbelow[.:]?$|\b(?:shown|quoted) here\b/i;
 const withoutBelow = (text: string) => text.split(/(?<=[.!?])\s+/).filter(x => !pointsBelow.test(x.trim())).join(' ');
 const mins = (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
 

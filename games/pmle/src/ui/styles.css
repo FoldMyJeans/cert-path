@@ -310,7 +310,8 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .trace { stroke-dasharray: 100; animation: trace var(--t-focal) var(--ease-draw) both; }
 polyline.trace[stroke-dasharray='5 4'] { stroke-dasharray: 5 4; animation: fade var(--t-base) both; }
 @keyframes trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.art-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; padding: 8px; }
+.art-tiles { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+.art-tiles > .tile { flex: 1 1 110px; min-width: 0; }
 .tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--page); border: 1px solid var(--line); }
 .tile-label { font-size: 13px; font-weight: 650; color: var(--muted); }
 .tile-value { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -412,7 +413,9 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
   .play .stage .art table { font-size: 16px; }
   .play .stage .art-table th, .play .stage .art-table td { padding: 10px 14px; }
   .play .stage .art svg { max-width: 640px; }
-  .play .stage .art-tiles { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  /* The chart grows to twice its drawn size here, so its labels shrink to stay near the size of the text around them. */
+  .play .stage .art svg text { font-size: 8px; }
+  .play .stage .art-tiles > .tile { flex-basis: 160px; }
 }
 .slider { width: 100%; min-height: 44px; accent-color: var(--blue); cursor: pointer; }
 .toastnote { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; margin: 0; max-width: min(92vw, 480px); padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 650; box-shadow: 0 8px 24px rgba(22, 24, 29, 0.25); animation: rise var(--t-base) var(--ease-out) both; }
