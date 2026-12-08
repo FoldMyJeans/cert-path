@@ -29,6 +29,9 @@ function ArtCard({ a }: { a: Artefact }) {
   }
 }
 
+/** A long joined name (MultiWorkerMirroredStrategy) may break only where its words join, never mid word. */
+const soft = (v: string) => (/[a-z][A-Z]/.test(v) ? v.split(/(?<=[a-z])(?=[A-Z])/).flatMap((p, i) => (i ? [<wbr key={i} />, p] : [p])) : v);
+
 function Table({ a }: { a: TableArt }) {
   // A table wider than its box (a phone) shows each row as label and value pairs, so nothing scrolls or breaks mid word.
   // Its natural width is measured while it is a table and kept, so stacking never flips it back and forth.
@@ -56,7 +59,7 @@ function Table({ a }: { a: TableArt }) {
   return (
     <figure className="art art-table">
       <figcaption className="art-title">{a.title}</figcaption>
-      <div className="tscroll" ref={box} tabIndex={stacked ? undefined : 0} role="region" aria-label={a.title}>
+      <div className="tscroll" ref={box} role="region" aria-label={a.title}>
         <table className={stacked ? 'stacked' : undefined} role="table">
           <thead role="rowgroup">
             <tr role="row">{a.cols.map((c, i) => <th key={i} scope="col" role="columnheader" data-label={i === a.label || undefined}>{c}{i === a.label && !/label/i.test(c) && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
@@ -66,7 +69,7 @@ function Table({ a }: { a: TableArt }) {
               <tr key={ri} role="row" data-tone={a.rowTones?.[ri] ?? undefined}>
                 {r.map((v, ci) => {
                   const t = a.cellTones?.[`${ri},${ci}`];
-                  return <td key={ci} role="cell" data-th={head(a.cols[ci], ci)} data-label={ci === a.label || undefined} data-pred={ci === a.pred || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : v}</td>;
+                  return <td key={ci} role="cell" data-th={head(a.cols[ci], ci)} data-label={ci === a.label || undefined} data-pred={ci === a.pred || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : soft(v)}</td>;
                 })}
               </tr>
             ))}

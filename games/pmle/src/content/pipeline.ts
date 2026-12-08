@@ -28,7 +28,7 @@ const orchestrate: Idea = {
   idea: 'When the whole job is ML steps and you need to know what made each model, run them as Agent Platform Pipelines, which records every input and output. Airflow is for an ML step inside a wider data schedule; Ray is for scaling Python code.',
   nearMiss: 'When the whole job is ML steps and you need to know what made each model, run them as a DAG on Airflow, which records every input and output. Agent Platform Pipelines is for an ML step inside a wider data schedule; Ray is for scaling Python code.',
   runnerUp: 'A DAG on Managed Service for Apache Airflow',
-  facts: ['E1', 'E2', 'E3', 'E4', 'E5', 'E28', 'E29'],
+  facts: ['E1', 'E2', 'E3', 'E4', 'E5', 'E28', 'E29', 'E30'],
   part: 'The returns pipeline on Agent Platform Pipelines: pull, train, evaluate, score',
   attempt: {
     setup: 'In week 1 Mirae built the returns model by hand: a query to pull orders, CREATE MODEL with TRANSFORM, ML.EVALUATE, then a scheduled query that scores new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the four steps to run again each week on Agent Platform (formerly Vertex AI), in order, and to say later which orders and settings made each model.',

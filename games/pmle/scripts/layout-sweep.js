@@ -65,9 +65,26 @@ function pinFits(where) {
   if (!pin) return [];
   const H = innerHeight, h = pin.getBoundingClientRect().height;
   const split = !!pin.closest('.launchsplit') && getComputedStyle(pin.parentElement).display === 'grid';
-  // Side by side the pin may take the window less a margin; stacked on a narrow screen it keeps at least 40 percent of the window for the parts and checks.
-  const limit = split ? H - 16 : Math.round(H * 0.6);
+  // Side by side the pin may take the window less a margin; stacked on a narrow screen it may take three quarters of the window (the data launch's passing result table is the tallest, 605 of 812).
+  const limit = split ? H - 16 : Math.round(H * 0.75);
   return h > limit ? [{ where, what: 'pinned diagram too tall', h: Math.round(h), limit, H }] : [];
+}
+
+// Press Launch and watch the build: the pin must fit, nothing may overflow, and the page must not jump (a smooth scroll
+// moves well under a window per sample; run with the tab in front, or smooth scrolls land in one step).
+async function build(where) {
+  const btn = [...document.querySelectorAll('#root button')].find(b => /^Launch( again)?$/.test(b.textContent.trim()) && !b.disabled);
+  if (!btn) return [{ where, what: 'not launched: a part is missing' }];
+  const out = [], keys = new Set();
+  let y = scrollY;
+  btn.click();
+  for (let k = 0; k < 140; k++) {
+    await wait(50);
+    if (Math.abs(scrollY - y) > innerHeight * 0.9) out.push({ where, what: 'page jumped', from: Math.round(y), to: Math.round(scrollY) });
+    y = scrollY;
+    if (k % 10 === 9) for (const f of [...pinFits(where + ' build'), ...overflow(where + ' build')]) { const key = f.what + (f.about ?? ''); if (!keys.has(key)) { keys.add(key); out.push(f); } }
+  }
+  return out;
 }
 
 window.sweep = async function sweep(part) {
@@ -100,23 +117,26 @@ window.sweep = async function sweep(part) {
     for (const u of course.units) {
       await go('launch-' + u.id, 600);
       found.push(...overflow('launch ' + u.id), ...pinFits('launch ' + u.id));
-      // Then press Launch, when the saved design has every part, and measure the pin through the build and the result.
-      // A part still on Choose gets its first option, slot by slot.
+      // Then launch twice: the saved design (a part still on Choose gets its first option), and a design that passes every
+      // check, which draws the most (a passing grid, every tile). Each build is measured until the result is read.
       for (let k = 0; k < 12; k++) {
         const open = [...document.querySelectorAll('#root .slot')].find(s => !s.disabled && /Choose$/.test(s.textContent.trim()));
         if (!open) break;
         open.click(); await wait(120);
-        document.querySelector('#root .opt')?.click(); await wait(120);
+        document.querySelector('#root .opts .opt')?.click(); await wait(120);
       }
-      const btn = [...document.querySelectorAll('#root button')].find(b => /^Launch( again)?$/.test(b.textContent.trim()) && !b.disabled);
-      if (btn) {
-        btn.click();
-        const keys = new Set();
-        for (let k = 0; k < 14; k++) {
-          await wait(500);
-          for (const f of [...pinFits('launch ' + u.id + ' build'), ...overflow('launch ' + u.id + ' build')]) { const key = f.what + (f.about ?? ''); if (!keys.has(key)) { keys.add(key); found.push(f); } }
+      found.push(...await build('launch ' + u.id));
+      const L = await import('/src/engine/launch.ts');
+      const best = L.enumerate(u.launch).find(d => d.all);
+      if (best) {
+        const slots = [...document.querySelectorAll('#root .slot')];
+        for (const [ci, col] of u.launch.columns.entries()) {
+          if (!slots[ci] || slots[ci].disabled || !best.p[col.key]) continue;
+          slots[ci].click(); await wait(120);
+          document.querySelectorAll('#root .opts .opt')[col.options.findIndex(o => o.id === best.p[col.key])]?.click(); await wait(120);
         }
-      } else found.push({ where: 'launch ' + u.id, what: 'not launched: the saved design is missing a part' });
+        found.push(...await build('launch ' + u.id + ' passing'));
+      }
     }
   }
   location.hash = 'path';

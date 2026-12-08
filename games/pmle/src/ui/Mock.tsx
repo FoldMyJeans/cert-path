@@ -150,8 +150,8 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
           </ul>
           {last && <p className="small" style={{ margin: 0 }}>Last time: {last.right} of {last.total} right, in {mins(last.minutes)}.</p>}
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={() => start()}>Start the check, {paper.length} questions</button>
-            {full.length > paper.length && <button type="button" className="btn btn-quiet" onClick={() => start(full)}>Exam pace: {full.length} questions, {full.length * MOCK_PACE_MIN} minutes</button>}
+            <button type="button" className="btn btn-primary" style={{ flex: '1 1 240px' }} onClick={() => start()}>Start the check, {paper.length} questions</button>
+            {full.length > paper.length && <button type="button" className="btn btn-quiet" style={{ flex: '1 1 240px' }} onClick={() => start(full)}>Exam pace: {full.length} questions, {full.length * MOCK_PACE_MIN} minutes</button>}
           </div>
           {full.length > paper.length && full.length < MOCK_FULL && <p className="small" style={{ margin: 0 }}>The full length check grows to {MOCK_FULL} questions, the size of the exam, as you learn more ideas.</p>}
         </div>

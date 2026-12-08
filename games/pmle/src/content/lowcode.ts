@@ -42,7 +42,7 @@ const modelType: Idea = {
   attempt: {
     setup: 'Market\'s orders table in BigQuery holds two years of orders: price, size, category, the shopper\'s past returns, and a column that says if the order came back. The warehouse wants each new order marked before it is packed. BigQuery ML trains a model inside BigQuery with one SQL statement, CREATE MODEL, and that statement names the kind of model.',
     ask: 'Which kind of model answers Market\'s question?',
-    before: only([table('Market orders, two years', ORDER_COLS, [['88190', '$64', 'M', 'shoes', 0, 'no'], ['88191', '$129', 'S', 'dresses', 3, 'yes'], ['88192', '$18', 'L', 'socks', 1, 'no'], ['88213', '$89', 'M', 'jackets', 2, '?']], { label: 5 })], 'One new order, and a column the warehouse wants filled.'),
+    before: only([table('Market orders, two years', ORDER_COLS, [['88190', '$64', 'M', 'shoes', 0, 'no'], ['88191', '$129', 'S', 'dresses', 3, 'yes'], ['88192', '$18', 'L', 'socks', 1, 'no'], ['88213', '$89', 'M', 'jackets', 2, '?']], { label: 5 })], 'One new order, and the one field the warehouse wants filled.'),
     options: [
       { id: 'classify', label: 'Mark each order as will return or not: classification, by logistic regression',
         consequence: 'It learns yes or no from two years of orders. Each new order gets a chance of coming back: order 88213 reads 0.41. The warehouse can sort its morning by it.',

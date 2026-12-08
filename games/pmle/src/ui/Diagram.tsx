@@ -213,7 +213,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: Di
   const zoom = scale ?? Math.max(MIN_SCALE, Math.min(1.15, (compact ? 300 : 460) / (h + labelRoom)));
 
   return (
-    <figure className="diagram" ref={boxRef} style={{ margin: 0 }}>
+    <figure className={h + labelRoom >= w * 2 ? 'diagram portrait' : 'diagram'} ref={boxRef} style={{ margin: 0 }}>
       {/* Small diagrams would otherwise scale up to fill the card: cap the zoom so nodes keep one size everywhere.
           Never shrink below MIN_SCALE either: a layout too wide for a phone scrolls sideways instead. */}
       <div className="dscroll">

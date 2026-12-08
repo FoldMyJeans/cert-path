@@ -317,3 +317,14 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Review fixes: a stray closing brace at the end of styles.css removed; a table re-measures when its content changes and keeps its mode while hidden; the stacked labels are not read twice by screen readers; the Care triage routine option says the SDK builds its image.
 - The sweep also presses Launch on every unit (filling any part still on Choose) and measures the pin through the build. At 375 the pinned diagram grew to 560 to 615 px of 812 while the result tiles showed; on a phone the pin is now compact (a shorter drawing, tighter tiles, every number and target kept), 443 px at most, so the parts and checks keep 40 percent of the screen.
 - Sweep results before the judges: no findings at 375 by 812, 768 by 1024, 1440 by 900 or 1440 by 700 (practice, levels, launches and launch builds).
+
+## Loop 32
+- Round 18: Opus 9 on every dimension, exam readiness 9.
+- The bank orchestration case's claim that an Airflow environment bills while it exists now has a fact row (E30, read on Google's Managed Service for Apache Airflow pricing page today).
+- A case table is no longer a tab stop: it never scrolls now, since a table too wide for its box stacks.
+- Round 18 Fable: 8 9 9 9 9 8 9 9 9 9 (motion 8, visual 8). The sweep had launched first options only; a passing data design draws a parcel table that made the wide pin 942 px.
+- A very tall launch diagram (lowcode, data: about 3.7 times taller than wide) puts its log, tables and tiles beside the drawing on a wide screen, so the drawing is larger and the pin fits: the passing data design is 641 px at 1440 by 900, within 684 at 1440 by 700.
+- The phone no longer jumps when the result arrives above the parts: the launch turns off scroll anchoring, so the page stays put and then scrolls to the result.
+- The sweep now launches each unit twice (first options, and a design that passes every check, found with the engine), watches the scroll position through each build for a jump of most of a window, and lets a phone pin take up to three quarters of the window (the data launch's passing result table makes it 605 of 812).
+- A stacked table shows each row as a wrapping line of label and value pairs, so a six column table is a few lines, not a column of 36; a long joined name breaks only where its words join. The lowcode-1 table caption says "field", not "column". The practice check's two start buttons share a row equally.
+- Sweep before stopping: no findings at 375 by 812 (all parts) and 1440 by 700 and 1440 by 900 (launches, both builds). The owner stops the loop here to play the game himself.
