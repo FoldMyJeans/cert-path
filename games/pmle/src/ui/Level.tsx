@@ -7,6 +7,7 @@ import { Diagram } from './Diagram';
 import { define } from '../content/glossary';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
+import { coverage } from '../content/coverage';
 import { levelsOf } from '../engine/course';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | null }
@@ -42,8 +43,15 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
     const all = levelsOf(course);
     const at = all.indexOf(level);
     const met = all.slice(0, Math.max(0, at)).reverse();
-    const pool = [...met.filter(l => unit.levels.includes(l)), ...met.filter(l => !unit.levels.includes(l)), ...all.slice(at + 1)]
-      .map(l => l.idea.idea).filter((x, j, a) => x !== level.idea.idea && a.indexOf(x) === j);
+    // Near ideas make better decoys: same exam objective first, then same section, so the topic alone never gives the answer away.
+    const mine = coverage[level.idea.id] ?? [];
+    const near = (l: LevelT) => {
+      const theirs = coverage[l.idea.id] ?? [];
+      return theirs.some(b => mine.some(m => m.slice(0, 3) === b.slice(0, 3))) ? 0 : theirs.some(b => mine.some(m => m[0] === b[0])) ? 1 : 2;
+    };
+    const order = [...met.filter(l => unit.levels.includes(l)), ...met.filter(l => !unit.levels.includes(l)), ...all.slice(at + 1)];
+    const pool = order.map((l, j) => ({ l, j })).sort((a, b) => near(a.l) - near(b.l) || a.j - b.j)
+      .map(({ l }) => l.idea.idea).filter((x, j, a) => x !== level.idea.idea && a.indexOf(x) === j);
     const two = pool.slice(0, 2);
     let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);

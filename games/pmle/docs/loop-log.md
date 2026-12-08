@@ -175,3 +175,7 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - A letter key picked while focus sits on another option moves focus to the pick, so Enter runs what was picked.
 - skew-drift-x-freight: the failure email goes to Mirae, who owns the query.
 - Open: idea check decoys from the same topic family; the review's cut rule sentence.
+
+## Loop 18
+- Idea check decoys are ranked by exam objective: same objective first, then same section, so the topic alone no longer gives away the answer.
+- Practice review consequences no longer name policy numbers (4.1, 4.2, 7.1) from a table the review does not show; each says the rule in words.
