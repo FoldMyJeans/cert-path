@@ -460,3 +460,8 @@ label.btn:focus-within { outline: 3px solid var(--focus, #1D4ED8); outline-offse
 /* The results chart scrolls sideways only where it would be too small to read: on a tablet width it fits its box. */
 @media (min-width: 700px) { .chartscroll > svg { min-width: 0; } }
 mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: inset 0 -2px 0 var(--amber-line); padding: 0 2px; border-radius: 3px; font-weight: 700; }
+/* A phone: practice check tables tighten their padding so four columns fit, and scroll rather than clip if not. */
+@media (max-width: 480px) {
+  .mock-case .art-table th, .mock-case .art-table td { padding: 6px 5px; font-size: 13px; }
+  .mock-case .art { overflow-x: auto; }
+}

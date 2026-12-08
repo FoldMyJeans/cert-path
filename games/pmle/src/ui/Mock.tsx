@@ -149,7 +149,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
           {last && <p className="small" style={{ margin: 0 }}>Last time: {last.right} of {last.total} right, in {mins(last.minutes)}.</p>}
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={() => start()}>Start the check, {paper.length} questions</button>
-            {full.length > paper.length && <button type="button" className="btn btn-quiet" onClick={() => start(full)}>Full length: {full.length} questions, {full.length * MOCK_PACE_MIN} minutes</button>}
+            {full.length > paper.length && <button type="button" className="btn btn-quiet" onClick={() => start(full)}>Exam pace: {full.length} questions, {full.length * MOCK_PACE_MIN} minutes</button>}
           </div>
           {full.length > paper.length && full.length < MOCK_FULL && <p className="small" style={{ margin: 0 }}>The full length check grows to {MOCK_FULL} questions, the size of the exam, as you learn more ideas.</p>}
         </div>
@@ -195,7 +195,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
                 const right = rightIds(m.variant).map(id => m.variant.options.find(o => o.id === id)!);
                 return (
                   <li key={m.variant.id} className="card stack" style={{ gap: 6 }}>
-                    <span className="small">{SECTIONS[m.unitId].name} · {m.level.title}</span>
+                    <span className="small">{SECTIONS[m.unitId].name}{m.variant.exam ? "" : ` · ${m.level.title}`}</span>
                     <span><Gloss text={m.variant.before.art?.length ? toNotes(m.variant.report) : withoutBelow(m.variant.report)} /> <strong><Gloss text={m.variant.ask} /></strong></span>
                     {/* The fix often turns on a number in the case's tables, so they stay one tap away. */}
                     {m.variant.before.art?.length ? (

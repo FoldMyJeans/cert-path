@@ -37,9 +37,9 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
       {twoLines(l.label).map((t, j) => <tspan key={j} x={L - 10} dy={j ? 16 : 0}>{t}</tspan>)}
     </text>
   ));
-  // On a phone the chart scrolls sideways; this copy of the row names stays pinned over its left edge, on a white halo
-  // rather than a panel, so the budget line, the axis and the dots stay visible behind it.
-  if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true">{names}</svg>;
+  // On a phone the chart scrolls sideways; this copy of the row names stays frozen over its left edge, like a frozen
+  // column in a sheet. It covers the rows only, so the budget label above and the bill axis below stay in view.
+  if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true"><rect y={T - 2} width={L - 4} height={H - B - T + 2} fill="#FFFFFF" /><line x1={L - 4} x2={L - 4} y1={T - 2} y2={H - B} stroke="#C9CFD8" strokeWidth={1.5} />{names}</svg>;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="group"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
@@ -63,7 +63,7 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
           : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2}>{tip}</circle>
           : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#868D99">{tip}</circle>;
       })}
-      <line x1={x(spec.budget)} x2={x(spec.budget)} y1={T - 4} y2={H - B} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
+      <line data-budget="true" x1={x(spec.budget)} x2={x(spec.budget)} y1={T - 4} y2={H - B} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
       {/* The budget label sits above the lanes, clear of every dot. */}
       <text x={x(spec.budget)} y={T - 10} textAnchor={x(spec.budget) > W - 90 ? 'end' : 'middle'} fontSize={12} fontWeight={700} fill="#334155">Oskar's budget {usd(spec.budget)}</text>
       {me && <circle data-mine="true" cx={me.cx} cy={me.cy} r={10} fill="none" stroke="#16181D" strokeWidth={3} />}
@@ -76,8 +76,20 @@ function ringInView(d: HTMLDetailsElement) {
   if (!d.open) return;
   const box = d.querySelector<HTMLElement>('.chartscroll'); const ring = d.querySelector('[data-mine]');
   if (!box || !ring || box.scrollWidth <= box.clientWidth) return;
-  const r = ring.getBoundingClientRect(), b = box.getBoundingClientRect();
-  box.scrollLeft += r.left + r.width / 2 - (b.left + b.width / 2);
+  // The frozen names cover the left of the box: centre the ring in the part to their right, and keep the budget line
+  // in that part too when both fit.
+  const frozen = d.querySelector('.chartnames')?.getBoundingClientRect().width ?? 0;
+  const b = box.getBoundingClientRect();
+  const at = (el: Element) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2 - b.left + box.scrollLeft;
+  const rx = at(ring), room = b.width - frozen;
+  let s = rx - frozen - room / 2;
+  const line = d.querySelector('[data-budget]');
+  if (line) {
+    const bx = at(line);
+    const lo = Math.max(rx, bx) - b.width + 16, hi = Math.min(rx, bx) - frozen - 16;
+    if (lo <= hi) s = Math.min(hi, Math.max(lo, s));
+  }
+  box.scrollLeft = Math.max(0, s);
 }
 
 export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit, onDirty }: {
@@ -175,7 +187,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     if (!result) return;
     if (revealed >= checks.length) {
       // The outcome is the best moment of the unit: bring it into view and put focus on it.
-      const t = setTimeout(() => { resRef.current?.focus({ preventScroll: true }); resRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }, 0);
+      const t = setTimeout(() => { resRef.current?.focus({ preventScroll: true }); resRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }, 0);
       return () => clearTimeout(t);
     }
     if (reduced) { setRevealed(checks.length); return; }
@@ -241,7 +253,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Tycho. Their order is right; the dollar amounts are not quotes.</p>
         </aside>
 
-        <div className={result ? 'stack' : 'stack launchsplit'}>
+        <div className={result && revealed >= checks.length ? 'stack' : 'stack launchsplit'}>
           {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
           {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. */}
           <div ref={diagRef} className={result && revealed >= checks.length ? undefined : 'launchpin'} style={{ scrollMarginTop: 8 }}>
@@ -249,7 +261,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           </div>
           {result && revealed >= checks.length && (
             <div className="card stack" style={{ animation: 'rise 250ms both' }}>
-              <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none' }}>{spec.outcome(result.v)}</p>
+              <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none', scrollMarginTop: 16 }}>{spec.outcome(result.v)}</p>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
               {/* On a phone the cast sits far above, so their verdicts repeat here, one line each. */}
               <ul className="phoneverdicts" aria-hidden="true">

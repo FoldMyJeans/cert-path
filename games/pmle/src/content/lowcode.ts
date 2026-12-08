@@ -37,7 +37,7 @@ const modelType: Idea = {
   nearMiss: 'The shape of the answer picks the model. Yes or no for each row is regression; a number is classification, or forecasting when it runs over time; no answer column at all is clustering.',
   nearMissAlt: 'The size of the table picks the model. Under a million rows is classification; more is regression, or forecasting when it runs over time; no answer column at all is clustering.',
   runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
-  facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A52'],
+  facts: ['A1', 'A2', 'A3', 'A4', 'A51'],
   part: 'A returns model in BigQuery ML: classification, trained on two years of orders',
   attempt: {
     setup: 'Market\'s orders table in BigQuery holds two years of orders: price, size, category, the shopper\'s past returns, and a column that says if the order came back. The warehouse wants each new order marked before it is packed. BigQuery ML trains a model inside BigQuery with one SQL statement, CREATE MODEL, and that statement names the kind of model.',
@@ -158,6 +158,7 @@ const threshold: Idea = {
   id: 'threshold',
   idea: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then set the threshold where the cost of a miss meets the cost of a false alarm.',
   nearMiss: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then keep the threshold at 0.5, the setting that already balances the two.',
+  nearMissAlt: 'When the thing you look for is rare, accuracy lies. Count what was caught (recall) and how many flags were real (precision), then raise the threshold until no flag is ever wrong, since a false alarm costs the most.',
   runnerUp: 'Retrain with class weights and keep the cutoff at 0.5',
   facts: ['A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A33', 'A34', 'A35'],
   part: 'A cutoff of 0.25 on the returns model, chosen from ML.ROC_CURVE',

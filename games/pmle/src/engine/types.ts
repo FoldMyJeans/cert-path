@@ -184,7 +184,7 @@ export interface Idea {
   idea: string;
   /** One line on the same topic that sounds right but is wrong in one way a learner might believe. The idea check uses it as a decoy. */
   nearMiss: string;
-  /** A second near miss, for a level met before any other idea, so the check never borrows a later idea's words. */
+  /** A second near miss on the same topic, for an early level that has too few ideas met to borrow a near one. */
   nearMissAlt?: string;
   runnerUp: string;
   facts: string[];

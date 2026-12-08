@@ -289,3 +289,11 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - The launch diagram stays pinned while the build plays, so a phone watches the whole change (checked at 375: in view from the tap to the last check, 2 s); when it is off screen in a short window, the page brings it in before the build starts. One scroll to the result follows. A second tap during that wait does nothing.
 - The pinned row names on the phone chart are drawn on a white halo, not a panel, so the budget line, the $0 tick and the dots show behind them; the scrolling copy of the names is hidden on a phone, and the scroller's focus ring sits inside it.
 - Care's quality check reads "at least 0.85" like its tiles; the "two typical questions" table has shorter headers so it fits at 375.
+
+## Loop 29
+- Round 15: Opus 9 9 9 9 9 9 9 9 9 9, exam readiness 9 (all 9s); Fable 8 9 9 9 9 8 9 9 9 9.
+- The launch keeps its side by side layout (and its pinned diagram) until every check is read, so at 1440 by 900 the diagram stays in view for the whole build (checked: 142 to 823 px); the result is centred after, with room above its headline.
+- The phone chart of every design freezes its row names like a column in a sheet: a white panel over the rows only, with a rule at its edge, so names never print over dots; the opening scroll puts the ringed design, and the budget line when both fit, to the right of the panel.
+- Practice check tables on a phone tighten their padding and scroll rather than clip.
+- lowcode-2 has its own second near miss, so its idea check no longer offers level 1's idea; lowcode-1 links only pages about picking the model.
+- The practice check offers "Exam pace" (not "Full length"); its review labels an exam case by its section only, not by a level title that does not fit it.
