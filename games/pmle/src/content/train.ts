@@ -1067,7 +1067,8 @@ const TUNED_AUC: Record<string, number> = { defaults: 0.8, bayes: 0.84, parallel
 function runOf(p: Picks, customOp = false): Run {
   if (p.method === 'linear') return { auc: 0.71, hours: 0.4, crash: false };
   if (p.method === 'trees') return { auc: 0.78, hours: 1.1, crash: false };
-  if (p.method === 'automl') return { auc: 0.83, hours: 10, crash: false };
+  // AutoML tabular takes at most 100 million rows (B15); Play's table has 900 million, so training never starts.
+  if (p.method === 'automl') return { auc: 0, hours: 0, crash: true };
   if (p.data === 'pandas') return { auc: 0, hours: 0, crash: true };
   let base = p.hardware === 'tpu' && customOp ? 11 : BASE_HOURS[p.hardware ?? 'cpu'];
   if (p.data === 'csv') base *= 2.75;
@@ -1088,12 +1089,11 @@ function verdictOf(p: Picks, bill: number, r: Run, limit: number, limitText: str
     parallel: 'Forty trials at once learned nothing from each other.',
   };
   const quality: Mark = r.crash
-    ? { ok: false, why: 'No model, no score.' }
+    ? { ok: false, why: p.method === 'automl' ? 'AutoML tabular takes at most 100 million rows. This table has 900 million, so training never starts.' : 'No model, no score.' }
     : r.auc >= AUC_BAR
       ? { ok: true, why: `AUC ${r.auc.toFixed(2)} on the held back week, rows the model never saw.` }
       : { ok: false, why: `AUC ${r.auc.toFixed(2)} on the held back week, under 0.82. ${why[p.method === 'dnn' ? p.tuning ?? '' : p.method ?? ''] ?? ''}`.trim() };
   const slow: string[] = [];
-  if (p.method === 'automl') slow.push('AutoML on 900 million rows needs about 10 hours a night.');
   if (p.method === 'dnn' && !r.crash) {
     if (p.data === 'csv') slow.push('One CSV read line by line leaves the chips waiting three quarters of each step.');
     if (p.hardware === 'cpu') slow.push('CPUs grind through matrix math this size for 30 hours.');

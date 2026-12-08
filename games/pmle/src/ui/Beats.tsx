@@ -89,7 +89,13 @@ export function useKeys(map: Record<string, () => void>, on: boolean) {
       const onPicked = e.key === 'Enter' && e.target instanceof HTMLElement && !!e.target.closest('.opt[aria-pressed="true"]');
       if (!onPicked && (e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLElement && e.target.closest('button, a, [role="button"]')) return;
       const fn = ref.current[e.key.toLowerCase()];
-      if (fn) { e.preventDefault(); fn(); }
+      if (fn) {
+        e.preventDefault(); fn();
+        // A letter picked while focus sat on another option: focus follows the pick, so Enter runs what was picked.
+        if (/^[a-z]$/.test(e.key.toLowerCase()) && e.target instanceof HTMLElement && e.target.closest('.opt')) {
+          setTimeout(() => document.querySelector<HTMLElement>('.opt[aria-pressed="true"]')?.focus(), 0);
+        }
+      }
     };
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);

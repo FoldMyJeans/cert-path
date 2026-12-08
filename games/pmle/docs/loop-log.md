@@ -166,3 +166,12 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - A Sonnet helper fixed: practice check tables wrap at 1440 and 1024; review misses sit in a two column grid; review cases drop sentences that point at artefacts not shown; the ending's Signed pill gets its own line on phones; the design chart scroller fits at 1024; a wrong clue pick shows a cross; tutorial step 2 waits for the first move before counting; a locked #mock says when it opens, even on the path; letter keys announce the pick, and On call moves focus to Sure; graded options say right or wrong in text for screen readers; focus moves to Ship a rule after training.
 - Launch on wide screens (1280 and up): while picking, the diagram and the parts sit side by side, with the diagram pinned as you scroll, so the options are in view from the start (checked at 1440 on a fresh launch). Capping the diagram height instead made the tall data diagram unreadable and was dropped.
 - R1 now cites the exam guide PDF itself. Its text, read here, gives the weights 13, 16, 21, 20, 18 and 13 and uses Agent Platform; the file was published in June 2026 and states no date in its text, so the claim no longer names a day. Launch side by side checked on all six fresh launches at 1440 and 1280: no diagram scrolls, options start under 450 px.
+
+## Round 6, Opus (learning)
+- Motion 9 (carried), loop 8, story 8, learning 8, smoothness 8, visual 9, copy 8, accessibility 8, accuracy 7, pitch 9 (carried), exam readiness 9 (carried). Critical: the Play launch let AutoML train on 900 million rows, past AutoML tabular's 100 million row cap (B15). Also: after Try another, B then Enter ran A; the idea check's decoys are other topics, so topic recognition still answers it; the scheduled query failure email goes to the query's owner; a review sentence names a rule it cut.
+
+## Loop 17
+- The Play launch's AutoML design now fails before training, saying AutoML tabular takes at most 100 million rows.
+- A letter key picked while focus sits on another option moves focus to the pick, so Enter runs what was picked.
+- skew-drift-x-freight: the failure email goes to Mirae, who owns the query.
+- Open: idea check decoys from the same topic family; the review's cut rule sentence.
