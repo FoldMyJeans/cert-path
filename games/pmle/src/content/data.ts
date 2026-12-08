@@ -665,7 +665,7 @@ const notebook: Idea = {
       before: only([bill('Weekend bill', '$310', 'bad')]),
       options: [
         { id: 'idle', label: 'Idle shutdown: stop it after 60 idle minutes', consequence: 'Friday 19:04 it stops. Monday it starts in a minute, files intact. Weekend bill $5.', sim: only([bill('Weekend bill', '$5', 'good')]) },
-        { id: 'smaller', label: 'A smaller machine type, at $2 an hour', consequence: 'A cheaper machine still billing all weekend: $120.', sim: only([bill('Weekend bill', '$120', 'warn')]) },
+        { id: 'smaller', label: 'A smaller machine type, at $2 an hour', consequence: 'A cheaper machine still billing all weekend: 62 hours × $2 = $124.', sim: only([bill('Weekend bill', '$124', 'warn')]) },
         { id: 'rule', label: 'A team rule to stop the instance each evening', consequence: 'Most days it works. Last month it was forgotten on 4 evenings and one weekend: $190.', sim: only([bill('Bill from forgotten stops', '$190 a month', 'bad')]) },
       ],
       correct: 'idle', why: 'Workbench instances shut down when idle, from 10 to 1,440 minutes. A machine that stops costs nothing in idle hours.' },
@@ -747,7 +747,7 @@ const notebook: Idea = {
       options: [
         { id: 'download', label: 'Download the notebook file to the team drive', consequence: 'A copy survives Friday, with no record of who changes the distance rule next. The weekend bill stays $310.', sim: only([bill('Weekend bill', '$310', 'bad')]) },
         { id: 'idle', label: 'Idle shutdown after 60 minutes on the team\'s machines', consequence: 'The instance stops at 19:04 on Friday: a weekend costs $5. The code still lives on one disk that goes on Friday.', sim: only([tiles(tile('Weekend bill', '$5', 'good'), tile('Copies of the code', '1', 'bad'))]) },
-        { id: 'smaller', label: 'A smaller machine type, at $2 an hour', consequence: 'A cheaper machine billing all weekend: $120. The code still dies with the account.', sim: only([bill('Weekend bill', '$120', 'bad')]) },
+        { id: 'smaller', label: 'A smaller machine type, at $2 an hour', consequence: 'A cheaper machine billing all weekend: 62 hours × $2 = $124. The code still dies with the account.', sim: only([bill('Weekend bill', '$124', 'bad')]) },
         { id: 'git', label: 'Push the notebook to a GitHub repository from the Git panel', consequence: 'The code survives Friday, and each later change is a commit with a name and a date. The instance still bills every idle weekend: $310.', sim: only([tiles(tile('Changes with a name', 'all', 'good'), tile('Weekend bill', '$310', 'bad'))]) },
       ],
       correct: 'git', also: 'idle', why: '2 separate risks. Code on one disk needs a repository the team owns: Workbench saves notebooks to Git. A machine nobody uses needs idle shutdown, from 10 to 1,440 minutes. Neither fix touches the other risk.' },

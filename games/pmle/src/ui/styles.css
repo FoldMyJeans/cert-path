@@ -521,3 +521,9 @@ mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: ins
 .dots li[data-on] { background: var(--blue); width: 24px; }
 /* A term already underlined higher on this screen reads as a plain word. */
 button.term[data-repeat] { all: unset; display: inline; color: inherit; font: inherit; }
+
+/* Above the diagram after an answer: Before, your pick, the fix */
+.simtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.simtabs button { font: inherit; font-size: 14px; font-weight: 700; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--body); cursor: pointer; }
+.simtabs button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.simtabs button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }

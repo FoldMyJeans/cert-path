@@ -18,7 +18,7 @@ export function CoachWhy({ facts, situation, picked, right }: { facts: string[];
   const ask = () => run(() => coach.why({ facts, situation, picked, right, persona: { name: 'Mirae', role: 'research scientist', wants: 'right on data it never saw' } }));
   return (
     <div className="panel panel-plain coach">
-      <span className="small" style={{ fontWeight: 650 }}>Coach, powered by Gemini</span>
+      <span className="small" style={{ fontWeight: 650, display: 'block' }}>Coach, powered by Gemini</span>
       {!consent ? (
         <>
           <span className="small" style={{ display: 'block', margin: '4px 0 8px' }}>{CONSENT_TEXT}</span>

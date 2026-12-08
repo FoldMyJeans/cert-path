@@ -162,7 +162,8 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
   const rightAll = rightIds(v).map(id => v.options.find(o => o.id === id)!);
   const fixLabel = rightAll.map(o => o.label).join(' and ');
   const said = pickedOpts.map(o => o.consequence).join(' ');
-  const [showRight, setShowRight] = useState(false);
+  // After the answer the diagram shows the start, the pick or the fix, so the numbers the case gave stay in reach.
+  const [view, setView] = useState<'pick' | 'fix' | 'before'>('pick');
 
   const commit = (c: Confidence) => {
     if (!ready || committed) return;
@@ -192,12 +193,13 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
     n: () => !committed && commit('unsure'),
   }, true);
 
-  const sim: Sim = !committed ? v.before : showRight ? right.sim : chosen!.sim;
-  const stage = useRevealStage(`${committed}-${showRight}`, committed);
+  const sim: Sim = !committed || view === 'before' ? v.before : view === 'fix' ? right.sim : chosen!.sim;
+  const stage = useRevealStage(`${committed}-${view}`, committed);
   return (
     <div className="play">
       <div className="stage" ref={stage}>
-        <Diagram sim={sim} frames={[v.before, ...v.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${committed}-${showRight}`} />
+        {committed && <SimTabs at={view} set={setView} tabs={correct ? [['before', 'Before'], ['pick', 'After your fix']] : [['before', 'Before'], ['pick', 'Your pick'], ['fix', 'The fix']]} />}
+        <Diagram sim={sim} frames={[v.before, ...v.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${committed}-${view}`} />
       </div>
       <div className="card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -206,8 +208,8 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
           </span>
           <span className="small">{committed && after ? after : why}</span>
         </div>
-        <Speech who={v.from} text={v.report} />
-        {v.plain && <p className="small" style={{ margin: 0 }}><b>In plain words: </b><Gloss text={v.plain} /></p>}
+        {/* The plain telling holds everything the report says, and the numbers, so it replaces it rather than repeating it. */}
+        <Speech who={v.from} text={v.plain ?? v.report} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
         <Nudge key={v.id} text={v.nudge} hidden={committed} />
         {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked{ids.length === 2 ? '. Unpick one to change' : ''}</span>}
@@ -230,7 +232,6 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
                 <b>{two ? (conf === 'sure' ? 'Sure, and not both right. Worth a second look.' : 'Not both right') : conf === 'sure' ? 'Sure, and not this one. Worth a second look.' : 'Not this one'}</b>
                 {two ? pickedOpts.map(o => <span key={o.id} style={{ display: 'block' }}><strong>{o.label}:</strong> <Gloss text={o.consequence} /></span>) : <Gloss text={chosen!.consequence} />}
                 <span style={{ display: 'block', marginTop: 8 }}><strong>The fix:</strong> {fixLabel}. <Gloss text={v.why} /></span>
-                {!showRight && <button type="button" className="linkbtn" onClick={() => setShowRight(true)}>Show the fix on the diagram</button>}
               </div>
             )}
             {two
@@ -242,6 +243,15 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Above the diagram after an answer: which picture it shows. */
+function SimTabs<K extends string>({ tabs, at, set }: { tabs: [K, string][]; at: K; set: (k: K) => void }) {
+  return (
+    <div className="simtabs" role="group" aria-label="What the diagram shows">
+      {tabs.map(([k, label]) => <button key={k} type="button" aria-pressed={at === k} onClick={() => set(k)}>{label}</button>)}
     </div>
   );
 }
@@ -314,13 +324,19 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
     ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => { if (!ran) { setPick(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } else if (retry && !ran2 && o.id !== pick) { setPick2(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } }])),
     enter: () => { if (!ran && pick) run(); else if (retry && !ran2 && pick2) run2(); },
   }, picking);
-  const sim = !ran ? a.before : ran2 ? (correct2 ? chosen2!.sim : right.sim) : showRight ? right.sim : chosen!.sim;
-  const stage = useRevealStage(`${ran}-${ran2}-${showRight}`, ran);
+  // After a run the diagram can go back to the start, so the player can compare against the numbers they were given.
+  const [atStart, setAtStart] = useState(false);
+  useEffect(() => setAtStart(false), [ran2, showRight]);
+  const now = !ran ? a.before : ran2 ? (correct2 ? chosen2!.sim : right.sim) : showRight ? right.sim : chosen!.sim;
+  const sim = ran && atStart ? a.before : now;
+  const nowLabel = ran2 ? (correct2 ? 'Your second pick' : 'The best pick') : showRight ? 'The best pick' : correct ? 'After your pick' : 'Your pick';
+  const stage = useRevealStage(`${ran}-${ran2}-${showRight}-${atStart}`, ran);
   const coachWhy = chosen && <CoachWhy facts={[a.setup, `${chosen.label}: ${chosen.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen.label} right={right.label} />;
   return (
     <div className="play">
       <div className="stage" ref={stage}>
-        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${ran2}-${showRight}`} />
+        {ran && <SimTabs at={atStart ? 'before' : 'now'} set={k => setAtStart(k === 'before')} tabs={[['before', 'Before'], ['now', nowLabel]]} />}
+        <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${ran2}-${showRight}-${atStart}`} />
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}

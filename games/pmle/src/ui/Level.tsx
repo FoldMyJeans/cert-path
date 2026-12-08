@@ -176,7 +176,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <AskCoach context={{ title: level.title, idea: beat === 'clue' || beat === 'done' ? level.idea.idea : undefined, screen: beat === 'clue' || beat === 'done' }} />
+          <AskCoach context={{ title: level.title, idea: beat === 'clue' || beat === 'done' ? level.idea.idea : undefined, screen: true }} />
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
           {shown.map(b => {
@@ -191,7 +191,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
         <div className="play hookplay">
           <div className="card stack">
             <Speech who={level.hookBy} text={level.hook} first={first} />
-            {level.hookPlain && <p className="small" style={{ margin: 0 }}><b>In plain words: </b><Gloss text={level.hookPlain} /></p>}
+            {level.hookPlain && <p className="small" style={{ margin: 0 }}><b>What this means: </b><Gloss text={level.hookPlain} /></p>}
             {words.length > 0 && (
               <div className="panel panel-info" role="note" aria-label="New words in this level">
                 <b>New words in this level</b>

@@ -56,7 +56,9 @@ function AskDialog({ context, onClose }: { context?: AskContext; onClose: () => 
     setText('');
     const page = context?.screen ? (document.querySelector('main') as HTMLElement | null)?.innerText ?? '' : '';
     const own = ref.current?.innerText ?? '';
-    const system = page ? tutorSystemWithScreen(context ?? {}, own ? page.replace(own, '') : page) : tutorSystem(context);
+    // A question still open on screen has options that can still be picked: the coach then helps with the numbers but keeps the answer back.
+    const open = !!document.querySelector('main .opt:not([disabled])');
+    const system = page ? tutorSystemWithScreen(context ?? {}, own ? page.replace(own, '') : page, open) : tutorSystem(context);
     const r = await settle(() => coach.chat({ system, prompt: chatPrompt(turns, q) }));
     if (mine !== turn.current) return;
     setPending(null);
