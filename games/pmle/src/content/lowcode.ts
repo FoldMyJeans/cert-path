@@ -37,7 +37,7 @@ const modelType: Idea = {
   nearMiss: 'The shape of the answer picks the model. Yes or no for each row is regression; a number is classification, or forecasting when it runs over time; no answer column at all is clustering.',
   nearMissAlt: 'The size of the table picks the model. Under a million rows is classification; more is regression, or forecasting when it runs over time; no answer column at all is clustering.',
   runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
-  facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A52', 'A27'],
+  facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A52'],
   part: 'A returns model in BigQuery ML: classification, trained on two years of orders',
   attempt: {
     setup: 'Market\'s orders table in BigQuery holds two years of orders: price, size, category, the shopper\'s past returns, and a column that says if the order came back. The warehouse wants each new order marked before it is packed. BigQuery ML trains a model inside BigQuery with one SQL statement, CREATE MODEL, and that statement names the kind of model.',
@@ -743,7 +743,7 @@ const pickGemini: Idea = {
       correct: 'chunks', why: 'Retrieval can only be as precise as its chunks. A chunk that holds a whole page matches every question about that page; smaller chunks make each embedding more precise, so the right rule comes back. A bigger model reads the same wrong context.' },
     { id: 'gemini-exam-branch', exam: true, from: 'job', report: 'Bank wants an assistant on Gemini Flash for its 2,000 branch staff. Two typical questions, and where their answers live, are shown here. Compliance requires every reply to show where its answer came from. Bank has saved a year of staff questions with the answers branch managers gave, about 40,000 pairs. The assistant should be live for the spring lending season.',
       ask: 'Which two should you build?',
-      before: only([table('two typical questions', ['question', 'answer lives in', 'where it is kept', 'changes'], [['What is the most we lend on a second home?', 'lending policy, page 214 of 900', 'intranet, staff sign in', 'weekly'], ['Why can account 4471 not withdraw today?', 'live account holds', 'core banking system', 'by the minute']])]),
+      before: only([table('two typical questions', ['question', 'answer in', 'kept in', 'changes'], [['What is the most we lend on a second home?', 'lending policy, page 214 of 900', 'intranet, staff sign in', 'weekly'], ['Why can account 4471 not withdraw today?', 'live account holds', 'core banking system', 'by the minute']])]),
       options: [
         { id: 'tune', label: 'Supervised tuning of Gemini Flash on the 40,000 saved pairs', consequence: 'It learns how managers answered last year. Pages changed since are in no pair, and a tuned reply cites no source, which compliance requires.', sim: only([bill('Replies with a source', '0 in 100', 'bad')]) },
         { id: 'ground', label: 'Ground Gemini on the 900 policy pages with RAG Engine', consequence: 'Each policy question pulls the current page into the prompt, and the reply cites it. A page changed on Monday is answered from on Monday. It knows nothing about account 4471.', sim: only([text('grounded reply', [{ k: 'reply', v: 'Up to 80 percent of the value.', tone: 'good' }, { k: 'source', v: 'lending policy, page 214', tone: 'good' }])]) },

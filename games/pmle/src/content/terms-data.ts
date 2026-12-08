@@ -15,6 +15,7 @@ export const termsData: Record<string, [string, string]> = {
   'pandas': ['A Python library for tables in memory. Quick for a sample; stuck when the data outgrows the machine.', 'data-3'],
   'BigQuery DataFrames': ['pandas style Python that runs as SQL inside BigQuery, so terabytes never leave it.', 'data-3'],
   'Managed Service for Apache Spark': ['Google Cloud\'s service for running Spark jobs on clusters or serverless. It used to be called Dataproc.', 'data-3'],
+  'Spark': ['Apache Spark: an open source engine that splits work on big data across many machines. Teams that already have Spark code run it on Managed Service for Apache Spark.', 'data-3'],
   'Sensitive Data Protection': ['Google Cloud\'s service that finds personal data in tables and files and masks, buckets or tokenizes it.', 'data-4'],
   'de-identify': ['Remove or replace what points to a person, such as a name or phone, while keeping the rest of the row useful.', 'data-4'],
   'token': ['In private data, a stand in value for an id: the same id always gives the same token. In Gemini, a small piece of text, about four characters, and the unit it bills by.', 'lowcode-6'],

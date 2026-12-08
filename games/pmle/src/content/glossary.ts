@@ -44,3 +44,7 @@ export function namedFor(word: string): string | undefined {
   const k = keys.find(x => x.toLowerCase() === word.toLowerCase());
   return k ? namedAt[k] : undefined;
 }
+/** The term as the glossary spells it, so a list of terms keeps product names in their own case. */
+export function termKey(word: string): string {
+  return keys.find(x => x.toLowerCase() === word.toLowerCase()) ?? word;
+}

@@ -382,10 +382,10 @@ const prepTool: Idea = {
   clue: {
     scenario: 'Freight\'s [[scans]] sit [[inbq]] and [[grows]]. Features are needed [[nightly]]. The team [[python]].',
     phrases: [
-      { id: 'scans', text: '6 TB of scans', owner: 'job', alt: 'cost', why: 'Far more than any notebook\'s memory: no pandas.' },
+      { id: 'scans', text: '6 TB of scans', owner: 'cost', alt: 'speed', why: 'Far more than any notebook\'s memory: no pandas.' },
       { id: 'inbq', text: 'in BigQuery', owner: 'cost', alt: 'job', why: 'Compute where it lives: SQL, no data moved.' },
       { id: 'nightly', text: 'once a night', owner: 'speed', alt: 'job', why: 'No stream, so no streaming pipeline.' },
-      { id: 'grows', text: 'grows 200 GB a month', owner: null, why: 'BigQuery handles the growth; it does not change the tool.' },
+      { id: 'grows', text: 'grow 200 GB a month', owner: null, why: 'BigQuery handles the growth; it does not change the tool.' },
       { id: 'python', text: 'likes Python', owner: null, why: 'A taste, not a constraint. The grouping is plain SQL.' },
     ],
     verdict: 'SQL in BigQuery, scheduled nightly: features made where the scans live.',

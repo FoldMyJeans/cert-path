@@ -351,6 +351,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
 const owners: Owner[] = ['job', 'quality', 'speed', 'cost', 'risk'];
 const concern = (o: Owner) => cast[o].concern;
 const ownerName = (o: Owner) => (o === 'job' ? 'the ticket' : cast[o].name);
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number, total: number) => void }) {
   const { announce } = useMotion();
@@ -438,7 +439,7 @@ export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number,
                   <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                     <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
                     <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it. It belongs to ${ownerName(p.owner!)}: ${concern(p.owner!)}.${p.alt ? ` ${ownerName(p.alt)} counts too: ${concern(p.alt)}.` : ''}` : 'is just detail.'} <b>{ok ? (picked ? (ownerOk(p.id) ? 'You found it.' : `You found it, and gave it to ${ownerName(own[p.id])}.`) : 'You missed it.') : picked ? 'You picked it: minus one.' : ''}</b> {p.why}
+                      <strong>“{p.text}”</strong> {ok ? `decides it. It belongs to ${ownerName(p.owner!)}: ${concern(p.owner!)}.${p.alt ? ` ${cap(ownerName(p.alt))} counts too: ${concern(p.alt)}.` : ''}` : 'is just detail.'} <b>{ok ? (picked ? (ownerOk(p.id) ? 'You found it.' : `You found it, and gave it to ${ownerName(own[p.id])}.`) : 'You missed it.') : picked ? 'You picked it: minus one.' : ''}</b> {p.why}
                     </span>
                   </li>
                 );

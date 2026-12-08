@@ -6,7 +6,7 @@ import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
 import { Gloss } from './Gloss';
-import { define, namedFor, termPattern } from '../content/glossary';
+import { define, namedFor, termKey, termPattern } from '../content/glossary';
 import { course } from '../content/course';
 import { facts } from '../content/facts';
 import { coverage } from '../content/coverage';
@@ -113,7 +113,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
     const out = [...two]; out.splice(h % (two.length + 1), 0, level.idea.idea);
     return out;
   }, [unit, level]);
-  const ideaTerms = useMemo(() => [...new Set(ideaChoices.flatMap(t => [...t.matchAll(termPattern)].map(m => m[0].toLowerCase())))], [ideaChoices]);
+  const ideaTerms = useMemo(() => [...new Set(ideaChoices.flatMap(t => [...t.matchAll(termPattern)].map(m => termKey(m[0]))))], [ideaChoices]);
   // The Google pages this idea was checked against, one link each.
   const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
   const t0 = useRef(Date.now());

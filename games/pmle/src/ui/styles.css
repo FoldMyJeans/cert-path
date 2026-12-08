@@ -206,8 +206,10 @@ svg[data-still] .node { transition: none; }
 .chartscroll > svg { min-width: 600px; }
 .chartwrap { position: relative; }
 .chartnames { display: none; }
+.chartnames text { paint-order: stroke; stroke: #FFFFFF; stroke-width: 5px; stroke-linejoin: round; }
+.chartscroll:focus-visible { outline-offset: -3px; }
 /* Below 640px the chart is drawn 600px wide and scrolls; the row names (150 of its 680 units) stay pinned at its left. */
-@media (max-width: 640px) { .chartnames { display: block; position: absolute; left: 0; top: 0; width: calc(600px * 150 / 680); height: auto; pointer-events: none; } }
+@media (max-width: 640px) { .chartscroll .lanenames { display: none; } .chartnames { display: block; position: absolute; left: 0; top: 0; width: calc(600px * 150 / 680); height: auto; pointer-events: none; } }
 
 /* Dialog */
 dialog { border: 0; border-radius: 24px; padding: 0; max-width: min(640px, calc(100vw - 32px)); width: 100%; box-shadow: 0 20px 60px rgba(22, 24, 29, 0.25); }

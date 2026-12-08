@@ -278,3 +278,14 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - The practice review says a folded table is "in the case notes"; "bucketized" is a term; tile targets read "at least" and "at most" everywhere; the coats chart shows three winters over 12 quarters.
 - A chart's target label moves to the left, under its line, when a mark runs through the right end. Check and cross icons keep their size. "Not scored" sits in the check's text, so the brief column stays readable at 1024. Tour dots use a third row so wrong rings never touch.
 - The ending already shows the best design; Fable's red ending came from a jump save with bestPassed 4 and no best design, which play cannot reach.
+
+## Loop 28
+- Round 14 Opus: 9 9 9 9 9 9 8 9 9 9, exam readiness 9 (copy 8).
+- The idea check's terms keep their own case (BigQuery, Dataflow, SQL), from the glossary's spelling.
+- A clue's second owner starts its sentence with a capital ("The ticket counts too").
+- data-3: "scans sit in BigQuery and grow"; 6 TB of scans belongs to Oskar, with Tobi too, not to the ticket; Spark is a term.
+- lowcode-1 no longer links the Gemini tuning page among its sources.
+- Round 14 Fable: 8 9 9 9 9 8 9 9 9 9 (motion 8, visual 8).
+- The launch diagram stays pinned while the build plays, so a phone watches the whole change (checked at 375: in view from the tap to the last check, 2 s); when it is off screen in a short window, the page brings it in before the build starts. One scroll to the result follows. A second tap during that wait does nothing.
+- The pinned row names on the phone chart are drawn on a white halo, not a panel, so the budget line, the $0 tick and the dots show behind them; the scrolling copy of the names is hidden on a phone, and the scroller's focus ring sits inside it.
+- Care's quality check reads "at least 0.85" like its tiles; the "two typical questions" table has shorter headers so it fits at 375.

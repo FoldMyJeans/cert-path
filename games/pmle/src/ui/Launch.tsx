@@ -37,16 +37,17 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
       {twoLines(l.label).map((t, j) => <tspan key={j} x={L - 10} dy={j ? 16 : 0}>{t}</tspan>)}
     </text>
   ));
-  // On a phone the chart scrolls sideways; this copy of the row names stays pinned over its left edge.
-  if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true"><rect y={T - 2} width={L} height={H - T + 2} fill="#FFFFFF" />{names}</svg>;
+  // On a phone the chart scrolls sideways; this copy of the row names stays pinned over its left edge, on a white halo
+  // rather than a panel, so the budget line, the axis and the dots stay visible behind it.
+  if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true">{names}</svg>;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="group"
       aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
-          {/* Lane names wrap to two lines inside the gutter, so none is clipped at any width. */}
-          {names[i]}
+          {/* Lane names wrap to two lines inside the gutter, so none is clipped at any width. On a phone the pinned copy shows them. */}
+          <g className="lanenames">{names[i]}</g>
         </g>
       ))}
       {ticks(maxBill).map(v => (
@@ -145,22 +146,36 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     setFocusTo({ to: gap ? 'opts' : 'launch', n: Date.now() });
   };
 
+  const going = useRef(false);
+  const [arriving, setArriving] = useState(false);
   const go = () => {
+    if (going.current) return;
     const r = onLaunch(normalise(spec, picks));
-    setResult(r);
-    setRevealed(0);
-    // The build is the reward: bring the diagram into view before it plays, so a phone does not watch the options list.
-    setTimeout(() => diagRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }), 0);
     // Only scored checks can be missed: a check that does not apply to this design is not a miss.
     const missed = r.checks.filter(c => c.scored && !c.ok).map(c => cast[c.owner].name);
     const unscored = r.checks.filter(c => !c.scored).map(c => cast[c.owner].name);
-    announce(`${r.passed} of ${r.total} checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}${unscored.length ? `. Not scored yet: ${unscored.join(', ')}` : ''}. ${spec.outcome(r.v)}`);
+    const show = () => {
+      going.current = false;
+      setArriving(false);
+      setResult(r);
+      setRevealed(0);
+      announce(`${r.passed} of ${r.total} checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}${unscored.length ? `. Not scored yet: ${unscored.join(', ')}` : ''}. ${spec.outcome(r.v)}`);
+    };
+    // The build is the reward: when the diagram is off screen (a phone, a short window), bring it into view first and
+    // start the build once it has arrived, so the player watches the change rather than its end.
+    const el = diagRef.current, box = el?.getBoundingClientRect();
+    if (el && box && (box.top < 0 || box.bottom > window.innerHeight)) {
+      going.current = true;
+      setArriving(true);
+      el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+      setTimeout(show, reduced ? 0 : 550);
+    } else show();
   };
   useEffect(() => {
     if (!result) return;
     if (revealed >= checks.length) {
       // The outcome is the best moment of the unit: bring it into view and put focus on it.
-      const t = setTimeout(() => { resRef.current?.focus({ preventScroll: true }); resRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }, 0);
+      const t = setTimeout(() => { resRef.current?.focus({ preventScroll: true }); resRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }, 0);
       return () => clearTimeout(t);
     }
     if (reduced) { setRevealed(checks.length); return; }
@@ -228,7 +243,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
         <div className={result ? 'stack' : 'stack launchsplit'}>
           {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
-          <div ref={diagRef} className={result ? undefined : 'launchpin'} style={{ scrollMarginTop: 8 }}>
+          {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. */}
+          <div ref={diagRef} className={result && revealed >= checks.length ? undefined : 'launchpin'} style={{ scrollMarginTop: 8 }}>
             <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
           </div>
           {result && revealed >= checks.length && (
@@ -315,7 +331,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
-              <button type="button" className={result ? 'btn btn-quiet' : 'btn btn-primary'} ref={launchRef} disabled={!ready} onClick={go}>{prev || result ? 'Launch again' : 'Launch'}</button>
+              <button type="button" className={result ? 'btn btn-quiet' : 'btn btn-primary'} ref={launchRef} disabled={!ready || arriving} onClick={go}>{prev || result ? 'Launch again' : 'Launch'}</button>
             </div>
           </div>
 

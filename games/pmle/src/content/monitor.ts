@@ -812,7 +812,7 @@ const launch: LaunchSpec = {
   brief: 'Tycho Care\'s triage model sorts 4,000 clinic messages a day; 1 in 25 is urgent and goes to a queue nurses read within an hour. A nurse sets each message\'s final category the same day. The model trained on app messages only; from day one, 15 in 100 live messages are phone voicemails, transcribed. Nurses must see why each message was marked urgent. Care\'s board wants urgent recall for every channel, language and age band, monthly.',
   checks: {
     job: 'Asked: urgent messages in the one hour queue, each with a reason a nurse can read.',
-    quality: 'Urgent recall 0.85 or above on held back rows, and still there in week 6. Measured on which messages?',
+    quality: 'Urgent recall at least 0.85 on held back rows, and still there in week 6. Measured on which messages?',
     cost: 'Under $400 a month at game prices. That is a third of a cent a message.',
     risk: 'Is any channel, language or age band under 0.85, and would the board know this month?',
   },
@@ -976,7 +976,7 @@ const changes: ChangeOrder[] = [
   { id: 'audit', by: 'quality', text: 'Care moves final categories to a clinical audit. Nurse labels now arrive 30 days after the message.',
     dropTips: [PHONE_TIP],
     brief: [['A nurse sets each message\'s final category the same day.', 'A clinical audit sets each message\'s final category, 30 days after the message.']],
-    checks: { quality: 'Urgent recall 0.85 or above on held back rows, and still there in week 6, with labels a month late. Who sees it fall first?' },
+    checks: { quality: 'Urgent recall at least 0.85 on held back rows, and still there in week 6, with labels a month late. Who sees it fall first?' },
     judge(p, v) {
       const skew = p.watch === 'skew10' || p.watch === 'skew100';
       const q = v.marks.quality!;
