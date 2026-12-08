@@ -1,5 +1,7 @@
 // Terms this unit names first: term to [plain definition, level id].
 export const termsLowcode: Record<string, [string, string]> = {
+  'ROUGE': ['A score for generated text: how many words and word runs it shares with a reference answer. ROUGE L looks at the longest shared run.', 'lowcode-5'],
+  'BLEU': ['A score for generated text, first made for translation: how many short word runs it shares with a reference answer.', 'lowcode-5'],
   'BigQuery ML': ['Machine learning inside BigQuery: you train a model and ask it for answers in SQL.', 'lowcode-1'],
   'classification': ['A model that answers with a category, such as yes or no, or one of three clinics.', 'lowcode-1'],
   'regression': ['A model that answers with a number, such as dollars or days.', 'lowcode-1'],

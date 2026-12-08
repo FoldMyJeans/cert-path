@@ -3,7 +3,10 @@ import { define, termPattern } from '../content/glossary';
 
 /** Text with each glossary term underlined once. Tap a term for its plain meaning. */
 export function Gloss({ text }: { text: string }) {
-  const [open, setOpen] = useState<number | null>(null);
+  // The open term is kept with its text, so a reused Gloss on a new question starts closed.
+  const [opened, setOpened] = useState<{ text: string; at: number } | null>(null);
+  const open = opened?.text === text ? opened.at : null;
+  const setOpen = (f: (o: number | null) => number | null) => { const n = f(open); setOpened(n === null ? null : { text, at: n }); };
   const seen = new Set<string>();
   const out: React.ReactNode[] = [];
   let last = 0;

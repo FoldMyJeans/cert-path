@@ -183,7 +183,7 @@ const threshold: Idea = {
   incidents: [
     { id: 'threshold-block', from: 'cost', report: 'Bank\'s fraud model scores every card swipe and blocks those above its cutoff. Support and the fraud team disagree about where the cutoff sits; one day\'s swipes and what each mistake costs are below.',
       ask: 'What do you change?',
-      before: only([grid('one day of swipes', 'fraud', 'genuine', [380, 20, 2000, 997600], ['good', undefined, 'bad', undefined]), tiles(tile('Good card blocked', '$90 support call, often the customer'), tile('Fraud missed', '$400'))]),
+      before: only([grid('one day of swipes', 'fraud', 'genuine', [380, 20, 2000, 997600], ['good', undefined, 'bad', undefined]), tiles(tile('Good card blocked', '$90 support call, and often a lost customer'), tile('Fraud missed', '$400'))]),
       options: [
         { id: 'threshold', label: 'Lower it, to catch the last 20 frauds', consequence: '20 more frauds caught, $8,000 saved. 3,100 more good cards blocked, $279,000 in calls.', sim: only([bill('Good cards blocked', '5,100 a day', 'bad')]) },
         { id: 'high', label: 'Raise it until a block is worth its call', consequence: 'Blocks fall to 300 good cards a day. 1,700 fewer good cards blocked saves $153,000; 60 more frauds get through at $400 each, $24,000. The day costs $129,000 less.', sim: only([grid('one day of swipes', 'fraud', 'genuine', [320, 80, 300, 999300], ['good', 'warn', 'good', undefined])]) },
@@ -765,7 +765,7 @@ const pickGemini: Idea = {
     scenario: 'Market\'s assistant must answer from [[pages]] that [[monthly]]. It handles [[volume]]. Tobi wants it live [[friday]]. Support has saved [[chats]].',
     phrases: [
       { id: 'pages', text: 'its own 40 help pages', owner: 'job', why: 'The facts are Market\'s: the model must read them, so ground it.' },
-      { id: 'monthly', text: 'change every month', owner: 'quality', alt: 'speed', why: 'A tuned model keeps last month\'s rules; grounding reads this month\'s.' },
+      { id: 'monthly', text: 'change every month', owner: 'quality', why: 'A tuned model keeps last month\'s rules; grounding reads this month\'s.' },
       { id: 'friday', text: 'by Friday', owner: 'speed', why: 'Four days: no time to build and tune on training pairs.' },
       { id: 'volume', text: '6,000 questions a day', owner: null, why: 'Volume matters for the bill, not for where the facts come from.' },
       { id: 'chats', text: '2,000 past chats', owner: null, why: 'Data you could tune on is not a reason to tune.' },

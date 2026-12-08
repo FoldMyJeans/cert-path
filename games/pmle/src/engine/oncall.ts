@@ -75,8 +75,12 @@ export function onCallQueue(s: GameState, course: Course, now: Date): Call[] {
     .filter(m => isDue(m, now))
     .sort((a, b) => +new Date(a.card.due) - +new Date(b.card.due))
     .map(m => toCall(m, 'due'))
-    .filter((c): c is Call => !!c);
+    .filter((c): c is Call => !!c)
+    .slice(0, SHIFT);
 }
+
+/** One shift serves the most overdue ideas first, and at most this many; the rest wait for the next shift. */
+export const SHIFT = 8;
 
 /** When the next idea falls due, for a quiet On call card. Null with nothing learned. */
 export function nextDue(s: GameState, now: Date): Date | null {

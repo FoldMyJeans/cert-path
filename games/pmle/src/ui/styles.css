@@ -80,7 +80,7 @@ h1:focus { outline: none; }
 @media (min-width: 1024px) { .phoneverdicts { display: none; } }
 
 /* Beat stepper */
-.beats { display: flex; gap: 6px; align-items: center; }
+.beats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .beat { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
 .beat i { width: 22px; height: 6px; border-radius: 3px; background: var(--line-strong); display: block; }
 .beat[data-on='done'] i { background: var(--ink); }

@@ -231,3 +231,15 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Stay or Escape on a leave dialog opened by Back puts focus back on the page heading.
 - The tutorial keeps the slider's moved state on reload, and saves the cut only once it is moved.
 - The Care skew and drift lines say when the monthly audit's labels arrive; the risk line names the right cause; Stay keeps the scroll position.
+
+## Loop 24
+- Round 11: Opus 9 9 9 8 8 9 8 9 9 9, exam readiness 9; Fable 9 9 9 9 8 7 9 9 9 9.
+- The Care change order rewrites Yara's line with its own quality: labels a month late show the voicemail gap in week 5, and no fix is claimed.
+- Care audit lines say why: without skew, labeling voicemails only starts at the week 4 audit; with skew watched, voicemails are already named, so the week 4 labels go straight into a retrain.
+- With same day labels and no input watch, the quality line says the labels find the miss, so par's dropped watch has its reason.
+- The tour's new parcels are tuned so every best straight line keeps 5 or 6 of 8 against the wiggly rule's 3.
+- ROUGE, BLEU, LLM and LLM judge are tappable terms; Cloud Scheduler is defined without "cron".
+- An On call shift serves at most 8 incidents, most overdue first; the progress dashes wrap on a phone.
+- The leave dialog has the same padding as Settings; an opened term closes when the practice check moves to another question; chart mark labels past the middle sit left of the mark, and at the foot of the chart when a target line labels the top.
+- A clock set back no longer crashes a review (test in recall.test.ts).
+- Clues for label delay no longer accept speed as an owner; "joins on day 10" accepts risk.

@@ -132,8 +132,8 @@ const skewDrift: Idea = {
   clue: {
     scenario: 'Tycho Care\'s no show model goes live Monday. Whether a patient came is known [[late]]. A new clinic in Harbor [[joins]], with patients the model never saw. Tobi wants each score in [[ms]], and the model trained on [[rows]].',
     phrases: [
-      { id: 'late', text: 'up to 6 weeks later', owner: 'quality', alt: 'speed', why: 'Quality can only be measured six weeks late, so the early warning has to come from the inputs.' },
-      { id: 'joins', text: 'joins on day 10', owner: 'quality', alt: 'speed', why: 'New patients unlike the training data: skew against the training data shows it within days.' },
+      { id: 'late', text: 'up to 6 weeks later', owner: 'quality', why: 'Quality can only be measured six weeks late, so the early warning has to come from the inputs.' },
+      { id: 'joins', text: 'joins on day 10', owner: 'quality', alt: 'risk', why: 'New patients unlike the training data: skew against the training data shows it within days.' },
       { id: 'ms', text: '80 ms', owner: null, why: 'How fast it answers does not decide how to watch what it reads.' },
       { id: 'rows', text: '2 million rows', owner: null, why: 'Plenty of rows. Size says nothing about when the inputs move.' },
     ],
@@ -855,10 +855,10 @@ const launch: LaunchSpec = {
 
     let quality: Mark;
     if (p.explain === 'simple') quality = { ok: false, why: 'The logistic regression catches 0.81 of urgent messages on held back rows. The bar is 0.85.' };
-    else if (p.labels === 'daily') quality = { ok: true, why: 'Phone messages are missed from day one. The daily check shows recall at 0.82 on day 2; a retrain with labeled voicemails reads 0.87 by week 2.' };
-    else if (skew) quality = { ok: true, why: 'Skew on transcript length and punctuation fires on day 1: voicemails look nothing like the training data. ' + (p.labels === 'monthly' ? 'The week 4 audit brings the first nurse labels for voicemails, and a retrain with them reads 0.87 by week 6.' : 'A retrain with labeled voicemails reads 0.87 by week 3.') };
-    else if (p.watch === 'drift') quality = { ok: false, why: 'Drift compares live weeks with each other. Voicemails were 15 in 100 from day one, so nothing moves and nothing fires. ' + (p.labels === 'monthly' ? 'The week 4 audit shows recall at 0.82, and no retrain lands before week 6.' : 'Recall sits at 0.82 through week 6.') };
-    else if (p.labels === 'monthly') quality = { ok: false, why: 'Only the monthly audit compares answers with nurse labels. The first audit, in week 4, shows recall at 0.82, and no retrain lands before week 6.' };
+    else if (p.labels === 'daily') quality = { ok: true, why: 'Phone messages are missed from day one. The daily check shows recall at 0.82 on day 2; a retrain with labeled voicemails reads 0.87 by week 2.' + (!p.watch || p.watch === 'none' ? ' Same day labels find the miss, so no input watch is needed.' : '') };
+    else if (skew) quality = { ok: true, why: 'Skew on transcript length and punctuation fires on day 1: voicemails look nothing like the training data. ' + (p.labels === 'monthly' ? 'Skew has already named voicemails, so the week 4 audit labels go straight into a retrain that reads 0.87 by week 6.' : 'A retrain with labeled voicemails reads 0.87 by week 3.') };
+    else if (p.watch === 'drift') quality = { ok: false, why: 'Drift compares live weeks with each other. Voicemails were 15 in 100 from day one, so nothing moves and nothing fires. ' + (p.labels === 'monthly' ? 'The week 4 audit shows recall at 0.82. Labeling voicemails for a retrain only starts then, so no retrain lands before week 6.' : 'Recall sits at 0.82 through week 6.') };
+    else if (p.labels === 'monthly') quality = { ok: false, why: 'Only the monthly audit compares answers with nurse labels. The first audit, in week 4, shows recall at 0.82. Labeling voicemails for a retrain only starts then, so no retrain lands before week 6.' };
     else quality = { ok: false, why: 'Nothing compares the messages or the answers with anything. Recall sits at 0.82 through week 6, and nobody knows.' };
 
     let risk: Mark;
@@ -980,8 +980,12 @@ const changes: ChangeOrder[] = [
     judge(p, v) {
       const skew = p.watch === 'skew10' || p.watch === 'skew100';
       const q = v.marks.quality!;
-      if (q.ok && !skew) return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'The daily check now reads labels a month old. Voicemails are missed for 30 days before anyone sees, and recall sits at 0.82 through week 4.' } } };
-      if (q.ok && skew) return { ...v, marks: { ...v.marks, quality: { ok: true, why: 'Skew against the training data fires on day 1, a month before the first audited label. Voicemails are labeled for a retrain at once.' } } };
+      if (q.ok && !skew) {
+        // No retrain lands before week 6, so the slice report can show the gap but never a fixed number.
+        const risk = v.marks.risk?.ok ? { ok: true, why: 'Recall for every slice from the join, now a month late. Voicemails show 0.40 in the first report, in week 5, and no retrain lands before week 6.' } : v.marks.risk!;
+        return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'The daily check now reads labels a month old. Voicemails are missed for 30 days before anyone sees, and recall sits at 0.82 through week 4.' }, risk } };
+      }
+      if (q.ok && skew) return { ...v, marks: { ...v.marks, risk: v.marks.risk?.ok && p.labels === 'daily' ? { ok: true, why: 'Recall for every slice from the join, now a month late. Skew named voicemails on day 1, so the first report, in week 5, already shows them at 0.86 after the fix.' } : v.marks.risk!, quality: { ok: true, why: 'Skew against the training data fires on day 1, a month before the first audited label. Voicemails are labeled for a retrain at once.' } } };
       return v;
     } },
 ];

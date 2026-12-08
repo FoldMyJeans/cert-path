@@ -1,5 +1,7 @@
 // Terms this unit names first: term to [plain definition, level id].
 export const termsData: Record<string, [string, string]> = {
+  'LLM judge': ['A large language model that grades the answers of another model against written tests, the way a reviewer would.', 'data-6'],
+  'LLM': ['Large language model: a model trained on a great deal of text that writes text back, like Gemini.', 'data-6'],
   'notebook': ['A page where you write code in small cells, run each one, and see its result right under it. Data scientists try ideas there.', 'data-1'],
   'IAM': ['Identity and Access Management: who may do what to which Google Cloud resource.', 'data-5'],
   'service account': ['An identity for a program, not a person. Jobs and notebooks run as one, with only the access it is granted.', 'data-5'],
@@ -37,7 +39,7 @@ export const termsData: Record<string, [string, string]> = {
   'scheduled notebook run': ['A notebook that Colab Enterprise runs by itself on a clock and saves, finished, to Cloud Storage.', 'data-5'],
   'GitHub': ['A website that stores code in Git repositories, with a record of every change, who made it and when.', 'data-5'],
   'Git': ['A tool that keeps every version of your files and who changed what.', 'data-5'],
-  'Cloud Scheduler': ['A Google Cloud service that starts a job on a timetable, like a cron line: every night at 2, the first of each month.', 'data-5'],
+  'Cloud Scheduler': ['A Google Cloud service that starts a job on a timetable: every night at 2, or the first of each month.', 'data-5'],
   'JAX': ['A Python library from Google for fast number crunching and model training on GPUs and TPUs, used much like TensorFlow or PyTorch.', 'data-5'],
   'Compute Engine': ['Google Cloud virtual machines: you pick the machine, start it, and pay while it runs.', 'data-5'],
 };

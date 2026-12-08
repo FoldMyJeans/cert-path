@@ -294,8 +294,8 @@ function LeaveDialog({ what, onStay, onLeave }: { what: 'level' | 'mock' | 'laun
   const stay = useRef<HTMLButtonElement>(null);
   useEffect(() => { ref.current?.showModal(); stay.current?.focus(); }, []);
   return (
-    <dialog ref={ref} onClose={onStay} aria-labelledby="leave-title" aria-describedby="leave-text">
-      <div className="stack" style={{ gap: 12, maxWidth: 420 }}>
+    <dialog ref={ref} onClose={onStay} aria-labelledby="leave-title" aria-describedby="leave-text" style={{ maxWidth: 'min(480px, calc(100vw - 32px))' }}>
+      <div className="stack" style={{ gap: 12, padding: 24 }}>
         <h2 className="h2" id="leave-title" style={{ fontSize: 20 }}>{what === 'level' ? 'Leave this level?' : what === 'launch' ? 'Leave this build?' : 'Leave the practice check?'}</h2>
         <p id="leave-text" style={{ margin: 0 }}>{what === 'level' ? 'Your steps in it are lost. Next time it starts again from its brief.' : what === 'launch' ? 'The parts you picked and have not launched are lost.' : 'Your answers in this check are lost. A new check starts with new questions.'}</p>
         <div className="row">

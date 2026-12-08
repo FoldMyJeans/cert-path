@@ -79,7 +79,7 @@ function Curve({ a }: { a: CurveArt }) {
         </>}
         {a.mark && <>
           <line x1={x(a.mark.at)} x2={x(a.mark.at)} y1={T} y2={H - B} stroke="#16181D" strokeDasharray="2 3" />
-          <text x={x(a.mark.at) + 4} y={T + 10} fontSize={12} fontWeight={700} fill="#16181D">{a.mark.label}</text>
+          <text x={x(a.mark.at) > (L + W - R) / 2 ? x(a.mark.at) - 4 : x(a.mark.at) + 4} textAnchor={x(a.mark.at) > (L + W - R) / 2 ? 'end' : 'start'} y={a.target ? H - B - 6 : T + 10} fontSize={12} fontWeight={700} fill="#16181D">{a.mark.label}</text>
         </>}
         {series.map((s, si) => (
           <polyline key={si} className="trace" pathLength={100} points={s.pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none"

@@ -32,7 +32,10 @@ export function learn(ideaId: string, now: Date, firstTryCorrect: boolean, weakC
 
 const sameDay = (iso: string | Date | undefined, now: Date) => !!iso && new Date(iso).toDateString() === now.toDateString();
 
-export function review(m: Memory, now: Date, correct: boolean, confidence: Confidence, variantId: string): Memory {
+export function review(m: Memory, at: Date, correct: boolean, confidence: Confidence, variantId: string): Memory {
+  // A clock set back must not schedule a review before the last one; the scheduler refuses a negative gap.
+  const last = m.card.last_review ? new Date(m.card.last_review) : null;
+  const now = last && +at < +last ? last : at;
   // Minutes after learning, a right answer proves little about tomorrow: it keeps the schedule as it was,
   // so a missed first run is still due tomorrow. A miss the same day is still a miss.
   const step = sameDay(m.card.last_review, now) && correct;
