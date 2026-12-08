@@ -120,7 +120,7 @@ h1:focus { outline: none; }
 .opt[data-state='right'] { border-color: var(--green); background: var(--green-surface); }
 .opt[data-state='right'] .mark { border-color: var(--green); background: var(--green); }
 .opt[data-state='wrong'] { border-color: var(--amber-line); background: var(--amber-surface); }
-.opt[data-state='wrong'] .mark { border-color: var(--amber-line); background: var(--amber-line); }
+.opt[data-state='wrong'] .mark { border-color: var(--red-text); background: var(--red-text); }
 .opt[data-state='dim'] { opacity: 0.72; }
 .opt small { display: block; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--body); margin-top: 2px; }
 
@@ -498,7 +498,7 @@ mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: ins
 /* Playtest fixes: the clue sorting grid, a neutral tried pick, the writing help and the intro. */
 .node.faint > *, .edge.faint > * { opacity: 0.3; }
 .opt[data-state='tried'] { border-color: var(--line-strong); background: var(--blue-surface); }
-.opt[data-state='tried'] .mark { border-color: var(--dash); background: var(--dash); }
+.opt[data-state='tried'] .mark { border-color: var(--red-text); background: var(--red-text); }
 .tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--blue-surface); color: #12366F; font-size: 12px; font-weight: 800; vertical-align: 1px; }
 .phrase[data-static] { cursor: default; }
 .phrase[data-static]:hover { background: #EEF1F5; }

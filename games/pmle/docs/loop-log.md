@@ -343,3 +343,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Levels save at every step and reopen where the player left. The clue step is a sorting grid (decides the model or just detail), Check opens only when all are sorted, no points taken away, owners only from the second unit. A wrong first pick shows what happens and offers to change it. Every level has its own reflection question and an evidence line. Tidy up, a mic button and spellcheck help with writing. The coach knows the cast.
 - Level openings put the request before the system diagram, and dim parts not built yet.
 - US spelling across the game (color, center, labeled, normalize, gray), checked by the voice test.
+- Misses show a red cross again (clue results and missed picks), with kind wording kept; the owner will review this with real players.

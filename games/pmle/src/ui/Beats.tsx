@@ -62,9 +62,10 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
             onClick={() => toggle(o.id)}>
             <span className="mark" aria-hidden="true" data-two={two || undefined}>
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
+                : (state === 'wrong' || state === 'tried') ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 : on ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
             </span>
-            <span>{o.label}{out && <span className="sr">{soft ? ' Already tried.' : ' Already run: missed.'}</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}{!out && state === 'tried' && <span className="sr"> Your pick.</span>}</span>
+            <span>{o.label}{out && <span className="sr">{soft ? ' Already tried.' : ' Already run: missed.'}</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}{!out && state === 'tried' && <span className="sr"> Your pick, missed.</span>}</span>
           </button>
         );
       })}
@@ -405,7 +406,7 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone }: { clue: Clu
     const same = sorts[p.id] === (decides(p) ? 'decides' : 'detail');
     return (
       <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-        <span style={{ marginTop: 2 }}>{same ? <Check ok={true} /> : <span aria-hidden="true" className="neutraldot" />}</span>
+        <span style={{ marginTop: 2 }}>{same ? <Check ok={true} /> : <Check ok={false} />}</span>
         <span style={{ fontSize: 15, lineHeight: '22px' }}>
           <strong>“{p.text}”</strong> {decides(p) ? 'decides the model.' : 'is just detail.'} <Gloss text={p.why} />
           {!same && <span className="small" style={{ display: 'block' }}>You sorted it as {sorts[p.id] === 'decides' ? 'deciding the model' : 'just detail'}.</span>}
@@ -417,7 +418,7 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone }: { clue: Clu
     const ok = ownerOk(p, own[p.id]);
     return (
       <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-        <span style={{ marginTop: 2 }}>{ok ? <Check ok={true} /> : <span aria-hidden="true" className="neutraldot" />}</span>
+        <span style={{ marginTop: 2 }}>{ok ? <Check ok={true} /> : <Check ok={false} />}</span>
         <span style={{ fontSize: 15, lineHeight: '22px' }}>
           <strong>“{p.text}”</strong> is a concern for {ownerName(p.owner!)}: {cast[p.owner!].concern}.{p.alt ? ` ${ownerName(p.alt).replace(/^the/, 'The')} counts too.` : ''}
           {!ok && own[p.id] && <span className="small" style={{ display: 'block' }}>You gave it to {ownerName(own[p.id])}.</span>}
