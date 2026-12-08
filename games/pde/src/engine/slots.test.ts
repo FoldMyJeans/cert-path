@@ -15,11 +15,11 @@ describe('answer slots in the played attempts', () => {
 });
 
 describe('three options at most', () => {
-  it('no Try it or incident offers more than three options (the no four-option rule)', () => {
+  it('no Try it or short incident offers more than three options (exam length cases may have four)', () => {
     const over: string[] = [];
     for (const u of course.units) for (const l of u.levels) {
       if (l.idea.attempt.options.length > 3) over.push(l.id);
-      for (const v of l.idea.incidents) if (v.options.length > 3) over.push(v.id);
+      for (const v of l.idea.incidents) if (v.options.length > 3 && !v.exam) over.push(v.id);
     }
     expect(over).toEqual([]);
   });

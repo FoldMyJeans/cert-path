@@ -319,3 +319,41 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
   /* A focused slot, option or Launch button lands below the strip, not under it. */
   .launchplay button { scroll-margin-top: 140px; }
 }
+
+/* Practice check */
+.mock-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.mock-dot { min-width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--card); font-weight: 700; cursor: pointer; color: var(--body); font-variant-numeric: tabular-nums; }
+.mock-dot[data-done] { background: var(--blue-surface); border-color: #C7D7F8; color: var(--blue-text); }
+.mock-dot[aria-current='step'] { border-color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--ink); }
+.mock-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mock-clock b { color: var(--ink); font-size: 18px; }
+.mock-section { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.mock-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.mock-score { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mock-bar { width: 120px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.mock-bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+.mock-q { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.mock-misses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
+@media (min-width: 1024px) {
+  .mock-q { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .mock-ans { position: sticky; top: 16px; }
+}
+@media (max-width: 640px) {
+  .mock-nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .mock-dot { flex: 0 0 auto; }
+}
+
+/* Home: how it works */
+.howit { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+.howsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; counter-reset: how; }
+.howsteps li { counter-increment: how; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 22px; color: var(--body); }
+.howsteps li b { font-size: 17px; color: var(--ink); }
+.howsteps li b::before { content: counter(how) '  '; color: var(--blue-text); font-weight: 800; }
+.howgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.howlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.howlist li { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.caststrip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.caststrip li { display: flex; gap: 12px; align-items: center; }
+.caststrip li > span:last-child { display: flex; flex-direction: column; }
+.stilltab { cursor: pointer; min-height: 40px; border: 1.5px solid var(--line-strong); background: var(--card); font-weight: 650; }
+.stilltab[aria-selected='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }

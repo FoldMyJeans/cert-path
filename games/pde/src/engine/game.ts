@@ -3,6 +3,7 @@ import { levelOfIdea } from './course';
 import { gapReady, isDue, learn, review, pickIncident, pickVariant, sameDay, tomorrow, type Confidence, type Memory } from './recall';
 import { missedIdeas, score, space, withChange, type Score } from './launch';
 import { isFresh, teaching } from '../content/teaching';
+import type { MockResult } from './mock';
 
 export type Seat = 'engineer' | 'analyst' | 'manager';
 export type MotionPref = 'system' | 'reduced' | 'full';
@@ -44,6 +45,8 @@ export interface GameState {
   /** Minutes spent in levels, by day, for the pace check. */
   minutes: Record<string, number>;
   events: GameEvent[];
+  /** Finished practice checks, newest last. They never move the recall schedule. */
+  mocks?: MockResult[];
 }
 
 export function fresh(): GameState {

@@ -108,7 +108,7 @@ for (const unit of course.units) describe(`content gates (game-design skill): ${
       for (const v of i.incidents) {
         expect(v.options.some(o => o.id === v.correct), v.id).toBe(true);
         expect(v.options.length, v.id).toBeGreaterThanOrEqual(3);
-        expect(words(v.report), v.id).toBeLessThanOrEqual(30);
+        if (!v.exam) expect(words(v.report), v.id).toBeLessThanOrEqual(30);
       }
     }
   });

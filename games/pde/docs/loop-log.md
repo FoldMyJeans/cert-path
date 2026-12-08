@@ -686,3 +686,17 @@ Resumed after the pause. Weakest: Visual (round 5) and the main session's cast k
 - Dana, Priya and Theo are the shared cartoon cast (shared/cast, CASTS.pde) wherever they appear; the job and On call keep their icons.
 - Mood follows play, never alone: on a launch result each person looks pleased when their check passes and worried when it fails, next to the tick or cross and the reason. Closing lines and the ending are pleased. Reduced motion stops the blink.
 - Checked in the browser: Ingest launch with Theo's check failed (worried, red cross), the others passed (pleased). Loop 64's built links draw in place; links already running are blue.
+
+## Loop 66: toward PMLE's level, the exam layer (2026-12-08)
+
+Main session (Reza): bring PDE up to the PMLE game's level. PDE had 20 ideas and 106 short incidents (median 26 words), no practice check and no exam length cases; PMLE has both.
+- Practice check (#mock): 15 questions mixed across the five exam sections, weighted as the guide weights them, exam length cases first, no answers until the end, a pace clock that never stops anyone, free to go back. Keys pick, Enter goes on, arrows move. A check in progress survives a reload. It never moves the recall schedule. Opens at 4 learned ideas; linked from the path and Your record, which keeps the last checks by section. A full length option grows toward 50 questions. Tests: engine/mock.test.ts.
+- Exam length case format: IncidentVariant.exam, 60 to 120 words, three or four options. Gates in engine/exam-cases.test.ts: two per idea (off until the first cases land), four options in 75 percent or more, the right label strictly longest in a third or fewer, no length rank over 35 percent, no dashes.
+- Each finished idea links to the Google pages its fact rows cite ("Checked against Google"), named by product and page.
+- Home: How it works (four steps), a Store launch still from first try to par (par shows numbers, never parts), the cast and what each wants, what it covers by section, why a game and not notes, who it is for.
+- Checked in the browser: the practice check at 1024 and 375, the home section at 1024 and 375, layout check clean.
+- Not done: the 40 exam length cases. Two writers were stopped at the main session's pause; 4 unreviewed Analyze cases are kept as pde-exam-cases-partial.patch in the notes folder, not committed.
+
+## Paused (2026-12-08)
+
+Reza paused PDE to focus on the ML game. On resume: rerun the exam case writers (brief pde-exam-writer-brief.md in the notes folder; recreate the facts.ts marker lines or apply the partial patch first), review the cases, then a bug hunt and layout sweep, then judging round 6 in PMLE's two judge format (Opus learning plus exam readiness, Fable product). Later: the idea check with near miss lines (PMLE loops 15 and 16).

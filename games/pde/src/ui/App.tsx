@@ -17,6 +17,8 @@ import { OnCallScreen } from './OnCall';
 import { ExamDialog } from './Exam';
 import { Ending } from './Ending';
 import { RecordScreen } from './Record';
+import { MockScreen } from './Mock';
+import { finishMock, mockOpen } from '../engine/mock';
 import * as O from '../engine/oncall';
 import { newWords } from '../engine/terms';
 
@@ -110,7 +112,9 @@ export function App() {
         onLeave={() => go('path')} />
     );
   } else if (route === 'record' && s.onboarded) {
-    screen = <RecordScreen s={s} course={course} onPath={() => go('path')} />;
+    screen = <RecordScreen s={s} course={course} onPath={() => go('path')} onMock={() => go('mock')} />;
+  } else if (route === 'mock' && s.onboarded && mockOpen(s)) {
+    screen = <MockScreen s={s} course={course} onFinish={r => update(x => finishMock(x, r))} onLeave={() => go('record')} />;
   } else if (route === 'ending' && G.storyEnded(s, course)) {
     screen = <Ending s={s} course={course} onShift={() => go('oncall')} onPath={() => go('path')} />;
   } else if (changeUnit && change && G.rec(s, changeUnit.id).bestPassed === 4) {
@@ -135,10 +139,10 @@ export function App() {
     screen = <Home s={s} course={course} plan={plan} now={now} oncall={O.onCallQueue(s, course, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
   }
 
-  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall';
+  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'mock';
   // The tab names the screen, so a screen reader user and a tab strip both know where they are.
   const where = level ? level.title : change ? `${changeUnit?.title} change order` : launchUnit ? `${launchUnit.title} launch`
-    : route === 'oncall' ? 'On call' : route === 'record' ? 'Your record' : route === 'ending' ? 'Sign off' : route === 'path' ? 'Your path' : route === 'start' ? 'How data moves' : null;
+    : route === 'oncall' ? 'On call' : route === 'record' ? 'Your record' : route === 'mock' ? 'Practice check' : route === 'ending' ? 'Sign off' : route === 'path' ? 'Your path' : route === 'start' ? 'How data moves' : null;
   useEffect(() => { document.title = where ? `${where} · Tycho` : "Tycho: learn data engineering by running a company's data"; }, [where]);
   return (
     <MotionProvider pref={s.motion}>

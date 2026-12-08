@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Course, Unit } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { conditions as countConditions, launchKey, nextIncident, rec, slack, streak, unitOpen } from '../engine/game';
+import { mockOpen } from '../engine/mock';
 import { Cloud } from './cloud';
 import { Speech } from './Beats';
 import { Avatar, cast, type Speaker } from './Cast';
@@ -124,6 +125,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           </span>
           <span className="chip">{doneCount} of {unit.levels.length} levels{launched ? ' · launched' : ''}</span>
           <button type="button" className="linkbtn" onClick={() => onOpen('record')}>Your record</button>
+          {mockOpen(s) && <button type="button" className="linkbtn" onClick={() => onOpen('mock')}>Practice check</button>}
         </div>
       </div>
       {course.units.length > 1 && (

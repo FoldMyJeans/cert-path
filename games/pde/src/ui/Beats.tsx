@@ -9,7 +9,7 @@ import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
 import { CoachWhy } from './Coach';
 
-function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, tried = [] }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, tried = [] }: {
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and wrong: shown as wrong and locked while the player picks again. */
   tried?: string[];
@@ -61,7 +61,7 @@ export function useRevealStage(key: string, active: boolean) {
   return ref;
 }
 
-function useKeys(map: Record<string, () => void>, on: boolean) {
+export function useKeys(map: Record<string, () => void>, on: boolean) {
   const ref = useRef(map);
   ref.current = map;
   useEffect(() => {

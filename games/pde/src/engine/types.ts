@@ -54,6 +54,8 @@ export interface IncidentVariant {
   options: Choice[];
   correct: string;
   why: string;
+  /** An exam length case: 60 to 120 words with two or three constraints, three or four options, as the real exam reads. Practice checks ask these first. */
+  exam?: boolean;
 }
 
 export interface Attempt {

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { playerRecord, recordText } from '../engine/record';
+import { MOCK_MIN_IDEAS, mockIdeas, mockOpen, sectionName } from '../engine/mock';
+import { guide } from '../content/coverage';
 import { useMotion } from './motion';
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '');
@@ -9,7 +11,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-
 const span = (a: string | null, b: string | null) => (!a || !b ? '' : a === b ? `, on ${day(a)}` : `, ${day(a)} to ${day(b)}`);
 
 /** The player's record, from the saved log only: something a manager or a trainer can read, and its limits said plainly. */
-export function RecordScreen({ s, course, onPath }: { s: GameState; course: Course; onPath: () => void }) {
+export function RecordScreen({ s, course, onPath, onMock }: { s: GameState; course: Course; onPath: () => void; onMock: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const { announce } = useMotion();
   const r = useMemo(() => playerRecord(s, course), [s, course]);
@@ -80,6 +82,29 @@ export function RecordScreen({ s, course, onPath }: { s: GameState; course: Cour
       <section className="card stack" aria-labelledby="rec-recall" style={{ gap: 6 }}>
         <h2 className="h2" id="rec-recall">Recall</h2>
         <p style={{ margin: 0 }}>{r.recalls ? `${r.recallRight} of ${r.recalls} incidents answered right.` : 'No recall yet. Ideas come back as incidents on later days.'}{r.sureRate !== null ? ` When you said Sure, you were right ${r.sureRate}% of the time.` : ''}</p>
+      </section>
+
+      <section className="card stack" aria-labelledby="rec-mock" style={{ gap: 10 }}>
+        <h2 className="h2" id="rec-mock">Practice checks</h2>
+        <p className="small" style={{ margin: 0 }}>Fifteen questions shaped like the exam, mixed across the sections you have reached, answers at the end. Practice in a game, not an exam score.</p>
+        {s.mocks?.length ? (
+          <div className="tablescroll">
+            <table className="rtable">
+              <thead><tr><th scope="col">Check</th><th scope="col">Right</th><th scope="col">Minutes</th>{guide.map((g, k) => <th key={g.section} scope="col">{sectionName(k + 1)}</th>)}</tr></thead>
+              <tbody>
+                {s.mocks.slice(-5).map(m => (
+                  <tr key={m.at}>
+                    <th scope="row">{day(m.at.slice(0, 10))}</th>
+                    <td>{m.right} of {m.total}</td>
+                    <td>{m.minutes}</td>
+                    {guide.map((g, k) => { const r = m.bySection[k + 1]; return <td key={g.section}>{r ? `${r[0]} of ${r[1]}` : <span className="small">none</span>}</td>; })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p style={{ margin: 0 }}>{mockOpen(s) ? 'No check taken yet.' : `Opens once ${MOCK_MIN_IDEAS} ideas are learned. ${mockIdeas(s)} so far.`}</p>}
+        {mockOpen(s) && <div className="row noprint"><button type="button" className="btn btn-quiet" onClick={onMock}>Start a practice check</button></div>}
       </section>
 
       <div className="row noprint">
