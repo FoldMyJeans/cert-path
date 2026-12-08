@@ -679,3 +679,10 @@ Checked: 169 tests, type check. Also noted: the players' "recall is the level qu
 Round 5 visual #6: while you build, a link between two built parts stayed the same pale grey (1.6:1) as an unbuilt dashed one. Built links now draw in blue with packets moving, unbuilt ones stay grey and dashed.
 
 Checked: 169 tests, type check. Not yet looked at in the browser: the session paused before that check.
+
+## Loop 65: the shared cast (2026-12-08)
+
+Resumed after the pause. Weakest: Visual (round 5) and the main session's cast kit.
+- Dana, Priya and Theo are the shared cartoon cast (shared/cast, CASTS.pde) wherever they appear; the job and On call keep their icons.
+- Mood follows play, never alone: on a launch result each person looks pleased when their check passes and worried when it fails, next to the tick or cross and the reason. Closing lines and the ending are pleased. Reduced motion stops the blink.
+- Checked in the browser: Ingest launch with Theo's check failed (worried, red cross), the others passed (pleased). Loop 64's built links draw in place; links already running are blue.

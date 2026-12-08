@@ -81,7 +81,7 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
           <span className="kicker">Sign off</span>
           {lines.map((l, i) => (
             <div key={l.by} className="sign" style={{ '--i': i } as React.CSSProperties}>
-              <Avatar who={l.by} size={44} />
+              <Avatar who={l.by} size={44} mood="pleased" />
               <div style={{ flex: 1 }}>
                 <div className="small" style={{ fontWeight: 650 }}>{cast[l.by].name}, {cast[l.by].role}</div>
                 <p className="bubble" style={{ fontSize: 18, lineHeight: '27px' }}>{l.text}</p>

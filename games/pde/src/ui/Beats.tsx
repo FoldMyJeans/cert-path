@@ -78,11 +78,11 @@ function useKeys(map: Record<string, () => void>, on: boolean) {
   }, [on]);
 }
 
-export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string; label?: string }) {
+export function Speech({ who, text, label, mood }: { who: Owner | 'ops'; text: string; label?: string; mood?: 'calm' | 'pleased' | 'worried' }) {
   const c = cast[who];
   return (
     <div className="speaker">
-      <Avatar who={who} size={52} />
+      <Avatar who={who} size={52} mood={mood} />
       <div>
         <div className="who">{label ?? (who === 'ops' ? 'Incident report' : `${c.name}, ${c.role}`)}</div>
         <p className="bubble"><Gloss text={text} /></p>

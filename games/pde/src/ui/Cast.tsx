@@ -1,5 +1,9 @@
 import { EAR_HALF, MARK_BOX, MARK_ON, MOOSE_HALF, T_PATH } from './mark';
 import type { Owner } from '../engine/types';
+import { Portrait } from '../../../../shared/cast/Portrait';
+import { CASTS } from '../../../../shared/cast/casts';
+import type { Mood } from '../../../../shared/cast/types';
+import { useMotion } from './motion';
 
 export type Speaker = Owner | 'ops';
 
@@ -11,15 +15,15 @@ export const cast: Record<Speaker, { name: string; role: string; fg: string; bg:
   ops: { name: 'On call', role: 'Tycho operations', fg: '#16181D', bg: '#EEF1F5', wants: '' },
 };
 
-/** Flat geometric busts: circles and one body shape. */
-export function Avatar({ who, size = 48 }: { who: Speaker; size?: number }) {
+/** The three people are the shared cartoon cast; the job and On call stay icons. Mood follows that person's check, never alone. */
+export function Avatar({ who, size = 48, mood = 'calm' }: { who: Speaker; size?: number; mood?: Mood }) {
+  const { reduced } = useMotion();
   const c = cast[who];
+  if (who === 'dana' || who === 'priya' || who === 'theo')
+    return <span style={{ flex: 'none', display: 'inline-flex' }}><Portrait spec={CASTS.pde[who]} size={size} mood={mood} animate={!reduced} /></span>;
   return (
     <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true" style={{ flex: 'none' }}>
       <rect width="56" height="56" rx="28" fill={c.bg} />
-      {who === 'dana' && <><circle cx="28" cy="11" r="5" fill={c.fg} /><circle cx="28" cy="23" r="10" fill={c.fg} /><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill={c.fg} /></>}
-      {who === 'priya' && <><circle cx="28" cy="23" r="10" fill={c.fg} /><circle cx="24" cy="23" r="3.2" fill="none" stroke="#fff" strokeWidth="1.6" /><circle cx="32" cy="23" r="3.2" fill="none" stroke="#fff" strokeWidth="1.6" /><path d="M27.2 23h1.6" stroke="#fff" strokeWidth="1.6" /><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill={c.fg} /></>}
-      {who === 'theo' && <><circle cx="28" cy="23" r="10" fill={c.fg} /><path d="M17 21a11 10 0 0 1 22 0z" fill="#0F172A" /><path d="M10 52c2-11 9-16 18-16s16 5 18 16z" fill={c.fg} /></>}
       {who === 'job' && <><circle cx="28" cy="28" r="15" fill="none" stroke={c.fg} strokeWidth="2.5" /><circle cx="28" cy="28" r="8" fill="none" stroke={c.fg} strokeWidth="2.5" /><circle cx="28" cy="28" r="2.5" fill={c.fg} /></>}
       {who === 'ops' && <><path d="M14 34h7l4-12 6 20 4-8h7" fill="none" stroke={c.fg} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></>}
     </svg>

@@ -242,7 +242,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               const shown = result && revealed > i;
               return (
                 <div key={c.who} className="check" data-ok={shown && scored(result!, i) ? String(result!.marks[i]) : undefined}>
-                  <Avatar who={c.who} size={32} />
+                  <Avatar who={c.who} size={40} mood={shown && scored(result!, i) ? (result!.marks[i] ? 'pleased' : 'worried') : 'calm'} />
                   <div style={{ flex: 1 }}>
                     <div className="small" style={{ fontWeight: 650 }}>{c.name}</div>
                     <div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{c.text}</div>
@@ -281,7 +281,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               {card.passed === 4 && !change && unit.closing && (
                 <div className="stack" style={{ gap: 10 }}>
                   {unit.condition && <span className="chip" data-good="true" style={{ alignSelf: 'flex-start' }}>Bank condition met: {unit.condition}</span>}
-                  <Speech who={unit.closing.by} text={unit.closing.text} />
+                  <Speech who={unit.closing.by} text={unit.closing.text} mood="pleased" />
                 </div>
               )}
               <span className="kicker">Every design that could be built, by {spec.oneOff ? 'first-month bill' : 'monthly bill'}</span>
