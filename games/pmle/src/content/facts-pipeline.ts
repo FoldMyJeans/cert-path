@@ -35,4 +35,6 @@ export const factsPipeline: FactRow[] = [
   // Exam length cases (loop 14)
   { id: 'E27', claim: 'A Cloud Build trigger can require approval: its builds stay pending until a user with the Cloud Build Approver role approves them, and a rejected build does not start.', source: 'https://docs.cloud.google.com/build/docs/securing-builds/gate-builds-on-approval', checked: '2026-12-07' },
   { id: 'E28', claim: 'Colab Enterprise can run a notebook on a recurring schedule; after each run the executed notebook is stored as an IPYNB file in a Cloud Storage bucket.', source: 'https://docs.cloud.google.com/colab/docs/schedule-notebook-run', checked: '2026-12-07' },
+  // Event triggers (orchestrate exam case, loop 15)
+  { id: 'E29', claim: 'Eventarc can route a Cloud Audit Logs event to a Cloud Run service when the audit log is written, for example audit logs written by bigquery.googleapis.com for the google.cloud.bigquery.v2.JobService.InsertJob operation.', source: 'https://docs.cloud.google.com/eventarc/docs/run/route-trigger-cloud-audit-logs', checked: '2026-12-08' },
 ];

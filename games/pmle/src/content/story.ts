@@ -61,7 +61,7 @@ const units: Record<string, UnitStory> = {
     opening: L('speed', 'A card swipe at checkout gives us 100 milliseconds. A model that answers in 101 is a model that did not answer.'),
     kicker: 'Model 4 of 6 · Tycho Bank',
     condition: 'Answers in time, rolled out so a bad version touches a few customers, not all of them.',
-    closing: L('risk', 'Fraud is caught at checkout, and when the new version misbehaved, it saw five percent of swipes for an hour. Who noticed? We did.'),
+    closing: L('risk', 'Fraud is caught at checkout, and every new version meets five percent of swipes for a day before the rest. If one misbehaves, we see it first.'),
   },
   pipeline: {
     clock: 'Weeks 10 to 11 of 13.',

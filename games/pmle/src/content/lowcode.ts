@@ -34,23 +34,23 @@ const modelType: Idea = {
   id: 'model-type',
   idea: 'The shape of the answer picks the model. Yes or no for each row is classification; a number is regression, or forecasting when it runs over time; no answer column at all is clustering.',
   runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
-  facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A52'],
+  facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A52', 'A27'],
   part: 'A returns model in BigQuery ML: classification, trained on two years of orders',
   attempt: {
     setup: 'Market\'s orders table in BigQuery holds two years of orders: price, size, category, the shopper\'s past returns, and a column that says if the order came back. The warehouse wants each new order marked before it is packed. BigQuery ML trains a model inside BigQuery with one SQL statement, CREATE MODEL, and that statement names the kind of model.',
     ask: 'Which kind of model answers Market\'s question?',
     before: only([table('Market orders, two years', ORDER_COLS, [['88190', '$64', 'M', 'shoes', 0, 'no'], ['88191', '$129', 'S', 'dresses', 3, 'yes'], ['88192', '$18', 'L', 'socks', 1, 'no'], ['88213', '$89', 'M', 'jackets', 2, '?']], { label: 5 })], 'One new order, and a column the warehouse wants filled.'),
     options: [
-      { id: 'classify', label: 'Classification: a logistic regression with returned as the label',
+      { id: 'classify', label: 'Mark each order as will return or not: classification, by logistic regression',
         consequence: 'It learns yes or no from two years of orders. Each new order gets a chance of coming back: order 88213 reads 0.41. The warehouse can sort its morning by it.',
         sim: sim([n('bq', 'Orders table', '2 years'), n('m', 'Returns model', 'classification', 'good'), n('out', 'Order 88213', 'chance of return 0.41', 'good')],
           [e('bq', 'm', 2, 'good'), e('m', 'out', 2, 'good')], undefined,
           [text('CREATE MODEL', [{ v: 'CREATE MODEL market.returns OPTIONS(model_type=\'logistic_reg\', input_label_cols=[\'returned\'])', tone: 'good' }, { k: 'answers', v: 'yes or no, per order', tone: 'good' }])]) },
-      { id: 'forecast', label: 'Forecasting: ARIMA_PLUS on the number of returns per day',
+      { id: 'forecast', label: 'Forecast how many returns arrive each day: forecasting, by ARIMA_PLUS',
         consequence: 'It predicts 1,640 returns next week, within 5 percent. Not one order is marked. The warehouse knows how busy it will be, not which parcel to stop.',
         sim: only([curve('returns per day', 'day', 'returns', [{ name: 'actual', pts: [221, 240, 236, 228, 251] }, { name: 'forecast', pts: [225, 236, 239, 231, 247], dashed: true }], 'The forecast follows the daily total closely and names no order.'),
           bill('Orders marked', '0', 'bad')]) },
-      { id: 'cluster', label: 'Clustering: k-means on shoppers, to find the groups that return',
+      { id: 'cluster', label: 'Group shoppers who look alike, then find the groups that return: clustering, by k-means',
         consequence: 'It finds three groups of shoppers. Group 3 returns twice as often as the rest. Order 88213 belongs to group 2. Nobody can say if it comes back.',
         sim: only([table('k-means groups', ['group', 'shoppers', 'return rate'], [[1, '41,000', '3%'], [2, '18,000', '4%'], [3, '9,000', '8%']], { rowTones: [null, 'warn', null] }), bill('Orders marked', '0', 'bad')]) },
     ],
@@ -121,8 +121,9 @@ const modelType: Idea = {
         { id: 'classify', label: 'A BigQuery ML logistic regression on whether the stay runs past 3 nights', consequence: 'Each patient gets a chance of a long stay: A-6020 reads 0.71. The planning rule books a number of nights, and "long" is not one, so the bed office still guesses between 4 and 12.', sim: only([table('A-6020', ['answer', 'nights to book'], [['long stay, 0.71', '4 to 12?']], { rowTones: ['bad'] })]) },
         { id: 'regress', label: 'A BigQuery ML linear regression with nights stayed as the label', consequence: 'Each patient admitted overnight gets a number of nights: A-6020 reads 5.4 and is booked for 6. The typical miss on held back admissions is 1.1 nights, trained in SQL, and no row leaves BigQuery.', sim: only([text('ML.PREDICT, this morning', [{ k: 'A-6020', v: 'predicted nights 5.4, booked 6', tone: 'good' }, { k: 'typical miss, held back', v: '1.1 nights', tone: 'good' }])]) },
         { id: 'forecast', label: 'ARIMA_PLUS on the number of beds filled each day, per hospital', consequence: 'A close forecast of each hospital\'s daily total. It names no patient, so the 7 am rule has nothing to book A-6020 for, and the planners already had a total.', sim: only([bill('Patients booked', '0', 'bad')]) },
+        { id: 'aigen', label: 'AI.GENERATE_TEXT over each admission, asking Gemini for the nights to book', consequence: 'Each patient gets a number of nights, written in SQL. But every row goes as a prompt to a Gemini endpoint on Agent Platform, so patient rows leave BigQuery, which the rule forbids.', sim: only([bill('Patient rows sent outside BigQuery', '2 million', 'bad', '0')]) },
       ],
-      correct: 'regress', why: 'The rule needs a number for each patient, and six years of rows hold that number: regression, with nights stayed as the label. A yes or no about a long stay is classification and books no nights. A forecast gives a total over time, which the planners already have. SQL only and BigQuery only fit every option, so they decide nothing.' },
+      correct: 'regress', why: 'The rule needs a number for each patient, and six years of rows hold that number: regression, with nights stayed as the label. A yes or no about a long stay is classification and books no nights. A forecast gives a total over time, which the planners already have. Asking Gemini from SQL sends each patient row to an Agent Platform endpoint, which the BigQuery only rule forbids. SQL only fits every option, so it decides nothing.' },
     { id: 'model-type-exam-calls', exam: true, from: 'risk', report: 'Bank\'s 6 contact centres need a daily call count for each of the next 10 weeks to set staff rosters. Four years of daily counts per centre sit in BigQuery, and the analysts work only in SQL. Calls jump around public holidays and at every quarter end. The model risk team signs off any forecast used for staffing, and its checklist is below. Oskar wants the first rosters drafted this week. The centres take about 30,000 calls on a normal day.',
       ask: 'What should you do?',
       before: only([text('model risk checklist, staffing forecasts', [{ v: 'For each forecast day, show how much comes from the trend, from the weekly and yearly pattern, and from each holiday.' }, { k: 'holidays', v: 'Canada' }, { k: 'sign off', v: 'before rosters are published' }]),
@@ -131,8 +132,9 @@ const modelType: Idea = {
         { id: 'aiforecast', label: 'AI.FORECAST in a SELECT over the daily counts, with no model to train', consequence: 'Ten weeks of forecasts with ranges, in one query, in minutes. The output is a value and an interval for each day, with no split into trend, patterns and holidays, so the model risk checklist cannot be signed.', sim: only([text('AI.FORECAST output', [{ k: 'columns', v: 'forecast_value, prediction interval bounds' }, { k: 'holiday effect', v: 'not returned', tone: 'bad' }])]) },
         { id: 'regress', label: 'A BigQuery ML linear regression on day of week, month and a holiday flag', consequence: 'Every weight is easy to show the risk team. But one weight covers every holiday and the trend is a straight line: quarter end weeks are short by 2,400 calls a day, the spikes the rosters must cover.', sim: only([bill('Quarter end miss', '2,400 calls a day', 'bad')]) },
         { id: 'forecast', label: 'ARIMA_PLUS with HOLIDAY_REGION, explained with ML.EXPLAIN_FORECAST', consequence: 'One CREATE MODEL in SQL covers all 6 centres. ML.EXPLAIN_FORECAST gives each day its trend, weekly and yearly effects and a column for each holiday, which is the checklist. Rosters are drafted on Thursday.', sim: only([table('ML.EXPLAIN_FORECAST, centre 1, 1 July', ['part', 'calls'], [['trend', 5850], ['weekly', 420], ['yearly', -310], ['holiday_effect_Canada_Day', -2900]], { rowTones: [null, null, null, 'good'] })]) },
+        { id: 'noholiday', label: 'ARIMA_PLUS with no holiday region, explained with ML.EXPLAIN_FORECAST', consequence: 'Each day comes back split into trend and weekly and yearly patterns. With no holiday region the model learns no holiday effect, so Canada Day has no part of its own and the checklist\'s holiday line cannot be signed.', sim: only([text('ML.EXPLAIN_FORECAST, centre 1, 1 July', [{ k: 'trend, weekly, yearly', v: 'shown', tone: 'good' }, { k: 'holiday effect', v: 'none', tone: 'bad' }])]) },
       ],
-      correct: 'forecast', why: 'A count per day over time, learned from its own history with holidays and seasons, is a forecast. The checklist asks for the parts of each forecast: ML.EXPLAIN_FORECAST returns them for an ARIMA_PLUS model trained with decompose_time_series. AI.FORECAST needs no model, but returns only values and intervals. A plain regression cannot learn the quarter end shape. SQL only fits all three, so it decides nothing.' },
+      correct: 'forecast', why: 'A count per day over time, learned from its own history with holidays and seasons, is a forecast. The checklist asks for the parts of each forecast: ML.EXPLAIN_FORECAST returns them for an ARIMA_PLUS model trained with decompose_time_series. AI.FORECAST needs no model, but returns only values and intervals. Without a holiday region, ARIMA_PLUS splits out trend and seasons but no holiday. A plain regression cannot learn the quarter end shape. SQL only fits all four, so it decides nothing.' },
   ],
   clue: {
     scenario: 'Market wants to know [[which]] will come back. The table has [[years]] of orders and a [[col]] column. Mirae wants it [[sql]]. Oskar notes returns are [[rate]].',
@@ -178,13 +180,13 @@ const threshold: Idea = {
   incidents: [
     { id: 'threshold-block', from: 'cost', report: 'Bank\'s fraud model scores every card swipe and blocks those above its cutoff. Support and the fraud team disagree about where the cutoff sits; one day\'s swipes and what each mistake costs are below.',
       ask: 'What do you change?',
-      before: only([grid('one day of swipes', 'fraud', 'genuine', [380, 20, 2000, 997600], ['good', undefined, 'bad', undefined]), tiles(tile('Good card blocked', '$90 support call, often the customer'), tile('Fraud missed', '$40'))]),
+      before: only([grid('one day of swipes', 'fraud', 'genuine', [380, 20, 2000, 997600], ['good', undefined, 'bad', undefined]), tiles(tile('Good card blocked', '$90 support call, often the customer'), tile('Fraud missed', '$400'))]),
       options: [
-        { id: 'threshold', label: 'Lower it, to catch the last 20 frauds', consequence: '20 more frauds caught, $800 saved. 3,100 more good cards blocked, $279,000 in calls.', sim: only([bill('Good cards blocked', '5,100 a day', 'bad')]) },
-        { id: 'high', label: 'Raise it until a block is worth its call', consequence: 'Blocks fall to 300 good cards a day. 60 more frauds get through at $40 each. The day costs $150,000 less.', sim: only([grid('one day of swipes', 'fraud', 'genuine', [320, 80, 300, 999300], ['good', 'warn', 'good', undefined])]) },
+        { id: 'threshold', label: 'Lower it, to catch the last 20 frauds', consequence: '20 more frauds caught, $8,000 saved. 3,100 more good cards blocked, $279,000 in calls.', sim: only([bill('Good cards blocked', '5,100 a day', 'bad')]) },
+        { id: 'high', label: 'Raise it until a block is worth its call', consequence: 'Blocks fall to 300 good cards a day. 1,700 fewer good cards blocked saves $153,000; 60 more frauds get through at $400 each, $24,000. The day costs $129,000 less.', sim: only([grid('one day of swipes', 'fraud', 'genuine', [320, 80, 300, 999300], ['good', 'warn', 'good', undefined])]) },
         { id: 'weights', label: 'Retrain with class weights', consequence: 'Fraud counts for more, the scores rise, and more good cards are blocked.', sim: only([bill('Good cards blocked', '2,600 a day', 'bad')]) },
       ],
-      correct: 'high', why: 'Here a false alarm costs more than a miss, so precision wins: raise the cutoff. The same dial as Market\'s, turned the other way, because the costs are the other way round.' },
+      correct: 'high', why: 'A miss costs more than a false alarm, but near this cutoff false alarms outnumber frauds by about 28 to 1. Count each mistake times its cost: the blocks cost more in total, so precision wins and the cutoff goes up. The same dial as Market\'s, turned the other way.' },
     { id: 'threshold-refill', from: 'risk', report: 'Care\'s model flags patients who may skip a heart drug refill, and nurses call the flagged ones. The held back results and what each mistake costs are below.',
       ask: 'What do you change?',
       before: only([grid('held back patients', 'skips', 'refills', [210, 190, 300, 9300], ['warn', 'bad', undefined, undefined]), tiles(tile('Patients missed', '190 of 400', 'bad'), tile('A missed patient', 'may be admitted to hospital'), tile('A reminder call', '4 minutes of a nurse'))]),
@@ -265,8 +267,9 @@ const threshold: Idea = {
         { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS and keep the cutoff at 0.5', consequence: 'Ulcers now count 33 times as much in training and every score rises. At 0.5 it catches 94 in 100 and flags 2,600 patients: the clinic\'s 1,500 visits are gone by August.', sim: only([tiles(tile('Ulcers seen first', '94 in 100', 'good', '80 or more'), tile('Patients flagged', '2,600', 'bad', '1,500 or fewer'))]) },
         { id: 'threshold', label: 'Pass THRESHOLD 0.15 to ML.PREDICT, read off ML.ROC_CURVE', consequence: '83 in 100 future ulcers are seen first, and 1,240 of every 10,000 patients are flagged, inside the clinic\'s 1,500 visits.', sim: only([tiles(tile('Ulcers seen first', '83 in 100', 'good', '80 or more'), tile('Patients flagged', '1,240', 'good', '1,500 or fewer'))]) },
         { id: 'trees', label: 'Retrain as a BOOSTED_TREE_CLASSIFIER and keep the 0.5 cutoff', consequence: 'ROC AUC 0.92, a slightly better ranking at the same cutoff: 36 in 100 future ulcers seen first, under the clinical lead\'s 80.', sim: only([bill('Ulcers seen first', '36 in 100', 'bad', '80 or more')]) },
+        { id: 'lowcut', label: 'Pass THRESHOLD 0.08 to ML.PREDICT, catching 93 in 100', consequence: 'Recall is well over the floor, but 2,350 of every 10,000 patients are flagged, and the clinic has 1,500 visits.', sim: only([tiles(tile('Ulcers seen first', '93 in 100', 'good', '80 or more'), tile('Patients flagged', '2,350', 'bad', '1,500 or fewer'))]) },
       ],
-      correct: 'threshold', why: 'An ROC AUC of 0.91 says the scores already rank patients well; only the cutoff is wrong. Read the curve for the highest cutoff that meets the recall floor and fits the capacity: 0.15. Class weights move every score up and overshoot the clinic; a stronger model at the same 0.5 cutoff still misses the recall floor. Who pays for the visit decides nothing here.' },
+      correct: 'threshold', why: 'An ROC AUC of 0.91 says the scores already rank patients well; only the cutoff is wrong. Read the curve for the highest cutoff that meets the recall floor and fits the capacity: 0.15. A cutoff of 0.08 catches more and overruns the clinic. Class weights move every score up and overshoot the clinic; a stronger model at the same 0.5 cutoff still misses the recall floor. Who pays for the visit decides nothing here.' },
     { id: 'metric-exam-tolls', exam: true, from: 'cost', report: 'Freight is training an AutoML tabular regression model on Agent Platform to predict the road tolls of each trip, so that every quote includes them. Two million past trips sit in BigQuery, from short city runs to long haul runs across three countries. Finance has written down how it will judge the quotes, in the note below, beside a sample of the trips table. The model is retrained once a month on a budget of 20 node hours.',
       ask: 'Which approach meets these requirements?',
       before: only([text('finance note', [{ v: 'A $3 miss on a $12 toll is as bad as a $100 miss on a $400 toll.' }, { k: 'judged on', v: 'every trip, not the monthly total' }]),
@@ -275,9 +278,10 @@ const threshold: Idea = {
       options: [
         { id: 'rmse', label: 'Keep the default optimization objective, RMSE', consequence: 'Misses are squared in dollars, so the long haul trips decide the model. Ring road quotes are off by 60 percent on average, which finance\'s note counts as heavily as a long haul miss.', sim: only([bill('Short trip miss', '60 percent', 'bad')]) },
         { id: 'mape', label: 'Keep RMSE for training and judge the model on MAPE', consequence: 'MAPE divides by the true value, and 41 in 100 trips have tolls of $0. AutoML does not show MAPE when the target holds a 0, so finance gets no number to judge by.', sim: only([bill('MAPE', 'not shown', 'bad')]) },
+        { id: 'mae', label: 'Set the optimization objective to MAE, so outliers weigh less', consequence: 'Misses count in plain dollars, not squared, so long haul trips pull less than under RMSE. But a $10 miss counts the same on a $12 toll as on a $400 one: ring road quotes are off by 35 percent.', sim: only([bill('Short trip miss', '35 percent', 'bad')]) },
         { id: 'rmsle', label: 'Set the optimization objective to RMSLE', consequence: 'Misses count by their size relative to the tolls, and trips with no tolls train without trouble. A $12 toll and a $400 toll are each missed by about 14 percent, as finance\'s note asks.', sim: only([table('typical miss, held back trips', ['route', 'miss'], [['ring road', '14 percent'], ['long haul', '13 percent']], { rowTones: ['good', 'good'] })]) },
       ],
-      correct: 'rmsle', why: 'Finance judges each miss relative to its toll, so the objective must penalize relative error: RMSLE does, and it takes zeros. RMSE counts squared dollars, so big trips decide the model. MAPE is a relative error too, but it is not shown when the target holds a 0. The node hour budget fits every option.' },
+      correct: 'rmsle', why: 'Finance judges each miss relative to its toll, so the objective must penalize relative error: RMSLE does, and it takes zeros. RMSE counts squared dollars, so big trips decide the model; MAE softens that but still counts dollars, not shares. MAPE is a relative error too, but it is not shown when the target holds a 0. The node hour budget fits every option.' },
   ],
   clue: {
     scenario: 'Market wants [[most]] returns caught. A call costs [[call]] and stops 1 return in 3, worth $11 each. Returns are [[rare]]. The model is [[acc]], scored on [[rows]].',
@@ -385,10 +389,11 @@ const transform: Idea = {
         table('one applicant, income $58,000', ['path', 'income, scaled', 'score'], [['training', 0.31, 0.12], ['scored at 09:00', 0.74, 0.27], ['scored at 10:00', 0.18, 0.08]], { rowTones: [null, 'bad', 'bad'] })]),
       options: [
         { id: 'raw', label: 'Drop the computed columns and let BigQuery ML preprocess raw age and income', consequence: 'Scores stop moving by the hour, because automatic standardizing keeps training\'s numbers. But age now enters as a raw number, which the risk policy forbids.', sim: only([bill('Age used as', 'raw years', 'bad')]) },
-        { id: 'transform', label: 'Move ML.BUCKETIZE for the age bands and ML.MIN_MAX_SCALER for income into a TRANSFORM clause', consequence: 'Training\'s minimum and maximum income are saved with the model, and the bands stay the policy\'s five. ML.PREDICT takes each hour\'s raw rows: the applicant scores 0.12 at every hour, and next month\'s retrain is still one SQL statement.', sim: only([table('one applicant, income $58,000', ['path', 'income, scaled', 'score'], [['training', 0.31, 0.12], ['scored at 09:00', 0.31, 0.12], ['scored at 10:00', 0.31, 0.12]], { rowTones: [null, 'good', 'good'] })]) },
+        { id: 'transform', label: 'A TRANSFORM clause with ML.BUCKETIZE for the age bands and ML.MIN_MAX_SCALER', consequence: 'Training\'s minimum and maximum income are saved with the model, and the bands stay the policy\'s five. ML.PREDICT takes each hour\'s raw rows: the applicant scores 0.12 at every hour, and next month\'s retrain is still one SQL statement.', sim: only([table('one applicant, income $58,000', ['path', 'income, scaled', 'score'], [['training', 0.31, 0.12], ['scored at 09:00', 0.31, 0.12], ['scored at 10:00', 0.31, 0.12]], { rowTones: [null, 'good', 'good'] })]) },
         { id: 'view', label: 'Keep the view, but have it scale over the last 30 days of applications', consequence: 'The swings shrink, yet the minimum and maximum still come from rows the model never trained on and drift every hour: the applicant reads 0.14, then 0.11. The policy asks for the same score at any hour.', sim: only([bill('Same applicant, same score', 'no', 'bad')]) },
+        { id: 'quantile', label: 'A TRANSFORM clause with ML.QUANTILE_BUCKETIZE into 5 age buckets and ML.MIN_MAX_SCALER', consequence: 'Scores hold at every hour, since the steps are saved with the model. But quantile buckets split training ages into five equal shares, at 31, 42, 53 and 64, not at the policy\'s 25, 35, 50 and 65.', sim: only([bill('Age bands as the policy sets them', 'no', 'bad')]) },
       ],
-      correct: 'transform', why: 'Scaling must use training\'s numbers forever after, and the bands must stay the policy\'s. TRANSFORM saves both steps, with the statistics training computed, inside the model, so ML.PREDICT applies them to raw rows and a retrain recomputes them in the same statement. Automatic preprocessing would end the drift but breaks the age rule. A view keeps a second copy of the steps, run over the wrong rows.' },
+      correct: 'transform', why: 'Scaling must use training\'s numbers forever after, and the bands must stay the policy\'s. TRANSFORM saves both steps, with the statistics training computed, inside the model, so ML.PREDICT applies them to raw rows and a retrain recomputes them in the same statement. Automatic preprocessing would end the drift but breaks the age rule, and quantile buckets cut ages where the data falls, not at the policy\'s edges. A view keeps a second copy of the steps, run over the wrong rows.' },
     { id: 'transform-exam-visits', exam: true, from: 'quality', report: 'Care\'s BigQuery ML model predicts which discharged patients come back to hospital within 30 days, and nurses call the top 50 scores each morning. Its strongest feature, in the training query, counts each patient\'s emergency visits in the 12 months before discharge. Each night a scheduled query sends the day\'s discharges, as the discharge system writes them, to ML.PREDICT. Kepler\'s team writes SQL, and the platform group\'s rules are below. About 400 patients leave hospital a day.',
       ask: 'Which approach meets these requirements?',
       before: only([table('tonight\'s discharge row', ['patient', 'age', 'ward', 'discharged', 'ED visits, 12 months'], [['P-7731', 74, 'cardiology', '6 May', 'not in the row']], { cellTones: { '0,4': 'bad' } }),
@@ -398,8 +403,9 @@ const transform: Idea = {
         { id: 'featurestore', label: 'Serve the visit count from Agent Platform Feature Store at prediction time', consequence: 'It would hand over the count by patient in milliseconds, to a nightly batch nobody waits on. It is also a new service, which the platform group has ruled out this year.', sim: only([bill('New services', '1', 'bad', '0')]) },
         { id: 'transform', label: 'Compute the count inside the model\'s TRANSFORM clause', consequence: 'TRANSFORM works on the columns of each row it is handed, and a discharge row holds no visits. The count cannot be built there, and the 06:00 scores still lack it.', sim: only([bill('Count at prediction', 'missing', 'bad')]) },
         { id: 'view', label: 'One SQL view that builds the count, used by training and ML.PREDICT', consequence: 'Both paths count visits the same way, up to each patient\'s own discharge day. P-7731 gets 2 in training and in scoring, and nothing new is run.', sim: only([table('P-7731', ['path', 'ED visits, 12 months'], [['training', 2], ['tonight', 2]], { rowTones: ['good', 'good'] })]) },
+        { id: 'dropcount', label: 'Retrain without the visit count, on the columns the discharge row holds', consequence: 'Training and scoring now see the same columns. But the strongest feature is gone: of the top 50 called each morning, 14 come back to hospital, where the full model found 22.', sim: only([bill('Returns among the 50 called', '14', 'bad', '22')]) },
       ],
-      correct: 'view', why: 'The count is built from other rows in another table, so TRANSFORM, which sees one row at a time, cannot make it. One shared SQL definition read by both paths keeps them equal, and a nightly batch needs no online lookup. Feature Store would also work, but fails the rule against a new service.' },
+      correct: 'view', why: 'The count is built from other rows in another table, so TRANSFORM, which sees one row at a time, cannot make it. One shared SQL definition read by both paths keeps them equal, and a nightly batch needs no online lookup. Feature Store would also work, but fails the rule against a new service. Dropping the count ends the mismatch by throwing away the strongest feature.' },
     { id: 'transform-two', from: 'quality', report: 'Market\'s boosted tree returns model: 0.99 on training orders, 0.61 on held back orders. Its training query bucketized price by where training orders fell, and kept every column of the orders table. This morning the 6:00 scheduled query sent today\'s raw orders to ML.PREDICT.',
       ask: 'Which two changes do you make?',
       before: only([text('scheduled query, 06:00', [{ v: 'ML.PREDICT(MODEL market.returns, TABLE market.orders_today)' }, { v: 'Error: Column price_band is not found in the input data to the PREDICT function', tone: 'bad' }]),
@@ -552,8 +558,9 @@ const automlOrApi: Idea = {
         { id: 'api', label: 'Vision API object localization on each photo', consequence: 'It boxes "pallet" and "box", general objects it already knows. A crushed corner is the insurer\'s own kind of damage, so no spot is marked the way the claims need.', sim: only([text('object localization, p-4410.jpg', [{ v: 'Pallet 0.94' }, { v: 'Box 0.91' }, { k: 'damage marked', v: 'none', tone: 'bad' }])]) },
         { id: 'classify', label: 'AutoML image classification into the three kinds of damage', consequence: 'Each photo gets one kind for the whole picture, and no box. A pallet with a torn wrap and a wet carton gets one of the two, and the insurer asks for each spot marked.', sim: only([bill('Spots marked', '0', 'bad')]) },
         { id: 'automl', label: 'AutoML object detection on Agent Platform, trained on the boxed photos', consequence: 'It learns the three kinds from the drawn boxes, with no model code, and draws a box and a kind on each new photo. Held back precision is 0.88. Marked photos reach the insurer in week three.', sim: only([text('AutoML object detection, p-5120.jpg', [{ k: 'box 1', v: 'crushed corner, 0.93', tone: 'good' }, { k: 'box 2', v: 'wet carton, 0.87', tone: 'good' }])]) },
+        { id: 'custom', label: 'A custom training job that fine tunes an open detection model', consequence: 'A detector trained in Python would learn the boxes as well. But someone must write and keep the training code, and the claims team has nobody who writes model code.', sim: only([bill('Staff who can write it', '0', 'bad', '1 or more')]) },
       ],
-      correct: 'automl', why: 'The kinds of damage are someone\'s own labels, with thousands of labeled boxes, and nobody writes model code: AutoML. The claim needs where each spot is, so it is object detection, which learns from boxes, not classification, which labels a whole image. A prebuilt API knows only general objects. Where the photos and claims data sit decides nothing.' },
+      correct: 'automl', why: 'The kinds of damage are someone\'s own labels, with thousands of labeled boxes, and nobody writes model code: AutoML. The claim needs where each spot is, so it is object detection, which learns from boxes, not classification, which labels a whole image. A prebuilt API knows only general objects, and custom training needs model code nobody on the team writes. Where the photos and claims data sit decides nothing.' },
     { id: 'automl-exam-specs', exam: true, from: 'cost', report: 'Market\'s buyers receive 4,000 product spec sheets a month from 300 suppliers, as PDFs. Staff type eight fields from each into the catalog at about $3 a sheet. Every supplier has its own layout. Last week\'s test and the catalog\'s fields are below. Market has no ML engineers, and the catalog team wants the typing gone this quarter. The sheets arrive by email and are saved to Cloud Storage.',
       ask: 'Which approach meets these requirements?',
       before: only([text('catalog fields from each sheet', [{ v: 'fabric_content, origin_country, supplier_item_code, care_code, colour, size_range, weight_grams, pack_count' }]),
@@ -562,8 +569,9 @@ const automlOrApi: Idea = {
         { id: 'ocr', label: 'Document AI OCR, then a SQL pattern per field for each supplier\'s layout', consequence: 'Words come back, but 300 layouts need 300 pattern sets, and Ondina\'s fabric inside a sentence matches none.', sim: only([bill('Pattern sets to keep', '300', 'bad')]) },
         { id: 'form', label: 'Keep the Form Parser and map each supplier\'s keys to the catalog fields', consequence: 'Key value pairs as printed: 300 mapping tables to keep. Ondina\'s fabric sits in a sentence with no key at all, so its sheets are still typed by hand.', sim: only([bill('Mapping tables to keep', '300', 'bad')]) },
         { id: 'customext', label: 'A Document AI Custom Extractor with the eight catalog fields defined', consequence: 'It returns the same eight named fields from every layout, sentences included, with no model code to write. On held back sheets, 94 in 100 fabric contents are right, and staff check the rest.', sim: only([text('Custom Extractor, Ondina SA sheet', [{ k: 'fabric_content', v: 'cotton', tone: 'good' }, { k: 'origin_country', v: 'Portugal', tone: 'good' }, { k: 'fields returned', v: '8 of 8', tone: 'good' }])]) },
+        { id: 'invoice', label: 'The Invoice Parser, with its line item fields mapped to the catalog', consequence: 'It reads the supplier name and each line item description and amount on every layout. Fabric content, care code and origin are not invoice fields, so five of the eight are still typed.', sim: only([bill('Catalog fields returned', '3 of 8', 'bad', '8 of 8')]) },
       ],
-      correct: 'customext', why: 'Use a specialized processor when one exists for the document type; a spec sheet has none. OCR with hand patterns needs a pattern set per layout, the Form Parser returns keys as printed, and a field inside a sentence has no key. A Custom Extractor returns the fields you define from any layout, with no model code, which suits a team with no ML engineers.' },
+      correct: 'customext', why: 'Use a specialized processor when one exists for the document type; a spec sheet has none, and the Invoice Parser returns invoice fields. OCR with hand patterns needs a pattern set per layout, the Form Parser returns keys as printed, and a field inside a sentence has no key. A Custom Extractor returns the fields you define from any layout, with no model code, which suits a team with no ML engineers.' },
     { id: 'api-two', from: 'quality', report: 'Care records 400 pharmacy calls a day as audio files in Cloud Storage, 6 to 50 minutes each. Each Monday the pharmacists want a list of the drugs patients spoke badly of last week, and how badly. The numbers are below.',
       ask: 'Which two do you set up?',
       before: only([tiles(tile('Calls a week', '2,800'), tile('Shortest call', '6 min'), tile('Labeled calls', '0'), tile('Needed', 'Mondays'))]),
@@ -595,7 +603,7 @@ const pickGemini: Idea = {
   id: 'pick-gemini',
   idea: 'Pick the model for the task in Model Garden, prompt it first, and ground it on your own pages when the facts are yours and change. Tune it only for a task or style that prompting and grounding cannot reach.',
   runnerUp: 'Supervised tuning of Gemini on 2,000 past chats',
-  facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49'],
+  facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49', 'A57'],
   part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
   attempt: {
     setup: 'Most support questions are about Market\'s own return rules: 40 help pages that change every month. A generative model writes an answer from a prompt, the text you send it. Model Garden, Agent Platform\'s model catalog, lists Gemini, open models you run yourself and partner models. A first test with Gemini Flash answers a question with a rule Market never had.',
@@ -662,6 +670,25 @@ const pickGemini: Idea = {
         { id: 'console', label: 'Supervised tuning of Gemini in the Agent Platform console', consequence: 'It tunes, in a console the analysts do not use, and nobody can rerun it from SQL.', sim: only([bill('Analysts who can rerun it', '0', 'bad')]) },
       ],
       correct: 'bqtune', why: 'A labeled task the base model half gets is a tuning case, and BigQuery can tune Gemini in SQL: CREATE MODEL on the labeled rows, then evaluate tuned against base.' },
+    { id: 'gemini-bq-columns', from: 'job', report: 'Bank\'s analysts tune Gemini in BigQuery so it writes a one line summary of each complaint, like the 2,500 their team wrote by hand. Their CREATE MODEL and the source table are below. The statement does not run.',
+      ask: 'What do the analysts change?',
+      before: only([text('CREATE MODEL, as written', [{ k: 'options', v: 'endpoint gemini Flash, max_iterations 300' }, { k: 'AS SELECT', v: 'complaint_text, team_summary FROM complaints' }]),
+        table('complaints', ['complaint_text', 'team_summary'], [['"Charged twice for one transfer, still not refunded"', 'double charge, refund late'], ['"Card blocked abroad with no warning"', 'card blocked while travelling']])]),
+      options: [
+        { id: 'alias', label: 'Select complaint_text AS prompt and team_summary AS label', consequence: 'Tuning reads a prompt column and a label column. With the two renamed, the statement runs and the tuned model trains on the 2,500 pairs.', sim: only([bill('Tuning job', 'running', 'good')]) },
+        { id: 'jsonl', label: 'Export the pairs as JSONL and tune in the Agent Platform console', consequence: 'It would tune, outside the SQL the analysts work in, and the next retrain needs the export again. The CREATE MODEL only needed its columns named.', sim: only([bill('Steps outside SQL', '2', 'warn')]) },
+        { id: 'iter', label: 'Raise max_iterations to 1,000', consequence: 'More steps of the same statement. It still finds no prompt or label column, and does not run.', sim: only([bill('Tuning job', 'not started', 'bad')]) },
+      ],
+      correct: 'alias', why: 'Tuning Gemini from BigQuery is CREATE MODEL on a Gemini endpoint with an AS SELECT that returns a prompt column and a label column. The text and the summaries are already there; only their names were wrong.' },
+    { id: 'gemini-bq-eval', from: 'risk', report: 'Bank has tuned Gemini in BigQuery on 2,500 complaint summaries, holding back 300. Before the tuned model replaces the base one in the nightly AI.GENERATE_TEXT query, the risk team wants proof in numbers that its summaries are closer to the team\'s. The evaluations proposed are below.',
+      ask: 'Which evidence does the risk team get?',
+      before: only([table('evaluations proposed', ['run', 'model', 'rows'], [['A', 'tuned only', '300 held back'], ['B', 'tuned and base', '300 held back'], ['C', 'tuned only', '2,500 trained on']])]),
+      options: [
+        { id: 'both', label: 'ML.EVALUATE on tuned and base, text generation, the 300 held back rows', consequence: 'Both models are scored on rows neither trained on. ROUGE L rises from 0.49 to 0.61 and BLEU from 0.31 to 0.44, side by side.', sim: only([table('ML.EVALUATE, 300 held back', ['model', 'ROUGE L F1', 'BLEU 4'], [['base', 0.49, 0.31], ['tuned', 0.61, 0.44]], { rowTones: [null, 'good'] })]) },
+        { id: 'tunedonly', label: 'ML.EVALUATE on the tuned model only, over the 300 held back rows', consequence: 'ROUGE L 0.61 on unseen rows. With no base score beside it, nobody can say whether tuning helped.', sim: only([bill('Better than base?', 'unknown', 'warn')]) },
+        { id: 'trainrows', label: 'ML.EVALUATE on the tuned model over the 2,500 rows it trained on', consequence: 'ROUGE L 0.83, on summaries the model has already seen. It says how well it remembered, not how it will summarize tomorrow\'s complaints.', sim: only([bill('Rows the model had seen', '2,500 of 2,500', 'bad')]) },
+      ],
+      correct: 'both', why: 'ML.EVALUATE with the text generation task scores a Gemini model\'s output against the labels with BLEU and ROUGE. Run it on held back rows for both models: one number alone has nothing to beat, and training rows measure memory.' },
     { id: 'gemini-pro', from: 'cost', report: 'Bank analysts ask questions across 300 page loan agreements, several reasoning steps each. Flash gets 7 in 10 right. A wrong answer costs a $2,000 review. 40 questions a day.',
       ask: 'Which model answers them?',
       before: only([tiles(tile('Flash right', '7 in 10', 'bad'), tile('A wrong answer', '$2,000'), tile('Questions a day', '40'))]),
@@ -722,10 +749,11 @@ const pickGemini: Idea = {
       before: only([tiles(tile('Prompted Flash, reports right', '81 in 100', 'bad', '95 or more'), tile('Past notes with finished reports', '6,000'), tile('Cause codes changed', 'none since 2021'), tile('Budget', 'under 1 cent a report'))]),
       options: [
         { id: 'ground', label: 'Ground each request on the code book with RAG Engine', consequence: 'The code book is already in the prompt, so retrieval brings back the same pages. 82 in 100 reports right, short of the 95.', sim: only([bill('Reports right', '82 in 100', 'bad', '95 or more')]) },
+        { id: 'gemma', label: 'LoRA tuning of an open Gemma model, on Freight\'s own GPUs', consequence: 'It reaches 95 in 100 right. But Freight must serve, patch and scale the model on its own machines, and its two engineers already carry the website\'s on call.', sim: only([bill('Engineers free to run it', '0', 'bad', '1 or more')]) },
         { id: 'tune', label: 'Supervised tuning of Gemini Flash on the 6,000 notes and reports', consequence: 'It learns how the safety team maps a note to a cause code. 96 in 100 right on held back notes, at Flash\'s price per report, with nothing for Freight to run.', sim: only([tiles(tile('Reports right', '96 in 100', 'good', '95 or more'), tile('Cost a report', '0.3 cents', 'good', 'under 1 cent'))]) },
-        { id: 'pro', label: 'Switch to Gemini Pro with the same prompt', consequence: '95 in 100 right, and Pro costs more per token than Flash: over the 1 cent budget on every report, forever.', sim: only([bill('Cost a report', 'over 1 cent', 'bad', 'under 1 cent')]) },
+        { id: 'pro', label: 'Switch to Gemini Pro with the same code book and ten examples', consequence: '95 in 100 right, and Pro costs more per token than Flash: over the 1 cent budget on every report, forever.', sim: only([bill('Cost a report', 'over 1 cent', 'bad', 'under 1 cent')]) },
       ],
-      correct: 'tune', why: 'The facts are stable and already in the prompt, so the gap is the task itself, and there are thousands of labeled examples: supervised tuning. Grounding adds nothing the prompt lacks. A bigger model closes the gap but costs more than the budget on every report, forever.' },
+      correct: 'tune', why: 'The facts are stable and already in the prompt, so the gap is the task itself, and there are thousands of labeled examples: supervised tuning. Grounding adds nothing the prompt lacks. A bigger model closes the gap but costs more than the budget on every report, forever. Tuning an open model works too, but leaves a model to run with no one free to run it.' },
   ],
   clue: {
     scenario: 'Market\'s assistant must answer from [[pages]] that [[monthly]]. It handles [[volume]]. Tobi wants it live [[friday]]. Support has saved [[chats]].',
@@ -859,9 +887,10 @@ const geminiCost: Idea = {
       options: [
         { id: 'global', label: 'Send every request to the global endpoint instead of us-central1, to ride out the busy hours', consequence: 'Refusals fall to 0.05 in 100, but requests are served from any region with room, so customer data leaves the US.', sim: only([bill('Requests served outside the US', 'some', 'bad')]) },
         { id: 'usmulti', label: 'Send requests to the US multi region endpoint to spread the load across US regions', consequence: 'Data stays in the US and refusals fall to 0.1 in 100. It is still shared capacity with no rate reserved, so the promise of every request is not kept.', sim: only([bill('Refused', '0.1 in 100', 'bad', '0')]) },
+        { id: 'retry', label: 'Retry each refused request with exponential backoff, on the same shared capacity', consequence: 'Most refused requests get through on a second or third try. Each retry adds seconds in the busy hours, while the agent and the customer wait on the line.', sim: only([bill('Wait on a retried reply', 'several seconds', 'bad')]) },
         { id: 'pt', label: 'Provisioned Throughput for Gemini Flash, sized from 25 requests a second at 2,000 tokens', consequence: 'The rate is reserved in the US region for a fixed monthly fee, the line finance approved. No refusals in a month, and data stays in the US.', sim: only([tiles(tile('Refused', '0 in 100', 'good', '0'), tile('Requests outside the US', '0', 'good'))]) },
       ],
-      correct: 'pt', why: 'A steady load, a promise of every request and a fixed budget line is what Provisioned Throughput sells, reserved in the location you choose. The global endpoint breaks the US rule; the US multi region endpoint keeps it but reserves nothing. The 2,000 token prompt is what sizes the order, not a reason to pick it.' },
+      correct: 'pt', why: 'A steady load, a promise of every request and a fixed budget line is what Provisioned Throughput sells, reserved in the location you choose. The global endpoint breaks the US rule; the US multi region endpoint keeps it but reserves nothing. Retrying keeps every request in the end, but makes the agent on the line wait. The 2,000 token prompt is what sizes the order, not a reason to pick it.' },
     { id: 'cost-exam-letters', exam: true, from: 'cost', report: 'Care\'s research office wants a structured summary of each of its 120,000 discharge letters a quarter, for a study database researchers query the following month. A test with live calls to Gemini Flash in europe-west4 costs $2,400 a quarter against a $1,500 budget, and researchers rate 92 in 100 summaries usable. Each request carries 600 tokens of instructions before the letter, and letters average 1,800 tokens. The letters sit in a BigQuery table, and the research data rules are below.',
       ask: 'Which approach meets these requirements?',
       before: only([text('research data rules', [{ k: 'letters', v: 'processed in the EU only' }, { k: 'summaries usable', v: '90 in 100 or more' }, { k: 'needed by', v: 'the 1st of the next month' }]),
@@ -869,9 +898,10 @@ const geminiCost: Idea = {
       options: [
         { id: 'lite', label: 'Live calls to Gemini Flash Lite in europe-west4', consequence: '$900 a quarter, but researchers rate 71 in 100 summaries usable, under the 90 the rules ask.', sim: only([tiles(tile('A quarter', '$900', 'good', '$1,500 or less'), tile('Usable', '71 in 100', 'bad', '90 or more'))]) },
         { id: 'batch', label: 'Batch inference from the BigQuery table, in europe-west4', consequence: 'Half the live price: $1,200 a quarter. Most jobs finish within a day, weeks before the study needs them, and the letters are processed in the EU.', sim: only([tiles(tile('A quarter', '$1,200', 'good', '$1,500 or less'), tile('Usable', '92 in 100', 'good', '90 or more'))]) },
+        { id: 'cache', label: 'Context caching on the 600 token instructions', consequence: 'A cache needs a prefix of a few thousand tokens, and the instructions are 600, so nothing is cached. The quarter still costs $2,400.', sim: only([bill('A quarter', '$2,400', 'bad', '$1,500 or less')]) },
         { id: 'global', label: 'A batch inference job through the global endpoint', consequence: 'The same half price, but the global endpoint serves from any region with room and does not meet the EU only rule.', sim: only([bill('Letters processed outside the EU', 'some', 'bad')]) },
       ],
-      correct: 'batch', why: 'Nobody waits on these summaries, so batch inference halves the price with the same model and quality. Residency is kept by sending the job to a regional endpoint; the global one does not meet residency needs. A smaller model saves money and loses quality.' },
+      correct: 'batch', why: 'Nobody waits on these summaries, so batch inference halves the price with the same model and quality. Residency is kept by sending the job to a regional endpoint; the global one does not meet residency needs. A smaller model saves money and loses quality. Caching discounts only a repeated prefix of a few thousand tokens or more, and these instructions are shorter.' },
   ],
   clue: {
     scenario: 'Each of [[count]] questions is sent with [[prefix]] first. Shoppers [[wait]] for every reply. Answers are [[right]]. The pages [[change]].',
@@ -886,7 +916,7 @@ const geminiCost: Idea = {
   },
 };
 
-// ---------- Launch: Market's returns model, from blank ----------
+// ---------- Launch: Market\'s returns model, from blank ----------
 
 // Game prices: monthly, scaled for Tycho Market. Real prices depend on volume and region.
 // Share of flags that are real, at the cutoff that catches 72 in 100 returns, by model and features.
@@ -973,7 +1003,7 @@ const launch: LaunchSpec = {
   },
   kicker: 'Model 1 of 6 · Tycho Market',
   twist: 'a model that always says no is 96 percent right',
-  diagramLabel: "Tycho Market's returns model. Dashed parts are not built yet.",
+  diagramLabel: "Tycho Market\'s returns model. Dashed parts are not built yet.",
   sim(p: Picks, v: Verdict | null): Sim {
     const off = new Set(launch.unused(p));
     const opt = (k: string) => (off.has(k) ? undefined : launch.columns.find(c => c.key === k)!.options.find(o => o.id === p[k]));
@@ -1104,7 +1134,7 @@ const changes: ChangeOrder[] = [
     } },
 ];
 
-// ---------- Tycho Market's systems, one diagram per lane ----------
+// ---------- Tycho Market\'s systems, one diagram per lane ----------
 
 function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[] {
   const has = (id: string) => done.includes(id);

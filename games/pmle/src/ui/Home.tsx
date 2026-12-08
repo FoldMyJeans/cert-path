@@ -109,7 +109,7 @@ function HowItWorks({ course, onStart, started }: { course: Course; onStart: () 
         <div className="card stack" style={{ gap: 10 }}>
           <h3 className="h2" style={{ fontSize: 18, margin: 0 }}>Who it is for</h3>
           <p style={{ margin: 0 }}>Anyone heading for the Professional Machine Learning Engineer exam, from no machine learning at all. A practice check in the exam's shape and a record by section show where you stand.</p>
-          <p className="small" style={{ margin: 0 }}>Free while it is in playtest. Not affiliated with Google, and not an exam dump: every case is written for this game.</p>
+          <p className="small" style={{ margin: 0 }}>Not affiliated with Google, and not an exam dump: every case is written for this game.</p>
         </div>
       </div>
       <div className="row" style={{ gap: 12 }}>
