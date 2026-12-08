@@ -91,6 +91,11 @@ describe('voice: house style', () => {
     expect(missing).toEqual([]);
   });
 
+  it('every reflection asks exactly one question', () => {
+    const two = course.units.flatMap(u => u.levels.filter(l => (l.reflect ?? '').split('?').length - 1 !== 1).map(l => where(u, l)));
+    expect(two).toEqual([]);
+  });
+
   it('no reflection asks why a fix worked unless the level fixed something', () => {
     const bad = course.units.flatMap(u => u.levels.filter(l => /why did the fix/i.test(l.reflect ?? '')).map(l => where(u, l)));
     expect(bad).toEqual([]);

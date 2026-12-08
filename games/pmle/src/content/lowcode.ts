@@ -1152,7 +1152,7 @@ const levels: Level[] = [
     proof: 'On 10,000 past orders it never saw in training, the orders it gave a 50% chance or more were returned 61 times in 100. The rest were returned 3 times in 100.',
     after: { by: 'job', text: 'Asked: which orders are returned. Each new order now has a % chance of being returned. Coat sales have their own forecast.' } },
   { id: 'lowcode-2', title: 'Right 96% of the time', hook: 'Your returns model is right 96% of the time. Yet it missed 264 of the 400 orders customers returned. How can both be true?', hookBy: 'quality', symptom: '96% right, most returns missed', idea: threshold, peak: peaks['lowcode-2'],
-    reflect: 'Why was a 96% accurate model still the wrong setting for Market, and why did the costs pick 25%? One line, in your own words.',
+    reflect: 'The model was right 96% of the time. Why was that not good enough for Market? One line, in your own words.',
     proof: 'On the 10,000 held back orders, the 25% cutoff caught 288 of 400 returns, and 31 in 100 messages reached a real return, above the 27 in 100 it needs to pay for itself: a message to a real return saves about $3.67 ($11 for the return, stopped 1 time in 3), so $1 per message pays once more than 27 in 100 reach a real return.',
     after: { by: 'quality', text: '72 in 100 caught at a 25% cutoff, and 31 in 100 messages reach a real return. Same held back orders. Would 27% be better? One more run.' } },
   { id: 'lowcode-3', title: 'Missing at six', hook: 'ml.predict market.returns 06:00: Column price_band is not found in the input data. 3,400 orders unscored.', hookBy: 'ops', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],

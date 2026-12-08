@@ -193,7 +193,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
           <section className="stack" style={{ gap: 12 }} aria-labelledby="mock-misses">
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h2 className="h2" id="mock-misses" style={{ fontSize: 18 }}>The ones to look at again</h2>
-              <AskCoach />
+              <AskCoach context={{ screen: true }} />
             </div>
             <ol className="mock-misses">
               {misses.map(({ m, pick }) => {

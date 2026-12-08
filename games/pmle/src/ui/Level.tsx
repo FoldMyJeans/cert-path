@@ -176,7 +176,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <AskCoach context={{ title: level.title, idea: beat === 'clue' || beat === 'done' ? level.idea.idea : undefined }} />
+          <AskCoach context={{ title: level.title, idea: beat === 'clue' || beat === 'done' ? level.idea.idea : undefined, screen: beat === 'clue' || beat === 'done' }} />
         </div>
         <div className="beats" aria-label={`Step ${Math.max(1, (shown as Beat[]).indexOf(beat) + 1)} of ${shown.length}`}>
           {shown.map(b => {

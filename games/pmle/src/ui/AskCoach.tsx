@@ -5,7 +5,7 @@ import { useCloud } from '../../../../shared/cloud/react';
 import { cloud } from './cloudSave';
 import { coach } from './Coach';
 import { MicButton, addSpoken } from './Mic';
-import { chatPrompt, trimTurns, tutorSystem, type AskContext, type Turn } from './tutor';
+import { chatPrompt, trimTurns, tutorSystem, tutorSystemWithScreen, type AskContext, type Turn } from './tutor';
 
 type Fail = { message: string; reason: string };
 
@@ -54,7 +54,10 @@ function AskDialog({ context, onClose }: { context?: AskContext; onClose: () => 
     setPending(q);
     setFail(null);
     setText('');
-    const r = await settle(() => coach.chat({ system: tutorSystem(context), prompt: chatPrompt(turns, q) }));
+    const page = context?.screen ? (document.querySelector('main') as HTMLElement | null)?.innerText ?? '' : '';
+    const own = ref.current?.innerText ?? '';
+    const system = page ? tutorSystemWithScreen(context ?? {}, own ? page.replace(own, '') : page) : tutorSystem(context);
+    const r = await settle(() => coach.chat({ system, prompt: chatPrompt(turns, q) }));
     if (mine !== turn.current) return;
     setPending(null);
     if (r.ok) { setTurns(t => trimTurns([...t, { q, a: r.value }], 20)); }
