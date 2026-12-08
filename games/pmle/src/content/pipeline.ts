@@ -1,3 +1,4 @@
+import { works } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -210,11 +211,11 @@ const pipelineCache: Idea = {
       correct: 'cache', why: 'A step reruns when its own inputs change. The learning rate feeds train, so pull reused its cached snapshot and train ran fresh.' },
     { id: 'cache-exam-care', exam: true, from: 'cost', report: 'Care\'s readmission pipeline has five steps: pull a dated snapshot of clinic records, build features from that snapshot (3 hours), fetch the list of withdrawn drugs from a supplier\'s API, train, and evaluate. A data scientist is tuning the training step and runs the pipeline eight times a day, each run sent with enable_caching=False. Care\'s safety lead requires every model to use the withdrawn drug list as it stands on the day it trains. Each run uses one GPU.',
       ask: 'What should you do?',
-      before: only([table('the five steps over the last three days', ['step', 'minutes', 'output changed since yesterday'], [['pull snapshot', 25, 'no'], ['build features', 180, 'no'], ['fetch withdrawn drug list', 1, 'yes, 2 of 3 days'], ['train', 30, 'yes, being edited'], ['evaluate', 5, 'yes']], { cellTones: { '2,2': 'warn' } }), bill('Compute a day', '19 hours', 'bad')]),
+      before: only([table('the five steps over the last three days', ['step', 'minutes', 'output changed since yesterday'], [['pull snapshot', 25, 'no'], ['build features', 180, 'no'], ['fetch withdrawn drug list', 1, 'yes, 2 of 3 days'], ['train', 30, 'yes, being edited'], ['evaluate', 5, 'yes']], { cellTones: { '2,2': 'warn' } }), bill('Compute a day', '32 hours', 'bad')]),
       options: [
-        { id: 'cachestep', label: 'Caching on for the run, off for the withdrawn drug list step only', consequence: 'With set_caching_options(False) on that one step, pull and features come back from the cache in seconds, the withdrawn drug list is fetched fresh each run, and train reruns because its input changed. A run takes 40 minutes.', sim: only([table('next run', ['step', 'minutes'], [['pull snapshot', 'cached'], ['build features', 'cached'], ['fetch withdrawn drug list', 1], ['train', 30], ['evaluate', 5]], { rowTones: ['good', 'good', 'good', null, null] })]) },
-        { id: 'cache', label: 'Turn execution caching on for every step in the run', consequence: 'Fast, and the drug list step\'s inputs never change, so its first output is reused forever: Thursday\'s model trains on Monday\'s withdrawn drug list.', sim: only([bill('Recall list in training', 'Monday\'s', 'bad', 'today\'s')]) },
-        { id: 'nocache', label: 'Give the train step two GPUs so each run ends sooner', consequence: 'Train takes 18 minutes, but every run still rebuilds 3 hours of features from the same snapshot: about 19 hours of compute a day, now with two GPUs.', sim: only([bill('Compute a day', '19 hours', 'bad')]) },
+        { id: 'cachestep', label: 'Caching on for the run, off for the withdrawn drug list step only', consequence: 'With set_caching_options(False) on that one step, pull and features come back from the cache in seconds, the withdrawn drug list is fetched fresh each run, and train reruns because its input changed. A run takes about 36 minutes.', sim: only([table('next run', ['step', 'minutes'], [['pull snapshot', 'cached'], ['build features', 'cached'], ['fetch withdrawn drug list', 1], ['train', 30], ['evaluate', 5]], { rowTones: ['good', 'good', 'good', null, null] })]) },
+        { id: 'cache', label: 'Turn execution caching on for every step in the run', consequence: 'Fast, and the drug list step\'s inputs never change, so its first output is reused forever: Thursday\'s model trains on Monday\'s withdrawn drug list.', sim: only([bill('Drug list in training', 'Monday\'s', 'bad', 'today\'s')]) },
+        { id: 'nocache', label: 'Give the train step two GPUs so each run ends sooner', consequence: 'Train takes 18 minutes, but every run still rebuilds 3 hours of features from the same snapshot: about 30 hours of compute a day, now with two GPUs.', sim: only([bill('Compute a day', '30 hours', 'bad')]) },
         { id: 'datein', label: 'Caching on, with today\'s date as an input to every step', consequence: 'The withdrawn drug list is fresh each day, but the first run each morning rebuilds 3 hours of features from the same dated snapshot.', sim: only([bill('Feature rebuilds a day', '1, of 3 hours', 'bad', '0')]) },
       ],
       correct: 'cachestep', why: 'Caching is safe for a step that gives the same output for the same inputs, like features from a dated snapshot. The withdrawn drug list call has the same inputs every day and a new answer, so that one step runs uncached; a date on every step also reruns the features for nothing. The GPU does not change which steps can be reused.' },
@@ -823,7 +824,7 @@ const launch: LaunchSpec = {
     const art = v ? [tiles(
       tile('Caught of 100', caught, tone('quality'), '70 or more'),
       tile('New version after a shift', v.marks.speed?.ok ? 'in time' : 'late', tone('speed'), 'within 7 days'),
-      tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', '$450 or less'))] : undefined;
+      tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, !works(v) ? 'idle' : v.bill <= launch.budget ? 'good' : 'bad', '$450 or less'))] : undefined;
     return {
       nodes,
       edges: [

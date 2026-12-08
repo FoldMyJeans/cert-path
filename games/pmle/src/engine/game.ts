@@ -205,7 +205,8 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
   const result = score(spec, sp, picks);
   const L = rec(s, key);
   const firstTime = L.first === null;
-  const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null));
+  // Best is the design that passes most checks, and among those the cheapest, so par always shows the par design.
+  const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null || result.v.bill < score(spec, sp, L.best).v.bill));
   return {
     result,
     state: {

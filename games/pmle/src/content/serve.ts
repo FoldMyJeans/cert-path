@@ -1,3 +1,4 @@
+import { works } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { e, grid, curve, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -125,7 +126,7 @@ const batchOnline: Idea = {
       ask: 'What should you do?',
       before: only([tiles(tile('Records a week', '2,000,000'), tile('Input', 'files in Cloud Storage'), tile('Texts sent', 'Monday, 8:00'), tile('Serving budget', '$300 a month')), text('Care operations rule 3', [{ v: 'No serving code or images of our own: models run on managed Google serving.' }])]),
       options: [
-        { id: 'batch', label: 'A weekly batch inference job that reads the files and writes scores back', consequence: 'Sunday at 11 pm the job starts its replicas, scores 2 million records in about 40 minutes, writes them to Cloud Storage and stops. Billed only while it runs.', sim: only([tiles(tile('Scores ready', 'Monday, 0:40', 'good', 'before 8:00'), tile('Serving bill', '$40 a month', 'good', '$300 or less'))]) },
+        { id: 'batch', label: 'A weekly batch inference job that reads the files and writes scores back', consequence: 'Sunday at 11 pm the job starts its replicas, scores 2 million records in about 40 minutes, writes them to Cloud Storage and stops. Billed only while it runs.', sim: only([tiles(tile('Scores ready', 'Sunday, 23:40', 'good', 'Monday 8:00'), tile('Serving bill', '$40 a month', 'good', '$300 or less'))]) },
         { id: 'online', label: 'Deploy it to an online endpoint and have a script call it per record', consequence: 'The scores arrive in time, and the endpoint\'s replicas bill every hour of the week for one busy night. The budget fails.', sim: only([tiles(tile('Endpoint busy', '1 night a week', 'warn'), tile('Serving bill', '$620 a month', 'bad', '$300 or less'))]) },
         { id: 'cloudrun', label: 'A Cloud Run job, started by Cloud Scheduler each Sunday, that loads the model and scores the files', consequence: 'Done by 1:30 for a few dollars, and Care now writes, ships and patches the scoring code and its image. Rule 3 fails.', sim: only([bill('Serving code Care maintains', '1 job and its image', 'bad', 'none')]) },
         { id: 'stream', label: 'A Dataflow streaming job that runs the model with RunInference', consequence: 'It scores each record as it lands, and the streaming job runs all week waiting for files that come once. The budget fails.', sim: only([tiles(tile('Job running', '168 hours a week', 'bad'), tile('Serving bill', '$900 a month', 'bad', '$300 or less'))]) },
@@ -1003,7 +1004,7 @@ const launch: LaunchSpec = {
     const art = v ? [
       tiles(tile('Caught of 100', String(v.marks.quality?.ok ? (p.model === 'trees' ? 84 : p.model === 'dnnq' ? 86 : 87) : p.mode === 'batch' ? 31 : 55), tone('quality'), '80 or more'),
         tile('Answer in time', v.marks.speed?.ok ? 'yes' : 'no', tone('speed'), 'under 100 ms'),
-        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', '$2,500 or less')),
+        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, !works(v) ? 'idle' : v.bill <= launch.budget ? 'good' : 'bad', '$2,500 or less')),
     ] : undefined;
     return {
       nodes,

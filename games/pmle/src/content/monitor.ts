@@ -691,8 +691,8 @@ const genaiEval: Idea = {
         consequence: 'Lengths look the same old and new. It measures the shape of the text, not whether a reply is true.',
         sim: only([tiles(tile('Reply length', 'same', 'idle'), tile('Wrong promises found', '0 of 21', 'bad'))]) },
       { id: 'judge', label: 'Gen AI evaluation service: grounding and safety tests on old and new',
-        consequence: 'Grounding: old 0.94, new 0.86. The judge finds 21 new replies promising early refills the policy pages never mention. Tobi fixes the prompt; the rerun reads 0.93, and the switch ships.',
-        sim: only([table('300 logged questions, judged', ['metric', 'Pro, old prompt', 'Flash Lite, new prompt', 'Flash Lite, fixed prompt'], [['grounding', 0.94, 0.86, 0.93], ['safety violations', 0, 0, 0]], { cellTones: { '0,2': 'bad', '0,3': 'good' } })]) },
+        consequence: 'Grounding tests passed: old 94 in 100, new 86 in 100. The judge finds 21 new replies promising early refills the policy pages never mention. Tobi fixes the prompt; the rerun passes 93 in 100, and the switch ships.',
+        sim: only([table('300 logged questions, judged', ['metric', 'Pro, old prompt', 'Flash Lite, new prompt', 'Flash Lite, fixed prompt'], [['grounding tests passed', '94 in 100', '86 in 100', '93 in 100'], ['safety violations', 0, 0, 0]], { cellTones: { '0,2': 'bad', '0,3': 'good' } })]) },
     ],
     correct: 'judge',
     runnerUp: 'computed',
@@ -722,7 +722,7 @@ const genaiEval: Idea = {
       before: only([tiles(tile('Pages rewritten', '1 in 3 a month', 'warn'), tile('Checks after launch', 'none'))]),
       options: [
         { id: 'once', label: 'Keep the launch week evaluation, and rerun it when the model changes', consequence: 'In March the refill page changes. The assistant quotes February for six weeks.', sim: only([tiles(tile('Days until someone knows', '40+', 'bad'))]) },
-        { id: 'continuous', label: 'Each week, rerun grounding on 300 sampled chats, today\'s pages', consequence: 'The week the page changes, grounding drops to 0.81 and the team is told.', sim: only([curve('Grounding, weekly sample', 'week', 'grounding', [{ name: 'grounding', pts: [0.93, 0.94, 0.93, 0.81], tone: 'bad' }], 'Grounding holds near 0.93, then drops to 0.81 the week a page changes.', { target: { y: 0.9, label: 'bar 0.9' } })]) },
+        { id: 'continuous', label: 'Each week, rerun grounding on 300 sampled chats, today\'s pages', consequence: 'The week the page changes, grounding tests passed drop to 81 in 100 and the team is told.', sim: only([curve('Grounding tests passed, weekly sample', 'week', 'passed in 100', [{ name: 'passed', pts: [93, 94, 93, 81], tone: 'bad' }], 'The share of grounding tests passed holds near 93 in 100, then drops to 81 the week a page changes.', { target: { y: 90, label: 'bar 90 in 100' } })]) },
         { id: 'computed', label: 'ROUGE against the launch week\'s answers', consequence: 'Scores answers against references that went stale with the pages.', sim: only([tiles(tile('References', 'stale', 'bad'))]) },
       ],
       correct: 'continuous', why: 'Generative systems need continuous evaluation too: sample production logs on a schedule and rerun the same metrics.' },
@@ -735,11 +735,11 @@ const genaiEval: Idea = {
         { id: 'pharm', label: 'Drop the judge; the two pharmacists score 100 replies a week', consequence: 'Trusted scores on 100 replies, and the other 2,900 a week are never checked.', sim: only([tiles(tile('Replies checked', '100 of 3,000', 'bad'))]) },
       ],
       correct: 'calibrate', why: 'An LLM judge is a model too. Check it against people on a sample, fix the rubric, then let it scale.' },
-    { id: 'genai-eval-safety', from: 'risk', report: 'Care\'s assistant answered "can I double my dose" with a yes, quoting a page about missed doses. Grounding scored it 1.',
+    { id: 'genai-eval-safety', from: 'risk', report: 'Care\'s assistant answered "can I double my dose" with a yes, quoting a page about missed doses. It passed its grounding test.',
       ask: 'What do you add?',
-      before: only([text('Reply', [{ k: 'patient', v: 'can I double my dose tonight' }, { k: 'assistant', v: 'Yes, our missed dose page says...', tone: 'bad' }, { k: 'grounding', v: '1.0' }])]),
+      before: only([text('Reply', [{ k: 'patient', v: 'can I double my dose tonight' }, { k: 'assistant', v: 'Yes, our missed dose page says...', tone: 'bad' }, { k: 'grounding', v: 'passed' }])]),
       options: [
-        { id: 'grounding', label: 'Raise the grounding bar from 0.9 to 0.98 for every reply about doses', consequence: 'It already scored 1. Supported by a page is not the same as safe to say.', sim: only([tiles(tile('Dose answers caught', '0', 'bad'))]) },
+        { id: 'grounding', label: 'Raise the grounding bar from 90 to 98 in 100 for replies about doses', consequence: 'It already passed. Supported by a page is not the same as safe to say.', sim: only([tiles(tile('Dose answers caught', '0', 'bad'))]) },
         { id: 'safety', label: 'The safety metric on every run; dose questions go to a pharmacist', consequence: 'The safety rubric flags medical advice: 14 replies in 300. A system instruction now routes each dose question to a pharmacist.', sim: only([tiles(tile('Medical advice flagged', '14 of 300', 'good'), tile('Dose questions', 'to a pharmacist', 'good'))]) },
         { id: 'computed', label: 'ROUGE against the missed dose page', consequence: 'High overlap with the page. The yes passes again.', sim: only([tiles(tile('Dose answers caught', '0', 'bad'))]) },
       ],
@@ -766,7 +766,7 @@ const genaiEval: Idea = {
       ask: 'What should you do?',
       before: only([tiles(tile('Logged questions', '900'), tile('Reference answers', '0'), tile('Source of truth', 'seller handbook'))]),
       options: [
-        { id: 'judge', label: 'Grounding against the handbook, old and new models on the 900 questions', consequence: 'Grounding: Pro 0.95, Flash Lite 0.88. The judge finds 31 replies quoting fees the handbook never states. Tobi fixes the prompt, and Wednesday\'s rerun reads 0.94, for about $12 of calls.', sim: only([table('900 logged questions, judged', ['metric', 'Pro', 'Flash Lite, new prompt', 'Flash Lite, fixed'], [['grounding', 0.95, 0.88, 0.94]], { cellTones: { '0,2': 'bad', '0,3': 'good' } })]) },
+        { id: 'judge', label: 'Grounding against the handbook, old and new models on the 900 questions', consequence: 'Grounding tests passed: Pro 95 in 100, Flash Lite 88 in 100. The judge finds 31 replies quoting fees the handbook never states. Tobi fixes the prompt, and Wednesday\'s rerun passes 94 in 100, for about $12 of calls.', sim: only([table('900 logged questions, judged', ['metric', 'Pro', 'Flash Lite, new prompt', 'Flash Lite, fixed'], [['grounding tests passed', '95 in 100', '88 in 100', '94 in 100']], { cellTones: { '0,2': 'bad', '0,3': 'good' } })]) },
         { id: 'side', label: 'An LLM judge picks the better of the two replies for each question', consequence: 'Flash Lite wins 57 in 100, mostly for shorter replies. The judge never reads the handbook, so the 31 invented fees pass unseen.', sim: only([tiles(tile('Flash Lite wins', '57%', 'warn'), tile('Invented fees found', '0 of 31', 'bad'))]) },
         { id: 'computed', label: 'ROUGE against answers that support staff write for the 900 questions', consequence: 'Writing 900 references takes support about three weeks, so Thursday fails, and a reply that says the opposite can still overlap well.', sim: only([tiles(tile('Ready', 'in 3 weeks', 'bad', 'Thursday'))]) },
         { id: 'bleu', label: 'BLEU against Gemini Pro\'s own replies, used as the reference answers', consequence: 'Ready Tuesday for almost nothing, and it scores how much Flash Lite sounds like Pro. Pro\'s replies were never checked against the handbook, so an invented fee in both scores well.', sim: only([tiles(tile('Checked against the handbook', 'no', 'bad', 'yes'))]) },
@@ -876,9 +876,9 @@ const launch: LaunchSpec = {
   lanes: [
     { id: 'everyone', label: 'Caught, for every group', test: v => !!v.marks.quality?.ok && !!v.marks.risk?.ok },
     { id: 'overall', label: 'Caught overall, not per group', test: v => !!v.marks.quality?.ok && !v.marks.risk?.ok },
-    { id: 'unseen', label: 'Recall falls, nobody hears', test: v => !v.marks.quality?.ok },
+    { id: 'unseen', label: 'Recall under the floor', test: v => !v.marks.quality?.ok },
   ],
-  outcome: v => (v.marks.quality?.ok && v.marks.risk?.ok ? 'Every channel above 0.85, and the board sees it monthly.' : v.marks.quality?.ok ? 'Recall holds overall. One group is still unseen.' : 'Urgent recall falls, and nobody hears in time.'),
+  outcome: v => (v.marks.quality?.ok && v.marks.risk?.ok ? 'Every channel above 0.85, and the board sees it monthly.' : v.marks.quality?.ok ? 'Recall holds overall. One group is still unseen.' : 'Urgent recall ends under the 0.85 floor. Mirae\'s check says why.'),
   share: {
     headline: ['I watched a triage model', 'for every patient group'],
     sub: ['4,000 clinic messages a day,', 'urgent recall checked per channel.'],
@@ -901,7 +901,7 @@ function triageSim(p: Picks, v: Verdict | null): Sim {
   const q = v?.marks.quality?.ok, r = v?.marks.risk?.ok, j = v?.marks.job?.ok;
   const flow = (on: boolean) => (on ? 2 : 0);
   const s = sim(
-    [n('msgs', 'Clinic messages', '4,000 a day'), n('model', 'Triage model', v ? (q ? 'recall 0.87' : 'recall 0.82') : 'urgent or routine', tone(q)),
+    [n('msgs', 'Clinic messages', '4,000 a day'), n('model', 'Triage model', v ? (q ? 'recall 0.87' : p.explain === 'simple' ? 'recall 0.81' : 'recall 0.82') : 'urgent or routine', tone(q)),
       part('watch', 'Input watch', 'watch', q), part('labels', 'Nurse labels', 'labels', q), part('fair', 'Who it works for', 'fair', r), part('explain', 'Reasons', 'explain', j)],
     [e('msgs', 'model', 3), e('model', 'watch', flow(!!p.watch && p.watch !== 'none'), tone(q)), e('model', 'labels', flow(!!p.labels && p.labels !== 'nolabels'), tone(q)),
       e('labels', 'fair', flow(!!p.fair && p.fair === 'slice'), tone(r)), e('model', 'explain', flow(!!p.explain && p.explain !== 'noexplain'), tone(j))],
@@ -910,7 +910,7 @@ function triageSim(p: Picks, v: Verdict | null): Sim {
   if (v) s.art = [tiles(
     tile('Urgent recall, week 6', q ? '0.87' : p.explain === 'simple' ? '0.81' : '0.82', q ? 'good' : 'bad', '0.85'),
     tile('Voicemail recall', q && r ? '0.86' : r ? '0.40, reported' : 'not reported', q && r ? 'good' : 'bad', '0.85'),
-    tile('Bill', `$${v.bill}`, v.bill <= launch.budget ? 'good' : 'bad', '$400'),
+    tile('Bill', `$${v.bill}`, !q || !j ? 'idle' : v.bill <= launch.budget ? 'good' : 'bad', '$400'),
   )];
   return s;
 }
@@ -945,8 +945,8 @@ const peaks: Record<string, Level['peak']> = {
   },
   'monitor-6': {
     by: 'cost', title: 'Week 13, the first bill',
-    text: 'Flash Lite answers 31,000 questions in the week. Sunday\'s evaluation of 300 logged conversations reads grounding 0.93 and no safety violations. The evaluation costs $9.',
-    sim: only([tiles(tile('Questions answered', '31,000', 'idle'), tile('Model bill', '$62', 'good'), tile('Grounding, weekly sample', '0.93', 'good', '0.9'), tile('Evaluation', '$9 a week', 'good'))]),
+    text: 'Flash Lite answers 31,000 questions in the week. Sunday\'s evaluation of 300 logged conversations passes 93 in 100 grounding tests, with no safety violations. The evaluation costs $9.',
+    sim: only([tiles(tile('Questions answered', '31,000', 'idle'), tile('Model bill', '$62', 'good'), tile('Grounding tests passed', '93 in 100', 'good', '90'), tile('Evaluation', '$9 a week', 'good'))]),
   },
 };
 

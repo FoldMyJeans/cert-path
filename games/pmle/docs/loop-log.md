@@ -201,3 +201,14 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - The ending grid scores cost only for a design that works; the Play crash bill tile is grey.
 - The nightly batch case has a two day deadline, which "most jobs finish within 24 hours" meets.
 - The tutorial keeps its step on reload; leaving the page mid level asks first; the Market teaser is spoken by Mirae, not the ticket; "signed in" without a hyphen; the short Grounding option is a full sentence.
+
+## Loop 21
+- Round 8: Opus 9 9 9 9 8 9 8 9 9 9, exam readiness 9; Fable 9 9 9 9 8 9 9 9 9 9.
+- Leaving a level past its brief, or a practice check with answers, asks first in a dialog (Stay has focus); the X buttons and the header link go through it, and leaving the page gets the browser prompt.
+- The best launch record keeps the cheapest design among those passing the most checks, so par shows the par design on the path and the ending (test in launch.test.ts).
+- The ending offers the first shift only when an incident is due; otherwise it says when on call starts.
+- Bill tiles are grey on every launch when the design does not work; the launch announcement names unscored checks; the ending grid reads "not scored" for cost on such a design.
+- The Care launch no longer blames monitoring when the simpler model is the cause; diagram and tile show the same recall.
+- cache-exam-care compute sums add up (32 hours a day, 36 minute cached run); the Care batch scores are ready Sunday 23:40.
+- Grounding results read as tests passed out of 100, matching the rubric test wording.
+- Source links read as product and topic ("BigQuery: create k means"), with a test.

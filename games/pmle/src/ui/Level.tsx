@@ -14,13 +14,24 @@ export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueT
 
 type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 
-/** A readable name for a Google docs link, from its path: "bigqueryml-syntax-create-glm" reads "create glm". */
-function pageName(u: string): string {
+/** A readable name for a Google docs link, from its path: product, then topic. "bigquery/.../bigqueryml-syntax-create-glm" reads "BigQuery: create linear and logistic regression". */
+const PRODUCTS: Record<string, string> = {
+  'gemini-enterprise-agent-platform': 'Agent Platform', 'vertex-ai': 'Agent Platform', bigquery: 'BigQuery', architecture: 'Architecture Center',
+  dataflow: 'Dataflow', colab: 'Colab Enterprise', tpu: 'Cloud TPU', blog: 'Google Cloud blog', 'sensitive-data-protection': 'Sensitive Data Protection',
+  'document-ai': 'Document AI', 'machine-learning': 'Google ML guides', translate: 'Cloud Translation', 'model-armor': 'Model Armor',
+  'kubernetes-engine': 'GKE', build: 'Cloud Build', vision: 'Cloud Vision', 'speech-to-text': 'Speech to Text', run: 'Cloud Run', 'natural-language': 'Natural Language', fh: 'Google',
+};
+const WORDS: Record<string, string> = { ai: 'AI', ml: 'ML', bqml: 'BigQuery ML', bigqueryml: '', syntax: '', glm: 'linear and logistic regression', kmeans: 'k means', gpu: 'GPU', gpus: 'GPUs', tpu: 'TPU', tpus: 'TPUs', automl: 'AutoML', llm: 'LLM', rag: 'RAG', vpc: 'VPC', sc: 'Service Controls', api: 'API', sdk: 'SDK', xai: 'Explainable AI', pca: 'PCA', arima: 'ARIMA', tf: 'TensorFlow', tfx: 'TFX', kfp: 'Kubeflow Pipelines', mlops: 'MLOps', bigquery: 'BigQuery', vertex: 'Vertex', gemini: 'Gemini' };
+export function pageName(u: string): string {
   let path = '';
   try { path = new URL(u).pathname; } catch { return u; }
   const parts = path.replace(/\.(md|html|txt|pdf)$/, '').split('/').filter(Boolean);
-  const last = (parts[parts.length - 1] ?? 'page').replace(/^bigqueryml-syntax-/, '').replace(/[-_]+/g, ' ');
-  return last.length > 2 ? last : u;
+  const product = parts.map(x => PRODUCTS[x]).find(Boolean) ?? 'Google';
+  const words = (seg: string) => seg.split(/[-_]+/).map(w => WORDS[w] ?? w).filter(Boolean).join(' ');
+  const last = parts[parts.length - 1] ?? '';
+  const generic = /^(overview|intro|introduction|docs|index)$/.test(last);
+  const topic = generic && parts.length > 1 ? `${words(parts[parts.length - 2])} overview` : words(last);
+  return topic && topic !== product ? `${product}: ${topic}` : product;
 }
 /** Words of b that are not in the longest common run of words with a, so a near miss shows exactly what it changed. */
 function wordDiff(a: string, b: string): { w: string; changed: boolean }[] {
@@ -41,7 +52,7 @@ const Marked = ({ parts }: { parts: { w: string; changed: boolean }[] }) => (
   <>{parts.map((p, k) => <span key={k}>{k ? ' ' : ''}{p.changed ? <mark className="swap">{p.w}</mark> : p.w}</span>)}</>
 );
 
-export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
+export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave, onDirty }: {
   unit: Unit;
   level: LevelT;
   incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
@@ -51,9 +62,13 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence) => void;
   onFinish: (r: LevelResult) => void;
   onLeave: () => void;
+  /** Says whether leaving now would lose steps. */
+  onDirty?: (d: 'level' | null) => void;
 }) {
   const beats: Beat[] = useMemo(() => (incident ? ['hook', 'incident', 'attempt', 'clue', 'done'] : ['hook', 'attempt', 'clue', 'done']), [incident]);
   const [beat, setBeat] = useState<Beat>('hook');
+  useEffect(() => { onDirty?.(beat !== 'hook' && beat !== 'done' ? 'level' : null); }, [beat, onDirty]);
+  useEffect(() => () => onDirty?.(null), [onDirty]);
   const [attemptCorrect, setAttemptCorrect] = useState(false);
   const [clue, setClue] = useState<[number, number]>([0, 0]);
   // Self explanation: the player says why it worked before reading the idea, then compares.

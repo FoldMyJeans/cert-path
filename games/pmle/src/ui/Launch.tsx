@@ -130,7 +130,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     setRevealed(0);
     // Only scored checks can be missed: a check that does not apply to this design is not a miss.
     const missed = r.checks.filter(c => c.scored && !c.ok).map(c => cast[c.owner].name);
-    announce(`${r.passed} of ${r.total} checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}. ${spec.outcome(r.v)}`);
+    const unscored = r.checks.filter(c => !c.scored).map(c => cast[c.owner].name);
+    announce(`${r.passed} of ${r.total} checks passed${missed.length ? `. Missed: ${missed.join(', ')}` : ''}${unscored.length ? `. Not scored yet: ${unscored.join(', ')}` : ''}. ${spec.outcome(r.v)}`);
   };
   useEffect(() => {
     if (!result) return;

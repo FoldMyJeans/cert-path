@@ -25,11 +25,13 @@ const mins = (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
  * The practice check, exam shaped: mixed sections in the guide's proportions, no system diagram, no answers until
  * the end, free to go back and change. The clock shows pace and never stops anyone. It never moves the recall schedule.
  */
-export function MockScreen({ s, course, onFinish, onLeave }: {
+export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
   s: GameState;
   course: Course;
   onFinish: (r: MockResult) => void;
   onLeave: () => void;
+  /** Says whether leaving now would lose answers. */
+  onDirty?: (d: 'mock' | null) => void;
 }) {
   const { announce } = useMotion();
   // A check in progress survives a reload of the tab: its cases, picks and clock sit in session storage.
@@ -46,6 +48,8 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
   const [i, setI] = useState(kept?.i ?? 0);
   useEffect(() => setAskBlank(false), [i]);
   const [picks, setPicks] = useState<(string | null)[]>(kept?.picks ?? []);
+  useEffect(() => { onDirty?.(phase === 'asking' && picks.some(p => p !== null) ? 'mock' : null); }, [phase, picks, onDirty]);
+  useEffect(() => () => onDirty?.(null), [onDirty]);
   const [t0, setT0] = useState(kept?.t0 ?? 0);
   const [now, setNow] = useState(() => (kept ? Date.now() : 0));
   const [result, setResult] = useState<MockResult | null>(null);

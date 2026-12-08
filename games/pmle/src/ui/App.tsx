@@ -83,13 +83,17 @@ export function App() {
 
   // Pick the level's incident once, when the level opens, so it does not change mid level.
   const levelId = route.startsWith('level/') ? route.slice(6) : null;
-  // Leaving the page mid level (the brand link, a reload) loses the level's steps, so the browser asks first.
+  // Work in progress (a level past its brief, a practice check with answers) says so here. Leaving it inside
+  // the game asks first in a dialog; leaving the page (the brand link, a reload) gets the browser's own prompt.
+  const dirty = useRef<'level' | 'mock' | null>(null);
+  const setDirty = useCallback((d: 'level' | 'mock' | null) => { dirty.current = d; }, []);
+  const [pending, setPending] = useState<{ to: string; what: 'level' | 'mock' } | null>(null);
+  const leave = (to: string) => { if (dirty.current) setPending({ to, what: dirty.current }); else go(to); };
   useEffect(() => {
-    if (!levelId) return;
-    const f = (e: BeforeUnloadEvent) => { if (!/^#\/?level[-/]/.test(location.hash)) return; e.preventDefault(); e.returnValue = ''; };
+    const f = (e: BeforeUnloadEvent) => { if (!dirty.current) return; e.preventDefault(); e.returnValue = ''; };
     addEventListener('beforeunload', f);
     return () => removeEventListener('beforeunload', f);
-  }, [levelId]);
+  }, []);
   const level = levelsOf(course).find(l => l.id === levelId) ?? null;
   const levelUnit = level ? unitOfLevel(course, level.id)! : null;
   // 'launch' alone is the old Ingest route, kept so saved links still open.
@@ -135,10 +139,10 @@ export function App() {
     );
   } else if (level && s.onboarded && G.unitOpen(s, course, levelUnit!.id) && levelUnit!.levels.slice(0, levelUnit!.levels.indexOf(level)).every(l => s.levelsDone.includes(l.id))) {
     screen = (
-      <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone} words={words.get(level.id)}
+      <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone} words={words.get(level.id)} onDirty={setDirty}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
         onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.selfCheck)); const nx = levelUnit!.levels[levelUnit!.levels.indexOf(level) + 1]; go(nx && !s.levelsDone.includes(nx.id) ? `level/${nx.id}` : 'path'); }}
-        onLeave={() => go('path')} />
+        onLeave={() => leave('path')} />
     );
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
     const unit = launchUnit;
@@ -151,7 +155,7 @@ export function App() {
         onLeave={() => go('path')} />
     );
   } else if (route === 'ending' && G.storyEnded(s, course)) {
-    screen = <Ending s={s} course={course} onShift={() => go('oncall')} onPath={() => go('path')} />;
+    screen = <Ending s={s} course={course} due={O.onCallQueue(s, course, now).length} onShift={() => go('oncall')} onPath={() => go('path')} />;
   } else if (changeUnit && change && G.rec(s, changeUnit.id).cleared) {
     const unit = changeUnit;
     const own = G.rec(s, G.launchKey(unit.id, change));
@@ -169,7 +173,7 @@ export function App() {
     );
   } else if (route === 'mock' && s.onboarded && mockOpen(s, course)) {
     // The check reads the save and never moves the recall schedule: finishMock keeps memories as they are.
-    screen = <MockScreen s={s} course={course} onFinish={r => update(x => G.finishMock(x, clock(), r))} onLeave={() => go('record')} />;
+    screen = <MockScreen s={s} course={course} onDirty={setDirty} onFinish={r => update(x => G.finishMock(x, clock(), r))} onLeave={() => leave('record')} />;
   } else if (route === 'record' && s.onboarded) {
     screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (route === 'path' && s.onboarded) {
@@ -193,7 +197,7 @@ export function App() {
     <MotionProvider pref={s.motion}>
       <header className="top">
         <a className="brand" href="../" aria-label="Tycho, all games"><Logo /><span className="wide">tycho</span></a>
-        <button type="button" className="linkbtn gamebtn" onClick={() => go(s.onboarded ? 'path' : '')}>ML Engineer</button>
+        <button type="button" className="linkbtn gamebtn" onClick={() => leave(s.onboarded ? 'path' : '')}>ML Engineer</button>
         <span className="grow" />
         {s.onboarded && <span className="chip" title={counter === 'Models live:' ? 'Launches that pass every check.' : 'The board now asks more than live: a model counts once its launch passes every check and Kepler can show why it holds.'} aria-label={`Story week ${week} of 13. ${counter} ${vouchCount} of 6.`}>Week {week} of 13 · {counter} {vouchCount} of 6</span>}
         {!inPlay && <button type="button" className="iconbtn" aria-label="Settings" onClick={() => setSettings(true)}>
@@ -209,6 +213,7 @@ export function App() {
       <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onLoad={x => { setS(x); setKept(save(x)); cloud.replaceCloud(JSON.stringify(x)); go(x.onboarded ? 'path' : ''); setSettings(false); }} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); cloud.replaceCloud(JSON.stringify(f)); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
+      {pending && <LeaveDialog what={pending.what} onStay={() => setPending(null)} onLeave={() => { const to = pending.to; dirty.current = null; setPending(null); go(to); }} />}
     </MotionProvider>
   );
 }
@@ -264,6 +269,25 @@ function Settings({ s, onLoad, onMotion, onReset, onClose }: { s: G.GameState; o
           {!confirm
             ? <button type="button" className="btn btn-quiet" onClick={() => setConfirm(true)}>Start over</button>
             : <div className="panel panel-warn"><b>Start over?</b>This clears every level, incident and launch, on this device and in your account if you are signed in. It cannot be undone.<div className="row" style={{ marginTop: 10 }}><button type="button" className="btn btn-ink" onClick={onReset}>Clear and start over</button><button type="button" className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep my progress</button></div></div>}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+/** Asks before work in progress is dropped. Stay has focus, so Enter or Escape keeps the player where they were. */
+function LeaveDialog({ what, onStay, onLeave }: { what: 'level' | 'mock'; onStay: () => void; onLeave: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const stay = useRef<HTMLButtonElement>(null);
+  useEffect(() => { ref.current?.showModal(); stay.current?.focus(); }, []);
+  return (
+    <dialog ref={ref} onClose={onStay} aria-labelledby="leave-title" aria-describedby="leave-text">
+      <div className="stack" style={{ gap: 12, maxWidth: 420 }}>
+        <h2 className="h2" id="leave-title" style={{ fontSize: 20 }}>{what === 'level' ? 'Leave this level?' : 'Leave the practice check?'}</h2>
+        <p id="leave-text" style={{ margin: 0 }}>{what === 'level' ? 'Your steps in it are lost. Next time it starts again from its brief.' : 'Your answers in this check are lost. A new check starts with new questions.'}</p>
+        <div className="row">
+          <button type="button" className="btn btn-primary" ref={stay} onClick={onStay}>Stay</button>
+          <button type="button" className="btn btn-quiet" onClick={onLeave}>Leave</button>
         </div>
       </div>
     </dialog>

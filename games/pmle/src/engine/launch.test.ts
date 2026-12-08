@@ -72,3 +72,21 @@ describe('launch engine', () => {
     expect(rec(s, 'toy')).toMatchObject({ total: 4, cleared: true, par: true });
   });
 });
+
+describe('best design', () => {
+  it('a cheaper design that passes as many checks replaces best, so par shows the par design', async () => {
+    const { course } = await import('../content/course');
+    const unit = course.units[0];
+    const sp = space(unit.launch);
+    const passing = [...sp.best].sort((a, b) => b.v.bill - a.v.bill);
+    expect(passing.length).toBeGreaterThan(1);
+    const dear = passing[0], cheap = passing[passing.length - 1];
+    expect(dear.v.bill).toBeGreaterThan(cheap.v.bill);
+    const t = new Date('2026-12-07T10:00:00');
+    let s = doLaunch(fresh(), unit, t, dear.p).state;
+    s = doLaunch(s, unit, t, cheap.p).state;
+    expect(rec(s, unit.id).best).toEqual(cheap.p);
+    s = doLaunch(s, unit, t, dear.p).state;
+    expect(rec(s, unit.id).best).toEqual(cheap.p);
+  });
+});

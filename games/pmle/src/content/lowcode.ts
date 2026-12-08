@@ -1,3 +1,4 @@
+import { works } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { curve, e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -1030,7 +1031,7 @@ const launch: LaunchSpec = {
       art = [tiles(
         tile('Returns caught', r ? `${r.caught} in 100` : 'none', r ? (r.caught >= 70 ? 'good' : 'bad') : tone('quality'), '70 or more'),
         tile('Flags real', r ? `${r.real} in 100` : 'none', r ? (r.real >= 30 ? 'good' : 'bad') : tone('quality'), '30 or more'),
-        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, v.bill <= launch.budget ? 'good' : 'bad', '$500 or less'))];
+        tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, !works(v) ? 'idle' : v.bill <= launch.budget ? 'good' : 'bad', '$500 or less'))];
     }
     return {
       nodes,

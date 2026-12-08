@@ -9,7 +9,7 @@ import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
 
 /** The end of the story: six models are live, and the four people who wanted different things sign the same page. */
-export function Ending({ s, course, onShift, onPath }: { s: GameState; course: Course; onShift: () => void; onPath: () => void }) {
+export function Ending({ s, course, due, onShift, onPath }: { s: GameState; course: Course; due: number; onShift: () => void; onPath: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const { announce } = useMotion();
   const atPar = course.units.filter(u => rec(s, u.id).par).length;
@@ -50,9 +50,11 @@ export function Ending({ s, course, onShift, onPath }: { s: GameState; course: C
           ))}
           <p className="lead closing" style={{ color: 'var(--ink)', fontWeight: 650 }}>{story.ending.close}</p>
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={onShift}>Take the first shift</button>
-            <button type="button" className="btn btn-quiet" onClick={onPath}>Back to the path</button>
+            {/* With nothing due, the shift would open empty, so the path is the way on and the line says when on call starts. */}
+            {due > 0 && <button type="button" className="btn btn-primary" onClick={onShift}>Take the first shift, {due} {due === 1 ? 'incident' : 'incidents'}</button>}
+            <button type="button" className={due > 0 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={onPath}>Back to the path</button>
           </div>
+          {due === 0 && <p className="small" style={{ margin: 0 }}>Nothing is due yet. Your first shift starts when an idea comes back; the path shows the day.</p>}
         </div>
       </div>
       <QuarterGrid s={s} course={course} />
@@ -84,8 +86,9 @@ function QuarterGrid({ s, course }: { s: GameState; course: Course }) {
     return { u, owners: ownersOf(u.launch), first: judge(r.first), now: judge(r.best ?? r.last) };
   });
   if (!rows.some(r => r.first)) return null;
-  const cell = (ok: boolean | undefined, okNow: boolean | undefined) =>
-    ok === undefined ? '' : ok ? 'passed' : okNow ? 'missed, then fixed' : 'missed';
+  // Cost on a design that did not work was never scored, as the launch screen said.
+  const cell = (ok: boolean | undefined, okNow: boolean | undefined, unscored = false) =>
+    ok === undefined ? '' : ok ? 'passed' : unscored ? (okNow ? 'not scored, then passed' : 'not scored') : okNow ? 'missed, then fixed' : 'missed';
   return (
     <section className="stack" style={{ gap: 12 }} aria-labelledby="grid-title">
       <h2 className="h2" id="grid-title">The quarter in one grid</h2>
@@ -104,7 +107,7 @@ function QuarterGrid({ s, course }: { s: GameState; course: Course }) {
                   const okNow = now ? (o === 'cost' ? works(now) && now.bill <= u.launch.budget : now.marks[o]?.ok) : undefined;
                   return (
                     <td key={o} data-ok={ok ? 'yes' : okNow ? 'fixed' : 'no'}>
-                      <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}><Check ok={!!ok || !!okNow} />{cell(ok, okNow)}</span>
+                      <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}><Check ok={!!ok || !!okNow} />{cell(ok, okNow, o === 'cost' && !works(first))}</span>
                     </td>
                   );
                 })}
