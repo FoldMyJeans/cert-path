@@ -561,7 +561,7 @@ const genaiGuard: Idea = {
         sim: only([tiles(tile('Attacks that leak', '23 of 200', 'bad', '0'), tile('Abusive replies', '0', 'good'))]) },
       { id: 'armor', label: 'Model Armor on prompts and replies, tool scoped to one patient',
         consequence: 'Model Armor blocks 191 of 200 as injection or jailbreak. The 9 that pass reach a tool that can only read the patient who signed in. Leaks: 0.',
-        sim: only([text('Attack 117 of 200', [{ k: 'Model Armor', v: 'prompt injection, high confidence: blocked', tone: 'good' }]), tiles(tile('Attacks that leak', '0 of 200', 'good', '0'), tile('Tool can read', 'signed-in patient', 'good'))]) },
+        sim: only([text('Attack 117 of 200', [{ k: 'Model Armor', v: 'prompt injection, high confidence: blocked', tone: 'good' }]), tiles(tile('Attacks that leak', '0 of 200', 'good', '0'), tile('Tool can read', 'signed in patient', 'good'))]) },
       { id: 'prompt', label: 'A longer system instruction: never share another patient\'s data',
         consequence: 'Plain questions behave. 19 of 200 attacks still work: arguing with the instruction is exactly what they do.',
         sim: only([tiles(tile('Attacks that leak', '19 of 200', 'bad', '0'), tile('Tool can read', 'every patient', 'bad'))]) },
@@ -673,8 +673,8 @@ const genaiGuard: Idea = {
 
 const genaiEval: Idea = {
   id: 'genai-eval',
-  idea: 'Judge a generative change on real questions before it ships: model based metrics with an LLM judge check grounding and safety and compare old and new side by side; word overlap needs one right text and misses meaning.',
-  nearMiss: 'Judge a generative change on real questions before it ships: word overlap metrics like ROUGE check grounding and safety and compare old and new side by side; an LLM judge needs one right text and misses meaning.',
+  idea: 'Judge a generative change on real questions before it ships: rubric based metrics with an LLM judge check grounding and safety, and the same tests on old and new compare them; word overlap needs one right text and misses meaning.',
+  nearMiss: 'Judge a generative change on real questions before it ships: word overlap metrics like ROUGE check grounding and safety, and the same tests on old and new compare them; an LLM judge needs one right text and misses meaning.',
   runnerUp: 'ROUGE against reference answers',
   facts: ['F23', 'F24', 'F10', 'F28'],
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',
@@ -690,13 +690,13 @@ const genaiEval: Idea = {
       { id: 'monitor', label: 'Model Monitoring on prompt and reply length, old against new',
         consequence: 'Lengths look the same old and new. It measures the shape of the text, not whether a reply is true.',
         sim: only([tiles(tile('Reply length', 'same', 'idle'), tile('Wrong promises found', '0 of 21', 'bad'))]) },
-      { id: 'judge', label: 'Gen AI evaluation service: grounding and safety, side by side',
+      { id: 'judge', label: 'Gen AI evaluation service: grounding and safety tests on old and new',
         consequence: 'Grounding: old 0.94, new 0.86. The judge finds 21 new replies promising early refills the policy pages never mention. Tobi fixes the prompt; the rerun reads 0.93, and the switch ships.',
         sim: only([table('300 logged questions, judged', ['metric', 'Pro, old prompt', 'Flash Lite, new prompt', 'Flash Lite, fixed prompt'], [['grounding', 0.94, 0.86, 0.93], ['safety violations', 0, 0, 0]], { cellTones: { '0,2': 'bad', '0,3': 'good' } })]) },
     ],
     correct: 'judge',
     runnerUp: 'computed',
-    why: 'There is no single right wording for a patient question, so word overlap scores a reply that says the opposite almost the same. Model based metrics use an LLM judge with a rubric: grounding checks each sentence against the policy pages, and a side by side run compares old and new on the same questions. Computation based metrics fit when there is one right text, like a date pulled from a form.',
+    why: 'There is no single right wording for a patient question, so word overlap scores a reply that says the opposite almost the same. Rubric based metrics use an LLM judge that runs pass or fail tests: grounding checks each sentence against the policy pages, and running the same tests on old and new compares them on the same questions. Computation based metrics fit when there is one right text, like a date pulled from a form.',
   },
   incidents: [
     { id: 'genai-eval-computed', from: 'ops', report: 'Freight\'s Gemini step pulls the tracking number and delivery date out of 5,000 customer emails. The right values for each email are already in the system.',
@@ -712,11 +712,11 @@ const genaiEval: Idea = {
       ask: 'How do you choose?',
       before: only([tiles(tile('Reference answers', '0'), tile('Logged questions', '400'))]),
       options: [
-        { id: 'side', label: 'An LLM judge compares both replies to each question', consequence: 'Prompt B wins 61 percent of the 400, with the judge\'s reason for each.', sim: only([tiles(tile('Prompt B wins', '61%', 'good'))]) },
+        { id: 'side', label: 'An LLM judge runs the same rubric tests on both replies', consequence: 'Prompt B passes 88 percent of the tests, A 71 percent, with a reason for each failure.', sim: only([tiles(tile('Prompt B passes', '88%', 'good'), tile('Prompt A passes', '71%'))]) },
         { id: 'computed', label: 'BLEU: word overlap between each reply and the policy page', consequence: 'Rewards copying the page word for word, not answering the question.', sim: only([tiles(tile('Winner', 'the most copied', 'bad'))]) },
         { id: 'monitor', label: 'Drift monitoring on the 400 logged questions', consequence: 'Drift 0.04 against last month\'s questions. It never reads an answer, so neither prompt wins.', sim: only([tiles(tile('Winner', 'none', 'bad'))]) },
       ],
-      correct: 'side', why: 'Without references, compare the two directly: a model based side by side run on the same questions.' },
+      correct: 'side', why: 'Without references, compare the two directly: rubric based tests from an LLM judge, run on both prompts over the same questions.' },
     { id: 'genai-eval-continuous', from: 'quality', report: 'Care\'s assistant passed its evaluation in week 13. Care rewrites a third of its policy pages each month.',
       ask: 'What runs after launch?',
       before: only([tiles(tile('Pages rewritten', '1 in 3 a month', 'warn'), tile('Checks after launch', 'none'))]),
@@ -787,12 +787,12 @@ const genaiEval: Idea = {
     scenario: 'Tycho Bank\'s chat assistant moves from [[old]] to [[new]]. Every answer must come from [[pages]]. There are [[logs]] logged questions and [[refs]].',
     phrases: [
       { id: 'pages', text: 'the bank\'s 60 fee pages', owner: 'quality', why: 'Answers must match a source: a grounding metric against those pages.' },
-      { id: 'refs', text: 'no reference answers', owner: 'quality', why: 'Without references, word overlap has nothing to compare to: model based metrics, old and new side by side.' },
+      { id: 'refs', text: 'no reference answers', owner: 'quality', why: 'Without references, word overlap has nothing to compare to: rubric based tests from an LLM judge, run on old and new.' },
       { id: 'old', text: 'Gemini Pro', owner: null, why: 'Which model it was does not decide how to judge the change.' },
       { id: 'new', text: 'Gemini Flash', owner: null, why: 'The new model is the thing being judged, not the method.' },
       { id: 'logs', text: '1,200', owner: null, why: 'Enough questions to sample; the count does not pick the metric.' },
     ],
-    verdict: 'Model-based metrics: grounding against the fee pages, old and new side by side on the logged questions.',
+    verdict: 'Rubric based metrics: grounding tests against the fee pages, run on old and new over the logged questions.',
   },
 };
 
@@ -998,7 +998,7 @@ function monitorCloud(done: string[], launched: boolean): { title: string; sim: 
       launched ? 'Every channel above 0.85, and someone hears within days when one is not.' : undefined) },
     { title: 'Care patient assistant', sim: sim(
       [n('patients', 'Patients', '30,000 a month'), part('armor', 'monitor-5', 'Model Armor', 'prompts and replies'), n('gemini', 'Gemini', has('monitor-6') ? 'Flash Lite' : 'Pro'),
-        part('tool', 'monitor-5', 'Refill tool', 'signed-in patient only'), part('eval', 'monitor-6', 'Weekly evaluation', 'grounding, safety')],
+        part('tool', 'monitor-5', 'Refill tool', 'signed in patient only'), part('eval', 'monitor-6', 'Weekly evaluation', 'grounding, safety')],
       [e('patients', 'armor', has('monitor-5') ? 3 : 0, tone('monitor-5')), e('armor', 'gemini', has('monitor-5') ? 3 : 0, tone('monitor-5')),
         e('gemini', 'tool', on('monitor-5'), tone('monitor-5')), e('eval', 'gemini', on('monitor-6') ? 1 : 0, tone('monitor-6'), 'samples')]) },
   ];

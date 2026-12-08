@@ -83,6 +83,13 @@ export function App() {
 
   // Pick the level's incident once, when the level opens, so it does not change mid level.
   const levelId = route.startsWith('level/') ? route.slice(6) : null;
+  // Leaving the page mid level (the brand link, a reload) loses the level's steps, so the browser asks first.
+  useEffect(() => {
+    if (!levelId) return;
+    const f = (e: BeforeUnloadEvent) => { if (!/^#\/?level[-/]/.test(location.hash)) return; e.preventDefault(); e.returnValue = ''; };
+    addEventListener('beforeunload', f);
+    return () => removeEventListener('beforeunload', f);
+  }, [levelId]);
   const level = levelsOf(course).find(l => l.id === levelId) ?? null;
   const levelUnit = level ? unitOfLevel(course, level.id)! : null;
   // 'launch' alone is the old Ingest route, kept so saved links still open.

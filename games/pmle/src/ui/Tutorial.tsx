@@ -53,9 +53,16 @@ function Legend() {
   );
 }
 
-export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
+export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; onSkip: () => void }) {
+  const forget = () => { try { sessionStorage.removeItem('tycho.pmle.tour'); } catch { /* nothing kept */ } };
+  const onDone = () => { forget(); done(); };
+  const onSkip = () => { forget(); skip(); };
   const { announce, reduced } = useMotion();
-  const [step, setStep] = useState<Step>('guess');
+  // A reload keeps the step reached, for this tab only; each step stands on its own.
+  const [step, setStep] = useState<Step>(() => {
+    try { const k = sessionStorage.getItem('tycho.pmle.tour') as Step | null; return k === 'trap' ? 'rule' : k && steps.some(([s]) => s === k) ? k : 'guess'; } catch { return 'guess'; }
+  });
+  useEffect(() => { try { sessionStorage.setItem('tycho.pmle.tour', step); } catch { /* private mode: the tour starts over */ } }, [step]);
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); window.scrollTo({ top: 0 }); }, [step]);
   const idx = steps.findIndex(([s]) => s === step);
@@ -234,10 +241,10 @@ export function Tutorial({ onDone, onSkip }: { onDone: () => void; onSkip: () =>
               </>
             ) : (
               <>
-                <div className={`panel ${ship === 'line' ? 'panel-good' : 'panel-warn'}`}>
+                <div className={`panel ${ship === 'line' && lineNew >= wigNew ? 'panel-good' : 'panel-warn'}`}>
                   <b>Monday: your line {lineNew} of 8, the wiggly rule {wigNew} of 8</b>
                   {ship === 'line'
-                    ? `You shipped your line. It held on parcels it never saw: dispatch planned ${8 - lineNew} of 8 wrong.`
+                    ? `You shipped your line. On parcels it never saw it got ${lineNew} of 8, ${lineNew > wigNew ? 'more than' : lineNew === wigNew ? 'as many as' : 'fewer than'} the wiggly rule: dispatch planned ${8 - lineNew} of 8 wrong.`
                     : `You shipped the wiggly rule. It learned the old parcels by heart, odd ones included, and new parcels have their own odd ones: dispatch planned ${8 - wigNew} of 8 wrong.`}
                 </div>
                 <div className="panel panel-plain">

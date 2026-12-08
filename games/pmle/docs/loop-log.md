@@ -189,3 +189,15 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - A wrong idea pick stays marked as the player's own, next to the right line.
 - Launch result: Improve and the other actions sit above the designs chart, so the keyboard reaches them before the chart's dots.
 - Gen AI evaluation: pairwise is now legacy in Google's docs. B28 and both evaluation cases say the same rubric tests run on both versions and their pass rates are compared.
+
+## Loop 20
+- Round 7: Opus 9 9 8 9 8 9 8 9 9 9, exam readiness 9; Fable 9 9 9 8 8 9 8 9 8 9.
+- Unit 6 evaluation (idea, near miss, why, verdict, glossary, F23, genai-eval-side) now says rubric based tests, run on both versions, pass rates compared, matching the docs and B28.
+- Practice review shows each case's tables and notes in a fold, so a fix that cites a number can be checked.
+- A picked near miss is marked word by word against the idea.
+- Source links are named from their page path, not "page 1".
+- "recall list" in the Care pipeline case is now the withdrawn drug list, so it no longer opens the ML meaning of recall.
+- A pick two left at one pick counts as unfinished in the finish warning.
+- The ending grid scores cost only for a design that works; the Play crash bill tile is grey.
+- The nightly batch case has a two day deadline, which "most jobs finish within 24 hours" meets.
+- The tutorial keeps its step on reload; leaving the page mid level asks first; the Market teaser is spoken by Mirae, not the ticket; "signed in" without a hyphen; the short Grounding option is a full sentence.

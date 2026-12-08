@@ -54,7 +54,7 @@ const units: Record<string, UnitStory> = {
     opening: L('cost', 'Play wants a model that picks the next level for each player. The first quote for training it was more than Kepler costs in a month.'),
     kicker: 'Model 3 of 6 · Tycho Play',
     condition: 'The best model the budget buys, trained in time.',
-    closing: L('job', 'Market, week 7: the returns model has been wrong for three weeks. Holiday shoppers do not look like October shoppers, and nobody was watching.'),
+    closing: L('quality', 'Market, week 7: the returns model has been wrong for three weeks. Holiday shoppers do not look like October shoppers, and nobody was watching.'),
   },
   serve: {
     clock: 'Weeks 8 to 9 of 13.',

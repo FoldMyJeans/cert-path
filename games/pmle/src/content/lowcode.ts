@@ -745,7 +745,7 @@ const pickGemini: Idea = {
       options: [
         { id: 'tune', label: 'Supervised tuning of Gemini Flash on the 40,000 saved pairs', consequence: 'It learns how managers answered last year. Pages changed since are in no pair, and a tuned reply cites no source, which compliance requires.', sim: only([bill('Replies with a source', '0 in 100', 'bad')]) },
         { id: 'ground', label: 'Ground Gemini on the 900 policy pages with RAG Engine', consequence: 'Each policy question pulls the current page into the prompt, and the reply cites it. A page changed on Monday is answered from on Monday. It knows nothing about account 4471.', sim: only([text('grounded reply', [{ k: 'reply', v: 'Up to 80 percent of the value.', tone: 'good' }, { k: 'source', v: 'lending policy, page 214', tone: 'good' }])]) },
-        { id: 'search', label: 'Grounding with Google Search', consequence: 'Replies cite public web pages. Bank\'s policy pages are internal, so the replies cite other banks\' rules.', sim: only([bill('Replies from Bank\'s own policy', '0 in 100', 'bad')]) },
+        { id: 'search', label: 'Ground Gemini replies on the public web with Grounding with Google Search', consequence: 'Replies cite public web pages. Bank\'s policy pages are internal, so the replies cite other banks\' rules.', sim: only([bill('Replies from Bank\'s own policy', '0 in 100', 'bad')]) },
         { id: 'tools', label: 'Function calling to a get_account_holds tool on the core banking system', consequence: 'Gemini asks for account 4471; Bank\'s code runs the call and hands back the live hold, and the reply quotes it as its source. Policy questions get no page from it.', sim: only([text('one turn', [{ k: 'Gemini asks', v: 'get_account_holds(4471)' }, { k: 'Bank\'s code returns', v: 'cheque hold until Thursday', tone: 'good' }])]) },
       ],
       correct: 'ground', also: 'tools', why: 'Two kinds of fact, two ways in. Internal pages that change weekly are read at question time by grounding, which cites the page. Live account state lives in a system, so Gemini asks for it with function calling and Bank\'s code fetches it. Tuning bakes in last year and cites nothing; Google Search sees only the public web.' },
@@ -803,15 +803,15 @@ const geminiCost: Idea = {
     why: '99 in 100 tokens of every request are the same pages. Caching bills those at a tenth and keeps answers live. Batch halves the price of work nobody waits for, but shoppers are waiting.',
   },
   incidents: [
-    { id: 'cost-nightly', from: 'cost', report: 'Market summarizes 50,000 reviews each night for buyers who read them at 9 am. Live calls cost $60 a night, and Oskar wants it under $40. Buyers rate 85 in 100 summaries useful today.',
+    { id: 'cost-nightly', from: 'cost', report: 'Market summarizes 50,000 reviews each night for a buyers report due two days later. Live calls cost $60 a night, and Oskar wants it under $40. Buyers rate 85 in 100 summaries useful today.',
       ask: 'How are the summaries made?',
-      before: only([tiles(tile('Reviews a night', '50,000'), tile('Read at', '9 am'), tile('Live calls', '$60 a night', 'warn'))]),
+      before: only([tiles(tile('Reviews a night', '50,000'), tile('Report due', '2 days later'), tile('Live calls', '$60 a night', 'warn'))]),
       options: [
         { id: 'cache', label: 'Cache the instructions and keep the live calls', consequence: 'The instructions are 200 tokens, too short to cache. $60 a night.', sim: only([bill('A night', '$60', 'bad')]) },
-        { id: 'batch', label: 'One batch inference job at 10 pm', consequence: 'Half price, done well before 9 am.', sim: only([bill('A night', '$30', 'good')]) },
+        { id: 'batch', label: 'One batch inference job at 10 pm', consequence: 'Half price. Most batch jobs finish within 24 hours, well inside the two days.', sim: only([bill('A night', '$30', 'good')]) },
         { id: 'lite', label: 'Live calls to Flash Lite', consequence: 'Cheaper, and the summaries lose the detail buyers read for.', sim: only([bill('Summaries buyers rated useful', '61 in 100', 'bad', '85')]) },
       ],
-      correct: 'batch', why: 'Nobody waits until 9 am, so the work can be a batch job: half the live price, and most jobs finish within 24 hours.' },
+      correct: 'batch', why: 'Nobody waits on a reply and the report has two days, so the work can be a batch job: half the live price, and most jobs finish within 24 hours.' },
     { id: 'cost-router', from: 'speed', report: 'Market\'s search box sorts each query into size, delivery or other, 200 a second. The page waits 300 ms. Gemini Pro takes 2 seconds.',
       ask: 'Which model sorts the queries?',
       before: only([tiles(tile('Queries', '200 a second'), tile('Pro answers in', '2.0 s', 'bad', 'under 300 ms'))]),

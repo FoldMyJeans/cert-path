@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Course, Owner } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { rec } from '../engine/game';
-import { normalise, ownersOf } from '../engine/launch';
+import { normalise, ownersOf, works } from '../engine/launch';
 import { story, costEnding } from '../content/story';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
@@ -99,8 +99,9 @@ function QuarterGrid({ s, course }: { s: GameState; course: Course }) {
                 <th scope="row">{u.title}</th>
                 {COLS.map(o => {
                   if (!owners.includes(o) || !first) return <td key={o} className="qnone">{first ? 'not checked' : 'not launched'}</td>;
-                  const ok = o === 'cost' ? first.bill <= u.launch.budget : first.marks[o]?.ok;
-                  const okNow = now ? (o === 'cost' ? now.bill <= u.launch.budget : now.marks[o]?.ok) : undefined;
+                  // Cost counts only once the design works, as on the launch screen.
+                  const ok = o === 'cost' ? works(first) && first.bill <= u.launch.budget : first.marks[o]?.ok;
+                  const okNow = now ? (o === 'cost' ? works(now) && now.bill <= u.launch.budget : now.marks[o]?.ok) : undefined;
                   return (
                     <td key={o} data-ok={ok ? 'yes' : okNow ? 'fixed' : 'no'}>
                       <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}><Check ok={!!ok || !!okNow} />{cell(ok, okNow)}</span>

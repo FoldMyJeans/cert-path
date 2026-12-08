@@ -18,7 +18,7 @@ export const termsMonitor: Record<string, [string, string]> = {
   'safety filters': ['Gemini settings that block replies scored as hate, harassment, sexual or dangerous content above a chosen level.', 'monitor-5'],
   'Gen AI evaluation service': ['Agent Platform\'s service for scoring generative models and prompts on a set of questions.', 'monitor-6'],
   'computation-based metrics': ['Scores computed by a formula against a reference answer, like ROUGE word overlap or exact match.', 'monitor-6'],
-  'model-based metrics': ['Scores given by an LLM judge following a rubric, for answers with no single right wording.', 'monitor-6'],
+  'rubric based metrics': ['Pass or fail tests an LLM judge runs on each answer, for answers with no single right wording.', 'monitor-6'],
   'grounding': ['Whether every sentence of a reply is supported by the source it was meant to come from.', 'monitor-6'],
   'skew': ['Live inputs that differ from the training data for the same kind of row, often because two code paths built them.', 'monitor-1'],
   'ML.EXPLAIN_PREDICT': ['The BigQuery ML function that returns each answer with how much each feature pushed it.', 'monitor-4'],

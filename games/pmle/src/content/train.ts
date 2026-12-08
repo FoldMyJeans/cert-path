@@ -1159,7 +1159,7 @@ function pickerSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
     art: v && r ? [tiles(
       tile('Held back AUC', r.crash ? 'none' : r.auc.toFixed(2), tone(ok('quality')), '0.82'),
       tile('Worst night', r.crash ? 'crash' : hrs(r.hours), tone(ok('speed')), '6 h'),
-      tile('Bill', `$${v.bill.toLocaleString('en-US')}`, v.bill <= spec.budget ? 'good' : 'bad', `$${spec.budget.toLocaleString('en-US')}`),
+      tile('Bill', `$${v.bill.toLocaleString('en-US')}`, r.crash ? 'idle' : v.bill <= spec.budget ? 'good' : 'bad', `$${spec.budget.toLocaleString('en-US')}`),
     )] : undefined,
   };
 }

@@ -188,7 +188,14 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
                 return (
                   <li key={m.variant.id} className="card stack" style={{ gap: 6 }}>
                     <span className="small">{SECTIONS[m.unitId].name} · {m.level.title}</span>
-                    <span><Gloss text={withoutBelow(m.variant.report)} /> <strong><Gloss text={m.variant.ask} /></strong></span>
+                    <span><Gloss text={m.variant.before.art?.length ? m.variant.report : withoutBelow(m.variant.report)} /> <strong><Gloss text={m.variant.ask} /></strong></span>
+                    {/* The fix often turns on a number in the case's tables, so they stay one tap away. */}
+                    {m.variant.before.art?.length ? (
+                      <details className="mock-case">
+                        <summary className="small" style={{ fontWeight: 700 }}>Show the case's tables and notes</summary>
+                        <Artefacts art={m.variant.before.art} version={`review-${m.variant.id}`} />
+                      </details>
+                    ) : null}
                     <span><strong>You picked:</strong> {chosen.length ? chosen.map(o => <span key={o.id}>{o.label}. <Gloss text={o.consequence} /> </span>) : 'nothing.'}</span>
                     <span><strong>The fix:</strong> {right.map(o => o.label).join(' and ')}. <Gloss text={m.variant.why} /></span>
                   </li>
@@ -207,7 +214,10 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
 
   const v = q!.variant;
   const lastQ = i === paper.length - 1;
-  const blank = picks.filter(p => p === null).length;
+  // A pick two case with only one pick is as unfinished as a blank: it scores wrong.
+  const unfinished = (k: number) => picks[k] === null || picks[k] === undefined || (!!paper[k]?.variant.also && (picks[k] ?? '').split('+').length < 2);
+  const firstOpen = paper.findIndex((_, k) => unfinished(k));
+  const blank = paper.filter((_, k) => unfinished(k)).length;
   const elapsed = now - t0;
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
@@ -245,14 +255,14 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
         <div className="row">
           <button type="button" className="btn btn-quiet" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
           {lastQ
-            ? <button type="button" className={askBlank ? 'btn btn-quiet' : 'btn btn-primary'} ref={finishRef} onClick={() => (blank > 0 && !askBlank ? setAskBlank(true) : finish())}>{askBlank && blank > 0 ? `Finish with ${blank} blank` : 'Finish and see answers'}</button>
+            ? <button type="button" className={askBlank ? 'btn btn-quiet' : 'btn btn-primary'} ref={finishRef} onClick={() => (blank > 0 && !askBlank ? setAskBlank(true) : finish())}>{askBlank && blank > 0 ? `Finish with ${blank} not finished` : 'Finish and see answers'}</button>
             : <button type="button" className={picks[i] === null ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => setI(i + 1)}>{picks[i] === null ? 'Skip for now' : 'Next'}</button>}
         </div>
         <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter goes on, and on the last question it moves to Finish; the arrow keys move between questions.</p>
         {lastQ && blank > 0 && (askBlank
-          ? <div className="panel panel-warn" role="status"><b>{blank} {blank === 1 ? 'question is' : 'questions are'} blank</b>A blank counts as wrong, as on the exam.
-              <div className="row" style={{ marginTop: 8 }}><button type="button" className="btn btn-primary" ref={toBlankRef} onClick={() => { setAskBlank(false); setI(picks.findIndex(p => p === null)); }}>Go to question {picks.findIndex(p => p === null) + 1}</button></div></div>
-          : <p className="small" style={{ margin: 0 }}>{blank} left blank. A blank counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>)}
+          ? <div className="panel panel-warn" role="status"><b>{blank} {blank === 1 ? 'question is' : 'questions are'} not finished</b>A blank, or a pick two with one pick, counts as wrong, as on the exam.
+              <div className="row" style={{ marginTop: 8 }}><button type="button" className="btn btn-primary" ref={toBlankRef} onClick={() => { setAskBlank(false); setI(firstOpen); }}>Go to question {firstOpen + 1}</button></div></div>
+          : <p className="small" style={{ margin: 0 }}>{blank} not finished. A blank, or a pick two with one pick, counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>)}
       </div>
       </div>
     </div>

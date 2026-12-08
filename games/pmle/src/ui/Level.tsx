@@ -14,6 +14,33 @@ export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueT
 
 type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
 
+/** A readable name for a Google docs link, from its path: "bigqueryml-syntax-create-glm" reads "create glm". */
+function pageName(u: string): string {
+  let path = '';
+  try { path = new URL(u).pathname; } catch { return u; }
+  const parts = path.replace(/\.(md|html|txt|pdf)$/, '').split('/').filter(Boolean);
+  const last = (parts[parts.length - 1] ?? 'page').replace(/^bigqueryml-syntax-/, '').replace(/[-_]+/g, ' ');
+  return last.length > 2 ? last : u;
+}
+/** Words of b that are not in the longest common run of words with a, so a near miss shows exactly what it changed. */
+function wordDiff(a: string, b: string): { w: string; changed: boolean }[] {
+  const A = a.split(' '), B = b.split(' ');
+  const L = Array.from({ length: A.length + 1 }, () => new Array<number>(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--)
+    L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out: { w: string; changed: boolean }[] = [];
+  let i = 0, j = 0;
+  while (j < B.length) {
+    if (i < A.length && A[i] === B[j]) { out.push({ w: B[j], changed: false }); i++; j++; }
+    else if (i < A.length && L[i + 1][j] >= L[i][j + 1]) i++;
+    else { out.push({ w: B[j], changed: true }); j++; }
+  }
+  return out;
+}
+const Marked = ({ parts }: { parts: { w: string; changed: boolean }[] }) => (
+  <>{parts.map((p, k) => <span key={k}>{k ? ' ' : ''}{p.changed ? <mark className="swap">{p.w}</mark> : p.w}</span>)}</>
+);
+
 export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
@@ -169,10 +196,12 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
                     <button type="button" className="opt" disabled={!!match} aria-pressed={picked === -1 ? true : undefined} data-state={picked === -1 ? 'wrong' : undefined} onClick={() => { setPicked(-1); setMatch('no'); }}><span>None of these says what I said</span></button>
                   </div>
                 </div>
-                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{level.idea.idea} {match === 'yes'
+                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{picked !== null && picked >= 0 && ideaChoices[picked] === level.idea.nearMiss && wordDiff(level.idea.idea, level.idea.nearMiss).some(p => p.changed)
+                  ? <><Marked parts={wordDiff(level.idea.nearMiss, level.idea.idea)} /> <span style={{ display: 'block', margin: '6px 0' }}>The line you picked changed the marked words: <Marked parts={wordDiff(level.idea.idea, level.idea.nearMiss)} /></span></>
+                  : level.idea.idea} {match === 'yes'
                   ? 'The incidents will check it in new settings.'
                   : 'Say it once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'}
-                  {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noreferrer" aria-label={`Google page ${k + 1} for this idea, opens in a new tab`}>page {k + 1}</a></span>)}</span>}</div>}
+                  {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noreferrer" aria-label={`${pageName(u)}, Google page, opens in a new tab`}>{pageName(u)}</a></span>)}</span>}</div>}
               </>
             )}
             <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
