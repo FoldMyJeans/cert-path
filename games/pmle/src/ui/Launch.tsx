@@ -201,8 +201,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           <p className="small" style={{ margin: 0 }}>Bills come from the game's price model, scaled for Tycho. Their order is right; the dollar amounts are not quotes.</p>
         </aside>
 
-        <div className="stack">
-          {/* On a narrow screen the diagram stays pinned while parts are picked below it. */}
+        <div className={result ? 'stack' : 'stack launchsplit'}>
+          {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
           <div className={result ? undefined : 'launchpin'}>
             <Diagram sim={spec.sim(normalise(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
           </div>

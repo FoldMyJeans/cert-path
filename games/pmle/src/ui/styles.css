@@ -69,6 +69,11 @@ h1:focus { outline: none; }
   .launchpin { position: sticky; top: 0; z-index: 3; background: var(--page); padding-block: 4px; box-shadow: 0 6px 8px -8px rgba(22, 24, 29, 0.35); }
   .launchpin svg { max-height: 34vh; }
 }
+/* Wide screens: while picking, the diagram and the parts sit side by side, so Launch is in view with the system it builds. */
+@media (min-width: 1280px) {
+  .launchsplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr); align-items: start; gap: 16px; }
+  .launchsplit > .launchpin { position: sticky; top: 8px; }
+}
 .phoneverdicts { display: grid; list-style: none; margin: 0; padding: 0; gap: 6px; font-size: 15px; line-height: 22px; }
 .phoneverdicts li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
 .phoneverdicts li svg { margin-top: 2px; }
