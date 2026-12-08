@@ -13,6 +13,10 @@ import { facts } from '../content/facts';
 import { coverage } from '../content/coverage';
 import { pageTitles } from '../content/pagetitles';
 import { levelsOf } from '../engine/course';
+import type { ClueSave, LevelProgress } from '../engine/game';
+import { closest } from '../engine/match';
+import { MicButton, addSpoken } from './Mic';
+import { TidyButton } from './Tidy';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | null }
 
@@ -57,7 +61,7 @@ const Marked = ({ parts }: { parts: { w: string; changed: boolean }[] }) => (
   <>{parts.map((p, k) => <span key={k}>{k ? ' ' : ''}{p.changed ? <mark className="swap">{p.w}</mark> : p.w}</span>)}</>
 );
 
-export function LevelScreen({ unit, level, incident, done, words = [], onIncident, onFinish, onLeave, onDirty }: {
+export function LevelScreen({ unit, level, incident, done, words = [], resume, onStep, onIncident, onFinish, onLeave }: {
   unit: Unit;
   level: LevelT;
   incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
@@ -67,21 +71,29 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence) => void;
   onFinish: (r: LevelResult) => void;
   onLeave: () => void;
-  /** Says whether leaving now would lose steps. */
-  onDirty?: (d: 'level' | null) => void;
+  /** This level's saved step, when the player left it part way. The level opens there. */
+  resume?: LevelProgress | null;
+  /** Called at every step with the step and the answers so far, so the save carries them. */
+  onStep?: (p: LevelProgress) => void;
 }) {
-  const beats: Beat[] = useMemo(() => (incident ? ['hook', 'incident', 'attempt', 'clue', 'done'] : ['hook', 'attempt', 'clue', 'done']), [incident]);
-  const [beat, setBeat] = useState<Beat>('hook');
-  useEffect(() => { onDirty?.(beat !== 'hook' && beat !== 'done' ? 'level' : null); }, [beat, onDirty]);
-  useEffect(() => () => onDirty?.(null), [onDirty]);
-  const [attemptCorrect, setAttemptCorrect] = useState(false);
-  const [clue, setClue] = useState<[number, number]>([0, 0]);
+  // A saved step past its incident keeps the incident in the step row; a saved step on an incident that is no longer due moves on to Try it.
+  const hasIncident = resume ? resume.incident && (resume.beat !== 'incident' || !!incident) : !!incident;
+  const beats: Beat[] = useMemo(() => (hasIncident ? ['hook', 'incident', 'attempt', 'clue', 'done'] : ['hook', 'attempt', 'clue', 'done']), [hasIncident]);
+  const [beat, setBeat] = useState<Beat>(() => (resume ? (resume.beat === 'incident' && !hasIncident ? 'attempt' : resume.beat) : 'hook'));
+  const [attemptCorrect, setAttemptCorrect] = useState(resume?.attemptCorrect ?? false);
+  const [attemptPick, setAttemptPick] = useState<string | undefined>(resume?.attemptPick);
+  const [clueSave, setClueSave] = useState<ClueSave | undefined>(resume?.clue);
+  const [clue, setClue] = useState<[number, number]>(resume?.clueScore ?? [0, 0]);
   // Self explanation: the player says why it worked before reading the idea, then compares.
-  const [said, setSaid] = useState('');
-  const [compared, setCompared] = useState(false);
+  const [said, setSaid] = useState(resume?.said ?? '');
+  const [compared, setCompared] = useState(resume?.compared ?? false);
   const [match, setMatch] = useState<'yes' | 'no' | null>(null);
   // Which line the player picked, so their own pick stays marked next to the right one (-1: none of these).
   const [picked, setPicked] = useState<number | null>(null);
+  // The line that clearly shares the most words with what the player wrote: preselected and tagged, never confirmed for them.
+  const [suggested, setSuggested] = useState<number | null>(null);
+  const first = unit === course.units[0];
+  const reflect = level.reflect?.trim() || 'Why did this work? Say it in one line.';
   const idea = useRef<HTMLDivElement>(null);
   const pickRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (compared) pickRef.current?.querySelector('button')?.focus(); }, [compared]);
@@ -119,13 +131,35 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
   const ideaTerms = useMemo(() => [...new Set(ideaChoices.flatMap(t => [...t.matchAll(termPattern)].map(m => termKey(m[0]))))], [ideaChoices]);
   // The Google pages this idea was checked against, one link each.
   const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
-  const t0 = useRef(Date.now());
+  const t0 = useRef(Date.now() - (resume?.ms ?? 0));
+  // Every step and answer goes into the save, so a reload opens the level here.
+  const step = useRef(onStep);
+  step.current = onStep;
+  useEffect(() => {
+    if (beat === 'hook') return;
+    step.current?.({
+      levelId: level.id, beat, incident: hasIncident, ms: Date.now() - t0.current,
+      ...(attemptPick ? { attemptPick, attemptCorrect } : {}),
+      ...(clueSave ? { clue: clueSave } : {}),
+      ...(beat === 'done' ? { clueScore: clue } : {}),
+      ...(said ? { said } : {}),
+      ...(compared ? { compared } : {}),
+    });
+  }, [beat, level.id, hasIncident, attemptPick, attemptCorrect, clueSave, clue, said, compared]);
+  // Once the player compares, the line closest to what they wrote is picked for them to confirm, only when it clearly wins.
+  useEffect(() => {
+    if (!compared || match) return;
+    const k = said.trim() ? closest(said, ideaChoices) : null;
+    setSuggested(k);
+    setPicked(p => p ?? k);
+  }, [compared]);
   const h1 = useRef<HTMLHeadingElement>(null);
   const next = () => setBeat(b => beats[beats.indexOf(b) + 1]);
   const { hush } = useMotion();
   useEffect(() => { hush(); h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat, hush]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
   const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
+  const confirm = () => { if (picked === null) return; setMatch(picked >= 0 && ideaChoices[picked] === level.idea.idea ? 'yes' : 'no'); };
   const shown = beats.filter((b): b is Exclude<Beat, 'hook'> => b !== 'hook');
   const minutes = Math.max(1, Math.round((Date.now() - t0.current) / 60000));
 
@@ -154,12 +188,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
       </div>
 
       {beat === 'hook' && (
-        <div className="play">
-          <div className="stage">
-            <Cloud unit={unit} done={done} launched={false} />
-          </div>
+        <div className="play hookplay">
           <div className="card stack">
-            <Speech who={level.hookBy} text={level.hook} />
+            <Speech who={level.hookBy} text={level.hook} first={first} />
             {words.length > 0 && (
               <div className="panel panel-info" role="note" aria-label="New words in this level">
                 <b>New words in this level</b>
@@ -171,6 +202,10 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               {incident ? 'An incident from an earlier idea, then one new idea to try, then a clue to find.' : 'One new idea to try, then a clue to find.'}
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
+          </div>
+          <div className="stage stack" style={{ gap: 8 }}>
+            <span className="small" style={{ fontWeight: 700 }}>Where this sits at Tycho</span>
+            <Cloud unit={unit} done={done} launched={false} focus={level.id} />
           </div>
         </div>
       )}
@@ -185,11 +220,12 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
       )}
 
       {beat === 'attempt' && (
-        <AttemptBeat a={level.idea.attempt} qkey={level.idea.attempt.key ?? level.idea.id} title="Try it first. Then see it." onDone={c => { setAttemptCorrect(c); next(); }} />
+        <AttemptBeat a={level.idea.attempt} qkey={level.idea.attempt.key ?? level.idea.id} title="Make your best pick. You will see what happens either way."
+          first={attemptPick} onRun={(id, c) => { setAttemptPick(id); setAttemptCorrect(c); }} onDone={c => { setAttemptCorrect(c); next(); }} />
       )}
 
       {beat === 'clue' && (
-        <ClueBeat clue={level.idea.clue} onDone={(r, t) => { setClue([r, t]); next(); }} />
+        <ClueBeat clue={level.idea.clue} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
       )}
 
       {beat === 'done' && (
@@ -199,40 +235,47 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
             <Diagram sim={level.peak.sim} label={`${level.peak.title}. ${level.peak.sim.log ?? ''}`} rush />
           </div>
           <div className="card stack">
-            <Speech who={level.peak.by} text={level.peak.text} />
+            <Speech who={level.peak.by} text={level.peak.text} first={first} />
             {attemptCorrect
-              ? <div className="panel panel-good"><b>It held</b>Your part is running on Google Cloud now.</div>
-              : <div className="panel panel-info"><b>Running now, with the fix</b>Your first run missed, so this idea comes back soon as an incident.</div>}
+              ? <div className="panel panel-good"><b>It works</b>What you built is now running on Google Cloud, for real.</div>
+              : <div className="panel panel-info"><b>It works, with the best pick</b>What you built is now running on Google Cloud. Your first pick missed, so this idea comes back sooner, in a new setting.</div>}
             <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>
+            {level.proof && <div className="panel panel-plain"><b>How we know it works</b><Gloss text={level.proof} /></div>}
             {!compared ? (
               <form className="stack" style={{ gap: 8 }} onSubmit={ev => { ev.preventDefault(); setCompared(true); }}>
-                <label htmlFor="explain" style={{ fontWeight: 800 }}>Why did the fix work? Say it in one line, before you read the idea. Typing is optional.</label>
-                <textarea id="explain" className="explain" rows={2} value={said} onChange={ev => setSaid(ev.target.value)} placeholder="Type it, or just say it to yourself" />
+                <label htmlFor="explain" style={{ fontWeight: 800 }}>{reflect}</label>
+                <span className="small" id="explain-note">Typing is optional. The next part shows the idea, so say it first, in your own words.</span>
+                <textarea id="explain" className="explain" rows={2} spellCheck value={said} aria-describedby="explain-note" onChange={ev => setSaid(ev.target.value)} placeholder="Type it, or just say it to yourself" />
+                <div className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
+                  <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
+                  <TidyButton text={said} setText={setSaid} />
+                </div>
                 <button type="submit" className="btn btn-primary btn-wide">Check it</button>
               </form>
             ) : (
               <>
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
                 <div className="stack" style={{ gap: 6 }} ref={pickRef}>
-                  <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Which of these says what your line said?' : 'Which of these says what you said to yourself?'}</span>
+                  <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Which of these is closest to what you meant?' : 'Which of these is closest to what you said to yourself?'}</span>
                   <div className="stack" role="group" aria-labelledby="match-q" style={{ gap: 8 }}>
                     {ideaChoices.map((t, k) => {
                       const right = t === level.idea.idea;
                       return (
-                        <button key={k} type="button" className="opt" aria-pressed={picked === k ? true : undefined} disabled={!!match}
-                          data-state={match ? (right ? 'right' : picked === k ? 'wrong' : undefined) : undefined}
-                          onClick={() => { setPicked(k); setMatch(right ? 'yes' : 'no'); }}>
-                          <span>{t}</span>{match && (right ? <span className="sr"> (the idea)</span> : picked === k ? <span className="sr"> (your pick)</span> : null)}
+                        <button key={k} type="button" className="opt" aria-pressed={picked === k} disabled={!!match}
+                          data-state={match ? (right ? 'right' : picked === k ? 'tried' : undefined) : undefined}
+                          onClick={() => setPicked(k)}>
+                          <span>{t}{suggested === k && !match && <span className="tag">closest to what you wrote</span>}</span>{match && (right ? <span className="sr"> (the idea)</span> : picked === k ? <span className="sr"> (your pick)</span> : null)}
                         </button>
                       );
                     })}
-                    <button type="button" className="opt" disabled={!!match} aria-pressed={picked === -1 ? true : undefined} data-state={picked === -1 ? 'wrong' : undefined} onClick={() => { setPicked(-1); setMatch('no'); }}><span>None of these says what I said</span></button>
+                    <button type="button" className="opt" disabled={!!match} aria-pressed={picked === -1} data-state={match && picked === -1 ? 'tried' : undefined} onClick={() => setPicked(-1)}><span>None of these is what I meant</span></button>
                   </div>
+                  {!match && <button type="button" className="btn btn-primary btn-wide" disabled={picked === null} onClick={confirm}>{suggested !== null && picked === suggested ? 'Yes, that is closest' : 'That is my pick'}</button>}
                   {/* A term inside a button cannot be tapped, so the terms of every line are listed once below them. */}
                   {ideaTerms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={ideaTerms.join(', ')} /></p>}
                 </div>
-                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'Not quite. This is the idea'}</b>{nearPick && wordDiff(level.idea.idea, nearPick).some(p => p.changed)
+                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'This is the idea'}</b>{nearPick && wordDiff(level.idea.idea, nearPick).some(p => p.changed)
                   ? <><Marked parts={wordDiff(nearPick, level.idea.idea)} /> <span style={{ display: 'block', margin: '6px 0' }}>The line you picked changed the marked words: <Marked parts={wordDiff(level.idea.idea, nearPick)} /></span></>
                   : level.idea.idea} {match === 'yes'
                   ? 'The incidents will check it in new settings.'
@@ -241,8 +284,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], onInciden
               </>
             )}
             <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
-              <li className="chip" data-good={attemptCorrect || undefined}>Try it: {attemptCorrect ? 'right first run' : 'missed first run'}</li>
-              <li className="chip" data-good={clue[0] === clue[1] || undefined}>Clue: {clue[0]} of {clue[1]} points</li>
+              <li className="chip" data-good={attemptCorrect || undefined}>Try it: {attemptCorrect ? 'best pick first time' : 'best pick on a second look'}</li>
+              <li className="chip" data-good={clue[0] === clue[1] || undefined}>Clue: {clue[0]} of {clue[1]} right</li>
               <li className="chip">About {minutes} min</li>
             </ul>
             {compared && (

@@ -225,7 +225,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           </div>
           <Cloud unit={unit} done={s.levelsDone} launched={launched} design={r.best ?? r.last} />
           <div className="card">
-            <Speech who={line.by} text={line.text} />
+            <Speech who={line.by} text={line.text} first={unit.number === 1} />
           </div>
           {r.cleared && unit.changes?.length ? (
             <div className="card stack" style={{ gap: 10 }}>

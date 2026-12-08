@@ -4,6 +4,7 @@ import { settle } from '../../../../shared/coach/react';
 import { useCloud } from '../../../../shared/cloud/react';
 import { cloud } from './cloudSave';
 import { coach } from './Coach';
+import { MicButton, addSpoken } from './Mic';
 import { chatPrompt, trimTurns, tutorSystem, type AskContext, type Turn } from './tutor';
 
 type Fail = { message: string; reason: string };
@@ -107,6 +108,7 @@ function AskDialog({ context, onClose }: { context?: AskContext; onClose: () => 
                   ref={input}
                   rows={3}
                   maxLength={500}
+                  spellCheck
                   value={text}
                   disabled={limited}
                   autoFocus
@@ -117,6 +119,7 @@ function AskDialog({ context, onClose }: { context?: AskContext; onClose: () => 
                 <span className="small">Enter sends. Shift and Enter adds a new line. {coach.left()} questions left today.</span>
               </label>
               <div className="row">
+                {!limited && <MicButton what="your question" onText={t => setText(x => addSpoken(x, t).slice(0, 500))} />}
                 <button type="submit" className="btn btn-primary" disabled={!text.trim() || pending !== null || limited}>{pending !== null ? 'Thinking…' : 'Send'}</button>
                 <button type="button" className="btn btn-quiet" onClick={() => ref.current?.close()}>Close</button>
               </div>

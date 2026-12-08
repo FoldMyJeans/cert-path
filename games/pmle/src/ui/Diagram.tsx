@@ -130,6 +130,8 @@ export interface DiagramProps {
   scale?: number;
   /** Rush hour: packets run faster and more of them. */
   rush?: boolean;
+  /** Nodes drawn faint, with their links: parts this screen does not use. */
+  dim?: string[];
 }
 
 /** Nodes that were dashed or missing before and are solid now: the build moment plays on them. */
@@ -151,7 +153,8 @@ export function Diagram(props: DiagramProps) {
   return <SystemDiagram {...props} />;
 }
 
-function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: DiagramProps) {
+function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim }: DiagramProps) {
+  const faint = new Set(dim ?? []);
   const { reduced } = useMotion();
   // The build moment: a part that was dashed draws its solid outline, then its link draws, then packets arrive
   // and it tints (docs/motion.md). Worked out from the last different shape, so a re-render never restarts it.
@@ -247,7 +250,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: Di
           // before the node it feeds, where the link always runs straight into it.
           const ax = vertical ? x2 : Math.max(x1 + 6, x2 - 12), ay = vertical ? Math.max(y1 + 6, y2 - 12) : y2;
           return (
-            <g key={`${e.from}-${e.to}`} className={built.has(e.to) || built.has(e.from) ? 'edge build' : 'edge'}>
+            <g key={`${e.from}-${e.to}`} className={`${built.has(e.to) || built.has(e.from) ? 'edge build' : 'edge'}${faint.has(e.from) || faint.has(e.to) ? ' faint' : ''}`}>
               <path id={id} className="line" pathLength={idle ? undefined : 100} d={d} fill="none" stroke={stroke} strokeWidth={3} strokeDasharray={idle ? '6 6' : undefined} strokeLinecap="round" />
               {!reduced && flow > 0 && <g className="packets">{Array.from({ length: flow }).map((_, k) => (
                 <circle key={k} r={6} fill={tone === 'bad' ? '#E0483B' : '#16181D'}>
@@ -277,7 +280,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale }: Di
           const meter = n.meter ? wrap(n.meter, 20).slice(0, label.length > 1 ? 1 : 2) : [];
           const ty = NH / 2 - ((label.length - 1) * 18 + meter.length * 16) / 2 + 5;
           return (
-            <g key={n.id} className={built.has(n.id) ? 'node enter build' : 'node enter'} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+            <g key={n.id} className={`${built.has(n.id) ? 'node enter build' : 'node enter'}${faint.has(n.id) ? ' faint' : ''}`} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
               {built.has(n.id) && <rect className="was" width={NW} height={NH} rx={14} fill="#fff" stroke="#767C85" strokeWidth={2} strokeDasharray="7 5" />}
               {built.has(n.id)
                 // A path, not a rect: pathLength on a rect is not honoured everywhere, and the outline would stay dashed.

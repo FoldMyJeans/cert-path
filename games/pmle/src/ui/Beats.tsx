@@ -7,7 +7,9 @@ import { orderFor } from '../engine/launch';
 import { Gloss } from './Gloss';
 import { define, termPattern } from '../content/glossary';
 import { Diagram } from './Diagram';
-import { Avatar, cast, Check } from './Cast';
+import { Avatar, cast, Check, RoleFirst } from './Cast';
+import type { ClueSave, ClueStep } from '../engine/game';
+import { allSorted, clueScore, decides, ownerOk } from '../engine/clue';
 import { useMotion } from './motion';
 
 const clock = (ms: number) => {
@@ -15,13 +17,15 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [], two = false }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [], two = false, soft = false }: {
   /** pick is one id, or for a pick two case the ids joined by +. correct likewise. */
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and missed: shown as wrong and not pickable again. */
   ruledOut?: string[];
   /** A pick two case: a tap toggles an option, and at most two stay picked. setPick gets the joined key. */
   two?: boolean;
+  /** A first try, where a miss is expected: a pick that missed is marked as tried, never as wrong. */
+  soft?: boolean;
 }) {
   const picks = pick ? pick.split('+') : [];
   const rights = correct ? correct.split('+') : [];
@@ -52,6 +56,7 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
           else if (rights.includes(o.id) && shownWrongAnswer) state = 'right';
           else state = 'dim';
         }
+        if (soft && state === 'wrong') state = 'tried';
         return (
           <button key={o.id} type="button" className="opt" aria-pressed={on} data-state={state} disabled={committed || out}
             onClick={() => toggle(o.id)}>
@@ -59,7 +64,7 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
                 : on ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
             </span>
-            <span>{o.label}{out && <span className="sr"> Already run: missed.</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}</span>
+            <span>{o.label}{out && <span className="sr">{soft ? ' Already tried.' : ' Already run: missed.'}</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}{!out && state === 'tried' && <span className="sr"> Your pick.</span>}</span>
           </button>
         );
       })}
@@ -108,13 +113,13 @@ export function useKeys(map: Record<string, () => void>, on: boolean) {
   }, [on]);
 }
 
-export function Speech({ who, text, label }: { who: Owner | 'ops'; text: string; label?: string }) {
+export function Speech({ who, text, label, first }: { who: Owner | 'ops'; text: string; label?: string; /** The first unit: the role leads, the name follows in brackets. */ first?: boolean }) {
   const c = cast[who];
   return (
     <div className="speaker">
       <Avatar who={who} size={52} />
       <div>
-        <div className="who">{label ?? (who === 'ops' ? 'Incident report' : `${c.name}, ${c.role}`)}</div>
+        <div className="who">{label ?? (who === 'ops' ? 'Incident report' : first && who !== 'job' ? RoleFirst(who) : `${c.name}, ${c.role}`)}</div>
         <p className="bubble" data-long={text.split(/\s+/).length > 40 || undefined}><Gloss text={text} /></p>
       </div>
     </div>
@@ -250,14 +255,18 @@ function WhyNotTwo({ options, seen }: { options: Choice[]; seen: string[] }) {
 
 // ---------- Try it, then see it ----------
 
-export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a: Attempt; qkey: string; onDone: (correct: boolean) => void; runLabel?: string; title?: string }) {
+/**
+ * The first try. A miss is expected and shows what that pick does, under a neutral heading, then offers one change.
+ * Only the first pick counts. `first` resumes a pick already run (from the save); `onRun` reports the first run.
+ */
+export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first, onRun }: { a: Attempt; qkey: string; onDone: (correct: boolean) => void; runLabel?: string; title?: string; first?: string; onRun?: (id: string, correct: boolean) => void }) {
   const { announce } = useMotion();
-  const [pick, setPick] = useState<string | null>(null);
-  const [ran, setRan] = useState(false);
+  const [pick, setPick] = useState<string | null>(first ?? null);
+  const [ran, setRan] = useState(!!first);
   const [showRight, setShowRight] = useState(false);
-  // After a miss the player decides again: a second pick among the rest. Only the first run counts.
+  // After a miss the player may change the pick once, among the rest. Only the first run counts.
   const [retry, setRetry] = useState(false);
-  // Once the options re-enable for a second pick, focus the first one: the Try another button is gone by then.
+  // Once the options re-enable for a second pick, focus the first one: the Change my pick button is gone by then.
   useEffect(() => {
     if (retry) document.querySelector<HTMLButtonElement>('.opts .opt:not([disabled])')?.focus();
   }, [retry]);
@@ -272,13 +281,14 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   const run = () => {
     if (!pick) return;
     setRan(true);
-    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Not quite. ${chosen!.consequence}`);
+    onRun?.(pick, pick === a.correct);
+    announce(pick === a.correct ? `It works. ${chosen!.consequence}` : `Here is what happens. ${chosen!.consequence}`);
   };
   const run2 = () => {
     if (!pick2) return;
     setRan2(true);
     if (pick2 !== a.correct) setShowRight(true);
-    announce(pick2 === a.correct ? `Fixed. ${chosen2!.consequence}` : `Not this one either. ${chosen2!.consequence} The fix is ${right.label}.`);
+    announce(pick2 === a.correct ? `That one works. ${chosen2!.consequence}` : `Here is what that does. ${chosen2!.consequence} The best pick is ${right.label}.`);
   };
   const ordered = orderFor(qkey, a.options);
   const picking = !ran || (retry && !ran2);
@@ -288,6 +298,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
   }, picking);
   const sim = !ran ? a.before : ran2 ? (correct2 ? chosen2!.sim : right.sim) : showRight ? right.sim : chosen!.sim;
   const stage = useRevealStage(`${ran}-${ran2}-${showRight}`, ran);
+  const coachWhy = chosen && <CoachWhy facts={[a.setup, `${chosen.label}: ${chosen.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen.label} right={right.label} />;
   return (
     <div className="play">
       <div className="stage" ref={stage}>
@@ -298,11 +309,11 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         <p className="lead"><Gloss text={a.setup} /></p>
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
         {retry
-          ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} />
-          : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} />}
+          ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} soft />
+          : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
         {!ran && (
           <>
-            <span className="small">Your first run is the one that counts. You see what it does either way.</span>
+            <span className="small">A guess is fine. Your first pick is the one that counts, and a miss only brings this idea back sooner.</span>
             <button type="button" className="btn btn-primary btn-wide" disabled={!pick} onClick={run}>{runLabel}</button>
           </>
         )}
@@ -315,30 +326,30 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
         )}
         {ran && !correct && (
           <>
-            <div className="panel panel-warn"><b>Not quite</b><Gloss text={chosen!.consequence} /></div>
+            <div className="panel panel-info" role="status"><b>Here is what happens</b><Gloss text={chosen!.consequence} /></div>
             {retry && !ran2 ? (
               <>
-                <span className="small">Pick again from the other two. Your first run still counts; this one is for you.</span>
+                <span className="small">Pick again from the other two. Your first pick still counts; this one is for you.</span>
                 <button type="button" className="btn btn-primary btn-wide" disabled={!pick2} onClick={run2}>Run it again</button>
               </>
             ) : retry && ran2 && correct2 ? (
               <>
-                <div className="panel panel-good"><b>Fixed on the second run</b><Gloss text={chosen2!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
+                <div className="panel panel-good"><b>That one works</b><Gloss text={chosen2!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} picked={pick!} correct={a.correct} />
-                <CoachWhy facts={[a.setup, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen!.label} right={right.label} />
+                {coachWhy}
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             ) : !showRight ? (
               <div className="row">
-                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); }}>Try another</button>
-                <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the fix</button>
+                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); }}>Change my pick</button>
+                <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the best pick</button>
               </div>
             ) : (
               <>
-                {ran2 && <div className="panel panel-warn"><b>Not this one either</b><Gloss text={chosen2!.consequence} /></div>}
-                <div className="panel panel-good"><b>The fix: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
+                {ran2 && <div className="panel panel-info"><b>Here is what that does</b><Gloss text={chosen2!.consequence} /></div>}
+                <div className="panel panel-good"><b>The best pick: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} picked={pick!} correct={a.correct} also={ran2 ? pick2 : null} />
-                <CoachWhy facts={[a.setup, `${chosen!.label}: ${chosen!.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen!.label} right={right.label} />
+                {coachWhy}
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
@@ -352,105 +363,151 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title }: { a
 // ---------- Find the clue ----------
 
 const owners: Owner[] = ['job', 'quality', 'speed', 'cost', 'risk'];
-const concern = (o: Owner) => cast[o].concern;
 const ownerName = (o: Owner) => (o === 'job' ? 'the ticket' : cast[o].name);
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function ClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number, total: number) => void }) {
+/**
+ * Find the clue, as a sorting grid. Every phrase gets a place: it decides the model, or it is just detail.
+ * Check opens once every row is sorted. From the second unit, a second step asks whose concern each deciding phrase is.
+ * Nothing is taken away for a wrong sort; the result says why, one short line a phrase.
+ */
+export function ClueBeat({ clue, askOwners, saved, onSave, onDone }: { clue: Clue; askOwners: boolean; saved?: ClueSave; onSave?: (c: ClueSave) => void; onDone: (right: number, total: number) => void }) {
   const { announce } = useMotion();
-  const deciders = clue.phrases.filter(p => p.owner);
-  const need = deciders.length;
-  const [sel, setSel] = useState<string[]>([]);
-  const [own, setOwn] = useState<Record<string, Owner>>({});
-  const [checked, setChecked] = useState(false);
-  const toggle = (id: string) => {
-    if (checked) return;
-    setSel(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
+  const [sorts, setSorts] = useState<ClueSave['sorts']>(saved?.sorts ?? {});
+  const [own, setOwn] = useState<ClueSave['owners']>(saved?.owners ?? {});
+  const [step, setStep] = useState<ClueStep>(saved?.step ?? 'sort');
+  const save = useRef(onSave);
+  save.current = onSave;
+  useEffect(() => { save.current?.({ sorts, owners: own, step }); }, [sorts, own, step]);
+  const deciders = clue.phrases.filter(decides);
+  const withOwners = askOwners && deciders.length > 0;
+  const sorted = clue.phrases.filter(p => sorts[p.id]).length;
+  const owned = deciders.filter(p => own[p.id]).length;
+  const sc = clueScore(clue, { sorts, owners: own }, withOwners);
+  const head = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (step !== 'sort') head.current?.focus(); }, [step]);
+
+  const checkSorts = () => {
+    setStep(withOwners ? 'sorted' : 'done');
+    announce(`${sc.sortRight} of ${clue.phrases.length} phrases sorted the same way as the team.`);
   };
-  const ready = sel.length > 0 && sel.every(id => own[id]);
-  const phrase = (id: string) => clue.phrases.find(p => p.id === id)!;
-  const ownerOk = (id: string) => { const p = phrase(id); return !!p.owner && (own[id] === p.owner || own[id] === p.alt); };
-  const found = sel.filter(id => phrase(id).owner).length;
-  const extra = sel.length - found;
-  const ownersRight = sel.filter(ownerOk).length;
-  // Two points per deciding phrase: one for finding it, one for naming whose concern it is. A detail picked costs one.
-  const total = need * 2;
-  const score = Math.max(0, found + ownersRight - extra);
-  const check = () => {
-    setChecked(true);
-    announce(`${score} of ${total} points. ${found} of ${need} found, ${ownersRight} with the right owner${extra ? `, ${extra} extra` : ''}. ${clue.verdict}`);
+  const checkOwners = () => {
+    setStep('done');
+    announce(`${sc.ownerRight} of ${deciders.length} given the right owner. ${clue.verdict}`);
   };
 
   const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
-  const stateOf = (id: string) => {
-    if (!checked) return undefined;
+  const markOf = (id: string) => {
+    if (step === 'sort') return undefined;
     const p = clue.phrases.find(x => x.id === id)!;
-    if (sel.includes(id)) return p.owner ? 'right' : 'wrong';
-    return p.owner ? 'missed' : undefined;
+    return decides(p) ? 'right' : undefined;
   };
+  const sortLine = (p: (typeof clue.phrases)[number]) => {
+    const same = sorts[p.id] === (decides(p) ? 'decides' : 'detail');
+    return (
+      <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
+        <span style={{ marginTop: 2 }}>{same ? <Check ok={true} /> : <span aria-hidden="true" className="neutraldot" />}</span>
+        <span style={{ fontSize: 15, lineHeight: '22px' }}>
+          <strong>“{p.text}”</strong> {decides(p) ? 'decides the model.' : 'is just detail.'} <Gloss text={p.why} />
+          {!same && <span className="small" style={{ display: 'block' }}>You sorted it as {sorts[p.id] === 'decides' ? 'deciding the model' : 'just detail'}.</span>}
+        </span>
+      </li>
+    );
+  };
+  const ownerLine = (p: (typeof clue.phrases)[number]) => {
+    const ok = ownerOk(p, own[p.id]);
+    return (
+      <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
+        <span style={{ marginTop: 2 }}>{ok ? <Check ok={true} /> : <span aria-hidden="true" className="neutraldot" />}</span>
+        <span style={{ fontSize: 15, lineHeight: '22px' }}>
+          <strong>“{p.text}”</strong> is a concern for {ownerName(p.owner!)}: {cast[p.owner!].concern}.{p.alt ? ` ${ownerName(p.alt).replace(/^the/, 'The')} counts too.` : ''}
+          {!ok && own[p.id] && <span className="small" style={{ display: 'block' }}>You gave it to {ownerName(own[p.id])}.</span>}
+        </span>
+      </li>
+    );
+  };
+
   return (
     <div className="play">
       <div className="stage stack">
         <div className="card stack">
-          <span className="kicker">Find the clue</span>
+          <span className="kicker">The request</span>
           <p className="scenario">
             {parts.map((t, i) => {
               const m = /^\[\[(\w+)\]\]$/.exec(t);
               if (!m) return <span key={i}>{t}</span>;
               const p = clue.phrases.find(x => x.id === m[1])!;
-              return (
-                <button key={i} type="button" className="phrase" aria-pressed={sel.includes(p.id)} data-state={stateOf(p.id)} onClick={() => toggle(p.id)}>{p.text}</button>
-              );
+              return <span key={i} className="phrase" data-static="" data-state={markOf(p.id)}>{p.text}</span>;
             })}
           </p>
         </div>
       </div>
       <div className="card stack">
-        {!checked ? (
+        {step === 'sort' && (
           <>
-            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Tap every phrase that decides the design, and only those. Then say whose concern each one is.</p>
-            <span className="small">{sel.length ? `${sel.length} picked. Tap one again to drop it.` : 'Some phrases are just detail.'} Each phrase that decides it scores a point, and the right owner one more. Each extra pick takes one away.</span>
-            {sel.map(id => {
-              const p = clue.phrases.find(x => x.id === id)!;
-              return (
-                <div key={id} className="stack" style={{ gap: 8, paddingTop: 4 }}>
-                  <span style={{ fontWeight: 800 }}>“{p.text}” is a concern for</span>
-                  <div className="owners" role="group" aria-label={`Whose concern is ${p.text}`}>
-                    {owners.map(o => (
-                      <button key={o} type="button" className="owner" aria-pressed={own[id] === o} onClick={() => setOwn(s => ({ ...s, [id]: o }))}>
-                        <Avatar who={o} size={24} /><span className="owner-text"><b>{cast[o].name}</b><span>{concern(o)}</span></span>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Some phrases in this request decide what kind of model to build. The rest are just detail. Sort each phrase.</p>
+            <span className="small">No points are taken away. Check opens once every phrase has a place.</span>
+            <div className="sortgrid" role="group" aria-label="Sort each phrase">
+              {clue.phrases.map(p => (
+                <div key={p.id} className="sortrow" role="radiogroup" aria-label={`“${p.text}”`}>
+                  <span className="sorttext">“{p.text}”</span>
+                  <span className="sortpick">
+                    {(['decides', 'detail'] as const).map(v => (
+                      <button key={v} type="button" role="radio" aria-checked={sorts[p.id] === v} className="sortbtn" onClick={() => setSorts(x => ({ ...x, [p.id]: v }))}>
+                        {v === 'decides' ? 'Decides the model' : 'Just detail'}
                       </button>
                     ))}
-                  </div>
+                  </span>
                 </div>
-              );
-            })}
-            <button type="button" className="btn btn-primary btn-wide" disabled={!ready} onClick={check}>Check</button>
-            {!sel.length && <span className="small">The ticket: what it must predict. Mirae: how often it is right. Tobi: how fast it answers. Oskar: what it costs. Yara: who it could harm.</span>}
-          </>
-        ) : (
-          <>
-            <div className={`panel ${score === total ? 'panel-good' : 'panel-warn'}`}>
-              <b>{score} of {total} points: {found} of {need} found, {ownersRight} with the right owner{extra ? `, minus ${extra} for ${extra > 1 ? 'picks that were' : 'a pick that was'} just detail` : ''}</b>
-              {clue.verdict}
+              ))}
             </div>
-            <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
-              {clue.phrases.map(p => {
-                const picked = sel.includes(p.id);
-                const ok = !!p.owner;
-                return (
-                  <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-                    <span style={{ marginTop: 2 }}>{ok !== picked ? <Check ok={false} /> : ok ? <Check ok={true} /> : <span aria-hidden="true" style={{ display: 'inline-block', width: 20, height: 20, position: 'relative' }}><span style={{ position: 'absolute', left: 6, top: 6, width: 8, height: 8, borderRadius: 4, border: '2px solid var(--dash)' }} /></span>}</span>
-                    <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                      <strong>“{p.text}”</strong> {ok ? `decides it. It belongs to ${ownerName(p.owner!)}: ${concern(p.owner!)}.${p.alt ? ` ${cap(ownerName(p.alt))} counts too: ${concern(p.alt)}.` : ''}` : 'is just detail.'} <b>{ok ? (picked ? (ownerOk(p.id) ? 'You found it.' : `You found it, and gave it to ${ownerName(own[p.id])}.`) : 'You missed it.') : picked ? 'You picked it: minus one.' : ''}</b> {p.why}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(score, total)}>Continue</button>
+            <span className="small" role="status" style={{ fontWeight: 650 }}>{sorted} of {clue.phrases.length} sorted</span>
+            <button type="button" className="btn btn-primary btn-wide" disabled={!allSorted(clue, sorts)} onClick={checkSorts}>Check</button>
           </>
         )}
+        {step !== 'sort' && (
+          <>
+            <div ref={head} tabIndex={-1} className={`panel ${sc.sortRight === clue.phrases.length ? 'panel-good' : 'panel-info'}`}>
+              <b>{sc.sortRight} of {clue.phrases.length} sorted the same way as the team</b>
+              {step === 'done' && !withOwners && clue.verdict}
+            </div>
+            <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>{clue.phrases.map(sortLine)}</ul>
+          </>
+        )}
+        {step === 'sorted' && (
+          <>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, marginTop: 8 }}>Each phrase that decides the model is someone's concern. Whose?</p>
+            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setStep('owners')}>Next: whose concern</button>
+          </>
+        )}
+        {step === 'owners' && (
+          <>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, marginTop: 8 }}>Each phrase that decides the model is someone's concern. Pick whose.</p>
+            {deciders.map(p => (
+              <div key={p.id} className="stack" style={{ gap: 8, paddingTop: 4 }}>
+                <span style={{ fontWeight: 800 }}>“{p.text}” is a concern for</span>
+                <div className="owners" role="radiogroup" aria-label={`Whose concern is ${p.text}`}>
+                  {owners.map(o => (
+                    <button key={o} type="button" role="radio" className="owner" aria-checked={own[p.id] === o} onClick={() => setOwn(s => ({ ...s, [p.id]: o }))}>
+                      <Avatar who={o} size={24} /><span className="owner-text"><b>{cast[o].name}</b><span>{o === 'job' ? cast[o].concern : `${cast[o].role}: ${cast[o].concern}`}</span></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <span className="small" role="status" style={{ fontWeight: 650 }}>{owned} of {deciders.length} given an owner</span>
+            <button type="button" className="btn btn-primary btn-wide" disabled={owned < deciders.length} onClick={checkOwners}>Check</button>
+          </>
+        )}
+        {step === 'done' && withOwners && (
+          <>
+            <div className={`panel ${sc.ownerRight === deciders.length ? 'panel-good' : 'panel-info'}`} style={{ marginTop: 8 }}>
+              <b>{sc.ownerRight} of {deciders.length} given the same owner as the team</b>
+              {clue.verdict}
+            </div>
+            <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>{deciders.map(ownerLine)}</ul>
+          </>
+        )}
+        {step === 'done' && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(sc.right, sc.total)}>Continue</button>}
       </div>
     </div>
   );

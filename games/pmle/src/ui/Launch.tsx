@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeOrder, LaunchSpec, Picks, Unit } from '../engine/types';
+import type { ChangeOrder, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
 import { complete, needed, normalise, ownersOf, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
-import { Avatar, cast, Check } from './Cast';
+import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
 import { useMotion } from './motion';
 import { ShareDialog } from './Share';
 import { Speech } from './Beats';
@@ -165,8 +165,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     if (going.current) return;
     const r = onLaunch(normalise(spec, picks));
     // Only scored checks can be missed: a check that does not apply to this design is not a miss.
-    const missed = r.checks.filter(c => c.scored && !c.ok).map(c => cast[c.owner].name);
-    const unscored = r.checks.filter(c => !c.scored).map(c => cast[c.owner].name);
+    // The first unit names people role first, "the research scientist (Mirae)"; later units by name.
+    const nm = (o: Owner) => (unit.number === 1 ? roleFirst(o) : cast[o].name);
+    const missed = r.checks.filter(c => c.scored && !c.ok).map(c => nm(c.owner));
+    const unscored = r.checks.filter(c => !c.scored).map(c => nm(c.owner));
     const show = () => {
       going.current = false;
       setArriving(false);
@@ -196,7 +198,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     return () => clearTimeout(t);
   }, [result, revealed, reduced]);
 
-  const checks = ownersOf(spec).map(o => ({ who: o, name: o === 'job' ? cast.job.name : `${cast[o].name}, ${cast[o].role}`, text: spec.checks[o]! }));
+  const checks = ownersOf(spec).map(o => ({ who: o, name: o === 'job' ? cast.job.name : unit.number === 1 ? RoleFirst(o) : `${cast[o].name}, ${cast[o].role}`, text: spec.checks[o]! }));
   const first = record.first ? score(spec, sp, record.first) : null;
   const cheaper = result ? sp.all.filter(d => d.v.bill > result.v.bill).length : 0;
   const summary = result
@@ -287,7 +289,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               {result.passed === result.total && !change && unit.closing && (
                 <div className="stack" style={{ gap: 10 }}>
                   {unit.condition && <span className="chip chip-wrap" data-good="true" style={{ alignSelf: 'flex-start' }}>Review condition met: {unit.condition}</span>}
-                  <Speech who={unit.closing.by} text={unit.closing.text} />
+                  <Speech who={unit.closing.by} text={unit.closing.text} first={unit.number === 1} />
                 </div>
               )}
               <p className="small" style={{ margin: 0 }}>{origin ? `You changed ${swaps(spec, origin, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>

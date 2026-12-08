@@ -1,47 +1,97 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Speech } from './Beats';
-import { Check } from './Cast';
 import { Artefacts } from './Artefacts';
+import { Gloss } from './Gloss';
 import { useMotion } from './motion';
 import { bestLine, guessParcels, lineRule, machineRounds, newParcels, right, trainParcels, wigglyRule, wigglyZones, type Parcel } from '../content/tour';
 import { story } from '../content/story';
 
-// "How a model learns": about three minutes, before level 1. The player is the model first,
+// "How a model learns": about three minutes, before level 1. The player makes a gut call first,
 // then draws a rule, then watches the machine draw one, then falls into overfitting before it has a name.
-// Every count on screen is computed from the rows in content/tour.ts.
+// Every count on screen is computed from the parcels in content/tour.ts.
+// Words: "parcels" throughout; "row" only once the machine's table is on screen. Terms are named after the moment they describe.
 
 type Step = 'guess' | 'rule' | 'machine' | 'trap' | 'memo';
-const steps: [Step, string][] = [['guess', 'Guess'], ['rule', 'Your rule'], ['machine', 'The machine'], ['trap', 'New parcels'], ['memo', 'The job']];
+const steps: [Step, string][] = [['guess', 'A gut call'], ['rule', 'Your rule'], ['machine', 'The machine'], ['trap', 'Which rule ships'], ['memo', 'Your job']];
 
-const W = 640, H = 150, L = 24, R = 24;
+const W = 640, H = 172, L = 24, R = 24;
+const AXIS = 122;
 const X = (km: number) => L + (km / 50) * (W - L - R);
+const KM = (x: number) => Math.max(0, Math.min(50, Math.round(((x - L) / (W - L - R)) * 50)));
 
-/** Parcels on a distance line. Late ones are squares, on time ones are circles: shape, not only colour. */
-function Line({ rows, cut, zones, guessOf, label }: { rows: Parcel[]; cut?: number; zones?: [number, number][]; guessOf?: (p: Parcel) => boolean; label: string }) {
+/** Up to three rows of dots: a parcel takes the first row where it touches no other. */
+function rowsOf(rows: Parcel[]): number[] {
+  const row: number[] = [];
+  rows.forEach((p, j) => {
+    const free = (r: number) => !rows.slice(0, j).some((q, k) => row[k] === r && Math.abs(X(q.km) - X(p.km)) < 34);
+    row[j] = [j % 2, 1 - (j % 2), 2].find(free) ?? j % 2;
+  });
+  return row;
+}
+
+/** A tick when the rule called the parcel right, a cross when it called it wrong. */
+function Mark({ ok, x, y }: { ok: boolean; x: number; y: number }) {
+  return ok
+    ? <path d={`M${x - 5} ${y} l4 4 l7 -9`} fill="none" stroke="#17733A" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+    : <path d={`M${x - 4} ${y - 5} l9 9 M${x + 5} ${y - 5} l-9 9`} fill="none" stroke="#16181D" strokeWidth={2.4} strokeLinecap="round" />;
+}
+
+/**
+ * Parcels on a distance line. Late ones are squares, on time ones are circles: shape, not only colour.
+ * With onCut the line itself is the control: drag it, or focus it and use the arrow keys.
+ */
+function Line({ rows, cut, zones, rule, sides, onCut, label }: {
+  rows: Parcel[]; cut?: number; zones?: [number, number][]; rule?: (p: Parcel) => boolean; sides?: boolean;
+  onCut?: (km: number) => void; label: string;
+}) {
+  const svg = useRef<SVGSVGElement>(null);
+  const [drag, setDrag] = useState(false);
+  const row = rowsOf(rows);
+  const toKm = (clientX: number) => {
+    const b = svg.current!.getBoundingClientRect();
+    return KM(((clientX - b.left) / b.width) * W);
+  };
+  const key = (ev: React.KeyboardEvent) => {
+    if (!onCut || cut === undefined) return;
+    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[ev.key];
+    if (step !== undefined) { ev.preventDefault(); onCut(Math.max(0, Math.min(50, cut + step))); }
+    if (ev.key === 'Home') { ev.preventDefault(); onCut(0); }
+    if (ev.key === 'End') { ev.preventDefault(); onCut(50); }
+  };
+  const lx = cut === undefined ? 0 : X(cut);
+  const roomLeft = lx - L, roomRight = W - R - lx;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ width: '100%', height: 'auto', display: 'block' }}>
-      {cut !== undefined && <rect x={X(cut)} y={14} width={X(50) - X(cut)} height={86} fill="#FFF4F2" />}
-      {zones?.map(([a, b], i) => <rect key={i} x={X(a)} y={14} width={X(b) - X(a)} height={86} fill="#FFF4F2" stroke="#E0483B" strokeDasharray="4 3" />)}
-      <line x1={L} x2={W - R} y1={100} y2={100} stroke="#C9CFD8" strokeWidth={2} />
-      {[0, 10, 20, 30, 40, 50].map(k => <g key={k}><line x1={X(k)} x2={X(k)} y1={100} y2={106} stroke="#C9CFD8" /><text x={X(k)} y={124} textAnchor="middle" fontSize={13} fill="#5A6270">{k} km</text></g>)}
+    <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role={onCut ? 'slider' : 'img'} aria-label={label}
+      tabIndex={onCut ? 0 : undefined} aria-valuemin={onCut ? 0 : undefined} aria-valuemax={onCut ? 50 : undefined} aria-valuenow={onCut ? cut : undefined}
+      aria-valuetext={onCut ? `${cut} km` : undefined} onKeyDown={onCut ? key : undefined}
+      onPointerDown={onCut ? ev => { (ev.target as Element).setPointerCapture?.(ev.pointerId); setDrag(true); onCut(toKm(ev.clientX)); } : undefined}
+      onPointerMove={onCut ? ev => { if (drag) onCut(toKm(ev.clientX)); } : undefined}
+      onPointerUp={onCut ? () => setDrag(false) : undefined}
+      className={onCut ? 'tourline' : undefined}
+      style={{ width: '100%', height: 'auto', display: 'block', touchAction: onCut ? 'none' : undefined, cursor: onCut ? (drag ? 'grabbing' : 'ew-resize') : undefined, outlineOffset: 4 }}>
+      {sides && cut !== undefined && <rect x={lx} y={24} width={X(50) - lx} height={AXIS - 24} fill="#FFF4F2" />}
+      {zones?.map(([a, b], i) => <rect key={i} x={X(a)} y={24} width={X(b) - X(a)} height={AXIS - 24} fill="#FFF4F2" stroke="#E0483B" strokeDasharray="4 3" />)}
+      {zones && <text x={X(zones[0][0])} y={18} fontSize={12} fontWeight={700} fill="#B3261E">intern&apos;s rule: late inside the dashed zones</text>}
+      <line x1={L} x2={W - R} y1={AXIS} y2={AXIS} stroke="#C9CFD8" strokeWidth={2} />
+      {[0, 10, 20, 30, 40, 50].map(k => <g key={k}><line x1={X(k)} x2={X(k)} y1={AXIS} y2={AXIS + 6} stroke="#C9CFD8" /><text x={X(k)} y={AXIS + 22} textAnchor="middle" fontSize={13} fill="#5A6270">{k} km</text></g>)}
+      <text x={W - R} y={H - 4} textAnchor="end" fontSize={12} fill="#5A6270">distance from the depot</text>
       {cut !== undefined && <>
-        <line x1={X(cut)} x2={X(cut)} y1={8} y2={106} stroke="#16181D" strokeWidth={3} />
-        <text x={X(cut) + 6} y={26} fontSize={13} fontWeight={800} fill="#B3261E">late past here</text>
+        {onCut && <rect x={lx - 14} y={6} width={28} height={AXIS} fill="transparent" />}
+        <line x1={lx} x2={lx} y1={6} y2={AXIS + 6} stroke="#16181D" strokeWidth={onCut ? 4 : 3} />
+        {onCut && <rect x={lx - 9} y={AXIS / 2 - 14} width={18} height={28} rx={5} fill="#16181D" />}
+        {sides ? <>
+          {roomLeft > 60 && <text x={lx - 8} y={18} textAnchor="end" fontSize={13} fontWeight={800} fill="#17733A">{roomLeft > 170 ? '← we call these on time' : '← on time'}</text>}
+          {roomRight > 50 && <text x={lx + 8} y={18} fontSize={13} fontWeight={800} fill="#B3261E">{roomRight > 150 ? 'we call these late →' : 'late →'}</text>}
+        </> : <text x={lx + 6} y={zones ? 36 : 18} fontSize={12} fontWeight={800} fill="#16181D">your line: late past {cut} km</text>}
       </>}
-      {rows.map((p, i, all) => {
-        // Up to three rows of dots; a parcel takes the first row where neither it nor a dashed ring around it touches another.
-        const row: number[] = [];
-        for (let j = 0; j <= i; j++) {
-          const free = (r: number) => !all.slice(0, j).some((q, k) => row[k] === r && Math.abs(X(q.km) - X(all[j].km)) < 32);
-          row[j] = [j % 2, 1 - (j % 2), 2].find(free) ?? j % 2;
-        }
-        const y = 84 - row[i] * 31;
-        const wrong = guessOf ? guessOf(p) !== p.late : false;
+      {rows.map((p, i) => {
+        const y = AXIS - 18 - row[i] * 30;
         const c = p.late ? '#B3261E' : '#17733A';
         return (
-          <g key={p.id} transform={`translate(${X(p.km)} ${y})`}>
-            {p.late ? <rect x={-9} y={-9} width={18} height={18} rx={3} fill={c} /> : <circle r={9} fill="#fff" stroke={c} strokeWidth={3} />}
-            {wrong && <circle r={15} fill="none" stroke="#16181D" strokeWidth={2} strokeDasharray="3 3" />}
+          <g key={p.id}>
+            <g transform={`translate(${X(p.km)} ${y})`}>
+              {p.late ? <rect x={-9} y={-9} width={18} height={18} rx={3} fill={c} /> : <circle r={9} fill="#fff" stroke={c} strokeWidth={3} />}
+            </g>
+            {rule && <Mark ok={rule(p) === p.late} x={X(p.km) + 17} y={y} />}
           </g>
         );
       })}
@@ -49,13 +99,47 @@ function Line({ rows, cut, zones, guessOf, label }: { rows: Parcel[]; cut?: numb
   );
 }
 
-function Legend() {
+function Legend({ marks = true }: { marks?: boolean }) {
   return (
     <p className="small row" style={{ gap: 16, margin: '6px 0 0' }}>
       <span><svg width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="#B3261E" /></svg> arrived late</span>
-      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#17733A" strokeWidth="2.5" /></svg> on time</span>
-      <span><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="#16181D" strokeWidth="1.5" strokeDasharray="3 2" /></svg> the rule got it wrong</span>
+      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#17733A" strokeWidth="2.5" /></svg> arrived on time</span>
+      {marks && <span><svg width="16" height="14" aria-hidden="true"><path d="M3 7 l4 4 l7 -9" fill="none" stroke="#17733A" strokeWidth="2.4" strokeLinecap="round" /></svg> called right</span>}
+      {marks && <span><svg width="14" height="14" aria-hidden="true"><path d="M2 2 l10 10 M12 2 l-10 10" fill="none" stroke="#16181D" strokeWidth="2.2" strokeLinecap="round" /></svg> called wrong</span>}
     </p>
+  );
+}
+
+/** Each parcel, by distance, and whether each rule called it right. */
+function Scores({ rows, rules }: { rows: Parcel[]; rules: [string, (p: Parcel) => boolean][] }) {
+  const sorted = [...rows].sort((a, b) => a.km - b.km);
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <table className="small" style={{ borderCollapse: 'collapse', width: '100%', textAlign: 'center' }}>
+        <thead>
+          <tr><th scope="col" style={{ textAlign: 'left' }}>Parcel</th>{sorted.map(p => <th key={p.id} scope="col">{p.km} km<br />{p.late ? 'late' : 'on time'}</th>)}<th scope="col">Called right</th></tr>
+        </thead>
+        <tbody>
+          {rules.map(([name, rule]) => (
+            <tr key={name}>
+              <th scope="row" style={{ textAlign: 'left' }}>{name}</th>
+              {sorted.map(p => { const ok = rule(p) === p.late; return <td key={p.id} aria-label={ok ? 'right' : 'wrong'} style={{ color: ok ? '#17733A' : '#16181D', fontWeight: 800 }}>{ok ? '✓' : '✗'}</td>; })}
+              <td style={{ fontWeight: 800 }}>{right(rule, rows)} of {rows.length}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** "What you just saw": each term points back to a moment on this screen. Terms are tappable. */
+function Saw({ lines }: { lines: string[] }) {
+  return (
+    <div className="panel panel-plain">
+      <b>What you just saw</b>
+      {lines.map(t => <span key={t} style={{ display: 'block' }}><Gloss text={t} /></span>)}
+    </div>
   );
 }
 
@@ -74,7 +158,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
   const idx = steps.findIndex(([s]) => s === step);
   const next = () => setStep(steps[idx + 1][0]);
 
-  // Step 1: guess
+  // Step 1: a gut call, from distance alone
   const [gi, setGi] = useState(0);
   const [guesses, setGuesses] = useState<boolean[]>([]);
   const shown = guessParcels[gi];
@@ -84,18 +168,32 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
     if (answered) return;
     const ok = late === shown.late;
     setGuesses(g => [...g, late]);
-    announce(`${shown.late ? 'Late' : 'On time'}. ${ok ? 'You got it.' : 'Not this one.'} ${hits + (ok ? 1 : 0)} of ${gi + 1} right.`);
+    announce(`It arrived ${shown.late ? 'late' : 'on time'}. ${hits + (ok ? 1 : 0)} of ${gi + 1} called right so far.`);
   };
 
-  // Step 2: your rule
+  // Step 2: your rule. The line is the one control.
   const best = useMemo(() => bestLine(trainParcels), []);
-  // The slider survives a reload too, so a later step still uses the player's own line.
-  const [cut, setCut] = useState(() => { try { const c = Number(sessionStorage.getItem('tycho.pmle.tour.cut')); return c > 0 ? c : 42; } catch { return 42; } });
-  // A slider restored after a reload counts as moved, so its result and the next button show at once.
+  // The line survives a reload too, so a later step still uses the player's own line.
+  const [cut, setCutRaw] = useState(() => { try { const c = Number(sessionStorage.getItem('tycho.pmle.tour.cut')); return c > 0 ? c : 44; } catch { return 44; } });
+  // A line restored after a reload counts as moved, so the next button shows at once.
   const [moved, setMoved] = useState(() => { try { return !!sessionStorage.getItem('tycho.pmle.tour.cut'); } catch { return false; } });
-  useEffect(() => { if (moved) try { sessionStorage.setItem('tycho.pmle.tour.cut', String(cut)); } catch { /* the slider starts over */ } }, [cut, moved]);
+  const setCut = (c: number) => { setCutRaw(c); setMoved(true); };
+  useEffect(() => { if (moved) try { sessionStorage.setItem('tycho.pmle.tour.cut', String(cut)); } catch { /* the line starts over */ } }, [cut, moved]);
   const mine = right(lineRule(cut), trainParcels);
   const atBest = mine === best.score;
+  // One hint, once, after about 8 seconds with no movement and no target reached.
+  const [hint, setHint] = useState(false);
+  const hinted = useRef(false);
+  useEffect(() => {
+    if (step !== 'rule' || atBest || hinted.current) return;
+    const t = setTimeout(() => { hinted.current = true; setHint(true); }, 8000);
+    return () => clearTimeout(t);
+  }, [step, cut, atBest]);
+  const wasBest = useRef(false);
+  useEffect(() => {
+    if (step === 'rule' && moved && atBest && !wasBest.current) announce(`${best.score} of 8 parcels called right. You hit the target.`);
+    wasBest.current = atBest;
+  }, [atBest, moved, step]);
 
   // Step 3: the machine
   const machine = useMemo(() => machineRounds(), []);
@@ -108,17 +206,19 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
     return () => clearInterval(t);
   }, [step, reduced, machine.wrong.length]);
   const trained = round >= machine.wrong.length;
+  const first = machine.wrong[0], last = machine.wrong[machine.wrong.length - 1];
   const shipRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (step === 'machine' && trained) announce(`Training done. Wrong on ${machine.wrong[machine.wrong.length - 1]} percent of parcels, down from ${machine.wrong[0]}.`); }, [trained, step]);
+  useEffect(() => { if (step === 'machine' && trained) announce(`Training done. It gets ${last}% of past parcels wrong, down from ${first}%.`); }, [trained, step]);
   // Once training finishes the button appears: move focus to it, since the heading focus came earlier.
   useEffect(() => { if (step === 'machine' && trained) shipRef.current?.focus(); }, [trained, step]);
 
   // Step 4: the trap
-  const yourCut = atBest ? cut : 20;
+  const yourCut = atBest ? cut : best.cuts[0];
   const [ship, setShip] = useState<'line' | 'wiggly' | null>(null);
   const [revealed, setRevealed] = useState(false);
   const lineTrain = right(lineRule(yourCut), trainParcels), wigTrain = right(wigglyRule, trainParcels);
   const lineNew = right(lineRule(yourCut), newParcels), wigNew = right(wigglyRule, newParcels);
+  const both: [string, (p: Parcel) => boolean][] = [['Your line', lineRule(yourCut)], ['The intern\'s rule', wigglyRule]];
 
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
@@ -134,160 +234,187 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
       </div>
 
       {step === 'guess' && (
-        <div className="play">
-          <div className="stage card stack" style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}>
-            <span className="kicker">Parcel {gi + 1} of {guessParcels.length} · {shown.id}</span>
-            <div className="row" style={{ gap: 28, justifyContent: 'center' }}>
-              <div><div className="small">Distance</div><div className="h1" style={{ fontSize: 48 }}>{shown.km} km</div></div>
-              <div><div className="small">Weather</div><div className="h1" style={{ fontSize: 48 }}>{shown.rain ? 'Rain' : 'Dry'}</div></div>
+        <div className="stack" style={{ gap: 16 }}>
+          {gi === 0 && !answered && (
+            <div className="stack" style={{ gap: 6 }}>
+              <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>Tycho&apos;s delivery team wants to warn customers whose parcel will arrive late, before the van leaves.</p>
+              <p style={{ margin: 0 }}>All you have is how far each parcel travels. Make a gut call. It is fine to be wrong: the point is to see how far a guess gets you.</p>
             </div>
-            {answered && (
-              <div className={`panel ${guesses[gi] === shown.late ? 'panel-good' : 'panel-warn'}`} style={{ alignSelf: 'stretch' }}>
-                <b>It arrived {shown.late ? 'late' : 'on time'}</b>{guesses[gi] === shown.late ? 'You called it.' : 'Not this one. Keep going: you learn from the misses.'}
-              </div>
-            )}
-            <p className="lead" aria-live="off" style={{ fontWeight: 800, color: 'var(--ink)' }}>Right so far: {hits} of {guesses.length}</p>
-          </div>
-          <div className="card stack">
-            <Speech who="quality" text={gi === 0 ? 'Tycho Freight wants to know which parcels will be late, before they leave. Guess this one. You only see distance and weather.' : hits >= 4 ? 'More right than wrong now. What are you going on?' : 'Each answer teaches you something. Keep guessing.'} />
-            {!answered ? (
-              <div className="row">
-                <button type="button" className="btn btn-primary" autoFocus={gi > 0} onClick={() => guess(true)}>Late</button>
-                <button type="button" className="btn btn-quiet" onClick={() => guess(false)}>On time</button>
-              </div>
-            ) : gi < guessParcels.length - 1 ? (
-              <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setGi(i => i + 1)}>Next parcel</button>
-            ) : (
-              <>
-                <div className="panel panel-info"><b>You just learned from examples</b>{hits >= 4
-                  ? 'Nobody told you a rule. You saw parcels with their answers and started to see a pattern: long trips run late.'
-                  : 'Nobody told you a rule, and some answers were still guesses. Look back at the late ones: most were long trips. That is a pattern, and the next step turns it into a rule.'}</div>
-                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Write the pattern down</button>
-              </>
-            )}
+          )}
+          <div className="play">
+            <div className="stage card stack" style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}>
+              <span className="kicker">Parcel {gi + 1} of {guessParcels.length}</span>
+              <div><div className="small">Distance from the depot</div><div className="h1" style={{ fontSize: 48 }}>{shown.km} km</div></div>
+              {answered && (
+                <div className="panel panel-plain" style={{ alignSelf: 'stretch' }}>
+                  <b>It arrived {shown.late ? 'late' : 'on time'}</b>{guesses[gi] === shown.late ? 'You called it.' : `You said ${guesses[gi] ? 'late' : 'on time'}. Now you know a little more.`}
+                </div>
+              )}
+              <p className="lead" aria-live="off" style={{ fontWeight: 800, color: 'var(--ink)' }}>Called right so far: {hits} of {guesses.length}</p>
+            </div>
+            <div className="card stack">
+              <p style={{ margin: 0, fontWeight: 650, color: 'var(--ink)' }}>Will this parcel arrive late?</p>
+              {!answered ? (
+                <div className="row">
+                  <button type="button" className="btn btn-primary" autoFocus={gi > 0} onClick={() => guess(true)}>Late</button>
+                  <button type="button" className="btn btn-quiet" onClick={() => guess(false)}>On time</button>
+                </div>
+              ) : gi < guessParcels.length - 1 ? (
+                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setGi(i => i + 1)}>Next parcel</button>
+              ) : (
+                <>
+                  <div className="panel panel-info"><b>You called {hits} of {guessParcels.length} from distance alone</b>
+                    Look back: every late parcel travelled more than 30 km. Nobody told you a rule. You saw parcels with their answers and a pattern started to show: long trips run late.</div>
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Write the pattern down</button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {step === 'rule' && (
-        <div className="play">
-          <div className="stage card stack">
-            <span className="kicker">Eight past parcels, by distance</span>
-            <Line rows={trainParcels} cut={cut} guessOf={moved ? lineRule(cut) : undefined} label={`Eight parcels on a distance line. Your line is at ${cut} km. It gets ${mine} of 8 right.`} />
-            <Legend />
-            <label className="stack" style={{ gap: 6 }}>
-              <span style={{ fontWeight: 800 }}>Your line: late past {cut} km</span>
-              <input type="range" min={0} max={50} step={1} value={cut} className="slider" aria-label="Your line, in km"
-                aria-valuetext={`${cut} km. ${mine} of 8 right.`}
-                onChange={ev => { setCut(+ev.target.value); setMoved(true); }} />
-            </label>
+        <div className="stack" style={{ gap: 16 }}>
+          <div className="stack" style={{ gap: 6 }}>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>The delivery team asks: give us a rough number. Past what distance would you bet a parcel is late?</p>
+            <p style={{ margin: 0 }}>Drag the black line to your number. Parcels past it, you call late. Parcels before it, you call on time.</p>
           </div>
-          <div className="card stack">
-            <Speech who="quality" text="Write your pattern as a rule. Past this distance, late. Before it, on time. Drag the line until it gets the most parcels right." />
-            <p className="h2" aria-live="polite">{moved ? `${mine} of 8 right` : 'Drag the line to see how many it gets right.'}</p>
-            {moved && atBest && <div className="panel panel-good"><b>{best.score} of 8 is the best a straight line can do</b>Two parcels break the pattern. No line gets all eight. That is normal: real data has odd ones out.</div>}
-            {moved && !atBest && <span className="small">Keep sliding. The best line gets {best.score} of 8.</span>}
-            {atBest && moved && <div className="panel panel-info"><b>That rule is a model</b>A model is a rule learned from examples. It takes what you know about a parcel and gives an answer.</div>}
-            <button type="button" className="btn btn-primary btn-wide" disabled={!moved || !atBest} onClick={next}>Hand it to the machine</button>
+          <div className="play">
+            <div className="stage card stack">
+              <span className="kicker">8 past parcels, and how each one arrived</span>
+              <Line rows={trainParcels} cut={cut} sides rule={lineRule(cut)} onCut={setCut}
+                label={`Your line, at ${cut} km. Drag it, or use the arrow keys. It calls ${mine} of 8 parcels right.`} />
+              <Legend />
+            </div>
+            <div className="card stack">
+              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <p className="h2" aria-live="polite" style={{ margin: 0 }}>{mine} of 8 parcels called right</p>
+                <span className="chip">Aim for {best.score}</span>
+              </div>
+              <span className="small">Your line: late past {cut} km.</span>
+              {hint && !atBest && <span className="small" role="status">Try the gap between the near parcels and the far ones.</span>}
+              {moved && atBest && (
+                <div className="panel panel-good"><b>{best.score} of 8. You hit the target.</b>No single line gets all eight. Two parcels break the pattern, and real data always has a few odd ones out.</div>
+              )}
+              {moved && atBest && (
+                <div className="panel panel-info"><b>Your line is a model</b>A rule learned from examples: it takes what you know about a parcel, its distance, and gives an answer, late or on time.</div>
+              )}
+              <button type="button" className="btn btn-primary btn-wide" disabled={!moved || !atBest} onClick={next}>Hand it to the machine</button>
+            </div>
           </div>
         </div>
       )}
 
       {step === 'machine' && (
-        <div className="play">
-          <div className="stage stack">
-            <Artefacts version={round} art={[
-              { kind: 'table', title: 'Past parcels: 10,000 rows like these', cols: ['parcel', 'distance', 'weather', 'weekday', 'late?'], label: 4,
-                rows: [['F-10233', '31 km', 'dry', 'Mon', 'yes'], ['F-10234', '6 km', 'rain', 'Mon', 'no'], ['F-10235', '19 km', 'rain', 'Tue', 'yes'], ['F-10236', '44 km', 'dry', 'Tue', 'yes'], ['F-10237', '13 km', 'dry', 'Wed', 'no']] },
-              { kind: 'curve', title: 'Training: share of parcels it gets wrong', x: 'rounds of trying rules', y: '% wrong',
-                series: [{ name: 'wrong, on the 10,000 past parcels', pts: machine.wrong.slice(0, Math.max(1, round)), tone: 'good' }],
-                says: `Wrong on ${machine.wrong[0]} percent at the start, ${machine.wrong[Math.max(0, round - 1)]} percent now.` },
-            ]} />
+        <div className="stack" style={{ gap: 16 }}>
+          <div className="stack" style={{ gap: 6 }}>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>You checked 8 parcels by hand, using distance alone. The machine can use more than distance.</p>
+            <p style={{ margin: 0 }}>It reads 10,000 past parcels, with their weather and weekday too. On each try it tests a better rule on all 10,000 and keeps the one that gets fewer wrong.</p>
           </div>
-          <div className="card stack">
-            <Speech who="quality" text="You checked 8 parcels by hand. The machine checks 10,000 in a second. It tries a line, counts its misses, moves the line, and keeps what misses less." />
-            {!trained ? <p className="lead">Training… round {round} of {machine.wrong.length}</p> : (
-              <>
-                <div className="panel panel-good"><b>It found a rule</b>Late past {machine.cutDry} km on dry days, past {machine.cutRain} km in rain. Wrong on {machine.wrong[machine.wrong.length - 1]} percent of past parcels, down from {machine.wrong[0]}. It used the rain. You mostly did not.</div>
-                <div className="panel panel-plain">
-                  <b>Now the words</b>
-                  <span style={{ display: 'block' }}><strong>Example:</strong> one row, one past parcel.</span>
-                  <span style={{ display: 'block' }}><strong>Features:</strong> the columns the model looks at: distance, weather, weekday.</span>
-                  <span style={{ display: 'block' }}><strong>Label:</strong> the answer it learns to give: late or not. Marked in the table.</span>
-                  <span style={{ display: 'block' }}><strong>Training:</strong> trying rules on examples until the misses stop falling.</span>
-                </div>
-                <button type="button" className="btn btn-primary btn-wide" ref={shipRef} onClick={next}>Ship a rule</button>
-              </>
-            )}
+          <div className="play">
+            <div className="stage stack">
+              <Artefacts version={round} art={[
+                { kind: 'table', title: '10,000 past parcels. Each row is one parcel.', cols: ['parcel ID', 'distance', 'weather', 'weekday', 'late?'], label: 4,
+                  rows: [['F-10233', '31 km', 'dry', 'Mon', 'yes'], ['F-10234', '6 km', 'rain', 'Mon', 'no'], ['F-10235', '19 km', 'rain', 'Tue', 'yes'], ['F-10236', '44 km', 'dry', 'Tue', 'yes'], ['F-10237', '13 km', 'dry', 'Wed', 'no']] },
+                { kind: 'curve', title: 'Training on the 10,000 past parcels', x: 'tries', y: '% of parcels it gets wrong',
+                  series: [{ name: 'past parcels it gets wrong', pts: machine.wrong.slice(0, Math.max(1, round)), tone: 'good' }],
+                  says: `It got ${first}% of parcels wrong on the first try, ${machine.wrong[Math.max(0, round - 1)]}% now.` },
+              ]} />
+            </div>
+            <div className="card stack">
+              {!trained ? <p className="lead">Training… try {round} of {machine.wrong.length}</p> : (
+                <>
+                  <div className="panel panel-good">
+                    <b>It found a rule</b>
+                    <table className="small" style={{ borderCollapse: 'collapse', margin: '4px 0 8px' }}>
+                      <tbody>
+                        <tr><th scope="row" style={{ textAlign: 'left', paddingRight: 16 }}>Dry days</th><td>late past {machine.cutDry} km</td></tr>
+                        <tr><th scope="row" style={{ textAlign: 'left', paddingRight: 16 }}>Rain</th><td>late past {machine.cutRain} km</td></tr>
+                      </tbody>
+                    </table>
+                    It gets {last}% of past parcels wrong, down from {first}%. It noticed rain makes parcels late sooner. Your line ignored the weather.
+                  </div>
+                  <Saw lines={[
+                    'Each past parcel, with how it really arrived, is an example.',
+                    'Distance, weather and weekday, the columns it reads, are features.',
+                    'The late? column, the answer it learns to give, is the label.',
+                    `The tries that took it from ${first}% wrong to ${last}% are training.`,
+                  ]} />
+                  <button type="button" className="btn btn-primary btn-wide" ref={shipRef} onClick={next}>Pick a rule to ship</button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {step === 'trap' && (
-        <div className="play">
-          <div className="stage card stack">
-            <span className="kicker">{revealed ? 'Eight new parcels, never seen by either rule' : 'Two rules on the eight past parcels'}</span>
-            <div>
-              <span className="small" style={{ fontWeight: 800 }}>Your line: {revealed ? lineNew : lineTrain} of 8 right</span>
-              <Line rows={revealed ? newParcels : trainParcels} cut={yourCut} guessOf={lineRule(yourCut)} label={`Your line at ${yourCut} km gets ${revealed ? lineNew : lineTrain} of 8 right.`} />
+        <div className="stack" style={{ gap: 16 }}>
+          {!revealed ? (
+            <div className="stack" style={{ gap: 6 }}>
+              <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>The delivery team starts using one rule on Monday. You have two to choose from.</p>
+              <p style={{ margin: 0 }}>An intern wrote a second rule: three late zones, fitted around every past parcel. It calls all {wigTrain} past parcels right. Your line calls {lineTrain}.</p>
             </div>
-            <div>
-              <span className="small" style={{ fontWeight: 800 }}>The wiggly rule: {revealed ? wigNew : wigTrain} of 8 right</span>
-              <Line rows={revealed ? newParcels : trainParcels} zones={wigglyZones} guessOf={wigglyRule} label={`The wiggly rule marks three late zones. It gets ${revealed ? wigNew : wigTrain} of 8 right.`} />
+          ) : (
+            <div className="stack" style={{ gap: 6 }}>
+              <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>Monday comes. Both rules meet 8 new parcels they have never seen.</p>
             </div>
-            <Legend />
-          </div>
-          <div className="card stack">
-            {!revealed ? (
-              <>
-                <Speech who="cost" text={`An intern wrote a second rule. Three late zones, and it gets all ${wigTrain} past parcels right. Yours gets ${lineTrain}. Freight starts using one on Monday.`} />
-                <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}>Which rule do you ship?</p>
-                <div className="opts" role="group" aria-label="Which rule to ship">
-                  <button type="button" className="opt" aria-pressed={ship === 'line'} onClick={() => setShip('line')}><span>Your line, {lineTrain} of 8</span></button>
-                  <button type="button" className="opt" aria-pressed={ship === 'wiggly'} onClick={() => setShip('wiggly')}><span>The wiggly rule, {wigTrain} of 8</span></button>
-                </div>
-                <button type="button" className="btn btn-primary btn-wide" disabled={!ship} onClick={() => { setRevealed(true); announce(`Monday. On new parcels your line gets ${lineNew} of 8, the wiggly rule ${wigNew} of 8.`); }}>Ship it. Fast forward to Monday</button>
-              </>
-            ) : (
-              <>
-                <div className={`panel ${ship === 'line' && lineNew >= wigNew ? 'panel-good' : 'panel-warn'}`}>
-                  <b>Monday: your line {lineNew} of 8, the wiggly rule {wigNew} of 8</b>
-                  {ship === 'line'
-                    ? `You shipped your line. On parcels it never saw it got ${lineNew} of 8, ${lineNew > wigNew ? 'more than' : lineNew === wigNew ? 'as many as' : 'fewer than'} the wiggly rule: dispatch planned ${8 - lineNew} of 8 wrong.`
-                    : `You shipped the wiggly rule. It learned the old parcels by heart, odd ones included, and new parcels have their own odd ones: dispatch planned ${8 - wigNew} of 8 wrong.`}
-                </div>
-                <div className="panel panel-plain">
-                  <b>Now the words</b>
-                  <span style={{ display: 'block' }}><strong>Overfitting:</strong> a model that learned its examples by heart, quirks and all, and fails on new rows.</span>
-                  <span style={{ display: 'block' }}><strong>Held back rows:</strong> rows you never train on, kept to test the model before it ships. Often called the test set.</span>
-                  <span style={{ display: 'block' }}><strong>Prediction:</strong> the model's answer for a row it has not seen.</span>
-                </div>
-                <Speech who="quality" text={`${wigTrain} of 8 on rows it learned from. ${wigNew} of 8 on rows it never saw. Only the second number counts.`} />
-                <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Continue</button>
-              </>
-            )}
+          )}
+          <div className="play">
+            <div className="stage card stack">
+              <span className="kicker">{revealed ? 'Monday: 8 new parcels' : 'Both rules on the 8 past parcels'}</span>
+              <Line rows={revealed ? newParcels : trainParcels} cut={yourCut} zones={wigglyZones}
+                label={`Your line at ${yourCut} km, and the intern's rule with three late zones, on the ${revealed ? 'new' : 'past'} parcels.`} />
+              <Legend marks={false} />
+              <Scores rows={revealed ? newParcels : trainParcels} rules={both} />
+            </div>
+            <div className="card stack">
+              {!revealed ? (
+                <>
+                  <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)', margin: 0 }}>Which rule do you ship?</p>
+                  <span className="small">There is no penalty either way. You will see Monday&apos;s parcels next.</span>
+                  <div className="opts" role="group" aria-label="Which rule to ship">
+                    <button type="button" className="opt" aria-pressed={ship === 'line'} onClick={() => setShip('line')}><span>Your line, {lineTrain} of 8 past parcels right</span></button>
+                    <button type="button" className="opt" aria-pressed={ship === 'wiggly'} onClick={() => setShip('wiggly')}><span>The intern&apos;s rule, {wigTrain} of 8 past parcels right</span></button>
+                  </div>
+                  <button type="button" className="btn btn-primary btn-wide" disabled={!ship} onClick={() => { setRevealed(true); announce(`Monday. On new parcels your line calls ${lineNew} of 8 right, the intern's rule ${wigNew} of 8.`); }}>Ship it and skip to Monday</button>
+                </>
+              ) : (
+                <>
+                  <div className="panel panel-info">
+                    <b>Your line: {lineNew} of 8. The intern&apos;s rule: {wigNew} of 8.</b>
+                    On the past parcels the intern&apos;s rule was perfect, {wigTrain} of 8. On new parcels it called {wigNew} of 8 right. Your line called {lineTrain} of 8 on the past parcels and {lineNew} of 8 on the new ones.
+                    {ship === 'line' ? ' You shipped your line, so the delivery team warned the right customers more often.' : ` You shipped the intern's rule, so the delivery team got ${8 - wigNew} of 8 parcels wrong on Monday.`}
+                  </div>
+                  <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)', margin: 0 }}>What counts is how a rule does on parcels it has never seen.</p>
+                  <Saw lines={[
+                    'The 8 past parcels both rules learned from are the training data.',
+                    'The intern\'s rule fitted them so tightly it failed on new ones. That is overfitting.',
+                    'Monday\'s parcels played the part of held back rows: parcels kept out of training to test a rule before it ships, also called a test set.',
+                    'Each answer a rule gives for a new parcel is a prediction.',
+                  ]} />
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Continue</button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {step === 'memo' && (
-        <div className="play">
-          <div className="stage card stack">
-            <span className="kicker">Every model, every level</span>
-            <ol className="loopmap">
-              {[['Data', 'Examples with answers. Bad rows make bad models.'], ['Train', 'Try rules on the training rows, keep what misses least. Judge it on rows held back.'], ['Serve', 'Answer new rows, fast enough, cheap enough.'], ['Watch', 'The world changes. Notice before the customers do.']].map(([t, d], i) => (
-                <li key={t}><span className="loopnum">{i + 1}</span><strong>{t}</strong><span>{d}</span></li>
-              ))}
-            </ol>
-            <p className="small" style={{ margin: 0 }}>Every level is one of these four going wrong.</p>
-          </div>
-          <div className="card stack">
-            <span className="kicker">Memo from the board</span>
-            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{story.premise}</p>
-            <div className="row" style={{ gap: 8 }}><span className="chip">Week 1 of 13</span><span className="chip">Models live: 0 of 6</span></div>
-            <Speech who="job" text="Asked: tell us which orders will come back as returns. Tycho Market." />
-            <div className="panel panel-good"><span className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><Check ok /><b style={{ margin: 0 }}>You know what a model is</b></span>A rule learned from examples, judged on rows it never saw. The rest of the game is doing that at Tycho, on Google Cloud.</div>
-            <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={onDone}>Take the first ticket</button>
+        <div className="stack" style={{ gap: 16 }}>
+          <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>{story.premise}</p>
+          <div className="play">
+            <div className="stage card stack">
+              <p style={{ margin: 0 }}>Your job is to take rules like the one you just built and run them for real. You gather the data, train the model, put it where people use it, and keep an eye on it once it is live.</p>
+              <div className="row" style={{ gap: 8 }}><span className="chip">Week 1 of 13</span><span className="chip">Models live: 0 of 6</span></div>
+            </div>
+            <div className="card stack">
+              <span className="kicker">Your first ticket</span>
+              <p style={{ margin: 0 }}>Tycho Market, the online shop, loses money on every order a customer returns.</p>
+              <p className="lead" style={{ margin: 0, fontWeight: 800, color: 'var(--ink)' }}>They want to know which orders are likely to be returned, before the warehouse packs them.</p>
+              <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={onDone}>Take the first ticket</button>
+            </div>
           </div>
         </div>
       )}

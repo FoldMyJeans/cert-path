@@ -1,5 +1,5 @@
-import type { GameState } from './game';
-import { fresh } from './game';
+import type { ClueSave, GameState, LevelBeat, LevelProgress } from './game';
+import { fresh, LEVEL_BEATS } from './game';
 
 /** This game's own save. The other Tycho games keep theirs under other keys on the same site. */
 export const KEY = 'tycho.pmle.v1';
@@ -37,7 +37,28 @@ function repair(s: GameState): GameState {
     minutes: obj(s.minutes) ? s.minutes : {},
     events: arr<GameState['events'][number]>(s.events, obj),
     mocks: s.mocks === undefined ? undefined : arr<NonNullable<GameState['mocks']>[number]>(s.mocks, obj),
+    inLevel: repairStep(s.inLevel),
   };
+}
+
+const str = (x: unknown): x is string => typeof x === 'string';
+const OWNERS = ['job', 'quality', 'speed', 'cost', 'risk'];
+
+/** A level in progress, kept only when its shape is usable. A bad field is dropped, never the whole save. */
+function repairStep(x: unknown): LevelProgress | null {
+  if (!obj(x) || !str(x.levelId) || !(LEVEL_BEATS as readonly unknown[]).includes(x.beat)) return null;
+  const out: LevelProgress = { levelId: x.levelId, beat: x.beat as LevelBeat, incident: x.incident === true, ms: typeof x.ms === 'number' && x.ms >= 0 ? x.ms : 0 };
+  if (str(x.attemptPick)) out.attemptPick = x.attemptPick;
+  if (typeof x.attemptCorrect === 'boolean') out.attemptCorrect = x.attemptCorrect;
+  if (obj(x.clue) && obj(x.clue.sorts) && ['sort', 'sorted', 'owners', 'done'].includes(x.clue.step as string)) {
+    const sorts = Object.fromEntries(Object.entries(x.clue.sorts).filter(([, v]) => v === 'decides' || v === 'detail')) as ClueSave['sorts'];
+    const owners = (obj(x.clue.owners) ? Object.fromEntries(Object.entries(x.clue.owners).filter(([, v]) => OWNERS.includes(v as string))) : {}) as ClueSave['owners'];
+    out.clue = { sorts, owners, step: x.clue.step as ClueSave['step'] };
+  }
+  if (Array.isArray(x.clueScore) && x.clueScore.length === 2 && x.clueScore.every(n => typeof n === 'number')) out.clueScore = [x.clueScore[0], x.clueScore[1]];
+  if (str(x.said)) out.said = x.said.slice(0, 2000);
+  if (typeof x.compared === 'boolean') out.compared = x.compared;
+  return out;
 }
 
 /** Progress lives in this browser only. A bad or old save starts fresh instead of crashing. */

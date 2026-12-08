@@ -120,7 +120,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
             <button type="button" className="btn btn-primary" onClick={download}>Download image</button>
             <label className="stack" style={{ gap: 6 }}>
               <span style={{ fontWeight: 650 }}>Post text</span>
-              <textarea value={text} onChange={e => setText(e.target.value)} rows={8} style={{ font: 'inherit', fontSize: 15, lineHeight: '22px', padding: 12, borderRadius: 14, border: '1px solid var(--line-strong)', resize: 'vertical' }} />
+              <textarea spellCheck value={text} onChange={e => setText(e.target.value)} rows={8} style={{ font: 'inherit', fontSize: 15, lineHeight: '22px', padding: 12, borderRadius: 14, border: '1px solid var(--line-strong)', resize: 'vertical' }} />
             </label>
             <div className="row">
               <button type="button" className="btn btn-quiet" onClick={() => copy(text, 'Post text')}>Copy post text</button>

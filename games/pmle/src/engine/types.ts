@@ -208,6 +208,10 @@ export interface Level {
   peak: { by: Owner | 'ops'; title: string; text: string; sim: Sim };
   /** What is true at Tycho now, said on the Path after the level, in the voice of whoever asked. */
   after?: Line;
+  /** The reflection question on the Done step, fitted to what this level did. */
+  reflect?: string;
+  /** One evidence line for the Done step, from the level's own numbers: what shows the model works. */
+  proof?: string;
 }
 
 export interface LaunchOption {

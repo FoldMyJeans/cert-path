@@ -1,4 +1,4 @@
-import type { ChangeOrder, Course, Picks, Unit } from './types';
+import type { ChangeOrder, Course, Owner, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
 import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
 import { score, space, withChange, type Score } from './launch';
@@ -30,6 +30,36 @@ export interface GameEvent {
   data?: Record<string, unknown>;
 }
 
+/** Where Find the clue stands: each phrase sorted, then (from the second unit) an owner for each phrase that decides the model. */
+export type ClueStep = 'sort' | 'sorted' | 'owners' | 'done';
+export interface ClueSave {
+  sorts: Record<string, 'decides' | 'detail'>;
+  owners: Record<string, Owner>;
+  step: ClueStep;
+}
+
+export const LEVEL_BEATS = ['incident', 'attempt', 'clue', 'done'] as const;
+export type LevelBeat = typeof LEVEL_BEATS[number];
+
+/** A level in progress, saved at every step so a reload or a closed phone opens it where the player left it. One at a time. */
+export interface LevelProgress {
+  levelId: string;
+  beat: LevelBeat;
+  /** The level opened with an incident, so the step row still shows it once it is answered. */
+  incident: boolean;
+  /** Time spent in the level so far, in milliseconds. */
+  ms: number;
+  /** The first pick in Try it, once run. It is the one that counts. */
+  attemptPick?: string;
+  attemptCorrect?: boolean;
+  clue?: ClueSave;
+  /** The Find the clue score, once done: [right, total]. */
+  clueScore?: [number, number];
+  /** The player's own line on the Done step. */
+  said?: string;
+  compared?: boolean;
+}
+
 export interface GameState {
   version: 1;
   seat: Seat | null;
@@ -51,6 +81,8 @@ export interface GameState {
   events: GameEvent[];
   /** Practice checks taken, newest last, at most 10 kept. Missing until one is taken, and on saves from before. */
   mocks?: MockResult[];
+  /** The level being played, at its last step. Missing on saves from before, and once the level is finished. */
+  inLevel?: LevelProgress | null;
 }
 
 export function fresh(): GameState {
@@ -188,11 +220,22 @@ export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: st
   return {
     ...s,
     levelsDone: s.levelsDone.includes(levelId) ? s.levelsDone : [...s.levelsDone, levelId],
+    inLevel: s.inLevel?.levelId === levelId ? null : s.inLevel,
     memories: known ? s.memories : [...s.memories, learn(ideaId, now, attemptCorrect, (clueTotal > 0 && clueRight * 2 < clueTotal) || selfCheck === 'no')],
     minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
     ...played(s, now),
     events: log(s, now, 'level.done', { levelId, attemptCorrect, clueRight, clueTotal, minutes, ...(selfCheck ? { selfCheck } : {}) }),
   };
+}
+
+/** Keeps the level's current step and answers, so the local and cloud save carry them. */
+export function saveLevelStep(s: GameState, p: LevelProgress): GameState {
+  return { ...s, inLevel: p };
+}
+
+/** The saved step for this level, or null when there is none. */
+export function levelStep(s: GameState, levelId: string): LevelProgress | null {
+  return s.inLevel?.levelId === levelId ? s.inLevel : null;
 }
 
 /** Where a launch record lives: the unit's id, or unit:change for a change order. */

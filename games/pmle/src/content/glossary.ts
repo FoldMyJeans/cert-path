@@ -10,15 +10,16 @@ import { termsMonitor } from './terms-monitor';
 
 /** Named in the tour, "How a model learns". */
 export const tourTerms: Record<string, [string, string]> = {
-  'model': ['A rule learned from examples. It takes what you know about a row and gives an answer.', 'tour'],
-  'example': ['One row the model learns from: one past parcel, one past order.', 'tour'],
+  'model': ['A rule learned from examples. It takes what you know about a parcel or an order and gives an answer, like your line on the distance chart.', 'tour'],
+  'example': ['One past case the model learns from, with its answer: one past parcel, one past order.', 'tour'],
   'feature': ['A column the model looks at to decide, like distance or weather.', 'tour'],
   'features': ['The columns the model looks at to decide, like distance or weather.', 'tour'],
   'label': ['The answer the model learns to give, like late or on time.', 'tour'],
-  'training': ['Trying rules on examples and keeping what misses least.', 'tour'],
-  'prediction': ['The model\'s answer for a row it has not seen.', 'tour'],
-  'overfitting': ['A model that learned its examples by heart, quirks and all, and fails on new rows.', 'tour'],
-  'held back rows': ['Rows kept out of training, used to test the model before it ships.', 'tour'],
+  'training': ['Trying rule after rule on the examples and keeping the one that gets fewest wrong.', 'tour'],
+  'training data': ['The past examples a model learns from, like the 8 past parcels in the tour.', 'tour'],
+  'prediction': ["The model's answer for a case it has not seen, like a new parcel.", 'tour'],
+  'overfitting': ["Fitting the past examples so tightly that the model fails on new ones, like the intern's rule.", 'tour'],
+  'held back rows': ['Rows kept out of training and used to test the model before it ships, like the 8 new parcels.', 'tour'],
   'test set': ['The held back rows used for the final check of a model.', 'tour'],
   'par': ['The cheapest design that passes every check. Matching it is the best possible launch.', 'tour'],
 };

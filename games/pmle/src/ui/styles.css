@@ -62,8 +62,9 @@ h1:focus { outline: none; }
 .play > .stage { position: sticky; top: 12px; }
 .play.homeplay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; min-height: 68vh; }
 .play.launchplay { grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); }
+.play.hookplay { grid-template-columns: clamp(340px, 32vw, 480px) minmax(0, 1fr); }
 @media (max-width: 1023px) {
-  .play, .play.launchplay, .play.homeplay { grid-template-columns: minmax(0, 1fr); }
+  .play, .play.launchplay, .play.homeplay, .play.hookplay { grid-template-columns: minmax(0, 1fr); }
   .play.homeplay { min-height: 0; }
   .play > .stage { position: static; }
   .launchpin { position: sticky; top: 0; z-index: 3; background: var(--page); padding-block: 4px; box-shadow: 0 6px 8px -8px rgba(22, 24, 29, 0.35); }
@@ -493,3 +494,28 @@ mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: ins
 
 /* The result card arrives above the parts: the page must not jump to keep the parts in place, since it then scrolls to the result. */
 .launchsplit { overflow-anchor: none; }
+
+/* Playtest fixes: the clue sorting grid, a neutral tried pick, the writing help and the intro. */
+.node.faint > *, .edge.faint > * { opacity: 0.3; }
+.opt[data-state='tried'] { border-color: var(--line-strong); background: var(--blue-surface); }
+.opt[data-state='tried'] .mark { border-color: var(--dash); background: var(--dash); }
+.tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--blue-surface); color: #12366F; font-size: 12px; font-weight: 800; vertical-align: 1px; }
+.phrase[data-static] { cursor: default; }
+.phrase[data-static]:hover { background: #EEF1F5; }
+.phrase[data-static][data-state='right'] { background: var(--green-surface); }
+.sortgrid { display: flex; flex-direction: column; gap: 8px; }
+.sortrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.sorttext { font-weight: 650; font-size: 16px; line-height: 22px; flex: 1 1 180px; }
+.sortpick { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.sortbtn { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }
+.sortbtn:hover { border-color: var(--dash); }
+.sortbtn[aria-checked='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.owner[aria-checked='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.neutraldot { display: inline-block; width: 20px; height: 20px; position: relative; }
+.neutraldot::after { content: ''; position: absolute; left: 5px; top: 5px; width: 10px; height: 10px; border-radius: 5px; background: var(--dash); }
+.btn-small { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.mic[aria-pressed='true'] { background: var(--red-surface); color: var(--red-text); }
+.intro { max-width: 560px; margin: 0 auto; padding: 32px 0; }
+.dots { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dots li { width: 10px; height: 10px; border-radius: 5px; background: var(--line-strong); }
+.dots li[data-on] { background: var(--blue); width: 24px; }

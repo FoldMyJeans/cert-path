@@ -8,7 +8,7 @@ import type { Line, Owner, Story, Unit } from '../engine/types';
 // One want each: Mirae right on new data, Tobi fast, Oskar cheap, Yara nobody harmed.
 
 export const story: Story = {
-  premise: 'Tycho has twenty years of data and not one model in production. The board has given Kepler, its new machine learning team, thirteen weeks to put six models live that earn their keep and harm nobody. You are Kepler\'s engineer.',
+  premise: 'Tycho runs an online shop, a delivery service, clinics, a bank and a games studio. It has 20 years of data and not one prediction model in daily use. Its board has given Kepler, the new machine learning team, 13 weeks to put 6 models live. You are Kepler\'s engineer.',
   ending: {
     stamp: 'Week 13, Friday. The board review.',
     title: 'Six models live, and Kepler can vouch for them.',
@@ -37,31 +37,31 @@ interface UnitStory { clock: string; opening: Line; kicker: string; condition: s
 const units: Record<string, UnitStory> = {
   lowcode: {
     clock: 'Weeks 1 to 2 of 13.',
-    opening: L('cost', 'A return costs Market eleven dollars in shipping and handling. If a model can see one coming, that is eleven dollars a time.'),
+    opening: L('cost', 'Tycho Market is our online shop. Each order a customer returns costs it $11 in shipping and handling. A model that sees one coming saves $11 a time.'),
     kicker: 'Model 1 of 6 · Tycho Market',
     condition: 'A model that answers the question it was asked, right on rows it never saw.',
-    closing: L('speed', 'The returns model is live. Every order gets a score within fifteen minutes, before it is packed. Market asked for an assistant by Friday. I said yes.'),
+    closing: L('speed', 'The returns model is live. Every order gets a score within 15 minutes, before it is packed. Market asked for an assistant by Friday. I said yes.'),
   },
   data: {
     clock: 'Weeks 3 to 4 of 13.',
-    opening: L('quality', 'Freight sent a notebook that scores 99 percent on late parcels. Nothing scores 99 percent. Where did that number come from?'),
+    opening: L('quality', 'Tycho Freight, our delivery service, sent a notebook that scores 99% on late parcels. Nothing scores 99%. Where did that number come from?'),
     kicker: 'Model 2 of 6 · Tycho Freight',
     condition: 'Data the model will really have, split so the test is honest, with nobody\'s name in it.',
     closing: L('quality', 'Late parcels, 78 in 100 caught, on rows from after the training data ended. Lower than 99. Real.'),
   },
   train: {
     clock: 'Weeks 5 to 7 of 13.',
-    opening: L('cost', 'Play wants a model that picks the next level for each player. The first quote for training it was more than Kepler costs in a month.'),
+    opening: L('cost', 'Tycho Play, our games studio, wants a model that picks the next level for each player. The first quote to train it was more than Kepler costs in a month.'),
     kicker: 'Model 3 of 6 · Tycho Play',
     condition: 'The best model the budget buys, trained in time.',
     closing: L('quality', 'Market, week 7: the returns model has been wrong for three weeks. Holiday shoppers do not look like October shoppers, and nobody was watching.'),
   },
   serve: {
     clock: 'Weeks 8 to 9 of 13.',
-    opening: L('speed', 'A card swipe at checkout gives us 100 milliseconds. A model that answers in 101 is a model that did not answer.'),
+    opening: L('speed', 'Tycho Bank runs our cards. A card swipe at checkout gives a model 100 milliseconds. A model that answers in 101 did not answer.'),
     kicker: 'Model 4 of 6 · Tycho Bank',
     condition: 'Answers in time, rolled out so a bad version touches a few customers, not all of them.',
-    closing: L('risk', 'Fraud is caught at checkout, and every new version meets five percent of swipes for a day before the rest. If one misbehaves, we see it first.'),
+    closing: L('risk', 'Fraud is caught at checkout, and every new version meets 5% of swipes for a day before the rest. If one misbehaves, we see it first.'),
   },
   pipeline: {
     clock: 'Weeks 10 to 11 of 13.',
@@ -72,7 +72,7 @@ const units: Record<string, UnitStory> = {
   },
   monitor: {
     clock: 'Weeks 12 to 13 of 13.',
-    opening: L('risk', 'Tycho Care wants a model to order the refill and triage queue. If it is wrong for one group of patients, how would we know?'),
+    opening: L('risk', 'Tycho Care, our clinics, wants a model to order the refill and triage queue. If it is wrong for one group of patients, how would we know?'),
     kicker: 'Model 6 of 6 · Tycho Care',
     condition: 'Watched: drift, quality and every group of patients, with alerts a person reads.',
   },

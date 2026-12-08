@@ -155,7 +155,8 @@ export function App() {
     );
   } else if (level && s.onboarded && G.unitOpen(s, course, levelUnit!.id) && levelUnit!.levels.slice(0, levelUnit!.levels.indexOf(level)).every(l => s.levelsDone.includes(l.id))) {
     screen = (
-      <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone} words={words.get(level.id)} onDirty={setDirty}
+      <LevelScreen key={level.id} unit={levelUnit!} level={level} incident={incidentRef.current?.value ?? null} done={s.levelsDone} words={words.get(level.id)}
+        resume={G.levelStep(s, level.id)} onStep={p => update(x => G.saveLevelStep(x, p))}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
         onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.selfCheck)); const nx = levelUnit!.levels[levelUnit!.levels.indexOf(level) + 1]; go(nx && !s.levelsDone.includes(nx.id) ? `level/${nx.id}` : 'path'); }}
         onLeave={() => leave('path')} />
@@ -226,7 +227,7 @@ export function App() {
         {bounced && route === 'path' && <p className="toastnote" role="status">{bounced}</p>}
         {screen}
       </main>
-      <footer className="foot">Unofficial study game. Not affiliated with or endorsed by Google. Tycho, the company in the game, is fictional. Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
+      <footer className="foot">Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onLoad={x => { setS(x); setKept(save(x)); cloud.replaceCloud(JSON.stringify(x)); go(x.onboarded ? 'path' : ''); setSettings(false); }} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); cloud.replaceCloud(JSON.stringify(f)); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}
       {pending && <LeaveDialog what={pending.what} onStay={() => { setPending(null); requestAnimationFrame(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true }); }); }} onLeave={() => { const to = pending.to; dirty.current = null; setPending(null); go(to); }} />}
@@ -301,7 +302,7 @@ function LeaveDialog({ what, onStay, onLeave }: { what: 'level' | 'mock' | 'laun
     <dialog ref={ref} onClose={onStay} aria-labelledby="leave-title" aria-describedby="leave-text" style={{ maxWidth: 'min(480px, calc(100vw - 32px))' }}>
       <div className="stack" style={{ gap: 12, padding: 24 }}>
         <h2 className="h2" id="leave-title" style={{ fontSize: 20 }}>{what === 'level' ? 'Leave this level?' : what === 'launch' ? 'Leave this build?' : 'Leave the practice check?'}</h2>
-        <p id="leave-text" style={{ margin: 0 }}>{what === 'level' ? 'Your steps in it are lost. Next time it starts again from its brief.' : what === 'launch' ? 'The parts you picked and have not launched are lost.' : 'Your answers in this check are lost. A new check starts with new questions.'}</p>
+        <p id="leave-text" style={{ margin: 0 }}>{what === 'level' ? 'Your steps so far are saved. Next time it opens where you left it.' : what === 'launch' ? 'The parts you picked and have not launched are lost.' : 'Your answers in this check are lost. A new check starts with new questions.'}</p>
         <div className="row">
           <button type="button" className="btn btn-primary" ref={stay} onClick={onStay}>Stay</button>
           <button type="button" className="btn btn-quiet" onClick={onLeave}>Leave</button>

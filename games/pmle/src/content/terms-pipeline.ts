@@ -12,7 +12,7 @@ export const termsPipeline: Record<string, [string, string]> = {
   'Ray': ['Open source framework that spreads Python work across many machines.', 'pipeline-1'],
   'TFX': ['TensorFlow Extended: ready pipeline steps for TensorFlow models on large data.', 'pipeline-1'],
   'execution caching': ['A pipeline step whose inputs and spec match an earlier run reuses that run\'s outputs instead of running again.', 'pipeline-2'],
-  'Template Gallery': ['Google-authored pipelines and steps you can run as they are or build on.', 'pipeline-2'],
+  'Template Gallery': ['Google authored pipelines and steps you can run as they are or build on.', 'pipeline-2'],
   'pipeline template': ['A compiled pipeline published with versions and tags, so other teams can run it.', 'pipeline-2'],
   'Google Cloud Pipeline Components': ['Prebuilt pipeline steps from Google for training, uploading and deploying models.', 'pipeline-2'],
   'data validation': ['A pipeline step that compares new rows with the training data, columns, ranges and missing values, and stops the run if they break.', 'pipeline-3'],
