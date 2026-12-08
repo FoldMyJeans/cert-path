@@ -7,6 +7,8 @@ import { SECTIONS } from './record';
 import { seeded } from './launch';
 
 export const MOCK_SIZE = 12;
+/** A full length sitting, the size of the real exam, once enough has been learned to fill it. */
+export const MOCK_FULL = 50;
 /** The exam gives two hours for 50 to 60 questions: about two minutes each. */
 export const MOCK_PACE_MIN = 2;
 /** Learned ideas needed before a check means anything. */

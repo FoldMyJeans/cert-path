@@ -1,11 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { MOCK_PACE_MIN, mockPaper, mockResult, type MockQuestion, type MockResult } from '../engine/mock';
+import { MOCK_FULL, MOCK_PACE_MIN, mockPaper, mockResult, type MockQuestion, type MockResult } from '../engine/mock';
 import { SECTIONS } from '../engine/record';
 import { Options, Speech } from './Beats';
+import { Artefacts } from './Artefacts';
+import type { IncidentVariant } from '../engine/types';
 import { Gloss } from './Gloss';
 import { useMotion } from './motion';
+
+/** A case's table, query or tile, without its system diagram: the exam shows exhibits, not our diagrams. */
+function Exhibit({ v }: { v: IncidentVariant }) {
+  if (!v.before.art?.length && !v.before.log) return null;
+  return (
+    <figure className="stack" style={{ margin: 0, gap: 8 }}>
+      {v.before.art?.length ? <Artefacts art={v.before.art} /> : null}
+      {v.before.log && <figcaption className="mono small">{v.before.log}</figcaption>}
+    </figure>
+  );
+}
 
 const mmss = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -24,6 +37,8 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
 }) {
   const { announce } = useMotion();
   const [paper, setPaper] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now()));
+  // The full length paper: as many as the learned ideas can fill, up to the exam's size.
+  const [full] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now() + 1, MOCK_FULL));
   const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>('intro');
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<(string | null)[]>([]);
@@ -87,12 +102,16 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
           <p className="lead">{paper.length} questions from the ideas you have learned, mixed across the sections you have reached and weighted as the exam weights them.</p>
           <ul className="stack small" style={{ margin: 0, paddingLeft: 20, gap: 6 }}>
             <li>No answers until the end, as on the exam. You can go back and change any answer before you finish.</li>
-            <li>Words only, no diagram: you read each case from its words alone.</li>
+            <li>No system diagram. You read each case from its words, and from a table or tile where the case has one.</li>
             <li>The exam allows about {MOCK_PACE_MIN} minutes a question, so this one paces at {pace} minutes. The clock only shows your pace; it never stops you.</li>
             <li>It does not change when ideas come back in On call.</li>
           </ul>
           {last && <p className="small" style={{ margin: 0 }}>Last time: {last.right} of {last.total} right, in {last.minutes} {last.minutes === 1 ? 'minute' : 'minutes'}.</p>}
-          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} onClick={() => start()}>Start the check</button>
+          <div className="row">
+            <button type="button" className="btn btn-primary" style={{ flex: '1 1 240px' }} onClick={() => start()}>Start the check, {paper.length} questions</button>
+            {full.length > paper.length && <button type="button" className="btn btn-quiet" style={{ flex: '1 1 240px' }} onClick={() => start(full)}>Exam pace: {full.length} questions, {full.length * MOCK_PACE_MIN} minutes</button>}
+          </div>
+          {full.length > paper.length && full.length < MOCK_FULL && <p className="small" style={{ margin: 0 }}>The long check grows to {MOCK_FULL} questions, the size of the exam, as you learn more ideas.</p>}
         </div>
       </div>
     );
@@ -128,7 +147,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
               );
             })}
           </ul>
-          <p className="small" style={{ margin: 0 }}>A dozen questions is a small sample, and these come from what you learned here. The real exam is 50 to 60 questions in its own words. Treat a section under half as the one to play next.</p>
+          <p className="small" style={{ margin: 0 }}>{result.total < 30 ? 'A dozen questions is a small sample, and these' : 'These'} come from what you learned here. The real exam is 50 to 60 questions in its own words. Treat a section under half as the one to play next.</p>
         </div>
         {misses.length > 0 && (
           <div className="card stack" style={{ maxWidth: 760 }}>
@@ -141,6 +160,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
                   <li key={q.variant.id} className="stack" style={{ gap: 6 }}>
                     <span className="small">{SECTIONS[q.unitId].name} · {q.level.title}</span>
                     <span><Gloss text={q.variant.report} /> <strong><Gloss text={q.variant.ask} /></strong></span>
+                    <Exhibit v={q.variant} />
                     <span><strong>You picked:</strong> {chosen ? <>{chosen.label}. <Gloss text={chosen.consequence} /></> : 'nothing.'}</span>
                     <span><strong>The fix:</strong> {right.label}. <Gloss text={q.variant.why} /></span>
                   </li>
@@ -184,6 +204,7 @@ export function MockScreen({ s, course, onFinish, onLeave }: {
       </nav>
       <div className="card stack" style={{ maxWidth: 760 }}>
         <Speech who={q.variant.from} text={q.variant.report} />
+        <Exhibit v={q.variant} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={q.variant.ask} /></p>
         <Options qkey={q.variant.id} options={q.variant.options} pick={picks[i]} committed={false} correct="" shownWrongAnswer={false}
           setPick={id => setPicks(ps => ps.map((p, k) => (k === i ? id : p)))} />
