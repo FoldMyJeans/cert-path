@@ -4,10 +4,10 @@ The Associate Data Practitioner game, built from scratch and improved loop by lo
 
 Live: https://foldmyjeans.github.io/tycho/adp/ (branch `build/adp`). Playtest artifact: slug `f4fcaebd-c2a6-406c-9790-6b6437e4b27f` (https://claude.ai/artifact/XFcssKT6ytqMYvtpM6a1hx), published loop 0.
 
-## Next three loops (2026-12-08, resumed: bring ADP to the PMLE game's level)
-1. Judging round 2 on the loop 48 build, both judges, with the PMLE style brief (judging-adp/round2-brief.md), adding 11, exam readiness.
-2. Loop 49: exam length cases, as PMLE has them: `exam: true`, 60 to 120 words, two or more constraints, three or four options, asked first in the practice check, with a content gate. About one per idea first.
-3. Loop 50: round 2's weakest dimension.
+## Next three loops (paused 2026-12-08 during loop 49, at Reza's word: focus on the ML game)
+1. Judging round 2: rerun from the start. Both judges were stopped mid play again; no reports. The brief (judging-adp/round2-brief.md in the session notes) is rewritten in the ML game's style and adds 11, exam readiness. Rebuild dist first (`npm run build:adp`), serve it on the frozen preview, port 5183.
+2. Finish loop 49: exam length cases. The groundwork is in (the `exam` flag, gates, asked first in the practice check, a 50 question check at exam pace, case tables in the check). Still to do: one exam length case per idea, written by two writers (intake and board, night and window) from adp-exam-writer-brief.md in the session notes; then a mock test that exam cases come first, a review, and a browser check.
+3. Gaps to the ML game seen while porting: no leave guard on a level or the practice check (a 50 question check is lost on a stray hash change), the check does not survive a reload, no "Pick an answer first" nudge, no pick two cases.
 
 All round 0 findings are in `docs/backlog.md`.
 
@@ -246,6 +246,9 @@ Played: the intake launch with an office script, CSV, Dataflow and no checks sho
 
 ### Loop 26: no link runs through a box (2026-12-06)
 Weakest: visual (VD 1, scorecard A item 5). In the intake launch at 1440 px, the app's CSV link ran straight through the "Office PC script" box on its way to the cleaning step. A part with nothing feeding it, like the app export or the nightly check, sat in the first column even when its only link went two columns over. Such a part now sits in the column just before its nearest target, so its link never crosses the column in between. The launch diagram reads left to right: dock files, then the way in with the app export above it, then cleaning with the check below it, then the table. Checked at 1440 px and on a 375 px phone.
+
+### Loop 49, in progress: exam length cases (2026-12-08)
+The biggest gap to the ML game: ADP has 133 short cases (30 words or less, three options) and no exam length ones; the ML game has 109. Groundwork done: `exam?: true` on a case (types.ts); the gates allow 60 to 120 words and three or four options for exam cases and keep short cases at three options and 30 words, and an exam case's right label may be the longest in at most a third of them; the practice check ranks exam cases first. The check also offers a 50 question sitting at exam pace once enough is learned (MOCK_FULL), and shows a case's table, query or tile beside its words (42 of 50 cases in a full paper have one). Browser: a 50 question paper drew 50 different cases. Tests 186 pass. The cases themselves are not written yet.
 
 ### Loop 48: a client library case (2026-12-08)
 Coverage: the exam guide names client libraries among the ways to move data in, and no case asked when a program, not a person, should write to Cloud Storage. Name the destination (intake-3) gains 'move-app': the rider app makes a receipt as each ride ends and must put it in the private bucket with nobody typing. Right: the Cloud Storage client library. Wrong: gcloud storage cp typed each evening (someone must type, receipts wait), Storage Transfer Service hourly (it moves between storage systems on a schedule; late, and needs a source it can read). Fact A35 (Cloud Client Libraries, the Python upload call), checked today against both Google pages by a fact check agent. Term 'client library' added at intake-3. Reviewer: the first ask ("What does the app's code use?") and the label "in the app" pointed at each other; the ask is now "What gets each receipt there?" and the label is "The Cloud Storage client library". Tests 178 pass.
