@@ -162,6 +162,17 @@ describe('voice: house style', () => {
     expect(bad).toEqual([]);
   });
 
+  // An option is read on its own, often after the report has scrolled away: "Lower, so few are missed" or
+  // "Keep it" leaves the player asking "lower what?". Every option names the thing it changes.
+  it('every option names what it changes: no bare "it" or bare "Lower," to open it', () => {
+    const bad: string[] = [];
+    for (const [w, q] of questions()) for (const o of q.options) {
+      if (/^(Keep|Lower|Raise|Leave|Move|Drop|Push|Cut|Turn|Double|Halve|Add)\s+(it|them|this|that)\b/i.test(o.label)
+        || /^(Lower|Higher|Fewer|More|Less|Smaller|Bigger|Larger|Earlier|Later|Sooner|Faster|Slower|Same)\s*,/i.test(o.label)) bad.push(`${w}: "${o.label}"`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('no nudge repeats an option label or names a product only the options name', () => {
     const bad: string[] = [];
     for (const [w, q, scene] of questions()) {
