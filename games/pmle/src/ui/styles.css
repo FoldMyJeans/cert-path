@@ -244,6 +244,8 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .term { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
 .term[aria-expanded='true'] { text-decoration-style: solid; text-decoration-color: var(--blue); }
 .term:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+.term-wrap { white-space: nowrap; }
+.term-wrap .term { white-space: normal; }
 .def { display: block; margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: var(--blue-surface, #EEF2FF); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; }
 
 /* Exam plan */
@@ -491,7 +493,7 @@ mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: ins
 .art-table table.stacked tr { display: flex; flex-wrap: wrap; gap: 4px 6px; padding-block: 6px; border-bottom: 2px solid var(--line); }
 .art-table table.stacked tr:last-child { border-bottom: 0; }
 .art-table table.stacked td, .play .stage .art-table table.stacked td, .mock-case .art-table table.stacked td { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 2px 6px; border: 0; border-radius: 6px; text-align: left; white-space: normal; overflow-wrap: break-word; }
-.art-table table.stacked td::before { content: attr(data-th) / ''; flex: none; max-width: 50%; color: var(--muted); font-size: 12px; font-weight: 800; line-height: 18px; }
+.art-table table.stacked td::before { content: attr(data-th) / ''; flex: none; overflow-wrap: normal; color: var(--muted); font-size: 12px; font-weight: 800; line-height: 18px; }
 
 /* The result card arrives above the parts: the page must not jump to keep the parts in place, since it then scrolls to the result. */
 .launchsplit { overflow-anchor: none; }

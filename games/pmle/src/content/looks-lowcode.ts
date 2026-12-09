@@ -60,5 +60,7 @@ export const looksLowcode: Record<string, Look[]> = {
       like: 'next day laundry service. Cheaper, but nobody waits at the counter for it.' },
     { name: 'Provisioned Throughput', icon: 'gauge', gives: { icon: 'coin', text: 'A fixed monthly fee' }, gets: { icon: 'server', text: 'Capacity kept for you, used or not' },
       like: 'a gym membership. The same price whether you go once or every day.' },
+    { name: 'Global endpoint', icon: 'split', gives: { icon: 'chat', text: 'Each request, sent to one address' }, gets: { icon: 'server', text: 'An answer from any region with room, with no say over which' },
+      like: 'a help line that puts you through to whichever office has someone free, in any country.' },
   ],
 };

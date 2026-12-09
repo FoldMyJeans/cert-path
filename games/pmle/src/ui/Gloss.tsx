@@ -20,13 +20,15 @@ export function Gloss({ text }: { text: string }) {
     const at = m.index;
     out.push(text.slice(last, at));
     const i = at;
+    // Punctuation right after a term stays on its line, so a full stop never wraps alone.
+    const tail = /^[.,;:!?)]+/.exec(text.slice(at + word.length))?.[0] ?? '';
     out.push(
       <Fragment key={at}>
-        <button type="button" className="term" aria-expanded={open === i} onClick={() => setOpen(o => (o === i ? null : i))}>{word}</button>
+        <span className="term-wrap"><button type="button" className="term" aria-expanded={open === i} onClick={() => setOpen(o => (o === i ? null : i))}>{word}</button>{tail}</span>
         {open === i && <span className="def" role="note"> {define(word)} </span>}
       </Fragment>,
     );
-    last = at + word.length;
+    last = at + word.length + tail.length;
   }
   out.push(text.slice(last));
   return <>{out}</>;

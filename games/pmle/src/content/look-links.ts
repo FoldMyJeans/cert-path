@@ -19,6 +19,7 @@ export const lookLinks: Record<string, { label: string; url: string }> = {
   "Tokens": { label: "Read Google's page on counting tokens", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/get-token-count" },
   "Context caching": { label: "Read Google's page on context caching", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview" },
   "Batch inference": { label: "Read Google's page on batch inference", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/batch-prediction-gemini" },
+  "Global endpoint": { label: "Read Google's page on locations and the global endpoint", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#global-endpoint" },
   "Provisioned Throughput": { label: "Read Google's page on Provisioned Throughput", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/overview" },
   "Notebook": { label: "Read Google's page on notebooks on Google Cloud", url: "https://cloud.google.com/vertex-ai/docs/workbench/introduction" },
   "Held back score": { label: "Read Google's page on splitting data into training, validation and test rows, with pictures", url: "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" },
