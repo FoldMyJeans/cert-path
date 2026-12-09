@@ -60,4 +60,12 @@ export const lookLinks: Record<string, { label: string; url: string }> = {
   "Canary": { label: "Read Google's page on splitting traffic between versions", url: "https://cloud.google.com/vertex-ai/docs/predictions/deploy-model-api" },
   "Feature Store": { label: "Watch Google's video: Introduction to Vertex AI Feature Store (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=jXD8Sfx4hvQ" },
   "Autoscaling": { label: "Read Google's page on replicas and autoscaling", url: "https://cloud.google.com/vertex-ai/docs/predictions/configure-compute" },
+  "Airflow DAG": { label: "Watch Google's video: Cloud Composer in a minute (it uses the old name, Cloud Composer)", url: "https://www.youtube.com/watch?v=pSjD5nHkXLU" },
+  "Agent Platform Pipelines": { label: "Watch Google's video: Introduction to MLOps and Vertex Pipelines (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=Jrh-QLrVCvM" },
+  "Ray cluster": { label: "Watch Google's video: Scale AI with Ray on Vertex AI (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=D11NJ6mc5P4" },
+  "Execution caching": { label: "Read Google's page on pipeline caching", url: "https://cloud.google.com/vertex-ai/docs/pipelines/configure-caching" },
+  "Data validation": { label: "Read Google's page on validating data for ML", url: "https://cloud.google.com/solutions/machine-learning/analyzing-and-validating-data-at-scale-for-ml-using-tfx" },
+  "Continuous training": { label: "Watch Google's video: End-to-end MLOps with Vertex AI (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=1ykDWsnL2LE" },
+  "Cloud Build trigger": { label: "Read Google's page on Cloud Build", url: "https://cloud.google.com/build/docs/overview" },
+  "Feature table and Feature Store": { label: "Watch Google's video: Introduction to Vertex AI Feature Store (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=jXD8Sfx4hvQ" },
 };

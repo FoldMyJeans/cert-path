@@ -32,7 +32,7 @@ const orchestrate: Idea = {
   facts: ['E1', 'E2', 'E3', 'E4', 'E5', 'E28', 'E29', 'E30', 'E31', 'E32', 'E33'],
   part: 'The returns pipeline on Agent Platform Pipelines: pull, train, evaluate, score',
   attempt: {
-    setup: 'In week 1 Mirae built the returns model by hand: a query to pull orders, CREATE MODEL with TRANSFORM, ML.EVALUATE, then a scheduled query that scores new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the 4 steps to run again each week on Agent Platform (formerly Vertex AI), in order, and to say later which orders and settings made each model. Three kinds of tool could run them. A DAG is a set of tasks and the order they must run in, the way Managed Service for Apache Airflow (formerly Cloud Composer) writes a schedule across many services. Agent Platform Pipelines packs each step as a component, written with the Kubeflow Pipelines SDK, a Python library, and records every artifact a step makes or reads, such as a table, a model or its metrics. Ray is an open source framework that spreads Python work across many machines.',
+    setup: 'In week 1 Mirae built the returns model by hand: a query to pull orders, CREATE MODEL with TRANSFORM, ML.EVALUATE, then a scheduled query that scores new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the 4 steps to run again each week on Agent Platform (formerly Vertex AI), in order, and to say later which orders and settings made each model. Three kinds of tool could run them. A DAG is a list of tasks and the order they run in. An artifact is anything a step makes or reads, such as a table, a model or its metrics. The three tools are pictured below the table.',
     ask: 'What runs the steps?',
     nudge: 'Look at what Kepler wants to be able to say later about each model, and ask which kind of tool is built to keep that record.',
     before: only([
@@ -187,7 +187,7 @@ const pipelineCache: Idea = {
   facts: ['E6', 'E7', 'E8', 'E9', 'E10', 'E33', 'E35'],
   part: 'Execution caching on the returns pipeline; the pull reads a dated snapshot',
   attempt: {
-    setup: 'The returns pipeline has 4 steps: pull 2 years of orders (40 minutes, $18), train, evaluate, score. The pull reads a dated snapshot, orders_2026_11_29. Mirae is editing only the evaluate step and runs the pipeline after each edit. The runs are sent with enable_caching=False, copied from a tutorial. Yesterday she ran it 11 times. Execution caching means a pipeline step whose inputs and spec match an earlier run reuses that run\'s outputs instead of running again. The Template Gallery holds Google authored pipelines and steps you can run as they are or build on.',
+    setup: 'The returns pipeline has 4 steps: pull 2 years of orders (40 minutes, $18), train, evaluate, score. The pull reads a dated snapshot, orders_2026_11_29. Mirae is editing only the evaluate step and runs the pipeline after each edit. The runs are sent with enable_caching=False, copied from a tutorial. Yesterday she ran it 11 times.',
     ask: 'What do you change?',
     nudge: 'Look at the tile showing how many of the 11 runs changed the pull input, and ask what the pull gains by running again.',
     before: only([
@@ -342,7 +342,7 @@ const validate: Idea = {
   facts: ['E11', 'E12', 'E13', 'E14'],
   part: 'Data validation after the pull, and a gate against the champion before deploy',
   attempt: {
-    setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it, as built. A change in the shop\'s export had left past returns empty on 38 in 100 orders. Monday, v7 flags 3,390 of 3,400 orders. Nothing in the pipeline looked at the rows, or compared v7 with v6, the champion it replaced. Data validation is a pipeline step that compares new rows with the training data, columns, ranges and missing values, and stops the run if they break. An evaluation gate is a step that deploys a new model only if it beats the current one on the same held back rows. Drift is live inputs moving away from what they were, such as baskets growing in the holidays.',
+    setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it, as built. A change in the shop\'s export had left past returns empty on 38 in 100 orders. Monday, v7 flags 3,390 of 3,400 orders. Nothing in the pipeline looked at the rows, or compared v7 with v6, the champion it replaced. Drift is live inputs moving away from what they were, such as baskets growing in the holidays.',
     ask: 'What stops the next bad week?',
     nudge: 'Look at the 38 in 100 empty past returns, and ask at which point in the run it could first be noticed and named.',
     before: only([
@@ -476,7 +476,7 @@ const samePrep: Idea = {
   facts: ['E15', 'E16', 'E17', 'E26'],
   part: 'Returns in the last 90 days, defined once in a feature table that training and checkout both read',
   attempt: {
-    setup: 'Since week 9 the returns model also answers on the checkout page, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training. At checkout a Java service counts it again from its own cache, which holds web orders only. Held back, 72 in 100 caught. Live, 49. A feature table is a table that holds one definition of each feature value, read by training and serving alike.',
+    setup: 'Since week 9 the returns model also answers on the checkout page, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training. At checkout a Java service counts it again from its own cache, which holds web orders only. Held back, 72 in 100 caught. Live, 49.',
     ask: 'What do you change?',
     nudge: 'Compare how the 2 paths count the returns, and how long checkout can wait for the answer.',
     before: only([
@@ -788,7 +788,7 @@ const cicdCt: Idea = {
   facts: ['E23', 'E24', 'E25', 'E18', 'E27'],
   part: 'A Cloud Build trigger: test, build into Artifact Registry, deploy the pipeline to test then production',
   attempt: {
-    setup: 'Kepler changes pipeline code about twice a week. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran the new code until Sunday at 2:03, when the train step failed. The returns model missed a week\'s retrain. Continuous training means the pipeline retrains the model by itself when its trigger fires. Cloud Build is Google Cloud\'s service that runs build steps, each in a container, when code changes.',
+    setup: 'Kepler changes pipeline code about twice a week. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran the new code until Sunday at 2:03, when the train step failed. The returns model missed a week\'s retrain.',
     ask: 'What do you add?',
     nudge: 'Look at when the broken change first ran, and ask when you would want it to run first.',
     before: only([
