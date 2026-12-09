@@ -269,7 +269,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
             </div>
           ) : <span className="chip chip-wrap" style={{ alignSelf: 'flex-start' }}>{record.tries ? `Twist: ${spec.twist}` : 'One fact here changes an answer from the levels'}</span>}
-          {spec.recap && !change && <p style={{ margin: 0 }}>{spec.recap}</p>}
+          {spec.recap && !change && <p className="lead">{spec.recap}</p>}
           <p className="lead" style={{ color: 'var(--ink)' }}>{spec.brief}</p>
           <div className="stack" style={{ gap: 8 }}>
             {checks.map((c, i) => {
