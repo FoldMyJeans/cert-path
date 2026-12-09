@@ -32,7 +32,7 @@ const leakage: Idea = {
   part: 'A training table with only the columns known at the 8 am pickup',
   attempt: {
     key: 'leakage-a',
-    setup: 'Freight\'s analysts built a late parcel model in a notebook. At the 8 am pickup it should say late or on time for each parcel, so dispatch can reroute. Every column came from the delivered parcels table. On holdout rows it caught 99 of 100 late parcels. Its first live week: 58.',
+    setup: 'Freight\'s analysts built a late parcel model in a notebook from the delivered parcels table. At the 8 am pickup it should say late or on time for each parcel, so dispatch can reroute. On holdout rows it caught 99 of 100 late parcels; in its first live week, 58.',
     ask: 'What do you change?',
     nudge: 'Compare what the 8 am pickup row holds with what the delivered rows hold, and ask which columns the model could not have at that moment.',
     before: only([
@@ -41,7 +41,7 @@ const leakage: Idea = {
       pair(99, 58)]),
     options: [
       { id: 'time-split', label: 'Split by date instead of at random, so the test set come after the training rows',
-        consequence: 'The test rows are later now, but hours in transit is still in every one of them. Held back: 98. Live: 58.',
+        consequence: 'Hours in transit, filled in only after delivery, is still in every row, so the model still reads the answer off it, whatever the test set. Holdout: 98. Live: 58.',
         sim: only([pair(98, 58), table('what the model leans on', ['column', 'share of the decision'], [['hours in transit', '91%'], ['km', '4%'], ['depot', '3%']], { rowTones: ['bad', null, null] })]) },
       { id: 'drop-leak', label: 'Use only columns known at 8 am: drop hours in transit and delivery scan time',
         consequence: 'The holdout score falls to 81. Live, the first week: 79. The model now leans on distance, depot and weather, which dispatch has at 8 am.',
@@ -52,6 +52,13 @@ const leakage: Idea = {
         consequence: 'The model leans even harder on hours in transit. Held back: 99. Live: 57.',
         sim: only([pair(99, 57)]) },
     ],
+    play: { kind: 'sort', prompt: 'Sort each column: does dispatch have it at the 8 am pickup, or only once the parcel is delivered?', buckets: ['Known at 8 am', 'Only known after delivery'], wrong: 'time-split', items: [
+      { id: 'km', text: 'km, how far the parcel travels', bucket: 'Known at 8 am' },
+      { id: 'depot', text: 'depot, the hub that handles it', bucket: 'Known at 8 am' },
+      { id: 'pickup', text: 'pickup hour', bucket: 'Known at 8 am' },
+      { id: 'transit', text: 'hours in transit', bucket: 'Only known after delivery' },
+      { id: 'scan', text: 'delivery scan time', bucket: 'Only known after delivery' },
+    ] },
     correct: 'drop-leak',
     runnerUp: 'time-split',
     why: 'Hours in transit exists only after delivery, so the model read the answer off it: data leakage. A time split makes the test fairer but keeps the column, so the holdout score still lies. Use only what is known when the prediction is made, and the holdout and live numbers agree.',
@@ -102,9 +109,9 @@ const leakage: Idea = {
       nudge: 'Check when promised_date gets its value compared with the 8 am pickup, instead of judging it by its name.',
       before: only([text('column notes', [{ k: 'promised_date', v: 'set at checkout, 2 days before pickup' }, { k: 'hours in transit', v: 'set at the delivery scan' }]), table('one parcel at the 8 am pickup', ['parcel', 'promised_date', 'hours in transit', 'late?'], [['P-2210', 'Thu', 'not yet', '?']], { label: 3, cellTones: { '0,2': 'idle' } })]),
       options: [
-        { id: 'drop-leak', label: 'Drop it as a likely leak', consequence: 'The model loses the strongest honest column. Holdout 74, live 73.', sim: only([pair(74, 73, 'warn')]) },
-        { id: 'keep', label: 'Keep it as a feature', consequence: 'Holdout 81, live 80. The column is filled in before the prediction, every time.', sim: only([pair(81, 80)]) },
-        { id: 'time-split', label: 'Keep it and add a time split', consequence: 'Fine, and the split was not the question. The column itself is honest.', sim: only([pair(81, 80)]) },
+        { id: 'drop-leak', label: 'Drop promised_date as a likely leak', consequence: 'The model loses the strongest honest column. Holdout 74, live 73.', sim: only([pair(74, 73, 'warn')]) },
+        { id: 'keep', label: 'Keep promised_date as a feature', consequence: 'Holdout 81, live 80. The column is filled in before the prediction, every time.', sim: only([pair(81, 80)]) },
+        { id: 'time-split', label: 'Keep promised_date and add a time split', consequence: 'Fine, and the split was not the question. The column itself is honest.', sim: only([pair(81, 80)]) },
       ],
       correct: 'keep', why: 'The test is timing, not the name. promised_date exists before the 8 am prediction, so it is a fair feature. Hours in transit does not, so it leaks.' },
     { id: 'leakage-two', from: 'quality', report: 'Care\'s no show model predicts at booking time, so the clinic can call patients likely to miss. It catches 96 of 100 no shows on holdout visits and 64 live. Each patient has about 10 visits, and the visits were split at random. The column notes and a few split rows are shown here.', plain: 'Mirae noticed that Care\'s no show model, which scores each patient when they book so the clinic can call people likely to miss, catches 96 of 100 on holdout visits but 64 live. Each patient has about 10 visits, and a random split dropped each visit into training or test by chance. The notes describe each column, and the table shows how 3 visits of patient C-14 were sorted.',
@@ -182,7 +189,7 @@ const timeSplit: Idea = {
   part: 'A time split: January to August trains, September picks settings, October tests',
   attempt: {
     key: 'time-split-a',
-    setup: 'The leak is gone. Mirae\'s notebook picks holdout rows at random from January to October: 84 of 100 late parcels caught. Live in November: 71. Freight opened 2 depots in July, and its storms last for days. A fair setup also needs a validation set, a middle set of rows used only to choose the model\'s settings, so the final test set are opened just once, at the end.',
+    setup: 'The leak is gone. Holdout rows picked at random from January to October say 84 of 100 late parcels caught; live in November, 71. Freight opened 2 depots in July, and its storms last for days. A validation set is a middle set used only to choose the model\'s settings, so the test set is opened once, at the end.',
     ask: 'How should the rows be split?',
     nudge: 'Compare when the holdout rows come from with when the model will be used, and think about what changed in July.',
     before: only([
@@ -337,7 +344,7 @@ const prepTool: Idea = {
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38', 'B44'],
   part: 'Parcel features built in BigQuery SQL, every night',
   attempt: {
-    setup: 'The model needs features from the scan log: scans per depot, hours between scans, missed scans. The log is 6 TB in BigQuery and grows 200 GB a month. Mirae\'s notebook reads it into memory and dies at row 41 million. Dataflow is Google Cloud\'s managed service for running a pipeline, a chain of steps that read data, change it and write it out, on its own group of machines that it adds and removes as needed.',
+    setup: 'The model needs nightly features from the scan log, such as scans per parcel and missed scans. The log is 6 TB in BigQuery, grows 200 GB a month, and crashes Mirae\'s notebook at row 41 million. Dataflow is Google Cloud\'s managed service for a pipeline: steps that read data, change it and write it out, on machines it adds as needed.',
     ask: 'Where do the features get computed?',
     nudge: 'Compare the size of the scan log with the memory of the notebook, and notice where the log already lives.',
     before: only([
@@ -356,6 +363,12 @@ const prepTool: Idea = {
         consequence: '6 TB still does not fit in 1 TB. The machine bills $40 an hour while it tries, and the log grows every month.',
         sim: only([text('notebook log', [{ v: 'rows read: 790,000,000' }, { v: 'MemoryError: kernel restarted', tone: 'bad' }]), bill('Machine', '$40 an hour', 'bad')]) },
     ],
+    play: { kind: 'sort', prompt: 'Where should each job run? Freight\'s own job is the one about the scan log.', buckets: ['SQL in BigQuery', 'A Dataflow pipeline', 'pandas in a notebook'], wrong: 'dataflow', items: [
+      { id: 'scanlog', text: 'Count scans per parcel every night, in the 6 TB scan log already in BigQuery', bucket: 'SQL in BigQuery' },
+      { id: 'stream', text: 'Flag a missed scan within a minute, as scans stream in from 400 depots', bucket: 'A Dataflow pipeline' },
+      { id: 'sample', text: 'Plot km against lateness for a 20,000 row sample, once, to try an idea', bucket: 'pandas in a notebook' },
+      { id: 'join', text: 'Join the depot table to the parcels table each morning; both are in BigQuery', bucket: 'SQL in BigQuery' },
+    ] },
     correct: 'bq-sql',
     runnerUp: 'dataflow',
     why: 'The scan log is a table already in BigQuery, and the features are grouping and counting: SQL does that where the data sits, with nothing to move. Dataflow is the tool for streams or for work SQL cannot express. Pandas is for a sample that fits in memory.',
@@ -495,7 +508,7 @@ const pii: Idea = {
   facts: ['B17', 'B18', 'B19', 'B42', 'B43'],
   part: 'De-identified training data: no names, no phones, driver id as a token',
   attempt: {
-    setup: 'The training table has driver name, driver phone, and driver id, which links each parcel to shift records. Recipient names too. 6 analysts and an agency contractor will work in it. The model needs driver id to join shifts. It never needs a name. 3 Google Cloud tools come up here. Policy tags are labels on columns that decide who may read them, and the column stays in the table. Sensitive Data Protection finds personal data in tables and can drop it, band it or swap it for a token. CMEK, customer managed encryption keys, encrypts data with a key you hold and can revoke.',
+    setup: 'The training table holds driver names, phones and recipient names, plus driver id, which joins each parcel to shift records. The model needs driver id and never a name, and 6 analysts and an agency contractor will work in it. Policy tags decide who may read a column, which stays in the table. Sensitive Data Protection finds personal data and can drop it, band it or swap it for a token. CMEK, customer managed encryption keys, encrypts data with a key you hold and can revoke.',
     ask: 'What do you change?',
     nudge: 'Ask what the model actually needs from the driver columns, and what each choice leaves sitting in the table.',
     before: only([table('training table, today', DRIVERS, [['P-1031', 'Dana Ruiz', '+1 555 0141', 'D-2207', 42, 'yes'], ['P-1032', 'Sam Okafor', '+1 555 0177', 'D-1180', 12, 'no']], { label: 5, plain: 'Each row is one parcel with its driver\'s name, phone number and driver id. The driver id is a code that links the parcel to that driver\'s shift records.' }),
@@ -663,7 +676,7 @@ const notebook: Idea = {
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
   attempt: {
-    setup: '5 people now prototype the late model. They share one notebook machine with one login and a public IP. It ran all weekend: $310. Notebooks travel by email as files, and 2 copies disagree. Yara asks who ran the cell that exported the parcels table. The ways the team could work are pictured with the numbers. Mirae\'s model uses scikit-learn, a popular Python library of classic models.',
+    setup: '5 people prototype the late model on one shared notebook machine, with one login and a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Yara asks who ran the cell that exported the parcels table. Mirae\'s model uses scikit-learn, a popular Python library of classic models.',
     ask: 'Where does the team work from Monday?',
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([
@@ -682,6 +695,11 @@ const notebook: Idea = {
           [e('tpl', 'rt', 1, 'good'), e('nb', 'rt', 2, 'good')], undefined,
           [text('who ran it?', [{ k: 'Mon 10:12', v: 'export freight.parcels to CSV' }, { k: 'user', v: 'mirae.song', tone: 'good' }]), tiles(tile('Weekend bill', '$0', 'good'), tile('Machines to manage', '0', 'good'))]) },
     ],
+    play: { kind: 'slider', prompt: 'Drag from running your own machine to letting Google run it, and watch what the team gains and gives up.', label: 'Who runs the machines', start: 0, stops: [
+      { value: 'You, 1 shared', option: 'cmek', readout: [{ label: 'Machines the team looks after', value: '1, shared by 5 on 1 login' }, { label: 'The log names who ran a cell', value: 'No' }, { label: 'Notebooks shared', value: 'By email' }, { label: 'Own container image', value: 'Yes' }] },
+      { value: 'You, 1 each', option: 'workbench', readout: [{ label: 'Machines the team looks after', value: '5, kept in step by hand' }, { label: 'The log names who ran a cell', value: 'Yes' }, { label: 'Notebooks shared', value: 'By email' }, { label: 'Own container image', value: 'Yes' }] },
+      { value: 'Google', option: 'colab', readout: [{ label: 'Machines the team looks after', value: '0' }, { label: 'The log names who ran a cell', value: 'Yes' }, { label: 'Notebooks shared', value: 'Through IAM' }, { label: 'Own container image', value: 'No: 1 runtime template for the team' }] },
+    ] },
     correct: 'colab',
     runnerUp: 'workbench',
     why: 'The team needs to share notebooks and know who ran what, and nobody wants to run machines. Colab Enterprise shares through IAM and runs code with each user\'s own access. Workbench is safe too, but it is the pick when control matters more than sharing.',
@@ -774,7 +792,7 @@ const notebook: Idea = {
       before: only([tiles(tile('Copies of the feature code', '1', 'bad'), tile('Days until Friday', '3', 'warn'), tile('Change history', 'none', 'bad'))]),
       options: [
         { id: 'download', label: 'Download the notebook file to the team drive', consequence: 'A copy survives Friday. The next 2 edits make 3 copies, and nobody can say who changed the distance rule.', sim: only([bill('Changes with a name and date', '0', 'bad')]) },
-        { id: 'git', label: 'Push it to a GitHub repository from the Git panel', consequence: 'In 20 minutes the notebook sits in a repository the team owns. Every later change is a commit with a name and a date.', sim: only([tiles(tile('Copies the team owns', '1, in the repository', 'good'), tile('Changes with a name and date', 'all', 'good'))]) },
+        { id: 'git', label: 'Push the notebook to a GitHub repository from the Git panel', consequence: 'In 20 minutes the notebook sits in a repository the team owns. Every later change is a commit with a name and a date.', sim: only([tiles(tile('Copies the team owns', '1, in the repository', 'good'), tile('Changes with a name and date', 'all', 'good'))]) },
         { id: 'component', label: 'Turn the notebook into a pipeline component first', consequence: 'The right home later. It is 2 weeks of work, and Mirae leaves in 3 days.', sim: only([bill('Code saved by Friday', 'no', 'bad')]) },
       ],
       correct: 'git', why: 'Code that lives in one notebook dies with one disk. Workbench saves notebooks to a Git repository through jupyterlab-git: a backup others can open and a record of who changed what. A pipeline is the next step, not the rescue.' },
@@ -873,7 +891,7 @@ const experiments: Idea = {
   facts: ['B25', 'B26', 'B27', 'B28'],
   part: 'Experiments on Agent Platform: every late model run, compared',
   attempt: {
-    setup: 'Mirae ran the late model 40 times in 2 weeks: different weeks of data, different settings. The best one caught 83 of 100 on October. Nobody can say which weeks, which settings or which notebook version made it. The notebook has been edited 60 times since, and it writes nothing down about its runs. She changes the weeks or the settings several times a day. Agent Platform has 3 tools that touch this. Experiments on Agent Platform logs each run\'s data, settings and scores so runs can be compared side by side. ML Metadata keeps the record of which data, code and runs made each model. Agent Platform Pipelines runs the steps of a workflow in order, the same way each time, and records every input and output. Her model is boosted trees: many small trees built one after another, each correcting the last.',
+    setup: 'Mirae ran the late model 40 times in 2 weeks, changing the weeks of data and the settings several times a day. The best run caught 83 of 100 on October, and nobody can say which weeks, settings or notebook version made it. Experiments on Agent Platform logs each run\'s data, settings and scores side by side; ML Metadata records which data, code and runs made each model; Agent Platform Pipelines runs steps in order, the same way each time. Her model is boosted trees: many small trees, each correcting the last.',
     ask: 'How should runs be kept from now on?',
     nudge: 'Look at what the best run is missing today, and how often Mirae changes things while she tries ideas.',
     before: only([table('what is known about the best run', ['question', 'answer'], [['caught of 100', '83'], ['weeks of data', '?'], ['settings', '?'], ['notebook version', '?']], { cellTones: { '1,1': 'bad', '2,1': 'bad', '3,1': 'bad' } })]),
@@ -890,6 +908,11 @@ const experiments: Idea = {
           [e('nb', 'exp', 2, 'good'), e('exp', 'cmp', 2, 'good')], undefined,
           [table('experiment late-parcels', RUNS, [['run-23', 'Jan to Aug', 6, 'yes', 83], ['run-31', 'Mar to Aug', 6, 'yes', 81], ['run-07', 'Jan to Aug', 12, 'no', 64]], { rowTones: ['good', null, null], cellTones: { '0,4': 'good' } })]) },
     ],
+    play: { kind: 'sort', prompt: 'Each tool keeps a different record. Put each job with the tool built for it; Mirae\'s job is the one about her 40 tries.', buckets: ['Experiments on Agent Platform', 'ML Metadata', 'Agent Platform Pipelines'], wrong: 'pipeline', items: [
+      { id: 'tries', text: 'Compare Mirae\'s 40 tries side by side while she changes settings several times a day', bucket: 'Experiments on Agent Platform' },
+      { id: 'audit', text: 'Show an auditor which table and which run made the model that is live now', bucket: 'ML Metadata' },
+      { id: 'sunday', text: 'Retrain the chosen model the same way every Sunday', bucket: 'Agent Platform Pipelines' },
+    ] },
     correct: 'experiments',
     runnerUp: 'pipeline',
     why: 'While trying ideas, each run needs its data, settings and scores written down beside the others. Experiments does that with a line or 2 of logging. A pipeline is for repeating a run you already chose, and lineage is only there if something recorded it.',
@@ -1154,13 +1177,13 @@ const peaks: Record<string, Level['peak']> = {
 const levels: Level[] = [
   { id: 'data-1', title: '99%', hook: '99 of 100 late parcels caught on holdout rows. Live, 58. Which of those 2 numbers did the notebook earn?', hookBy: 'quality', brief: 'Last time you got the returns model live at Tycho Market, and every order now gets a score before it is packed. Now it is week 3, and you are at Tycho Freight, the delivery service. Freight\'s analysts built a model that says which parcels will arrive late, and it caught 99 of every 100 late parcels in its test. Today you find out whether that number can be believed.', symptom: 'A notebook that scores 99 and fails live', idea: leakage, peak: peaks['data-1'], reflect: 'Why did using only what dispatch knows at 8 am make the holdout and live scores agree? One line, in your own words.', proof: 'With only what dispatch knows at 8 am, the model caught 81 in 100 late parcels on holdout rows, and 79 in 100 in its first live week.',
     after: { by: 'quality', text: 'The late model reads only what dispatch knows at 8 am. Holdout 81, live 79. I would still like a test on weeks it never saw.' } },
-  { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave away the answer out of the late parcel model, and its test score and its live score finally agreed: 81 and 79. Mirae, the research scientist, would still like a test on weeks the model never saw. So far the test set were picked at random from January to October, but the model will be used on next month\'s parcels. Today is about whether that test was fair to the future.', symptom: 'Holdout 84, live 71', idea: timeSplit, peak: peaks['data-2'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
+  { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave away the answer out of the late parcel model, and its test score and its live score finally agreed: 81 and 79. Mirae, the research scientist, would still like a test on weeks the model never saw. So far the test set were picked at random from January to October, but the model will be used on next month\'s parcels. Today is about whether that test was fair to the future.', symptom: 'Holdout 84, live 71', idea: timeSplit, peak: peaks['data-2'], skip: ['incident'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
     after: { by: 'quality', text: 'October said 79 and November said 78. I would like December before I sign, and I will sign.' } },
   { id: 'data-3', title: '6 terabytes', hook: 'MemoryError at row 41,000,000 of 9,800,000,000. Kernel restarted. Source: freight.scan_log, 6 TB.', hookBy: 'ops', brief: 'Last time the late parcel test came out honest: 79 on October, and 78 live in November. Now the model needs fresh inputs every night from Tycho Freight\'s scan log, the record of every time a parcel is scanned at a depot or on a van. That log is huge, 6 TB, or about 6,000 GB, and the analysts\' notebook has started crashing on it. Today you decide where those inputs get built.', hookPlain: 'The analysts\' notebook tried to load Freight\'s scan log, the record of every parcel scan, and stopped after 41 million of its 9.8 billion rows. MemoryError means the machine ran out of working memory, and "kernel restarted" means the program that runs the notebook shut down and started over. Without that log the model has no fresh inputs for tomorrow\'s warnings, and freight.scan_log is the name of the table, 6 TB in size. The notebook holds tables in memory with pandas, a Python tool that is quick on a sample but stuck when the data outgrows the machine.', symptom: 'A notebook that dies at row 41 million', idea: prepTool, peak: peaks['data-3'], reflect: 'Why was SQL in BigQuery the right place to build these features? One line, in your own words.', proof: 'The nightly SQL read 6.1 TB of scans in 4 minutes and wrote 2,000,000 rows, and the notebook that died at row 41 million now reads 300 MB without restarting.',
     after: { by: 'speed', text: 'Features are ready at 2:04 every night. I told dispatch the 8 am warnings start Monday.' } },
   { id: 'data-4', title: 'Names in the table', hook: 'The training table has every driver\'s name and phone. Who will open it, and does the model need to know who drove?', hookBy: 'risk', brief: 'Last time the nightly features were set to be ready by 2:04 every morning, and dispatch was told the 8 am warnings start Monday. Before more people touch the data, Yara, the model risk lead, looks at the table the model trains on. Tycho Freight\'s drivers are in it, and 6 analysts and an agency contractor are about to work in it. Today is about the people inside the data.', symptom: 'Driver names in the training data', idea: pii, peak: peaks['data-4'], reflect: 'Why did removing names and tokenizing driver id fit better than hiding the columns from some readers? One line, in your own words.', proof: 'With names and phones gone and driver id tokenized, the model still caught 81 in 100 late parcels on holdout rows, and 80 live.',
     after: { by: 'risk', text: 'The training table holds tokens, not drivers. Who can find a driver from it now? Nobody, not even us.' } },
-  { id: 'data-5', title: '1 login, 5 people', hook: 'One notebook machine, $5 an hour, ran 62 hours over the weekend. Nobody touched it after Friday at 6.', hookBy: 'cost', hookPlain: 'A notebook machine is a rented computer that runs the team\'s notebooks and bills for every hour it is on. Workbench is the kind you control yourself: its image, GPUs, network settings and the account it runs as. Idle shutdown is a setting that stops a machine on its own after a set time with nothing running.', brief: 'Last time the drivers\' names and phones came out of the training table, so the data is in good shape. Now it is the team\'s own setup that needs a look. 5 people work on the late model from one shared notebook machine with one login, and it ran all weekend while nobody was using it. Today you decide where the team works from Monday.', symptom: 'A shared login and a weekend bill', idea: notebook, peak: peaks['data-5'], reflect: 'Why did Colab Enterprise fit this team better than one Workbench instance each? One line, in your own words.', proof: 'The first weekend after the move, the notebook bill was $0 and every run carried a name.',
+  { id: 'data-5', title: '1 login, 5 people', hook: 'One notebook machine, $5 an hour, ran 62 hours over the weekend. Nobody touched it after Friday at 6.', hookBy: 'cost', hookPlain: 'A notebook machine is a rented computer that runs the team\'s notebooks and bills for every hour it is on. Workbench is the kind you control yourself: its image, GPUs, network settings and the account it runs as. Idle shutdown is a setting that stops a machine on its own after a set time with nothing running.', brief: 'Last time the drivers\' names and phones came out of the training table, so the data is in good shape. Now it is the team\'s own setup that needs a look. 5 people work on the late model from one shared notebook machine with one login, and it ran all weekend while nobody was using it. Today you decide where the team works from Monday.', symptom: 'A shared login and a weekend bill', idea: notebook, peak: peaks['data-5'], skip: ['clue'], reflect: 'Why did Colab Enterprise fit this team better than one Workbench instance each? One line, in your own words.', proof: 'The first weekend after the move, the notebook bill was $0 and every run carried a name.',
     after: { by: 'cost', text: 'Notebooks cost $0 at the weekend now. 5 people, one line on the bill, $140 a month.' } },
   { id: 'data-6', title: 'Run 23', hook: 'The best run caught 83 of 100. Which weeks, which settings, which version of the notebook? Nobody can say.', hookBy: 'quality', hookPlain: 'Mirae\'s best try scored well, but nobody wrote down what made it. The chain from data and code to a model, meaning which weeks, which settings and which notebook version, is called its lineage.', brief: 'Last time the team moved to shared notebooks, and the weekend bill dropped to $0. Since then Mirae has tried the late model 40 times in 2 weeks, changing the weeks of data and the settings each time. Her best try caught 83 of 100 late parcels, and now nobody can say how it was made. Today is about keeping track of the tries.', symptom: 'A best model nobody can rebuild', idea: experiments, peak: peaks['data-6'], reflect: 'Why did logging every run to Experiments help more than a pipeline while Mirae was still trying ideas? One line, in your own words.', proof: 'Rerun from its logged weeks and settings, run 23 caught 83 in 100 again, the same as before.',
     after: { by: 'quality', text: '40 runs, each with its weeks and settings. Run 23 rebuilt twice, 83 both times. One more experiment and I can say why.' } },

@@ -377,3 +377,9 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Fit check: the $1 "check your size and color" message becomes a friendly fit check, with a dry aside in brackets. voice.md now allows a little humor where a scene invites it.
 - Launch board under 1280px: the pinned diagram keeps its parts in a row and scrolls sideways, instead of stacking and shrinking to unreadable under the height cap. Oskar check now says fit check, 33%.
 - Launch threshold options state their trade off in words (10% catches almost all, but few flags are real; the curve keeps 72 caught with as many real flags as possible).
+- Order input: blocks start shuffled by a stable key and never solved; drag or the up and down arrows move them, and focus stays on the moved block. The exact order picks the correct option, any other picks the play's wrong option (the runner up).
+- Sort input: cards start in a pool; tap moves a card to the next bucket, or drag it to one. Once every card has a bucket, all right picks the correct option, any slip picks the runner up.
+- Plays in units 1, 2 and 5: lowcode-4 and lowcode-6 sort; data-1, data-3 and data-6 sort; data-5 slider (who runs the machines); pipeline-2 sort (which steps can reuse a cached output); pipeline-3 and pipeline-6 order; pipeline-5 slider (when the retrain starts). No 2 levels in a row in these units share an input.
+- Skips: lowcode-1 clue (first level is now Try it and Done only), lowcode-4 incident, data-2 incident, data-5 clue, pipeline-2 clue, pipeline-5 incident.
+- Try it setups cut: lowcode by 29% (815 to 578 words), data by 21%, pipeline by 12%, where the play or the picture cards now carry the information. The data-1 runner up and the lowcode-4 Vision API reveal now read true for a wrong sort as well.
+- Options in lowcode, data and pipeline incidents name what they change ("Lower the threshold", "Keep promised_date"), for the new voice test.
