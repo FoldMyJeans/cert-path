@@ -123,7 +123,35 @@ export interface Choice {
   /** Shown after the pick: what happened in the system. Present tense, one or two sentences. */
   consequence: string;
   sim: Sim;
+  /** What this pick does to the rows, animated over the attempt's `story` after the run. */
+  motion?: Motion;
 }
+
+/**
+ * A few real rows of the data, shown moving through a fix after the run, so the player sees what happened to the
+ * data rather than reading it. `after` lists the columns that only exist later than the moment of prediction.
+ */
+export interface DataStory {
+  title: string;
+  columns: string[];
+  rows: (string | number)[][];
+  /** The column the model learns to predict, tagged "label". */
+  label?: string;
+  /** The moment of prediction and the columns not known yet at that moment. */
+  known?: { at: string; after: string[] };
+}
+
+/**
+ * One data move, each with its exam term, shown once at the moment it happens:
+ * - drop: the named columns slide out.
+ * - split: rows sort by `column` (or shuffle), a line cuts them, and the last `test` rows become the test set.
+ * - weight: the named rows grow, counting more in training.
+ * In every kind, `still` marks columns that stay and still matter (a leak the move did not remove).
+ */
+export type Motion =
+  | { kind: 'drop'; columns: string[]; term: string; note: string }
+  | { kind: 'split'; column?: string; test: number; term: string; note: string; still?: string[] }
+  | { kind: 'weight'; rows: number[]; term: string; note: string; still?: string[] };
 
 /** Recall, shown as an incident. Several surface variants per idea so wording cannot be memorised. */
 export interface IncidentVariant {
@@ -169,6 +197,8 @@ export interface Attempt {
   why: string;
   /** A picture of each tool or idea on the table, for a player who has never seen one. Neutral: never hints at the answer. */
   look?: Look[];
+  /** A few rows of the data, for the options' `motion`. */
+  story?: DataStory;
   /**
    * Another way to make the first pick, so levels do not all read as "click 1 of 3". Whatever the input, it settles
    * on 1 of `options` by id, and the reveal, the diagram and the grading run exactly as for a clicked option.

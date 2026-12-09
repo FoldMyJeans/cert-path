@@ -538,7 +538,7 @@ const samePrep: Idea = {
       before: only([table('parcel from April', ['source', 'depot delay rate'], [['as of April', '6%'], ['as of today, used in training', '14%']], { rowTones: [null, 'bad'] })]),
       options: [
         { id: 'transform', label: 'Scale each depot\'s delay rate in TRANSFORM before training', consequence: 'A scaled wrong number is still the wrong number.', sim: only([bill('Holdout against live', '0.91 against 0.77', 'bad')]) },
-        { id: 'featurestore', label: 'Point in time values from Feature Store', consequence: 'April parcels get April\'s 6%. Holdout falls to 0.84, live is 0.83: 2 numbers that agree.', sim: only([tiles(tile('Held back', '0.84'), tile('Live', '0.83', 'good'))]) },
+        { id: 'featurestore', label: 'Point in time values from Feature Store', consequence: 'April parcels get April\'s 6%. Holdout falls to 0.84, live is 0.83: 2 numbers that agree.', sim: only([tiles(tile('Holdout', '0.84'), tile('Live', '0.83', 'good'))]) },
         { id: 'shared', label: 'Share the rate code between paths', consequence: 'Both paths compute today\'s rate. Training still sees the future.', sim: only([bill('Values from after the parcel', 'yes', 'bad')]) },
       ],
       correct: 'featurestore', why: 'Training must see each feature as it stood at the row\'s own moment. Feature Store reads values at a point in time for training, so no row learns from its future.' },
@@ -572,13 +572,13 @@ const samePrep: Idea = {
         { id: 'rebuild', label: 'Rebuild the vocabulary inside the serving container each night from the last 30 days of orders', consequence: 'New categories appear, but each gets a different index than training gave it: "trail runners" is 2,311 in v9 and 1,904 at serving.', sim: only([table('category "trail runners"', ['path', 'index'], [['training, v9', 2_311], ['serving, rebuilt', 1_904]], { rowTones: [null, 'bad'] })]) },
       ],
       correct: 'mlt', why: 'A vocabulary and the means are part of the model. tf.Transform exports them with each version, so serving applies exactly what training computed. In a Dataflow job, MLTransform does the same in read mode.' },
-    { id: 'prep-two', from: 'quality', report: 'Freight\'s late parcel model is BigQuery ML, scored each night with ML.PREDICT from a view that cuts weight bands with that night\'s own edges. Training rows read each depot\'s delay rate from today\'s table. Holdout 0.91, live 0.74. Mirae traced one April parcel.', plain: 'Mirae traced 2 gaps in Freight\'s late parcel model: the nightly view cuts weight bands with its own edges, and training read each depot\'s delay rate from today\'s table even for an April parcel. Held back is 0.91 and live is 0.74, and the tables show the same 12 kg parcel in 2 bands and a rate of 14% where the true April rate was 6%.',
+    { id: 'prep-two', from: 'quality', report: 'Freight\'s late parcel model is BigQuery ML, scored each night with ML.PREDICT from a view that cuts weight bands with that night\'s own edges. Training rows read each depot\'s delay rate from today\'s table. Holdout 0.91, live 0.74. Mirae traced one April parcel.', plain: 'Mirae traced 2 gaps in Freight\'s late parcel model: the nightly view cuts weight bands with its own edges, and training read each depot\'s delay rate from today\'s table even for an April parcel. The holdout score is 0.91 and live is 0.74, and the tables show the same 12 kg parcel in 2 bands and a rate of 14% where the true April rate was 6%.',
       ask: 'Which 2 changes do you make?',
       nudge: 'Look at what each of the 2 tables is built from, one from the parcel itself and one from other rows.',
       before: only([table('a 12 kg parcel, weight band', ['path', 'weight', 'band'], [['training', '12 kg', '10 to 15 kg'], ['nightly scoring view', '12 kg', '5 to 10 kg']]), table('the same parcel, shipped April 9', ['source', 'depot delay rate'], [['read by training', '14%'], ['true on April 9', '6%']])]),
       options: [
-        { id: 'transform', label: 'Move the weight bands into TRANSFORM', consequence: 'Training\'s edges travel with the model, so the parcel reads 10 to 15 kg on both paths. Training still reads today\'s depot rates: holdout 0.89, live 0.79.', sim: only([tiles(tile('Held back', '0.89'), tile('Live', '0.79', 'bad', '0.83 or more'))]) },
-        { id: 'featurestore', label: 'Point in time depot rates from Feature Store', consequence: 'April parcels learn from April\'s 6%. The nightly view still cuts its own bands: holdout 0.85, live 0.78.', sim: only([tiles(tile('Held back', '0.85'), tile('Live', '0.78', 'bad', '0.83 or more'))]) },
+        { id: 'transform', label: 'Move the weight bands into TRANSFORM', consequence: 'Training\'s edges travel with the model, so the parcel reads 10 to 15 kg on both paths. Training still reads today\'s depot rates: holdout 0.89, live 0.79.', sim: only([tiles(tile('Holdout', '0.89'), tile('Live', '0.79', 'bad', '0.83 or more'))]) },
+        { id: 'featurestore', label: 'Point in time depot rates from Feature Store', consequence: 'April parcels learn from April\'s 6%. The nightly view still cuts its own bands: holdout 0.85, live 0.78.', sim: only([tiles(tile('Holdout', '0.85'), tile('Live', '0.78', 'bad', '0.83 or more'))]) },
         { id: 'shared', label: 'One shared Python function for both paths', consequence: 'Scoring runs in SQL, so the path gains a second language, and training still reads today\'s rates: live 0.76.', sim: only([tiles(tile('Languages on the path', '2'), tile('Live', '0.76', 'bad', '0.83 or more'))]) },
         { id: 'bqskew', label: 'A weekly ML.VALIDATE_DATA_SKEW query', consequence: 'Each Monday it flags the weight band at 0.41, over 0.3, and changes neither path: live stays 0.74.', sim: only([bill('Live', '0.74', 'bad', '0.83 or more')]) },
       ],
@@ -1092,7 +1092,7 @@ const peaks: Record<string, Level['peak']> = {
   },
   'pipeline-4': {
     by: 'quality', title: 'Friday at checkout',
-    text: 'Shopper 5521 reads 3 on both paths, in 6 ms. Held back, 72 caught in 100; live, 71. 2 numbers that agree.',
+    text: 'Shopper 5521 reads 3 on both paths, in 6 ms. Holdout, 72 caught in 100; live, 71. 2 numbers that agree.',
     sim: only([table('shopper 5521', PATHS, [['training', 3, 0.41], ['checkout', 3, 0.41]], { rowTones: ['good', 'good'] }), tiles(tile('Caught, holdout', '72 in 100'), tile('Caught, live', '71 in 100', 'good', '72'))]),
   },
   'pipeline-5': {
@@ -1120,7 +1120,7 @@ const levels: Level[] = [
     reflect: 'Why does a retraining pipeline need a data check before training and a gate before deploy? One line, in your own words.',
     proof: 'On the same holdout orders, v9 caught 74 in 100 against v6\'s 72, and shipped. The broken week was stopped at 2:04, before any training.',
     after: { by: 'quality', text: 'Rows checked before training, models checked before deploy. 2 versions holdout this month. I would like to know why each one lost.' } },
-  { id: 'pipeline-4', title: '1 number, 2 paths', hook: 'Holdout, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. Since week 9 the returns model has also answered on Tycho Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that the model looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Held back and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
+  { id: 'pipeline-4', title: '1 number, 2 paths', hook: 'Holdout, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. Since week 9 the returns model has also answered on Tycho Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that the model looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Holdout and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
     reflect: 'Why did one feature table close the gap when a shared function could not? One line, in your own words.',
     proof: 'At checkout, live, the model now catches 71 in 100, against 72 on holdout orders.',
     after: { by: 'quality', text: 'Holdout 72, live 71, and the count is defined once. I still want a month of live labels before I believe it.' } },

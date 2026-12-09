@@ -1,4 +1,5 @@
 import { CoachWhy } from './Coach';
+import { DataMotion } from './DataMotion';
 import { hasPlay, PlayInput } from './play/Play';
 import { LookTap } from './Look';
 import { allLooks, names, newLooks, rawReportFirst } from './firstMeet';
@@ -356,6 +357,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
   useEffect(() => setAtStart(false), [ran2, showRight]);
   const now = !ran ? a.before : ran2 ? (correct2 ? chosen2!.sim : right.sim) : showRight ? right.sim : chosen!.sim;
   const sim = ran && atStart ? a.before : now;
+  const shownOpt = !ran ? null : ran2 ? (correct2 ? chosen2 : right) : showRight ? right : chosen;
   const nowLabel = ran2 ? (correct2 ? 'Your second pick' : 'The best pick') : showRight ? 'The best pick' : correct ? 'After your pick' : 'Your pick';
   const stage = useRevealStage(`${ran}-${ran2}-${showRight}-${atStart}`, ran);
   // Tools this level is the first to show, as taps: under the option that names each, or above the input.
@@ -378,6 +380,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
     <div className="play">
       <div className="stage" ref={stage}>
         {ran && <SimTabs at={atStart ? 'before' : 'now'} set={k => setAtStart(k === 'before')} tabs={[['before', 'Before'], ['now', nowLabel]]} />}
+        {ran && !atStart && a.story && shownOpt?.motion && <DataMotion key={shownOpt.id} story={a.story} motion={shownOpt.motion} />}
         <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${ran2}-${showRight}-${atStart}`} />
       </div>
       <div className="card stack">

@@ -16,7 +16,7 @@ const lateGrid = (caught: number, alarms: number, title = HELD) =>
   grid(title, 'late', 'on time', [caught, 200 - caught, alarms, 2300 - alarms], [caught >= 150 ? 'good' : 'bad', caught >= 150 ? undefined : 'bad', alarms > 400 ? 'bad' : undefined, undefined]);
 /** The pair this unit is about: the holdout score against the live score, in late parcels caught of 100. */
 const pair = (held: number, live: number, tone?: Tone, heldLabel = 'Holdout rows') =>
-  tiles(tile(heldLabel, `${held} of 100`), tile('Live, first week', `${live} of 100`, tone ?? (Math.abs(held - live) <= 3 ? 'good' : 'bad'), 'close to held back'));
+  tiles(tile(heldLabel, `${held} of 100`), tile('Live, first week', `${live} of 100`, tone ?? (Math.abs(held - live) <= 3 ? 'good' : 'bad'), 'close to holdout'));
 const bill = (label: string, value: string, tone?: Tone, target?: string) => tiles(tile(label, value, tone, target));
 const PARCEL = ['parcel', 'km', 'depot', 'pickup hour', 'hours in transit', 'late?'];
 
@@ -27,11 +27,14 @@ const leakage: Idea = {
   idea: 'Train only on what is known at the moment of prediction (for an 8 am late warning, only what is known at 8 am). A column filled in later, like the delivery time, hands the model the answer: the holdout score soars and the live score does not follow.',
   nearMiss: 'Train on everything known by the time the model is judged (for an 8 am late warning, everything known by evening). A column filled in later, like the delivery time, adds useful signal: the holdout score soars and the live score follows it.',
   nearMissWhy: 'At 8 am the delivery time does not exist yet, so the live model never gets that column. A score built on it only looked good in testing.',
-  runnerUp: 'Split by date, so the test set come after the training rows',
+  runnerUp: 'Split by date, so the test set comes after the training rows',
   facts: ['B1', 'B2', 'B9'],
   part: 'A training table with only the columns known at the 8 am pickup',
   attempt: {
     key: 'leakage-a',
+    story: { title: 'Delivered parcels, a few rows', label: 'late?', known: { at: '8 am', after: ['hours in transit', 'delivery scan'] },
+      columns: ['parcel', 'date', 'km', 'depot', 'hours in transit', 'delivery scan', 'late?'],
+      rows: [['P-1033', 'Wed 8 May', 88, 'East', 40, 'Fri 01:20', 'yes'], ['P-1036', 'Mon 10 Jun', 18, 'River', 6, 'Mon 14:30', 'no'], ['P-1031', 'Mon 6 May', 42, 'North', 31, 'Tue 15:10', 'no'], ['P-1035', 'Mon 3 Jun', 64, 'East', 33, 'Tue 17:00', 'yes'], ['P-1032', 'Tue 7 May', 12, 'River', 9, 'Tue 17:05', 'no']] },
     setup: 'Freight\'s analysts built a late parcel model in a notebook from the delivered parcels table. At the 8 am pickup it should say late or on time for each parcel, so dispatch can reroute. On holdout rows it caught 99 of 100 late parcels; in its first live week, 58.',
     ask: 'What do you change?',
     nudge: 'Compare what the 8 am pickup row holds with what the delivered rows hold, and ask which columns the model could not have at that moment.',
@@ -40,16 +43,19 @@ const leakage: Idea = {
       table('one parcel at the 8 am pickup', PARCEL, [['P-2210', 35, 'North', 8, 'not yet', '?']], { label: 5, cellTones: { '0,4': 'idle' }, plain: 'This is one parcel at the moment dispatch has to warn about it. A value that does not exist yet shows as "not yet", and the "?" is the answer the model must give.' }),
       pair(99, 58)]),
     options: [
-      { id: 'time-split', label: 'Split by date instead of at random, so the test set come after the training rows',
+      { id: 'time-split', label: 'Split by date instead of at random, so the test set comes after the training rows',
         consequence: 'Hours in transit, filled in only after delivery, is still in every row, so the model still reads the answer off it, whatever the test set. Holdout: 98. Live: 58.',
+        motion: { kind: 'split', column: 'date', test: 2, still: ['hours in transit', 'delivery scan'], term: 'time split', note: 'The newest rows now test the model, but hours in transit and delivery scan are still in every row, so the answer still leaks in.' },
         sim: only([pair(98, 58), table('what the model leans on', ['column', 'share of the decision'], [['hours in transit', '91%'], ['km', '4%'], ['depot', '3%']], { rowTones: ['bad', null, null] })]) },
-      { id: 'drop-leak', label: 'Use only columns known at 8 am: drop hours in transit and delivery scan time',
+      { id: 'drop-leak', label: 'Drop the 2 columns not known at 8 am: hours in transit and delivery scan time',
         consequence: 'The holdout score falls to 81. Live, the first week: 79. The model now leans on distance, depot and weather, which dispatch has at 8 am.',
+        motion: { kind: 'drop', columns: ['hours in transit', 'delivery scan'], term: 'target leakage, removed', note: 'Both columns are filled in after delivery, so the model never has them at 8 am. Training without them looks like live.' },
         sim: sim([n('tbl', 'Parcels table', 'columns known at 8 am', 'good'), n('nb', 'Notebook model', 'retrained'), n('live', 'Dispatch, 8 am', 'warnings', 'good')],
           [e('tbl', 'nb', 2, 'good'), e('nb', 'live', 2, 'good')], '2 numbers that agree.',
           [pair(81, 79), table('what the model leans on', ['column', 'share of the decision'], [['km', '34%'], ['weather at pickup', '29%'], ['depot', '22%']], { rowTones: ['good', null, null] })]) },
       { id: 'weights', label: 'Weight late parcels more, since only 8 in 100 are late',
-        consequence: 'The model leans even harder on hours in transit. Held back: 99. Live: 57.',
+        consequence: 'The model leans even harder on hours in transit. Holdout: 99. Live: 57.',
+        motion: { kind: 'weight', rows: [0, 3], still: ['hours in transit', 'delivery scan'], term: 'class weights', note: 'Late parcels now count more in training, but the 2 leaked columns are still there, so the model reads the answer off them even harder.' },
         sim: only([pair(99, 57)]) },
     ],
     play: { kind: 'sort', prompt: 'Sort each column: does dispatch have it at the 8 am pickup, or only once the parcel is delivered?', buckets: ['Known at 8 am', 'Only known after delivery'], wrong: 'time-split', items: [
@@ -193,7 +199,7 @@ const timeSplit: Idea = {
     ask: 'Is the holdout score a fair guess of the live one? How should the rows be split?',
     nudge: 'Compare the 2 tiles, then look at the dates and depots in the table.',
     before: only([
-      table('random split, a few rows', ['parcel', 'date', 'depot', 'weather', 'set'], [['P-4410', 'Tue 14 Mar', 'North', 'storm', 'training'], ['P-4411', 'Tue 14 Mar', 'North', 'storm', 'holdout'], ['P-9020', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'training'], ['P-9021', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'holdout']], { plain: 'Each row is one parcel, with the day it traveled, its depot, the weather, and which set it went to: training, to teach the model, or held back, to test it. Harbor (new) is a depot Freight opened in July.' }),
+      table('random split, a few rows', ['parcel', 'date', 'depot', 'weather', 'set'], [['P-4410', 'Tue 14 Mar', 'North', 'storm', 'training'], ['P-4411', 'Tue 14 Mar', 'North', 'storm', 'holdout'], ['P-9020', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'training'], ['P-9021', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'holdout']], { plain: 'Each row is one parcel, with the day it traveled, its depot, the weather, and which set it went to: training, to teach the model, or holdout, to test it. Harbor (new) is a depot Freight opened in July.' }),
       pair(84, 71)]),
     options: [
       { id: 'time-split', label: 'Split by date: January to August trains, September tunes, October tests',
@@ -221,7 +227,7 @@ const timeSplit: Idea = {
         { id: 'time-split', label: 'Split by date: older swipes train, the newest month tests', consequence: 'An honest test of a model that still says genuine every time.', sim: only([bill('Frauds caught', '0 of 100', 'bad')]) },
       ],
       correct: 'weights', why: 'With 1 in 1,000, saying never is 99.9% right. Class weights make each rare row count more; upsampling repeats rare rows in training. The holdout rows stay as they are.' },
-    { id: 'time-split-player', from: 'quality', report: 'Play\'s churn model catches 90 of 100 quitters on holdout rows, 74 live, on players who joined after training. A few rows of the split are shown here.', plain: 'Mirae noticed that Play\'s churn model, which predicts which players will quit, catches 90 of 100 quitters on holdout sessions but only 74 live, on players who joined after training. A session is one sitting of play. The table shows how sessions from one player, PL-7, were sorted into training and held back.',
+    { id: 'time-split-player', from: 'quality', report: 'Play\'s churn model catches 90 of 100 quitters on holdout rows, 74 live, on players who joined after training. A few rows of the split are shown here.', plain: 'Mirae noticed that Play\'s churn model, which predicts which players will quit, catches 90 of 100 quitters on holdout sessions but only 74 live, on players who joined after training. A session is one sitting of play. The table shows how sessions from one player, PL-7, were sorted into training and holdout.',
       ask: 'What do you change?',
       nudge: 'Look at which sessions of one player landed on each side of the split, and who the live players are.',
       before: only([table('random split by session', ['player', 'session', 'set'], [['PL-7', 12, 'training'], ['PL-7', 13, 'holdout']])]),

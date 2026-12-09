@@ -438,9 +438,9 @@ const transform: Idea = {
       nudge: 'Look at the top row of the importance table and ask what that column tells you about an order.',
       before: only([table('ML.FEATURE_IMPORTANCE', ['feature', 'importance'], [['order_id', 0.62], ['past_returns', 0.14], ['size', 0.09]])]),
       options: [
-        { id: 'morerows', label: 'Retrain on a third year of orders as well', consequence: 'Each new order brings one more id to learn by heart. order_id still leads, and holdout moves to 0.63.', sim: only([bill('Held back', '0.63', 'bad')]) },
-        { id: 'dropid', label: 'Drop order_id and shopper_id from the features', consequence: 'Training falls to 0.88, holdout rises to 0.84. Past returns and size now lead.', sim: only([tiles(tile('Training', '0.88'), tile('Held back', '0.84', 'good'))]) },
-        { id: 'importance', label: 'Keep the top 3 features only', consequence: 'order_id is in the top 3.', sim: only([bill('Held back', '0.62', 'bad')]) },
+        { id: 'morerows', label: 'Retrain on a third year of orders as well', consequence: 'Each new order brings one more id to learn by heart. order_id still leads, and holdout moves to 0.63.', sim: only([bill('Holdout', '0.63', 'bad')]) },
+        { id: 'dropid', label: 'Drop order_id and shopper_id from the features', consequence: 'Training falls to 0.88, holdout rises to 0.84. Past returns and size now lead.', sim: only([tiles(tile('Training', '0.88'), tile('Holdout', '0.84', 'good'))]) },
+        { id: 'importance', label: 'Keep the top 3 features only', consequence: 'order_id is in the top 3.', sim: only([bill('Holdout', '0.62', 'bad')]) },
       ],
       correct: 'dropid', why: 'An ID says which row it is, not anything about the order, so the model learns rows by heart. Feature importance points at it; selection removes it.' },
     { id: 'transform-onehot', from: 'cost', report: 'At Tycho Play, the games studio, the analyst wrote 180 one hot columns for country by hand in the training SQL, and adds 1 per new country. 4 hours a month at $90 an hour.', plain: 'The finance partner raised the upkeep cost at Tycho Play, the games studio: an analyst writes 1 column for each country by hand and adds one for every new country. One hot means a column that holds 1 when a player is from that country and 0 otherwise, as in the training SQL shown. That work takes 4 hours a month at $90 an hour.',
@@ -652,7 +652,7 @@ const automlOrApi: Idea = {
       nudge: 'Look at how many labeled photos there are, and at what the model knows before it sees any of them.',
       before: only([tiles(tile('Labeled photos', '900'), tile('Right, holdout', '61 in 100', 'bad', '80 or more'))]),
       options: [
-        { id: 'scratch', label: 'Random weights, trained for more epochs', consequence: 'It learns the 900 photos by heart: 99 in 100 on them, 60 on holdout photos.', sim: only([tiles(tile('Training photos', '99 in 100', 'warn'), tile('Held back', '60 in 100', 'bad', '80 or more'))]) },
+        { id: 'scratch', label: 'Random weights, trained for more epochs', consequence: 'It learns the 900 photos by heart: 99 in 100 on them, 60 on holdout photos.', sim: only([tiles(tile('Training photos', '99 in 100', 'warn'), tile('Holdout', '60 in 100', 'bad', '80 or more'))]) },
         { id: 'transfer', label: 'A pretrained image model, fine tuned on the 900', consequence: 'Its early layers already know edges, corners and textures from millions of images. Only the last layers learn dents. 86 in 100 right.', sim: only([bill('Right, holdout', '86 in 100', 'good', '80 or more')]) },
         { id: 'automl', label: 'AutoML image classification on the photos alone', consequence: 'It trains on the 900 photos, but drops the route: 74 in 100 right.', sim: only([bill('Right, holdout', '74 in 100', 'bad', '80 or more')]) },
       ],
