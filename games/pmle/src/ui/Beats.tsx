@@ -349,7 +349,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
         {retry
           ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} soft />
           : hasPlay(a.play) && !ran
-            ? <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} />
+            ? <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} correct={a.correct} />
             : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
         {!ran && (
           <>

@@ -27,8 +27,8 @@ function reached(play: PlayT, options: Choice[]): string[] {
  * The Try it input for a level that has one. Each format ends by picking 1 of the options. Options the format
  * cannot land on (a different kind of move, like retraining instead of moving a threshold) sit under it as buttons.
  */
-export function PlayInput({ play, options, pick, setPick, qkey }: { play: PlayT; options: Choice[]; pick: string | null; setPick: (id: string | null) => void; qkey: string }) {
-  const base = { options, pick, setPick, qkey };
+export function PlayInput({ play, options, pick, setPick, qkey, correct }: { play: PlayT; options: Choice[]; pick: string | null; setPick: (id: string | null) => void; qkey: string; correct: string }) {
+  const base = { options, pick, setPick, qkey, correct };
   const hit = reached(play, options);
   const rest = options.filter(o => !hit.includes(o.id));
   let input: ReactElement | null = null;

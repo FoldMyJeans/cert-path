@@ -7,4 +7,6 @@ export interface PlayProps<K extends Play['kind']> {
   pick: string | null;
   setPick: (id: string | null) => void;
   qkey: string;
+  /** The right option's id, for formats that judge the answer themselves (order, sort). */
+  correct: string;
 }
