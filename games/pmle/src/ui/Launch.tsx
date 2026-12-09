@@ -72,6 +72,23 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
   );
 }
 
+/** The chart's answer in 1 sentence, then how to read it, so nobody has to decode the dots to learn the point. */
+function ChartLead({ spec, picks }: { spec: LaunchSpec; picks: Picks }) {
+  const sp = useMemo(() => space(spec), [spec]);
+  const mine = sp.all.find(d => sameDesign(d.p, normalize(spec, picks)));
+  const yours = !mine ? '' : mine.all
+    ? (mine.v.bill === sp.par ? ' Yours is that one.' : ` Yours passes at ${usd(mine.v.bill)}, ${usd(mine.v.bill - sp.par)} more than it needs to.`)
+    : ' Yours misses at least 1 check.';
+  return (
+    <>
+      <p style={{ margin: 0, fontWeight: 650, color: 'var(--ink)' }}>
+        {sp.all.length} ways to build it. {sp.best.length} pass every check, and the cheapest costs {usd(sp.par)} {per(spec)}.{yours}
+      </p>
+      <p className="small" style={{ margin: 0 }}>Each dot is 1 way to build it. Left is cheaper; right of the dashed line is over budget. Rows sort them by {spec.laneAxis}.</p>
+    </>
+  );
+}
+
 /** On a phone the chart scrolls sideways: when it opens, bring the ringed design to the middle, not $0. */
 function ringInView(d: HTMLDetailsElement) {
   if (!d.open) return;
@@ -353,6 +370,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               {/* On a phone the chart folds away, so the parts to change stay near the result. */}
               <details className="designs" open={wideScreen()} onToggle={e => ringInView(e.currentTarget)}>
               <summary className="kicker">Every design that could be built, by {spec.oneOff ? 'first month bill' : 'monthly bill'}</summary>
+              <ChartLead spec={spec} picks={picks} />
               <p className="small swipehint">Swipe the chart sideways: designs over the budget sit to the right.</p>
               <div className="chartwrap">
                 <div className="chartscroll" tabIndex={0} role="region" aria-label="Chart of every design, scrolls sideways"><Chart spec={spec} mine={picks} reveal={record.par || !!result?.par} /></div>
@@ -361,7 +379,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div className="row small" style={{ gap: 16 }}>
                 <span><Dot c="#22915A" /> passes every check <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
                 <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget{ownersOf(spec).includes('risk') ? ` or fails ${cast.risk.name}'s check` : ''}</span>
-                <span><Dot c="#868D99" /> late or broken</span>
+                <span><Dot c="#868D99" /> fails a check</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>
               </div>
               </details>
