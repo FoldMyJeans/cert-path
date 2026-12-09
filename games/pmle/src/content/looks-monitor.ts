@@ -27,11 +27,11 @@ export const looksMonitor: Record<string, Look[]> = {
       like: 'a school report by class, not only for the whole school.' },
     { name: 'Dropping columns', icon: 'table', gives: { icon: 'table', text: 'A training table without some columns' }, gets: { icon: 'brain', text: 'A model that never reads them' },
       like: 'grading essays with the names covered.' },
-    { name: 'Drift watch on a column', icon: 'eye', gives: { icon: 'chart', text: 'One column\'s live mix, week by week' }, gets: { icon: 'bell', text: 'An alert when the mix shifts' },
+    { name: 'Drift watch on a column', icon: 'eye', gives: { icon: 'chart', text: '1 column\'s live mix, week by week' }, gets: { icon: 'bell', text: 'An alert when the mix shifts' },
       like: 'counting how many visitors come by bus each week.' },
   ],
   'monitor-4': [
-    { name: 'ML.EXPLAIN_PREDICT', icon: 'search', gives: { icon: 'doc', text: 'One row, such as one refill' }, gets: { icon: 'list', text: 'Its score, and how much each feature pushed it up or down from a typical score' },
+    { name: 'ML.EXPLAIN_PREDICT', icon: 'search', gives: { icon: 'doc', text: '1 row, such as one refill' }, gets: { icon: 'list', text: 'Its score, and how much each feature pushed it up or down from a typical score' },
       like: 'a receipt that itemizes one bill.' },
     { name: 'ML.GLOBAL_EXPLAIN', icon: 'chart', gives: { icon: 'table', text: 'A trained model and all its rows' }, gets: { icon: 'list', text: 'Features ranked by how much they matter overall' },
       like: 'a year\'s spending summary by category.' },

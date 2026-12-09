@@ -9,7 +9,7 @@ export const termsServe: Record<string, [string, string]> = {
   'custom inference routine': ['Your own preprocess and postprocess code around a model, packed into a container for you.', 'serve-2'],
   'Model Registry': ['Agent Platform\'s list of models, each with numbered versions and their evaluations.', 'serve-3'],
   'model version': ['One trained copy of a model in the registry. Retraining the same model adds a version.', 'serve-3'],
-  'alias': ['A movable name, like default or champion, that points at one version of a model.', 'serve-3'],
+  'alias': ['A movable name, like default or champion, that points at 1 version of a model.', 'serve-3'],
   'rollback': ['Putting the previous version back after a new one misbehaves.', 'serve-3'],
   'traffic split': ['Shares of an endpoint\'s requests sent to each deployed version. They add up to 100.', 'serve-4'],
   'canary': ['A new version given a small share of live traffic first, watched, then given the rest.', 'serve-4'],
@@ -34,7 +34,7 @@ export const termsServe: Record<string, [string, string]> = {
   // Named in this unit's incidents.
   'Pub/Sub': ['Google Cloud\'s message service: one system publishes a message, another reacts to it.', 'serve-1'],
   'RunInference': ['The Apache Beam step that runs a model on each event inside a Dataflow pipeline.', 'serve-1'],
-  'Bigtable': ['Google Cloud\'s database for very large tables, read one row at a time by its key.', 'serve-5'],
+  'Bigtable': ['Google Cloud\'s database for very large tables, read 1 row at a time by its key.', 'serve-5'],
   'enrichment transform': ['A Dataflow step that adds stored data to each event by looking up its key.', 'serve-5'],
   'VPC Service Controls': ['A perimeter around Google Cloud projects. Calls from outside are refused, even with a valid key, and data cannot be copied out.', 'serve-6'],
   'perimeter': ['In VPC Service Controls, the boundary around the projects and services it protects.', 'serve-6'],

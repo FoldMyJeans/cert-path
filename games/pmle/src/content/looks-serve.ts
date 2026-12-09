@@ -25,7 +25,7 @@ export const looksServe: Record<string, Look[]> = {
       like: 'a library catalog that keeps every edition of a book.' },
     { name: 'Version', icon: 'number', gives: { icon: 'doc', text: 'A new upload of a model' }, gets: { icon: 'number', text: 'The next number: v4 after v3' },
       like: 'a new edition of the same book.' },
-    { name: 'Alias', icon: 'tag', gives: { icon: 'tag', text: 'A name, such as champion, and one version' }, gets: { icon: 'arrows', text: 'Anything that asks for champion gets that version' },
+    { name: 'Alias', icon: 'tag', gives: { icon: 'tag', text: 'A name, such as champion, and 1 version' }, gets: { icon: 'arrows', text: 'Anything that asks for champion gets that version' },
       like: 'a sticky note on one edition, saying "this one".' },
   ],
   'serve-4': [

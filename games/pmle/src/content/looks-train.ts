@@ -61,7 +61,7 @@ export const looksTrain: Record<string, Look[]> = {
   'train-7': [
     { name: 'Data parallel', icon: 'copies', gives: { icon: 'copies', text: 'A full copy of the model on each chip, each batch split between them' }, gets: { icon: 'arrows', text: 'Each copy learns from its share, and they swap updates every step' },
       like: '4 cooks each making the whole recipe for a quarter of the orders, comparing notes after each round.' },
-    { name: 'Model parallel', icon: 'flow', gives: { icon: 'brain', text: 'One model split across chips, a few layers on each' }, gets: { icon: 'brain', text: 'A model too big for one chip, run as one' },
+    { name: 'Model parallel', icon: 'flow', gives: { icon: 'brain', text: 'One model split across chips, a few layers on each' }, gets: { icon: 'brain', text: 'A model too big for 1 chip, run as one' },
       like: 'an assembly line: each worker does one stage of every product.' },
     { name: 'Batch size', icon: 'stack', gives: { icon: 'table', text: 'How many rows each training step reads' }, gets: { icon: 'gears', text: 'Bigger: fewer, heavier steps. Smaller: more, lighter ones' },
       like: 'how many plates the dishwasher takes per load.' },

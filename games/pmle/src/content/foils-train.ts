@@ -39,7 +39,7 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
   'train-7': [
     { text: "With 4 GPUs, split the network's layers across them so each one does a quarter of the work. Each chip then holds only part of the network, so it has memory to spare, and the 4 together get through each step faster than one could.",
       why: 'The model takes 2 GB of a 16 GB chip, so it already fits. Split across chips, each waits for the one before. Full copies that each take part of the batch run side by side.' },
-    { text: 'The run is too long on one GPU, so lighten each step: halve the batch size, and every step finishes sooner. The model stays as it is, nothing has to be split or copied, and the other GPUs stay free for other work tonight.',
+    { text: 'The run is too long on 1 GPU, so lighten each step: halve the batch size, and every step finishes sooner. The model stays as it is, nothing has to be split or copied, and the other GPUs stay free for other work tonight.',
       why: 'Half the batch means twice the steps, so the run is not shorter, and 3 free GPUs stay idle.' },
   ],
   'train-8': [
