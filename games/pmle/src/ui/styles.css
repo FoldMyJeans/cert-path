@@ -585,7 +585,7 @@ button.term[data-repeat] { all: unset; display: inline; color: inherit; font: in
   animation: coach-in var(--t-base) var(--ease-out) both; }
 @keyframes coach-in { from { opacity: 0; transform: translateX(12px); } }
 .coach-log { gap: 12px; flex: 1 1 auto; min-height: 80px; overflow-y: auto; }
-.coach-quote { display: grid; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--blue-surface); border-radius: 8px; }
+.coach-quote { display: grid; gap: 4px; padding: 10px 12px; background: var(--blue-surface); border-radius: 12px; }
 .coach-quote q { font-style: italic; }
 .coach-quote .linkbtn { justify-self: start; }
 @media (min-width: 1000px) { body.coach-open main, body.coach-open .foot { margin-right: 432px; } }
