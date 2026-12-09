@@ -36,7 +36,9 @@ describe('the idea check pick survives a reload', () => {
     expect(opts.filter(b => b.includes('aria-pressed="true"'))).toHaveLength(1);
     expect(opts[opts.length - 1]).toContain('aria-pressed="true"');
     expect(html).not.toContain('That is my pick');
-    expect(html).toContain('This is the idea');
+    // The answer to the level's own question, then the idea behind it.
+    expect(html).toContain('The answer');
+    expect(html).toContain('The idea behind it');
     // The near miss is shown only after the pick, with why it is wrong.
     expect(html).toContain('A close version that is wrong');
     expect(html).toContain('Why it is wrong:');
@@ -48,7 +50,8 @@ describe('the idea check pick survives a reload', () => {
     expect(html).not.toContain('A close version that is wrong');
     const opts = [...html.matchAll(/<button[^>]*class="opt"[^>]*>([\s\S]*?)<\/button>/g)].map(m => m[1]);
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    expect(opts.some(o => o.includes(esc(level.idea.idea)))).toBe(true);
+    // The options are the level's own answers to its question, not the idea.
+    expect(opts.some(o => o.includes(esc(level.reflectOptions!.right)))).toBe(true);
     expect(opts.some(o => o.includes(esc(level.idea.nearMiss)))).toBe(false);
   });
 });

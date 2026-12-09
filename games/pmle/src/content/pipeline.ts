@@ -343,7 +343,7 @@ const validate: Idea = {
   part: 'Data validation after the pull, and a gate against the champion before deploy',
   attempt: {
     setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it, as built. A change in the shop\'s export had left past returns empty on 38 in 100 orders. Monday, v7 flags 3,390 of 3,400 orders. Nothing in the pipeline looked at the rows, or compared v7 with v6, the champion it replaced. Drift is live inputs moving away from what they were, such as baskets growing in the holidays.',
-    ask: 'What stops the next bad week?',
+    ask: 'What stops a week like this before it trains a model?',
     nudge: 'Look at the 38 in 100 empty past returns, and ask at which point in the run it could first be noticed and named.',
     before: only([
       table('this week\'s orders, as pulled', WEEK, [['90114', '$34', 'shoes', 2, 'no'], ['90115', '$18', 'tops', 'empty', 'no'], ['90116', '$62', 'coats', 'empty', 'yes']], { plain: 'These are 3 of this week\'s orders as the pipeline pulled them. Each row is one order, with its price, its category and how many returns that shopper has made before, and the last column says whether this order was returned. Empty means the export sent no value at all.', label: 4, cellTones: { '1,3': 'bad', '2,3': 'bad' } }),
@@ -852,7 +852,7 @@ const cicdCt: Idea = {
       ],
       correct: 'cloudbuild', why: 'Feature code is code: CI tests it on every commit. Data checks see the rows, the gate sees the model, and neither sees a bug that shifts every row the same way.' },
     { id: 'ci-ar', from: 'cost', report: 'Kepler\'s step images are built on 3 laptops and one VM. 2 builds of the same commit differ. A day a month goes to finding which.', plain: 'Oskar, the finance partner, notes that Kepler\'s step images, the packaged programs each pipeline step runs in, are built in 4 places, 3 laptops and one VM, which is a virtual computer. 2 builds of the same code can differ, and a day a month goes to finding out why.',
-      ask: 'Where are images built and kept?',
+      ask: 'What do you change?',
       nudge: 'Count the places that build the images, and ask what one place building from the repository would fix.',
       before: only([tiles(tile('Places images are built', '4', 'bad'), tile('Time lost', '1 day a month', 'warn'))]),
       options: [

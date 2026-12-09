@@ -47,3 +47,51 @@ Screens: I incident cases, T Try it, C clue, P practice clue, R reflect. "Render
 
 | Level | Screens read | Problems found | Fixes made |
 |---|---|---|---|
+| lowcode-1 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| lowcode-2 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). Incident threshold-trainrows asked "What goes in the launch note?"; the right option was a step (rerun ML.EVALUATE), the others note contents. | Own reflect options written. Ask is now "What do you do before the launch note goes out?"; the 2 wrong labels say "Send it with ...". |
+| lowcode-3 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| lowcode-4 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| lowcode-5 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| lowcode-6 | R rendered; T, C rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| data-1 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| data-2 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| data-3 | R rendered; T, C rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| data-4 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| data-5 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| data-6 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-1 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-2 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-3 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-4 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-5 | R rendered; T, C rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-6 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-7 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| train-8 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). First draft of the right answer covered 1 half of a 2 part question. | Own reflect options written. Right answer now covers both halves. |
+| serve-1 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| serve-2 | R rendered; T, C rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| serve-3 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). Reviewer flagged incident reg-retrain as unanswerable; its exhibit table shows v2 as champion, so it is answerable. | Own reflect options written. None needed. |
+| serve-4 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| serve-5 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| serve-6 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| serve-7 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| pipeline-1 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). First draft of the right answer covered 1 half of a 2 part question. | Own reflect options written. Right answer now covers both halves. |
+| pipeline-2 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| pipeline-3 | R rendered; T, C rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). Try it asked "What stops the next bad week?"; the evaluation gate (a wrong option) would also stop v7. | Own reflect options written. Ask is now "What stops a week like this before it trains a model?", which only the data check does. |
+| pipeline-4 | R rendered; T, C rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| pipeline-5 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| pipeline-6 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). Incident ci-ar asked "Where are images built and kept?"; "Deploy to test before production" is not a where. | Own reflect options written. Ask is now "What do you change?". |
+| monitor-1 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| monitor-2 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| monitor-3 | R rendered; T, C rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). Incident bias-market right option said "depot first", but no depot column is on screen. | Own reflect options written. Label is now "Slice refusals by neighborhood; test each column as a stand in"; the consequence names the depot. |
+| monitor-4 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+| monitor-5 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). First draft of the right answer covered 1 half of a 2 part question. | Own reflect options written. Right answer now covers both halves. |
+| monitor-6 | R rendered; T, C, P, I dump | Reflect options were the idea and foils, not answers to the question (all levels). | Own reflect options written. |
+
+Launches and change orders, all 6 units: every check and change order text read beside its columns (dump). Each check asks something a column decides; no problems found.
+
+## What was read, and how
+
+- Reflect step: all 39 rendered in the browser, question and options as shown, read against the check by me.
+- Try it and Find the clue: rendered for 7 levels (lowcode-6, data-3, train-5, serve-2, pipeline-3, pipeline-4, monitor-3) to confirm the dump matches the screen; all 39 read from the dump.
+- Incidents (also the mock exam and on call), Try it, both clues: read from the dump by 2 reviewers given only the screens and the check, 1 per half of the course; every flag then read by me with its exhibit. I also read data-4 in full to calibrate the first reviewer, and found nothing it missed.
+- Not checked by eye: exhibits (tables, charts, logs) inside incident cases were not each rendered; the reviewers did not flag missing facts on screens that point at an exhibit.
