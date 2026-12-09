@@ -16,7 +16,7 @@ export const termsPipeline: Record<string, [string, string]> = {
   'pipeline template': ['A compiled pipeline published with versions and tags, so other teams can run it.', 'pipeline-2'],
   'Google Cloud Pipeline Components': ['Prebuilt pipeline steps from Google for training, uploading and deploying models.', 'pipeline-2'],
   'data validation': ['A pipeline step that compares new rows with the training data, columns, ranges and missing values, and stops the run if they break.', 'pipeline-3'],
-  'evaluation gate': ['A pipeline step that deploys a new model only if it beats the current one on the same holdout rows.', 'pipeline-3'],
+  'evaluation gate': ['A pipeline step that deploys a new model only if it beats the current one on the same test set rows.', 'pipeline-3'],
   'champion': ['The model version in production now, which a new version must beat.', 'serve-3'],
   'schema': ['The columns a table should have, with their names and types.', 'pipeline-3'],
   'training-serving skew': ['The same input turned into different feature values in training and at prediction, so the live model sees numbers it never learned.', 'pipeline-4'],

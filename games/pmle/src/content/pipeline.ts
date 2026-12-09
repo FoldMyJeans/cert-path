@@ -8,11 +8,11 @@ import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './
 // Every wrong option in an attempt is the right answer somewhere in this unit; every claim names a row in facts-pipeline.ts.
 
 // ---------- Shared numbers ----------
-// Holdout rows: the same 10,000 orders as unit 1, 400 of them returns. The champion catches 72 in 100 (288),
+// Test set rows: the same 10,000 orders as unit 1, 400 of them returns. The champion catches 72 in 100 (288),
 // and 31 in 100 flags are real (641 false positives). A return can arrive up to 30 days after the order.
 
-const HELD = '10,000 holdout orders, 400 of them returns';
-/** Caught against false positives on the holdout orders. caught is out of 400. */
+const HELD = '10,000 test set orders, 400 of them returns';
+/** Caught against false positives on the test set. caught is out of 400. */
 const returns = (caught: number, alarms: number, title = HELD) => {
   const good = caught >= 280 && caught / (caught + alarms) >= 0.3;
   return grid(title, 'return', 'kept', [caught, 400 - caught, alarms, 9600 - alarms], [good ? 'good' : 'bad', good ? undefined : 'bad', undefined, undefined]);
@@ -46,7 +46,7 @@ const orchestrate: Idea = {
         consequence: 'Sunday at 2:00 the pipeline runs serverlessly: pull, train, evaluate, score. Every parameter and artifact lands in ML Metadata, so returns v2 traces back to its orders snapshot, its settings and its score.',
         sim: sim([n('pull', 'Pull', 'orders snapshot', 'good'), n('train', 'Train', 'logistic regression', 'good'), n('eval', 'Evaluate', '72 in 100', 'good'), n('score', 'Score', 'every 15 min', 'good')],
           [e('pull', 'train', 2, 'good'), e('train', 'eval', 2, 'good'), e('eval', 'score', 2, 'good')], undefined,
-          [run('lineage of returns v2', [['data', 'market.orders_2026_11_29', 'good'], ['settings', 'learn_rate 0.1, TRANSFORM bands', 'good'], ['holdout', '72 caught in 100', 'good']])]) },
+          [run('lineage of returns v2', [['data', 'market.orders_2026_11_29', 'good'], ['settings', 'learn_rate 0.1, TRANSFORM bands', 'good'], ['test set', '72 caught in 100', 'good']])]) },
       { id: 'ray', label: 'A Ray cluster on Agent Platform running the steps as Python tasks',
         consequence: 'Ray spreads Python over many machines, but these steps are SQL that BigQuery already runs. The cluster bills all week until someone deletes it, and nothing records what made the model.',
         sim: only([tiles(tile('Cluster billed', '168 hours a week', 'bad'), tile('Cluster busy', '41 minutes a week', 'warn'))]) },
@@ -106,7 +106,7 @@ const orchestrate: Idea = {
         { id: 'kfp', label: 'Agent Platform Pipelines, billed per run', consequence: 'Serverless: the run bills for the 40 minutes its steps use.', sim: only([bill('Billed', '40 minutes', 'good')]) },
       ],
       correct: 'kfp', why: 'Pipelines runs serverlessly, per run. A Ray cluster bills from creation until it is deleted, which suits big Python work, not a short weekly SQL job.' },
-    { id: 'orch-exam-bank', exam: true, from: 'risk', report: 'Tycho Bank retrains its card fraud model on the first of each month. Today a data scientist runs a notebook by hand: a BigQuery pull of the month\'s swipes, an XGBoost training job on Agent Platform, an evaluation on holdout swipes, and an upload to Model Registry. The bank\'s model risk policy is shown here. The platform team has 2 engineers and has asked that nothing bill between monthly runs. The data scientists write Python and know Docker well.', plain: 'Bank\'s model risk policy says each model version must trace back to the rows, code and settings that made it, and the platform team will not pay for anything running between the monthly runs. A notebook is a document where a person runs code step by step, and Model Registry is the catalog where trained model versions are stored.',
+    { id: 'orch-exam-bank', exam: true, from: 'risk', report: 'Tycho Bank retrains its card fraud model on the first of each month. Today a data scientist runs a notebook by hand: a BigQuery pull of the month\'s swipes, an XGBoost training job on Agent Platform, an evaluation on the test set, and an upload to Model Registry. The bank\'s model risk policy is shown here. The platform team has 2 engineers and has asked that nothing bill between monthly runs. The data scientists write Python and know Docker well.', plain: 'Bank\'s model risk policy says each model version must trace back to the rows, code and settings that made it, and the platform team will not pay for anything running between the monthly runs. A notebook is a document where a person runs code step by step, and Model Registry is the catalog where trained model versions are stored.',
       ask: 'What should you do?',
       nudge: 'Check each choice against the policy rule about tracing versions and the rule about billing between runs.',
       before: only([text('model risk policy, section 4', [{ k: '4.1', v: 'Each model version traces to the rows, code and settings that made it' }, { k: '4.2', v: 'Evidence is kept for 7 years' }]), tiles(tile('Runs a year', '12'), tile('Hours of work a run', '3'), tile('Billed between runs', 'nothing', undefined, 'platform team'))]),
@@ -191,7 +191,7 @@ const pipelineCache: Idea = {
     ask: 'What do you change?',
     nudge: 'Look at the tile showing how many of the 11 runs changed the pull input, and ask what the pull gains by running again.',
     before: only([
-      table('yesterday\'s runs', RUNS, [['1', '40 min', '6 min', '2 min', '$21'], ['2', '40 min', '6 min', '2 min', '$21'], ['11', '40 min', '6 min', '2 min', '$21']], { note: 'Runs 3 to 10 look the same.', plain: 'Each row is one run of the pipeline yesterday, and the columns show how long each step took and what the run cost. The pull step reads 2 years of orders, train builds the model, and evaluate scores it on holdout orders.' }),
+      table('yesterday\'s runs', RUNS, [['1', '40 min', '6 min', '2 min', '$21'], ['2', '40 min', '6 min', '2 min', '$21'], ['11', '40 min', '6 min', '2 min', '$21']], { note: 'Runs 3 to 10 look the same.', plain: 'Each row is one run of the pipeline yesterday, and the columns show how long each step took and what the run cost. The pull step reads 2 years of orders, train builds the model, and evaluate scores it on the test set.' }),
       tiles(tile('Spent yesterday', '$231', 'bad'), tile('Runs where the pull\'s input changed', '0 of 11'))]),
     options: [
       { id: 'nocache', label: 'Keep enable_caching=False so every step is always fresh',
@@ -341,9 +341,9 @@ const pipelineCache: Idea = {
 const WEEK = ['order', 'price', 'category', 'past returns', 'returned?'];
 const validate: Idea = {
   id: 'validate',
-  idea: 'A pipeline that retrains on its own must check itself twice. A data validation step stops the run when new rows break the schema (the expected columns and types) or shift too far; an evaluation gate deploys the new model only if it beats the champion, the model now live, on the same holdout rows.',
+  idea: 'A pipeline that retrains on its own must check itself twice. A data validation step stops the run when new rows break the schema (the expected columns and types) or shift too far; an evaluation gate deploys the new model only if it beats the champion, the model now live, on the same test set rows.',
   nearMiss: 'A pipeline that retrains on its own must check itself twice. A data validation step stops the run when new rows break the schema (the expected columns and types) or shift too far; an evaluation gate deploys the new model only if it beats the champion, the model now live, on the rows it trained on.',
-  nearMissWhy: 'A model always looks good on rows it trained on, so that test lets a worse model through. Both models must be scored on the same holdout rows.',
+  nearMissWhy: 'A model always looks good on rows it trained on, so that test lets a worse model through. Both models must be scored on the same test set rows.',
   runnerUp: 'An evaluation gate after training only',
   facts: ['E11', 'E12', 'E13', 'E14'],
   part: 'Data validation after the pull, and a gate against the champion before deploy',
@@ -355,9 +355,9 @@ const validate: Idea = {
       table('this week\'s orders, as pulled', WEEK, [['90114', '$34', 'shoes', 2, 'no'], ['90115', '$18', 'tops', 'empty', 'no'], ['90116', '$62', 'coats', 'empty', 'yes']], { plain: 'These are 3 of this week\'s orders as the pipeline pulled them. Each row is one order, with its price, its category and how many returns that shopper has made before, and the last column says whether this order was returned. Empty means the export sent no value at all.', label: 4, cellTones: { '1,3': 'bad', '2,3': 'bad' } }),
       tiles(tile('Past returns empty', '38 in 100', 'bad', 'under 1 in 100'), tile('v7 flags', '3,390 of 3,400', 'bad'))]),
     options: [
-      { id: 'evalgate', label: 'An evaluation gate after training: v7 deploys only if it beats the champion on the same holdout orders',
+      { id: 'evalgate', label: 'An evaluation gate after training: v7 deploys only if it beats the champion on the same test set orders',
         consequence: 'v7 catches 52 in 100 against v6\'s 72 and is blocked. The broken week still paid for a training run, and the gate says only "worse", not which column broke.',
-        sim: only([table('the gate', ['version', 'caught in 100, holdout', 'deployed'], [['v6, champion', 72, 'stays'], ['v7', 52, 'no']], { rowTones: [null, 'warn'] })]) },
+        sim: only([table('the gate', ['version', 'caught in 100, test set', 'deployed'], [['v6, champion', 72, 'stays'], ['v7', 52, 'no']], { rowTones: [null, 'warn'] })]) },
       { id: 'validate', label: 'A data validation step after the pull that stops the run on bad rows',
         consequence: 'Next Sunday at 2:04 the step sees past returns 38% empty against under 1% in training, and stops. No training, no deploy, and Mirae gets the column name.',
         sim: sim([n('pull', 'Pull', '280,000 orders'), n('check', 'Validate data', 'past returns 38% empty', 'bad'), n('train', 'Train', 'not run', 'idle', true), n('champ', 'Champion v6', 'still scoring', 'good')],
@@ -370,33 +370,33 @@ const validate: Idea = {
       { id: 'pull', text: 'Pull the week\'s orders' },
       { id: 'check', text: 'Check the rows against the training data: empty columns, types, ranges' },
       { id: 'train', text: 'Train v7' },
-      { id: 'gate', text: 'Compare v7 with v6, the champion, on the same holdout orders, and deploy the winner' },
+      { id: 'gate', text: 'Compare v7 with v6, the champion, on the same test set orders, and deploy the winner' },
     ] },
     correct: 'validate',
     runnerUp: 'evalgate',
     why: 'Bad data should stop the run before it trains, and say what broke. The data validation step compares the new rows with the training data. The evaluation gate is still needed, for the other failure: clean data that makes a worse model. The pipeline gets both; this week, validation is the one that names the column.',
   },
   incidents: [
-    { id: 'val-eval', from: 'quality', report: 'Sunday\'s pipeline deployed returns v8. It catches 69 in 100 on the holdout orders; the champion, v6, catches 72.', plain: 'Mirae noticed that Sunday\'s pipeline deployed returns v8 even though it catches 69 of every 100 returns on the holdout orders, which are kept out of training so they can judge a model fairly, while the live champion, v6, catches 72. In the run log, passed means that step found nothing wrong, and deploy means the new version went live.',
+    { id: 'val-eval', from: 'quality', report: 'Sunday\'s pipeline deployed returns v8. It catches 69 in 100 on the test set; the champion, v6, catches 72.', plain: 'Mirae noticed that Sunday\'s pipeline deployed returns v8 even though it catches 69 of every 100 returns on the test set, which are kept out of training so they can judge a model fairly, while the live champion, v6, catches 72. In the run log, passed means that step found nothing wrong, and deploy means the new version went live.',
       ask: 'What should the pipeline do?',
       nudge: 'Look at the run log, where every check passed, and ask what was never compared.',
-      before: only([table('Sunday', ['version', 'caught in 100, holdout'], [['v6, champion', 72], ['v8, deployed', 69]], { rowTones: [null, 'bad'] }), text('pipeline run', [{ k: 'validate data', v: 'passed' }, { k: 'train', v: 'done' }, { k: 'deploy', v: 'v8, 02:41' }])]),
+      before: only([table('Sunday', ['version', 'caught in 100, test set'], [['v6, champion', 72], ['v8, deployed', 69]], { rowTones: [null, 'bad'] }), text('pipeline run', [{ k: 'validate data', v: 'passed' }, { k: 'train', v: 'done' }, { k: 'deploy', v: 'v8, 02:41' }])]),
       options: [
         { id: 'validate', label: 'Tighten the data validation thresholds', consequence: 'The data was clean. A worse model can come from clean data.', sim: only([bill('Checks failed', '0', 'warn')]) },
         { id: 'evalgate', label: 'Gate the deploy on beating the champion', consequence: 'v8 is registered, not deployed. v6 stays champion at 72.', sim: only([returns(288, 641)]) },
         { id: 'drift', label: 'Alert on drift in the live inputs', consequence: 'Inputs are steady. v8 is just worse.', sim: only([bill('Drift', '0.04', 'idle')]) },
       ],
       correct: 'evalgate', why: 'Data checks guard what goes in; the evaluation gate guards what comes out. Compare the new model with the current one on the same rows, and promote it only if it does better.' },
-    { id: 'val-samerows', from: 'quality', report: 'Freight\'s new parcel model scores 0.86 on its own new holdout parcels. The champion scored 0.84 on last year\'s. The gate says ship.', plain: 'Mirae noticed that Freight\'s new parcel model scores 0.86 and the champion, the model now live, scored 0.84, and the gate, the automatic check that decides whether a new model replaces the live one, says to ship. A higher score is better, and Mirae is not sure the comparison is fair, because shipping a weaker model would put it in front of customers.',
+    { id: 'val-samerows', from: 'quality', report: 'Freight\'s new parcel model scores 0.86 on its own new test set parcels. The champion scored 0.84 on last year\'s. The gate says ship.', plain: 'Mirae noticed that Freight\'s new parcel model scores 0.86 and the champion, the model now live, scored 0.84, and the gate, the automatic check that decides whether a new model replaces the live one, says to ship. A higher score is better, and Mirae is not sure the comparison is fair, because shipping a weaker model would put it in front of customers.',
       ask: 'What should the gate compare?',
       nudge: 'Look at the last column of the table and ask whether the 2 scores were measured on the same parcels.',
-      before: only([table('the gate', ['version', 'score', 'on which parcels'], [['champion', 0.84, 'last year\'s holdout'], ['new', 0.86, 'this year\'s held back']])]),
+      before: only([table('the gate', ['version', 'score', 'on which parcels'], [['champion', 0.84, 'last year\'s test set'], ['new', 0.86, 'this year\'s held back']])]),
       options: [
-        { id: 'evalgate', label: 'Ship it: 0.86 on the new holdout parcels beats 0.84', consequence: 'The new parcels were easier. On the same parcels the new model is behind.', sim: only([bill('Same parcels', 'not compared', 'bad')]) },
+        { id: 'evalgate', label: 'Ship it: 0.86 on the new test set parcels beats 0.84', consequence: 'The new parcels were easier. On the same parcels the new model is behind.', sim: only([bill('Same parcels', 'not compared', 'bad')]) },
         { id: 'samerows', label: 'Compare both on one set of parcels', consequence: 'On the same parcels: new 0.83, champion 0.84. The new model is registered, not deployed.', sim: only([table('same 20,000 parcels', ['version', 'score'], [['champion', 0.84], ['new', 0.83]], { rowTones: ['good', null] })]) },
         { id: 'validate', label: 'Add a data validation step before the gate', consequence: 'The new parcels pass every check, 0 anomalies. The gate still sets 0.86 on one set against 0.84 on another.', sim: only([bill('Checks failed', '0', 'idle')]) },
       ],
-      correct: 'samerows', why: 'A gate is only as fair as its rows. 2 scores on 2 sets of rows compare the rows, not the models. Score both versions on the same holdout rows.' },
+      correct: 'samerows', why: 'A gate is only as fair as its rows. 2 scores on 2 sets of rows compare the rows, not the models. Score both versions on the same test set rows.' },
     { id: 'val-schema', from: 'ops', report: 'returns-weekly 02:43: train failed, column size not found. The export now sends size_code. 40 minutes of pull spent first.', plain: 'An on call alert says the weekly returns run stopped at 02:43 because the train step could not find a column called size, the field that holds an item\'s size. The shop\'s export now sends a column called size_code instead, so the run spent 40 minutes pulling orders before it failed.',
       ask: 'What catches it sooner?',
       nudge: 'Look at when the column went missing and when the run first noticed.',
@@ -438,17 +438,17 @@ const validate: Idea = {
         { id: 'review', label: 'A person approves each version in Model Registry before it deploys', consequence: 'It would catch both, but the run is unattended and nobody reviews on Sunday: every version waits until Monday or ships unread.', sim: only([bill('Reviewers on Sunday', '0', 'bad')]) },
       ],
       correct: 'validate', also: 'evalgate', why: '2 failures, 2 checks. Bad rows should stop the run before training, and data validation names the column. Clean rows can still make a worse model, and only a gate against the live model on the same rows stops that. Writing the pipeline in TFX changes neither.' },
-    { id: 'val-exam-market', exam: true, from: 'quality', report: 'Market\'s returns pipeline runs every Sunday and ships a new version only if it passes the gate. The gate reads the champion\'s PR AUC from Model Registry, recorded when it shipped in March, and compares it with the new version\'s PR AUC on this week\'s holdout orders. Mirae wants no person in the weekly loop. The holdout set is 10,000 orders, and the data validation step has passed every week this quarter.', plain: 'Mirae wants Market\'s weekly returns pipeline to ship a new version only when it beats the champion, with no person in the loop, but live returns caught fell from 72 to 66 in 100 over the month even though 3 of the last 4 versions shipped. PR AUC is a score for how well a model ranks real returns above other orders, and Model Registry is the catalog where model versions and their scores are stored.',
+    { id: 'val-exam-market', exam: true, from: 'quality', report: 'Market\'s returns pipeline runs every Sunday and ships a new version only if it passes the gate. The gate reads the champion\'s PR AUC from Model Registry, recorded when it shipped in March, and compares it with the new version\'s PR AUC on this week\'s test set orders. Mirae wants no person in the weekly loop. The test set is 10,000 orders, and the data validation step has passed every week this quarter.', plain: 'Mirae wants Market\'s weekly returns pipeline to ship a new version only when it beats the champion, with no person in the loop, but live returns caught fell from 72 to 66 in 100 over the month even though 3 of the last 4 versions shipped. PR AUC is a score for how well a model ranks real returns above other orders, and Model Registry is the catalog where model versions and their scores are stored.',
       ask: 'What should you change?',
       nudge: 'Look at which orders each of the 2 scores in the table was measured on.',
       before: only([table('the gate, last 4 Sundays', ['week', 'champion, March orders', 'new, this week\'s orders', 'shipped'], [['1', 0.41, 0.44, 'yes'], ['2', 0.41, 0.39, 'no'], ['3', 0.41, 0.45, 'yes'], ['4', 0.41, 0.43, 'yes']], { note: 'Live, returns caught fell from 72 to 66 in 100 over the month.' })]),
       options: [
-        { id: 'samerows', label: 'Score the champion and the new version on the same holdout orders', consequence: 'Week 4 on the same orders: champion 0.44, new 0.43. The new version is registered, not deployed.', sim: only([table('same 10,000 orders', ['version', 'PR AUC'], [['champion', 0.44], ['new', 0.43]], { rowTones: ['good', null] })]) },
+        { id: 'samerows', label: 'Score the champion and the new version on the same test set orders', consequence: 'Week 4 on the same orders: champion 0.44, new 0.43. The new version is registered, not deployed.', sim: only([table('same 10,000 orders', ['version', 'PR AUC'], [['champion', 0.44], ['new', 0.43]], { rowTones: ['good', null] })]) },
         { id: 'evalgate', label: 'Ship only if the new version beats the champion\'s stored score by 0.03', consequence: 'Fewer ships, and the same uneven comparison: an easy week still clears 0.44.', sim: only([bill('Comparison', 'still on different orders', 'bad')]) },
         { id: 'review', label: 'Have Mirae approve each version by eye in Model Registry', consequence: 'She might catch it, and every Sunday now waits for a person, which she asked not to do.', sim: only([bill('People in the weekly loop', '1', 'bad', '0')]) },
         { id: 'monitor', label: 'Keep the gate, and add Model Monitoring with a rollback when predictions drift', consequence: 'No person in the loop, and the uneven gate still ships a weaker version; drift shows only after it has met a week of live orders.', sim: only([bill('Weaker versions stopped before shipping', 'no', 'bad', 'yes')]) },
       ],
-      correct: 'samerows', why: 'A score from March orders and a score from this week\'s orders compare the orders, not the models. Score both versions on the same holdout rows inside the pipeline. A drift alert acts only after a weaker version is live. The data checks passing and the size of the set do not fix an uneven gate.' },
+      correct: 'samerows', why: 'A score from March orders and a score from this week\'s orders compare the orders, not the models. Score both versions on the same test set rows inside the pipeline. A drift alert acts only after a weaker version is live. The data checks passing and the size of the set do not fix an uneven gate.' },
   ],
   clue: {
     question: 'What are we deciding? Which checks the weekly pipeline needs before it ships a model.',
@@ -456,7 +456,7 @@ const validate: Idea = {
     phrases: [
       { id: 'retrains', text: 'retrains on the newest orders', owner: null, why: 'Retraining is why checks are needed at all, but it does not say which checks.' },
       { id: 'export', text: 'the shop\'s export changed a column without warning (for example the price column arrived empty)', owner: 'quality', alt: 'job', why: 'A data check after the pull catches changes to columns and values and stops the run.' },
-      { id: 'beat', text: 'a new version ships only if it beats the champion (the model now live) on the same holdout orders (orders kept out of training)', owner: 'quality', why: 'It describes an evaluation gate before deploy.' },
+      { id: 'beat', text: 'a new version ships only if it beats the champion (the model now live) on the same test set orders (orders kept out of training)', owner: 'quality', why: 'It describes an evaluation gate before deploy.' },
       { id: 'minutes', text: '40 minutes', owner: null, why: 'How long the pull takes does not change which checks are needed.' },
       { id: 'small', text: 'a small logistic regression (a model that gives each order a return chance)', owner: null, why: 'Small models fail on bad data too, so size does not remove the need for checks.' },
     ],
@@ -468,7 +468,7 @@ const validate: Idea = {
     phrases: [
       { id: 'nightly', text: 'retrains every night', owner: null, why: 'Retraining is why checks are needed, but it does not say which checks.' },
       { id: 'zeros', text: 'a game update sent the playtime column as all zeros', owner: 'quality', alt: 'job', why: 'A data validation step after the pull catches values that shift this far and stops the run before training.' },
-      { id: 'gate', text: 'a new model live only if it beats the current one on the same holdout players', owner: 'quality', why: 'This describes an evaluation gate against the champion before deploy.' },
+      { id: 'gate', text: 'a new model live only if it beats the current one on the same test set players', owner: 'quality', why: 'This describes an evaluation gate against the champion before deploy.' },
       { id: 'cost', text: 'costs $8 a run', owner: null, why: 'The cost of a run does not change which checks are needed.' },
       { id: 'gpu', text: 'trains on 1 GPU', owner: null, why: 'Hardware does not remove the need to check the data or the result.' },
     ],
@@ -491,12 +491,12 @@ const samePrep: Idea = {
     story: { title: 'Training orders, one feature built in SQL, a few rows', label: 'returned?',
       columns: ['order', 'shopper', 'returns, last 90 days', 'score', 'returned?'],
       rows: [['88120', 5521, 3, '41%', 'yes'], ['88131', 6104, 0, '8%', 'no'], ['88157', 4410, 5, '63%', 'yes'], ['88162', 7023, 1, '15%', 'no']] },
-    setup: 'Since week 9 the returns model also answers at checkout, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from a cache of web orders only. The tiles show how many returns it catches on holdout orders and live.',
+    setup: 'Since week 9 the returns model also answers at checkout, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from a cache of web orders only. The tiles show how many returns it catches on the test set and live.',
     ask: 'What do you change?',
     nudge: 'Compare the 2 caught tiles, then the 2 rows of the shopper table.',
     before: only([
       table('shopper 5521, one feature, 2 paths', PATHS, [['training SQL', 3, 0.41], ['checkout Java', 1, 0.12]], { plain: 'Both rows are the same shopper, number 5521, and the same feature, the count of their returns in the last 90 days, worked out by 2 different programs. The score is the model\'s chance that this shopper returns an order, 41% on the first path and 12% on the second.', rowTones: [null, 'bad'] }),
-      tiles(tile('Caught, holdout', '72 in 100', 'good'), tile('Caught, live', '49 in 100', 'bad', '72'))]),
+      tiles(tile('Caught, test set', '72 in 100', 'good'), tile('Caught, live', '49 in 100', 'bad', '72'))]),
     options: [
       { id: 'shared', label: 'Write the count once in Python, used by the training step and by the endpoint\'s preprocess step',
         motion: { kind: 'skew', live: ['90207', 5521, 3, '41%', '?'], diff: [], term: 'shared preprocessing', note: 'Shopper 5521 reads 3 at checkout as in training, but the function still reads 90 days of orders on every request: 1.3 seconds against a 300 ms page.' },
@@ -538,13 +538,13 @@ const samePrep: Idea = {
         { id: 'transform', label: 'Move the cleaning into a TRANSFORM clause', consequence: 'The model is TensorFlow on Agent Platform, not BigQuery ML.', sim: only([bill('TRANSFORM available', 'no', 'bad')]) },
       ],
       correct: 'shared', why: 'The input comes whole with the request, so the fix is one copy of the cleaning code that both training and serving run.' },
-    { id: 'prep-pit', from: 'quality', report: 'Freight\'s training rows read each depot\'s delay rate as of today, even for parcels from last spring. Holdout 0.91, live 0.77.', plain: 'Mirae found that Freight\'s training rows give each parcel its depot\'s delay rate as of today, even for parcels from last spring, so the model learned from information that did not exist at the time. The delay rate is the share of a depot\'s parcels that arrive late, and the model scores 0.91 on holdout parcels but only 0.77 live.',
+    { id: 'prep-pit', from: 'quality', report: 'Freight\'s training rows read each depot\'s delay rate as of today, even for parcels from last spring. Test set 0.91, live 0.77.', plain: 'Mirae found that Freight\'s training rows give each parcel its depot\'s delay rate as of today, even for parcels from last spring, so the model learned from information that did not exist at the time. The delay rate is the share of a depot\'s parcels that arrive late, and the model scores 0.91 on the test set but only 0.77 live.',
       ask: 'What should training read?',
       nudge: 'Look at the April row in the table and ask which depot rate the model should have seen that day.',
       before: only([table('parcel from April', ['source', 'depot delay rate'], [['as of April', '6%'], ['as of today, used in training', '14%']], { rowTones: [null, 'bad'] })]),
       options: [
-        { id: 'transform', label: 'Scale each depot\'s delay rate in TRANSFORM before training', consequence: 'A scaled wrong number is still the wrong number.', sim: only([bill('Holdout against live', '0.91 against 0.77', 'bad')]) },
-        { id: 'featurestore', label: 'Point in time values from Feature Store', consequence: 'April parcels get April\'s 6%. Holdout falls to 0.84, live is 0.83: 2 numbers that agree.', sim: only([tiles(tile('Holdout', '0.84'), tile('Live', '0.83', 'good'))]) },
+        { id: 'transform', label: 'Scale each depot\'s delay rate in TRANSFORM before training', consequence: 'A scaled wrong number is still the wrong number.', sim: only([bill('Test set against live', '0.91 against 0.77', 'bad')]) },
+        { id: 'featurestore', label: 'Point in time values from Feature Store', consequence: 'April parcels get April\'s 6%. The test set score falls to 0.84, live is 0.83: 2 numbers that agree.', sim: only([tiles(tile('Test set', '0.84'), tile('Live', '0.83', 'good'))]) },
         { id: 'shared', label: 'Share the rate code between paths', consequence: 'Both paths compute today\'s rate. Training still sees the future.', sim: only([bill('Values from after the parcel', 'yes', 'bad')]) },
       ],
       correct: 'featurestore', why: 'Training must see each feature as it stood at the row\'s own moment. Feature Store reads values at a point in time for training, so no row learns from its future.' },
@@ -558,7 +558,7 @@ const samePrep: Idea = {
         { id: 'dataflow', label: 'A weekly Dataflow job that compares the scored rows with the training rows in Python', consequence: 'It finds the same shifts, from a new service with workers billed each week and Python to maintain.', sim: only([bill('New services', '1', 'warn', '0')]) },
       ],
       correct: 'bqskew', why: 'ML.VALIDATE_DATA_SKEW compares serving rows with a BigQuery ML model\'s own training statistics. A weekly query is the cheap skew check.' },
-    { id: 'prep-post', from: 'risk', report: 'Fraud\'s threshold, a 62% chance of fraud, was picked on holdout swipes. The app team hard coded a 50% threshold. Same model, 2 decision rules. Who is declined by which?', plain: 'Yara, the model risk lead, found that Bank\'s fraud model was judged with a 62% threshold, the chance of fraud above which a swipe is declined, but the app team hard coded a 50% threshold. A swipe with a 55% chance of fraud is approved in evaluation and declined in the app, so customers get different decisions from the same model.',
+    { id: 'prep-post', from: 'risk', report: 'Fraud\'s threshold, a 62% chance of fraud, was picked on the test set. The app team hard coded a 50% threshold. Same model, 2 decision rules. Who is declined by which?', plain: 'Yara, the model risk lead, found that Bank\'s fraud model was judged with a 62% threshold, the chance of fraud above which a swipe is declined, but the app team hard coded a 50% threshold. A swipe with a 55% chance of fraud is approved in evaluation and declined in the app, so customers get different decisions from the same model.',
       ask: 'Where should the threshold live?',
       nudge: 'Look at how the 62% threshold would change when the model is retrained, and who needs to see the same rule.',
       before: only([table('one swipe, score 0.55', ['path', 'threshold', 'decision'], [['evaluation', 0.62, 'approve'], ['app', 0.5, 'decline']], { rowTones: [null, 'bad'] })]),
@@ -578,21 +578,21 @@ const samePrep: Idea = {
         { id: 'rebuild', label: 'Rebuild the vocabulary inside the serving container each night from the last 30 days of orders', consequence: 'New categories appear, but each gets a different index than training gave it: "trail runners" is 2,311 in v9 and 1,904 at serving.', sim: only([table('category "trail runners"', ['path', 'index'], [['training, v9', 2_311], ['serving, rebuilt', 1_904]], { rowTones: [null, 'bad'] })]) },
       ],
       correct: 'mlt', why: 'A vocabulary and the means are part of the model. tf.Transform exports them with each version, so serving applies exactly what training computed. In a Dataflow job, MLTransform does the same in read mode.' },
-    { id: 'prep-two', from: 'quality', report: 'Freight\'s late parcel model is BigQuery ML, scored each night with ML.PREDICT from a view that cuts weight bands with that night\'s own edges. Training rows read each depot\'s delay rate from today\'s table. Holdout 0.91, live 0.74. Mirae traced one April parcel.', plain: 'Mirae traced 2 gaps in Freight\'s late parcel model: the nightly view cuts weight bands with its own edges, and training read each depot\'s delay rate from today\'s table even for an April parcel. The holdout score is 0.91 and live is 0.74, and the tables show the same 12 kg parcel in 2 bands and a rate of 14% where the true April rate was 6%.',
+    { id: 'prep-two', from: 'quality', report: 'Freight\'s late parcel model is BigQuery ML, scored each night with ML.PREDICT from a view that cuts weight bands with that night\'s own edges. Training rows read each depot\'s delay rate from today\'s table. Test set 0.91, live 0.74. Mirae traced one April parcel.', plain: 'Mirae traced 2 gaps in Freight\'s late parcel model: the nightly view cuts weight bands with its own edges, and training read each depot\'s delay rate from today\'s table even for an April parcel. The test set score is 0.91 and live is 0.74, and the tables show the same 12 kg parcel in 2 bands and a rate of 14% where the true April rate was 6%.',
       ask: 'Which 2 changes do you make?',
       nudge: 'Look at what each of the 2 tables is built from, one from the parcel itself and one from other rows.',
       before: only([table('a 12 kg parcel, weight band', ['path', 'weight', 'band'], [['training', '12 kg', '10 to 15 kg'], ['nightly scoring view', '12 kg', '5 to 10 kg']]), table('the same parcel, shipped April 9', ['source', 'depot delay rate'], [['read by training', '14%'], ['true on April 9', '6%']])]),
       options: [
-        { id: 'transform', label: 'Move the weight bands into TRANSFORM', consequence: 'Training\'s edges travel with the model, so the parcel reads 10 to 15 kg on both paths. Training still reads today\'s depot rates: holdout 0.89, live 0.79.', sim: only([tiles(tile('Holdout', '0.89'), tile('Live', '0.79', 'bad', '0.83 or more'))]) },
-        { id: 'featurestore', label: 'Point in time depot rates from Feature Store', consequence: 'April parcels learn from April\'s 6%. The nightly view still cuts its own bands: holdout 0.85, live 0.78.', sim: only([tiles(tile('Holdout', '0.85'), tile('Live', '0.78', 'bad', '0.83 or more'))]) },
+        { id: 'transform', label: 'Move the weight bands into TRANSFORM', consequence: 'Training\'s edges travel with the model, so the parcel reads 10 to 15 kg on both paths. Training still reads today\'s depot rates: test set 0.89, live 0.79.', sim: only([tiles(tile('Test set', '0.89'), tile('Live', '0.79', 'bad', '0.83 or more'))]) },
+        { id: 'featurestore', label: 'Point in time depot rates from Feature Store', consequence: 'April parcels learn from April\'s 6%. The nightly view still cuts its own bands: test set 0.85, live 0.78.', sim: only([tiles(tile('Test set', '0.85'), tile('Live', '0.78', 'bad', '0.83 or more'))]) },
         { id: 'shared', label: 'One shared Python function for both paths', consequence: 'Scoring runs in SQL, so the path gains a second language, and training still reads today\'s rates: live 0.76.', sim: only([tiles(tile('Languages on the path', '2'), tile('Live', '0.76', 'bad', '0.83 or more'))]) },
         { id: 'bqskew', label: 'A weekly ML.VALIDATE_DATA_SKEW query', consequence: 'Each Monday it flags the weight band at 0.41, over 0.3, and changes neither path: live stays 0.74.', sim: only([bill('Live', '0.74', 'bad', '0.83 or more')]) },
       ],
-      correct: 'transform', also: 'featurestore', why: '2 features, 2 kinds of copy. The bands come from each parcel\'s own weight, so TRANSFORM keeps training\'s edges with the model. The delay rate is built from other rows, so training reads it as it stood on the parcel\'s day. Together: holdout 0.84, live 0.83.' },
+      correct: 'transform', also: 'featurestore', why: '2 features, 2 kinds of copy. The bands come from each parcel\'s own weight, so TRANSFORM keeps training\'s edges with the model. The delay rate is built from other rows, so training reads it as it stood on the parcel\'s day. Together: test set 0.84, live 0.83.' },
     { id: 'prep-exam-care', exam: true, from: 'quality', report: 'Care\'s triage model reads the free text of a nurse\'s note and flags urgent cases. It is a TensorFlow model in a custom container on an Agent Platform endpoint, and the ward app, the phone app and the kiosk all call it with the whole note. In training, a notebook lowercased each note and expanded abbreviations; the serving container does neither. Answers must come back within 200 ms. The team writes Python.', plain: 'Mirae found that Care\'s triage model, which sorts which patients need attention first, reads cleaned notes in training but raw shorthand like Pt c/o SOB, short for patient complains of shortness of breath, in live use, so it catches 71 of 100 urgent cases instead of 88. 3 apps call the endpoint, and answers must arrive within 200 ms, which is 0.2 seconds.',
       ask: 'What should you do?',
       nudge: 'Look at how the note reaches the endpoint, and ask what training did to it that serving does not.',
-      before: only([table('one note, 2 paths', ['path', 'text the model reads'], [['training', 'patient complains of shortness of breath'], ['serving', 'Pt c/o SOB']], { rowTones: [null, 'bad'] }), tiles(tile('Urgent caught, holdout', '88 in 100'), tile('Urgent caught, live', '71 in 100', 'bad'), tile('Answer time now', '90 ms', undefined, 'under 200 ms'))]),
+      before: only([table('one note, 2 paths', ['path', 'text the model reads'], [['training', 'patient complains of shortness of breath'], ['serving', 'Pt c/o SOB']], { rowTones: [null, 'bad'] }), tiles(tile('Urgent caught, test set', '88 in 100'), tile('Urgent caught, live', '71 in 100', 'bad'), tile('Answer time now', '90 ms', undefined, 'under 200 ms'))]),
       options: [
         { id: 'shared', label: 'One Python cleaning package, imported by training and the serving container', consequence: 'The note reads the same on both paths. Live urgent caught is 87 in 100, and answers take 95 ms.', sim: only([tiles(tile('Urgent caught, live', '87 in 100', 'good'), tile('Answer time', '95 ms', 'good', 'under 200 ms'))]) },
         { id: 'featurestore', label: 'Store each cleaned note in Feature Store and look it up by note ID at serving', consequence: 'Each note is new when it arrives, so there is no stored value to look up for it.', sim: only([bill('Notes found in the store', '0', 'bad')]) },
@@ -603,7 +603,7 @@ const samePrep: Idea = {
     { id: 'prep-exam-bank', exam: true, from: 'speed', report: 'Tycho Bank\'s fraud model, XGBoost on an Agent Platform endpoint, uses each card\'s spend over the last 24 hours. Training computes it with SQL over the swipes table in BigQuery. At checkout, an app team computes it again from its own cache. The endpoint must answer within 50 ms at p95, and the model risk team wants training rows to see each value as it stood at the moment of the swipe. Checkout sends 400 swipes a second.', plain: 'Tobi notes that Bank\'s fraud model uses each card\'s spend over the last 24 hours, but training and checkout compute it differently, $1,240 in one and $610 in the other, and live it catches 69 of 100 against 86 in testing. The p95 budget means 95% of answers must arrive within 50 ms, which is 0.05 seconds.',
       ask: 'Which approach meets these requirements?',
       nudge: 'Look at how the spend is counted, and ask what it needs from other swipes, how fast, and as of when.',
-      before: only([table('card 4410, spend in the last 24 hours', ['path', 'value', 'counts'], [['training SQL', '$1,240', 'every swipe'], ['checkout cache', '$610', 'approved swipes only']], { rowTones: [null, 'bad'] }), tiles(tile('Caught, holdout', '86 in 100'), tile('Caught, live', '69 in 100', 'bad'), tile('p95 budget', '50 ms'))]),
+      before: only([table('card 4410, spend in the last 24 hours', ['path', 'value', 'counts'], [['training SQL', '$1,240', 'every swipe'], ['checkout cache', '$610', 'approved swipes only']], { rowTones: [null, 'bad'] }), tiles(tile('Caught, test set', '86 in 100'), tile('Caught, live', '69 in 100', 'bad'), tile('p95 budget', '50 ms'))]),
       options: [
         { id: 'featurestore', label: 'One BigQuery feature table for the spend, served through Feature Store', consequence: 'The lookup by card takes 6 ms and reads $1,240. Training reads point in time values from the same table. Live caught is 85.', sim: only([tiles(tile('Same value on both paths', 'yes', 'good'), tile('Lookup', '6 ms', 'good', 'under 50 ms'))]) },
         { id: 'shared', label: 'One shared Python function, called by training and by the endpoint\'s preprocessing', consequence: 'One copy of the code, which must read a day of swipes on every request: 700 ms at p95.', sim: only([bill('p95', '700 ms', 'bad', 'under 50 ms')]) },
@@ -961,10 +961,10 @@ const SPEED_OK: Record<string, string> = {
 };
 
 const launch: LaunchSpec = {
-  brief: 'Market takes 40,000 orders a day, and about 4 in 100 come back, up to 30 days after the order. The returns model is a logistic regression with TRANSFORM in BigQuery ML, scored every 15 minutes. About 1 retrain in 5 comes out worse than the model it would replace. Shoppers shift a few times a year, and the shift shows in basket size within days. When they shift, Market wants a new version trained and through the gate within 7 days. Kepler changes the pipeline code twice a week. The shop\'s export has changed without warning twice this year. Mirae judges every version on the same 10,000 holdout orders.',
+  brief: 'Market takes 40,000 orders a day, and about 4 in 100 come back, up to 30 days after the order. The returns model is a logistic regression with TRANSFORM in BigQuery ML, scored every 15 minutes. About 1 retrain in 5 comes out worse than the model it would replace. Shoppers shift a few times a year, and the shift shows in basket size within days. When they shift, Market wants a new version trained and through the gate within 7 days. Kepler changes the pipeline code twice a week. The shop\'s export has changed without warning twice this year. Mirae judges every version on the same 10,000 test set orders.',
   checks: {
     job: 'Asked: a returns model that retrains itself, from pipeline code tested before it runs in production.',
-    quality: 'At least 70 of every 100 returns caught on the same 10,000 holdout orders, 30 of 100 flags real, and no version shipped that does worse than the champion. Where did each number come from?',
+    quality: 'At least 70 of every 100 returns caught on the same 10,000 test set orders, 30 of 100 flags real, and no version shipped that does worse than the champion. Where did each number come from?',
     speed: 'After shoppers shift, a new version is trained and through the gate within 7 days. I told Market a week.',
     cost: 'Under $450 a month. 3 wrong weeks in the holidays cost Market about $38,000 in returns.',
   },
@@ -982,7 +982,7 @@ const launch: LaunchSpec = {
       { id: 'recent', name: 'Only the last 30 days', short: 'Last 30 days', desc: 'Small and fresh.', cost: 10, managed: 1, care: 0 } ] },
     { key: 'gate', title: 'Checks before a version ships', options: [
       { id: 'data', name: 'Data validation after the pull', short: 'Data checks', desc: 'Schema, ranges and missing values against training.', cost: 15, managed: 2, care: 1 },
-      { id: 'eval', name: 'Evaluation gate against the champion', short: 'Gate on champion', desc: 'Same holdout orders; ships only if better.', cost: 20, managed: 2, care: 2 },
+      { id: 'eval', name: 'Evaluation gate against the champion', short: 'Gate on champion', desc: 'Same test set orders; ships only if better.', cost: 20, managed: 2, care: 2 },
       { id: 'none', name: 'No checks', short: 'None', desc: 'Every new version deploys.', cost: 0, managed: 1, care: 0 },
       { id: 'both', name: 'Data validation and the evaluation gate', short: 'Data checks and gate', desc: 'Stops bad rows, then worse models.', cost: 35, managed: 2, care: 3 } ] },
     { key: 'trigger', node: 'trig', title: 'What starts a retrain', options: [
@@ -1012,7 +1012,7 @@ const launch: LaunchSpec = {
     if (p.data === 'recent') quality = { ok: false, why: 'Caught 9 of 100. Almost no return from the last 30 days has arrived yet.' };
     else if (p.data === 'all') quality = { ok: false, why: 'Caught 58 of 100. 31,000 orders whose returns had not arrived were learned as kept.' };
     else if (p.gate === 'none' || p.gate === 'data') quality = { ok: false, why: '2 of 9 new versions were worse than the champion and shipped anyway. Week 6 caught 63 of 100.' };
-    else quality = { ok: true, why: 'Caught 72 of 100 on the same holdout orders, 31 of 100 flags real. 2 worse versions were held at the gate.' };
+    else quality = { ok: true, why: 'Caught 72 of 100 on the same test set orders, 31 of 100 flags real. 2 worse versions were held at the gate.' };
     let speed: Mark;
     let lane = 'late';
     if (hand) { speed = { ok: false, why: 'Retrained when Mirae had a free Sunday: 19 days after the spring shift.' }; lane = 'hand'; }
@@ -1084,7 +1084,7 @@ const peaks: Record<string, Level['peak']> = {
   'pipeline-1': {
     by: 'ops', title: 'Sunday, 2:41 am',
     text: 'The first pipeline run: pull, train, evaluate, score, in 41 minutes. returns v2 traces to its orders snapshot, its settings and its 72 in 100.',
-    sim: only([run('lineage of returns v2', [['run', 'returns-weekly, 41 min', 'good'], ['data', 'market.orders_2026_11_29', 'good'], ['settings', 'learn_rate 0.1, TRANSFORM bands', 'good'], ['holdout', '72 caught in 100', 'good']])]),
+    sim: only([run('lineage of returns v2', [['run', 'returns-weekly, 41 min', 'good'], ['data', 'market.orders_2026_11_29', 'good'], ['settings', 'learn_rate 0.1, TRANSFORM bands', 'good'], ['test set', '72 caught in 100', 'good']])]),
   },
   'pipeline-2': {
     by: 'cost', title: 'Thursday, 11 runs',
@@ -1093,18 +1093,18 @@ const peaks: Record<string, Level['peak']> = {
   },
   'pipeline-3': {
     by: 'quality', title: '2 Sundays',
-    text: 'The export breaks again, and validation stops the run at 2:04 with the column\'s name. The Sunday after, v9 beats v6 on the same holdout orders, 74 to 72, and ships.',
+    text: 'The export breaks again, and validation stops the run at 2:04 with the column\'s name. The Sunday after, v9 beats v6 on the same test set orders, 74 to 72, and ships.',
     sim: only([table('returns-weekly', ['Sunday', 'stopped at', 'result'], [['Dec 13', 'validate', 'past_returns 38% empty, v6 kept'], ['Dec 20', 'none', 'v9 74 against v6 72, shipped']], { rowTones: ['warn', 'good'] })]),
   },
   'pipeline-4': {
     by: 'quality', title: 'Friday at checkout',
-    text: 'Shopper 5521 reads 3 on both paths, in 6 ms. Holdout, 72 caught in 100; live, 71. 2 numbers that agree.',
-    sim: only([table('shopper 5521', PATHS, [['training', 3, 0.41], ['checkout', 3, 0.41]], { rowTones: ['good', 'good'] }), tiles(tile('Caught, holdout', '72 in 100'), tile('Caught, live', '71 in 100', 'good', '72'))]),
+    text: 'Shopper 5521 reads 3 on both paths, in 6 ms. Test set, 72 caught in 100; live, 71. 2 numbers that agree.',
+    sim: only([table('shopper 5521', PATHS, [['training', 3, 0.41], ['checkout', 3, 0.41]], { rowTones: ['good', 'good'] }), tiles(tile('Caught, test set', '72 in 100'), tile('Caught, live', '71 in 100', 'good', '72'))]),
   },
   'pipeline-5': {
     by: 'speed', title: 'Spring sale, day 2',
     text: 'Basket size drift reads 0.41 on day 2 of the spring sale. The pipeline starts itself, the new version clears the gate on day 3, and caught holds at 69.',
-    sim: only([curve('spring sale, by day', 'day', 'drift', [{ name: 'basket size drift', pts: [0.05, 0.41, 0.42, 0.40, 0.39], tone: 'warn' }], 'Drift jumps past 0.3 on day 2 and the retrain starts that day.', { mark: { at: 1, label: 'retrain starts' }, target: { y: 0.3, label: '0.3' } }), tiles(tile('Retrain started', 'day 2', 'good'), tile('Caught, holdout', '69 in 100', 'good'))]),
+    sim: only([curve('spring sale, by day', 'day', 'drift', [{ name: 'basket size drift', pts: [0.05, 0.41, 0.42, 0.40, 0.39], tone: 'warn' }], 'Drift jumps past 0.3 on day 2 and the retrain starts that day.', { mark: { at: 1, label: 'retrain starts' }, target: { y: 0.3, label: '0.3' } }), tiles(tile('Retrain started', 'day 2', 'good'), tile('Caught, test set', '69 in 100', 'good'))]),
   },
   'pipeline-6': {
     by: 'speed', title: 'Thursday, 14:13',
@@ -1116,7 +1116,7 @@ const peaks: Record<string, Level['peak']> = {
 const levels: Level[] = [
   { id: 'pipeline-1', title: 'Twice the same way', hook: 'Asked: retrain the returns model every week, the same way, with a record of what made each version.', hookBy: 'job', brief: 'Last unit the fraud model went live at Tycho Bank, and every new version now meets 5% of swipes for a day before the rest. This week we are back at Kepler, our machine learning team, with a problem from the very start of the course. Tycho Market, our online shop, has a returns model that was built by hand in week 1, and later it was wrong for 3 weeks before anyone noticed. Today the team is asked to make that model something it can rebuild the same way every week, and to know afterward what went into each version.', symptom: 'A model trained once, by hand', idea: orchestrate, peak: peaks['pipeline-1'],
     reflect: 'Why did Agent Platform Pipelines fit this job better than Airflow or Ray? One line, in your own words.',
-    proof: 'Returns v2 now traces to market.orders_2026_11_29, its settings and its 72 caught in 100 on holdout orders.',
+    proof: 'Returns v2 now traces to market.orders_2026_11_29, its settings and its 72 caught in 100 on the test set.',
     after: { by: 'job', text: 'Asked: retrain the returns model the same way each week. It runs Sundays at 2 am, and every version names the orders that made it.' } },
   { id: 'pipeline-2', title: 'Do not pull it twice', hook: 'Each run pulls 2 years of orders again: 40 minutes, $18. Mirae ran it 11 times yesterday. That is $231 for one edit.', hookBy: 'cost', brief: 'Last time the returns model got a weekly run that starts at 2 on Sunday morning and records which orders made each version. Now Mirae is editing one step of it, then running the whole thing again to see the result, over and over through the day. Oskar, our finance partner, has been watching what each of those runs costs. Today is about that bill.', symptom: 'Every run pays for the same pull', idea: pipelineCache, peak: peaks['pipeline-2'], skip: ['clue'],
     reflect: 'Why was it safe to reuse the pull step\'s output here? One line, in your own words.',
@@ -1124,15 +1124,15 @@ const levels: Level[] = [
     after: { by: 'cost', text: 'A run that changes one step costs $2, not $21. 10 runs a day, $190 a day back.' } },
   { id: 'pipeline-3', title: 'Check the rows, then the model', hook: 'returns-weekly 02:41: deployed returns v7. 06:15: 3,400 orders scored, 3,390 flagged.', hookBy: 'ops', brief: 'Last time the team made the repeated runs cheap, so changing one step now costs about $2 instead of $21. The pipeline now runs by itself every Sunday at 2 am, with nobody sitting in front of it. Today it goes wrong in a way that only shows up when the week\'s orders start coming in on Monday.', hookPlain: 'The weekly pipeline called returns-weekly put a new returns model, version 7, live at 2:41, and at 6:15 that model scored 3,400 orders and flagged 3,390 of them. Scored means the model gave each order a chance of being returned, and flagged means it marked the order as likely to come back, so flagging almost every order tells the warehouse nothing. Deployed means the new version replaced the old one for real orders.', symptom: 'A retrain shipped a broken model', idea: validate, peak: peaks['pipeline-3'],
     reflect: 'Why does a retraining pipeline need a data check before training and a gate before deploy? One line, in your own words.',
-    proof: 'On the same holdout orders, v9 caught 74 in 100 against v6\'s 72, and shipped. The broken week was stopped at 2:04, before any training.',
-    after: { by: 'quality', text: 'Rows checked before training, models checked before deploy. 2 versions holdout this month. I would like to know why each one lost.' } },
-  { id: 'pipeline-4', title: '1 number, 2 paths', hook: 'Holdout, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. Since week 9 the returns model has also answered on Tycho Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that the model looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Holdout and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
+    proof: 'On the same test set orders, v9 caught 74 in 100 against v6\'s 72, and shipped. The broken week was stopped at 2:04, before any training.',
+    after: { by: 'quality', text: 'Rows checked before training, models checked before deploy. 2 versions test set this month. I would like to know why each one lost.' } },
+  { id: 'pipeline-4', title: '1 number, 2 paths', hook: 'Test set, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. Since week 9 the returns model has also answered on Tycho Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that the model looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Test set and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
     reflect: 'Why did one feature table close the gap when a shared function could not? One line, in your own words.',
-    proof: 'At checkout, live, the model now catches 71 in 100, against 72 on holdout orders.',
-    after: { by: 'quality', text: 'Holdout 72, live 71, and the count is defined once. I still want a month of live labels before I believe it.' } },
+    proof: 'At checkout, live, the model now catches 71 in 100, against 72 on the test set.',
+    after: { by: 'quality', text: 'Test set 72, live 71, and the count is defined once. I still want a month of live labels before I believe it.' } },
   { id: 'pipeline-5', title: 'Before the returns come in', hook: 'Asked: never again 3 weeks of a wrong returns model. Shoppers will change again in spring.', hookBy: 'job', brief: 'Last time Mirae found why checkout and her tests disagreed, and the model now catches 71 in 100 live against 72 in the test. Tycho Market\'s next busy season is coming, and the last one is still fresh: holiday shoppers made the returns model wrong for 3 weeks before anyone saw it. Today the job is to make sure a change in what shoppers buy does not go unnoticed that long again.', symptom: 'Labels a month late, and nothing that starts a retrain', idea: retrainPolicy, peak: peaks['pipeline-5'], skip: ['incident'],
     reflect: 'Why did input drift fit as the trigger when the labels arrive 30 days late? One line, in your own words.',
-    proof: 'In the spring sale the drift alert started the run on day 2, the new version cleared the gate on day 3, and 69 in 100 were caught on holdout orders.',
+    proof: 'In the spring sale the drift alert started the run on day 2, the new version cleared the gate on day 3, and 69 in 100 were caught on the test set.',
     after: { by: 'job', text: 'Asked: no more wrong weeks. A shift in what shoppers buy now starts the retrain within a day.' } },
   { id: 'pipeline-6', title: 'Test the code, train the model', hook: 'Kepler ships pipeline code twice a week. Sunday\'s run died at 2:03 on a change nobody tested. I promised Market Monday.', hookBy: 'speed', brief: 'Last time the pipeline learned to start its own retrain when shoppers change, and a shift in what they buy now brings a new version within a day. Kepler also changes the pipeline\'s own code about twice a week. Today one of those changes goes wrong on a Sunday, and Tobi, the product engineer, has promised Tycho Market an answer by Monday.', symptom: 'Untested code broke the Sunday run', idea: cicdCt, peak: peaks['pipeline-6'],
     reflect: 'Why does the pipeline code need its own test on each commit, apart from the retrain? One line, in your own words.',
@@ -1154,7 +1154,7 @@ const changes: ChangeOrder[] = [
   { id: 'export', by: 'quality', text: 'The shop\'s new export breaks a column about once a month. Mirae wants no version trained on rows that fail their checks.',
     dropTips: ['The data checks add $15. In this brief the gate alone keeps worse versions out.'],
     brief: [['The shop\'s export has changed without warning twice this year.', 'The shop\'s new export breaks a column about once a month.']],
-    checks: { quality: 'At least 70 of 100 returns caught on the same holdout orders, 30 of 100 flags real, no worse version shipped, and none trained on rows that fail their checks. Which rows made this one?' },
+    checks: { quality: 'At least 70 of 100 returns caught on the same test set orders, 30 of 100 flags real, no worse version shipped, and none trained on rows that fail their checks. Which rows made this one?' },
     judge(p, v) {
       if (!v.marks.quality?.ok || p.gate !== 'eval') return v;
       return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'In March the export sent prices in cents. v12 trained on them, lost at the gate, and nobody knew why for a week.' } } };
@@ -1175,7 +1175,7 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
       n('check', 'Validate data', l3 ? 'schema and ranges' : 'not built', at(l3), !l3),
       n('fs', 'Feature table', l4 ? 'one definition, Feature Store' : 'not built', at(l4), !l4),
       n('train', 'Train', l1 ? 'logistic regression, TRANSFORM' : 'not built', at(l1), !l1),
-      n('gate', 'Gate on champion', l3 ? 'same holdout orders' : 'not built', at(l3), !l3),
+      n('gate', 'Gate on champion', l3 ? 'same test set orders' : 'not built', at(l3), !l3),
       n('score', 'Score', l1 ? 'every 15 minutes, and checkout' : 'not built', at(l1), !l1),
     ],
     edges: [

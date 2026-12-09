@@ -13,8 +13,8 @@ export const foilsPipeline: Record<string, { text: string; why: string }[]> = {
       why: 'A template still pulls 2 years of orders on every run if caching is off. The waste is the setting, not the steps.' },
   ],
   'pipeline-3': [
-    { text: 'A bad model must never reach customers, so add an evaluation gate after training. v7 deploys only if it beats v6 on the same holdout orders, and a model trained on broken rows will lose.',
-      why: 'The gate helps, but the holdout orders came from the same broken export. Check the rows first, so a bad pull stops before training at all.' },
+    { text: 'A bad model must never reach customers, so add an evaluation gate after training. v7 deploys only if it beats v6 on the same test set orders, and a model trained on broken rows will lose.',
+      why: 'The gate helps, but the test set came from the same broken export. Check the rows first, so a bad pull stops before training at all.' },
     { text: 'Problems show up in live data, so watch it: alert on input drift in live orders once a new model is deployed, and roll back when the alert fires. The alert watches what customers really send, which no test on old rows can see.',
       why: 'The alert fires after a broken model is already flagging live orders. A validation step stops the run before anything ships.' },
   ],

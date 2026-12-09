@@ -41,7 +41,7 @@ export const termsLowcode: Record<string, [string, string]> = {
   'false positive': ['A false alarm: a row the model flagged that was not the thing, like an order the model flagged that the customer kept.', 'lowcode-2'],
   'false positives': ['False alarms: rows the model flagged that were not the thing, like orders the model flagged that the customers kept.', 'lowcode-2'],
   'accuracy': ['The share of all rows the model got right. A model that always says no return also scores 96%, so it flatters a model when the thing is rare.', 'lowcode-2'],
-  'ML.EVALUATE': ['Gives back how well a model does on holdout rows: precision, recall, accuracy and more. A BigQuery ML function.', 'lowcode-2'],
+  'ML.EVALUATE': ['Gives back how well a model does on the test set: precision, recall, accuracy and more. A BigQuery ML function.', 'lowcode-2'],
   'ML.ROC_CURVE': ['The BigQuery ML function that lists recall and false positives at each threshold, so you can choose one.', 'lowcode-2'],
   'AUC PR': ['The name AutoML gives PR AUC as an objective: one number for precision against recall over every threshold, honest when the thing you look for is rare.', 'lowcode-2'],
   'AUC': ['Area under the curve: one number for how well a model ranks yes rows above no rows, over every threshold. 1 is perfect; 0.5 is a coin toss.', 'lowcode-2'],

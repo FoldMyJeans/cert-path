@@ -7,16 +7,16 @@ import { e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 // Every wrong option in an attempt is the right answer somewhere in this unit; every claim names a row in facts-data.ts.
 
 // ---------- Shared numbers ----------
-// Holdout rows: 2,500 parcels from weeks after training, 8 in 100 late, so 200 late parcels.
+// Test set rows: 2,500 parcels from weeks after training, 8 in 100 late, so 200 late parcels.
 // "Caught 78 of 100" means 156 of the 200 late parcels.
 
-const HELD = '2,500 holdout parcels, 200 of them late';
-/** Caught against false positives on the holdout parcels. caught is out of 200. */
+const HELD = '2,500 test set parcels, 200 of them late';
+/** Caught against false positives on the test set. caught is out of 200. */
 const lateGrid = (caught: number, alarms: number, title = HELD) =>
   grid(title, 'late', 'on time', [caught, 200 - caught, alarms, 2300 - alarms], [caught >= 150 ? 'good' : 'bad', caught >= 150 ? undefined : 'bad', alarms > 400 ? 'bad' : undefined, undefined]);
-/** The pair this unit is about: the holdout score against the live score, in late parcels caught of 100. */
-const pair = (held: number, live: number, tone?: Tone, heldLabel = 'Holdout rows') =>
-  tiles(tile(heldLabel, `${held} of 100`), tile('Live, first week', `${live} of 100`, tone ?? (Math.abs(held - live) <= 3 ? 'good' : 'bad'), 'close to holdout'));
+/** The pair this unit is about: the test set score against the live score, in late parcels caught of 100. */
+const pair = (held: number, live: number, tone?: Tone, heldLabel = 'Test set') =>
+  tiles(tile(heldLabel, `${held} of 100`), tile('Live, first week', `${live} of 100`, tone ?? (Math.abs(held - live) <= 3 ? 'good' : 'bad'), 'close to test set'));
 const bill = (label: string, value: string, tone?: Tone, target?: string) => tiles(tile(label, value, tone, target));
 const PARCEL = ['parcel', 'km', 'depot', 'pickup hour', 'hours in transit', 'late?'];
 
@@ -24,8 +24,8 @@ const PARCEL = ['parcel', 'km', 'depot', 'pickup hour', 'hours in transit', 'lat
 
 const leakage: Idea = {
   id: 'leakage',
-  idea: 'Train only on what is known at the moment of prediction (for an 8 am late warning, only what is known at 8 am). A column filled in later, like the delivery time, hands the model the answer: the holdout score soars and the live score does not follow.',
-  nearMiss: 'Train on everything known by the time the model is judged (for an 8 am late warning, everything known by evening). A column filled in later, like the delivery time, adds useful signal: the holdout score soars and the live score follows it.',
+  idea: 'Train only on what is known at the moment of prediction (for an 8 am late warning, only what is known at 8 am). A column filled in later, like the delivery time, hands the model the answer: the test set score soars and the live score does not follow.',
+  nearMiss: 'Train on everything known by the time the model is judged (for an 8 am late warning, everything known by evening). A column filled in later, like the delivery time, adds useful signal: the test set score soars and the live score follows it.',
   nearMissWhy: 'At 8 am the delivery time does not exist yet, so the live model never gets that column. A score built on it only looked good in testing.',
   runnerUp: 'Split by date, so the test set comes after the training rows',
   facts: ['B1', 'B2', 'B9'],
@@ -35,7 +35,7 @@ const leakage: Idea = {
     story: { title: 'Delivered parcels, a few rows', label: 'late?', known: { at: '8 am', after: ['hours in transit', 'delivery scan'] },
       columns: ['parcel', 'date', 'km', 'depot', 'hours in transit', 'delivery scan', 'late?'],
       rows: [['P-1033', 'Wed 8 May', 88, 'East', 40, 'Fri 01:20', 'yes'], ['P-1036', 'Mon 10 Jun', 18, 'River', 6, 'Mon 14:30', 'no'], ['P-1031', 'Mon 6 May', 42, 'North', 31, 'Tue 15:10', 'no'], ['P-1035', 'Mon 3 Jun', 64, 'East', 33, 'Tue 17:00', 'yes'], ['P-1032', 'Tue 7 May', 12, 'River', 9, 'Tue 17:05', 'no']] },
-    setup: 'Freight\'s analysts built a late parcel model in a notebook from the delivered parcels table. At the 8 am pickup it should say late or on time for each parcel, so dispatch can reroute. On holdout rows it caught 99 of 100 late parcels; in its first live week, 58.',
+    setup: 'Freight\'s analysts built a late parcel model in a notebook from the delivered parcels table. At the 8 am pickup it should say late or on time for each parcel, so dispatch can reroute. On test set rows it caught 99 of 100 late parcels; in its first live week, 58.',
     ask: 'What do you change?',
     nudge: 'Compare what the 8 am pickup row holds with what the delivered rows hold, and ask which columns the model could not have at that moment.',
     before: only([
@@ -44,17 +44,17 @@ const leakage: Idea = {
       pair(99, 58)]),
     options: [
       { id: 'time-split', label: 'Split by date instead of at random, so the test set comes after the training rows',
-        consequence: 'Hours in transit, filled in only after delivery, is still in every row, so the model still reads the answer off it, whatever the test set. Holdout: 98. Live: 58.',
+        consequence: 'Hours in transit, filled in only after delivery, is still in every row, so the model still reads the answer off it, whatever the test set. Test set: 98. Live: 58.',
         motion: { kind: 'split', column: 'date', test: 2, still: ['hours in transit', 'delivery scan'], term: 'time split', note: 'The newest rows now test the model, but hours in transit and delivery scan are still in every row, so the answer still leaks in.' },
         sim: only([pair(98, 58), table('what the model leans on', ['column', 'share of the decision'], [['hours in transit', '91%'], ['km', '4%'], ['depot', '3%']], { rowTones: ['bad', null, null] })]) },
       { id: 'drop-leak', label: 'Drop the 2 columns not known at 8 am: hours in transit and delivery scan time',
-        consequence: 'The holdout score falls to 81. Live, the first week: 79. The model now leans on distance, depot and weather, which dispatch has at 8 am.',
+        consequence: 'The test set score falls to 81. Live, the first week: 79. The model now leans on distance, depot and weather, which dispatch has at 8 am.',
         motion: { kind: 'drop', columns: ['hours in transit', 'delivery scan'], term: 'target leakage, removed', note: 'Both columns are filled in after delivery, so the model never has them at 8 am. Training without them looks like live.' },
         sim: sim([n('tbl', 'Parcels table', 'columns known at 8 am', 'good'), n('nb', 'Notebook model', 'retrained'), n('live', 'Dispatch, 8 am', 'warnings', 'good')],
           [e('tbl', 'nb', 2, 'good'), e('nb', 'live', 2, 'good')], '2 numbers that agree.',
           [pair(81, 79), table('what the model leans on', ['column', 'share of the decision'], [['km', '34%'], ['weather at pickup', '29%'], ['depot', '22%']], { rowTones: ['good', null, null] })]) },
       { id: 'weights', label: 'Weight late parcels more, since only 8 in 100 are late',
-        consequence: 'The model leans even harder on hours in transit. Holdout: 99. Live: 57.',
+        consequence: 'The model leans even harder on hours in transit. Test set: 99. Live: 57.',
         motion: { kind: 'weight', rows: [0, 3], still: ['hours in transit', 'delivery scan'], term: 'class weights', note: 'Late parcels now count more in training, but the 2 leaked columns are still there, so the model reads the answer off them even harder.' },
         sim: only([pair(99, 57)]) },
     ],
@@ -67,40 +67,40 @@ const leakage: Idea = {
     ] },
     correct: 'drop-leak',
     runnerUp: 'time-split',
-    why: 'Hours in transit exists only after delivery, so the model read the answer off it: data leakage. A time split makes the test fairer but keeps the column, so the holdout score still lies. Use only what is known when the prediction is made, and the holdout and live numbers agree.',
+    why: 'Hours in transit exists only after delivery, so the model read the answer off it: data leakage. A time split makes the test fairer but keeps the column, so the test set score still lies. Use only what is known when the prediction is made, and the test set and live numbers agree.',
   },
   incidents: [
-    { id: 'leakage-refund', from: 'quality', report: 'Market\'s returns model catches 99 of 100 returns on holdout orders, 62 live. Its top column is refund_issued.', plain: 'Mirae noticed that Market\'s returns model catches 99 of 100 returns on holdout orders, which were kept out of training, but only 62 in real use, so its score cannot be trusted before orders are packed. Its top column, refund_issued, says whether finance has already refunded the order.',
+    { id: 'leakage-refund', from: 'quality', report: 'Market\'s returns model catches 99 of 100 returns on the test set, 62 live. Its top column is refund_issued.', plain: 'Mirae noticed that Market\'s returns model catches 99 of 100 returns on the test set, which were kept out of training, but only 62 in real use, so its score cannot be trusted before orders are packed. Its top column, refund_issued, says whether finance has already refunded the order.',
       ask: 'What do you change?',
       nudge: 'Read the column notes and ask when each column gets its value, compared with when the order is packed.',
       before: only([table('returns training table', ['order', 'basket $', 'refund_issued', 'returned?'], [['O-77', 84, 'yes', 'yes'], ['O-78', 19, 'no', 'no']], { label: 3 }), text('column notes', [{ k: 'basket $', v: 'set at checkout' }, { k: 'refund_issued', v: 'set by finance at return check in' }]), pair(99, 62)]),
       options: [
-        { id: 'drop-leak', label: 'Drop refund_issued and retrain', consequence: 'Holdout 74, live 72. The model now learns from the basket, not from the refund.', sim: only([pair(74, 72)]) },
-        { id: 'keep', label: 'Split by date, so test orders come after training orders', consequence: 'The test orders are later, but each still carries refund_issued. Holdout 98, live 61: at checkout that column is always empty.', sim: only([pair(98, 61)]) },
+        { id: 'drop-leak', label: 'Drop refund_issued and retrain', consequence: 'Test set 74, live 72. The model now learns from the basket, not from the refund.', sim: only([pair(74, 72)]) },
+        { id: 'keep', label: 'Split by date, so test orders come after training orders', consequence: 'The test orders are later, but each still carries refund_issued. Test set 98, live 61: at checkout that column is always empty.', sim: only([pair(98, 61)]) },
         { id: 'weights', label: 'Weight returned orders more', consequence: 'Same leak, louder. Live: 60.', sim: only([pair(99, 60)]) },
       ],
-      correct: 'drop-leak', why: 'A column filled in after the outcome is a leak: excellent holdout scores, poor live ones. Drop what is not known at prediction time.' },
-    { id: 'leakage-patient', from: 'risk', report: 'Care\'s no show model catches 95 of 100 no shows on holdout visits and 79 live. A few rows of the split are shown here.', plain: 'Yara noticed that Care\'s no show model, which predicts which patients will miss an appointment, catches 95 of 100 on holdout visits but 79 live. A wrong list means the clinic cannot rely on it to decide whom to phone. The table shows how a few visits of patient C-14 were sorted into training and test.',
+      correct: 'drop-leak', why: 'A column filled in after the outcome is a leak: excellent test set scores, poor live ones. Drop what is not known at prediction time.' },
+    { id: 'leakage-patient', from: 'risk', report: 'Care\'s no show model catches 95 of 100 no shows on the test set and 79 live. A few rows of the split are shown here.', plain: 'Yara noticed that Care\'s no show model, which predicts which patients will miss an appointment, catches 95 of 100 on the test set but 79 live. A wrong list means the clinic cannot rely on it to decide whom to phone. The table shows how a few visits of patient C-14 were sorted into training and test.',
       ask: 'What do you change?',
       nudge: 'Look at which set each visit of patient C-14 landed in, and ask who the test is really made of.',
       before: only([table('random split', ['patient', 'visit', 'set'], [['C-14', 3, 'training'], ['C-14', 4, 'test'], ['C-14', 5, 'training']])]),
       options: [
         { id: 'group-split', label: 'Split by patient, so no patient is in both sets', consequence: 'The test holds only patients the model never met. 81 of 100 caught, and it holds live.', sim: only([table('split by patient', ['patient', 'visits', 'set'], [['C-14', 10, 'training'], ['C-90', 8, 'test']], { rowTones: [null, 'good'] })]) },
-        { id: 'drop-leak', label: 'Drop the patient id column from the training table', consequence: 'Age, address and clinic still single out each patient. Holdout 93, live 80.', sim: only([pair(93, 80)]) },
+        { id: 'drop-leak', label: 'Drop the patient id column from the training table', consequence: 'Age, address and clinic still single out each patient. Test set 93, live 80.', sim: only([pair(93, 80)]) },
         { id: 'weights', label: 'Weight the no shows more', consequence: 'The same patients sit on both sides. The test still flatters the model.', sim: only([pair(95, 79)]) },
       ],
       correct: 'group-split', why: 'The same patient on both sides of the split is the same data in 2 sets, which leaks. Put every row of one patient in one set only.' },
-    { id: 'leakage-future', from: 'ops', report: 'feature avg_spend_year built from all of 2025, then used to train on March 2025 sessions. Play: holdout 92, live 70.', plain: 'An on call alert shows a Play model that catches 92 of 100 on holdout sessions, kept out of training, and 70 live. A session is one sitting of play, and the feature avg_spend_year is an average of spend over the year, built from every month of 2025. The log lists how it was built and which sessions the model trains on.',
+    { id: 'leakage-future', from: 'ops', report: 'feature avg_spend_year built from all of 2025, then used to train on March 2025 sessions. Play: test set 92, live 70.', plain: 'An on call alert shows a Play model that catches 92 of 100 on the test set, kept out of training, and 70 live. A session is one sitting of play, and the feature avg_spend_year is an average of spend over the year, built from every month of 2025. The log lists how it was built and which sessions the model trains on.',
       ask: 'What do you change?',
       nudge: 'Compare the months the average covers with the month of the rows it is attached to.',
       before: only([text('feature log', [{ k: 'avg_spend_year', v: 'mean of Jan to Dec 2025' }, { k: 'training rows', v: 'sessions from March 2025' }])]),
       options: [
-        { id: 'past-only', label: 'Compute it from spend before each session', consequence: 'March rows see only January and February spend, as they would live. Holdout 78, live 77.', sim: only([pair(78, 77)]) },
+        { id: 'past-only', label: 'Compute it from spend before each session', consequence: 'March rows see only January and February spend, as they would live. Test set 78, live 77.', sim: only([pair(78, 77)]) },
         { id: 'keep', label: 'Nothing: the 2025 spend is known for every player', consequence: 'It is known now. In March, April to December had not happened. Live stays at 70.', sim: only([pair(92, 70)]) },
         { id: 'time-split', label: 'Split by date', consequence: 'The test is later, but every row still carries a year average that saw the future.', sim: only([pair(90, 70)]) },
       ],
       correct: 'past-only', why: 'An average over the whole year hands March rows money spent in December. A feature must use only what was known at the row\'s own moment.' },
-    { id: 'leakage-skew', from: 'quality', report: 'Freight\'s late model: holdout 84, live 71. Both the training job and the serving app compute a feature called depot_delay. Their values for one depot and day are shown here.', plain: 'Mirae noticed that Freight\'s late model scores 84 on holdout parcels but 71 live. It reads depot_delay, the average delay at a depot, and 2 programs make that number: the training job that prepares its learning data and the serving app that scores parcels live. The table shows what each one computed for depot North on 3 March, in hours.',
+    { id: 'leakage-skew', from: 'quality', report: 'Freight\'s late model: test set 84, live 71. Both the training job and the serving app compute a feature called depot_delay. Their values for one depot and day are shown here.', plain: 'Mirae noticed that Freight\'s late model scores 84 on the test set but 71 live. It reads depot_delay, the average delay at a depot, and 2 programs make that number: the training job that prepares its learning data and the serving app that scores parcels live. The table shows what each one computed for depot North on 3 March, in hours.',
       ask: 'What do you change?',
       nudge: 'Compare what the 2 programs computed for depot North on the same day, and ask which number the model learned from.',
       before: only([table('depot North, 3 March', ['path', 'depot_delay built from', 'avg delay, hours'], [['training', 'last 10 days of scans', 6.1], ['serving', 'last month of scans', 3.4]])]),
@@ -115,40 +115,40 @@ const leakage: Idea = {
       nudge: 'Check when promised_date gets its value compared with the 8 am pickup, instead of judging it by its name.',
       before: only([text('column notes', [{ k: 'promised_date', v: 'set at checkout, 2 days before pickup' }, { k: 'hours in transit', v: 'set at the delivery scan' }]), table('one parcel at the 8 am pickup', ['parcel', 'promised_date', 'hours in transit', 'late?'], [['P-2210', 'Thu', 'not yet', '?']], { label: 3, cellTones: { '0,2': 'idle' } })]),
       options: [
-        { id: 'drop-leak', label: 'Drop promised_date as a likely leak', consequence: 'The model loses the strongest honest column. Holdout 74, live 73.', sim: only([pair(74, 73, 'warn')]) },
-        { id: 'keep', label: 'Keep promised_date as a feature', consequence: 'Holdout 81, live 80. The column is filled in before the prediction, every time.', sim: only([pair(81, 80)]) },
+        { id: 'drop-leak', label: 'Drop promised_date as a likely leak', consequence: 'The model loses the strongest honest column. Test set 74, live 73.', sim: only([pair(74, 73, 'warn')]) },
+        { id: 'keep', label: 'Keep promised_date as a feature', consequence: 'Test set 81, live 80. The column is filled in before the prediction, every time.', sim: only([pair(81, 80)]) },
         { id: 'time-split', label: 'Keep promised_date and add a time split', consequence: 'Fine, and the split was not the question. The column itself is honest.', sim: only([pair(81, 80)]) },
       ],
       correct: 'keep', why: 'The test is timing, not the name. promised_date exists before the 8 am prediction, so it is a fair feature. Hours in transit does not, so it leaks.' },
-    { id: 'leakage-two', from: 'quality', report: 'Care\'s no show model predicts at booking time, so the clinic can call patients likely to miss. It catches 96 of 100 no shows on holdout visits and 64 live. Each patient has about 10 visits, and the visits were split at random. The column notes and a few split rows are shown here.', plain: 'Mirae noticed that Care\'s no show model, which scores each patient when they book so the clinic can call people likely to miss, catches 96 of 100 on holdout visits but 64 live. Each patient has about 10 visits, and a random split dropped each visit into training or test by chance. The notes describe each column, and the table shows how 3 visits of patient C-14 were sorted.',
+    { id: 'leakage-two', from: 'quality', report: 'Care\'s no show model predicts at booking time, so the clinic can call patients likely to miss. It catches 96 of 100 no shows on the test set and 64 live. Each patient has about 10 visits, and the visits were split at random. The column notes and a few split rows are shown here.', plain: 'Mirae noticed that Care\'s no show model, which scores each patient when they book so the clinic can call people likely to miss, catches 96 of 100 on the test set but 64 live. Each patient has about 10 visits, and a random split dropped each visit into training or test by chance. The notes describe each column, and the table shows how 3 visits of patient C-14 were sorted.',
       ask: 'Which 2 changes do you make?',
       nudge: 'Sort the columns by when they get their values, and look at where the visits of one patient end up in the split.',
       before: only([text('column notes', [{ k: 'clinic, hour, distance', v: 'set at booking' }, { k: 'checkin_minutes', v: 'set by reception when the patient arrives' }]),
         table('random split', ['patient', 'visit', 'set'], [['C-14', 3, 'training'], ['C-14', 4, 'test'], ['C-14', 5, 'training']]), pair(96, 64)]),
       options: [
-        { id: 'time-split', label: 'Split by date: older visits train, the latest month tests', consequence: 'The test is later, but the same patients sit on both sides and every row still carries checkin_minutes. Holdout 95, live 64.', sim: only([pair(95, 64)]) },
-        { id: 'drop-leak', label: 'Drop checkin_minutes and retrain', consequence: 'The model stops reading the arrival. Live rises to 79, but holdout says 88: the test still holds visits of patients it trained on, so it still flatters.', sim: only([pair(88, 79)]) },
-        { id: 'weights', label: 'Weight the no shows more in training', consequence: 'The same leak and the same patients on both sides, louder. Holdout 97, live 63.', sim: only([pair(97, 63)]) },
-        { id: 'group-split', label: 'Split by patient, so no patient is in both sets', consequence: 'The test now meets only strangers, yet each row still carries checkin_minutes. Holdout 94, live 65.', sim: only([pair(94, 65)]) },
+        { id: 'time-split', label: 'Split by date: older visits train, the latest month tests', consequence: 'The test is later, but the same patients sit on both sides and every row still carries checkin_minutes. Test set 95, live 64.', sim: only([pair(95, 64)]) },
+        { id: 'drop-leak', label: 'Drop checkin_minutes and retrain', consequence: 'The model stops reading the arrival. Live rises to 79, but the test set score says 88: the test still holds visits of patients it trained on, so it still flatters.', sim: only([pair(88, 79)]) },
+        { id: 'weights', label: 'Weight the no shows more in training', consequence: 'The same leak and the same patients on both sides, louder. Test set 97, live 63.', sim: only([pair(97, 63)]) },
+        { id: 'group-split', label: 'Split by patient, so no patient is in both sets', consequence: 'The test now meets only strangers, yet each row still carries checkin_minutes. Test set 94, live 65.', sim: only([pair(94, 65)]) },
       ],
-      correct: 'drop-leak', also: 'group-split', why: '2 leaks. A column filled in after the booking hands the model the answer: drop it. The same patient on both sides of a split lets the test recognize people: split by patient. Fix both and holdout says 80, live 79.' },
-    { id: 'leakage-exam-loans', exam: true, from: 'risk', report: 'Tycho Bank scores each loan application for default risk when the applicant submits the form, and the score must come back within 2 seconds. The model is a BigQuery ML boosted tree trained on 3 years of closed loans, 4 in 100 of which defaulted. On holdout loans it reaches ROC AUC 0.97; in its first live month, 0.71. Bank\'s model risk team also wants each score explained to the applicant. The training columns and their notes are shown here.', plain: 'Yara needs a default risk score, a chance that a borrower will fail to repay, that holds up on real applications, but ROC AUC, a score where 0.5 is guessing and 1 is perfect, fell from 0.97 on holdout loans to 0.71 live. In the notes, defaulted is the label: whether the borrower failed to repay.',
+      correct: 'drop-leak', also: 'group-split', why: '2 leaks. A column filled in after the booking hands the model the answer: drop it. The same patient on both sides of a split lets the test recognize people: split by patient. Fix both and the test set score says 80, live 79.' },
+    { id: 'leakage-exam-loans', exam: true, from: 'risk', report: 'Tycho Bank scores each loan application for default risk when the applicant submits the form, and the score must come back within 2 seconds. The model is a BigQuery ML boosted tree trained on 3 years of closed loans, 4 in 100 of which defaulted. On test set loans it reaches ROC AUC 0.97; in its first live month, 0.71. Bank\'s model risk team also wants each score explained to the applicant. The training columns and their notes are shown here.', plain: 'Yara needs a default risk score, a chance that a borrower will fail to repay, that holds up on real applications, but ROC AUC, a score where 0.5 is guessing and 1 is perfect, fell from 0.97 on the test set to 0.71 live. In the notes, defaulted is the label: whether the borrower failed to repay.',
       ask: 'What should you do?',
       nudge: 'Check when each column in the notes gets its value compared with the moment the applicant submits the form.',
       before: only([text('column notes, bank.loan_training', [{ k: 'income, loan_amount, term', v: 'from the application form' }, { k: 'bureau_score', v: 'pulled from the credit bureau at submission' }, { k: 'collections_flag', v: 'set by the collections team after a missed payment' }, { k: 'defaulted', v: 'the label' }]),
-        tiles(tile('Holdout ROC AUC', '0.97'), tile('Live ROC AUC, month one', '0.71', 'bad'), tile('Defaults', '4 in 100'))]),
+        tiles(tile('Test set ROC AUC', '0.97'), tile('Live ROC AUC, month one', '0.71', 'bad'), tile('Defaults', '4 in 100'))]),
       options: [
-        { id: 'time-split', label: 'Split by application date, so the test loans come after the training loans', consequence: 'A fairer test of the same columns. collections_flag is still in every training row and empty at submission: holdout 0.95, live 0.71. The live score the team needs does not move.', sim: only([tiles(tile('Holdout ROC AUC', '0.95', 'warn'), tile('Live ROC AUC', '0.71', 'bad'))]) },
-        { id: 'drop-leak', label: 'Retrain without collections_flag, on columns known at submission', consequence: 'Holdout falls to 0.79 and live reads 0.78. The model now leans on bureau score and loan size, which exist in the 2 seconds after submission, and ML.EXPLAIN_PREDICT still explains each score.', sim: only([tiles(tile('Holdout ROC AUC', '0.79', 'good'), tile('Live ROC AUC', '0.78', 'good'))]) },
-        { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS, since only 4 loans in 100 default', consequence: 'Each default counts more, and the model leans harder still on the 1 column that knew the outcome. Holdout 0.98, live 0.70: the gap the team must close stays.', sim: only([tiles(tile('Holdout ROC AUC', '0.98', 'warn'), tile('Live ROC AUC', '0.70', 'bad'))]) },
-        { id: 'automl', label: 'AutoML tabular classification on Agent Platform, optimizing AUC PR for the rare defaults', consequence: 'AutoML answers within 2 seconds and gives feature attributions for each score. It trains on the same columns, collections_flag included, so it finds the leak too: holdout 0.98, live 0.72.', sim: only([tiles(tile('Holdout ROC AUC', '0.98', 'warn'), tile('Live ROC AUC', '0.72', 'bad'))]) },
+        { id: 'time-split', label: 'Split by application date, so the test loans come after the training loans', consequence: 'A fairer test of the same columns. collections_flag is still in every training row and empty at submission: test set 0.95, live 0.71. The live score the team needs does not move.', sim: only([tiles(tile('Test set ROC AUC', '0.95', 'warn'), tile('Live ROC AUC', '0.71', 'bad'))]) },
+        { id: 'drop-leak', label: 'Retrain without collections_flag, on columns known at submission', consequence: 'The test set score falls to 0.79 and live reads 0.78. The model now leans on bureau score and loan size, which exist in the 2 seconds after submission, and ML.EXPLAIN_PREDICT still explains each score.', sim: only([tiles(tile('Test set ROC AUC', '0.79', 'good'), tile('Live ROC AUC', '0.78', 'good'))]) },
+        { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS, since only 4 loans in 100 default', consequence: 'Each default counts more, and the model leans harder still on the 1 column that knew the outcome. Test set 0.98, live 0.70: the gap the team must close stays.', sim: only([tiles(tile('Test set ROC AUC', '0.98', 'warn'), tile('Live ROC AUC', '0.70', 'bad'))]) },
+        { id: 'automl', label: 'AutoML tabular classification on Agent Platform, optimizing AUC PR for the rare defaults', consequence: 'AutoML answers within 2 seconds and gives feature attributions for each score. It trains on the same columns, collections_flag included, so it finds the leak too: test set 0.98, live 0.72.', sim: only([tiles(tile('Test set ROC AUC', '0.98', 'warn'), tile('Live ROC AUC', '0.72', 'bad'))]) },
       ],
-      correct: 'drop-leak', why: 'collections_flag is set after a missed payment, so it is empty at submission and full in training: a leak, which is why holdout and live disagree. Drop what is not known at prediction time. The 2 second limit and the explanations rule nothing out; class weights, a date split and a stronger AutoML model all leave the leak in place.' },
-    { id: 'leakage-exam-basket', exam: true, from: 'quality', report: 'Tycho Market predicts at checkout whether an order will be returned, so the checkout page can offer a size check. The checkout service computes the features in Java and must answer within 150 ms. Training reads the same features from a nightly BigQuery SQL job. Holdout recall is 0.74; in the first live month it is 0.52, and Mirae wants 0.70 live. Market takes about 40,000 orders a day. The checkout team can ship one change this quarter. Logged feature values for 2 orders are shown here.', plain: 'Mirae wants the checkout model to catch at least 70% of returns live, but its recall, the share of real returns it catches, is 0.52 live against 0.74 on holdout orders. basket_share_sale is a feature about how much of the basket is on sale, and the table shows the value that 2 programs, the training job and the checkout service, produced for the same orders.',
+      correct: 'drop-leak', why: 'collections_flag is set after a missed payment, so it is empty at submission and full in training: a leak, which is why test set and live disagree. Drop what is not known at prediction time. The 2 second limit and the explanations rule nothing out; class weights, a date split and a stronger AutoML model all leave the leak in place.' },
+    { id: 'leakage-exam-basket', exam: true, from: 'quality', report: 'Tycho Market predicts at checkout whether an order will be returned, so the checkout page can offer a size check. The checkout service computes the features in Java and must answer within 150 ms. Training reads the same features from a nightly BigQuery SQL job. Test set recall is 0.74; in the first live month it is 0.52, and Mirae wants 0.70 live. Market takes about 40,000 orders a day. The checkout team can ship one change this quarter. Logged feature values for 2 orders are shown here.', plain: 'Mirae wants the checkout model to catch at least 70% of returns live, but its recall, the share of real returns it catches, is 0.52 live against 0.74 on the test set. basket_share_sale is a feature about how much of the basket is on sale, and the table shows the value that 2 programs, the training job and the checkout service, produced for the same orders.',
       ask: 'What should you do?',
       nudge: 'Compare what the 2 programs produce for the same order in the table, and ask which version the model learned from.',
       before: only([table('basket_share_sale, same order, 2 paths', ['order', 'training SQL', 'checkout service'], [['O-5120', 0.40, 40], ['O-5121', 0.25, 25]], { cellTones: { '0,2': 'warn', '1,2': 'warn' } }),
-        tiles(tile('Holdout recall', '0.74'), tile('Live recall', '0.52', 'bad', '0.70'), tile('Checkout answer', '90 ms', 'good', '150 ms'))]),
+        tiles(tile('Test set recall', '0.74'), tile('Live recall', '0.52', 'bad', '0.70'), tile('Checkout answer', '90 ms', 'good', '150 ms'))]),
       options: [
         { id: 'retrain', label: 'Retrain on the last month of orders, which hold the newest sale patterns', consequence: 'A fresh model learns 0.40 as a share again, and checkout still sends 40. Live recall 0.53, under the 0.70 Mirae wants.', sim: only([tiles(tile('Live recall', '0.53', 'bad', '0.70'))]) },
         { id: 'same-def', label: 'Change the checkout service to compute the share as training does', consequence: 'The one change of the quarter: checkout now sends 0.40 for O-5120, as training saw. Live recall 0.72, and checkout still answers in 90 ms.', sim: only([table('basket_share_sale, same order, 2 paths', ['order', 'training SQL', 'checkout service'], [['O-5120', 0.40, 0.40]], { rowTones: ['good'] }), tiles(tile('Live recall', '0.72', 'good', '0.70'))]) },
@@ -171,7 +171,7 @@ const leakage: Idea = {
   },
   practice: {
     question: 'What are we deciding? Which columns the return warning model may learn from.',
-    scenario: 'Tycho Market, the online shop, wants a return warning [[when]]. The table holds [[refund]], [[price]] and [[rows]]. On holdout orders the model shows [[score]].',
+    scenario: 'Tycho Market, the online shop, wants a return warning [[when]]. The table holds [[refund]], [[price]] and [[rows]]. On test set orders the model shows [[score]].',
     phrases: [
       { id: 'when', text: 'the moment an order is placed', owner: 'job', why: 'The warning goes out at checkout, so the model may learn only from facts that exist at checkout.' },
       { id: 'refund', text: 'refund paid (for example $64, filled in only after the customer sends the order back)', owner: 'quality', why: 'A refund exists only once the order is returned, so it hands the model the answer. It must be left out.' },
@@ -198,48 +198,48 @@ const timeSplit: Idea = {
     story: { title: 'Delivered parcels, split at random, a few rows', label: 'late?',
       columns: ['parcel', 'date', 'depot', 'weather', 'late?'],
       rows: [['P-9921', 'Thu 15 Oct', 'Harbor (new)', 'clear', 'no'], ['P-4410', 'Tue 14 Mar', 'North', 'storm', 'yes'], ['P-9020', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'no'], ['P-4411', 'Tue 14 Mar', 'North', 'storm', 'yes'], ['P-9640', 'Tue 22 Sep', 'East', 'clear', 'no']] },
-    setup: 'The leak is gone. Holdout rows were picked at random from January to October, and the model went live in November; the tiles show how each did. Freight opened 2 depots in July, and its storms last for days. A validation set is a middle set used only to choose the model\'s settings, so the test set is opened once, at the end.',
-    ask: 'Is the holdout score a fair guess of the live one? How should the rows be split?',
+    setup: 'The test set was picked at random from January to October. The model went live in November and scored lower. Freight opened 2 depots in July, and storms last for days.',
+    ask: 'How should the rows be split, so the test set score predicts the live one?',
     nudge: 'Compare the 2 tiles, then look at the dates and depots in the table.',
     before: only([
-      table('random split, a few rows', ['parcel', 'date', 'depot', 'weather', 'set'], [['P-4410', 'Tue 14 Mar', 'North', 'storm', 'training'], ['P-4411', 'Tue 14 Mar', 'North', 'storm', 'holdout'], ['P-9020', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'training'], ['P-9021', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'holdout']], { plain: 'Each row is one parcel, with the day it traveled, its depot, the weather, and which set it went to: training, to teach the model, or holdout, to test it. Harbor (new) is a depot Freight opened in July.' }),
+      table('random split, a few rows', ['parcel', 'date', 'depot', 'weather', 'set'], [['P-4410', 'Tue 14 Mar', 'North', 'storm', 'training'], ['P-4411', 'Tue 14 Mar', 'North', 'storm', 'test set'], ['P-9020', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'training'], ['P-9021', 'Mon 3 Jul', 'Harbor (new)', 'clear', 'test set']], { plain: 'Each row is one parcel, with the day it traveled, its depot, the weather, and which set it went to: training, to teach the model, or test set, to test it. Harbor (new) is a depot Freight opened in July.' }),
       pair(84, 71)]),
     options: [
       { id: 'time-split', label: 'Split by date: January to August trains, September tunes, October tests',
         consequence: 'September is the validation set, used to choose settings. October is the test, opened once. October says 79. Live in November: 78.',
         motion: { kind: 'split', column: 'date', test: 1, term: 'time split', note: 'Sorted by date, the October parcel tests the model and every training row comes before it, the way November will meet it.' },
-        sim: only([table('split by date', ['months', 'set', 'used for'], [['Jan to Aug', 'training', 'learning'], ['Sep', 'validation set', 'choosing settings'], ['Oct', 'test', 'one final score']], { rowTones: [null, null, 'good'] }), pair(79, 78, undefined, 'October, holdout')]) },
+        sim: only([table('split by date', ['months', 'set', 'used for'], [['Jan to Aug', 'training', 'learning'], ['Sep', 'validation set', 'choosing settings'], ['Oct', 'test', 'one final score']], { rowTones: [null, null, 'good'] }), pair(79, 78, undefined, 'October, test set')]) },
       { id: 'weights', label: 'Weight late parcels more: only 8 in 100 are late',
         consequence: 'Caught rises to 88 on the random rows and 73 live. The gap between the 2 numbers stays.',
-        motion: { kind: 'weight', rows: [1, 3], still: ['date'], term: 'class weights', note: 'Late parcels now count more in training, but the rows are still split at random, so the same storm day on 14 March is still in both training and holdout.' },
+        motion: { kind: 'weight', rows: [1, 3], still: ['date'], term: 'class weights', note: 'Late parcels now count more in training, but the rows are still split at random, so the same storm day on 14 March is still in both training and test set.' },
         sim: only([pair(88, 73)]) },
-      { id: 'drop-leak', label: 'Drop the weather column too: storms make the holdout score look too good',
-        consequence: 'A real signal is gone and the random split still mixes the weeks. Holdout 76, live 64.',
+      { id: 'drop-leak', label: 'Drop the weather column too: storms make the test set score look too good',
+        consequence: 'A real signal is gone and the random split still mixes the weeks. Test set 76, live 64.',
         motion: { kind: 'drop', columns: ['weather'], term: 'feature removed', note: 'Weather is gone, a real signal for storm days, and the rows are still split at random across every month.' },
         sim: only([pair(76, 64)]) },
     ],
     correct: 'time-split',
     runnerUp: 'weights',
-    why: 'The gap is between holdout and live, so the test was not like the future. A time split trains on the past and tests on later weeks, the way the model will be used. Class weights help catch a rare outcome but cannot close a gap the split created.',
+    why: 'The gap is between test set and live, so the test was not like the future. A time split trains on the past and tests on later weeks, the way the model will be used. Class weights help catch a rare outcome but cannot close a gap the split created.',
   },
   incidents: [
-    { id: 'time-split-fraud', from: 'cost', report: 'Bank\'s fraud model is right 99.9% of the time. 1 swipe in 1,000 is fraud. On holdout rows, it caught 0 of 100 frauds. $400 each.', plain: 'Oskar noticed that Bank\'s fraud model is right 99.9% of the time, which sounds excellent, yet on holdout swipes it caught none of the 100 frauds. A swipe is one card payment, and each fraud that gets through costs Bank $400. The grid counts 100,000 holdout swipes by what was true and what the model said.',
+    { id: 'time-split-fraud', from: 'cost', report: 'Bank\'s fraud model is right 99.9% of the time. 1 swipe in 1,000 is fraud. On test set rows, it caught 0 of 100 frauds. $400 each.', plain: 'Oskar noticed that Bank\'s fraud model is right 99.9% of the time, which sounds excellent, yet on the test set it caught none of the 100 frauds. A swipe is one card payment, and each fraud that gets through costs Bank $400. The grid counts 100,000 test set swipes by what was true and what the model said.',
       ask: 'What do you change?',
       nudge: 'Work out what a model that always says genuine would score, and how many frauds it would catch.',
-      before: only([grid('100,000 holdout swipes', 'fraud', 'genuine', [0, 100, 0, 99900], ['bad', 'bad', undefined, undefined])]),
+      before: only([grid('100,000 test set swipes', 'fraud', 'genuine', [0, 100, 0, 99900], ['bad', 'bad', undefined, undefined])]),
       options: [
-        { id: 'weights', label: 'Weight the rare class up, or upsample it in training', consequence: 'Each fraud now counts like a thousand genuine swipes. Caught 81 of 100, at 1 false positive in 200.', sim: only([grid('100,000 holdout swipes', 'fraud', 'genuine', [81, 19, 500, 99400], ['good', undefined, undefined, undefined])]) },
+        { id: 'weights', label: 'Weight the rare class up, or upsample it in training', consequence: 'Each fraud now counts like a thousand genuine swipes. Caught 81 of 100, at 1 false positive in 200.', sim: only([grid('100,000 test set swipes', 'fraud', 'genuine', [81, 19, 500, 99400], ['good', undefined, undefined, undefined])]) },
         { id: 'more-rows', label: 'Add a second year of swipes to the training rows', consequence: 'Twice the rows, the same 1 in 1,000. Caught 2 of 100.', sim: only([bill('Frauds caught', '2 of 100', 'bad')]) },
         { id: 'time-split', label: 'Split by date: older swipes train, the newest month tests', consequence: 'An honest test of a model that still says genuine every time.', sim: only([bill('Frauds caught', '0 of 100', 'bad')]) },
       ],
-      correct: 'weights', why: 'With 1 in 1,000, saying never is 99.9% right. Class weights make each rare row count more; upsampling repeats rare rows in training. The holdout rows stay as they are.' },
-    { id: 'time-split-player', from: 'quality', report: 'Play\'s churn model catches 90 of 100 quitters on holdout rows, 74 live, on players who joined after training. A few rows of the split are shown here.', plain: 'Mirae noticed that Play\'s churn model, which predicts which players will quit, catches 90 of 100 quitters on holdout sessions but only 74 live, on players who joined after training. A session is one sitting of play. The table shows how sessions from one player, PL-7, were sorted into training and holdout.',
+      correct: 'weights', why: 'With 1 in 1,000, saying never is 99.9% right. Class weights make each rare row count more; upsampling repeats rare rows in training. The test set rows stay as they are.' },
+    { id: 'time-split-player', from: 'quality', report: 'Play\'s churn model catches 90 of 100 quitters on the test set, 74 live, on players who joined after training. A few rows of the split are shown here.', plain: 'Mirae noticed that Play\'s churn model, which predicts which players will quit, catches 90 of 100 quitters on the test set but only 74 live, on players who joined after training. A session is one sitting of play. The table shows how sessions from one player, PL-7, were sorted into training and test set.',
       ask: 'What do you change?',
       nudge: 'Look at which sessions of one player landed on each side of the split, and who the live players are.',
-      before: only([table('random split by session', ['player', 'session', 'set'], [['PL-7', 12, 'training'], ['PL-7', 13, 'holdout']])]),
+      before: only([table('random split by session', ['player', 'session', 'set'], [['PL-7', 12, 'training'], ['PL-7', 13, 'test set']])]),
       options: [
-        { id: 'group-split', label: 'Group by player: no player in both sets', consequence: 'The test meets only strangers, as live does. Holdout 77, live 76.', sim: only([pair(77, 76)]) },
-        { id: 'time-split', label: 'Split by date: older weeks train, later weeks test', consequence: 'Better, but the same players still sit on both sides of the date. Holdout 85.', sim: only([pair(85, 74)]) },
+        { id: 'group-split', label: 'Group by player: no player in both sets', consequence: 'The test meets only strangers, as live does. Test set 77, live 76.', sim: only([pair(77, 76)]) },
+        { id: 'time-split', label: 'Split by date: older weeks train, later weeks test', consequence: 'Better, but the same players still sit on both sides of the date. Test set 85.', sim: only([pair(85, 74)]) },
         { id: 'weights', label: 'Weight churned players more', consequence: 'The test still knows the players. Live 74.', sim: only([pair(90, 74)]) },
       ],
       correct: 'group-split', why: 'Rows from one player belong in one split only. Here the shift is between players, not between weeks, so the group decides the split.' },
@@ -536,7 +536,7 @@ const pii: Idea = {
         motion: { kind: 'transform', columns: ['driver name', 'driver phone', 'driver id'], to: [['removed', 'removed', 'TK-9f2a'], ['removed', 'removed', 'TK-41c7'], ['removed', 'removed', 'TK-9f2a'], ['removed', 'removed', 'TK-c03e']], term: 'tokenization', note: 'Names and phones are gone and each driver id is now a token, so both of D-2207\'s parcels still join to the same shifts as TK-9f2a.' },
         sim: sim([n('raw', 'Raw parcels', 'names, phones'), n('sdp', 'Sensitive Data Protection', 'drop, tokenize', 'good'), n('tr', 'Training table', 'no names', 'good'), n('sh', 'Shift records', 'joined on token', 'good')],
           [e('raw', 'sdp', 2), e('sdp', 'tr', 2, 'good'), e('sh', 'tr', 1, 'good', 'token')], undefined,
-          [table('training table, de-identified', ['parcel', 'driver token', 'km', 'late?'], [['P-1031', 'TK-9f2a', 42, 'yes'], ['P-1032', 'TK-41c7', 12, 'no']], { label: 3, cellTones: { '0,1': 'good', '1,1': 'good' } }), pair(81, 80, undefined, 'Holdout, de-identified')]) },
+          [table('training table, de-identified', ['parcel', 'driver token', 'km', 'late?'], [['P-1031', 'TK-9f2a', 42, 'yes'], ['P-1032', 'TK-41c7', 12, 'no']], { label: 3, cellTones: { '0,1': 'good', '1,1': 'good' } }), pair(81, 80, undefined, 'Test set, de-identified')]) },
       { id: 'cmek', label: 'Encrypt the table with keys Freight controls (CMEK)',
         consequence: 'The disk is encrypted with Freight\'s key. Everyone who may read the table still reads every driver\'s phone number.',
         sim: only([bill('Names readable by the team', '41,000', 'bad')]) },
@@ -943,7 +943,7 @@ const experiments: Idea = {
         { id: 'git', label: 'The commit history of the training code in Git', consequence: 'Every code change is there, with a name and a date. Which commit and which table snapshot built late-v3 is not.', sim: only([bill('Snapshot named', 'no', 'bad')]) },
       ],
       correct: 'metadata', why: 'ML Metadata records artifacts, executions and their links as a graph. A pipeline run writes all of it, so a model\'s lineage can be traced and audited.' },
-    { id: 'experiments-monthly', from: 'quality', report: 'The late model is retrained each month by hand: 9 steps. Twice someone skipped the split step. The steps have not changed since spring. Audit also wants each retrain\'s parameters and outputs on record.', plain: 'Mirae noticed that the late model is retrained each month by hand in 9 steps, and twice someone skipped the split step, the one that sets aside holdout rows. The table shows how many steps ran in each of the last 3 months, and audit also wants each retrain\'s parameters and outputs on record.',
+    { id: 'experiments-monthly', from: 'quality', report: 'The late model is retrained each month by hand: 9 steps. Twice someone skipped the split step. The steps have not changed since spring. Audit also wants each retrain\'s parameters and outputs on record.', plain: 'Mirae noticed that the late model is retrained each month by hand in 9 steps, and twice someone skipped the split step, the one that sets aside test set rows. The table shows how many steps ran in each of the last 3 months, and audit also wants each retrain\'s parameters and outputs on record.',
       ask: 'What do you change?',
       nudge: 'Look at the steps run each month, and ask what makes every step happen every time.',
       before: only([table('last 3 retrains', ['month', 'steps run'], [['Aug', 9], ['Sep', 8], ['Oct', 8]], { rowTones: [null, 'bad', 'bad'] })]),
@@ -978,7 +978,7 @@ const experiments: Idea = {
       nudge: 'Ask what kind of record holds an error value after every pass, run by run.',
       before: only([tiles(tile('Runs', '6'), tile('Points per run', '200'))]),
       options: [
-        { id: 'experiments', label: 'Experiments, with its managed TensorBoard', consequence: '6 curves on one chart. Run 4 is the one whose holdout error turns up after pass 60.', sim: only([table('runs, holdout error at pass 60 and 200', ['run', 'pass 60', 'pass 200'], [['run-2', 0.31, 0.29], ['run-4', 0.30, 0.38]], { rowTones: [null, 'warn'] })]) },
+        { id: 'experiments', label: 'Experiments, with its managed TensorBoard', consequence: '6 curves on one chart. Run 4 is the one whose test set error turns up after pass 60.', sim: only([table('runs, test set error at pass 60 and 200', ['run', 'pass 60', 'pass 200'], [['run-2', 0.31, 0.29], ['run-4', 0.30, 0.38]], { rowTones: [null, 'warn'] })]) },
         { id: 'metadata', label: 'ML Metadata, read from each run\'s artifacts', consequence: 'It holds each run\'s inputs and outputs as a graph: lineage, with no chart of error by pass.', sim: only([bill('Curves', 'none', 'warn')]) },
         { id: 'pandas', label: 'A matplotlib cell in the team notebook', consequence: 'One chart today, from 6 files copied by hand. Run 7 means redrawing it, and the chart lives with no run.', sim: only([bill('Curves kept with runs', '0 of 6', 'warn')]) },
       ],
@@ -1079,8 +1079,8 @@ const launch: LaunchSpec = {
       : { ok: true, why: 'Features are built each night, and every parcel gets a warning at 8 am.' };
     let quality: Mark;
     let lane = 'real';
-    if (p.data === 'all') { quality = { ok: false, why: 'Holdout 99, live 58. Hours in transit is filled in after delivery; the model read the answer.' }; lane = 'flattered'; }
-    else if (p.split === 'random') { quality = { ok: false, why: 'Holdout 86 on rows picked at random; on the weeks after training, 71.' }; lane = 'flattered'; }
+    if (p.data === 'all') { quality = { ok: false, why: 'Test set 99, live 58. Hours in transit is filled in after delivery; the model read the answer.' }; lane = 'flattered'; }
+    else if (p.split === 'random') { quality = { ok: false, why: 'Test set 86 on rows picked at random; on the weeks after training, 71.' }; lane = 'flattered'; }
     else if (p.split === 'time') { quality = { ok: false, why: 'Caught 62 of 100 on October. With 8 late in 100, the model learned to say on time.' }; lane = 'rare'; }
     else quality = { ok: true, why: `Caught ${caughtOf(p)} of 100 late parcels on October, weeks the model never saw.` };
     if (crash) lane = 'crash';
@@ -1142,7 +1142,7 @@ const launch: LaunchSpec = {
     headline: ['I built a late parcel model', 'whose score held up live'],
     sub: ['2 million parcels a day,', 'no driver\'s name in the training data.'],
     parts: ['BigQuery SQL', 'Time split', 'Sensitive Data Protection'],
-    post: 'I built a late parcel model in a study game about machine learning: only columns known at pickup, split by date, no driver\'s name in the training data, and a holdout score that matched the live one.',
+    post: 'I built a late parcel model in a study game about machine learning: only columns known at pickup, split by date, no driver\'s name in the training data, and a test set score that matched the live one.',
   },
   cheapHint(p) {
     const tips: string[] = [];
@@ -1159,13 +1159,13 @@ const launch: LaunchSpec = {
 const peaks: Record<string, Level['peak']> = {
   'data-1': {
     by: 'quality', title: 'November, week 1',
-    text: 'The model reads only what dispatch knows at 8 am. Holdout 81, live 79. 2 numbers that agree.',
+    text: 'The model reads only what dispatch knows at 8 am. Test set 81, live 79. 2 numbers that agree.',
     sim: only([pair(81, 79), table('one parcel at the 8 am pickup', ['parcel', 'km', 'depot', 'weather', 'late?'], [['P-2210', 35, 'North', 'rain', 'late, 0.71']], { label: 4, cellTones: { '0,4': 'good' } })]),
   },
   'data-2': {
     by: 'quality', title: 'November, all of it',
     text: 'Trained on January to August, settings chosen on September, tested once on October: 79. November live: 78. The test looked like the future because it was the future.',
-    sim: only([pair(79, 78, undefined, 'October, holdout'), lateGrid(156, 230, '2,500 November parcels, 200 of them late')]),
+    sim: only([pair(79, 78, undefined, 'October, test set'), lateGrid(156, 230, '2,500 November parcels, 200 of them late')]),
   },
   'data-3': {
     by: 'ops', title: '2:04 am',
@@ -1190,13 +1190,13 @@ const peaks: Record<string, Level['peak']> = {
 };
 
 const levels: Level[] = [
-  { id: 'data-1', title: '99%', hook: '99 of 100 late parcels caught on holdout rows. Live, 58. Which of those 2 numbers did the notebook earn?', hookBy: 'quality', brief: 'Last time the returns model went live at Tycho Market; now it is week 3 at Tycho Freight, the delivery service, whose analysts built a model that caught 99 of every 100 late parcels in its test. Today you find out whether that number can be believed.', symptom: 'A notebook that scores 99 and fails live', idea: leakage, peak: peaks['data-1'], reflect: 'Why did using only what dispatch knows at 8 am make the holdout and live scores agree? One line, in your own words.', proof: 'With only what dispatch knows at 8 am, the model caught 81 in 100 late parcels on holdout rows, and 79 in 100 in its first live week.',
-    after: { by: 'quality', text: 'The late model reads only what dispatch knows at 8 am. Holdout 81, live 79. I would still like a test on weeks it never saw.' } },
-  { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave the answer away out of the late parcel model, and its test and live scores finally agreed: 81 and 79. Today Mirae, the research scientist, asks whether a test picked at random from January to October is fair to next month\'s parcels.', symptom: 'Holdout 84, live 71', idea: timeSplit, peak: peaks['data-2'], skip: ['incident'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
+  { id: 'data-1', title: '99%', hook: '99 of 100 late parcels caught on the test set. Live, 58. Which of those 2 numbers did the notebook earn?', hookBy: 'quality', brief: 'Last time the returns model went live at Tycho Market; now it is week 3 at Tycho Freight, the delivery service, whose analysts built a model that caught 99 of every 100 late parcels in its test. Today you find out whether that number can be believed.', symptom: 'A notebook that scores 99 and fails live', idea: leakage, peak: peaks['data-1'], reflect: 'Why did using only what dispatch knows at 8 am make the test set and live scores agree? One line, in your own words.', proof: 'With only what dispatch knows at 8 am, the model caught 81 in 100 late parcels on the test set, and 79 in 100 in its first live week.',
+    after: { by: 'quality', text: 'The late model reads only what dispatch knows at 8 am. Test set 81, live 79. I would still like a test on weeks it never saw.' } },
+  { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave the answer away out of the late parcel model, and its test and live scores finally agreed: 81 and 79. Today Mirae, the research scientist, asks whether a test picked at random from January to October is fair to next month\'s parcels.', symptom: 'Test set 84, live 71', idea: timeSplit, peak: peaks['data-2'], skip: ['incident'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
     after: { by: 'quality', text: 'October said 79 and November said 78. I would like December before I sign, and I will sign.' } },
   { id: 'data-3', title: '6 terabytes', hook: 'MemoryError at row 41,000,000 of 9,800,000,000. Kernel restarted. Source: freight.scan_log, 6 TB.', hookBy: 'ops', brief: 'Last time the late parcel test came out honest: 79 on October, and 78 live in November. Today the model needs fresh inputs every night from Tycho Freight\'s 6 TB scan log, the record of every parcel scan, which crashes the analysts\' notebook, and you decide where those inputs get built.', hookPlain: 'The analysts\' notebook tried to load Freight\'s scan log, the record of every parcel scan, and stopped after 41 million of its 9.8 billion rows. MemoryError means the machine ran out of working memory, and "kernel restarted" means the program that runs the notebook shut down and started over. Without that log the model has no fresh inputs for tomorrow\'s warnings, and freight.scan_log is the name of the table, 6 TB in size. The notebook holds tables in memory with pandas, a Python tool that is quick on a sample but stuck when the data outgrows the machine.', symptom: 'A notebook that dies at row 41 million', idea: prepTool, peak: peaks['data-3'], reflect: 'Why was SQL in BigQuery the right place to build these features? One line, in your own words.', proof: 'The nightly SQL read 6.1 TB of scans in 4 minutes and wrote 2,000,000 rows, and the notebook that died at row 41 million now reads 300 MB without restarting.',
     after: { by: 'speed', text: 'Features are ready at 2:04 every night. I told dispatch the 8 am warnings start Monday.' } },
-  { id: 'data-4', title: 'Names in the table', hook: 'The training table has every driver\'s name and phone. Who will open it, and does the model need to know who drove?', hookBy: 'risk', brief: 'Last time the nightly features were set to be ready by 2:04 each morning, so the 8 am warnings start Monday. Today Yara, the model risk lead, looks at the people inside the training table: Tycho Freight\'s drivers are in it, and people from inside and outside Tycho are about to work in it.', symptom: 'Driver names in the training data', idea: pii, peak: peaks['data-4'], reflect: 'Why did removing names and tokenizing driver id fit better than hiding the columns from some readers? One line, in your own words.', proof: 'With names and phones gone and driver id tokenized, the model still caught 81 in 100 late parcels on holdout rows, and 80 live.',
+  { id: 'data-4', title: 'Names in the table', hook: 'The training table has every driver\'s name and phone. Who will open it, and does the model need to know who drove?', hookBy: 'risk', brief: 'Last time the nightly features were set to be ready by 2:04 each morning, so the 8 am warnings start Monday. Today Yara, the model risk lead, looks at the people inside the training table: Tycho Freight\'s drivers are in it, and people from inside and outside Tycho are about to work in it.', symptom: 'Driver names in the training data', idea: pii, peak: peaks['data-4'], reflect: 'Why did removing names and tokenizing driver id fit better than hiding the columns from some readers? One line, in your own words.', proof: 'With names and phones gone and driver id tokenized, the model still caught 81 in 100 late parcels on the test set, and 80 live.',
     after: { by: 'risk', text: 'The training table holds tokens, not drivers. Who can find a driver from it now? Nobody, not even us.' } },
   { id: 'data-5', title: '1 login, 5 people', hook: 'One notebook machine, $5 an hour, ran 62 hours over the weekend. Nobody touched it after Friday at 6.', hookBy: 'cost', hookPlain: 'A notebook machine is a rented computer that runs the team\'s notebooks and bills for every hour it is on. Workbench is the kind you control yourself: its image, GPUs, network settings and the account it runs as. Idle shutdown is a setting that stops a machine on its own after a set time with nothing running.', brief: 'Last time the drivers\' names and phones came out of the training table. Today it is the team\'s own setup: 5 people share one notebook machine with one login, it ran all weekend while nobody used it, and you decide where they work from Monday.', symptom: 'A shared login and a weekend bill', idea: notebook, peak: peaks['data-5'], skip: ['clue'], reflect: 'Why did Colab Enterprise fit this team better than one Workbench instance each? One line, in your own words.', proof: 'The first weekend after the move, the notebook bill was $0 and every run carried a name.',
     after: { by: 'cost', text: 'Notebooks cost $0 at the weekend now. 5 people, one line on the bill, $140 a month.' } },

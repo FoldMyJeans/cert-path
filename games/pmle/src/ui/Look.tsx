@@ -102,14 +102,14 @@ export function LookTap({ l, pool }: { l: Look; pool: Look[] }) {
         <span className="chip" style={{ height: 22, padding: '0 8px', fontSize: 12, background: 'var(--blue-surface)', borderColor: 'var(--blue-surface)', color: 'var(--blue-deep)' }}>new</span>
         <LookIcon icon={l.icon} size={22} /><b style={{ fontSize: 15, color: 'var(--ink)' }}>{l.name}</b>
       </div>
-      <span className="small" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><LookIcon icon={l.gives.icon} size={18} /><span>Takes {l.gives.text.charAt(0).toLowerCase() + l.gives.text.slice(1)}.{!tap && ' What does it give back?'}</span></span>
+      <span className="small" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><LookIcon icon={l.gives.icon} size={18} /><span>Takes {l.gives.text.charAt(0).toLowerCase() + l.gives.text.slice(1)}.{!tap && ' What comes out?'}</span></span>
       {!tap ? (
         <div className="row" role="group" aria-label={`What ${l.name} gives back`} style={{ gap: 6, flexWrap: 'wrap' }}>
           {choices.map(c => <button key={c} type="button" className="btn btn-quiet" style={{ minHeight: 36, padding: '4px 12px', fontSize: 14, lineHeight: '18px', textAlign: 'left' }} onClick={() => setTap(c)}>{c}</button>)}
         </div>
       ) : (
         <>
-          <span className="small" style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--ink)' }}><LookIcon icon={l.gets.icon} size={18} /><span><b>{right ? 'Right: it gives back ' : 'It gives back '}{l.gets.text.charAt(0).toLowerCase() + l.gets.text.slice(1)}.</b></span></span>
+          <span className="small" style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--ink)' }}><LookIcon icon={l.gets.icon} size={18} /><span><b>{right ? 'Right, out comes ' : 'Out comes '}{l.gets.text.charAt(0).toLowerCase() + l.gets.text.slice(1)}.</b></span></span>
           <p className="small" role="status" style={{ margin: 0 }}><b>Like </b><Gloss text={l.like} />{l.link && <> <a className="look-link" href={l.link.url} target="_blank" rel="noopener noreferrer">{l.link.label}</a></>}</p>
         </>
       )}

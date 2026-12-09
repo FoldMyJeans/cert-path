@@ -44,8 +44,8 @@ export const reflectOptions: Record<string, Opts> = {
   // Unit 2
   'data-1': o(
     'A column filled in after delivery handed the model the answer. With only what is known at 8 am, the test sees what the live model sees.',
-    ['Dropping columns made the model simpler, so it stopped memorizing the training rows and did as well live as it had on the holdout rows.', 'The problem was not too many columns. One column held the answer, and the live model never gets it at 8 am.'],
-    ['The holdout rows had been picked at random. Testing on later days instead made the 2 scores agree.', 'A date split makes the test fairer but keeps the column with the answer in it, so the score still lies.'],
+    ['Dropping columns made the model simpler, so it stopped memorizing the training rows and did as well live as it had on the test set.', 'The problem was not too many columns. One column held the answer, and the live model never gets it at 8 am.'],
+    ['The test set rows had been picked at random. Testing on later days instead made the 2 scores agree.', 'A date split makes the test fairer but keeps the column with the answer in it, so the score still lies.'],
   ),
   'data-2': o(
     'The model will be used on next month, so the test must use months after the training months, the way it runs live.',
@@ -130,7 +130,7 @@ export const reflectOptions: Record<string, Opts> = {
     ['Moving the alias copies v2\'s files back over v3 in one step, instead of a slow upload of the whole model.', 'An alias stores no files. It only points, so moving it copies nothing.'],
   ),
   'serve-4': o(
-    'v4 had already won on holdout rows; only the live risk was left. A canary shows it to 5% of swipes, not half.',
+    'v4 had already won on the test set; only the live risk was left. A canary shows it to 5% of swipes, not half.',
     ['A 50/50 test cannot run on 1 endpoint, and a second endpoint would have doubled the serving bill for 2 weeks.', 'It can. It was the wrong tool because there was nothing left to compare, only a risk to limit.'],
     ['A canary never sends real swipes to the new version, so no customer is at risk while v4 is checked.', 'That is a shadow. A canary sends real swipes to v4, just a small share first.'],
   ),
@@ -163,7 +163,7 @@ export const reflectOptions: Record<string, Opts> = {
   'pipeline-3': o(
     'Nobody watches it, and 2 things can go wrong: bad rows, stopped before training, and a worse model from clean data, stopped before deploy.',
     ['The gate alone is enough, since a model trained on bad rows always scores worse than the one live, so the gate catches bad rows too.', 'Not always, and it would not say what broke. The data check stops bad rows first and names the column.'],
-    ['The data check alone is enough, since clean data always trains a model at least as good as the last.', 'Clean data can still make a worse model. The gate compares it with the champion on the same holdout rows.'],
+    ['The data check alone is enough, since clean data always trains a model at least as good as the last.', 'Clean data can still make a worse model. The gate compares it with the champion on the same test set rows.'],
   ),
   'pipeline-4': o(
     'The count comes from other orders. A table gives both paths one stored number, fast; a function rebuilt 90 days of history per request.',

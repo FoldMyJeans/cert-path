@@ -21,7 +21,7 @@ export const looksPipeline: Record<string, Look[]> = {
   'pipeline-3': [
     { name: 'Data validation', icon: 'shield', gives: { icon: 'table', text: 'New rows, and the training data\'s columns, ranges and missing values' }, gets: { icon: 'check', text: 'The run goes on, or stops with the column that broke' },
       like: 'checking the ingredients before cooking.' },
-    { name: 'Evaluation gate', icon: 'check', gives: { icon: 'brain', text: 'A new model and the live one, scored on the same holdout rows' }, gets: { icon: 'arrows', text: 'Deploy only if the new one wins' },
+    { name: 'Evaluation gate', icon: 'check', gives: { icon: 'brain', text: 'A new model and the live one, scored on the same test set rows' }, gets: { icon: 'arrows', text: 'Deploy only if the new one wins' },
       like: 'tasting the new dish against the old one before it goes on the menu.' },
     { name: 'Drift alert', icon: 'bell', gives: { icon: 'chart', text: 'Live inputs to a deployed model, week by week' }, gets: { icon: 'mail', text: 'An alert when they move far from before' },
       like: 'a thermometer on the fridge that beeps when it warms up.' },

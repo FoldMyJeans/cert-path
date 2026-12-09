@@ -5,7 +5,7 @@ export const looksData: Record<string, Look[]> = {
   'data-1': [
     { name: 'Notebook', icon: 'doc', gives: { icon: 'code', text: 'Code and notes in cells, run one at a time' }, gets: { icon: 'chart', text: 'Tables, charts and a trained model, cell by cell' },
       like: 'a lab notebook that runs: the notes, the code and the results on one page.' },
-    { name: 'Holdout score', icon: 'check', gives: { icon: 'table', text: 'Past rows set aside before training' }, gets: { icon: 'number', text: 'A score before anyone relies on the model' },
+    { name: 'Test set score', icon: 'check', gives: { icon: 'table', text: 'Past rows set aside before training' }, gets: { icon: 'number', text: 'A score before anyone relies on the model' },
       like: 'a driving test on a closed course.' },
     { name: 'Live score', icon: 'gauge', gives: { icon: 'truck', text: 'The real parcels of the first live week' }, gets: { icon: 'number', text: 'The score that counts' },
       like: 'the same driver on real streets, in real traffic.' },
@@ -19,7 +19,7 @@ export const looksData: Record<string, Look[]> = {
       like: 'a quiz drawn at random from the whole textbook.' },
     { name: 'Split by date', icon: 'clock', gives: { icon: 'table', text: 'All the rows, in date order' }, gets: { icon: 'list', text: 'Train on the oldest months, test on the newest' },
       like: 'a quiz drawn only from the last chapters of the textbook.' },
-    { name: 'Validation rows', icon: 'dial', gives: { icon: 'table', text: 'A middle slice of rows, apart from the test' }, gets: { icon: 'check', text: 'The settings to keep, chosen without opening the test' },
+    { name: 'Validation set', icon: 'dial', gives: { icon: 'table', text: 'A few months of rows kept out of training, but not the test set' }, gets: { icon: 'check', text: 'A score to compare settings on, so the test set stays unseen until the end' },
       like: 'a practice exam you may take many times before the one real exam.' },
     { name: 'Class weights', icon: 'coin', gives: { icon: 'table', text: 'Training rows, with the rare ones marked as worth more' }, gets: { icon: 'brain', text: 'A model that leans toward the rare cases' },
       like: 'telling a student the rare questions on the test are worth 10 points each.' },
