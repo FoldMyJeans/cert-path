@@ -263,14 +263,15 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
                   <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
                   <TidyButton text={said} setText={setSaid} />
                 </div>
-                <button type="submit" className="btn btn-primary btn-wide">Check it</button>
+                <button type="submit" className="btn btn-primary btn-wide">{said.trim() ? 'Check it' : 'Check it without typing'}</button>
               </form>
             ) : (
               <>
-                {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
+                {/* The question stays on screen after the check, so an empty answer never loses it. */}
+                <div className="panel panel-plain"><b>The question</b>{reflect}{said.trim() && <span style={{ display: 'block', marginTop: 6 }}><strong>You said:</strong> {said.trim()}</span>}</div>
                 <div className="stack" style={{ gap: 6 }} ref={pickRef}>
                   <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Which of these is closest to what you meant?' : 'Which of these is closest to what you said to yourself?'}</span>
-                  <span className="small" id="match-note">One line is this level's idea. {level.idea.foils?.length ? `The other ${ideaChoices.length - 1} are tempting ways to get the same decision wrong, so read each one to the end.` : `${ideaChoices.length > 2 ? `The other ${ideaChoices.length - 1} are ideas from ${foilsFromLater ? 'other' : 'earlier'} levels` : `The other is the idea from ${foilsFromLater ? 'another' : 'an earlier'} level`}, there on purpose, so you choose by meaning.`}</span>
+                  <span className="small" id="match-note">{level.idea.foils?.length ? readNote(level.id) : `One line is this level's idea. ${ideaChoices.length > 2 ? `The other ${ideaChoices.length - 1} are ideas from ${foilsFromLater ? 'other' : 'earlier'} levels` : `The other is the idea from ${foilsFromLater ? 'another' : 'an earlier'} level`}, there on purpose, so you choose by meaning.`}</span>
                   <div className="stack" role="group" aria-labelledby="match-q" aria-describedby="match-note" style={{ gap: 8 }}>
                     {ideaChoices.map((c, k) => {
                       const right = c.right;
@@ -311,4 +312,18 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
       )}
     </div>
   );
+}
+
+// The match step's one line of advice, varied by level so it does not read the same every time.
+const READ_NOTES = [
+  'Read carefully before you pick.',
+  'They differ by a few words. Read each one to the end.',
+  'The wrong ones sound right too. Read slowly.',
+  'Only one says it right. Read all of them first.',
+  'Check every line to the end before you choose.',
+];
+function readNote(id: string): string {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return READ_NOTES[h % READ_NOTES.length];
 }

@@ -7,6 +7,7 @@ import { progressScore } from '../engine/progress';
 import { MotionProvider } from './motion';
 import { Logo } from './Cast';
 import { Tutorial } from './Tutorial';
+import { CoachLayer } from './AskCoach';
 import { Account, CloudSettings } from './Account';
 import { CoachSettings } from './Coach';
 import { cloud, whenCloudApplies } from './cloudSave';
@@ -229,6 +230,7 @@ export function App() {
         {bounced && route === 'path' && <p className="toastnote" role="status">{bounced}</p>}
         {screen}
       </main>
+      <CoachLayer />
       <footer className="foot">Progress is kept on this device, and in your account if you sign in. <a href="../privacy.html">Privacy</a></footer>
       {examOpen && <ExamDialog s={s} course={course} now={now} onSave={d => update(x => G.setExam(x, clock(), d))} onClose={() => setExamOpen(false)} />}
       {settings && <Settings s={s} onLoad={x => { setS(x); setKept(save(x)); cloud.replaceCloud(JSON.stringify(x)); go(x.onboarded ? 'path' : ''); setSettings(false); }} onMotion={m => update(x => G.setMotion(x, m))} onReset={() => { wipe(); const f = G.fresh(); cloud.replaceCloud(JSON.stringify(f)); setS(f); go(''); setSettings(false); }} onClose={() => setSettings(false)} />}

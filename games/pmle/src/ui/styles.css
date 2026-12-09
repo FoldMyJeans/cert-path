@@ -578,3 +578,19 @@ button.term[data-repeat] { all: unset; display: inline; color: inherit; font: in
 .tmap-name .small { color: var(--muted); }
 .tmap-card { animation: rise var(--t-base) var(--ease-out) both; }
 @media (max-width: 560px) { .tmap { aspect-ratio: 1 / 1.05; } .tmap-node { min-width: 0; padding: 8px; } .tmap-name { font-size: 14px; } }
+
+/* The coach: one panel docked at the side, so the game stays usable while the player talks to it. */
+.coach-panel { position: fixed; z-index: 40; top: 72px; right: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px;
+  padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 48px rgba(22, 24, 29, 0.18); overflow-y: auto;
+  animation: coach-in var(--t-base) var(--ease-out) both; }
+@keyframes coach-in { from { opacity: 0; transform: translateX(12px); } }
+.coach-log { gap: 12px; flex: 1 1 auto; min-height: 80px; overflow-y: auto; }
+.coach-quote { display: grid; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--blue-surface); border-radius: 8px; }
+.coach-quote q { font-style: italic; }
+.coach-quote .linkbtn { justify-self: start; }
+@media (min-width: 1000px) { body.coach-open main, body.coach-open .foot { margin-right: 432px; } }
+@media (max-width: 700px) { .coach-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 72vh; } }
+.coach-chip { position: fixed; z-index: 41; transform: translateX(-50%); height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--ink); color: #fff;
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(22, 24, 29, 0.25); animation: fade var(--t-quick) var(--ease-out) both; white-space: nowrap; }
+.coach-chip:hover { background: var(--blue-deep); }
+.coach-chip:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
