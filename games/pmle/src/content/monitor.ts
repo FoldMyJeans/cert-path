@@ -18,6 +18,9 @@ const skewDrift: Idea = {
   part: 'Model Monitoring on the refill model: skew and drift, alerts by email',
   attempt: {
     key: 'skew-drift',
+    story: { title: 'Refills the model scores, a few rows', label: 'missed?',
+      columns: ['refill', 'night', 'days_supply', 'channel', 'missed?'],
+      rows: [['R-4102', 'Oct 14', 30, 'pharmacy', 'no'], ['R-4377', 'Oct 21', 30, 'app', 'yes'], ['R-5208', 'Dec 9', 90, 'app', '?'], ['R-5214', 'Dec 9', 90, 'pharmacy', '?'], ['R-5230', 'Dec 9', 30, 'app', '?']] },
     setup: 'Week 12. Each night Care\'s refill model flags refills likely to be missed, so a pharmacist calls those patients first. Whether a refill was really missed is known 30 days later.',
     ask: 'What do you set up?',
     nudge: 'Look at when the real answers show up, and at what you could check this week instead.',
@@ -27,18 +30,21 @@ const skewDrift: Idea = {
     ], 'Refills scored nightly. Labels arrive 30 days later.'),
     options: [
       { id: 'monitor', label: 'Model Monitoring: skew and drift on every feature, alerts by email',
+        motion: { kind: 'skew', live: ['R-5241', 'Dec 10', 90, 'pharmacy', '?'], diff: ['days_supply'], term: 'skew and drift', note: 'The live refill is a 90 day supply where training rows were 30, so days_supply passes its threshold on day 3 and the email goes out.' },
         consequence: 'Day 3: days_supply passes its threshold. Skew 0.61 against the training data, drift 0.48 against last month. The email reaches Kepler 27 days before the first label.',
         sim: only([
           text('Model Monitoring alert, day 3', [{ k: 'feature', v: 'days_supply' }, { k: 'skew vs training data', v: '0.61, threshold 0.3', tone: 'bad' }, { k: 'drift vs last month', v: '0.48, threshold 0.3', tone: 'bad' }, { k: 'email', v: 'kepler on call', tone: 'good' }]),
           tiles(tile('Days until someone knows', '3', 'good'), tile('First labels', 'day 30', 'idle')),
         ]) },
       { id: 'labels', label: 'Join the 30 day labels to the predictions and track recall each week',
+        motion: { kind: 'transform', columns: ['missed?'], to: [['no'], ['yes'], ['yes'], ['yes'], ['no']], term: 'delayed labels', note: 'The answers fill in only on day 30, so for a month the 90 day refills were still being missed with nobody told.' },
         consequence: 'The first labels land on day 30. Recall has fallen from 0.78 to 0.41. For a month, 59 of every 100 missed refills got no call.',
         sim: only([
           curve('Recall, as the labels arrive', 'week', 'recall', [{ name: 'recall known', pts: [0.78, 0.78, 0.78, 0.78, 0.41], tone: 'bad' }], 'Recall reads 0.78 until week 5, when the late labels show 0.41.', { mark: { at: 4, label: 'first labels' }, target: { y: 0.75, label: 'bar 0.75' } }),
           tiles(tile('Days until someone knows', '30', 'bad'), tile('Recall at day 30', '0.41', 'bad', '0.75')),
         ]) },
       { id: 'retrain', label: 'Retrain every Sunday on the newest refills with answers',
+        motion: { kind: 'weight', rows: [0, 1], still: ['days_supply'], term: 'scheduled retraining', note: 'Only refills 30 or more days old have answers, so the retrain learns from these 30 day rows and still almost never sees a 90 day supply.' },
         consequence: 'Each Sunday it learns from refills 30 or more days old, from before the switch. It almost never sees a 90 day supply with an answer, and nobody hears that anything moved.',
         sim: only([tiles(tile('Days until someone knows', '30+', 'bad'), tile('90 day refills in training', '4 in 100', 'bad'), tile('Retrains run', '4', 'idle'))]) },
     ],
@@ -202,6 +208,9 @@ const conceptDrift: Idea = {
   part: 'Daily continuous evaluation on nurse labels, retraining when recall falls under 0.82',
   attempt: {
     key: 'concept-drift',
+    story: { title: 'Clinic messages and the category a nurse set', label: 'category',
+      columns: ['message', 'message_length', 'category'],
+      rows: [['Chest pain on stairs', 9, 'urgent'], ['Sick note for work', 12, 'routine'], ['Rash that is spreading', 14, 'routine'], ['Dizzy on the new dose', 11, 'routine']] },
     setup: 'Week 12. Care\'s triage model sorts clinic messages: urgent ones are read within an hour, the rest within a day, and a nurse sets each final category the same day. On December 1, the clinical leads widened what counts as urgent.',
     ask: 'What do you do?',
     nudge: 'Compare what the messages did with what the right answer did after December 1.',
@@ -214,9 +223,11 @@ const conceptDrift: Idea = {
     ]),
     options: [
       { id: 'monitor', label: 'Make every drift alert fire at 0.1 instead of 0.3',
+        motion: { kind: 'skew', live: ['Dizzy on the new dose', 11, 'urgent'], diff: ['category'], term: 'concept drift', note: 'The same message arrives in December, so the inputs match and drift stays at 0.04. Only its right answer moved, and an input monitor never reads answers.' },
         consequence: 'Still green: the largest drift is 0.04. The messages did not change; their right answer did. Recall stays at 0.71.',
         sim: only([tiles(tile('Largest drift', '0.04', 'good', '0.1'), tile('Urgent recall', '0.71', 'bad', '0.85'))]) },
       { id: 'retrain', label: 'Retrain on 3 weeks of messages labeled under the new rule',
+        motion: { kind: 'transform', columns: ['category'], to: [['urgent'], ['routine'], ['urgent'], ['urgent']], term: 'concept drift', note: 'Labeled under the December 1 rule, the dizziness and rash messages are now urgent, and the retrained model learns the wider meaning.' },
         consequence: 'The model learns the wider meaning of urgent. On the newest holdout week, recall is 0.87, and 32 more urgent messages a day reach the 1 hour queue.',
         sim: only([grid('A day after the retrain: 4,000 messages', 'urgent', 'routine', [174, 26, 70, 3730], ['good', 'bad', 'warn', 'good']), tiles(tile('Urgent recall', '0.87', 'good', '0.85'))]) },
       { id: 'labels', label: 'Keep the daily label check and collect another month of proof',
@@ -375,6 +386,9 @@ const bias: Idea = {
   part: 'Urgent recall per channel, language and age band, each with a floor of 0.85',
   attempt: {
     key: 'bias-a',
+    story: { title: 'Urgent messages, as the model read them', label: 'nurse said',
+      columns: ['channel', 'age band', 'message', 'nurse said', 'model said'],
+      rows: [['app', '30 to 49', 'Question on my new dose', 'urgent', 'urgent'], ['phone', '50 to 69', 'chest feels tight again', 'urgent', 'routine'], ['app', '50 to 69', 'Chest tight since Monday', 'urgent', 'urgent'], ['phone', '70 plus', 'um its the new dose', 'urgent', 'routine']] },
     setup: 'Week 12. Phone messages arrive as voicemails transcribed to text, but the model trained mostly on messages typed in the app. Yara will not sign until she knows who gets the worse answer.',
     ask: 'What do you do before she signs?',
     nudge: 'Look at the 2 messages in the table and what differs between them.',
@@ -387,9 +401,11 @@ const bias: Idea = {
     ]),
     options: [
       { id: 'dropcol', label: 'Remove channel, language and age band from the columns the model reads',
+        motion: { kind: 'drop', columns: ['channel', 'age band'], term: 'sensitive columns removed', note: 'Channel and age band are gone, but the transcripts still read without punctuation, so both phone messages still come out routine, and nobody can split recall by channel.' },
         consequence: 'The model no longer sees channel. Transcripts still have no punctuation and arrive at night, so phone recall stays at 0.61, and the report can no longer split by channel.',
         sim: only([grid('Phone messages, a month', 'urgent', 'routine', [439, 281, 350, 16930], ['warn', 'bad', 'idle', 'good']), tiles(tile('Phone recall', '0.61', 'bad', '0.85'), tile('Split by channel', 'not possible', 'bad'))]) },
       { id: 'slice', label: 'Split urgent recall by channel, language and age band, 0.85 floor each',
+        motion: { kind: 'transform', columns: ['model said'], to: [['urgent'], ['urgent'], ['urgent'], ['urgent']], term: 'sliced evaluation', note: 'Split by channel, phone recall read 0.60. Nurses labeled 1,800 voicemails, the model retrained, and both phone messages now come out urgent.' },
         consequence: 'Phone: 0.60. App: 0.91. Nurses label 1,800 transcribed voicemails, the model retrains, and phone rises to 0.86 with app unchanged.',
         sim: only([
           grid('Phone, a month, before', 'urgent', 'routine', [432, 288, 350, 16930], ['warn', 'bad', 'idle', 'good']),
@@ -397,6 +413,7 @@ const bias: Idea = {
           grid('Phone, a month, after the fix', 'urgent', 'routine', [619, 101, 410, 16870], ['good', 'warn', 'idle', 'good']),
         ]) },
       { id: 'monitor', label: 'Add channel to Model Monitoring\'s drift watch',
+        motion: { kind: 'skew', live: ['phone', '70 plus', 'my dose made me dizzy', 'urgent', 'routine'], diff: [], term: 'data drift', note: 'A phone message this week looks like the training ones, so drift on channel reads 0.01, and the model still says routine with nobody told.' },
         consequence: 'The phone share stays at 15 in 100, so drift on channel reads 0.01. Phone recall stays at 0.60, and the monitor never says so.',
         sim: only([tiles(tile('Drift on channel', '0.01', 'good', '0.3'), tile('Phone recall', '0.60, unseen', 'bad', '0.85'))]) },
     ],
