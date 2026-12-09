@@ -85,6 +85,8 @@ export interface GameState {
   /** Minutes spent in levels, by day, for the pace check. */
   minutes: Record<string, number>;
   events: GameEvent[];
+  /** Levels the player tested out of: both exam cases right, so the level counts as done without playing it. */
+  testedOut?: string[];
   /** Practice checks taken, newest last, at most 10 kept. Missing until one is taken, and on saves from before. */
   mocks?: MockResult[];
   /** The level being played, at its last step. Missing on saves from before, and once the level is finished. */
@@ -220,9 +222,23 @@ export function answerIncident(s: GameState, now: Date, ideaId: string, variantI
 
 export function finishLevel(s: GameState, now: Date, levelId: string, ideaId: string, attemptCorrect: boolean, clueRight: number, clueTotal: number, minutes: number,
   /** The player's own check: did their one line say what the idea says? "no" brings the idea back as soon as a weak clue does. */
-  selfCheck?: 'yes' | 'part' | 'no' | null): GameState {
+  selfCheck?: 'yes' | 'part' | 'no' | 'testout' | null): GameState {
   const day = localDay(now);
   const known = s.memories.some(m => m.ideaId === ideaId);
+  // A test out: both exam cases right. The level counts as done, the idea is learned as Good, so it still comes back for review.
+  if (selfCheck === 'testout') {
+    const done = { ...s, events: log(s, now, 'level.testout', { levelId, passed: true, minutes }) };
+    return {
+      ...done,
+      levelsDone: s.levelsDone.includes(levelId) ? s.levelsDone : [...s.levelsDone, levelId],
+      testedOut: [...new Set([...(s.testedOut ?? []), levelId])],
+      inLevel: s.inLevel?.levelId === levelId ? null : s.inLevel,
+      memories: known ? s.memories : [...s.memories, learn(ideaId, now, true)],
+      minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + minutes },
+      ...played(s, now),
+      events: log(done, now, 'level.done', { levelId, attemptCorrect: true, clueRight: 0, clueTotal: 0, minutes, testedOut: true }),
+    };
+  }
   return {
     ...s,
     levelsDone: s.levelsDone.includes(levelId) ? s.levelsDone : [...s.levelsDone, levelId],

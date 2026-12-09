@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMotion } from './motion';
 import { AskCoach } from './AskCoach';
 import { TeamCard } from './Cast';
+import { TestOut, testOutCases } from './TestOut';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
@@ -14,9 +15,9 @@ import { pageTitles } from '../content/pagetitles';
 import type { ClueSave, LevelProgress } from '../engine/game';
 import { MicButton, addSpoken } from './Mic';
 
-export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | null }
+export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | 'testout' | null }
 
-type Beat = 'hook' | 'incident' | 'attempt' | 'clue' | 'done';
+type Beat = 'hook' | 'testout' | 'incident' | 'attempt' | 'clue' | 'done';
 
 /** A readable name for a Google docs link, from its path: product, then topic. "bigquery/.../bigqueryml-syntax-create-glm" reads "BigQuery: create linear and logistic regression". */
 const PRODUCTS: Record<string, string> = {
@@ -109,7 +110,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   const step = useRef(onStep);
   step.current = onStep;
   useEffect(() => {
-    if (beat === 'hook') return;
+    if (beat === 'hook' || beat === 'testout') return;
     step.current?.({
       levelId: level.id, beat, incident: hasIncident, ms: Date.now() - t0.current,
       ...(attemptPick ? { attemptPick, attemptCorrect } : {}),
@@ -126,7 +127,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   const { hush } = useMotion();
   useEffect(() => { hush(); h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat, hush]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
-  const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
+  const labels: Record<Beat, string> = { hook: 'Brief', testout: 'Test out', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
   // Right when the taps hit at least 1 changed word and no word the near miss shares with the idea.
   const check = () => { if (match || !taps.length) return; setMatch(taps.some(k => changed.includes(k)) && taps.every(k => changed.includes(k)) ? 'yes' : 'no'); };
   const finish = () => { if (said.trim()) rememberSaid(level.idea.id, said.trim()); onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes, selfCheck: match }); };
@@ -170,12 +171,18 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
               <span className="small" style={{ display: 'block', marginTop: level.brief ? 8 : 0 }}>{plan(beats)}</span>
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
+            {testOutCases(level).length > 0 && <button type="button" className="btn btn-quiet btn-wide" onClick={() => setBeat('testout')}>I know this: test out</button>}
           </div>
           <div className="stage stack" style={{ gap: 8 }}>
             <span className="small" style={{ fontWeight: 700 }}>Where this sits at Tycho</span>
             <Cloud unit={unit} done={done} launched={false} focus={level.id} />
           </div>
         </div>
+      )}
+
+      {beat === 'testout' && (
+        <TestOut level={level} onMiss={() => setBeat(beats[1])}
+          onPass={() => onFinish({ attemptCorrect: true, clueRight: 0, clueTotal: 0, minutes: Math.max(1, Math.round((Date.now() - t0.current) / 60000)), selfCheck: 'testout' })} />
       )}
 
       {beat === 'incident' && incident && before && (

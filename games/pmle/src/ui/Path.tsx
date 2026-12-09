@@ -189,13 +189,14 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           <div className="path" role="list" aria-label={`Levels in ${unit.title}`}>
             {unit.levels.map((l, i) => {
               const done = s.levelsDone.includes(l.id);
+              const tested = done && !!s.testedOut?.includes(l.id);
               const isNow = nextLevel === l.id;
               const state = done ? 'done' : isNow ? 'now' : 'locked';
               return (
                 <div key={l.id} role="listitem" className="sway" style={{ '--sway': `${sway[i] ?? 0}px`, '--swayabs': `${Math.abs(sway[i] ?? 0)}px` } as React.CSSProperties}>
                   {i > 0 && <div className="connector" data-done={done || isNow} />}
                   <button type="button" ref={isNow ? cur : undefined} className="pnode" data-state={state} disabled={state === 'locked'}
-                    aria-label={`Level ${i + 1}, ${l.title}. ${done ? 'Done. Play again.' : isNow ? 'Next up.' : 'Opens after the level before.'}`}
+                    aria-label={`Level ${i + 1}, ${l.title}. ${done ? (tested ? 'Done, tested out. Play it if you like.' : 'Done. Play again.') : isNow ? 'Next up.' : 'Opens after the level before.'}`}
                     onClick={() => onOpen(`level/${l.id}`)}>
                     <span className="disc" aria-hidden="true">
                       {done ? <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
@@ -203,6 +204,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
                     </span>
                     <span className="lbl">{l.title}</span>
                     <span className="sub">{done ? l.idea.part : l.symptom}</span>
+                    {tested && <span className="tag">tested out</span>}
                   </button>
                 </div>
               );
