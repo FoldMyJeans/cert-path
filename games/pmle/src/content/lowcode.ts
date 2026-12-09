@@ -1287,7 +1287,7 @@ const peaks: Record<string, Level['peak']> = {
   },
   'lowcode-4': {
     by: 'job', title: 'Thursday morning',
-    text: '1,140 return photos sorted in an hour, 91 in 100 right on held back photos. Staff look only at the photos the model is unsure of.',
+    text: '1,140 return photos sorted in an hour, 91 in 100 right on photos it never saw in training. Staff look only at the photos the model is unsure of.',
     sim: only([table('Thursday, 9 to 10 am', ['reason', 'photos'], [['fine to resell', 612], ['stain', 248], ['torn seam', 174], ['unsure, to staff', 106]], { rowTones: [null, null, null, 'warn'] })]),
   },
   'lowcode-5': {
