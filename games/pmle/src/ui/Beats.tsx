@@ -1,8 +1,9 @@
 import { CoachWhy } from './Coach';
 import { hasPlay, PlayInput } from './play/Play';
-import { LookCard } from './Look';
+import { LookTap } from './Look';
+import { allLooks, names, newLooks, rawReportFirst } from './firstMeet';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
+import type { Attempt, Choice, Clue, IncidentVariant, Look, Owner, Sim } from '../engine/types';
 import { answerKey, isRight, rightIds } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { orderFor } from '../engine/launch';
@@ -19,7 +20,7 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [], two = false, soft = false }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [], two = false, soft = false, pictures }: {
   /** pick is one id, or for a pick two case the ids joined by +. correct likewise. */
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and missed: shown as wrong and not pickable again. */
@@ -28,6 +29,8 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
   two?: boolean;
   /** A first try, where a miss is expected: a pick that missed is marked as tried, never as wrong. */
   soft?: boolean;
+  /** Tools met here for the first time, under the option that names them, each as a "what comes out" tap. */
+  pictures?: { byOption: Record<string, Look[]>; pool: Look[] };
 }) {
   const picks = pick ? pick.split('+') : [];
   const rights = correct ? correct.split('+') : [];
@@ -59,8 +62,10 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
           else state = 'dim';
         }
         if (soft && state === 'wrong') state = 'tried';
+        const pics = !committed ? pictures?.byOption[o.id] ?? [] : [];
         return (
-          <button key={o.id} type="button" className="opt" aria-pressed={on} data-state={state} disabled={committed || out}
+          <div key={o.id} className="stack" style={{ gap: 6 }}>
+          <button type="button" className="opt" aria-pressed={on} data-state={state} disabled={committed || out}
             onClick={() => toggle(o.id)}>
             <span className="mark" aria-hidden="true" data-two={two || undefined}>
               {state === 'right' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 6" /></svg>
@@ -69,6 +74,8 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
             </span>
             <span>{o.label}{out && <span className="sr">{soft ? ' Already tried.' : ' Already run: missed.'}</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}{!out && state === 'tried' && <span className="sr"> Your pick, missed.</span>}</span>
           </button>
+          {pics.map(l => <div key={l.name} style={{ marginLeft: 16 }}><LookTap l={l} pool={pictures!.pool} /></div>)}
+          </div>
         );
       })}
       {!committed && terms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={terms.join(', ')} /></p>}
@@ -210,8 +217,8 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
           </span>
           <span className="small">{committed && after ? after : why}</span>
         </div>
-        {/* The plain telling holds everything the report says, and the numbers, so it replaces it rather than repeating it. */}
-        <Speech who={v.from} text={v.plain ?? v.report} narrate={!!v.plain} />
+        {/* Plain words first, then the exam words: units 1 and 2 lead with the plain telling, later units with the raw report. */}
+        <Report v={v} rawFirst={rawReportFirst(v.id)} missed={committed && !correct} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
         <Nudge key={v.id} text={v.nudge} hidden={committed} />
         {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick 2. {ids.length} of 2 picked{ids.length === 2 ? '. Unpick one to change' : ''}</span>}
@@ -237,14 +244,32 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
               </div>
             )}
             {two
-              ? <WhyNotTwo options={v.options} seen={[...ids, ...rightIds(v)]} />
-              : <WhyNot options={v.options} picked={pick!} correct={v.correct} />}
+              ? <WhyNotTwo options={v.options} seen={[...ids, ...rightIds(v)]} open={!correct} />
+              : <WhyNot options={v.options} picked={pick!} correct={v.correct} open={!correct} />}
             {!correct && <CoachWhy facts={[v.report, `${chosen!.label}: ${chosen!.consequence}`, ...rightAll.map(o => `${o.label}: ${o.consequence}`), v.why]} situation={`${v.report} ${v.ask}`} picked={pickedOpts.map(o => o.label).join(' and ')} right={fixLabel} />}
             <p className="small" style={{ margin: 0 }}>{correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The incident report and its plain telling. One leads and the other sits behind a tap. From unit 3 on the raw report,
+ * the exam's own wording, leads; a miss opens the plain telling by itself.
+ */
+function Report({ v, rawFirst, missed }: { v: IncidentVariant; rawFirst: boolean; missed: boolean }) {
+  const [flip, setFlip] = useState(false);
+  if (!v.plain) return <Speech who={v.from} text={v.report} />;
+  const other = rawFirst ? flip || missed : flip;
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      {rawFirst ? <Speech who={v.from} text={v.report} /> : <Speech who={v.from} text={v.plain} narrate />}
+      {other
+        ? (rawFirst ? <p className="narration" style={{ margin: 0 }}><Gloss text={v.plain} /></p> : <p className="small" style={{ margin: 0 }}><b>The original report: </b><Gloss text={v.report} /></p>)
+        : <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setFlip(true)}>{rawFirst ? 'Say it plainly' : 'See the original report'}</button>}
     </div>
   );
 }
@@ -258,13 +283,13 @@ function SimTabs<K extends string>({ tabs, at, set }: { tabs: [K, string][]; at:
   );
 }
 
-/** After an answer: what each option nobody picked would have done. Closed by default, so it costs nothing to skip. */
-function WhyNot({ options, picked, correct, also }: { options: Choice[]; picked: string; correct: string; also?: string | null }) {
+/** After an answer: what each option nobody picked would have done. Open by itself after a miss, closed after a hit. */
+function WhyNot({ options, picked, correct, also, open }: { options: Choice[]; picked: string; correct: string; also?: string | null; open?: boolean }) {
   // Options the player already ran (the first pick, a second pick) are not explained twice.
   const rest = options.filter(o => o.id !== picked && o.id !== correct && o.id !== also);
   if (!rest.length) return null;
   return (
-    <details className="whynot">
+    <details className="whynot" open={open}>
       <summary>Why not the {rest.length === 1 ? 'other one' : `other ${rest.length}`}?</summary>
       {rest.map(o => <p key={o.id}><strong>{o.label}.</strong> <Gloss text={o.consequence} /></p>)}
     </details>
@@ -272,11 +297,11 @@ function WhyNot({ options, picked, correct, also }: { options: Choice[]; picked:
 }
 
 /** The same, for a pick two case: every option neither picked nor right. */
-function WhyNotTwo({ options, seen }: { options: Choice[]; seen: string[] }) {
+function WhyNotTwo({ options, seen, open }: { options: Choice[]; seen: string[]; open?: boolean }) {
   const rest = options.filter(o => !seen.includes(o.id));
   if (!rest.length) return null;
   return (
-    <details className="whynot">
+    <details className="whynot" open={open}>
       <summary>Why not the {rest.length === 1 ? 'other one' : `other ${rest.length}`}?</summary>
       {rest.map(o => <p key={o.id}><strong>{o.label}.</strong> <Gloss text={o.consequence} /></p>)}
     </details>
@@ -333,24 +358,43 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
   const sim = ran && atStart ? a.before : now;
   const nowLabel = ran2 ? (correct2 ? 'Your second pick' : 'The best pick') : showRight ? 'The best pick' : correct ? 'After your pick' : 'Your pick';
   const stage = useRevealStage(`${ran}-${ran2}-${showRight}-${atStart}`, ran);
+  // Tools this level is the first to show, as taps: under the option that names each, or above the input.
+  const fresh = useMemo(() => newLooks(qkey), [qkey]);
+  const pictures = useMemo(() => {
+    const byOption: Record<string, Look[]> = {};
+    const loose: Look[] = [];
+    for (const l of fresh) {
+      const o = !hasPlay(a.play) ? a.options.find(x => names(x.label, l)) : undefined;
+      if (o) (byOption[o.id] ??= []).push(l); else loose.push(l);
+    }
+    const own = a.look ?? [];
+    const pool = own.length > 2 ? own : [...own, ...allLooks];
+    // Under the options only when every option gets one: a card under some options and not others would point at the answer.
+    if (a.options.some(o => !byOption[o.id])) return { byOption: {}, loose: fresh, pool };
+    return { byOption, loose, pool };
+  }, [fresh, a]);
   const coachWhy = chosen && <CoachWhy facts={[a.setup, `${chosen.label}: ${chosen.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen.label} right={right.label} />;
   return (
     <div className="play">
       <div className="stage" ref={stage}>
         {ran && <SimTabs at={atStart ? 'before' : 'now'} set={k => setAtStart(k === 'before')} tabs={[['before', 'Before'], ['now', nowLabel]]} />}
         <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${ran2}-${showRight}-${atStart}`} />
-        {a.look && <LookCard looks={a.look} open={!ran} />}
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}
         <p className="lead"><Gloss text={a.setup} /></p>
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
         <Nudge key={qkey} text={a.nudge} hidden={ran} />
+        {!ran && pictures.loose.length > 0 && (
+          <div className="stack" style={{ gap: 10 }}>
+            {pictures.loose.map(l => <LookTap key={l.name} l={l} pool={pictures.pool} />)}
+          </div>
+        )}
         {retry
           ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} soft />
           : hasPlay(a.play) && !ran
             ? <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} correct={a.correct} />
-            : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
+            : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft pictures={pictures} />}
         {!ran && (
           <>
             <span className="small">A guess is fine. Your first pick is the one that counts, and a miss only brings this idea back sooner.</span>
@@ -375,7 +419,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
             ) : retry && ran2 && correct2 ? (
               <>
                 <div className="panel panel-good"><b>That one works</b><Gloss text={chosen2!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
-                <WhyNot options={a.options} picked={pick!} correct={a.correct} />
+                <WhyNot options={a.options} picked={pick!} correct={a.correct} open />
                 {coachWhy}
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
@@ -388,7 +432,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
               <>
                 {ran2 && <div className="panel panel-info"><b>Here is what that does</b><Gloss text={chosen2!.consequence} /></div>}
                 <div className="panel panel-good"><b>The best pick: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
-                <WhyNot options={a.options} picked={pick!} correct={a.correct} also={ran2 ? pick2 : null} />
+                <WhyNot options={a.options} picked={pick!} correct={a.correct} also={ran2 ? pick2 : null} open />
                 {coachWhy}
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
@@ -403,6 +447,8 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
 // ---------- Find the clue ----------
 
 const owners: Owner[] = ['job', 'quality', 'speed', 'cost', 'risk'];
+/** The "whose concern" step after the sort. Off: the exam never asks whose concern a phrase is. The step stays for a launch that turns it on. */
+export const OWNER_STEP = false;
 const ownerName = (o: Owner) => (o === 'job' ? 'the ticket' : cast[o].name);
 
 /**
@@ -427,7 +473,8 @@ function clueHint(key: string): string {
 
 export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, practicing }: { clue: Clue; askOwners: boolean; saved?: ClueSave; onSave?: (c: ClueSave) => void; /** A fresh case of the same pattern, offered after the check. */ practice?: Clue; /** This is the practice case itself: no score, a different last button. */ practicing?: boolean; onDone: (right: number, total: number) => void }) {
   const { announce } = useMotion();
-  const [sorts, setSorts] = useState<ClueSave['sorts']>(saved?.sorts ?? {});
+  // Every phrase starts as background, so the player taps only the ones that change the choice.
+  const [sorts, setSorts] = useState<ClueSave['sorts']>(() => ({ ...Object.fromEntries(clue.phrases.map(p => [p.id, 'detail' as const])), ...saved?.sorts }));
   const [own, setOwn] = useState<ClueSave['owners']>(saved?.owners ?? {});
   const [step, setStep] = useState<ClueStep>(saved?.step ?? 'sort');
   const save = useRef(onSave);
@@ -437,8 +484,8 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
   const at = (id: string) => { const i = clue.scenario.indexOf(`[[${id}]]`); return i < 0 ? Infinity : i; };
   const inOrder = [...clue.phrases].sort((a, b) => at(a.id) - at(b.id));
   const deciders = inOrder.filter(decides);
-  const withOwners = askOwners && deciders.length > 0;
-  const sorted = clue.phrases.filter(p => sorts[p.id]).length;
+  const withOwners = OWNER_STEP && askOwners && deciders.length > 0;
+  const marked = clue.phrases.filter(p => sorts[p.id] === 'decides').length;
   const owned = deciders.filter(p => own[p.id]).length;
   const sc = clueScore(clue, { sorts, owners: own }, withOwners);
   const head = useRef<HTMLDivElement>(null);
@@ -510,24 +557,22 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
         {step === 'sort' && (
           <>
             {clue.question && <p className="lead" style={{ color: 'var(--ink)', margin: 0 }}><Gloss text={clue.question} /></p>}
-            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, margin: 0 }}>For each phrase: would it change what we build?</p>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, margin: 0 }}>Tap each phrase that would change what we build.</p>
             <p className="small" style={{ margin: 0 }}>{clueHint(clue.scenario)}</p>
-            <span className="small">No points are taken away. Check opens once every phrase has a place.</span>
-            <div className="sortgrid" role="group" aria-label="Sort each phrase">
-              {inOrder.map(p => (
-                <div key={p.id} className="sortrow" role="radiogroup" aria-label={`“${p.text}”`}>
-                  <span className="sorttext">“{p.text}”</span>
-                  <span className="sortpick">
-                    {(['decides', 'detail'] as const).map(v => (
-                      <button key={v} type="button" role="radio" aria-checked={sorts[p.id] === v} className="sortbtn" onClick={() => setSorts(x => ({ ...x, [p.id]: v }))}>
-                        {v === 'decides' ? 'Yes, it changes the choice' : 'No, the choice stays the same'}
-                      </button>
-                    ))}
-                  </span>
-                </div>
-              ))}
+            <span className="small">The rest stay as background. No points are taken away.</span>
+            <div className="sortgrid" role="group" aria-label="Phrases that change the choice">
+              {inOrder.map(p => {
+                const yes = sorts[p.id] === 'decides';
+                return (
+                  <button key={p.id} type="button" aria-pressed={yes} onClick={() => setSorts(x => ({ ...x, [p.id]: yes ? 'detail' : 'decides' }))}
+                    style={{ display: 'flex', gap: 10, alignItems: 'flex-start', textAlign: 'left', width: '100%', minHeight: 48, padding: '10px 12px', borderRadius: 14, border: `1.5px solid ${yes ? 'var(--ink)' : 'var(--line)'}`, background: yes ? '#F3F5F8' : 'var(--card)', color: 'var(--ink)', font: 'inherit', fontSize: 15, lineHeight: '22px', fontWeight: 650, cursor: 'pointer' }}>
+                    <span aria-hidden style={{ flex: 'none', width: 20, height: 20, marginTop: 1, borderRadius: 5, border: `2px solid ${yes ? 'var(--ink)' : 'var(--line-strong)'}`, background: yes ? 'var(--ink)' : 'transparent', color: '#fff', fontSize: 13, lineHeight: '16px', textAlign: 'center', fontWeight: 800 }}>{yes ? '✓' : ''}</span>
+                    <span>“{p.text}”<span className="small" style={{ display: 'block' }}>{yes ? 'Changes the choice' : 'Background'}</span></span>
+                  </button>
+                );
+              })}
             </div>
-            <span className="small" role="status" style={{ fontWeight: 650 }}>{sorted} of {clue.phrases.length} sorted</span>
+            <span className="small" role="status" style={{ fontWeight: 650 }}>{marked} of {clue.phrases.length} marked as changing the choice</span>
             <button type="button" className="btn btn-primary btn-wide" disabled={!allSorted(clue, sorts)} onClick={checkSorts}>Check</button>
           </>
         )}

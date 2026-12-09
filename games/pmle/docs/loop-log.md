@@ -392,3 +392,8 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Self explanation: 1 optional line instead of a box and a compare step. The line is kept per idea on this device (`tycho.pmle.said.v1`, not in the account save), and the next incident of that idea shows "Last time you said".
 - Brief: the new words list is gone (terms stay tappable in the text), and the line under the brief names only the steps this level really has, so a skipped clue no longer promises one.
 - Briefs in lowcode and data are 2 sentences each.
+- Picture it at first meeting: a tool the course shows for the first time (worked out from course order in `ui/firstMeet.ts`, not the save) appears in Try it as a "new" row: what goes in and the tool, then 1 tap on what comes out, then the everyday comparison. Rows sit under the options that name them only when every option gets one, so a card never points at the answer; otherwise they sit above the input. Tools met earlier get no card, and the old Picture it card under the diagram is gone.
+- Why not the other ones opens by itself after a miss (Try it and incidents) and stays closed after a hit.
+- Incident report: units 1 and 2 tell it in plain words first, with "See the original report"; from unit 3 the raw report leads, with "Say it plainly", and a miss opens the plain words by itself. The unit is the incident's own unit.
+- Clue sort: every phrase starts as background and the player taps only the ones that change the choice; Check is open from the start. "Either" phrases still count both ways.
+- Owner step: off in every level (`OWNER_STEP = false` in Beats.tsx); the code path stays for a launch. `askOwners` from Level.tsx is now ignored.

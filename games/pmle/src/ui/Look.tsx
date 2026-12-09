@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import type { Icon, Look } from '../engine/types';
 import { Gloss } from './Gloss';
 
@@ -73,6 +74,46 @@ function LookRow({ l }: { l: Look }) {
       <p className="look-like"><b>Like </b><Gloss text={l.like} /></p>
       {l.link && <a className="small look-link" href={l.link.url} target="_blank" rel="noopener noreferrer">{l.link.label}</a>}
     </li>
+  );
+}
+
+/** The wrong answers for a "what comes out" tap: what other tools give back, never this tool's own. Fixed per tool. */
+export function outChoices(l: Look, pool: Look[], n = 3): string[] {
+  const seed = [...l.name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const others = [...new Set(pool.map(p => p.gets.text))].filter(t => t !== l.gets.text && t !== l.gives.text);
+  const picked: string[] = [];
+  for (let i = 0; picked.length < n - 1 && i < others.length; i++) picked.push(others[(seed + i * 7) % others.length]);
+  const all = [...new Set(picked)];
+  all.splice(seed % (all.length + 1), 0, l.gets.text);
+  return all;
+}
+
+/**
+ * A tool met for the first time, as 1 tap instead of a read: what goes in and the tool are shown, and the player taps
+ * what comes out. Any tap shows the answer and the everyday comparison. It does not count toward anything.
+ */
+export function LookTap({ l, pool }: { l: Look; pool: Look[] }) {
+  const [tap, setTap] = useState<string | null>(null);
+  const choices = useMemo(() => outChoices(l, pool), [l, pool]);
+  const right = tap === l.gets.text;
+  return (
+    <div className="looktap stack" style={{ gap: 6, padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--page)' }}>
+      <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+        <span className="chip" style={{ height: 22, padding: '0 8px', fontSize: 12, background: 'var(--blue-surface)', borderColor: 'var(--blue-surface)', color: 'var(--blue-deep)' }}>new</span>
+        <LookIcon icon={l.icon} size={22} /><b style={{ fontSize: 15, color: 'var(--ink)' }}>{l.name}</b>
+      </div>
+      <span className="small" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><LookIcon icon={l.gives.icon} size={18} /><span>Takes {l.gives.text.charAt(0).toLowerCase() + l.gives.text.slice(1)}.{!tap && ' What does it give back?'}</span></span>
+      {!tap ? (
+        <div className="row" role="group" aria-label={`What ${l.name} gives back`} style={{ gap: 6, flexWrap: 'wrap' }}>
+          {choices.map(c => <button key={c} type="button" className="btn btn-quiet" style={{ minHeight: 36, padding: '4px 12px', fontSize: 14, lineHeight: '18px', textAlign: 'left' }} onClick={() => setTap(c)}>{c}</button>)}
+        </div>
+      ) : (
+        <>
+          <span className="small" style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--ink)' }}><LookIcon icon={l.gets.icon} size={18} /><span><b>{right ? 'Right: it gives back ' : 'It gives back '}{l.gets.text.charAt(0).toLowerCase() + l.gets.text.slice(1)}.</b></span></span>
+          <p className="small" role="status" style={{ margin: 0 }}><b>Like </b><Gloss text={l.like} />{l.link && <> <a className="look-link" href={l.link.url} target="_blank" rel="noopener noreferrer">{l.link.label}</a></>}</p>
+        </>
+      )}
+    </div>
   );
 }
 
