@@ -663,7 +663,7 @@ const notebook: Idea = {
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
   attempt: {
-    setup: '5 people now prototype the late model. They share one notebook machine with one login and a public IP. It ran all weekend: $310. Notebooks travel by email as files, and 2 copies disagree. Yara asks who ran the cell that exported the parcels table. Another way to work is Colab Enterprise: it shares notebooks through IAM, which says who may do what, and runs each person\'s code with their own access, on runtimes Google starts and stops from a runtime template, a saved machine setup built on Google\'s own images. Mirae\'s model uses scikit-learn, a popular Python library of classic models.',
+    setup: '5 people now prototype the late model. They share one notebook machine with one login and a public IP. It ran all weekend: $310. Notebooks travel by email as files, and 2 copies disagree. Yara asks who ran the cell that exported the parcels table. The ways the team could work are pictured with the numbers. Mirae\'s model uses scikit-learn, a popular Python library of classic models.',
     ask: 'Where does the team work from Monday?',
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([

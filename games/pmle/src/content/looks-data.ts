@@ -1,0 +1,61 @@
+import type { Look } from '../engine/types';
+
+// Picture it for unit 2, Freight's data. Neutral by rule: a look never says which option is right.
+export const looksData: Record<string, Look[]> = {
+  'data-1': [
+    { name: 'Notebook', icon: 'doc', gives: { icon: 'code', text: 'Code and notes in cells, run one at a time' }, gets: { icon: 'chart', text: 'Tables, charts and a trained model, cell by cell' },
+      like: 'a lab notebook that runs: the notes, the code and the results on one page.' },
+    { name: 'Held back score', icon: 'check', gives: { icon: 'table', text: 'Past rows set aside before training' }, gets: { icon: 'number', text: 'A score before anyone relies on the model' },
+      like: 'a driving test on a closed course.' },
+    { name: 'Live score', icon: 'gauge', gives: { icon: 'truck', text: 'The real parcels of the first live week' }, gets: { icon: 'number', text: 'The score that counts' },
+      like: 'the same driver on real streets, in real traffic.' },
+    { name: 'Split by date', icon: 'clock', gives: { icon: 'table', text: 'All the rows, in date order' }, gets: { icon: 'list', text: 'Train on the oldest months, test on the newest' },
+      like: 'a quiz drawn only from the last chapters of the textbook.' },
+    { name: 'Class weights', icon: 'coin', gives: { icon: 'table', text: 'Training rows, with the rare ones marked as worth more' }, gets: { icon: 'brain', text: 'A model that leans toward the rare cases' },
+      like: 'telling a student the rare questions on the test are worth 10 points each.' },
+  ],
+  'data-2': [
+    { name: 'Random split', icon: 'split', gives: { icon: 'table', text: 'All the rows, shuffled' }, gets: { icon: 'list', text: 'Test rows from every month, mixed in with training months' },
+      like: 'a quiz drawn at random from the whole textbook.' },
+    { name: 'Split by date', icon: 'clock', gives: { icon: 'table', text: 'All the rows, in date order' }, gets: { icon: 'list', text: 'Train on the oldest months, test on the newest' },
+      like: 'a quiz drawn only from the last chapters of the textbook.' },
+    { name: 'Validation rows', icon: 'dial', gives: { icon: 'table', text: 'A middle slice of rows, apart from the test' }, gets: { icon: 'check', text: 'The settings to keep, chosen without opening the test' },
+      like: 'a practice exam you may take many times before the one real exam.' },
+    { name: 'Class weights', icon: 'coin', gives: { icon: 'table', text: 'Training rows, with the rare ones marked as worth more' }, gets: { icon: 'brain', text: 'A model that leans toward the rare cases' },
+      like: 'telling a student the rare questions on the test are worth 10 points each.' },
+  ],
+  'data-3': [
+    { name: 'pandas in a notebook', icon: 'table', gives: { icon: 'table', text: 'A table loaded into one machine\'s memory' }, gets: { icon: 'table', text: 'Quick changes to it, in Python' },
+      like: 'sorting papers at your own desk. Quick, until the pile is bigger than the desk.' },
+    { name: 'SQL in BigQuery', icon: 'server', gives: { icon: 'code', text: 'A SQL query over the 6 TB table' }, gets: { icon: 'table', text: 'A new table of results, worked out on Google\'s machines' },
+      like: 'asking the warehouse to sort the boxes where they stand, instead of carrying them to your desk.' },
+    { name: 'Dataflow', icon: 'flow', gives: { icon: 'flow', text: 'A pipeline of steps you write, and data flowing in' }, gets: { icon: 'table', text: 'The changed data written out, on machines it adds as needed' },
+      like: 'a factory line you design, that hires more workers when the line gets busy.' },
+  ],
+  'data-4': [
+    { name: 'Policy tags', icon: 'tag', gives: { icon: 'table', text: 'A column marked as personal' }, gets: { icon: 'lock', text: 'Only people allowed can read that column; it stays in the table' },
+      like: 'a locked drawer in a shared cabinet.' },
+    { name: 'Sensitive Data Protection', icon: 'search', gives: { icon: 'table', text: 'A table with names, phones and ids' }, gets: { icon: 'table', text: 'Names dropped, ages banded, ids swapped for tokens that still match' },
+      like: 'blacking out names before a document is shared, with a code number so pages still match up.' },
+    { name: 'CMEK', icon: 'key', gives: { icon: 'table', text: 'A table, and a key you hold' }, gets: { icon: 'lock', text: 'The data stored encrypted; pull the key and nobody can read it' },
+      like: 'a safe deposit box where you hold the only key.' },
+  ],
+  'data-5': [
+    { name: 'Workbench instance', icon: 'server', gives: { icon: 'gears', text: 'Your own machine settings: image, GPUs, network' }, gets: { icon: 'doc', text: 'A notebook machine you control, and look after' },
+      like: 'your own car. Drive it anywhere, and you fuel it and service it.' },
+    { name: 'Colab Enterprise', icon: 'people', gives: { icon: 'doc', text: 'Notebooks shared through IAM, and a runtime template: one saved machine setup' }, gets: { icon: 'clock', text: 'Machines Google starts and stops, each run in the name of who ran it' },
+      like: 'a car share. Pick one up when you need it, and someone else does the servicing.' },
+    { name: 'IAM', icon: 'shield', gives: { icon: 'person', text: 'Who, what they may do, and on which thing' }, gets: { icon: 'check', text: 'Allowed or not, every time' },
+      like: "a building's key card list, kept for every door." },
+    { name: 'CMEK', icon: 'key', gives: { icon: 'table', text: 'Data, or a disk, and a key you hold' }, gets: { icon: 'lock', text: 'Stored encrypted; pull the key and nobody can read it' },
+      like: 'a safe deposit box where you hold the only key.' },
+  ],
+  'data-6': [
+    { name: 'Experiments', icon: 'list', gives: { icon: 'gears', text: "Each run's data range, settings and scores" }, gets: { icon: 'table', text: 'Every run side by side, the losers too' },
+      like: 'a lab notebook with a page per try, so all the tries can be compared.' },
+    { name: 'ML Metadata', icon: 'tree', gives: { icon: 'flow', text: 'The trail of data, code and runs, as they are recorded' }, gets: { icon: 'brain', text: 'Which data and code made which model: its lineage' },
+      like: "a family tree for a model." },
+    { name: 'Pipelines', icon: 'flow', gives: { icon: 'list', text: 'Steps in a fixed order' }, gets: { icon: 'copies', text: 'The same run every time, each input and output recorded' },
+      like: 'a recipe followed by a machine, exactly the same way each time.' },
+  ],
+};

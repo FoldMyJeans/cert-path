@@ -360,3 +360,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Picture it: beside each level's setup, every tool or idea on the table is drawn as a machine (what you hand it, what you get back), with an everyday comparison and Google's own page or video. Unit 1 done and reviewed in the browser one level at a time.
 - The "closest to what you meant" step now offers 2 tempting wrong versions of the same decision (the honest case for another option), each with why not after the pick, in place of unrelated ideas from earlier levels. Unit 1 done.
 - New words on a level's first screen fold into one line, so the first screen is not a dictionary.
+- Unit 2 (Freight's data): pictures and tempting wrong versions, reviewed in the browser one level at a time. Pictures that hinted at the answer were made neutral; data 5's setup no longer explains only the right option. Fixed "the The data launch".

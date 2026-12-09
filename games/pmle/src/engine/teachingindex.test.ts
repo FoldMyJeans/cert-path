@@ -20,9 +20,10 @@ function relyText(l: Level): string {
   return [a.ask, ...a.options.map(o => `${o.label}. ${o.consequence}`), clue].join(' ');
 }
 
-/** The scene before the ask: the hook, its plain words and the attempt's setup. A new term is taught when it appears here. */
+/** The scene before the ask: the hook, its plain words, the attempt's setup and its pictures. A new term is taught when it appears here. */
 function sceneText(l: Level): string {
-  return [l.hook, l.hookPlain ?? '', l.idea.attempt.setup].join(' ');
+  const looks = (l.idea.attempt.look ?? []).map(k => `${k.name}: ${k.gives.text}, ${k.gets.text}. ${k.like}`);
+  return [l.hook, l.hookPlain ?? '', l.idea.attempt.setup, ...looks].join(' ');
 }
 
 /** Terms this level relies on that it is the first to name, but that its scene does not teach before the ask. */
