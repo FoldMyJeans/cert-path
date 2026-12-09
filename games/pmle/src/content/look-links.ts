@@ -51,4 +51,13 @@ export const lookLinks: Record<string, { label: string; url: string }> = {
   "TPU slice": { label: "Read Google's page on TPUs", url: "https://cloud.google.com/tpu/docs/intro-to-tpu" },
   "Data parallel": { label: "Read Google's page on distributed training", url: "https://cloud.google.com/vertex-ai/docs/training/distributed-training" },
   "Model parallel": { label: "Read Google's page on distributed training", url: "https://cloud.google.com/vertex-ai/docs/training/distributed-training" },
+  "Batch job": { label: "Read Google's page on batch predictions", url: "https://cloud.google.com/vertex-ai/docs/predictions/get-batch-predictions" },
+  "Online endpoint": { label: "Read Google's page on getting predictions", url: "https://cloud.google.com/vertex-ai/docs/predictions/overview" },
+  "Serving container": { label: "Read Google's page on serving containers", url: "https://cloud.google.com/vertex-ai/docs/predictions/pre-built-containers" },
+  "Prebuilt container": { label: "Read Google's page on prebuilt serving containers", url: "https://cloud.google.com/vertex-ai/docs/predictions/pre-built-containers" },
+  "Model Registry": { label: "Read Google's page on Model Registry", url: "https://cloud.google.com/vertex-ai/docs/model-registry/introduction" },
+  "Alias": { label: "Read Google's page on Model Registry", url: "https://cloud.google.com/vertex-ai/docs/model-registry/introduction" },
+  "Canary": { label: "Read Google's page on splitting traffic between versions", url: "https://cloud.google.com/vertex-ai/docs/predictions/deploy-model-api" },
+  "Feature Store": { label: "Watch Google's video: Introduction to Vertex AI Feature Store (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=jXD8Sfx4hvQ" },
+  "Autoscaling": { label: "Read Google's page on replicas and autoscaling", url: "https://cloud.google.com/vertex-ai/docs/predictions/configure-compute" },
 };

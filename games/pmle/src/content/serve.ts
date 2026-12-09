@@ -32,7 +32,7 @@ const batchOnline: Idea = {
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
   attempt: {
-    setup: 'Mirae trained a fraud model in BigQuery ML. It reads a swipe\'s amount, merchant and distance from home, and says fraud or not. At lunch Tycho Bank\'s checkout sends 400 swipes a second and waits at most 100 milliseconds for each answer. An endpoint is a model deployed on machines that answer requests one at a time, in milliseconds.',
+    setup: 'Mirae trained a fraud model in BigQuery ML. It reads a swipe\'s amount, merchant and distance from home, and says fraud or not. At lunch Tycho Bank\'s checkout sends 400 swipes a second and waits at most 100 milliseconds for each answer.',
     ask: 'How does checkout get the model\'s answer?',
     nudge: 'Look at what checkout knows only at the moment of the swipe, and how long it can wait.',
     before: sim(
@@ -189,7 +189,7 @@ const containers: Idea = {
   facts: ['D8', 'D9', 'D10', 'D11', 'D35'],
   part: 'The prebuilt XGBoost container for the fraud model',
   attempt: {
-    setup: 'Mirae retrained the fraud model in a notebook and saved it as an XGBoost 2.1 file, model.bst. To run on an endpoint it must sit in a container: a packaged server that loads the model and answers requests. Rows in, a score out, nothing else. Tobi promised it for Friday. Docker is a tool that packs code and everything it needs into such a container. The platform sends the container a health check, a request that asks "ready?", and sends no traffic until it gets a 200 OK. Requests arrive at the predict route, the address on the container where predictions are asked for. A custom inference routine is your own preprocess and postprocess code around a model, packed into a container for you.',
+    setup: 'Mirae retrained the fraud model in a notebook and saved it as an XGBoost 2.1 file, model.bst. To run on an endpoint it must sit in a container: a packaged server that loads the model and answers requests. Rows in, a score out, nothing else. Tobi promised it for Friday. The platform sends the container a health check, a request that asks "ready?", and sends no traffic until it gets a 200 OK. Requests arrive at the predict route, the address on the container where predictions are asked for.',
     ask: 'What serves model.bst?',
     nudge: 'Look at what the model needs around it, and how many days are left until Friday.',
     before: only([text('fraud model files', [{ k: 'file', v: 'gs://tycho-bank-models/fraud/v1/model.bst' }, { k: 'framework', v: 'XGBoost 2.1' }, { k: 'container', v: 'not chosen', tone: 'warn' }], 'These are the details of the saved model: where its file sits in Google Cloud Storage, which library built it, and the fact that nothing has been picked yet to run it.')]),
@@ -624,7 +624,7 @@ const serveFeatures: Idea = {
   facts: ['D16', 'D17', 'D18', 'D11', 'D28', 'D31'],
   part: 'Feature Store online serving for card history',
   attempt: {
-    setup: 'The fraud model learned from three things: the swipe\'s amount, the card\'s swipes in the last 10 minutes, and its average spend over 30 days. For training, the last two were computed in BigQuery tables. At checkout the endpoint gets only the swipe: card, amount, merchant. Checkout waits 100 ms. Feature Store is an Agent Platform service that serves feature values from BigQuery tables, online by ID in milliseconds.',
+    setup: 'The fraud model learned from three things: the swipe\'s amount, the card\'s swipes in the last 10 minutes, and its average spend over 30 days. For training, the last two were computed in BigQuery tables. At checkout the endpoint gets only the swipe: card, amount, merchant. Checkout waits 100 ms. Agent Platform Feature Store is pictured with the table.',
     ask: 'How does the model get the card\'s history at checkout?',
     nudge: 'Look at what the model learned from and what checkout sends, and how long checkout can wait.',
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
@@ -776,7 +776,7 @@ const endpointScale: Idea = {
   facts: ['D19', 'D20', 'D21', 'D22', 'D29', 'D30', 'D32', 'D33', 'D34', 'D36'],
   part: 'Autoscaling, min 3 max 20, on a private endpoint',
   attempt: {
-    setup: 'The fraud endpoint runs 1 replica, at most 2: copies of the model server, each on its own machine. Night traffic is 40 swipes a second. Payday noon is 900. At 12:04 the typical answer, p50, still takes 31 ms. p95, the time 95 of 100 answers beat, is 820 ms. Autoscaling adds replicas as load climbs and removes them after, between a minimum and a maximum.',
+    setup: 'The fraud endpoint runs 1 replica, at most 2: copies of the model server, each on its own machine. Night traffic is 40 swipes a second. Payday noon is 900. At 12:04 the typical answer, p50, still takes 31 ms. p95, the time 95 of 100 answers beat, is 820 ms.',
     ask: 'What do you change?',
     nudge: 'Look at how p50 and p95 move at noon, and what that says about a queue.',
     before: only([curve('latency at payday noon, replicas 1 to 2', 'time', 'ms', [{ name: 'p50', pts: [29, 30, 30, 31, 31, 30, 29] }, { name: 'p95', pts: [55, 60, 240, 820, 790, 300, 58], tone: 'bad' }], 'p50 stays near 30 ms while p95 climbs to 820 ms at noon.', { target: { y: 100, label: '100 ms' }, mark: { at: 3, label: '900 a second' } })]),
@@ -981,7 +981,7 @@ const serveHardware: Idea = {
   facts: ['D7', 'D22', 'D23', 'D24', 'D25', 'D26', 'D6'],
   part: 'The 8 bit fraud network on CPU replicas',
   attempt: {
-    setup: 'Mirae\'s deep network catches 87 frauds in 100 against the trees\' 84, at the same false alarms. On the CPU replicas its p95 is 160 ms; checkout waits 100. Recall on held back swipes must stay at 85 or more, and the serving bill is $700 a month. To quantize a model is to store its numbers with fewer bits, so it is smaller and faster but a little less exact.',
+    setup: 'Mirae\'s deep network catches 87 frauds in 100 against the trees\' 84, at the same false alarms. On the CPU replicas its p95 is 160 ms; checkout waits 100. Recall on held back swipes must stay at 85 or more, and the serving bill is $700 a month.',
     ask: 'How do you make it fast enough?',
     nudge: 'Look at what must stay the same, what may change, and what the bill allows.',
     before: only([tiles(tile('Model size', '1.2 GB'), tile('p95', '160 ms', 'bad', 'under 100 ms'), tile('Caught of 100', '87', 'good', '85 or more'), tile('Bill', '$700 a month'))]),

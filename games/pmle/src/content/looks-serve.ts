@@ -1,0 +1,65 @@
+import type { Look } from '../engine/types';
+
+// Picture it for unit 4, Tycho Bank's fraud check. Neutral by rule: a look never says which option is right.
+export const looksServe: Record<string, Look[]> = {
+  'serve-1': [
+    { name: 'Batch job', icon: 'copies', gives: { icon: 'table', text: 'A whole pile of rows, all at once' }, gets: { icon: 'table', text: 'A score for every row, stored to read later' },
+      like: 'a bakery that bakes the whole day\'s bread before opening.' },
+    { name: 'Online endpoint', icon: 'server', gives: { icon: 'card', text: 'One request, the moment it arrives' }, gets: { icon: 'check', text: 'One answer back in milliseconds' },
+      like: 'a barista making each coffee as it is ordered.' },
+    { name: 'ML.PREDICT', icon: 'code', gives: { icon: 'table', text: 'A model and rows already in BigQuery' }, gets: { icon: 'table', text: 'A table of predictions, when the query runs' },
+      like: 'a mail merge: one run fills in every row of the list.' },
+  ],
+  'serve-2': [
+    { name: 'Serving container', icon: 'box', gives: { icon: 'doc', text: 'A model file' }, gets: { icon: 'server', text: 'A server that loads it, answers "ready?", and returns predictions' },
+      like: 'a vending machine: load the stock, and it serves each request.' },
+    { name: 'Prebuilt container', icon: 'box', gives: { icon: 'doc', text: 'A model file from a common framework, such as TensorFlow or scikit-learn' }, gets: { icon: 'server', text: "Served by Google's ready made server" },
+      like: 'a standard vending machine that takes the usual stock.' },
+    { name: 'Custom container', icon: 'code', gives: { icon: 'code', text: 'Your own server code and a build recipe (a Dockerfile)' }, gets: { icon: 'server', text: 'A server that runs anything you wrote, which you keep up' },
+      like: 'building your own vending machine from parts.' },
+    { name: 'Custom inference routine', icon: 'gears', gives: { icon: 'code', text: 'Your code to run before and after the model' }, gets: { icon: 'box', text: 'A container built for you around it' },
+      like: 'a standard machine with your own coin slot and wrapper added.' },
+  ],
+  'serve-3': [
+    { name: 'Model Registry', icon: 'book', gives: { icon: 'doc', text: 'Each trained model file, with its scores' }, gets: { icon: 'list', text: 'One model, numbered versions: v1, v2, v3' },
+      like: 'a library catalog that keeps every edition of a book.' },
+    { name: 'Version', icon: 'number', gives: { icon: 'doc', text: 'A new upload of a model' }, gets: { icon: 'number', text: 'The next number: v4 after v3' },
+      like: 'a new edition of the same book.' },
+    { name: 'Alias', icon: 'tag', gives: { icon: 'tag', text: 'A name, such as champion, and one version' }, gets: { icon: 'arrows', text: 'Anything that asks for champion gets that version' },
+      like: 'a sticky note on one edition, saying "this one".' },
+  ],
+  'serve-4': [
+    { name: 'Canary', icon: 'split', gives: { icon: 'card', text: 'Live requests' }, gets: { icon: 'split', text: 'A small slice to the new version, the rest to the old one' },
+      like: 'opening a new checkout lane with one cashier before switching the whole store.' },
+    { name: 'A/B test', icon: 'split', gives: { icon: 'card', text: 'Live requests split between two versions, often 50/50' }, gets: { icon: 'chart', text: 'An outcome compared between the two groups' },
+      like: 'two recipes served to two halves of the restaurant, then the plates compared.' },
+    { name: 'Shadow', icon: 'copies', gives: { icon: 'card', text: 'A copy of every live request' }, gets: { icon: 'eye', text: "The new version's answers, logged but never used" },
+      like: 'a trainee working beside the cashier on every order, whose receipts go in a drawer.' },
+  ],
+  'serve-5': [
+    { name: 'Feature Store', icon: 'stack', gives: { icon: 'key', text: 'An ID, such as a card number' }, gets: { icon: 'table', text: 'That ID\'s feature values, read from BigQuery tables, in milliseconds' },
+      like: 'a pharmacist who pulls up your file by name the moment you reach the counter.' },
+    { name: 'BigQuery query', icon: 'search', gives: { icon: 'code', text: 'SQL over large tables' }, gets: { icon: 'table', text: 'Exact answers, in seconds' },
+      like: 'a search of the whole archive for each question.' },
+    { name: 'Counting in the app', icon: 'code', gives: { icon: 'card', text: 'The swipes the checkout app has seen itself' }, gets: { icon: 'number', text: 'A count, worked out by the app\'s own code' },
+      like: 'each cashier keeping a tally on a notepad.' },
+  ],
+  'serve-6': [
+    { name: 'Replica', icon: 'copies', gives: { icon: 'brain', text: 'One model' }, gets: { icon: 'server', text: 'Several copies of its server, each on its own machine, sharing the requests' },
+      like: 'more checkout lanes open in the same store.' },
+    { name: 'Autoscaling', icon: 'gauge', gives: { icon: 'dial', text: 'A minimum, a maximum and a target load, such as 60% CPU' }, gets: { icon: 'copies', text: 'Replicas added as load climbs, removed as it falls' },
+      like: 'a store manager who opens lanes when queues grow and closes them when they shrink.' },
+    { name: 'Bigger machine', icon: 'server', gives: { icon: 'server', text: 'More CPU and memory in each replica' }, gets: { icon: 'gauge', text: 'Each copy handles heavier work' },
+      like: 'a faster cashier in each lane.' },
+    { name: 'GPU', icon: 'chip', gives: { icon: 'number', text: 'Big batches of the same calculation' }, gets: { icon: 'number', text: 'Thousands done at once' },
+      like: 'a kitchen crew all chopping at the same moment.' },
+  ],
+  'serve-7': [
+    { name: 'Quantize', icon: 'dial', gives: { icon: 'brain', text: 'A model with numbers stored in 32 bits' }, gets: { icon: 'brain', text: 'The same model in 8 bits: smaller and faster, a little less exact' },
+      like: 'a photo saved at lower quality: a smaller file, a little less detail.' },
+    { name: 'Distill', icon: 'brain', gives: { icon: 'brain', text: 'A big model\'s answers on many examples' }, gets: { icon: 'brain', text: 'A new, small model trained to copy them' },
+      like: 'a student who learns from a master\'s worked answers.' },
+    { name: 'GPU replicas', icon: 'chip', gives: { icon: 'brain', text: 'A big network, under load' }, gets: { icon: 'number', text: 'Its math done in parallel on GPUs' },
+      like: 'a bigger kitchen with a bigger crew.' },
+  ],
+};

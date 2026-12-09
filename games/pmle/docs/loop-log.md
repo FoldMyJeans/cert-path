@@ -362,3 +362,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - New words on a level's first screen fold into one line, so the first screen is not a dictionary.
 - Unit 2 (Freight's data): pictures and tempting wrong versions, reviewed in the browser one level at a time. Pictures that hinted at the answer were made neutral; data 5's setup no longer explains only the right option. Fixed "the The data launch".
 - Unit 3 (Play's models): pictures and tempting wrong versions, reviewed one level at a time. Made the boosted trees picture generic, explained Dockerfile, lengthened short wrong versions so length gives nothing away.
+- Unit 4 (Tycho Bank serving): pictures and tempting wrong versions, reviewed one level at a time. Removed answer hints (XGBoost named in the prebuilt picture, "same tables training used", "picture still clear") and cut setup sentences that explained only the right option.
