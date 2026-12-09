@@ -34,7 +34,7 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
   const toggle = (id: string) => {
     if (!two) return setPick(id);
     // A third pick is refused out loud, never swapped in silently.
-    if (!picks.includes(id) && picks.length >= 2) return announce('Two are picked already. Unpick one first.');
+    if (!picks.includes(id) && picks.length >= 2) return announce('2 are picked already. Unpick one first.');
     const next = picks.includes(id) ? picks.filter(x => x !== id) : [...picks, id];
     setPick(answerKey(next));
   };
@@ -46,7 +46,7 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
     return [...seen.values()];
   }, [ordered]);
   return (
-    <div className="opts" role="group" aria-label={two ? 'Options: pick two' : 'Options'}>
+    <div className="opts" role="group" aria-label={two ? 'Options: pick 2' : 'Options'}>
       {ordered.map((o, i) => {
         let state: string | undefined;
         const out = ruledOut.includes(o.id);
@@ -182,7 +182,7 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
     const letter = String.fromCharCode(65 + ordered.findIndex(o => o.id === id));
     if (!two) { setPick(id); announce(`${letter} picked. Sure or not sure?`); setNudge(n => n + 1); return; }
     const had = ids.includes(id);
-    if (!had && ids.length >= 2) { announce(`Two are picked already. Press a picked letter to unpick it first.`); return; }
+    if (!had && ids.length >= 2) { announce(`2 are picked already. Press a picked letter to unpick it first.`); return; }
     const next = had ? ids.filter(x => x !== id) : [...ids, id];
     setPick(answerKey(next));
     announce(`${letter} ${had ? 'dropped' : 'picked'}. ${next.length} of 2 picked.`);
@@ -213,7 +213,7 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
         <Speech who={v.from} text={v.plain ?? v.report} narrate={!!v.plain} />
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
         <Nudge key={v.id} text={v.nudge} hidden={committed} />
-        {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {ids.length} of 2 picked{ids.length === 2 ? '. Unpick one to change' : ''}</span>}
+        {two && !committed && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick 2. {ids.length} of 2 picked{ids.length === 2 ? '. Unpick one to change' : ''}</span>}
         <Options qkey={v.id} options={v.options} pick={pick} setPick={setPick} committed={committed} correct={answerKey(rightIds(v))} shownWrongAnswer={committed && !correct} two={two} />
         {!committed && (
           <div className="stack" style={{ gap: 8 }}>
@@ -366,7 +366,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
             <div className="panel panel-info" role="status"><b>Here is what happens</b><Gloss text={chosen!.consequence} /></div>
             {retry && !ran2 ? (
               <>
-                <span className="small">Pick again from the other two. Your first pick still counts; this one is for you.</span>
+                <span className="small">Pick again from the other 2. Your first pick still counts; this one is for you.</span>
                 <button type="button" className="btn btn-primary btn-wide" disabled={!pick2} onClick={run2}>Run it again</button>
               </>
             ) : retry && ran2 && correct2 ? (
@@ -378,7 +378,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
               </>
             ) : !showRight ? (
               <div className="row">
-                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other two.'); }}>Change my pick</button>
+                <button type="button" className="btn btn-primary" autoFocus onClick={() => { setRetry(true); announce('Pick again from the other 2.'); }}>Change my pick</button>
                 <button type="button" className="btn btn-quiet" onClick={() => { setShowRight(true); announce(`${right.label}. ${right.consequence}`); }}>Show me the best pick</button>
               </div>
             ) : (

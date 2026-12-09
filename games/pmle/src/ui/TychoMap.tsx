@@ -53,10 +53,10 @@ export function TychoMap({ again = false }: { again?: boolean }) {
   };
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <p className="lead" style={{ margin: 0 }}>{again ? 'Tycho is five businesses, and Kepler, your team, builds a model for each. Tap one to see what it needs.' : <>You are joining Kepler, a new machine learning team at Tycho. Tycho is five businesses, and Kepler builds a model for each. Later levels call them by their short names. Tap each one to meet it.</>}</p>
+      <p className="lead" style={{ margin: 0 }}>{again ? 'Tycho is 5 businesses, and Kepler, your team, builds a model for each. Tap one to see what it needs.' : <>You are joining Kepler, a new machine learning team at Tycho. Tycho is 5 businesses, and Kepler builds a model for each. Later levels call them by their short names. Tap each one to meet it.</>}</p>
       <div className="play">
         <div className="stage card stack">
-          <div className="tmap" ref={box} role="group" aria-label="Tycho's five businesses, with Kepler in the middle">
+          <div className="tmap" ref={box} role="group" aria-label="Tycho's 5 businesses, with Kepler in the middle">
             <svg className="tmap-lines" viewBox={`0 0 ${size.w} ${size.h}`} aria-hidden="true">
               {BUSINESSES.map(b => (
                 <g key={b.id}>

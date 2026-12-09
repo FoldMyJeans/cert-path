@@ -36,7 +36,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
       for (const f of facts) { expect(f.source, f.id).toMatch(/^https:\/\//); expect(f.checked, f.id).toMatch(/^\d{4}-\d{2}-\d{2}$/); }
     });
 
-    it('has three or more incident variants per idea, each with a valid answer and a short report', () => {
+    it('has 3 or more incident variants per idea, each with a valid answer and a short report', () => {
       for (const i of ideas) {
         expect(i.incidents.length, i.id).toBeGreaterThanOrEqual(3);
         for (const v of i.incidents) {
@@ -56,7 +56,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
             expect(v.options.length, v.id).toBe(4);
             expect(v.also, v.id).not.toBe(v.correct);
             expect(v.options.some(o => o.id === v.also), v.id).toBe(true);
-            expect(v.ask, v.id).toMatch(/\btwo\b/i);
+            expect(v.ask, v.id).toMatch(/\b(two|2)\b/i);
           }
         }
       }
@@ -74,7 +74,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
       }
     });
 
-    it('exam cases mostly have four options, and the right one is not the longest more often than chance', () => {
+    it('exam cases mostly have 4 options, and the right one is not the longest more often than chance', () => {
       const exams = ideas.flatMap(i => i.incidents).filter(v => v.exam);
       if (!exams.length) return;
       // The exam gives four options; three is allowed only where no fourth real approach exists.

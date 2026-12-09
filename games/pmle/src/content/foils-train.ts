@@ -15,7 +15,7 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
   'train-3': [
     { text: 'A fair search tries every combination once. A grid of 5 learning rates by 8 batch sizes is exactly 40 runs, covers the whole space evenly, and leaves nothing to chance.',
       why: 'A grid spends runs on settings that earlier runs already showed are poor. A tuning job that learns from earlier trials puts the 40 runs where the good settings are.' },
-    { text: 'With a budget of 40 runs, start all 40 at once in one tuning job. Every trial still searches the space, and all of them finish in an hour instead of ten.',
+    { text: 'With a budget of 40 runs, start all 40 at once in one tuning job. Every trial still searches the space, and all of them finish in an hour instead of 10.',
       why: "Trials that start together cannot learn from each other, so 40 at once is close to a random search. 4 at a time lets each round learn from the last, and Oskar's budget, not the hour, is the limit." },
   ],
   'train-4': [
@@ -37,7 +37,7 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
       why: 'Even 96 CPU cores do matrix math far more slowly than chips built for it, so the clock and the bill stay high.' },
   ],
   'train-7': [
-    { text: "With 4 GPUs, split the network's layers across them so each one does a quarter of the work. Each chip then holds only part of the network, so it has memory to spare, and the four together get through each step faster than one could.",
+    { text: "With 4 GPUs, split the network's layers across them so each one does a quarter of the work. Each chip then holds only part of the network, so it has memory to spare, and the 4 together get through each step faster than one could.",
       why: 'The model takes 2 GB of a 16 GB chip, so it already fits. Split across chips, each waits for the one before. Full copies that each take part of the batch run side by side.' },
     { text: 'The run is too long on one GPU, so lighten each step: halve the batch size, and every step finishes sooner. The model stays as it is, nothing has to be split or copied, and the other GPUs stay free for other work tonight.',
       why: 'Half the batch means twice the steps, so the run is not shorter, and 3 free GPUs stay idle.' },

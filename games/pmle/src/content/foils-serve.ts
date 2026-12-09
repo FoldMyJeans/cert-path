@@ -19,10 +19,10 @@ export const foilsServe: Record<string, { text: string; why: string }[]> = {
       why: "Tycho's deploy step deploys whatever carries the champion alias on the fraud model. A separate model breaks that, and v2 is already there." },
   ],
   'serve-4': [
-    { text: 'The fair way to know which version is better is a real experiment: split traffic 50/50 between v3 and v4 for two weeks, then compare fraud caught and false alarms between the halves.',
+    { text: 'The fair way to know which version is better is a real experiment: split traffic 50/50 between v3 and v4 for 2 weeks, then compare fraud caught and false alarms between the halves.',
       why: 'v4 already beat v3 offline. A 50/50 split sends 600,000 swipes a day to a version nobody has seen live, when 5% would show any surprise just as well.' },
-    { text: 'Send v4 a copy of every swipe for two weeks while only v3\'s answers are used, so no customer is ever affected and the two versions can be compared on every swipe.',
-      why: "A shadow is safe, but v4's answers decide nothing, so it takes two weeks to learn what a 5% canary shows in a day, with v4 already ahead." },
+    { text: 'Send v4 a copy of every swipe for 2 weeks while only v3\'s answers are used, so no customer is ever affected and the 2 versions can be compared on every swipe.',
+      why: "A shadow is safe, but v4's answers decide nothing, so it takes 2 weeks to learn what a 5% canary shows in a day, with v4 already ahead." },
   ],
   'serve-5': [
     { text: 'Checkout already sees every swipe, so let the checkout app count each card\'s history and send it with the swipe. No new service is needed, and the number is there in time.',

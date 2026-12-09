@@ -306,7 +306,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
               <span className="small">Your line: late past {cut} km.</span>
               {hint && !atBest && <span className="small" role="status">Try the gap between the near parcels and the far ones.</span>}
               {moved && atBest && (
-                <div className="panel panel-good"><b>{best.score} of 8. You hit the target.</b>No single line gets all eight. Two parcels break the pattern, and real data always has a few odd ones out.</div>
+                <div className="panel panel-good"><b>{best.score} of 8. You hit the target.</b>No single line gets all 8. 2 parcels break the pattern, and real data always has a few odd ones out.</div>
               )}
               {moved && atBest && (
                 <div className="panel panel-info"><b>Your line is a model</b>A rule learned from examples: it takes what you know about a parcel, its distance, and gives an answer, late or on time.</div>
@@ -364,8 +364,8 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
         <div className="stack" style={{ gap: 16 }}>
           {!revealed ? (
             <div className="stack" style={{ gap: 6 }}>
-              <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>The delivery team starts using one rule on Monday. You have two to choose from.</p>
-              <p style={{ margin: 0 }}>An intern wrote a second rule: three late zones, fitted around every past parcel. It calls all {wigTrain} past parcels right. Your line calls {lineTrain}.</p>
+              <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>The delivery team starts using one rule on Monday. You have 2 to choose from.</p>
+              <p style={{ margin: 0 }}>An intern wrote a second rule: 3 late zones, fitted around every past parcel. It calls all {wigTrain} past parcels right. Your line calls {lineTrain}.</p>
             </div>
           ) : (
             <div className="stack" style={{ gap: 6 }}>
@@ -376,7 +376,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
             <div className="stage card stack">
               <span className="kicker">{revealed ? 'Monday: 8 new parcels' : 'Both rules on the 8 past parcels'}</span>
               <Line rows={revealed ? newParcels : trainParcels} cut={yourCut} zones={wigglyZones}
-                label={`Your line at ${yourCut} km, and the intern's rule with three late zones, on the ${revealed ? 'new' : 'past'} parcels.`} />
+                label={`Your line at ${yourCut} km, and the intern's rule with 3 late zones, on the ${revealed ? 'new' : 'past'} parcels.`} />
               <Legend marks={false} />
               <Scores rows={revealed ? newParcels : trainParcels} rules={both} />
             </div>

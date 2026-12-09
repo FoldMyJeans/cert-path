@@ -98,7 +98,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: epochs, training, loss, epoch, AUC, held back, layers, early stopping, GPUs
 - Not taught before this level: none
 
-### train-3: Forty trials
+### train-3: 40 trials
 
 - First to teach: learning rate, batch size, hyperparameter, trial, tuning job, Bayesian optimization, grid search, Vizier, random search, cloudml-hypertune
 - Relies on: grid search, learning rate, AUC, tuning job, Agent Platform, Vizier, trial, model, PyTorch, Cloud Storage

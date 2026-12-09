@@ -31,8 +31,8 @@ export const looksServe: Record<string, Look[]> = {
   'serve-4': [
     { name: 'Canary', icon: 'split', gives: { icon: 'card', text: 'Live requests' }, gets: { icon: 'split', text: 'A small slice to the new version, the rest to the old one' },
       like: 'opening a new checkout lane with one cashier before switching the whole store.' },
-    { name: 'A/B test', icon: 'split', gives: { icon: 'card', text: 'Live requests split between two versions, often 50/50' }, gets: { icon: 'chart', text: 'An outcome compared between the two groups' },
-      like: 'two recipes served to two halves of the restaurant, then the plates compared.' },
+    { name: 'A/B test', icon: 'split', gives: { icon: 'card', text: 'Live requests split between 2 versions, often 50/50' }, gets: { icon: 'chart', text: 'An outcome compared between the 2 groups' },
+      like: '2 recipes served to 2 halves of the restaurant, then the plates compared.' },
     { name: 'Shadow', icon: 'copies', gives: { icon: 'card', text: 'A copy of every live request' }, gets: { icon: 'eye', text: "The new version's answers, logged but never used" },
       like: 'a trainee working beside the cashier on every order, whose receipts go in a drawer.' },
   ],

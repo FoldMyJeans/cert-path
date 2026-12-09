@@ -18,7 +18,7 @@ export const termsData: Record<string, [string, string]> = {
   'Spark': ['Apache Spark: an open source engine that splits work on big data across many machines. Teams that already have Spark code run it on Managed Service for Apache Spark.', 'data-3'],
   'Sensitive Data Protection': ['Google Cloud\'s service that finds personal data in tables and files and masks, buckets or tokenizes it.', 'data-4'],
   'de-identify': ['Remove or replace what points to a person, such as a name or phone, while keeping the rest of the row useful.', 'data-4'],
-  'token': ['In private data, a stand in value for an id: the same id always gives the same token. In Gemini, a small piece of text, about four characters, and the unit it bills by.', 'lowcode-6'],
+  'token': ['In private data, a stand in value for an id: the same id always gives the same token. In Gemini, a small piece of text, about 4 characters, and the unit it bills by.', 'lowcode-6'],
   'policy tags': ['BigQuery labels on columns that decide who may read them. The column stays in the table.', 'data-4'],
   'Colab Enterprise': ['Notebooks shared through IAM, on runtimes Google starts and stops for you. Code runs with your own access.', 'data-5'],
   'Workbench': ['Agent Platform Workbench: a notebook machine you control, with your own image, GPUs and network settings.', 'data-5'],

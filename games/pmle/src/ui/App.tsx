@@ -140,7 +140,7 @@ export function App() {
   let fallback = false;
   useEffect(() => {
     if (!fallback || !route) return;
-    if (s.onboarded) { setBounced(route === 'mock' ? 'The practice check opens once you have learned four ideas.' : 'That screen is not open yet. Here is where you are now.'); replaceRoute('path'); } else replaceRoute('');
+    if (s.onboarded) { setBounced(route === 'mock' ? 'The practice check opens once you have learned 4 ideas.' : 'That screen is not open yet. Here is where you are now.'); replaceRoute('path'); } else replaceRoute('');
   });
   useEffect(() => {
     if (!bounced) { armed.current = false; return; }

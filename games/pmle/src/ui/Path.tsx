@@ -145,7 +145,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           {course.units.map((u, k) => {
             const open = unitOpen(s, course, u.id);
             const finished = rec(s, u.id).tries > 0;
-            // Change orders open once the launch passes all four; point at the ones not yet at par.
+            // Change orders open once the launch passes all 4; point at the ones not yet at par.
             const waiting = rec(s, u.id).cleared ? (u.changes ?? []).filter(c => !rec(s, launchKey(u.id, c)).par).length : 0;
             return (
               <button key={u.id} id={`tab-${u.id}`} type="button" role="tab" className="unit-tab" aria-selected={u.id === unit.id} aria-controls="unit-panel" tabIndex={u.id === unit.id ? 0 : -1} data-open={open} onClick={() => setUnitId(u.id)}>

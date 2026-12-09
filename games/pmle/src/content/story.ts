@@ -3,7 +3,7 @@ import type { Line, Owner, Story, Unit } from '../engine/types';
 // The story of the Machine Learning Engineer game, in one place so it can be read start to end.
 // The arc: Tycho has twenty years of data and no model in production. The board gives Kepler, the new ML team,
 // thirteen weeks to put six models live that earn their keep and harm nobody. At the end of unit 3 Market finds
-// the unit 1 model has been wrong for three weeks, and the counter changes from "Models live" to "Models you can vouch for".
+// the unit 1 model has been wrong for 3 weeks, and the counter changes from "Models live" to "Models you can vouch for".
 // Rules: every beat sits beside the action. A beat says what is true at Tycho now, never the answer.
 // One want each: Mirae right on new data, Tobi fast, Oskar cheap, Yara nobody harmed.
 
@@ -14,20 +14,19 @@ export const story: Story = {
     title: '6 models live, and Kepler can vouch for them.',
     lines: [
       { by: 'quality', text: 'Every number on that grid came from rows the model never saw. Where we missed, we said so first.' },
-      { by: 'speed', text: 'Six models, and every answer landed before anyone was waiting on it. I timed them all.' },
+      { by: 'speed', text: '6 models, and every answer landed before anyone was waiting on it. I timed them all.' },
       { by: 'cost', text: '{par}' },
       { by: 'risk', text: 'Who got a worse answer this quarter? I can tell you now. That is new.' },
     ],
-    close: 'The board funds a second quarter and attaches a list of nine more models. The reward for a model that works is another model.',
+    close: 'The board funds a second quarter and attaches a list of 9 more models. The reward for a model that works is another model.',
   },
 };
 
 /** Oskar's line in the ending depends on the player's own launches. */
 export function costEnding(atPar: number, total: number): string {
-  const w = (n: number) => ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] ?? String(n);
-  if (atPar === total) return `${w(total)} launches, all at par. I cut the monitoring in week one. I would not cut it now.`;
+  if (atPar === total) return `${total} launches, all at par. I cut the monitoring in week 1. I would not cut it now.`;
   if (atPar === 0) return 'Every model passes. None at par. I am still reading your bills, and so is the board.';
-  return `${w(total)} launches, ${w(atPar).toLowerCase()} at par. I am still reading your bills. Fewer of them.`;
+  return `${total} launches, ${atPar} at par. I am still reading your bills. Fewer of them.`;
 }
 
 const L = (by: Owner | 'ops', text: string): Line => ({ by, text });
@@ -41,7 +40,7 @@ const units: Record<string, UnitStory> = {
     kicker: 'Model 1 of 6 · Tycho Market',
     condition: 'A model that answers the question it was asked, right on rows it never saw.',
     closing: L('speed', 'The returns model is live. Every order gets a score within 15 minutes, before it is packed. Market asked for an assistant by Friday. I said yes.'),
-    recap: 'Over six levels you chose the kind of model for Market\'s returns, set where it flags, kept its features working on new orders and put Gemini to work for support. Now Market wants the whole returns model at once, built from blank on one screen. Each person on the team checks one thing, and one fact in this brief changes an answer from the levels.',
+    recap: 'Over 6 levels you chose the kind of model for Market\'s returns, set where it flags, kept its features working on new orders and put Gemini to work for support. Now Market wants the whole returns model at once, built from blank on one screen. Each person on the team checks one thing, and one fact in this brief changes an answer from the levels.',
   },
   data: {
     clock: 'Weeks 3 to 4 of 13.',
@@ -56,8 +55,8 @@ const units: Record<string, UnitStory> = {
     opening: L('cost', 'Tycho Play, our games studio, wants a model that picks the next level for each player. The first quote to train it was more than Kepler costs in a month.'),
     kicker: 'Model 3 of 6 · Tycho Play',
     condition: 'The best model the budget buys, trained in time.',
-    closing: L('quality', 'Market, week 7: the returns model has been wrong for three weeks. Holiday shoppers do not look like October shoppers, and nobody was watching.'),
-    recap: 'You have picked the right kind of model for Play, closed the gap between two curves, tuned it within budget and moved its training to machines that finish before the morning refresh. Now build the whole level picker from blank. One fact in this brief changes an answer from the levels.',
+    closing: L('quality', 'Market, week 7: the returns model has been wrong for 3 weeks. Holiday shoppers do not look like October shoppers, and nobody was watching.'),
+    recap: 'You have picked the right kind of model for Play, closed the gap between 2 curves, tuned it within budget and moved its training to machines that finish before the morning refresh. Now build the whole level picker from blank. One fact in this brief changes an answer from the levels.',
   },
   serve: {
     clock: 'Weeks 8 to 9 of 13.',

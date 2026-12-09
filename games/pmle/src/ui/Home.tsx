@@ -32,7 +32,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
             <span className="small" style={{ fontWeight: 650 }}>{course.title} · all six exam sections</span>
             {ended ? (
               <>
-                <span className="h2">Six models live. Kepler can vouch for every one.</span>
+                <span className="h2">6 models live. Kepler can vouch for every one.</span>
                 <span className="small">{course.units.filter(u => rec(s, u.id).par).length} of {course.units.length} launches at par. You are on call now. Models still drift, usually on a holiday.</span>
               </>
             ) : allDone ? (

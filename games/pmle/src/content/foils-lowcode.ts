@@ -2,7 +2,7 @@
 // the way a learner might really reason: same decision, about the same length as the idea, never a word swap.
 export const foilsLowcode: Record<string, { text: string; why: string }[]> = {
   'lowcode-1': [
-    { text: 'The data you have picks the model. Two years of dated orders is a history over time, so forecast it: returns per day tell the warehouse how many to expect, and the risky orders are the ones that land on the busiest return days.',
+    { text: 'The data you have picks the model. 2 years of dated orders is a history over time, so forecast it: returns per day tell the warehouse how many to expect, and the risky orders are the ones that land on the busiest return days.',
       why: 'A forecast predicts a total for each day, not an answer for each order, so it cannot say which order to check before packing.' },
     { text: 'To find risky rows, group them first. Clustering sorts orders into look alike groups with no answer column needed, and the groups with the most returns show which orders to check, so nobody has to decide in advance what counts as a return.',
       why: 'Clustering ignores the answer column Market already has. A group is not a yes or no for each new order; a model that learns from past returns gives one.' },

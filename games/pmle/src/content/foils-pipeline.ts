@@ -19,7 +19,7 @@ export const foilsPipeline: Record<string, { text: string; why: string }[]> = {
       why: 'The alert fires after a broken model is already flagging live orders. A validation step stops the run before anything ships.' },
   ],
   'pipeline-4': [
-    { text: 'Write the count once in Python and import it in the training step and in the endpoint\'s preprocess step. One function, one definition, and the two paths can never disagree. It is plain Python the team owns, with no new service to run or pay for.',
+    { text: 'Write the count once in Python and import it in the training step and in the endpoint\'s preprocess step. One function, one definition, and the 2 paths can never disagree. It is plain Python the team owns, with no new service to run or pay for.',
       why: "The endpoint only has the request. It cannot count a shopper's past returns without reading other rows, so it needs a store that serves them." },
     { text: 'Move the count into TRANSFORM, so the model carries its own prep. Training and every prediction then run exactly the same SQL, with nothing extra to deploy. The count lives with the model it feeds, so a new version can never ship with an old definition.',
       why: "TRANSFORM sees only the row's own columns. A shopper's returns in the last 90 days are built from other rows." },

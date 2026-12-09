@@ -13,7 +13,7 @@ export const termsServe: Record<string, [string, string]> = {
   'rollback': ['Putting the previous version back after a new one misbehaves.', 'serve-3'],
   'traffic split': ['Shares of an endpoint\'s requests sent to each deployed version. They add up to 100.', 'serve-4'],
   'canary': ['A new version given a small share of live traffic first, watched, then given the rest.', 'serve-4'],
-  'A/B test': ['Two versions given set shares of live traffic, to measure which wins on an outcome.', 'serve-4'],
+  'A/B test': ['2 versions given set shares of live traffic, to measure which wins on an outcome.', 'serve-4'],
   'shadow deployment': ['A new version gets a copy of live requests; its answers are logged, never used.', 'serve-4'],
   'Feature Store': ['Agent Platform service that serves feature values from BigQuery tables, online by ID in milliseconds.', 'serve-5'],
   'online serving': ['Looking up one entity\'s feature values at prediction time, in milliseconds.', 'serve-5'],
@@ -38,6 +38,6 @@ export const termsServe: Record<string, [string, string]> = {
   'enrichment transform': ['A Dataflow step that adds stored data to each event by looking up its key.', 'serve-5'],
   'VPC Service Controls': ['A perimeter around Google Cloud projects. Calls from outside are refused, even with a valid key, and data cannot be copied out.', 'serve-6'],
   'perimeter': ['In VPC Service Controls, the boundary around the projects and services it protects.', 'serve-6'],
-  'VPC Network Peering': ['An older way to make a private endpoint, by joining two networks. It has no traffic split and no request logs.', 'serve-6'],
+  'VPC Network Peering': ['An older way to make a private endpoint, by joining 2 networks. It has no traffic split and no request logs.', 'serve-6'],
   'local endpoint': ['A serving container run on your own machine with the SDK, to test it in a minute before a real deploy.', 'serve-2'],
 };

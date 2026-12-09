@@ -23,7 +23,7 @@ const flat = (s: string) => s.trim().replace(/\s+/g, ' ');
 
 /** The people the player meets, so "who is Mirae?" gets a straight answer. Kept in step with ui/Cast.tsx. */
 export const CAST_LINES = [
-  'Tycho is a fictional company with five divisions: Market (the online shop), Freight (deliveries), Bank (loans and cards), Care (clinics) and Play (games).',
+  'Tycho is a fictional company with 5 divisions: Market (the online shop), Freight (deliveries), Bank (loans and cards), Care (clinics) and Play (games).',
   "Kepler is Tycho's new machine learning team. The player is Kepler's engineer. The team that signs off each build:",
   'Mirae, the research scientist: cares whether a model is right on data it never saw.',
   'Tobi, the product engineer: cares whether the answer arrives in time.',

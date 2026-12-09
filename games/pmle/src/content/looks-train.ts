@@ -13,7 +13,7 @@ export const looksTrain: Record<string, Look[]> = {
   'train-2': [
     { name: 'Epoch', icon: 'book', gives: { icon: 'table', text: 'All the training rows' }, gets: { icon: 'number', text: 'One full pass of learning over them' },
       like: 'one full read of the textbook.' },
-    { name: 'Training and validation loss', icon: 'chart', gives: { icon: 'number', text: 'The error on training rows and on validation rows, after each epoch' }, gets: { icon: 'chart', text: 'Two curves you can compare' },
+    { name: 'Training and validation loss', icon: 'chart', gives: { icon: 'number', text: 'The error on training rows and on validation rows, after each epoch' }, gets: { icon: 'chart', text: '2 curves you can compare' },
       like: 'scores on the homework you practiced, next to scores on fresh questions, week by week.' },
     { name: 'Early stopping', icon: 'clock', gives: { icon: 'chart', text: 'Validation loss after each epoch' }, gets: { icon: 'check', text: 'Training ends, and the best epoch is kept' },
       like: 'a coach who ends practice once the drills stop helping.' },

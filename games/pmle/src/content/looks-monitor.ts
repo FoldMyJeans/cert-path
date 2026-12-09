@@ -5,7 +5,7 @@ export const looksMonitor: Record<string, Look[]> = {
   'monitor-1': [
     { name: 'Model Monitoring', icon: 'eye', gives: { icon: 'table', text: 'Live inputs, the training data and earlier weeks of live inputs' }, gets: { icon: 'mail', text: 'An email when a feature moves past its threshold' },
       like: 'a weather station that compares today with the season\'s normal.' },
-    { name: 'Skew and drift', icon: 'chart', gives: { icon: 'chart', text: 'Two spreads of the same feature' }, gets: { icon: 'number', text: 'A distance: skew against training, drift against earlier weeks' },
+    { name: 'Skew and drift', icon: 'chart', gives: { icon: 'chart', text: '2 spreads of the same feature' }, gets: { icon: 'number', text: 'A distance: skew against training, drift against earlier weeks' },
       like: 'comparing this class\'s heights with last year\'s class, and with last month\'s.' },
     { name: 'Label tracking', icon: 'check', gives: { icon: 'table', text: 'Predictions joined to their true answers, once they arrive' }, gets: { icon: 'chart', text: 'Recall, week by week' },
       like: 'marking a test once the answer key comes back.' },

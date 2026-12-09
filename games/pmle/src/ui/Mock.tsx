@@ -68,7 +68,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
     if (!q?.variant.also) { setPick(id); announce(`${letter} picked`); return; }
     const cur = picks[i]?.split('+') ?? [];
     const had = cur.includes(id);
-    if (!had && cur.length >= 2) { announce('Two are picked already. Press a picked letter to unpick it first.'); return; }
+    if (!had && cur.length >= 2) { announce('2 are picked already. Press a picked letter to unpick it first.'); return; }
     const next = had ? cur.filter(x => x !== id) : [...cur, id];
     setPick(answerKey(next));
     announce(`${letter} ${had ? 'dropped' : 'picked'}. ${next.length} of 2 picked.`);
@@ -145,7 +145,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
             <li>No answers until the end, as on the exam. You can go back and change any answer before you finish.</li>
             <li>No system diagram. You read each case from its words, and from a table or chart where the case has one.</li>
             <li>The exam allows about {MOCK_PACE_MIN} minutes a question, so this one paces at {pace} minutes. The clock only shows your pace. It never stops you.</li>
-            <li>Some cases ask for two answers, as some exam questions do. Both must be right to count.</li>
+            <li>Some cases ask for 2 answers, as some exam questions do. Both must be right to count.</li>
             <li>It does not change when ideas come back in On call.</li>
             <li>This is practice in a game. It is not an exam score.</li>
           </ul>
@@ -187,7 +187,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
               );
             })}
           </ul>
-          <p className="small" style={{ margin: 0 }}>Practice in a game, not an exam score. {result.total} questions is a small sample, and they come from what you learned here. The real exam is 50 to 60 questions in two hours, in its own words. Play next in a section where you got under half.</p>
+          <p className="small" style={{ margin: 0 }}>Practice in a game, not an exam score. {result.total} questions is a small sample, and they come from what you learned here. The real exam is 50 to 60 questions in 2 hours, in its own words. Play next in a section where you got under half.</p>
         </div>
         {misses.length > 0 && (
           <section className="stack" style={{ gap: 12 }} aria-labelledby="mock-misses">
@@ -266,7 +266,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
       </div>
       <div className="card stack mock-ans">
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={v.ask} /></p>
-        {v.also && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick two. {picks[i]?.split('+').length ?? 0} of 2 picked{picks[i]?.split('+').length === 2 ? '. Unpick one to change' : ''}</span>}
+        {v.also && <span className="chip" role="status" style={{ alignSelf: 'flex-start' }}>Pick 2. {picks[i]?.split('+').length ?? 0} of 2 picked{picks[i]?.split('+').length === 2 ? '. Unpick one to change' : ''}</span>}
         <Options qkey={v.id} options={v.options} pick={picks[i]} committed={false} correct="" shownWrongAnswer={false} setPick={setPick} two={!!v.also} />
         <div className="row">
           <button type="button" className="btn btn-quiet" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
@@ -277,9 +277,9 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
         {nudge && <p className="small" style={{ margin: 0, fontWeight: 650 }}>{lastQ ? 'Pick an answer first, or press Finish.' : 'Pick an answer first, or press Skip for now.'}</p>}
         <p className="small" style={{ margin: 0 }}>Keys A to {String.fromCharCode(64 + v.options.length)} pick an answer. Enter on a picked answer goes on, and on the last question it moves to Finish; the arrow keys move between questions.</p>
         {lastQ && blank > 0 && (askBlank
-          ? <div className="panel panel-warn" role="status"><b>{blank} {blank === 1 ? 'question is' : 'questions are'} not finished</b>A blank, or a pick two with one pick, counts as wrong, as on the exam.
+          ? <div className="panel panel-warn" role="status"><b>{blank} {blank === 1 ? 'question is' : 'questions are'} not finished</b>A blank, or a pick 2 case with 1 pick, counts as wrong, as on the exam.
               <div className="row" style={{ marginTop: 8 }}><button type="button" className="btn btn-primary" ref={toBlankRef} onClick={() => { setAskBlank(false); setI(firstOpen); }}>Go to question {firstOpen + 1}</button></div></div>
-          : <p className="small" style={{ margin: 0 }}>{blank} not finished. A blank, or a pick two with one pick, counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>)}
+          : <p className="small" style={{ margin: 0 }}>{blank} not finished. A blank, or a pick 2 case with 1 pick, counts as wrong, as on the exam. Pick one from the numbers above first if you can.</p>)}
       </div>
       </div>
     </div>

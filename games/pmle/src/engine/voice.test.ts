@@ -125,6 +125,14 @@ describe('voice: house style', () => {
     expect(bad).toEqual([]);
   });
 
+  it('counts are written as digits: 2 days, not two days', () => {
+    // Idioms and vague amounts stay words. [[id]] markers and single word ids are not prose.
+    const WORD = /(?<![\w[])(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fifteen|twenty|thirty|forty|fifty)(?![\w\]])/i;
+    const KEEP = /two 16 GB|twenty questions|a few (hundred|thousand)|three quarters|one or two|two cents/gi;
+    const bad = prose(course).filter(t => t.includes(' ') && WORD.test(t.replace(KEEP, ''))).map(t => t.slice(0, 90));
+    expect(bad).toEqual([]);
+  });
+
   it('briefs and plain explanations use no dashes or hyphenated words', () => {
     const bad: string[] = [];
     for (const u of course.units) for (const l of u.levels) {

@@ -27,7 +27,7 @@ describe('story', () => {
   it('every launch puts one model live under a numbered kicker, and the turn lands at the end of unit 3', () => {
     expect(course.units.length).toBe(6);
     course.units.forEach((u, i) => { expect(u.condition, u.id).toBeTruthy(); expect(u.launch.kicker, u.id).toMatch(new RegExp(`^Model ${i + 1} of 6`)); });
-    expect(course.units[2].closing?.text).toMatch(/wrong for three weeks/);
+    expect(course.units[2].closing?.text).toMatch(/wrong for 3 weeks/);
     expect(course.units[3].clock).toMatch(/Weeks 8/);
   });
 
@@ -51,6 +51,6 @@ describe('story', () => {
   it('Priya\'s ending line follows the player\'s own launches', () => {
     expect(costEnding(6, 6)).toMatch(/all at par/);
     expect(costEnding(0, 6)).toMatch(/None at par/);
-    expect(costEnding(3, 6)).toBe('Six launches, three at par. I am still reading your bills. Fewer of them.');
+    expect(costEnding(3, 6)).toBe('6 launches, 3 at par. I am still reading your bills. Fewer of them.');
   });
 });
