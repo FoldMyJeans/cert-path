@@ -1165,10 +1165,10 @@ const launch: LaunchSpec = {
       { id: 'ids', name: 'Every column, order and shopper IDs included', short: 'All columns', desc: 'Nothing left out; BigQuery ML preprocesses the rest.', cost: 0, managed: 1, care: 0 },
       { id: 'raw', name: 'Raw columns, IDs left out', short: 'Raw, no IDs', desc: 'BigQuery ML scales and encodes them itself.', cost: 0, managed: 2, care: 2 } ] },
     { key: 'cut', title: 'When the model says yes', options: [
-      { id: 'half', name: 'The default threshold, 50%', short: 'Threshold 50%', desc: 'Flags an order when its chance of return is above 50%.', cost: 0, managed: 2, care: 1 },
-      { id: 'curve', name: 'Threshold read off ML.ROC_CURVE: the highest that catches 72 in 100', short: 'Threshold from the curve', desc: 'Chosen on holdout orders.', cost: 0, managed: 1, care: 2 },
-      { id: 'low', name: 'A 10% threshold: flag anything doubtful', short: 'Threshold 10%', desc: 'Almost no return slips through.', cost: 0, managed: 1, care: 3 },
-      { id: 'weights', name: 'Class weights in training, threshold 50%', short: 'Class weights', desc: 'Returns count 24 times as much while training.', cost: 0, managed: 2, care: 2 } ] },
+      { id: 'half', name: 'The default threshold, 50%', short: 'Threshold 50%', desc: 'Flags only orders over a 50% chance of return: most flags are real, but it catches only about a third of returns.', cost: 0, managed: 2, care: 1 },
+      { id: 'curve', name: 'Threshold read off ML.ROC_CURVE: the highest that catches 72 in 100', short: 'Threshold from the curve', desc: 'The highest threshold that still catches 72 in 100 returns on holdout orders, so as many flags as possible stay real.', cost: 0, managed: 1, care: 2 },
+      { id: 'low', name: 'A 10% threshold: flag anything doubtful', short: 'Threshold 10%', desc: 'Catches almost every return, but flags so many orders that very few flags are real returns.', cost: 0, managed: 1, care: 3 },
+      { id: 'weights', name: 'Class weights in training, threshold 50%', short: 'Class weights', desc: 'Returns count 24 times as much in training, so every score rises: more returns caught at 50%, and more flags that are wrong.', cost: 0, managed: 2, care: 2 } ] },
     { key: 'score', title: 'When new orders are scored', options: [
       { id: 'nightly', name: 'Scheduled scoring at 2 am', short: 'Nightly', desc: 'Every order of the day, once, at night.', cost: 15, managed: 2, care: 0 },
       { id: 'quarter', name: 'Scheduled scoring every 15 minutes', short: 'Every 15 minutes', desc: 'The orders that arrived since the last run.', cost: 60, managed: 2, care: 2 },
