@@ -104,7 +104,14 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
   // place set by the level id, so no slot is always the right one. The idea's own near miss is never one of the
   // choices: a line that differs by a few words is a spot the difference trap at first meeting. It is shown after
   // the pick instead, with its changed words marked and why it is wrong.
-  const ideaChoices = useMemo(() => {
+  const ideaChoices = useMemo((): { text: string; from: LevelT | null; right: boolean; why?: string }[] => {
+    let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    // Tempting wrong versions of this level's own decision, when the level has them: a real choice, not a lookup.
+    if (level.idea.foils?.length) {
+      const out: { text: string; from: LevelT | null; right: boolean; why?: string }[] = level.idea.foils.map(f => ({ text: f.text, from: null, right: false, why: f.why }));
+      out.splice(h % (out.length + 1), 0, { text: level.idea.idea, from: null, right: true, why: undefined });
+      return out;
+    }
     const all = levelsOf(course);
     const at = all.indexOf(level);
     const met = all.slice(0, Math.max(0, at)).reverse();
@@ -120,9 +127,9 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
     const close = (x: string) => { const w = contentWords(x); return w.filter(t => mine.has(t)).length / Math.max(1, Math.min(w.length, mine.size)) > 0.4; };
     const foils = order.map((l, j) => ({ l, j })).filter(({ l }) => l !== level && l.idea.idea !== level.idea.idea)
       .sort((a, b) => +(a.j >= met.length) - +(b.j >= met.length) || +!taught(a.l.idea.idea) - +!taught(b.l.idea.idea) || +close(a.l.idea.idea) - +close(b.l.idea.idea) || a.j - b.j)
-      .slice(0, 2).map(({ l }) => ({ text: l.idea.idea, from: l as LevelT | null }));
-    let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const out = [...foils]; out.splice(h % (foils.length + 1), 0, { text: level.idea.idea, from: null });
+      .slice(0, 2).map(({ l }) => ({ text: l.idea.idea, from: l as LevelT | null, right: false }));
+    const out: { text: string; from: LevelT | null; right: boolean; why?: string }[] = [...foils];
+    out.splice(h % (foils.length + 1), 0, { text: level.idea.idea, from: null, right: true });
     return out;
   }, [unit, level]);
   const lines = useMemo(() => ideaChoices.map(c => c.text), [ideaChoices]);
@@ -160,7 +167,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
   useEffect(() => { hush(); h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat, hush]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
   const labels: Record<Beat, string> = { hook: 'Brief', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
-  const confirm = () => { if (picked === null || match) return; setMatch(picked >= 0 && ideaChoices[picked]?.from === null ? 'yes' : 'no'); };
+  const confirm = () => { if (picked === null || match) return; setMatch(picked >= 0 && ideaChoices[picked]?.right ? 'yes' : 'no'); };
   const shown = beats.filter((b): b is Exclude<Beat, 'hook'> => b !== 'hook');
   const minutes = Math.max(1, Math.round((Date.now() - t0.current) / 60000));
 
@@ -195,10 +202,10 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
             <Speech who={level.hookBy} text={level.hook} first={first} />
             {level.hookPlain && <p className="small" style={{ margin: 0 }}><b>What this means: </b><Gloss text={level.hookPlain} /></p>}
             {words.length > 0 && (
-              <div className="panel panel-info" role="note" aria-label="New words in this level">
-                <b>New words in this level</b>
+              <details className="panel panel-info" aria-label="New words in this level">
+                <summary style={{ cursor: 'pointer' }}><b style={{ display: 'inline' }}>{words.length} new words in this level</b>{level.idea.attempt.look && <span className="small" style={{ display: 'block' }}>Tap to read them now. The main ones are pictured once you start.</span>}</summary>
                 {words.map(w => <span key={w} style={{ display: 'block', marginTop: 4 }}><strong>{w}:</strong> {define(w)}</span>)}
-              </div>
+              </details>
             )}
             <div className="panel panel-plain">
               <b>This level</b>
@@ -263,15 +270,15 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
                 {said.trim() && <div className="panel panel-plain"><b>You said</b>{said.trim()}</div>}
                 <div className="stack" style={{ gap: 6 }} ref={pickRef}>
                   <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Which of these is closest to what you meant?' : 'Which of these is closest to what you said to yourself?'}</span>
-                  <span className="small" id="match-note">One line is this level's idea. {ideaChoices.length > 2 ? `The other ${ideaChoices.length - 1} are ideas from ${foilsFromLater ? 'other' : 'earlier'} levels` : `The other is the idea from ${foilsFromLater ? 'another' : 'an earlier'} level`}, there on purpose, so you choose by meaning.</span>
+                  <span className="small" id="match-note">One line is this level's idea. {level.idea.foils?.length ? `The other ${ideaChoices.length - 1} are tempting ways to get the same decision wrong, so read each one to the end.` : `${ideaChoices.length > 2 ? `The other ${ideaChoices.length - 1} are ideas from ${foilsFromLater ? 'other' : 'earlier'} levels` : `The other is the idea from ${foilsFromLater ? 'another' : 'an earlier'} level`}, there on purpose, so you choose by meaning.`}</span>
                   <div className="stack" role="group" aria-labelledby="match-q" aria-describedby="match-note" style={{ gap: 8 }}>
                     {ideaChoices.map((c, k) => {
-                      const right = c.from === null;
+                      const right = c.right;
                       return (
                         <button key={k} type="button" className="opt" aria-pressed={picked === k} disabled={!!match}
                           data-state={match ? (right ? 'right' : picked === k ? 'tried' : undefined) : undefined}
                           onClick={() => setPicked(k)}>
-                          <span>{c.text}{suggested === k && !match && <span className="tag">closest to what you wrote</span>}{match && c.from && <span className="tag">from “{c.from.title}”</span>}</span>{match && (right ? <span className="sr"> (the idea)</span> : picked === k ? <span className="sr"> (your pick)</span> : null)}
+                          <span>{c.text}{suggested === k && !match && <span className="tag">closest to what you wrote</span>}{match && c.from && <span className="tag">from “{c.from.title}”</span>}{match && c.why && <span className="small" style={{ display: 'block', marginTop: 6 }}><strong>Why not: </strong>{c.why}</span>}</span>{match && (right ? <span className="sr"> (the idea)</span> : picked === k ? <span className="sr"> (your pick)</span> : null)}
                         </button>
                       );
                     })}

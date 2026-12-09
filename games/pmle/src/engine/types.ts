@@ -167,6 +167,24 @@ export interface Attempt {
   runnerUp: string;
   /** Why the right option beats the runner up. */
   why: string;
+  /** A picture of each tool or idea on the table, for a player who has never seen one. Neutral: never hints at the answer. */
+  look?: Look[];
+}
+
+/** Small drawings the picture card uses. Drawn in ui/Look.tsx. */
+export const ICONS = ['table', 'photo', 'doc', 'chat', 'chip', 'box', 'gears', 'clock', 'list', 'shield', 'key', 'chart', 'server', 'person', 'people', 'lock', 'search', 'tag', 'code', 'number', 'bell', 'check', 'split', 'copies', 'flow', 'cloud', 'coin', 'tree', 'brain', 'dial', 'mail', 'card', 'sparkle', 'book', 'cart', 'truck', 'stack', 'eye', 'arrows', 'gauge'] as const;
+export type Icon = typeof ICONS[number];
+
+/** One tool or idea, drawn as a machine: what you hand it, what it is, what you get back. */
+export interface Look {
+  name: string;
+  icon: Icon;
+  gives: { icon: Icon; text: string };
+  gets: { icon: Icon; text: string };
+  /** An everyday comparison, one short sentence. */
+  like: string;
+  /** Google's own page or video about it. */
+  link?: { label: string; url: string };
 }
 
 export interface CluePhrase {
@@ -201,6 +219,11 @@ export interface Idea {
   nearMiss: string;
   /** One plain line on why the near miss is wrong. */
   nearMissWhy: string;
+  /**
+   * Two tempting wrong versions of the idea for the match step after the self explanation: each is the honest case
+   * for another option of this level, the way a learner might really reason. Same decision, same length as the idea.
+   */
+  foils?: { text: string; why: string }[];
   runnerUp: string;
   facts: string[];
   /** The part added to Tycho's systems when the level is done. */

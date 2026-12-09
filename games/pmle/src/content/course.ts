@@ -6,10 +6,11 @@ import { serve } from './serve';
 import { pipeline } from './pipeline';
 import { monitor } from './monitor';
 import { withStory } from './story';
+import { withLooks } from './looks';
 
 export const course: Course = {
   id: 'pmle',
   title: 'Professional Machine Learning Engineer',
   // Exam order. Units 4 to 6 answer the turn at the end of unit 3: a live model nobody watched.
-  units: [lowcode, data, train, serve, pipeline, monitor].map(withStory),
+  units: [lowcode, data, train, serve, pipeline, monitor].map(withStory).map(withLooks),
 };

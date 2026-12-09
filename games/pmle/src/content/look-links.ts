@@ -1,0 +1,23 @@
+// Google's own page or video for each pictured tool, by its name in a look. Pages checked for HTTP 200,
+// videos checked through YouTube oEmbed as posted by an official Google channel (Dec 8, 2026).
+export const lookLinks: Record<string, { label: string; url: string }> = {
+  "BigQuery": { label: "Watch Google's video: BigQuery in a minute", url: "https://www.youtube.com/watch?v=CFw4peH2UwU" },
+  "BigQuery ML": { label: "Watch Google's video: BigQuery ML in a minute", url: "https://www.youtube.com/watch?v=0RMT8uEplbM" },
+  "Classification": { label: "Read Google's page on classification, with pictures", url: "https://developers.google.com/machine-learning/crash-course/classification" },
+  "Forecast": { label: "Read Google's page on forecasting with ARIMA_PLUS", url: "https://cloud.google.com/bigquery/docs/arima-single-time-series-forecasting-tutorial" },
+  "Cutoff": { label: "Read Google's page on recall and precision, with pictures", url: "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall" },
+  "ML.ROC_CURVE": { label: "Read Google's page on the ROC curve, with pictures", url: "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc" },
+  "TRANSFORM clause": { label: "Read Google's page on feature steps in BigQuery ML", url: "https://cloud.google.com/bigquery/docs/manual-preprocessing" },
+  "Agent Platform": { label: "Watch Google's video: What is Vertex AI? (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=gT4qqHMiEpA" },
+  "Prebuilt API (Vision API)": { label: "Read Google's page on the Vision API", url: "https://cloud.google.com/vision/docs" },
+  "AutoML": { label: "Watch Google's video: How to build an image classification model in Vertex AI (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=d8FtBAxDZ9A" },
+  "Custom training": { label: "Watch Google's video: Build a custom ML model with Vertex AI (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=I2CJL3tQasw" },
+  "Gemini": { label: "Read Google's page on generative AI, for beginners", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/overview" },
+  "Grounding": { label: "Read Google's page on grounding", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/overview" },
+  "Supervised tuning": { label: "Read Google's page on tuning Gemini", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning" },
+  "Model Garden": { label: "Watch Google's video: What is Vertex AI Model Garden? (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=kPKb3yPhlwU" },
+  "Tokens": { label: "Read Google's page on counting tokens", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/get-token-count" },
+  "Context caching": { label: "Read Google's page on context caching", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview" },
+  "Batch inference": { label: "Read Google's page on batch inference", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/batch-prediction-gemini" },
+  "Provisioned Throughput": { label: "Read Google's page on Provisioned Throughput", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/overview" },
+};

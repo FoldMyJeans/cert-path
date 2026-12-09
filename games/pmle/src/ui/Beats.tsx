@@ -1,4 +1,5 @@
 import { CoachWhy } from './Coach';
+import { LookCard } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
 import { answerKey, isRight, rightIds } from '../engine/types';
@@ -337,6 +338,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
       <div className="stage" ref={stage}>
         {ran && <SimTabs at={atStart ? 'before' : 'now'} set={k => setAtStart(k === 'before')} tabs={[['before', 'Before'], ['now', nowLabel]]} />}
         <Diagram sim={sim} frames={[a.before, ...a.options.map(o => o.sim)]} label={`Tycho on Google Cloud. ${sim.log ?? ''}`} version={`${ran}-${ran2}-${showRight}-${atStart}`} />
+        {a.look && <LookCard looks={a.look} open={!ran} />}
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}

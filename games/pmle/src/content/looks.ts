@@ -1,0 +1,15 @@
+import type { Look, Unit } from '../engine/types';
+import { looksLowcode } from './looks-lowcode';
+import { foilsLowcode } from './foils-lowcode';
+import { lookLinks } from './look-links';
+
+/** Picture it, by level id. */
+const withLink = (l: Look): Look => ({ ...l, link: l.link ?? lookLinks[l.name] });
+export const looks: Record<string, Look[]> = Object.fromEntries(Object.entries({ ...looksLowcode }).map(([k, v]) => [k, v.map(withLink)]));
+/** Tempting wrong versions of each idea, by level id. */
+export const foils: Record<string, { text: string; why: string }[]> = { ...foilsLowcode };
+
+/** Puts each level's pictures on its attempt. */
+export function withLooks(u: Unit): Unit {
+  return { ...u, levels: u.levels.map(l => ({ ...l, idea: { ...l.idea, foils: foils[l.id] ?? l.idea.foils, attempt: { ...l.idea.attempt, look: looks[l.id] ?? l.idea.attempt.look } } })) };
+}
