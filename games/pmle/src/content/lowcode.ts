@@ -410,10 +410,10 @@ const transform: Idea = {
     { id: 'transform-scale', from: 'quality', report: 'Tycho Freight, the delivery service, scales parcel weight to mean 0 in training. Scoring scales each day\'s 900 parcels by that day\'s own mean. The same parcel gets a different score each day.', plain: 'The research scientist noticed that the same 12 kg parcel at Tycho Freight, the delivery service, gets a different late score on different days. "Scaled to mean 0" means each weight is shifted so the average weight reads 0, and the table shows one parcel\'s scaled weight and score in training and on two days. A score that moves with the day\'s mix of parcels can\'t be trusted by dispatch.',
       ask: 'What do you change?',
       nudge: 'Look at which numbers the scaling uses on each day, and whether they stay the same.',
-      before: only([table('a 12 kg parcel', ['day', 'weight, scaled', 'score'], [['training', 0.4, 0.31], ['Monday', -0.2, 0.18], ['Tuesday', 0.9, 0.44]], { rowTones: [null, 'bad', 'bad'] })]),
+      before: only([table('a 12 kg parcel', ['day', 'weight', 'weight, scaled', 'score'], [['training', '12 kg', 0.4, 0.31], ['Monday', '12 kg', -0.2, 0.18], ['Tuesday', '12 kg', 0.9, 0.44]], { rowTones: [null, 'bad', 'bad'] })]),
       options: [
         { id: 'raw', label: 'Stop scaling weight at all', consequence: 'The model is retrained on raw kilos and loses a point of recall it had.', sim: only([bill('Recall', '0.70, was 0.71', 'warn')]) },
-        { id: 'transform', label: 'Scale in TRANSFORM with ML.STANDARD_SCALER', consequence: 'Training\'s mean and spread are stored with the model. A 12 kg parcel scales to 0.4 every day.', sim: only([table('a 12 kg parcel', ['day', 'weight, scaled'], [['Monday', 0.4], ['Tuesday', 0.4]], { rowTones: ['good', 'good'] })]) },
+        { id: 'transform', label: 'Scale in TRANSFORM with ML.STANDARD_SCALER', consequence: 'Training\'s mean and spread are stored with the model. A 12 kg parcel scales to 0.4 every day.', sim: only([table('a 12 kg parcel', ['day', 'weight', 'weight, scaled'], [['Monday', '12 kg', 0.4], ['Tuesday', '12 kg', 0.4]], { rowTones: ['good', 'good'] })]) },
         { id: 'view', label: 'Scale in a view both paths read', consequence: 'The view still takes the mean of the rows in front of it: 900 parcels a day.', sim: only([bill('Same parcel, same score', 'no', 'bad')]) },
       ],
       correct: 'transform', why: 'Scaling must use training\'s numbers forever after. TRANSFORM stores the statistics it computed in training and applies them at prediction.' },
