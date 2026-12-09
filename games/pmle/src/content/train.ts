@@ -21,7 +21,7 @@ const modelFamily: Idea = {
   facts: ['C1', 'C2', 'C3', 'C4', 'C37', 'C47', 'C51'],
   part: 'Boosted trees in BigQuery ML, scoring every player each Monday',
   attempt: {
-    setup: 'Tycho Play wants to know which players will stop playing. 1 row per player per week sits in BigQuery: 2 million rows, 40 columns of sessions, minutes, levels cleared and spend. The answer column is yes or no: did they come back the next week? Play\'s analysts write SQL. A deep network is a model of many layers of simple units that learns its own features, often from images, text or very wide data.',
+    setup: 'Tycho Play wants to know which players will stop playing. BigQuery holds 2 million rows, 1 per player per week, with 40 columns such as sessions and spend, and a yes or no answer: back next week? Play\'s analysts write SQL. A deep network is a model of many layers that learns its own features, often from images, text or very wide data.',
     ask: 'What do you train first?',
     nudge: 'Look at what 1 row stands for, what the answer column holds, and who has to keep the model running.',
     before: only([
@@ -197,14 +197,18 @@ const overfit: Idea = {
   facts: ['C5', 'C6', 'C36', 'C52', 'C53'],
   part: 'Early stopping on the level picker, keeping the best validation epoch',
   attempt: {
-    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, full passes over the training rows. Loss, its error while learning, falls on the training rows every epoch. On the validation set, held back to watch training, loss falls until epoch 12, then climbs. Early stopping ends training when validation loss stops improving and keeps the best epoch. GPUs are chips with thousands of small cores for the matrix math networks run on.',
+    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, full passes over the training rows, and its loss, the error while learning, fell on those rows every epoch. The validation set is held back to watch training. Early stopping ends training once validation loss stops improving and keeps the best epoch.',
     ask: 'What do you change?',
-    nudge: 'Look at where the 2 curves part ways, and which way each one moves after epoch 12.',
+    nudge: 'Compare the 2 AUC tiles: one is on the training rows, the other on rows the network never saw.',
     before: only([
-      curve('Loss by epoch', 'epoch, 4 to 40', 'loss', [{ name: 'training', pts: TRAIN_LOSS, tone: 'good' }, { name: 'validation', pts: VAL_LOSS, tone: 'bad' }],
-        'Training loss falls for all 40 epochs. Validation loss is lowest at epoch 12, then rises.', { mark: { at: 2, label: 'epoch 12' } }),
+      curve('Loss by epoch', 'epoch, 4 to 40', 'loss', [{ name: 'training', pts: TRAIN_LOSS, tone: 'good' }, { name: 'validation', pts: VAL_LOSS.slice(0, 3), tone: 'bad' }],
+        'Training loss falls for all 40 epochs. Validation loss is drawn to epoch 12; the rest is yours to guess.', { mark: { at: 2, label: 'epoch 12' } }),
       tiles(tile('Training AUC', '0.97'), tile('Holdout AUC', '0.79', 'bad', '0.82')),
     ]),
+    play: { kind: 'predict', prompt: 'Training loss kept falling to epoch 40. Drag where validation loss went after epoch 12.', x: 'epoch, 4 to 40', y: 'validation loss', seen: VAL_LOSS.slice(0, 3), shapes: [
+      { option: 'earlystop', points: VAL_LOSS.slice(3) },
+      { option: 'moreepochs', points: [0.44, 0.41, 0.39, 0.37, 0.35, 0.34, 0.33] },
+    ] },
     options: [
       { id: 'moreepochs', label: 'Train for 80 epochs, as training loss is still falling every epoch',
         consequence: 'Training loss falls further, and validation loss climbs further. Training AUC 0.99, holdout 0.74.',
@@ -216,7 +220,7 @@ const overfit: Idea = {
           tiles(tile('Holdout AUC', '0.76', 'bad', '0.82'))]) },
       { id: 'earlystop', label: 'Early stopping: keep the epoch with the lowest validation loss',
         consequence: 'Training stops once validation loss stops improving, and keeps epoch 12. Holdout AUC rises to 0.83, and the run takes a third of the time.',
-        sim: only([curve('Loss by epoch', 'epoch, 4 to 16', 'loss', [{ name: 'training', pts: TRAIN_LOSS.slice(0, 4), tone: 'good' }, { name: 'validation', pts: VAL_LOSS.slice(0, 4), tone: 'good' }], 'Training stops at epoch 16 and keeps epoch 12, where validation loss was lowest.', { mark: { at: 2, label: 'kept: epoch 12' } }),
+        sim: only([curve('Loss by epoch, the full 40', 'epoch, 4 to 40', 'loss', [{ name: 'training', pts: TRAIN_LOSS, tone: 'good' }, { name: 'validation', pts: VAL_LOSS, tone: 'bad' }], 'After epoch 12 validation loss climbs while training loss keeps falling. Early stopping stops at epoch 16 and keeps epoch 12, where validation loss was lowest.', { mark: { at: 2, label: 'kept: epoch 12' } }),
           tiles(tile('Training AUC', '0.88'), tile('Holdout AUC', '0.83', 'good', '0.82'), tile('Run time', '1.3 h', 'good'))]) },
     ],
     correct: 'earlystop',
@@ -358,7 +362,7 @@ const tuning: Idea = {
   part: 'Tuned learning rate and batch size for the level picker',
   attempt: {
     key: 'tuning-a',
-    setup: 'The level picker\'s learning rate (how big a step each update takes) and batch size (how many rows each step reads) were picked by hand. Holdout AUC is 0.80; Mirae wants 0.83. One training run takes an hour, and Oskar will pay for 40 runs this week. A trial is one training run with one set of settings. A tuning job runs many trials and keeps the settings that score best on the metric you name, using Vizier, Agent Platform\'s optimization service. Grid search is one way to pick them: try every combination of a fixed list, once each. A trial can use the scores of trials that already finished to choose its settings, but trials that start together cannot see each other\'s scores.',
+    setup: 'The level picker\'s learning rate and batch size were picked by hand, and holdout AUC is 0.80; Mirae wants 0.83. Oskar will pay for 40 runs of 1 hour this week. A trial is one run with one set of settings. A tuning job runs many trials and keeps the best, using Vizier, Agent Platform\'s optimization service. Grid search tries every combination of a fixed list, once each.',
     ask: 'How do you search for better settings?',
     nudge: 'Look at which trials get to see earlier scores before they choose their settings.',
     before: only([
@@ -377,6 +381,12 @@ const tuning: Idea = {
         consequence: 'Done in 1 hour, but every trial is picked blind, with no earlier result to learn from. Best AUC 0.815.',
         sim: only([tiles(tile('Best holdout AUC', '0.815', 'bad', '0.83'), tile('Wall time', '1 h', 'good'), tile('Trials that learned', '0', 'bad'))]) },
     ],
+    play: { kind: 'slider', prompt: 'A trial can learn from trials that already finished, but trials that start together cannot see each other\'s scores. Drag how many of the 40 run at once.', label: 'Trials at once', start: 2, stops: [
+      { value: '1', readout: [{ label: 'Hours until all 40 finish', value: '40 h' }, { label: 'Trials that see earlier scores', value: '39 of 40' }] },
+      { value: '4', option: 'bayes', readout: [{ label: 'Hours until all 40 finish', value: '10 h' }, { label: 'Trials that see earlier scores', value: '36 of 40' }] },
+      { value: '10', readout: [{ label: 'Hours until all 40 finish', value: '4 h' }, { label: 'Trials that see earlier scores', value: '30 of 40' }] },
+      { value: '40', option: 'allparallel', readout: [{ label: 'Hours until all 40 finish', value: '1 h' }, { label: 'Trials that see earlier scores', value: '0 of 40' }] },
+    ] },
     correct: 'bayes',
     runnerUp: 'allparallel',
     why: 'With a fixed number of runs, the search that learns wins. The tuning job picks later trials from earlier results, by default with Bayesian optimization, so running trials in parallel can reduce its effectiveness. All 40 at once is fastest and learns nothing; a grid spends trials evenly, hopeless corners included.',
@@ -507,9 +517,9 @@ const trainFail: Idea = {
   facts: ['C12', 'C13', 'C14', 'C15', 'C16', 'C20', 'C38', 'C39', 'C54', 'C55', 'C56'],
   part: 'The level picker\'s data as 1,000 TFRecord files, read in parallel and prefetched',
   attempt: {
-    setup: 'The level picker now learns from 30 days of play: 900 GB in one CSV file in Cloud Storage, read line by line. It trains on 4 GPUs, the chips that do the network\'s math. A run takes 11 hours, and the GPU graph shows them 15% busy. TFRecord is a file format that stores training rows as compact records, fast to read in parallel.',
+    setup: 'The level picker now learns from 30 days of play, and one training run takes 11 hours. TFRecord is a file format that stores training rows as compact records, fast to read in parallel.',
     ask: 'What makes it faster?',
-    nudge: 'Look at how busy the GPUs are and what the reader is doing while they wait.',
+    nudge: 'Look at how busy the chips are and what the reader is doing while they wait.',
     before: sim([n('gcs', 'One CSV file', '900 GB'), n('read', 'Reader', 'line by line'), n('gpu', '4 GPUs', '15% busy', 'bad')],
       [e('gcs', 'read', 1), e('read', 'gpu', 1)], 'GPU graph: 15% busy for the whole run.',
       [tiles(tile('GPU busy', '15%', 'bad', '80%'), tile('Run time', '11 h', 'bad', '6 h'))]),
@@ -528,6 +538,11 @@ const trainFail: Idea = {
           [e('gcs', 'read', 4, 'good'), e('read', 'gpu', 4, 'good')], 'The next batch is always waiting.',
           [tiles(tile('GPU busy', '90%', 'good', '80%'), tile('Run time', '3.8 h', 'good', '6 h'))]) },
     ],
+    play: { kind: 'spot', prompt: 'Something in this run makes everything else wait. Tap the part that holds it up.', items: [
+      { id: 'gpus', text: 'The chips: 4 GPUs, the chips that do the network\'s math, 15% busy for the whole run', option: 'moregpus' },
+      { id: 'batch', text: 'The batch: each step works through a large batch of rows at once', option: 'smallbatch' },
+      { id: 'input', text: 'The input: 1 CSV file of 900 GB in Cloud Storage, read line by line', option: 'pipeline' },
+    ] },
     correct: 'pipeline',
     runnerUp: 'moregpus',
     why: '15% busy means the GPUs are waiting for data, not short of power. Fix the input: many files read in parallel, and the next batch prefetched while this one trains. More GPUs only add more waiting, at twice the price.',
@@ -710,7 +725,7 @@ const customTraining: Idea = {
   facts: ['C17', 'C18', 'C19', 'C20', 'C21', 'C22'],
   part: 'The level picker as a custom container in Artifact Registry, run as a training job',
   attempt: {
-    setup: 'The level picker is PyTorch, and it needs Play\'s own C++ library that maps each level as a graph. The library is private: no public package has it. Today it trains on one engineer\'s workstation. You want it to run as a managed job on Agent Platform. A container is a packaged image of code plus everything it needs, the same on any machine, and a custom container is one you build yourself with any library inside. Artifact Registry is Google Cloud\'s store for container images. GKE (Google Kubernetes Engine) runs containers on clusters your own team manages, and Kubeflow is open source tooling for machine learning on Kubernetes, such as on GKE.',
+    setup: 'The level picker is PyTorch and needs Play\'s own private C++ library, which no public package has. Today it trains on one engineer\'s workstation; you want a managed job on Agent Platform. A container packages code with everything it needs, and a custom container is one you build yourself. Artifact Registry is Google Cloud\'s store for container images. GKE (Google Kubernetes Engine) runs containers on clusters your own team manages, and Kubeflow is open source machine learning tooling for it.',
     ask: 'How do you package it?',
     nudge: 'Look at what the code needs that no public package contains.',
     before: only([text('what the code needs', [{ k: 'framework', v: 'PyTorch' }, { k: 'library', v: 'play-levelgraph (C++, private)' }, { k: 'Python packages', v: '14' }, { k: 'runs on', v: 'one workstation', tone: 'bad' }], 'This is what the level picker\'s code needs in order to run. It uses the PyTorch framework, 14 Python packages and a private C++ library of Play\'s own for level graphs that no public package contains, and today it runs only on one workstation.')]),
@@ -844,7 +859,7 @@ const accelerator: Idea = {
   facts: ['C23', 'C13', 'C15', 'C50'],
   part: 'A TPU slice for the level picker',
   attempt: {
-    setup: 'The level picker learns a list of 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow with only standard operations, batches of 16,384 rows, and almost all big matrix multiplications. On CPUs, the general purpose chips in every machine, one run takes 30 hours. A GPU is a chip that runs many calculations at once and can also handle odd custom steps. A TPU is a Google chip built for one job, big matrix multiplications, and a TPU slice is a group of them that work as one.',
+    setup: 'The level picker learns a list of 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow with only standard operations, and almost all its work is big matrix multiplications. On CPUs, the general purpose chips in every machine, one run takes 30 hours.',
     ask: 'What should it train on?',
     nudge: 'Look at what kind of math the model does, how big each batch is, and how many custom steps it has.',
     before: only([tiles(tile('Run on CPUs', '30 h', 'bad', '6 h'), tile('Batch', '16,384'), tile('Custom operations', '0'), tile('Lists of numbers', '3 M players'))]),
@@ -859,6 +874,11 @@ const accelerator: Idea = {
         consequence: 'It works: 4 hours, at $44 a run. The TPU slice does it faster for less on this model.',
         sim: T(tile('Run time', '4 h', 'good', '6 h'), tile('Cost a run', '$44', 'warn')) },
     ],
+    play: { kind: 'slider', prompt: 'Drag across the 3 kinds of chip and read what each is built for.', label: 'Chip', start: 0, stops: [
+      { value: '96 CPU cores', option: 'cpu', readout: [{ label: 'Built for', value: 'any work, a few steps at a time' }, { label: 'Custom operations', value: 'runs them' }] },
+      { value: '4 GPUs', option: 'gpu', readout: [{ label: 'Built for', value: 'many calculations at once' }, { label: 'Custom operations', value: 'runs them' }] },
+      { value: '8 TPU chips', option: 'tpu', readout: [{ label: 'Built for', value: 'big matrix multiplications in large batches' }, { label: 'Custom operations', value: 'standard ones only' }] },
+    ] },
     correct: 'tpu',
     runnerUp: 'gpu',
     why: 'Models dominated by matrix math, with large batches, no custom operations and very large lists of numbers per player are the TPU\'s case. GPUs win when custom operations must run partly on the CPU; CPUs suit small models and quick prototypes.',
@@ -901,7 +921,7 @@ const accelerator: Idea = {
       options: [
         { id: 'fewer', label: '4 GPUs instead of 8, for twice as long', consequence: 'Half the GPUs for twice as long. About the same bill, a week late.', sim: T(tile('Bill', 'about the same', 'bad'), tile('Run', '6 days', 'bad')) },
         { id: 'spotckpt', label: 'Spot VMs, with a checkpoint every 30 minutes', consequence: 'Spare capacity at a lower price. Preemptions cost at most 30 minutes each, and no billing while preempted.', sim: T(tile('Bill', 'much lower', 'good'), tile('Run', 'about 3 days', 'good')) },
-        { id: 'cpu', label: 'Move it to CPUs', consequence: 'Cheaper per hour, weeks per run.', sim: T(tile('Run', '5 weeks', 'bad')) },
+        { id: 'cpu', label: 'Move the run to CPUs', consequence: 'Cheaper per hour, weeks per run.', sim: T(tile('Run', '5 weeks', 'bad')) },
       ],
       correct: 'spotckpt', why: 'Spot VMs are spare capacity at a lower price; you are not billed while preempted, and checkpoints let the job resume instead of restarting. A run that can pause is the ideal Spot workload.' },
     { id: 'accelerator-bigbatch', from: 'speed', report: 'Play\'s TPU run shows the chips 30% busy. Input is TFRecord files read in parallel, prefetched. Batch size is 64.', plain: 'Tobi says Play\'s TPU run shows the chips only 30% busy, even though the input is TFRecord files read in parallel and prefetched. The batch size is 64, the number of rows each step handles, and each chip is using only 6% of its memory. A costly TPU that sits mostly idle wastes money every night.',
@@ -976,7 +996,7 @@ const distributed: Idea = {
   facts: ['C24', 'C25', 'C26', 'C16', 'C43', 'C44', 'C45', 'C49'],
   part: 'The season model trained data parallel on 4 GPUs',
   attempt: {
-    setup: 'Play\'s season model is PyTorch with custom operations, so it trains on GPUs. Its weights take 2 GB of a 16 GB GPU. On 1 GPU a run takes 16 hours, and it must finish in 5. 4 GPUs on one machine are free tonight. Data parallel training puts a full copy of the model on each chip, and each copy takes a share of every batch. Model parallel training splits the model itself across chips, for a model too big for one.',
+    setup: 'Play\'s season model is PyTorch with custom operations, so it trains on GPUs. On 1 GPU a run takes 16 hours, and it must finish in 5. Data parallel training puts a full copy of the model on each chip, and each copy takes a share of every batch. Model parallel training splits the model itself across chips, for a model too big for one.',
     ask: 'How do you use the 4?',
     nudge: 'Look at how much of 1 GPU memory the weights take, and how many GPUs are free.',
     before: only([tiles(tile('Weights', '2 GB', undefined, 'fits in 16 GB'), tile('On 1 GPU', '16 h', 'bad', '5 h'), tile('GPUs free', '4'))]),
@@ -995,6 +1015,11 @@ const distributed: Idea = {
           [e('rows', 'g1', 2, 'good'), e('rows', 'g2', 2, 'good'), e('rows', 'g3', 2, 'good'), e('rows', 'g4', 2, 'good')], 'All 4 work at once, then average their updates.',
           [tiles(tile('Run time', '4.4 h', 'good', '5 h'), tile('Speedup', '3.6x', undefined, '4x ideal'))]) },
     ],
+    play: { kind: 'spot', prompt: '4 GPUs on one machine are free tonight. Tap what keeps the run so long.', items: [
+      { id: 'size', text: 'The model: too big to fit on 1 GPU', option: 'modelparallel' },
+      { id: 'batch', text: 'Each step: a heavy batch of rows to work through', option: 'smallbatch' },
+      { id: 'idle', text: 'The plan: 1 GPU does every batch while 3 more on the machine sit free', option: 'dataparallel' },
+    ] },
     correct: 'dataparallel',
     runnerUp: 'modelparallel',
     why: 'When the model fits on one device, copy it: data parallelism splits the rows, so all 4 GPUs work at once. Model parallelism is for a model too big for one device\'s memory; here it only makes the GPUs take turns.',
@@ -1141,7 +1166,7 @@ const fineTune: Idea = {
   facts: ['C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C40', 'C41', 'C42', 'C46', 'C57'],
   part: 'A tuned adapter on the Play support helper',
   attempt: {
-    setup: 'Play\'s support helper runs on Gemini. Replies must read like Play: 2 short lines, the game\'s own slang, never a refund promise. The prompt holds the rules and 12 sample replies, yet 1 reply in 5 still breaks the style. Support staff have rated 3,000 past replies as good.',
+    setup: 'Play\'s support helper runs on Gemini. Its replies must be 2 short lines in Play\'s own slang, with no refund promises. The prompt holds those rules and 12 sample replies, yet 1 reply in 5 breaks the style. Staff have rated 3,000 past replies as good.',
     ask: 'What do you try next?',
     nudge: 'Look at what is going wrong in reply 418, whether it is a fact or a voice, and what the staff have already rated.',
     before: only([
@@ -1583,7 +1608,7 @@ const levels: Level[] = [
     reflect: 'Why did keeping the best epoch close the gap between the 2 curves? One line, in your own words.',
     proof: 'On a week of play it never saw, AUC was 0.83 against 0.88 in training, so the 2 numbers agree.',
     after: L('quality', 'The level picker scores 0.83 on rows it never saw, and its 2 curves agree. I would still like one more experiment.') },
-  { id: 'train-3', title: '40 trials', hook: '40 training runs at $4 each. I will pay for 40. Not for 400.', hookBy: 'cost', brief: 'Last time you fixed the level picker so its scores on training rows and on holdout rows finally agree. Mirae, the research scientist, still wants a better score, and the settings the model runs on were picked by hand. Oskar, the finance partner, will pay for 40 training runs this week. Today is about spending them well.', symptom: 'Settings picked by hand, AUC stuck at 0.80', idea: tuning, peak: peaks['train-3'],
+  { id: 'train-3', skip: ['incident'], title: '40 trials', hook: '40 training runs at $4 each. I will pay for 40. Not for 400.', hookBy: 'cost', brief: 'Last time you fixed the level picker so its scores on training rows and on holdout rows finally agree. Mirae, the research scientist, still wants a better score, and the settings the model runs on were picked by hand. Oskar, the finance partner, will pay for 40 training runs this week. Today is about spending them well.', symptom: 'Settings picked by hand, AUC stuck at 0.80', idea: tuning, peak: peaks['train-3'],
     reflect: 'Why did a tuning job that learns from earlier trials beat a grid or all 40 trials at once? One line, in your own words.',
     proof: 'The best of 40 trials scored AUC 0.84 on holdout rows, above the 0.83 Mirae asked for, for $160.',
     after: L('cost', 'Tuning cost $160, once. The level picker runs those settings every night for nothing extra.') },
@@ -1591,7 +1616,7 @@ const levels: Level[] = [
     reflect: 'Why did fixing the input help when more GPUs would not? One line, in your own words.',
     proof: 'After the change the 4 GPUs sat 91% busy, and the run finished at 3:50, before the 6:00 refresh.',
     after: L('speed', 'The level picker trains in under 4 hours now. I told Play the 6:00 refresh is safe.') },
-  { id: 'train-5', title: 'Bring your own container', hook: 'The model trains on one workstation and nowhere else. If one machine made that AUC, can anyone make it again?', hookBy: 'quality', brief: 'Last time the level picker\'s nightly run got down to under 4 hours, safely ahead of the 6:00 refresh. Now Mirae has a different worry. The model trains on one engineer\'s workstation, and if only one machine can make it, nobody can check or repeat the result. Today you make it run the same way anywhere, every night.', symptom: 'Trains on one workstation only', idea: customTraining, peak: peaks['train-5'],
+  { id: 'train-5', skip: ['clue'], title: 'Bring your own container', hook: 'The model trains on one workstation and nowhere else. If one machine made that AUC, can anyone make it again?', hookBy: 'quality', brief: 'Last time the level picker\'s nightly run got down to under 4 hours, safely ahead of the 6:00 refresh. Now Mirae has a different worry. The model trains on one engineer\'s workstation, and if only one machine can make it, nobody can check or repeat the result. Today you make it run the same way anywhere, every night.', symptom: 'Trains on one workstation only', idea: customTraining, peak: peaks['train-5'],
     reflect: 'Why did a custom container fit this model better than a prebuilt one? One line, in your own words.',
     proof: 'On night 1 the job began training at 0:02, and night 30 ran the same image and the same steps.',
     after: L('quality', 'The level picker trains from one image in Artifact Registry. Any night can be rerun and checked.') },
@@ -1603,7 +1628,7 @@ const levels: Level[] = [
     reflect: 'Why was data parallel the right split when the model fit on 1 GPU? One line, in your own words.',
     proof: 'With a full copy on each of 4 GPUs, a run took 4.4 hours instead of 16, done at 4:24 against the 5 hour limit.',
     after: L('speed', 'The season model trains on 4 GPUs in under 5 hours. The season opens Friday.') },
-  { id: 'train-8', title: 'Prompt, ground, then tune', hook: 'Asked: the support helper must sound like Play. Today it sounds like a bank.', hookBy: 'job', brief: 'Last time you got the season model training in under 5 hours, and the season opens on Friday. Tycho Play has one more request, this time for its support team. The helper that answers player questions runs on Gemini, a large language model, but its replies sound like a bank instead of like Play. Today you work out how to give it Play\'s voice.', symptom: '1 reply in 5 sounds like a bank', idea: fineTune, peak: peaks['train-8'],
+  { id: 'train-8', skip: ['clue'], title: 'Prompt, ground, then tune', hook: 'Asked: the support helper must sound like Play. Today it sounds like a bank.', hookBy: 'job', brief: 'Last time you got the season model training in under 5 hours, and the season opens on Friday. Tycho Play has one more request, this time for its support team. The helper that answers player questions runs on Gemini, a large language model, but its replies sound like a bank instead of like Play. Today you work out how to give it Play\'s voice.', symptom: '1 reply in 5 sounds like a bank', idea: fineTune, peak: peaks['train-8'],
     reflect: 'Why did tuning fit this voice problem when grounding and a longer prompt did not? One line, in your own words.',
     proof: 'Over a launch weekend of 41,000 player questions, 1 reply in 60 was off style, down from 1 in 5.',
     after: L('job', 'Asked: Play\'s helper answers in Play\'s voice from a tuned adapter. Its facts still come from the help pages.') },

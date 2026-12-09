@@ -18,7 +18,7 @@ const skewDrift: Idea = {
   part: 'Model Monitoring on the refill model: skew and drift, alerts by email',
   attempt: {
     key: 'skew-drift',
-    setup: 'Week 12. Tycho Care\'s refill model went live on Agent Platform (formerly Vertex AI). Each night it flags refills likely to be missed, and a pharmacist calls those patients first. Whether a refill was really missed is known 30 days later. On December 1, Care moved most prescriptions to 90 day supplies.',
+    setup: 'Week 12. Each night Care\'s refill model flags refills likely to be missed, so a pharmacist calls those patients first. Whether a refill was really missed is known 30 days later.',
     ask: 'What do you set up?',
     nudge: 'Look at when the real answers show up, and at what you could check this week instead.',
     before: only([
@@ -42,6 +42,10 @@ const skewDrift: Idea = {
         consequence: 'Each Sunday it learns from refills 30 or more days old, from before the switch. It almost never sees a 90 day supply with an answer, and nobody hears that anything moved.',
         sim: only([tiles(tile('Days until someone knows', '30+', 'bad'), tile('90 day refills in training', '4 in 100', 'bad'), tile('Retrains run', '4', 'idle'))]) },
     ],
+    play: { kind: 'predict', prompt: 'Recall held near 0.78 until December 1, when Care moved most prescriptions to 90 day supplies. Drag where it goes in the next 4 weeks.', x: 'week, 9 to 16', y: 'missed refills caught (recall)', seen: [0.78, 0.79, 0.78, 0.78], shapes: [
+      { option: 'monitor', points: [0.62, 0.5, 0.44, 0.41] },
+      { option: 'labels', points: [0.78, 0.78, 0.77, 0.78] },
+    ] },
     correct: 'monitor',
     runnerUp: 'labels',
     why: 'Labels that arrive in 30 days only tell you about last month. Inputs can be checked today: skew compares live inputs with the training data, drift compares this week with earlier weeks, and an email fires past the threshold. A Sunday retrain feels safe, but it learns from answers a month old and tells nobody what moved.',
@@ -198,7 +202,7 @@ const conceptDrift: Idea = {
   part: 'Daily continuous evaluation on nurse labels, retraining when recall falls under 0.82',
   attempt: {
     key: 'concept-drift',
-    setup: 'Week 12. Care\'s triage model sorts 4,000 clinic messages a day. Urgent ones go to a queue nurses read within an hour; every other message is read within a day. A nurse sets each message\'s final category the same day. On December 1, Care\'s clinical leads widened what counts as urgent.',
+    setup: 'Week 12. Care\'s triage model sorts clinic messages: urgent ones are read within an hour, the rest within a day, and a nurse sets each final category the same day. On December 1, the clinical leads widened what counts as urgent.',
     ask: 'What do you do?',
     nudge: 'Compare what the messages did with what the right answer did after December 1.',
     before: only([
@@ -219,6 +223,11 @@ const conceptDrift: Idea = {
         consequence: 'The check reads 0.71, then 0.70, then 0.71. Each day about 58 urgent messages wait for the 1 day queue while you collect proof.',
         sim: only([tiles(tile('Urgent recall', '0.71', 'bad', '0.85'), tile('Urgent messages in the slow queue', '58 a day', 'bad'))]) },
     ],
+    play: { kind: 'slider', prompt: 'Drag the drift alert threshold down and watch what fires.', label: 'Drift alert threshold', start: 0, stops: [
+      { value: '0.3 (today)', readout: [{ label: 'Largest input drift this month', value: '0.04' }, { label: 'Alerts fired', value: '0' }, { label: 'Urgent recall', value: '0.71' }] },
+      { value: '0.2', readout: [{ label: 'Largest input drift this month', value: '0.04' }, { label: 'Alerts fired', value: '0' }, { label: 'Urgent recall', value: '0.71' }] },
+      { value: '0.1', option: 'monitor', readout: [{ label: 'Largest input drift this month', value: '0.04' }, { label: 'Alerts fired', value: '0' }, { label: 'Urgent recall', value: '0.71' }] },
+    ] },
     correct: 'retrain',
     runnerUp: 'monitor',
     why: 'The messages look the same; the meaning of urgent changed. That is concept drift, and no input monitor can see it because the inputs did not move. Labels can, and here they come the same day, so retrain on messages labeled under the new rule. Tighter thresholds only make a quiet alarm more sensitive to a change that is not there.',
@@ -366,7 +375,7 @@ const bias: Idea = {
   part: 'Urgent recall per channel, language and age band, each with a floor of 0.85',
   attempt: {
     key: 'bias-a',
-    setup: 'Week 12. Over a month, triage recall is 0.86 overall, over the 0.85 bar. 15 in 100 messages come by phone: a voicemail, transcribed to text. The model trained mostly on messages typed in the app. Yara will not sign until she knows who gets the worse answer.',
+    setup: 'Week 12. Phone messages arrive as voicemails transcribed to text, but the model trained mostly on messages typed in the app. Yara will not sign until she knows who gets the worse answer.',
     ask: 'What do you do before she signs?',
     nudge: 'Look at the 2 messages in the table and what differs between them.',
     before: only([
@@ -391,6 +400,11 @@ const bias: Idea = {
         consequence: 'The phone share stays at 15 in 100, so drift on channel reads 0.01. Phone recall stays at 0.60, and the monitor never says so.',
         sim: only([tiles(tile('Drift on channel', '0.01', 'good', '0.3'), tile('Phone recall', '0.60, unseen', 'bad', '0.85'))]) },
     ],
+    play: { kind: 'spot', prompt: 'Tap the line Yara should worry about most.', items: [
+      { id: 'reads', text: 'The model reads channel, language and age band', option: 'dropcol' },
+      { id: 'overall', text: 'Urgent recall, all messages: 0.86, over the 0.85 bar', option: 'slice' },
+      { id: 'mix', text: 'Messages by phone: 15 in 100, a share that could grow', option: 'monitor' },
+    ] },
     correct: 'slice',
     runnerUp: 'dropcol',
     why: 'An overall 0.86 is an average, and 720 urgent phone messages a month sit inside it at 0.60. Slicing the evaluation by group shows it, and a floor per slice turns it into a check. Dropping the columns feels fair, but the transcript still gives the channel away, so the gap stays and now nobody can measure it.',
@@ -516,7 +530,7 @@ const explain: Idea = {
   part: 'ML.EXPLAIN_PREDICT reasons beside every flagged refill',
   attempt: {
     key: 'explain-a',
-    setup: 'Week 13. The refill model, a boosted tree model in BigQuery ML, flags refill R-5521 as likely to be missed. Before calling the patient, the pharmacist asks why this refill, so she knows what to ask about.',
+    setup: 'Week 13. The refill model, boosted trees in BigQuery ML, flags refill R-5521 as likely to be missed. Before calling, the pharmacist asks why this refill, so she knows what to ask about.',
     ask: 'What gives her that reason?',
     nudge: 'Look at whether her question is about this one refill or about all refills.',
     before: only([table('Refill R-5521', ['days since last pickup', 'supply', 'distance km', 'missed (known in 30 days)', 'model score'], [[41, '90 days', 3.2, 'not known yet', 0.65]], { label: 3, cellTones: { '0,4': 'warn' }, plain: 'This is one refill the model flagged. "Days since last pickup" is how long since the patient last collected a refill, "supply" is how many days one fill covers, and "distance km" is how far, in kilometers. "Missed" is whether the refill really went uncollected, which is only known in 30 days, and "model score" is the model\'s score for how likely it is to be missed.' })]),
@@ -665,7 +679,7 @@ const genaiGuard: Idea = {
   part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed in patient',
   attempt: {
     key: 'genai-guard-a',
-    setup: 'Week 13. Care\'s patient assistant runs on Gemini. It answers questions about pharmacy hours and refill status, using a tool that reads refill records. Before launch, Kepler sends it 200 attack messages. 23 get another patient\'s refill status out of it. A jailbreak is a message that tries to talk a model out of its safety rules.',
+    setup: 'Week 13. Care\'s patient assistant runs on Gemini and answers questions on pharmacy hours and refill status, with a tool that reads refill records. A jailbreak is a message that tries to talk a model out of its safety rules.',
     ask: 'What do you put in place before launch?',
     nudge: 'Look at what the attack gets out, and what the tool is allowed to read.',
     before: only([
@@ -683,6 +697,11 @@ const genaiGuard: Idea = {
         consequence: 'Plain questions behave. 19 of 200 attacks still work: arguing with the instruction is exactly what they do.',
         sim: only([tiles(tile('Attacks that leak', '19 of 200', 'bad', '0'), tile('Tool can read', 'every patient', 'bad'))]) },
     ],
+    play: { kind: 'spot', prompt: 'Kepler sent 200 attack messages, and 23 got another patient\'s refill status. Tap the gap they got through.', items: [
+      { id: 'filters', text: 'The safety filters for hate, harassment and dangerous content are left at their defaults', option: 'filters' },
+      { id: 'instruction', text: 'The system instruction never says not to share another patient\'s data', option: 'prompt' },
+      { id: 'tool', text: 'The refill tool can read every patient\'s records, not only the one signed in', option: 'armor' },
+    ] },
     correct: 'armor',
     runnerUp: 'prompt',
     why: 'An instruction is text, and an injection is text that argues with it, so a stricter prompt loses some of the time. Model Armor screens every prompt and reply for injection, jailbreaks and sensitive data, and a tool scoped to the signed in patient leaves a trick that gets through nothing to leak. Safety filters judge harm categories, not whose data it is.',
@@ -853,7 +872,7 @@ const genaiEval: Idea = {
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',
   attempt: {
     key: 'genai-eval-f',
-    setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to Gemini Flash Lite, which costs far less per token. Tobi has a new prompt for it. Every answer must come from Care\'s pharmacy policy pages.',
+    setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to the far cheaper Gemini Flash Lite, with a new prompt from Tobi. Every answer must come from Care\'s pharmacy policy pages.',
     ask: 'What do you run before patients see it?',
     nudge: 'Look at what a good reply must be backed by, and whether one single right wording exists.',
     before: only([tiles(tile('Price per token, Pro', 'higher', 'idle'), tile('Price per token, Flash Lite', 'far lower', 'good'), tile('Replies checked', '0'))]),
@@ -1154,11 +1173,11 @@ const peaks: Record<string, Level['peak']> = {
 const levels: Level[] = [
   { id: 'monitor-1', title: 'Before the labels come', hook: 'Watching costs $40 a month. In week 1 I cut it from Market, and Market lost $60,000. Price Care\'s properly.', hookBy: 'cost', brief: 'Last time the returns model retrained itself on a Sunday and refused to ship a worse version on Tuesday. Now it is week 12, the last stretch, and Kepler is at Tycho Care, the pharmacy and clinics. Care\'s refill model has just gone live, flagging refills likely to be missed so a pharmacist can call those patients first. Today is about how Kepler would know if it starts going wrong, when the real answers take a month to arrive.', symptom: 'Answers arrive in 30 days, and nobody is watching', idea: skewDrift, peak: peaks['monitor-1'],
     after: { by: 'cost', text: '$40 a month buys an email on day 3 instead of a bill on day 30.' }, reflect: 'Why did watching the inputs fit better than waiting for labels that arrive 30 days late? One line, in your own words.', proof: 'On day 3, the days_supply alert reached Kepler, 27 days before the first label arrived.' },
-  { id: 'monitor-2', title: 'Same messages, new answer', hook: 'Recall 0.71 this week, 0.88 at launch. Every input monitor is green. Where did 17 points go?', hookBy: 'quality', brief: 'Last time you set up an early warning on the refill model\'s inputs, and an alert reached Kepler 27 days before any real answers came in. Now Tycho Care\'s other model, which sorts 4,000 clinic messages a day into urgent and routine, has a problem. Mirae reports that it catches 71% of urgent messages, down from 88% at launch, and none of the alarms went off. Today is about finding out where those 17 points went.', symptom: 'Every monitor green, recall falling', idea: conceptDrift, peak: peaks['monitor-2'],
+  { id: 'monitor-2', skip: ['incident'], title: 'Same messages, new answer', hook: 'Recall 0.71 this week, 0.88 at launch. Every input monitor is green. Where did 17 points go?', hookBy: 'quality', brief: 'Last time you set up an early warning on the refill model\'s inputs, and an alert reached Kepler 27 days before any real answers came in. Now Tycho Care\'s other model, which sorts 4,000 clinic messages a day into urgent and routine, has a problem. Mirae reports that it catches 71% of urgent messages, down from 88% at launch, and none of the alarms went off. Today is about finding out where those 17 points went.', symptom: 'Every monitor green, recall falling', idea: conceptDrift, peak: peaks['monitor-2'],
     after: { by: 'quality', text: 'Recall is checked against nurse labels every day. When the guideline moves again, the retrain starts itself.' }, reflect: 'Why did retraining on newly labeled messages fit when every input monitor stayed green? One line, in your own words.', proof: 'On the newest holdout week, which it never trained on, the retrained model caught 87 in 100 urgent messages, over the 85 in 100 bar.' },
   { id: 'monitor-3', title: 'Who gets the worse answer', hook: 'Recall 0.86 overall. Which patients are in the 14% we miss, and would they know?', hookBy: 'risk', brief: 'Last time a retrain on freshly labeled messages brought urgent recall back to 87%. Now a month of results is in, and the triage model catches 86% of urgent messages overall, over the 85% bar. Yara, who leads model risk, will not sign until she knows whether that number holds for every patient. Today you find out who is getting the worse answer.', symptom: 'One number, 0.86, for everyone', idea: bias, peak: peaks['monitor-3'],
     after: { by: 'risk', text: 'The board sees every slice\'s recall each month. Which group will we forget to split by next?' }, reflect: 'Why did slicing urgent recall by channel, with a floor for each slice, fit better than dropping the group columns? One line, in your own words.', proof: 'After nurses labeled 1,800 voicemails and the model retrained, phone recall rose from 60 to 86 in 100 urgent messages, with app unchanged.' },
-  { id: 'monitor-4', title: 'Why this one', hook: 'A pharmacist is about to call a patient. Can she tell him, in one sentence, why we flagged his refill?', hookBy: 'risk', brief: 'Last time you found that phone messages were getting the worse answer, and now the board sees recall for every group each month. It is week 13, and we are back with the refill model that flags refills likely to be missed. A pharmacist is about to call a patient about one flagged refill, and the flag comes with a score but no reason. Today is about giving her something real to say on that call.', symptom: 'A flag with no reason', idea: explain, peak: peaks['monitor-4'],
+  { id: 'monitor-4', skip: ['clue'], title: 'Why this one', hook: 'A pharmacist is about to call a patient. Can she tell him, in one sentence, why we flagged his refill?', hookBy: 'risk', brief: 'Last time you found that phone messages were getting the worse answer, and now the board sees recall for every group each month. It is week 13, and we are back with the refill model that flags refills likely to be missed. A pharmacist is about to call a patient about one flagged refill, and the flag comes with a score but no reason. Today is about giving her something real to say on that call.', symptom: 'A flag with no reason', idea: explain, peak: peaks['monitor-4'],
     after: { by: 'risk', text: 'Every flagged refill carries 3 reasons. What does a patient hear when one of them is wrong?' }, reflect: 'Why did one refill need a local explanation instead of a ranking across all refills? One line, in your own words.', proof: 'For refill R-5521, 41 days since the last pickup added 0.31 to a score of 0.65, so the pharmacist asked about the pickup first.' },
   { id: 'monitor-5', title: 'Both sides of the assistant', hook: 'The assistant will talk to 30,000 patients. If one asks for someone else\'s refills, what does it say?', hookBy: 'risk', brief: 'Last time every flagged refill came with reasons a pharmacist could read out. Now Tycho Care is about to launch a patient assistant, a chatbot built on Google\'s Gemini that answers questions about pharmacy hours and refill status for 30,000 patients. Before launch, Kepler tried 200 messages written to trick it, and 23 of them got another patient\'s refill status out. Today you decide what protects patients before it goes live.', symptom: '23 of 200 attacks leak a refill', idea: genaiGuard, peak: peaks['monitor-5'],
     after: { by: 'risk', text: 'The assistant reads only the patient in front of it. Who checks the template when Care adds a tool?' }, reflect: 'Why did Model Armor plus a tool scoped to one patient fit better than a stricter instruction or safety filters? One line, in your own words.', proof: 'In the test of 200 attack messages, Model Armor blocked 191, and the 9 that passed reached a tool that reads only the signed in patient, so 0 leaked.' },
