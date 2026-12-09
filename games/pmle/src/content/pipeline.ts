@@ -488,9 +488,9 @@ const samePrep: Idea = {
   facts: ['E15', 'E16', 'E17', 'E26'],
   part: 'Returns in the last 90 days, defined once in a feature table that training and checkout both read',
   attempt: {
-    setup: 'Since week 9 the returns model also answers at checkout, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from a cache of web orders only. On holdout orders, 72 in 100 caught. Live, 49.',
+    setup: 'Since week 9 the returns model also answers at checkout, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from a cache of web orders only. The tiles show how many returns it catches on holdout orders and live.',
     ask: 'What do you change?',
-    nudge: 'Compare how the 2 paths count the returns, and how long checkout can wait for the answer.',
+    nudge: 'Compare the 2 caught tiles, then the 2 rows of the shopper table.',
     before: only([
       table('shopper 5521, one feature, 2 paths', PATHS, [['training SQL', 3, 0.41], ['checkout Java', 1, 0.12]], { plain: 'Both rows are the same shopper, number 5521, and the same feature, the count of their returns in the last 90 days, worked out by 2 different programs. The score is the model\'s chance that this shopper returns an order, 41% on the first path and 12% on the second.', rowTones: [null, 'bad'] }),
       tiles(tile('Caught, holdout', '72 in 100', 'good'), tile('Caught, live', '49 in 100', 'bad', '72'))]),

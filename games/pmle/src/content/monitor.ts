@@ -532,7 +532,7 @@ const explain: Idea = {
     key: 'explain-a',
     setup: 'Week 13. The refill model, boosted trees in BigQuery ML, flags refill R-5521 as likely to be missed. Before calling, the pharmacist asks why this refill, so she knows what to ask about.',
     ask: 'What gives her that reason?',
-    nudge: 'Look at whether her question is about this one refill or about all refills.',
+    nudge: 'Look at the table, which holds 1 refill with its own numbers, and ask whether her question is about it or about all refills.',
     before: only([table('Refill R-5521', ['days since last pickup', 'supply', 'distance km', 'missed (known in 30 days)', 'model score'], [[41, '90 days', 3.2, 'not known yet', 0.65]], { label: 3, cellTones: { '0,4': 'warn' }, plain: 'This is one refill the model flagged. "Days since last pickup" is how long since the patient last collected a refill, "supply" is how many days one fill covers, and "distance km" is how far, in kilometers. "Missed" is whether the refill really went uncollected, which is only known in 30 days, and "model score" is the model\'s score for how likely it is to be missed.' })]),
     options: [
       { id: 'global', label: 'ML.GLOBAL_EXPLAIN: which features matter most across all refills',
@@ -873,8 +873,8 @@ const genaiEval: Idea = {
   attempt: {
     key: 'genai-eval-f',
     setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to the far cheaper Gemini Flash Lite, with a new prompt from Tobi. Every answer must come from Care\'s pharmacy policy pages.',
-    ask: 'What do you run before patients see it?',
-    nudge: 'Look at what a good reply must be backed by, and whether one single right wording exists.',
+    ask: 'Look at how many replies have been checked. What do you run before patients see it?',
+    nudge: 'Look at the replies checked tile, then at what a good reply must be backed by.',
     before: only([tiles(tile('Price per token, Pro', 'higher', 'idle'), tile('Price per token, Flash Lite', 'far lower', 'good'), tile('Replies checked', '0'))]),
     options: [
       { id: 'computed', label: 'ROUGE: word overlap with 300 reference answers written by pharmacists',

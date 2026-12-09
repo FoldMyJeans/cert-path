@@ -21,9 +21,9 @@ const modelFamily: Idea = {
   facts: ['C1', 'C2', 'C3', 'C4', 'C37', 'C47', 'C51'],
   part: 'Boosted trees in BigQuery ML, scoring every player each Monday',
   attempt: {
-    setup: 'Tycho Play wants to know which players will stop playing. BigQuery holds 2 million rows, 1 per player per week, with 40 columns such as sessions and spend, and a yes or no answer: back next week? Play\'s analysts write SQL. A deep network is a model of many layers that learns its own features, often from images, text or very wide data.',
+    setup: 'Tycho Play wants to know which players will stop playing. The table shows what Play has: 1 row per player per week, with a yes or no answer, back next week? Play\'s analysts write SQL. A deep network is a model of many layers that learns its own features, often from images, text or very wide data.',
     ask: 'What do you train first?',
-    nudge: 'Look at what 1 row stands for, what the answer column holds, and who has to keep the model running.',
+    nudge: 'Look at the tiles: how many rows and columns, and where they already sit.',
     before: only([
       table('players, 1 row per week', PLAYERS, [['P-1042', 9, 212, 4, '$0', 'yes'], ['P-1043', 1, 8, 0, '$0', 'no'], ['P-1044', 14, 390, 7, '$4.99', 'yes']], { label: 5, note: 'The last column is the answer the model learns.', plain: 'Each row is one player for 1 week. The columns count how often they played (sessions), how long (minutes), how many levels they cleared and what they spent, and the last column says yes if the player came back the next week.' }),
       tiles(tile('Rows', '2.0 M'), tile('Columns', '40'), tile('Where', 'BigQuery')),
@@ -1166,9 +1166,9 @@ const fineTune: Idea = {
   facts: ['C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C40', 'C41', 'C42', 'C46', 'C57'],
   part: 'A tuned adapter on the Play support helper',
   attempt: {
-    setup: 'Play\'s support helper runs on Gemini. Its replies must be 2 short lines in Play\'s own slang, with no refund promises. The prompt holds those rules and 12 sample replies, yet 1 reply in 5 breaks the style. Staff have rated 3,000 past replies as good.',
-    ask: 'What do you try next?',
-    nudge: 'Look at what is going wrong in reply 418, whether it is a fact or a voice, and what the staff have already rated.',
+    setup: 'Play\'s support helper runs on Gemini. Its replies must be 2 short lines in Play\'s own slang, with no refund promises. The prompt holds those rules and 12 sample replies, and staff have rated past replies as good.',
+    ask: 'Look at the off style tile against its target. What do you try next?',
+    nudge: 'Look at the 2 tiles: how often replies break the style, and how many rated replies staff already have.',
     before: only([
       text('reply 418', [{ k: 'player', v: 'my run reset, can I get my coins back?' }, { k: 'helper', v: 'We sincerely apologize for the inconvenience. A full refund will be processed.', tone: 'bad' }], 'This is one real reply from the helper. A player asked about getting coins back after a reset, and the helper answered with a formal apology and a promised refund, which is not Play\'s voice and not something support allows.'),
       tiles(tile('Off style', '1 in 5', 'bad', '1 in 50'), tile('Rated replies', '3,000')),

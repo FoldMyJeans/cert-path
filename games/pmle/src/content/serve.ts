@@ -640,9 +640,9 @@ const serveFeatures: Idea = {
   facts: ['D16', 'D17', 'D18', 'D11', 'D28', 'D31'],
   part: 'Feature Store online serving for card history',
   attempt: {
-    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery tables: swipes in the last 10 minutes and average spend over 30 days. At checkout the endpoint gets only card, amount and merchant, and must answer within 100 ms.',
+    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery tables: swipes in the last 10 minutes and average spend over 30 days. The table shows what checkout sends for card 4410, and the endpoint must answer within 100 ms.',
     ask: 'How does the model get the card\'s history at checkout?',
-    nudge: 'Look at what the model learned from and what checkout sends, and how long checkout can wait.',
+    nudge: 'Look at the checkout request row of the table, and at how long checkout can wait.',
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
     options: [
       { id: 'client-sends', label: 'Have the checkout app count the card\'s history and send it',
