@@ -9,7 +9,7 @@ import { curve, e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 
 // ---------- Shared numbers ----------
 // Holdout rows: 10,000 orders, 4 in 100 returned, so 400 returns.
-// A "check your size and color" message before packing costs $1 of support time and stops 1 return in 3; a return costs $11.
+// A fit check (a friendly "confirm your size and color" note) before packing costs $1 of support time and stops 1 return in 3; a return costs $11.
 // A message pays when more than 27 in 100 flags are real; Mirae asks for 30.
 
 const HELD = '10,000 holdout orders, 400 of them returns';
@@ -197,7 +197,7 @@ const threshold: Idea = {
   part: 'A 25% threshold on the returns model, chosen from ML.ROC_CURVE',
   attempt: {
     key: 'threshold-a',
-    setup: 'The research scientist (Mirae) tested the model on 10,000 past orders it never saw in training, kept aside to test it: holdout orders. Customers returned 400 of them. The model gives each order a % chance of being returned. Above a threshold, it flags the order: it says this one will be returned. Right now the threshold is 50%. Of the 400 returns it flagged 136, so its recall, how many returns it caught, is 34 in 100. Of its 223 flags, 136 were real, so its precision, how many flags were real, is 61 in 100. A model that says no return to every order is 96% right too: accuracy cannot tell the 2 apart. Before packing a flagged order, Market can send a "check your size and color" message. It costs $1 of support time, and past tests show it stops 1 return in 3. A missed return costs $11. Each message that reaches a real return saves about $3.67 ($11, stopped 1 time in 3), so more than 27 in 100 messages must reach one to pay for themselves. 2 tools are on the table, ML.ROC_CURVE and class weights, both pictured beside the numbers.',
+    setup: 'The research scientist (Mirae) tested the model on 10,000 past orders it never saw in training, kept aside to test it: holdout orders. Customers returned 400 of them. The model gives each order a % chance of being returned. Above a threshold, it flags the order: it says this one will be returned. Right now the threshold is 50%. Of the 400 returns it flagged 136, so its recall, how many returns it caught, is 34 in 100. Of its 223 flags, 136 were real, so its precision, how many flags were real, is 61 in 100. A model that says no return to every order is 96% right too: accuracy cannot tell the 2 apart. Before packing a flagged order, Market can send a fit check, a friendly note asking the customer to confirm size and color. It costs $1 of support time, and past tests show it stops 1 return in 3. A missed return costs $11. Each message that reaches a real return saves about $3.67 ($11, stopped 1 time in 3), so more than 27 in 100 messages must reach one to pay for themselves. 2 tools are on the table, ML.ROC_CURVE and class weights, both pictured beside the numbers.',
     ask: 'Market wants at least 70 in 100 returns caught, with messages that pay for themselves. What do you change? Make your call: you will see the next month either way.',
     nudge: 'Work out how many messages must reach a real return to pay for themselves, then see which way the threshold has to move.',
     before: only([returns(136, 87), tiles(tile('Right overall (accuracy)', '96.5%'), tile('Model that always says no return', '96%'), tile('Returns caught (recall)', '34 in 100', 'bad', '70 or more'))], 'Threshold 50%: the model flags an order when its chance of return is above 50%.'),
@@ -1142,7 +1142,7 @@ function flagRates(p: Picks): { caught: number; real: number } {
 
 
 const launch: LaunchSpec = {
-  brief: 'Market takes 40,000 orders a day, and customers return about 4 in 100 of them, at $11 each. The warehouse packs each order 2 hours after it is placed. A $1 "check your size and color" message before packing stops 1 return in 3. 2 years of orders, with the answer, sit in BigQuery, and the shop writes each new order there as a raw row. The research scientist (Mirae) will judge the model on 10,000 holdout orders.',
+  brief: 'Market takes 40,000 orders a day, and customers return about 4 in 100 of them, at $11 each. The warehouse packs each order 2 hours after it is placed. A $1 fit check before packing stops 1 return in 3. (It is a friendly note like "This style runs small. Want to confirm your size?", never "You ordered wrong".) 2 years of orders, with the answer, sit in BigQuery, and the shop writes each new order there as a raw row. The research scientist (Mirae) will judge the model on 10,000 holdout orders.',
   checks: {
     job: 'Asked: flag each new order a customer is likely to return.',
     quality: 'At least 70 of every 100 returns caught on holdout orders, and at least 30 of every 100 flags real. Where did those numbers come from?',
@@ -1343,7 +1343,7 @@ const changes: ChangeOrder[] = [
     } },
   { id: 'calls', by: 'quality', text: 'The support team that sends the messages shrinks from 12 people to 8. The research scientist (Mirae) raises the bar for real flags to 35 in 100.',
     dropTips: ['Boosted trees cost $80 more than logistic regression, for more real flags than the brief asks.'],
-    brief: [['A $1 "check your size and color" message before packing stops 1 return in 3.', 'A $1 "check your size and color" message before packing stops 1 return in 3, and the support team can send only 3,300 messages a day.']],
+    brief: [['A $1 fit check before packing stops 1 return in 3.', 'A $1 fit check before packing stops 1 return in 3, and the support team can send only 3,300 messages a day.']],
     checks: { quality: 'At least 70 of every 100 returns caught on holdout orders, and at least 35 of every 100 flags real. Measured on which orders?' },
     judge(p, v) {
       if (!v.marks.quality?.ok) return v;
