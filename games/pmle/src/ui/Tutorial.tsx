@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Artefacts } from './Artefacts';
 import { Gloss } from './Gloss';
+import { TychoMap } from './TychoMap';
 import { useMotion } from './motion';
 import { bestLine, guessParcels, lineRule, machineRounds, newParcels, right, trainParcels, wigglyRule, wigglyZones, type Parcel } from '../content/tour';
 import { story } from '../content/story';
@@ -21,8 +22,8 @@ const AHEAD: Record<string, string> = {
 // Every count on screen is computed from the parcels in content/tour.ts.
 // Words: "parcels" throughout; "row" only once the machine's table is on screen. Terms are named after the moment they describe.
 
-type Step = 'guess' | 'rule' | 'machine' | 'trap' | 'memo';
-const steps: [Step, string][] = [['guess', 'A gut call'], ['rule', 'Your rule'], ['machine', 'The machine'], ['trap', 'Which rule ships'], ['memo', 'Your job']];
+type Step = 'guess' | 'rule' | 'machine' | 'trap' | 'tycho' | 'memo';
+const steps: [Step, string][] = [['guess', 'A gut call'], ['rule', 'Your rule'], ['machine', 'The machine'], ['trap', 'Which rule ships'], ['tycho', 'Who you build for'], ['memo', 'Your job']];
 
 const W = 640, H = 172, L = 24, R = 24;
 const AXIS = 122;
@@ -409,6 +410,13 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {step === 'tycho' && (
+        <div className="stack" style={{ gap: 16 }}>
+          <TychoMap />
+          <div className="row"><button type="button" className="btn btn-primary btn-wide" onClick={next}>Next: your job</button></div>
         </div>
       )}
 

@@ -172,7 +172,7 @@ export interface Attempt {
 }
 
 /** Small drawings the picture card uses. Drawn in ui/Look.tsx. */
-export const ICONS = ['table', 'photo', 'doc', 'chat', 'chip', 'box', 'gears', 'clock', 'list', 'shield', 'key', 'chart', 'server', 'person', 'people', 'lock', 'search', 'tag', 'code', 'number', 'bell', 'check', 'split', 'copies', 'flow', 'cloud', 'coin', 'tree', 'brain', 'dial', 'mail', 'card', 'sparkle', 'book', 'cart', 'truck', 'stack', 'eye', 'arrows', 'gauge'] as const;
+export const ICONS = ['table', 'photo', 'doc', 'chat', 'chip', 'box', 'gears', 'clock', 'list', 'shield', 'key', 'chart', 'server', 'person', 'people', 'lock', 'search', 'tag', 'code', 'number', 'bell', 'check', 'split', 'copies', 'flow', 'cloud', 'coin', 'tree', 'brain', 'dial', 'mail', 'card', 'sparkle', 'book', 'cart', 'truck', 'stack', 'eye', 'arrows', 'gauge', 'gamepad', 'clinic'] as const;
 export type Icon = typeof ICONS[number];
 
 /** One tool or idea, drawn as a machine: what you hand it, what it is, what you get back. */

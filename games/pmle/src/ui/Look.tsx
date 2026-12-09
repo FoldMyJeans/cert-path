@@ -43,6 +43,8 @@ const PATHS: Record<Icon, string> = {
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 .01 0',
   arrows: 'M4 8h14l-3-3M20 16H6l3 3',
   gauge: 'M4 17a8 8 0 1 1 16 0M12 17l4-6M6.5 11.5l1 .8M12 9v1M17.5 11.5l-1 .8',
+  gamepad: 'M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.5H9A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M15.5 11.5h.01M18 13h.01',
+  clinic: 'M4 4h16v16H4zM12 8v8M8 12h8',
 };
 
 export function LookIcon({ icon, size = 28 }: { icon: Icon; size?: number }) {
