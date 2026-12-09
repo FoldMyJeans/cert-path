@@ -1442,7 +1442,7 @@ const launch: LaunchSpec = {
   // Option order is fixed so the canvas does not jump, and set so neither the first nor the last option is a winning habit.
   // Three designs pass: the custom network on TFRecord shards, tuned 4 at a time, on a TPU slice or four GPUs, on Spot with checkpoints or standard VMs.
   columns: [
-    { key: 'method', title: 'Model and product', options: [
+    { key: 'method', node: 'train', title: 'Model and product', options: [
       { id: 'trees', name: 'Boosted trees in BigQuery ML', short: 'BigQuery ML trees', desc: 'One CREATE MODEL statement on the 4,000 columns. Trains where the rows sit, in about an hour.', cost: 120, managed: 3, care: 2 },
       { id: 'dnn', name: 'A deep network with a list of numbers per player and level, as a custom training job', short: 'Custom network', desc: 'Play\'s TensorFlow code in a custom container on Agent Platform. You pick its data, hardware, tuning and machines.', cost: 60, managed: 1, care: 2 },
       { id: 'automl', name: 'AutoML on Agent Platform', short: 'AutoML', desc: 'Point it at the table and the answer column. It builds features, tries models and tunes itself.', cost: 1900, managed: 4, care: 2 },
@@ -1453,19 +1453,19 @@ const launch: LaunchSpec = {
       { id: 'shards', name: '1,000 TFRecord files, read in parallel, next batch prefetched', short: 'TFRecord shards', desc: 'A nightly export writes 1,000 files. The job reads 16 at a time and loads the next batch while this one trains.', cost: 40, managed: 2, care: 2 },
       { id: 'pandas', name: 'A pandas DataFrame in memory', short: 'pandas in memory', desc: 'Read the whole table into one DataFrame, then train from it. Simple code.', cost: 0, managed: 1, care: 0 },
     ] },
-    { key: 'hardware', title: 'Training hardware', options: [
+    { key: 'hardware', node: 'train', title: 'Training hardware', options: [
       { id: 'cpu', name: 'A 96 core CPU machine', short: 'CPUs', desc: 'General purpose chips. No accelerator.', cost: 300, managed: 2, care: 1 },
       { id: 'gpu4dp', name: '4 GPUs, data parallel', short: '4 GPUs, data parallel', desc: 'A full copy of the model on each GPU, a quarter of each batch, updates averaged each step.', cost: 1300, managed: 2, care: 1 },
       { id: 'gpu4mp', name: '4 GPUs, model parallel', short: '4 GPUs, model parallel', desc: 'The model\'s layers split across the 4 GPUs; each batch passes through them in turn.', cost: 1300, managed: 2, care: 1 },
       { id: 'tpu', name: 'A TPU slice, 8 chips', short: 'TPU slice', desc: 'Chips built for large batches of matrix math.', cost: 800, managed: 2, care: 1 },
     ] },
-    { key: 'tuning', title: 'Settings', options: [
+    { key: 'tuning', node: 'tune', title: 'Settings', options: [
       { id: 'defaults', name: 'Defaults picked by hand', short: 'Defaults', desc: 'Learning rate 0.01, batch size 256. No search.', cost: 0, managed: 1, care: 0 },
       { id: 'bayes', name: 'Tuning job once a month: 40 trials, 4 at a time', short: 'Tuned, 4 at a time', desc: 'Each set of trials is picked from what the earlier ones scored. The best settings run every night.', cost: 150, managed: 3, care: 2 },
       { id: 'parallel', name: 'Tuning job once a month: 40 trials, all at once', short: 'Tuned, all at once', desc: 'All 40 trials start together and finish in an hour.', cost: 150, managed: 3, care: 2 },
       { id: 'grid', name: 'Grid search once a month: 600 trials', short: 'Grid, 600 trials', desc: 'Every combination of 6 settings, each tried once.', cost: 2200, managed: 2, care: 3 },
     ] },
-    { key: 'machines', title: 'Machines', options: [
+    { key: 'machines', node: 'vm', title: 'Machines', options: [
       { id: 'spot', name: 'Spot VMs, no checkpoints', short: 'Spot', desc: 'Spare capacity at a deep discount. Can be preempted at any time.', cost: 0, managed: 1, care: 0 },
       { id: 'spotckpt', name: 'Spot VMs, checkpoint every 30 minutes', short: 'Spot, checkpoints', desc: 'The same discount. A preempted run resumes from its last checkpoint in Cloud Storage.', cost: 30, managed: 2, care: 2 },
       { id: 'standard', name: 'Standard VMs', short: 'Standard VMs', desc: 'Never preempted. About $600 a month more at this size.', cost: 600, managed: 2, care: 3 },

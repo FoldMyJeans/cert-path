@@ -1128,7 +1128,7 @@ const launch: LaunchSpec = {
   budget: 2500,
   // Option order is fixed so the canvas does not jump, and set so no position is a winning habit.
   columns: [
-    { key: 'mode', title: 'How checkout reaches the model', options: [
+    { key: 'mode', node: 'net', title: 'How checkout reaches the model', options: [
       { id: 'public', name: 'Agent Platform endpoint, dedicated public', short: 'Public endpoint', desc: 'Online endpoint reached over the internet, on its own networking plane.', cost: 420, managed: 2, care: 1 },
       { id: 'batch', name: 'Nightly batch job, scores in a table', short: 'Nightly batch', desc: 'Scores every card at 2 am. Checkout reads the card\'s score.', cost: 60, managed: 1, care: 0 },
       { id: 'psc', name: 'Agent Platform endpoint, Private Service Connect', short: 'Private endpoint', desc: 'Online endpoint on an internal IP inside Tycho\'s network.', cost: 460, managed: 2, care: 3 },

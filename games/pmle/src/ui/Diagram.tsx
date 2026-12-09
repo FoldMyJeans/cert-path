@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Sim, Tone } from '../engine/types';
 import { useMotion } from './motion';
 import { Artefacts } from './Artefacts';
+import { useFling } from './fling';
 
 const NW = 160; // node width in viewBox units
 const NH = 72;
@@ -132,6 +133,8 @@ export interface DiagramProps {
   rush?: boolean;
   /** Nodes drawn faint, with their links: parts this screen does not use. */
   dim?: string[];
+  /** Built nodes the player can throw sideways to remove, and what removing one does. */
+  fling?: { ids: string[]; onFling: (id: string) => void };
 }
 
 /** Nodes that were dashed or missing before and are solid now: the build moment plays on them. */
@@ -153,9 +156,10 @@ export function Diagram(props: DiagramProps) {
   return <SystemDiagram {...props} />;
 }
 
-function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim }: DiagramProps) {
+function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim, fling }: DiagramProps) {
   const faint = new Set(dim ?? []);
   const { reduced } = useMotion();
+  const throwable = useFling(id => fling?.onFling(id), reduced);
   // The build moment: a part that was dashed draws its solid outline, then its link draws, then packets arrive
   // and it tints (docs/motion.md). Worked out from the last different shape, so a re-render never restarts it.
   const build = useRef<{ shape: string; sim: Sim; built: Set<string> } | null>(null);
@@ -220,7 +224,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim 
       {/* Small diagrams would otherwise scale up to fill the card: cap the zoom so nodes keep one size everywhere.
           Never shrink below MIN_SCALE either: a layout too wide for a phone scrolls sideways instead. */}
       <div className="dscroll">
-      <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={compact ? 'compact' : undefined} data-still={still || undefined}
+      <svg ref={svgRef} viewBox={`0 0 ${w} ${h + labelRoom}`} role="img" aria-label={label} className={[compact && 'compact', fling?.ids.length && 'hasfling'].filter(Boolean).join(' ') || undefined} data-still={still || undefined}
         style={{ maxWidth: Math.round(w * zoom), minWidth: compact ? 0 : Math.round(w * MIN_SCALE), width: compact ? '100%' : undefined, marginInline: 'auto', display: 'block' }}>
         {sim.edges.map((e, i) => {
           const a = pos.get(e.from); const b = pos.get(e.to);
@@ -279,8 +283,12 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim 
           // A two-line label leaves room for one meter line inside the fixed node height.
           const meter = n.meter ? wrap(n.meter, 20).slice(0, label.length > 1 ? 1 : 2) : [];
           const ty = NH / 2 - ((label.length - 1) * 18 + meter.length * 16) / 2 + 5;
+          const canFling = !n.dashed && !!fling?.ids.includes(n.id);
           return (
             <g key={n.id} className={`${built.has(n.id) ? 'node enter build' : 'node enter'}${faint.has(n.id) ? ' faint' : ''}`} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+              {/* A placed part can be thrown sideways to take it out. The slots below are the keyboard way to do the same. */}
+              <g className={canFling ? 'flingable' : undefined} {...(canFling ? throwable(n.id) : {})}>
+              {canFling && <title>Throw sideways to remove</title>}
               {built.has(n.id) && <rect className="was" width={NW} height={NH} rx={14} fill="#fff" stroke="#767C85" strokeWidth={2} strokeDasharray="7 5" />}
               {built.has(n.id)
                 // A path, not a rect: pathLength on a rect is not honored everywhere, and the outline would stay dashed.
@@ -294,6 +302,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim 
               {meter.map((m, i) => (
                 <text key={`m${i}`} x={NW / 2} y={ty + (label.length - 1) * 18 + 19 + i * 16} textAnchor="middle" fontSize={14} fontWeight={650} fill={tone ? toneText[tone] : '#5A6270'}>{m}</text>
               ))}
+              </g>
             </g>
           );
         })}

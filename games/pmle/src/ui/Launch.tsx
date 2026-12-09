@@ -7,6 +7,7 @@ import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
 import { useMotion } from './motion';
 import { ShareDialog } from './Share';
 import { Speech } from './Beats';
+import { useFling } from './fling';
 
 /** reveal: par is found, so every dot may name its parts. Before that only the player's own dot does, so the chart never hands over par. */
 function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Picks; reveal: boolean; labelsOnly?: boolean }) {
@@ -148,6 +149,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
   const pick = (id: string) => {
     if (result) { setPrev(result); setResult(null); }
+    setAsking(false);
     const next = { ...picks, [active]: id };
     setPicks(next);
     const gap = needed(spec, next).find(k => !next[k]);
@@ -158,6 +160,37 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     // The clicked option leaves the page when the next column opens, so focus moves on with it, after the render.
     setFocusTo({ to: gap ? 'opts' : 'launch', n: Date.now() });
   };
+
+  // Take parts out: one thrown off the board or deleted from its slot, or every part at once. The column opens
+  // again, so the player picks its replacement next.
+  const [asking, setAsking] = useState(false);
+  const slotsRef = useRef<HTMLDivElement>(null);
+  const takeOut = (keys: string[], what: string) => {
+    const gone = keys.filter(k => picks[k]);
+    if (!gone.length) return;
+    if (result) { setPrev(result); setResult(null); }
+    setPicks({ ...picks, ...Object.fromEntries(gone.map(k => [k, null])) });
+    const first = spec.columns.find(c => gone.includes(c.key))!;
+    setActive(first.key);
+    announce(`${what}. Next: ${first.title}.`);
+  };
+  const removePart = (key: string) => {
+    const c = spec.columns.find(x => x.key === key)!;
+    takeOut([key], `${c.options.find(o => o.id === picks[key])?.short ?? c.title} removed`);
+  };
+  const clearAll = () => {
+    setAsking(false);
+    takeOut(spec.columns.map(c => c.key), 'Every part removed');
+    setTimeout(() => slotsRef.current?.querySelector<HTMLButtonElement>('.slot:not([disabled])')?.focus(), 0);
+  };
+  const nodeOf = (c: { key: string; node?: string }) => c.node ?? c.key;
+  const placed = spec.columns.filter(c => need.includes(c.key) && picks[c.key]);
+  const flingDiagram = { ids: placed.map(nodeOf), onFling: (id: string) => {
+    const keys = placed.filter(c => nodeOf(c) === id).map(c => c.key);
+    if (keys.length === 1) removePart(keys[0]);
+    else takeOut(keys, `${keys.map(k => spec.columns.find(c => c.key === k)!.title).join(' and ')} removed`);
+  } };
+  const throwSlot = useFling(removePart, reduced);
 
   const going = useRef(false);
   const [arriving, setArriving] = useState(false);
@@ -261,7 +294,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
           {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. On a wide screen the result takes a full row under both, so nothing else moves. */}
           <div ref={diagRef} className={result && revealed >= checks.length ? 'launchdiag' : 'launchdiag launchpin'} style={{ scrollMarginTop: 8 }}>
-            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} />
+            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} fling={arriving ? undefined : flingDiagram} />
           </div>
           {result && revealed >= checks.length && (
             <div className="card stack launchresult" style={{ animation: 'rise 250ms both' }}>
@@ -322,13 +355,16 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             </div>
           )}
           <div className="card stack">
-            <div className="slots" role="group" aria-label="Parts of the pipeline">
+            <div className="slots" role="group" aria-label="Parts of the pipeline" ref={slotsRef}>
               {spec.columns.map(c => {
                 const builtIn = !need.includes(c.key);
                 const o = c.options.find(x => x.id === picks[c.key]);
+                const placedHere = !!o && !builtIn && !arriving;
                 return (
-                  <button key={c.key} type="button" className="slot" data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
-                    aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}>
+                  <button key={c.key} type="button" className={placedHere ? 'slot flingable' : 'slot'} data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
+                    aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}
+                    aria-keyshortcuts={placedHere ? 'Delete' : undefined} title={placedHere ? 'Throw sideways or press Delete to remove' : undefined}
+                    {...(placedHere ? throwSlot(c.key) : {})}>
                     <span className="k">{c.title}</span>
                     <span className="v">{builtIn ? 'Built in' : o ? o.short : 'Choose'}</span>
                   </button>
@@ -343,6 +379,22 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                     <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>${o.cost.toLocaleString('en-US')}</span>
                   </button>
                 ))}
+              </div>
+            )}
+            {placed.length > 0 && !arriving && (
+              <div className="row clearall" style={{ gap: 8 }}>
+                {asking ? (
+                  <>
+                    <span style={{ fontWeight: 650 }}>Clear every part and start over?</span>
+                    <button type="button" className="btn btn-quiet btn-small" onClick={clearAll}>Yes, clear all</button>
+                    <button type="button" className="btn btn-quiet btn-small" autoFocus onClick={() => setAsking(false)}>No, keep them</button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-quiet btn-small" onClick={() => setAsking(true)}>Clear all</button>
+                    <span className="small">Throw a part sideways, or press Delete on it, to remove just that one.</span>
+                  </>
+                )}
               </div>
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>

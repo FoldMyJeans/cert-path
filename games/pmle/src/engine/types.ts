@@ -280,6 +280,8 @@ export interface LaunchOption {
 export interface LaunchColumn {
   key: string;
   title: string;
+  /** The diagram node that shows this part, when its id is not the column's key. */
+  node?: string;
   options: LaunchOption[];
 }
 

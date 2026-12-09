@@ -956,7 +956,7 @@ const launch: LaunchSpec = {
       { id: 'eval', name: 'Evaluation gate against the champion', short: 'Gate on champion', desc: 'Same holdout orders; ships only if better.', cost: 20, managed: 2, care: 2 },
       { id: 'none', name: 'No checks', short: 'None', desc: 'Every new version deploys.', cost: 0, managed: 1, care: 0 },
       { id: 'both', name: 'Data validation and the evaluation gate', short: 'Data checks and gate', desc: 'Stops bad rows, then worse models.', cost: 35, managed: 2, care: 3 } ] },
-    { key: 'trigger', title: 'What starts a retrain', options: [
+    { key: 'trigger', node: 'trig', title: 'What starts a retrain', options: [
       { id: 'nightly', name: 'Every night', short: 'Nightly', desc: '30 runs a month.', cost: 600, managed: 2, care: 3 },
       { id: 'weekly', name: 'Every Sunday at 2 am, on a schedule', short: 'Weekly', desc: '4 runs a month.', cost: 80, managed: 2, care: 2 },
       { id: 'drift', name: 'Input drift over 0.3, through Pub/Sub', short: 'On drift', desc: 'A daily drift check; runs when it fires.', cost: 110, managed: 3, care: 2 },

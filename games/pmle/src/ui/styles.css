@@ -214,6 +214,11 @@ svg[data-still] .node { transition: none; }
 .slot[data-built='true'] { border-style: solid; border-color: var(--ink); }
 .slot[data-active='true'] { border-color: var(--blue); background: var(--blue-surface); }
 .slot[data-builtin='true'] { border-style: solid; border-color: var(--line-strong); background: #F3F5F8; color: var(--muted); cursor: default; }
+/* Only a sideways drag is a throw: up and down still scroll the page, and two fingers still zoom. */
+.flingable, svg.hasfling { touch-action: pan-y pinch-zoom; }
+.flingable { cursor: grab; user-select: none; -webkit-user-select: none; }
+.flingable.flinging { cursor: grabbing; }
+.clearall { min-height: 40px; }
 .slot .k { font-size: 13px; font-weight: 650; color: var(--muted); }
 .slot .v { font-size: 15px; font-weight: 800; line-height: 20px; }
 .check { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: #F6F8FB; }
