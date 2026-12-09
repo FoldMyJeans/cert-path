@@ -6,7 +6,7 @@ import { fresh, levelStep, saveLevelStep, type LevelProgress } from '../engine/g
 import { parseSave } from '../engine/store';
 import { LevelScreen } from './Level';
 
-// The idea check on the Done step is graded, so a confirmed pick is saved and comes back locked after a reload.
+// The near miss check on the Done step is graded, so its result is saved and comes back locked after a reload.
 describe('the idea check pick survives a reload', () => {
   const unit = course.units[0];
   const level = unit.levels[2];
@@ -26,32 +26,25 @@ describe('the idea check pick survives a reload', () => {
     expect(back.inLevel?.match).toBeUndefined();
   });
 
-  it('opens with the pick locked and its result shown', () => {
+  it('opens with the near miss check locked and its result shown', () => {
     const back = parseSave(JSON.stringify(saveLevelStep(fresh(), step)))!;
     const html = render(levelStep(back, level.id)!);
-    // Every choice is disabled, the saved one is still pressed, and there is no button to confirm again.
-    const opts = [...html.matchAll(/<button[^>]*class="opt"[^>]*>/g)].map(m => m[0]);
-    expect(opts.length).toBeGreaterThanOrEqual(3);
-    expect(opts.every(b => b.includes('disabled'))).toBe(true);
-    expect(opts.filter(b => b.includes('aria-pressed="true"'))).toHaveLength(1);
-    expect(opts[opts.length - 1]).toContain('aria-pressed="true"');
-    expect(html).not.toContain('That is my pick');
-    // The answer to the level's own question, then the idea behind it.
-    expect(html).toContain('The answer');
-    expect(html).toContain('The idea behind it');
-    // The near miss is shown only after the pick, with why it is wrong.
-    expect(html).toContain('A close version that is wrong');
+    // Every word of the near miss is a disabled button, and there is no Check to press again.
+    const words = [...html.matchAll(/<button[^>]*aria-pressed[^>]*>/g)].map(m => m[0]);
+    expect(words.length).toBe(level.idea.nearMiss.split(' ').length);
+    expect(words.every(b => b.includes('disabled'))).toBe(true);
+    expect(html).not.toContain('>Check<');
+    // The changed words are marked, with why it is wrong, then the idea said right.
+    expect(html).toContain('data-state="right"');
     expect(html).toContain('Why it is wrong:');
+    expect(html).toContain('The idea, said right');
   });
 
-  it('never offers the near miss as a choice before the pick', () => {
+  it('asks for the wrong words before showing the idea', () => {
     const html = render({ ...step, matchPick: undefined, match: undefined });
-    expect(html).toContain('That is my pick');
-    expect(html).not.toContain('A close version that is wrong');
-    const opts = [...html.matchAll(/<button[^>]*class="opt"[^>]*>([\s\S]*?)<\/button>/g)].map(m => m[1]);
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    // The options are the level's own answers to its question, not the idea.
-    expect(opts.some(o => o.includes(esc(level.reflectOptions!.right)))).toBe(true);
-    expect(opts.some(o => o.includes(esc(level.idea.nearMiss)))).toBe(false);
+    expect(html).toContain('Which words?');
+    expect(html).toContain('>Check<');
+    expect(html).not.toContain('Why it is wrong:');
+    expect(html).not.toContain('The idea, said right');
   });
 });

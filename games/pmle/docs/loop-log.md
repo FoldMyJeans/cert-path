@@ -388,3 +388,7 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Skips: train-3 incident, train-5 clue, train-8 clue, serve-2 clue, serve-5 incident, monitor-2 incident, monitor-4 clue. monitor-2 keeps its clue: it is the only level in its unit whose owners are the job and speed.
 - Try it setups cut: train by 32% (679 to 461 words), serve by 30% (387 to 272), monitor by 25% (281 to 210). Numbers the play or the tiles now show left the setup.
 - 3 incident options in train and serve name what they change ("Move the run to CPUs"), for the voice test.
+- Done step: the 3 line match and the near miss panel become 1 action. The near miss is shown word by word and asks "Which words?"; the player taps the changed words, then sees them marked, why the version is wrong, and the idea said right. Any changed word tapped and no shared word tapped counts as yes for the self check; anything else is no.
+- Self explanation: 1 optional line instead of a box and a compare step. The line is kept per idea on this device (`tycho.pmle.said.v1`, not in the account save), and the next incident of that idea shows "Last time you said".
+- Brief: the new words list is gone (terms stay tappable in the text), and the line under the brief names only the steps this level really has, so a skipped clue no longer promises one.
+- Briefs in lowcode and data are 2 sentences each.
