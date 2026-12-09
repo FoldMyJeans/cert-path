@@ -80,7 +80,7 @@ const modelType: Idea = {
       before: only([table('Care patients', ['patient', 'age', 'refills a year', 'visits a year', 'group'], [['P1', 71, 12, 4, 'none'], ['P2', 29, 1, 1, 'none']], { pred: 4, cellTones: { '0,4': 'idle', '1,4': 'idle' } })]),
       options: [
         { id: 'classify', label: 'A classification model, after staff label 500 patients by hand', consequence: 'Staff argue for a week about what the groups should be, then label 500 rows to their guess.', sim: only([bill('Weeks to first letter', '4', 'warn')]) },
-        { id: 'cluster', label: 'k-means: let the model find the groups', consequence: '6 groups come out, such as older patients with monthly refills. Each patient gets a group; letters go out by group.', sim: only([table('k-means groups', ['group', 'patients', 'looks like'], [[1, '22,000', 'monthly refills, over 65'], [2, '31,000', 'one visit a year']], { rowTones: ['good', 'good'] })]) },
+        { id: 'cluster', label: 'k-means: let the model find the groups', consequence: '6 groups come out, such as older patients with monthly refills. Each patient gets a group; letters go out by group.', sim: only([table('k-means groups', ['group', 'patients', 'looks like'], [['1', '22,000', 'monthly refills, over 65'], ['2', '31,000', 'one visit a year'], ['3 to 6', '27,000', 'four smaller groups']], { rowTones: ['good', 'good', null] })]) },
         { id: 'regress', label: 'Linear regression on visits a year, cut into 3 bands', consequence: 'Bands of one number: 0 to 2, 3 to 5, 6 or more visits. The 22,000 over 65 with monthly refills are spread across all three.', sim: only([bill('Groups that match a letter', '0 of 3', 'bad')]) },
       ],
       correct: 'cluster', why: 'With no answer column there is nothing to learn yes or no from. k-means groups rows that look alike and needs no labels at all.' },
@@ -119,7 +119,7 @@ const modelType: Idea = {
       nudge: 'Look at the reason column and ask whether past returns already carry an answer for each order.',
       before: only([table('Returns', ['order', 'price', 'size', 'reason'], [['7710', '$45', 'S', 'too small'], ['7712', '$90', 'M', 'damaged'], ['7731', '$60', 'L', '?']], { label: 3 })]),
       options: [
-        { id: 'classify', label: 'Classification with reason as the label, 6 classes', consequence: 'Logistic regression takes up to 50 label values. Each order gets the chance of each of the six reasons.', sim: only([table('order 7731', ['reason', 'chance'], [['too large', 0.52], ['damaged', 0.08]], { rowTones: ['good', null] })]) },
+        { id: 'classify', label: 'Classification with reason as the label, 6 classes', consequence: 'Logistic regression takes up to 50 label values. Each order gets the chance of each of the six reasons.', sim: only([table('order 7731', ['reason', 'chance'], [['too large', 0.52], ['damaged', 0.08], ['4 other reasons, together', 0.4]], { rowTones: ['good', null, null] })]) },
         { id: 'cluster', label: 'k-means with 6 groups, one for each return reason', consequence: '6 groups appear. Group 4 is half too small and half damaged.', sim: only([bill('Groups matching a reason', '1 of 6', 'bad')]) },
         { id: 'forecast', label: '6 ARIMA_PLUS forecasts, one for each of the reasons', consequence: 'Next week\'s count of each reason. No order gets one.', sim: only([bill('Orders tagged', '0', 'bad')]) },
       ],
