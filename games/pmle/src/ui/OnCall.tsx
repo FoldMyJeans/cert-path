@@ -56,7 +56,7 @@ export function OnCallScreen({ queue, left = 0, events, next, onAnswer, onFinish
       <div className="wrap stack" style={{ gap: 20 }}>
         {header}
         <div className="card stack" style={{ maxWidth: 640 }}>
-          <p className="lead">Every idea you have built is still fresh. {next ? `The next one comes back ${dayName(next)}.` : 'Finish a level and its idea joins the rota.'}</p>
+          <p className="lead">All quiet at Tycho. {next ? `Your next shift is ${dayName(next)}.` : 'Finish a level and its system joins the rota.'}</p>
           <button type="button" className="btn btn-primary" onClick={onLeave}>Back to the path</button>
         </div>
       </div>
@@ -78,7 +78,7 @@ export function OnCallScreen({ queue, left = 0, events, next, onAnswer, onFinish
               <li key={a.call.memory.ideaId} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <Check ok={a.correct} />
                 <span style={{ fontSize: 15, lineHeight: '22px' }}>
-                  <strong>{a.call.level.title}{/[?.!]$/.test(a.call.level.title) ? '' : '.'}</strong> {a.correct ? (a.conf === 'sure' ? 'Right, and sure. It comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : a.conf === 'sure' ? 'Sure, and wrong. This is the one to watch: it comes back first.' : 'Missed, and you knew you were unsure. It comes back soon.'}
+                  <strong>{a.call.level.title}{/[?.!]$/.test(a.call.level.title) ? '' : '.'}</strong> {a.correct ? (a.conf === 'sure' ? 'Right, and sure.' : 'Right, but unsure.') : a.conf === 'sure' ? 'Sure, and wrong. This is the one to watch.' : 'Missed, and you knew you were unsure.'}
                 </span>
               </li>
             ))}
@@ -87,7 +87,7 @@ export function OnCallScreen({ queue, left = 0, events, next, onAnswer, onFinish
             <b>How sure against how right</b>
             {all.sureRate === null
               ? 'After a few more Sure answers, this shows how often your Sure is right.'
-              : `When you say Sure, you are right ${all.sureRate}% of the time. ${all.sureRate >= 90 ? 'Your Sure can be trusted.' : all.sureRate >= 70 ? 'Mostly trusted. Slow down on the ones that feel obvious.' : 'Your Sure runs ahead of you. Say Not sure more often; it brings ideas back sooner.'}`}
+              : `When you say Sure, you are right ${all.sureRate}% of the time. ${all.sureRate >= 90 ? 'Your Sure can be trusted.' : all.sureRate >= 70 ? 'Mostly trusted. Slow down on the ones that feel obvious.' : 'Your Sure runs ahead of you. Say Not sure when you are not.'}`}
             {sureWrong.length > 0 && <span style={{ display: 'block', marginTop: 8 }}>Sure but wrong today: {sureWrong.map(a => a.call.level.title).join(', ')}.</span>}
           </div>
           <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onFinish(answers.length, minutes)}>Back to the path</button>

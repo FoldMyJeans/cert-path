@@ -146,7 +146,6 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
             <li>No system diagram. You read each case from its words, and from a table or chart where the case has one.</li>
             <li>The exam allows about {MOCK_PACE_MIN} minutes a question, so this one paces at {pace} minutes. The clock only shows your pace. It never stops you.</li>
             <li>Some cases ask for 2 answers, as some exam questions do. Both must be right to count.</li>
-            <li>It does not change when ideas come back in On call.</li>
             <li>This is practice in a game. It is not an exam score.</li>
           </ul>
           {last && <p className="small" style={{ margin: 0 }}>Last time: {last.right} of {last.total} right, in {mins(last.minutes)}.</p>}

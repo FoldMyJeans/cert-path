@@ -21,7 +21,6 @@ export function TestOut({ level, onPass, onMiss }: { level: Level; onPass: () =>
   if (result === 'pass') return (
     <div className="card stack" style={{ maxWidth: 720 }}>
       <div className="panel panel-good" role="status"><b>Both right. This level counts as done.</b><Gloss text={`${level.peak.title}: ${level.idea.part}.`} /></div>
-      <span className="small">The idea still comes back now and then as an incident, so it stays fresh.</span>
       <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={onPass}>Continue</button>
     </div>
   );

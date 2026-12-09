@@ -54,7 +54,7 @@ export function Ending({ s, course, due, onShift, onPath }: { s: GameState; cour
             {due > 0 && <button type="button" className="btn btn-primary" onClick={onShift}>Take the first shift, {due} {due === 1 ? 'incident' : 'incidents'}</button>}
             <button type="button" className={due > 0 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={onPath}>Back to the path</button>
           </div>
-          {due === 0 && <p className="small" style={{ margin: 0 }}>Nothing is due yet. Your first shift starts when an idea comes back; the path shows the day.</p>}
+          {due === 0 && <p className="small" style={{ margin: 0 }}>No shift yet. The path shows the day of your first one.</p>}
         </div>
       </div>
       <QuarterGrid s={s} course={course} />

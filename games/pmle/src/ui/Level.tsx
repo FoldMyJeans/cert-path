@@ -191,7 +191,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
-          why={incident.due ? 'An idea you learned, in a new setting. Due today.' : 'An idea you learned, in a new setting. Sooner than you would expect, on purpose.'}
+          why={incident.due ? 'An idea you learned, in a new setting. Due today.' : 'Something you built before, somewhere else at Tycho.'}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           saved={incSave} onCommit={(pick, conf) => setIncSave({ pick, conf })}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
@@ -217,13 +217,13 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             <Speech who={level.peak.by} text={level.peak.text} first={first} />
             {attemptCorrect
               ? <div className="panel panel-good"><b>It works</b>What you built is now running on Google Cloud, for real.</div>
-              : <div className="panel panel-info"><b>It works, with the best pick</b>What you built is now running on Google Cloud. Your first pick missed, so this idea comes back sooner, in a new setting.</div>}
+              : <div className="panel panel-info"><b>It works, with the best pick</b>What you built is now running on Google Cloud.</div>}
             <span className="kicker">Built</span>
             <p className="h2">{level.idea.part}</p>
             {level.proof && <div className="panel panel-plain"><b>How we know it works</b><Gloss text={level.proof} /></div>}
             <label className="stack" style={{ gap: 6 }}>
               <span style={{ fontWeight: 800 }}>{reflect}</span>
-              <span className="small">Optional. If you type a line, it comes back to you the next time this idea shows up.</span>
+              <span className="small">Optional.</span>
               <span className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
                 <input type="text" className="explain" style={{ flex: 1, minWidth: 0, minHeight: 44 }} maxLength={200} spellCheck value={said} onChange={ev => setSaid(ev.target.value)} placeholder="One line, or skip it" />
                 <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
@@ -248,9 +248,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             {match && (
               <>
                 <div className={`panel ${match === 'yes' ? 'panel-good' : 'panel-plain'}`} role="status"><b>{match === 'yes' ? 'Yes, those words are the trap' : 'The words that make it wrong are marked in green above'}</b><span><strong>Why it is wrong:</strong> {level.idea.nearMissWhy}</span></div>
-                <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea, said right</b>{level.idea.idea} {match === 'yes'
-                  ? 'The incidents will check it in new settings.'
-                  : 'It comes back sooner as an incident, so you meet it again while it is fresh.'}
+                <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea, said right</b>{level.idea.idea}
                   {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noopener noreferrer" aria-label={`${pageName(u)}, Google page, opens in a new tab`}>{pageName(u)}</a></span>)}</span>}</div>
               </>
             )}

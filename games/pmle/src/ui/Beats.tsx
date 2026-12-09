@@ -248,7 +248,6 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
               ? <WhyNotTwo options={v.options} seen={[...ids, ...rightIds(v)]} open={!correct} />
               : <WhyNot options={v.options} picked={pick!} correct={v.correct} open={!correct} />}
             {!correct && <CoachWhy facts={[v.report, `${chosen!.label}: ${chosen!.consequence}`, ...rightAll.map(o => `${o.label}: ${o.consequence}`), v.why]} situation={`${v.report} ${v.ask}`} picked={pickedOpts.map(o => o.label).join(' and ')} right={fixLabel} />}
-            <p className="small" style={{ margin: 0 }}>{correct ? (conf === 'sure' ? 'This comes back later, spaced further out.' : 'Right, but unsure. It comes back a little sooner.') : 'It comes back soon, in new wording.'}</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(correct, conf!)}>Continue</button>
           </div>
         )}
@@ -400,7 +399,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
             : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft pictures={pictures} />}
         {!ran && (
           <>
-            <span className="small">A guess is fine. Your first pick is the one that counts, and a miss only brings this idea back sooner.</span>
+            <span className="small">A guess is fine.</span>
             <button type="button" className="btn btn-primary btn-wide" disabled={!pick} onClick={run}>{runLabel}</button>
           </>
         )}
@@ -567,7 +566,7 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
             </div>
             <p className="lead" style={{ color: 'var(--ink)', margin: 0 }}>Which phrases in the request decide this? Tap them. The rest is background.</p>
             <p className="small" style={{ margin: 0 }}>{clueHint(clue.scenario)}</p>
-            <span className="small">No points are taken away.</span>
+            
             <div className="sortgrid" role="group" aria-label="Phrases that decide it">
               {inOrder.map(p => {
                 const yes = sorts[p.id] === 'decides';

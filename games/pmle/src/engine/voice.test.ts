@@ -173,6 +173,19 @@ describe('voice: house style', () => {
     expect(bad).toEqual([]);
   });
 
+  // The schedule is the game's job, not the player's reading: a miss is followed by a new incident, never by a
+  // line saying it will be. The world does the telling (an incident from the cast, a shift on the rota).
+  it('no screen narrates the review schedule ("comes back sooner", "spaced further out")', async () => {
+    const f = await fs();
+    const UI = path('../ui/');
+    const bad: string[] = [];
+    for (const n of f.readdirSync(UI).filter(x => x.endsWith('.tsx'))) {
+      const src = stripComments(f.readFileSync(UI + n, 'utf8'));
+      for (const m of src.matchAll(/comes? back (sooner|soon|later|first|a little)|spaced further|brings? (ideas|this idea|it) back|first pick (is the one|missed)|on purpose/gi)) bad.push(`${n}: ${m[0]}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('no nudge repeats an option label or names a product only the options name', () => {
     const bad: string[] = [];
     for (const [w, q, scene] of questions()) {
