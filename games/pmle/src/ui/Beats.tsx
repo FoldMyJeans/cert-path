@@ -1,4 +1,5 @@
 import { CoachWhy } from './Coach';
+import { hasPlay, PlayInput } from './play/Play';
 import { LookCard } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
@@ -324,7 +325,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
   useKeys({
     ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => { if (!ran) { setPick(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } else if (retry && !ran2 && o.id !== pick) { setPick2(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } }])),
     enter: () => { if (!ran && pick) run(); else if (retry && !ran2 && pick2) run2(); },
-  }, picking);
+  }, picking && !(hasPlay(a.play) && !ran));
   // After a run the diagram can go back to the start, so the player can compare against the numbers they were given.
   const [atStart, setAtStart] = useState(false);
   useEffect(() => setAtStart(false), [ran2, showRight]);
@@ -347,7 +348,9 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
         <Nudge key={qkey} text={a.nudge} hidden={ran} />
         {retry
           ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} soft />
-          : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
+          : hasPlay(a.play) && !ran
+            ? <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} />
+            : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
         {!ran && (
           <>
             <span className="small">A guess is fine. Your first pick is the one that counts, and a miss only brings this idea back sooner.</span>

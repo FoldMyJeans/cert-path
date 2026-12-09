@@ -169,7 +169,28 @@ export interface Attempt {
   why: string;
   /** A picture of each tool or idea on the table, for a player who has never seen one. Neutral: never hints at the answer. */
   look?: Look[];
+  /**
+   * Another way to make the first pick, so levels do not all read as "click 1 of 3". Whatever the input, it settles
+   * on 1 of `options` by id, and the reveal, the diagram and the grading run exactly as for a clicked option.
+   */
+  play?: Play;
 }
+
+/**
+ * The input formats Try it can use instead of the option list. Each one ends in an option id:
+ * - slider: drag across stops; each stop shows its live numbers, and a stop with an option stands for it.
+ * Options no input reaches are offered under it as buttons, so a different kind of move stays on the table.
+ * - predict: drag where the line goes next, then the real line draws; the nearest shape stands for its option.
+ * - spot: tap the broken row or step; each item stands for 1 option.
+ * - order: put the steps in order; the right order is `correct`, any other is `wrong`.
+ * - sort: drop each card in a bucket; all right is `correct`, any slip is `wrong`.
+ */
+export type Play =
+  | { kind: 'slider'; prompt: string; label: string; stops: { value: string; option?: string; readout: { label: string; value: string }[] }[]; start?: number }
+  | { kind: 'predict'; prompt: string; x: string; y: string; seen: number[]; shapes: { option: string; points: number[] }[] }
+  | { kind: 'spot'; prompt: string; items: { id: string; text: string; option: string }[] }
+  | { kind: 'order'; prompt: string; blocks: { id: string; text: string }[]; answer: string[]; wrong: string }
+  | { kind: 'sort'; prompt: string; buckets: string[]; items: { id: string; text: string; bucket: string }[]; wrong: string };
 
 /** Small drawings the picture card uses. Drawn in ui/Look.tsx. */
 export const ICONS = ['table', 'photo', 'doc', 'chat', 'chip', 'box', 'gears', 'clock', 'list', 'shield', 'key', 'chart', 'server', 'person', 'people', 'lock', 'search', 'tag', 'code', 'number', 'bell', 'check', 'split', 'copies', 'flow', 'cloud', 'coin', 'tree', 'brain', 'dial', 'mail', 'card', 'sparkle', 'book', 'cart', 'truck', 'stack', 'eye', 'arrows', 'gauge', 'gamepad', 'clinic'] as const;
@@ -262,6 +283,8 @@ export interface Level {
   reflectOptions?: { right: string; wrong: { text: string; why: string }[] };
   /** One evidence line for the Done step, from the level's own numbers: what shows the model works. */
   proof?: string;
+  /** Steps this level leaves out, so the rhythm varies from level to level. A skipped clue scores 0 of 0. */
+  skip?: ('incident' | 'clue')[];
 }
 
 export interface LaunchOption {

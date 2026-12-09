@@ -212,6 +212,12 @@ const threshold: Idea = {
         consequence: 'With an 80% threshold, every flag is a real return, but there are only 52 of them. 348 returns ship with no message, at $11 each.',
         sim: only([returns(52, 0), rates(52, 0, 'bad')]) },
     ],
+    play: { kind: 'slider', prompt: 'Drag the threshold and watch both numbers move.', label: 'Threshold', start: 2, stops: [
+      { value: '10%', readout: [{ label: 'Returns caught (recall)', value: '95 in 100' }, { label: 'Messages that reach a real return (precision)', value: '7 in 100' }] },
+      { value: '25%', option: 'threshold', readout: [{ label: 'Returns caught (recall)', value: '72 in 100' }, { label: 'Messages that reach a real return (precision)', value: '31 in 100' }] },
+      { value: '50% (today)', readout: [{ label: 'Returns caught (recall)', value: '34 in 100' }, { label: 'Messages that reach a real return (precision)', value: '61 in 100' }] },
+      { value: '80%', option: 'high', readout: [{ label: 'Returns caught (recall)', value: '13 in 100' }, { label: 'Messages that reach a real return (precision)', value: '100 in 100' }] },
+    ] },
     correct: 'threshold',
     runnerUp: 'weights',
     why: 'The threshold, also called the threshold, is the dial between recall (returns caught) and precision (flags that were real), and the costs pick the setting: a message costs $1, a missed return $11. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; weights moved every score and left the threshold where nobody chose it. To compare 2 models on a class this rare, use PR AUC, one score for recall and precision across every threshold, not accuracy.',

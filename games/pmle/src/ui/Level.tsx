@@ -77,9 +77,12 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
   onStep?: (p: LevelProgress) => void;
 }) {
   // A saved step past its incident keeps the incident in the step row; a saved step on an incident that is no longer due moves on to Try it.
-  const hasIncident = resume ? resume.incident && (resume.beat !== 'incident' || !!incident) : !!incident;
-  const beats: Beat[] = useMemo(() => (hasIncident ? ['hook', 'incident', 'attempt', 'clue', 'done'] : ['hook', 'attempt', 'clue', 'done']), [hasIncident]);
-  const [beat, setBeat] = useState<Beat>(() => (resume ? (resume.beat === 'incident' && !hasIncident ? 'attempt' : resume.beat) : 'hook'));
+  const skip = level.skip ?? [];
+  const hasIncident = !skip.includes('incident') && (resume ? resume.incident && (resume.beat !== 'incident' || !!incident) : !!incident);
+  const beats: Beat[] = useMemo(() => (['hook', 'incident', 'attempt', 'clue', 'done'] as Beat[])
+    .filter(b => (b !== 'incident' || hasIncident) && (b !== 'clue' || !skip.includes('clue'))), [hasIncident, level.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A saved step this level no longer has (a skipped incident or clue) opens the step after it.
+  const [beat, setBeat] = useState<Beat>(() => (resume ? (beats.includes(resume.beat) ? resume.beat : resume.beat === 'incident' ? 'attempt' : 'done') : 'hook'));
   const [attemptCorrect, setAttemptCorrect] = useState(resume?.attemptCorrect ?? false);
   const [attemptPick, setAttemptPick] = useState<string | undefined>(resume?.attemptPick);
   const [clueSave, setClueSave] = useState<ClueSave | undefined>(resume?.clue);
@@ -305,7 +308,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
             )}
             <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
               <li className="chip" data-good={attemptCorrect || undefined}>Try it: {attemptCorrect ? 'best pick first time' : 'best pick on a second look'}</li>
-              <li className="chip" data-good={clue[0] === clue[1] || undefined}>Clue: {clue[0]} of {clue[1]} right</li>
+              {clue[1] > 0 && <li className="chip" data-good={clue[0] === clue[1] || undefined}>Clue: {clue[0]} of {clue[1]} right</li>}
               <li className="chip">About {minutes} min</li>
             </ul>
             {compared && (
