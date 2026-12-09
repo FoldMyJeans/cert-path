@@ -68,4 +68,10 @@ export const lookLinks: Record<string, { label: string; url: string }> = {
   "Continuous training": { label: "Watch Google's video: End-to-end MLOps with Vertex AI (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=1ykDWsnL2LE" },
   "Cloud Build trigger": { label: "Read Google's page on Cloud Build", url: "https://cloud.google.com/build/docs/overview" },
   "Feature table and Feature Store": { label: "Watch Google's video: Introduction to Vertex AI Feature Store (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=jXD8Sfx4hvQ" },
+  "Model Monitoring": { label: "Read Google's page on Model Monitoring", url: "https://cloud.google.com/vertex-ai/docs/model-monitoring/overview" },
+  "ML.EXPLAIN_PREDICT": { label: "Watch Google's video: What is Explainable AI?", url: "https://www.youtube.com/watch?v=rHChrruNBTo" },
+  "ML.GLOBAL_EXPLAIN": { label: "Read Google's page on explaining BigQuery ML models", url: "https://cloud.google.com/bigquery/docs/xai-overview" },
+  "Safety filters": { label: "Read Google's page on Gemini safety filters", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/configure-safety-filters" },
+  "Model Armor": { label: "Watch Google's video: Model Armor: Protecting Generative AI from Threats and Misuse", url: "https://www.youtube.com/watch?v=37TxGhCuHJ0" },
+  "Gen AI evaluation service": { label: "Watch Google's video: How to evaluate your Gen AI models with Vertex AI (it uses the old name, Vertex AI)", url: "https://www.youtube.com/watch?v=4w_uXjGl5Tk" },
 };

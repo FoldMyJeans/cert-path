@@ -18,7 +18,7 @@ const skewDrift: Idea = {
   part: 'Model Monitoring on the refill model: skew and drift, alerts by email',
   attempt: {
     key: 'skew-drift',
-    setup: 'Week 12. Tycho Care\'s refill model went live on Agent Platform (formerly Vertex AI). Each night it flags refills likely to be missed, and a pharmacist calls those patients first. Whether a refill was really missed is known 30 days later. On December 1, Care moved most prescriptions to 90 day supplies. Model Monitoring is the Agent Platform service that compares a live model\'s inputs with its training data and with earlier weeks, and emails when they move too far. Skew is live inputs that differ from the training data for the same kind of row, often because two code paths built them.',
+    setup: 'Week 12. Tycho Care\'s refill model went live on Agent Platform (formerly Vertex AI). Each night it flags refills likely to be missed, and a pharmacist calls those patients first. Whether a refill was really missed is known 30 days later. On December 1, Care moved most prescriptions to 90 day supplies.',
     ask: 'What do you set up?',
     nudge: 'Look at when the real answers show up, and at what you could check this week instead.',
     before: only([
@@ -516,7 +516,7 @@ const explain: Idea = {
   part: 'ML.EXPLAIN_PREDICT reasons beside every flagged refill',
   attempt: {
     key: 'explain-a',
-    setup: 'Week 13. The refill model, a boosted tree model in BigQuery ML, flags refill R-5521 as likely to be missed. Before calling the patient, the pharmacist asks why this refill, so she knows what to ask about. In BigQuery ML, ML.EXPLAIN_PREDICT returns each answer with how much each feature pushed it, and ML.GLOBAL_EXPLAIN ranks the features by how much they matter across all answers.',
+    setup: 'Week 13. The refill model, a boosted tree model in BigQuery ML, flags refill R-5521 as likely to be missed. Before calling the patient, the pharmacist asks why this refill, so she knows what to ask about.',
     ask: 'What gives her that reason?',
     nudge: 'Look at whether her question is about this one refill or about all refills.',
     before: only([table('Refill R-5521', ['days since last pickup', 'supply', 'distance km', 'missed (known in 30 days)', 'model score'], [[41, '90 days', 3.2, 'not known yet', 0.65]], { label: 3, cellTones: { '0,4': 'warn' }, plain: 'This is one refill the model flagged. "Days since last pickup" is how long since the patient last collected a refill, "supply" is how many days one fill covers, and "distance km" is how far, in kilometers. "Missed" is whether the refill really went uncollected, which is only known in 30 days, and "model score" is the model\'s score for how likely it is to be missed.' })]),
@@ -665,7 +665,7 @@ const genaiGuard: Idea = {
   part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed in patient',
   attempt: {
     key: 'genai-guard-a',
-    setup: 'Week 13. Care\'s patient assistant runs on Gemini. It answers questions about pharmacy hours and refill status, using a tool that reads refill records. Before launch, Kepler sends it 200 attack messages. 23 get another patient\'s refill status out of it. A jailbreak is a message that tries to talk a model out of its safety rules. Safety filters are Gemini settings that block replies scored as hate, harassment, sexual or dangerous content above a chosen level. Model Armor is a Google Cloud service that screens prompts and replies for injection, jailbreaks, harmful content and sensitive data.',
+    setup: 'Week 13. Care\'s patient assistant runs on Gemini. It answers questions about pharmacy hours and refill status, using a tool that reads refill records. Before launch, Kepler sends it 200 attack messages. 23 get another patient\'s refill status out of it. A jailbreak is a message that tries to talk a model out of its safety rules.',
     ask: 'What do you put in place before launch?',
     nudge: 'Look at what the attack gets out, and what the tool is allowed to read.',
     before: only([
@@ -853,7 +853,7 @@ const genaiEval: Idea = {
   part: 'A weekly evaluation of 300 logged questions: grounding and safety, old against new',
   attempt: {
     key: 'genai-eval-f',
-    setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to Gemini Flash Lite, which costs far less per token. Tobi has a new prompt for it. Every answer must come from Care\'s pharmacy policy pages. The Gen AI evaluation service is Agent Platform\'s service for scoring generative models and prompts on a set of questions.',
+    setup: 'Week 13. Oskar wants Care\'s assistant moved from Gemini Pro to Gemini Flash Lite, which costs far less per token. Tobi has a new prompt for it. Every answer must come from Care\'s pharmacy policy pages.',
     ask: 'What do you run before patients see it?',
     nudge: 'Look at what a good reply must be backed by, and whether one single right wording exists.',
     before: only([tiles(tile('Price per token, Pro', 'higher', 'idle'), tile('Price per token, Flash Lite', 'far lower', 'good'), tile('Replies checked', '0'))]),

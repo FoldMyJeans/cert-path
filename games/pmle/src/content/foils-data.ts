@@ -21,7 +21,7 @@ export const foilsData: Record<string, { text: string; why: string }[]> = {
   'data-4': [
     { text: 'Personal data is a question of who may read it. Put policy tags on name and phone, so only Freight HR can open those columns, and everyone else keeps working in the same table as before.',
       why: 'Tags control who can read the columns, but the names and phones stay in the table the contractor trains on. The model never needs them, so removing them is safer.' },
-    { text: 'Personal data must be protected, so encrypt the table with a key Freight holds. If anything goes wrong, Freight revokes the key and the data becomes unreadable everywhere.',
+    { text: 'Personal data must be protected, so encrypt the table with a key Freight holds. If anything goes wrong, Freight revokes the key and the data becomes unreadable everywhere. Nobody has to change a query, and the contractor works exactly as planned.',
       why: 'Encryption protects the data from outsiders, but everyone allowed in still reads every name. The 6 analysts and the contractor would still see the drivers.' },
   ],
   'data-5': [

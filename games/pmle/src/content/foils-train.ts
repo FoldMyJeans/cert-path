@@ -25,15 +25,15 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
       why: 'Half the batch means twice the steps, each still waiting on the same slow read. Many files read in parallel fixes the wait.' },
   ],
   'train-5': [
-    { text: "Start from Google's prebuilt PyTorch container and build the private library when each job starts. There is nothing custom to look after, and every job gets the latest library code.",
+    { text: "Start from Google's prebuilt PyTorch container and build the private library when each job starts. There is nothing custom to look after, and every job gets the latest library code. Google keeps the base image patched, and the team never has to rebuild an image when the library changes.",
       why: 'Building the library on every job is slow, and it can break or change between nights. A custom container builds it once into an image, the same every night.' },
-    { text: 'For full control over how training runs, set up Kubeflow on a new GKE cluster. The team can install any library it likes, and the model trains on machines it owns.',
+    { text: 'For full control over how training runs, set up Kubeflow on a new GKE cluster. The team can install any library it likes, and the model trains on machines it owns. Kubeflow is open source, so the same setup can move to any cloud later, and nothing ties the team to one platform.',
       why: 'It works, but the ML team would build and run a cluster just for this. A custom container on Agent Platform gives the same freedom, with Google running the machines.' },
   ],
   'train-6': [
-    { text: 'Deep learning runs on GPUs, so 4 GPUs are the safe pick: they handle any operation, run PyTorch or TensorFlow, and cut 30 hours to a few.',
+    { text: 'Deep learning runs on GPUs, so 4 GPUs are the safe pick: they handle any operation, run PyTorch or TensorFlow, and cut 30 hours to a few. They are the chip most teams already know, the code needs no changes, and if the model later gains a custom step, it still runs.',
       why: 'GPUs would work, but this model is plain TensorFlow with huge matrix multiplications and big batches, which a TPU slice does faster and for less.' },
-    { text: 'CPUs run anything, so take a bigger CPU machine with 96 cores. No code changes, no special chips, and more cores share the 30 hours between them.',
+    { text: 'CPUs run anything, so take a bigger CPU machine with 96 cores. No code changes, no special chips, and more cores share the 30 hours between them. The team keeps the setup it already knows, and the machine can be resized again in minutes if it is still too slow.',
       why: 'Even 96 CPU cores do matrix math far more slowly than chips built for it, so the clock and the bill stay high.' },
   ],
   'train-7': [
@@ -45,7 +45,7 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
   'train-8': [
     { text: "Ground the helper on Play's help center pages, so every reply is built from Play's own words and sounds like Play. The pages already use the slang and the short lines, they change whenever support updates them, and nothing has to be trained.",
       why: 'Grounding brings facts, and the facts are already right. The style is what fails, and 3,000 rated replies can teach it through tuning.' },
-    { text: 'The prompt holds the rules, so add 20 more until the style is pinned down. Prompts are cheap to change, and no training is needed.',
+    { text: 'The prompt holds the rules, so add 20 more until the style is pinned down. Prompts are cheap to change, and no training is needed. Each new rule can come straight from a reply that went wrong, so the prompt learns from the same mistakes a tuned model would.',
       why: 'The rules and 12 samples already miss 1 reply in 5. Hundreds of rated examples teach a style better than more rules.' },
   ],
 };
