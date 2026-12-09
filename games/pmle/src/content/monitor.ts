@@ -354,7 +354,7 @@ const conceptDrift: Idea = {
     phrases: [
       { id: 'policy', text: 'changed what counts as a fake review', owner: 'job', alt: 'quality', why: 'The answer changed while the reviews did not, which is concept drift, so retrain on reviews labeled under the new rule.' },
       { id: 'sameday', text: 'the same day', owner: 'speed', alt: 'quality', why: 'Labels that arrive the same day can show it and feed the retrain.' },
-      { id: 'flat', text: 'under 0.05 (a score from 0 to 1 for how far today\'s reviews sit from the training reviews)', owner: null, either: true, why: 'A calm score says nothing about whether the model is still right. It also changes the choice, because reviews that did not move rule out an input problem and leave a change in the right answer.' },
+      { id: 'flat', text: 'under 0.05 (a score from 0 to 1 for how far today\'s reviews sit from the training reviews)', owner: null, either: true, why: 'A calm score says nothing about whether the model is still right. It also decides it, because reviews that did not move rule out an input problem and leave a change in the right answer.' },
       { id: 'cpu', text: '2 CPUs', owner: null, why: 'Hardware does not change what counts as fake.' },
       { id: 'price', text: '$30', owner: null, why: 'The bill is small either way.' },
     ],
@@ -517,7 +517,7 @@ const bias: Idea = {
     phrases: [
       { id: 'twice', text: 'twice', owner: 'risk', why: 'One group\'s good customers are refused twice as often, so the check must be run separately for each age band, with a minimum score for each.' },
       { id: 'overall', text: 'AUC 0.91 (a score where 1 means the model always ranks repayers above defaulters)', owner: null, why: 'One overall number can hide a group the model treats badly, so it cannot tell us how to check fairness.' },
-      { id: 'share', text: '6 in 100', owner: null, either: true, why: 'The size of the group does not change which check to run. It also changes the choice, because a group this small barely moves the overall score, which is why the unfairness hides there.' },
+      { id: 'share', text: '6 in 100', owner: null, either: true, why: 'The size of the group does not change which check to run. It also decides it, because a group this small barely moves the overall score, which is why the unfairness hides there.' },
       { id: 'ms', text: '40 ms', owner: null, why: 'Speed is not the question.' },
     ],
     verdict: 'Slice approval quality by age band, with a floor for each slice, before launch.',
