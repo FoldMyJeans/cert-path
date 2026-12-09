@@ -22,7 +22,7 @@ const unitLine = (ids: string[]) => ids.map(id => {
   return `unit ${i + 1}, ${course.units[i].title.replace(/^the /i, '')}`;
 }).join(', and again in ');
 
-export function TychoMap() {
+export function TychoMap({ again = false }: { again?: boolean }) {
   const { announce } = useMotion();
   const [met, setMet] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function TychoMap() {
   };
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <p className="lead" style={{ margin: 0 }}>You are joining Kepler, a new machine learning team at Tycho. Tycho is five businesses, and Kepler builds a model for each. Later levels call them by their short names. Tap each one to meet it.</p>
+      <p className="lead" style={{ margin: 0 }}>{again ? 'Tycho is five businesses, and Kepler, your team, builds a model for each. Tap one to see what it needs.' : <>You are joining Kepler, a new machine learning team at Tycho. Tycho is five businesses, and Kepler builds a model for each. Later levels call them by their short names. Tap each one to meet it.</>}</p>
       <div className="play">
         <div className="stage card stack">
           <div className="tmap" ref={box} role="group" aria-label="Tycho's five businesses, with Kepler in the middle">
@@ -105,5 +105,22 @@ export function TychoMap() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The same map, reopened from the path screen, for a player who skipped the tour or forgot a name. */
+export function TychoDialog({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal(); }, []);
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="tmap-title" style={{ maxWidth: 'min(980px, calc(100vw - 32px))' }}>
+      <div className="stack" style={{ padding: 24, gap: 16 }}>
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <h2 className="h2" id="tmap-title" style={{ margin: 0 }}>Who you build for</h2>
+          <button type="button" className="btn btn-quiet" autoFocus onClick={() => { ref.current?.close(); onClose(); }}>Close</button>
+        </div>
+        <TychoMap again />
+      </div>
+    </dialog>
   );
 }

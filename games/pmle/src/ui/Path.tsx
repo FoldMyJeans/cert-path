@@ -8,6 +8,7 @@ import { Avatar, cast, type Speaker } from './Cast';
 import { fmtDay } from './Exam';
 import { useMotion } from './motion';
 import { AskCoach } from './AskCoach';
+import { TychoDialog } from './TychoMap';
 import type { PacePlan } from '../engine/exam';
 import { SHIFT } from '../engine/oncall';
 import { mockOpen } from '../engine/mock';
@@ -105,6 +106,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
   const go = () => onOpen(nx.kind === 'level' ? `level/${nx.id}` : `launch-${nx.unit.id}`);
   // A gentle wind: nodes sway left and right of the center line.
   const sway = [0, 60, 90, 40, -30];
+  const [map, setMap] = useState(false);
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -119,7 +121,8 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               {mockOpen(s, course) && <button type="button" className="linkbtn" onClick={() => onOpen('mock')}>Take a practice check</button>}
             </div>
           )}
-          <div className="strip"><AskCoach className="linkbtn" /></div>
+          <div className="strip"><AskCoach className="linkbtn" /><button type="button" className="linkbtn" onClick={() => setMap(true)}>Who you build for at Tycho</button></div>
+          {map && <TychoDialog onClose={() => setMap(false)} />}
         </div>
         <div className="row">
           <span className="chip" title="Days in a row you played. Misses are never counted against you.">
