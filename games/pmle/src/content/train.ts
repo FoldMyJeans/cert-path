@@ -197,7 +197,7 @@ const overfit: Idea = {
   facts: ['C5', 'C6', 'C36', 'C52', 'C53'],
   part: 'Early stopping on the level picker, keeping the best validation epoch',
   attempt: {
-    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, full passes over the training rows. Loss, its error while learning, falls on the training rows every epoch. On the validation rows, held back to watch training, loss falls until epoch 12, then climbs. Early stopping ends training when validation loss stops improving and keeps the best epoch. GPUs are chips with thousands of small cores for the matrix math networks run on.',
+    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, full passes over the training rows. Loss, its error while learning, falls on the training rows every epoch. On the validation set, held back to watch training, loss falls until epoch 12, then climbs. Early stopping ends training when validation loss stops improving and keeps the best epoch. GPUs are chips with thousands of small cores for the matrix math networks run on.',
     ask: 'What do you change?',
     nudge: 'Look at where the 2 curves part ways, and which way each one moves after epoch 12.',
     before: only([
@@ -224,7 +224,7 @@ const overfit: Idea = {
     why: 'The 2 curves should agree. When validation turns up while training keeps falling, the model is memorizing the training rows, so keep the epoch where validation was best. More epochs and more layers both feed the memorizing; they help only when both curves sit high together, which is underfitting.',
   },
   incidents: [
-    { id: 'overfit-under', from: 'quality', report: 'Freight\'s network stops at its 10 epoch limit with holdout AUC 0.71. Its loss curves are shown here.', plain: 'Mirae reports that Freight\'s network stopped at its limit of 10 epochs, which are 10 full passes over the training rows, with AUC 0.71 on holdout rows. Loss is the error the network is trying to shrink, and the chart shows it still falling on both the training rows and the validation rows, the rows held back to watch progress, when training stops. A model that scores 0.71 is not good enough to use.',
+    { id: 'overfit-under', from: 'quality', report: 'Freight\'s network stops at its 10 epoch limit with holdout AUC 0.71. Its loss curves are shown here.', plain: 'Mirae reports that Freight\'s network stopped at its limit of 10 epochs, which are 10 full passes over the training rows, with AUC 0.71 on holdout rows. Loss is the error the network is trying to shrink, and the chart shows it still falling on both the training rows and the validation set, the rows held back to watch progress, when training stops. A model that scores 0.71 is not good enough to use.',
       ask: 'What do you change?',
       nudge: 'Look at what both curves are still doing when training stops.',
       before: only([curve('Loss by epoch', 'epoch, 1 to 10', 'loss', [{ name: 'training', pts: [0.7, 0.66, 0.62, 0.59, 0.56, 0.53, 0.51, 0.49, 0.47, 0.45], tone: 'warn' }, { name: 'validation', pts: [0.71, 0.67, 0.63, 0.6, 0.57, 0.55, 0.52, 0.5, 0.48, 0.47], tone: 'warn' }], 'Both curves are still falling together when training stops.')]),
@@ -234,7 +234,7 @@ const overfit: Idea = {
         { id: 'moreepochs', label: 'Raise the limit to 40 epochs', consequence: 'Both curves keep falling to epoch 31, then validation flattens. Holdout AUC 0.82.', sim: T(tile('Holdout AUC', '0.82', 'good', '0.80')) },
       ],
       correct: 'moreepochs', why: 'Both curves still falling together means the model has not finished learning: underfitting. Give it more epochs. Early stopping only stops it sooner.' },
-    { id: 'overfit-flat', from: 'quality', report: 'Market\'s network scores 0.65 on holdout rows, and Mirae wants 0.78. Its scores and loss curves are shown here.', plain: 'Mirae says Market\'s network scores AUC 0.65 on holdout rows, and she wants 0.78. The chart shows loss, the error the network is trying to shrink, leveling off early at a high value on both the training rows and the validation rows. A weak score here means worse return predictions in the shop.',
+    { id: 'overfit-flat', from: 'quality', report: 'Market\'s network scores 0.65 on holdout rows, and Mirae wants 0.78. Its scores and loss curves are shown here.', plain: 'Mirae says Market\'s network scores AUC 0.65 on holdout rows, and she wants 0.78. The chart shows loss, the error the network is trying to shrink, leveling off early at a high value on both the training rows and the validation set. A weak score here means worse return predictions in the shop.',
       ask: 'What helps?',
       nudge: 'Look at where both curves sit, and whether the model has room to learn more.',
       before: only([curve('Loss by epoch', 'epoch, 1 to 10', 'loss', [{ name: 'training', pts: [0.7, 0.64, 0.62, 0.62, 0.62, 0.61, 0.61, 0.61, 0.61, 0.61] }, { name: 'validation', pts: [0.71, 0.65, 0.63, 0.63, 0.63, 0.62, 0.62, 0.62, 0.62, 0.62] }], 'Both curves level off early at a high loss.'), tiles(tile('Training AUC', '0.66'), tile('Holdout AUC', '0.65', 'bad', '0.78'))]),
@@ -350,8 +350,8 @@ const overfit: Idea = {
 
 const tuning: Idea = {
   id: 'tuning',
-  idea: 'A hyperparameter tuning job tries settings for you (learning rate, batch size) and keeps the ones that score best on validation rows, by the metric you name. With few trials, run a few at a time so each round learns from the last (Bayesian optimization); run them all at once only when finishing fast matters more.',
-  nearMiss: 'A hyperparameter tuning job tries settings for you (learning rate, batch size) and keeps the ones that score best on validation rows, by the metric you name. With few trials, run them all at once so each gets the same fair start; run a few at a time only when finishing fast matters more.',
+  idea: 'A hyperparameter tuning job tries settings for you (learning rate, batch size) and keeps the ones that score best on the validation set, by the metric you name. With few trials, run a few at a time so each round learns from the last (Bayesian optimization); run them all at once only when finishing fast matters more.',
+  nearMiss: 'A hyperparameter tuning job tries settings for you (learning rate, batch size) and keeps the ones that score best on the validation set, by the metric you name. With few trials, run them all at once so each gets the same fair start; run a few at a time only when finishing fast matters more.',
   nearMissWhy: 'Trials run all at once cannot learn from each other, so each one is a blind guess. With few trials, learning from earlier ones finds good settings sooner.',
   runnerUp: 'All trials at once',
   facts: ['C7', 'C8', 'C9', 'C10', 'C11', 'C48'],
@@ -418,7 +418,7 @@ const tuning: Idea = {
       before: only([text('tuning job spec', [{ k: 'metric', v: 'training_accuracy, maximize' }, { k: 'algorithm', v: 'default' }]), tiles(tile('Best trial, training', '0.99'), tile('Best trial, holdout', '0.77', 'bad', '0.83'))]),
       options: [
         { id: 'moretrials', label: 'Run 80 trials instead of 40', consequence: 'It finds a model that memorizes even better. Holdout 0.75.', sim: T(tile('Held back', '0.75', 'bad', '0.83')) },
-        { id: 'valmetric', label: 'Maximize AUC on the validation rows instead', consequence: 'The job now rewards what holds up on unseen rows. Best trial: holdout 0.84.', sim: T(tile('Held back', '0.84', 'good', '0.83')) },
+        { id: 'valmetric', label: 'Maximize AUC on the validation set instead', consequence: 'The job now rewards what holds up on unseen rows. Best trial: holdout 0.84.', sim: T(tile('Held back', '0.84', 'good', '0.83')) },
         { id: 'allparallel', label: 'Run all trials at once', consequence: 'Same metric, so the same memorizing winner, faster.', sim: T(tile('Held back', '0.77', 'bad', '0.83')) },
       ],
       correct: 'valmetric', why: 'The job optimizes exactly the metric you name. Name training accuracy and it rewards memorizing; name a validation metric and it rewards models that generalize.' },
@@ -439,12 +439,12 @@ const tuning: Idea = {
         table('trials by learning rate', ['range', 'trials', 'diverged'], [['0.0001 to 0.001', 0, 0], ['0.001 to 0.01', 4, 0], ['0.01 to 0.1', 36, 36]])]),
       options: [
         { id: 'moretrials', label: 'Run 80 trials instead of 40', consequence: '72 trials land above 0.01, and the winner is still picked by training accuracy. Holdout 0.75, at twice the bill.', sim: T(tile('Held back', '0.75', 'bad', '0.83')) },
-        { id: 'valmetric', label: 'Maximize AUC on the validation rows instead', consequence: 'The job now rewards what holds up on unseen rows. But 36 of 40 trials still land above 0.01 and diverge: best holdout 0.79.', sim: T(tile('Held back', '0.79', 'bad', '0.83')) },
+        { id: 'valmetric', label: 'Maximize AUC on the validation set instead', consequence: 'The job now rewards what holds up on unseen rows. But 36 of 40 trials still land above 0.01 and diverge: best holdout 0.79.', sim: T(tile('Held back', '0.79', 'bad', '0.83')) },
         { id: 'allparallel', label: 'Run all 40 trials at once', consequence: 'Done in an hour, with the same metric and the same lopsided range. Holdout 0.76.', sim: T(tile('Held back', '0.76', 'bad', '0.83')) },
         { id: 'logscale', label: 'Spread the trials on a log scale', consequence: 'About 13 trials now land in each power of 10, and the job still crowns the trial that memorizes best. Holdout 0.78.', sim: T(tile('Held back', '0.78', 'bad', '0.83')) },
       ],
       correct: 'valmetric', also: 'logscale', why: '2 faults in one spec. The job optimizes exactly the metric you name, so name a validation metric. On a linear scale most of 0.0001 to 0.1 sits above 0.01, so spread trials with a log scale. With both, the best trial reaches 0.85 held back.' },
-    { id: 'tuning-exam-fraud', exam: true, from: 'cost', report: 'Tycho Bank\'s fraud network has 3 settings to tune before it goes live. 1 trial takes 30 minutes on 1 GPU. Oskar pays for 60 trials and no more, and the results are needed by Friday; it is Monday morning. Mirae wants holdout AUC of 0.85. The training code already reports AUC on the validation rows with cloudml-hypertune. The search space is shown here.', plain: 'Oskar will pay for 60 trials, each a 30 minute training run, and Mirae wants Bank\'s fraud network to reach AUC 0.85 on holdout rows when it scores 0.81 today. The search space lists 3 settings, each with a range and a scale, where log means the values are spread evenly across powers of 10.',
+    { id: 'tuning-exam-fraud', exam: true, from: 'cost', report: 'Tycho Bank\'s fraud network has 3 settings to tune before it goes live. 1 trial takes 30 minutes on 1 GPU. Oskar pays for 60 trials and no more, and the results are needed by Friday; it is Monday morning. Mirae wants holdout AUC of 0.85. The training code already reports AUC on the validation set with cloudml-hypertune. The search space is shown here.', plain: 'Oskar will pay for 60 trials, each a 30 minute training run, and Mirae wants Bank\'s fraud network to reach AUC 0.85 on holdout rows when it scores 0.81 today. The search space lists 3 settings, each with a range and a scale, where log means the values are spread evenly across powers of 10.',
       ask: 'Which approach meets these requirements?',
       nudge: 'Look at how many trials are paid for, how many days you have, and whether each trial can learn from the last.',
       before: only([table('search space', ['setting', 'range', 'scale'], [['learning rate', '0.0001 to 0.1', 'log'], ['dropout', '0.0 to 0.5', 'linear'], ['first layer units', '64 to 1,024', 'linear']]),
@@ -600,9 +600,9 @@ const trainFail: Idea = {
       options: [
         { id: 'lowerlr', label: 'Lower the learning rate tenfold', consequence: 'Smaller steps, and coins still swamp days. Loss settles after 3 times the steps, at AUC 0.79.', sim: T(tile('Steps to settle', '3 times', 'bad'), tile('Holdout AUC', '0.79', 'bad', '0.80')) },
         { id: 'scale', label: 'Z scores, with means from training rows', consequence: 'Coins logged first, then both columns z scored: they sit near 0, within a few units. Loss falls smoothly and holdout AUC reaches 0.84 in a third of the steps.', sim: T(tile('Holdout AUC', '0.84', 'good', '0.80'), tile('Live AUC', '0.84', 'good')) },
-        { id: 'scaleall', label: 'Z scores, with means from all rows, test too', consequence: 'Training is just as smooth. But the test rows helped set the means: holdout 0.85, live 0.84.', sim: T(tile('Holdout AUC', '0.85', 'warn'), tile('Live AUC', '0.84', 'bad')) },
+        { id: 'scaleall', label: 'Z scores, with means from all rows, test too', consequence: 'Training is just as smooth. But the test set helped set the means: holdout 0.85, live 0.84.', sim: T(tile('Holdout AUC', '0.85', 'warn'), tile('Live AUC', '0.84', 'bad')) },
       ],
-      correct: 'scale', why: 'One step size serves every input, so a column in the millions swamps one in the thousands. Scale each to a z score with means from training rows only, then apply those to test rows and serving. Trees split on order, so they do not care.' },
+      correct: 'scale', why: 'One step size serves every input, so a column in the millions swamps one in the thousands. Scale each to a z score with means from training rows only, then apply those to the test set and serving. Trees split on order, so they do not care.' },
     { id: 'train-fail-two', from: 'cost', report: 'Freight trains its network on 4 GPUs on Spot VMs to cut the bill. The data is one 900 GB CSV in Cloud Storage, read line by line. A run takes 22 hours and must take under 8. Twice this week a preemption at hour 15 sent the run back to step 1.', plain: 'Oskar says Freight trains its network on 4 GPUs using Spot VMs, spare machines sold at a discount that Google can take back at any time. The data is one 900 GB CSV file read line by line, so a run takes 22 hours when it must take under 8, and the GPUs sit 15% busy. Twice this week a take back at hour 15 sent the run back to step 1, and the tiles show no checkpoints, which are saved copies of progress.',
       ask: 'Which 2 changes do you make?',
       nudge: 'Look at the 2 symptoms in the tiles, one about busy GPUs and one about restarts, and what causes each.',
@@ -1030,12 +1030,12 @@ const distributed: Idea = {
         { id: 'stay', label: 'Stay at 8 GPUs', consequence: '2 hours, well inside 4. The bill stays at $90.', sim: T(tile('Run time', '2 h', 'good', '4 h'), tile('Cost a run', '$90', 'good')) },
       ],
       correct: 'stay', why: 'The run already beats its deadline. 4 times the GPUs gives less than half the time back, because each worker spends more of each step sharing updates.' },
-    { id: 'distributed-eval', from: 'quality', report: 'Bank\'s training job stops for 12 minutes every hour so its workers can score the validation rows.', plain: 'Mirae says Bank\'s training job pauses for 12 minutes every hour so its workers can score the validation rows, the rows held back to watch progress. Today every worker in the job does both the training and the scoring. That is a fifth of the paid time spent not training, though Mirae still wants the validation curve each hour.',
+    { id: 'distributed-eval', from: 'quality', report: 'Bank\'s training job stops for 12 minutes every hour so its workers can score the validation set.', plain: 'Mirae says Bank\'s training job pauses for 12 minutes every hour so its workers can score the validation set, the rows held back to watch progress. Today every worker in the job does both the training and the scoring. That is a fifth of the paid time spent not training, though Mirae still wants the validation curve each hour.',
       ask: 'What do you change?',
       nudge: 'Look at who does the scoring today and what stops while they do it.',
       before: only([tiles(tile('Paused an hour', '12 min', 'bad'), tile('Validation curve', 'hourly'))]),
       options: [
-        { id: 'endonly', label: 'Score the validation rows only once, at the end of the run', consequence: 'No pauses, and no validation curve for early stopping to read.', sim: T(tile('Validation curve', 'none', 'bad')) },
+        { id: 'endonly', label: 'Score the validation set only once, at the end of the run', consequence: 'No pauses, and no validation curve for early stopping to read.', sim: T(tile('Validation curve', 'none', 'bad')) },
         { id: 'evaluator', label: 'An evaluator pool that scores beside training', consequence: 'Evaluation gets its own replicas. Training never pauses, and Mirae still sees the curve every hour.', sim: T(tile('Paused an hour', '0', 'good'), tile('Validation curve', 'hourly', 'good')) },
         { id: 'dataparallel', label: '2 more workers to make up the lost time', consequence: 'Every worker still pauses to score.', sim: T(tile('Paused an hour', '12 min', 'bad')) },
       ],

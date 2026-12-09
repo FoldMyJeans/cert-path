@@ -15,7 +15,7 @@ export const looksData: Record<string, Look[]> = {
       like: 'telling a student the rare questions on the test are worth 10 points each.' },
   ],
   'data-2': [
-    { name: 'Random split', icon: 'split', gives: { icon: 'table', text: 'All the rows, shuffled' }, gets: { icon: 'list', text: 'Test rows from every month, mixed in with training months' },
+    { name: 'Random split', icon: 'split', gives: { icon: 'table', text: 'All the rows, shuffled' }, gets: { icon: 'list', text: 'A test set from every month, mixed in with training months' },
       like: 'a quiz drawn at random from the whole textbook.' },
     { name: 'Split by date', icon: 'clock', gives: { icon: 'table', text: 'All the rows, in date order' }, gets: { icon: 'list', text: 'Train on the oldest months, test on the newest' },
       like: 'a quiz drawn only from the last chapters of the textbook.' },

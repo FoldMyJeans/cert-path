@@ -30,12 +30,13 @@ They are not children. Don't explain what a percentage is, and don't use cute la
 
 ## House style
 
-- **Numbers:** use digits (20 years, 13 weeks, 6 models). Write 40,000, not 40K. Always use the % sign, never the word "percent". Write chances and cutoffs as percentages (a 41% chance, a 50% cutoff), not decimals like 0.41. A code view may show the raw value in small type next to it.
+- **Numbers:** use digits (20 years, 13 weeks, 6 models). Write 40,000, not 40K. Always use the % sign, never the word "percent". Write chances and cutoffs as percentages (a 41% chance, a 50% threshold), not decimals like 0.41. A code view may show the raw value in small type next to it.
 - **Spelling:** US English everywhere: color, center, labeled, normalize, gray, analyze.
 - **Units and keys:** a number always carries its unit, and every color on a chart or table has a key.
 - **Axes:** every chart names both axes in plain words, for example "tries" across and "% of parcels it gets wrong" up.
 - **People:** in the first unit, give the role first and the name in brackets, for example "the research scientist (Mirae)". After that, the name alone is fine. Never mention a team or person before a one-line introduction, and use at most one named person per screen early on.
 - **Google names:** keep exact product and function names (BigQuery ML, ARIMA_PLUS, ML.EVALUATE), because the exam asks for them by name. Put them after the plain task word (Classify, logistic regression) and explain each one where it appears.
+- **Exam words:** where ML engineers and the exam have a word for something, the game uses that word: false positive, threshold, holdout, test set, validation set. Never invent a softer stand in (no "false alarm", "cutoff", "held back"). A heavy term may arrive in plain words the first time; the next time the topic comes up, connect them ("10,000 past orders kept out of training, which engineers call the holdout"). From then on, use the exam word, glossed where it appears.
 - **Believable business:** every action in a scene is something a real company would do. Don't have the shop phone a customer to ask "will you return this?".
 - **Plain verbs:** "returned by the customer", not "come back". Say "parcels" or "orders" in the tour and early levels, and introduce "row" with the table view.
 - **No selling:** no screen argues for the game or explains its teaching method. The game shows instead.

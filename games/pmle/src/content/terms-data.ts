@@ -7,7 +7,7 @@ export const termsData: Record<string, [string, string]> = {
   'service account': ['An identity for a program, not a person. Jobs and notebooks run as one, with only the access it is granted.', 'data-5'],
   'data leakage': ['A column that holds the answer, or comes from after the moment of prediction. The test score soars; the live score does not.', 'data-1'],
   'training-serving skew': ['A feature made one way for training and another way at prediction time, so the model meets numbers it never learned from.', 'data-1'],
-  'validation rows': ['Rows held back from training to choose settings, so the test rows are opened only once, at the end.', 'data-2'],
+  'validation rows': ['Rows held back from training to choose settings, so the test set are opened only once, at the end.', 'data-2'],
   'time split': ['Train on the earlier rows and test on the later ones, the way the model will be used.', 'data-1'],
   'class weights': ['Making each row of a rare outcome count for more in training, so the model cannot ignore it.', 'lowcode-2'],
   'upsampling': ['Repeating the rare rows in the training data, never in the test, so the model sees enough of them.', 'data-2'],

@@ -225,7 +225,7 @@ function Grid({ a }: { a: GridArt }) {
         </thead>
         <tbody>
           <tr><th scope="row">Really {a.pos}</th>{cell(tp, 0, 'caught')}{cell(fn, 1, 'missed')}</tr>
-          <tr><th scope="row">Really {a.neg}</th>{cell(fp, 2, 'false alarm')}{cell(tn, 3, 'rightly left')}</tr>
+          <tr><th scope="row">Really {a.neg}</th>{cell(fp, 2, 'false positive')}{cell(tn, 3, 'rightly left')}</tr>
         </tbody>
       </table>
     </figure>

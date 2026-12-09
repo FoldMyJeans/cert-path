@@ -8,10 +8,10 @@ export const foilsLowcode: Record<string, { text: string; why: string }[]> = {
       why: 'Clustering ignores the answer column Market already has. A group is not a yes or no for each new order; a model that learns from past returns gives one.' },
   ],
   'lowcode-2': [
-    { text: 'When the thing you look for is rare, the model has too few examples to learn it, so retrain with class weights that make each return count for more while it learns. Then the usual 50% cutoff catches more returns, with no cutoff to pick by hand.',
-      why: 'Class weights change training, but nobody weighed what a missed return costs against a $1 message. Picking the cutoff from recall, precision and those costs is the step that meets 70 in 100 and pays for itself.' },
-    { text: 'When each flag costs money, raise the cutoff until nearly every flag is a real return. Precision is what Market pays for, so a high cutoff makes every message worth sending, and the returns it lets through cost nothing extra.',
-      why: 'Each missed return costs $11, and Market wants 70 in 100 caught. A higher cutoff misses even more of them.' },
+    { text: 'When the thing you look for is rare, the model has too few examples to learn it, so retrain with class weights that make each return count for more while it learns. Then the usual 50% threshold catches more returns, with no threshold to pick by hand.',
+      why: 'Class weights change training, but nobody weighed what a missed return costs against a $1 message. Picking the threshold from recall, precision and those costs is the step that meets 70 in 100 and pays for itself.' },
+    { text: 'When each flag costs money, raise the threshold until nearly every flag is a real return. Precision is what Market pays for, so a high threshold makes every message worth sending, and the returns it lets through cost nothing extra.',
+      why: 'Each missed return costs $11, and Market wants 70 in 100 caught. A higher threshold misses even more of them.' },
   ],
   'lowcode-3': [
     { text: 'Write the feature steps once in a view, and point both training and the 6 am scoring at it. One shared query means the bands and the scaling are worked out the same way every morning, from whatever orders the view reads that day.',

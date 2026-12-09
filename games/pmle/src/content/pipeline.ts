@@ -9,10 +9,10 @@ import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './
 
 // ---------- Shared numbers ----------
 // Holdout rows: the same 10,000 orders as unit 1, 400 of them returns. The champion catches 72 in 100 (288),
-// and 31 in 100 flags are real (641 false alarms). A return can arrive up to 30 days after the order.
+// and 31 in 100 flags are real (641 false positives). A return can arrive up to 30 days after the order.
 
 const HELD = '10,000 holdout orders, 400 of them returns';
-/** Caught against false alarms on the holdout orders. caught is out of 400. */
+/** Caught against false positives on the holdout orders. caught is out of 400. */
 const returns = (caught: number, alarms: number, title = HELD) => {
   const good = caught >= 280 && caught / (caught + alarms) >= 0.3;
   return grid(title, 'return', 'kept', [caught, 400 - caught, alarms, 9600 - alarms], [good ? 'good' : 'bad', good ? undefined : 'bad', undefined, undefined]);
@@ -540,14 +540,14 @@ const samePrep: Idea = {
         { id: 'dataflow', label: 'A weekly Dataflow job that compares the scored rows with the training rows in Python', consequence: 'It finds the same shifts, from a new service with workers billed each week and Python to maintain.', sim: only([bill('New services', '1', 'warn', '0')]) },
       ],
       correct: 'bqskew', why: 'ML.VALIDATE_DATA_SKEW compares serving rows with a BigQuery ML model\'s own training statistics. A weekly query is the cheap skew check.' },
-    { id: 'prep-post', from: 'risk', report: 'Fraud\'s cutoff, a 62% chance of fraud, was picked on holdout swipes. The app team hard coded a 50% cutoff. Same model, 2 decision rules. Who is declined by which?', plain: 'Yara, the model risk lead, found that Bank\'s fraud model was judged with a 62% cutoff, the chance of fraud above which a swipe is declined, but the app team hard coded a 50% cutoff. A swipe with a 55% chance of fraud is approved in evaluation and declined in the app, so customers get different decisions from the same model.',
-      ask: 'Where should the cutoff live?',
-      nudge: 'Look at how the 62% cutoff would change when the model is retrained, and who needs to see the same rule.',
-      before: only([table('one swipe, score 0.55', ['path', 'cutoff', 'decision'], [['evaluation', 0.62, 'approve'], ['app', 0.5, 'decline']], { rowTones: [null, 'bad'] })]),
+    { id: 'prep-post', from: 'risk', report: 'Fraud\'s threshold, a 62% chance of fraud, was picked on holdout swipes. The app team hard coded a 50% threshold. Same model, 2 decision rules. Who is declined by which?', plain: 'Yara, the model risk lead, found that Bank\'s fraud model was judged with a 62% threshold, the chance of fraud above which a swipe is declined, but the app team hard coded a 50% threshold. A swipe with a 55% chance of fraud is approved in evaluation and declined in the app, so customers get different decisions from the same model.',
+      ask: 'Where should the threshold live?',
+      nudge: 'Look at how the 62% threshold would change when the model is retrained, and who needs to see the same rule.',
+      before: only([table('one swipe, score 0.55', ['path', 'threshold', 'decision'], [['evaluation', 0.62, 'approve'], ['app', 0.5, 'decline']], { rowTones: [null, 'bad'] })]),
       options: [
-        { id: 'shared', label: 'A shared library holding the 62% cutoff for the app', consequence: 'The next retrain picks a 58% cutoff. The library still says 62%.', sim: only([bill('Cutoff matches the model', 'until the next retrain', 'warn')]) },
-        { id: 'post', label: 'In the endpoint\'s postprocess step, versioned with the model', consequence: 'The endpoint returns approve or decline with the cutoff chosen for that version. Every app gets one rule.', sim: only([text('endpoint reply', [{ k: 'score', v: '0.55' }, { k: 'decision', v: 'approve, cutoff 0.62 for v6', tone: 'good' }])]) },
-        { id: 'featurestore', label: 'Store the cutoff in Feature Store', consequence: 'A store for features, holding a decision rule apart from the model it belongs to.', sim: only([bill('Cutoff tied to version', 'no', 'bad')]) },
+        { id: 'shared', label: 'A shared library holding the 62% threshold for the app', consequence: 'The next retrain picks a 58% threshold. The library still says 62%.', sim: only([bill('Threshold matches the model', 'until the next retrain', 'warn')]) },
+        { id: 'post', label: 'In the endpoint\'s postprocess step, versioned with the model', consequence: 'The endpoint returns approve or decline with the threshold chosen for that version. Every app gets one rule.', sim: only([text('endpoint reply', [{ k: 'score', v: '0.55' }, { k: 'decision', v: 'approve, threshold 0.62 for v6', tone: 'good' }])]) },
+        { id: 'featurestore', label: 'Store the threshold in Feature Store', consequence: 'A store for features, holding a decision rule apart from the model it belongs to.', sim: only([bill('Threshold tied to version', 'no', 'bad')]) },
       ],
       correct: 'post', why: 'Turning a score into a decision is postprocessing. Ship it with the model, so the rule changes when the model does and every caller gets the same answer.' },
     { id: 'prep-tft', from: 'ops', report: 'Kepler\'s TensorFlow returns model maps 2,400 product categories with a vocabulary built in training. Serving uses a copy from March. 3 in 100 orders now read as unknown.', plain: 'An on call alert on Kepler\'s TensorFlow returns model says it turns each of 2,400 product categories into a number using a vocabulary, a list built during training, but serving uses a copy from March. The index in the table is the number a category gets, and 3 in 100 orders now read as unknown, so the model scores them without knowing the category.',

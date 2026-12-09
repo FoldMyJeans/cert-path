@@ -16,9 +16,9 @@ export const looksLowcode: Record<string, Look[]> = {
       like: 'sorting a pile of socks into look alike piles, with nobody telling you the pairs.' },
   ],
   'lowcode-2': [
-    { name: 'Cutoff', icon: 'dial', gives: { icon: 'number', text: "Each order's % chance of a return" }, gets: { icon: 'bell', text: 'Flag or no flag' },
+    { name: 'Threshold', icon: 'dial', gives: { icon: 'number', text: "Each order's % chance of a return" }, gets: { icon: 'bell', text: 'Flag or no flag' },
       like: "a smoke alarm's sensitivity. Turn it up and it catches every fire, and your toast too." },
-    { name: 'ML.ROC_CURVE', icon: 'chart', gives: { icon: 'table', text: 'The model and orders it never saw in training' }, gets: { icon: 'list', text: 'For every cutoff: returns caught, and flags that were real' },
+    { name: 'ML.ROC_CURVE', icon: 'chart', gives: { icon: 'table', text: 'The model and orders it never saw in training' }, gets: { icon: 'list', text: 'For every threshold: returns caught, and flags that were real' },
       like: 'testing the alarm at every setting and writing down what each one catches.' },
     { name: 'Class weights', icon: 'coin', gives: { icon: 'table', text: 'Training rows, with returns marked as worth more' }, gets: { icon: 'brain', text: 'A retrained model that leans toward the rare returns' },
       like: 'telling a student the rare questions on the test are worth 10 points each.' },

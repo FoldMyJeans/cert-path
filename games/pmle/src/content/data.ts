@@ -11,7 +11,7 @@ import { e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 // "Caught 78 of 100" means 156 of the 200 late parcels.
 
 const HELD = '2,500 holdout parcels, 200 of them late';
-/** Caught against false alarms on the holdout parcels. caught is out of 200. */
+/** Caught against false positives on the holdout parcels. caught is out of 200. */
 const lateGrid = (caught: number, alarms: number, title = HELD) =>
   grid(title, 'late', 'on time', [caught, 200 - caught, alarms, 2300 - alarms], [caught >= 150 ? 'good' : 'bad', caught >= 150 ? undefined : 'bad', alarms > 400 ? 'bad' : undefined, undefined]);
 /** The pair this unit is about: the holdout score against the live score, in late parcels caught of 100. */
@@ -27,7 +27,7 @@ const leakage: Idea = {
   idea: 'Train only on what is known at the moment of prediction (for an 8 am late warning, only what is known at 8 am). A column filled in later, like the delivery time, hands the model the answer: the holdout score soars and the live score does not follow.',
   nearMiss: 'Train on everything known by the time the model is judged (for an 8 am late warning, everything known by evening). A column filled in later, like the delivery time, adds useful signal: the holdout score soars and the live score follows it.',
   nearMissWhy: 'At 8 am the delivery time does not exist yet, so the live model never gets that column. A score built on it only looked good in testing.',
-  runnerUp: 'Split by date, so the test rows come after the training rows',
+  runnerUp: 'Split by date, so the test set come after the training rows',
   facts: ['B1', 'B2', 'B9'],
   part: 'A training table with only the columns known at the 8 am pickup',
   attempt: {
@@ -40,7 +40,7 @@ const leakage: Idea = {
       table('one parcel at the 8 am pickup', PARCEL, [['P-2210', 35, 'North', 8, 'not yet', '?']], { label: 5, cellTones: { '0,4': 'idle' }, plain: 'This is one parcel at the moment dispatch has to warn about it. A value that does not exist yet shows as "not yet", and the "?" is the answer the model must give.' }),
       pair(99, 58)]),
     options: [
-      { id: 'time-split', label: 'Split by date instead of at random, so the test rows come after the training rows',
+      { id: 'time-split', label: 'Split by date instead of at random, so the test set come after the training rows',
         consequence: 'The test rows are later now, but hours in transit is still in every one of them. Held back: 98. Live: 58.',
         sim: only([pair(98, 58), table('what the model leans on', ['column', 'share of the decision'], [['hours in transit', '91%'], ['km', '4%'], ['depot', '3%']], { rowTones: ['bad', null, null] })]) },
       { id: 'drop-leak', label: 'Use only columns known at 8 am: drop hours in transit and delivery scan time',
@@ -182,7 +182,7 @@ const timeSplit: Idea = {
   part: 'A time split: January to August trains, September picks settings, October tests',
   attempt: {
     key: 'time-split-a',
-    setup: 'The leak is gone. Mirae\'s notebook picks holdout rows at random from January to October: 84 of 100 late parcels caught. Live in November: 71. Freight opened 2 depots in July, and its storms last for days. A fair setup also needs validation rows, a middle set of rows used only to choose the model\'s settings, so the final test rows are opened just once, at the end.',
+    setup: 'The leak is gone. Mirae\'s notebook picks holdout rows at random from January to October: 84 of 100 late parcels caught. Live in November: 71. Freight opened 2 depots in July, and its storms last for days. A fair setup also needs a validation set, a middle set of rows used only to choose the model\'s settings, so the final test set are opened just once, at the end.',
     ask: 'How should the rows be split?',
     nudge: 'Compare when the holdout rows come from with when the model will be used, and think about what changed in July.',
     before: only([
@@ -190,8 +190,8 @@ const timeSplit: Idea = {
       pair(84, 71)]),
     options: [
       { id: 'time-split', label: 'Split by date: January to August trains, September tunes, October tests',
-        consequence: 'September is the validation rows, used to choose settings. October is the test, opened once. October says 79. Live in November: 78.',
-        sim: only([table('split by date', ['months', 'set', 'used for'], [['Jan to Aug', 'training', 'learning'], ['Sep', 'validation rows', 'choosing settings'], ['Oct', 'test', 'one final score']], { rowTones: [null, null, 'good'] }), pair(79, 78, undefined, 'October, holdout')]) },
+        consequence: 'September is the validation set, used to choose settings. October is the test, opened once. October says 79. Live in November: 78.',
+        sim: only([table('split by date', ['months', 'set', 'used for'], [['Jan to Aug', 'training', 'learning'], ['Sep', 'validation set', 'choosing settings'], ['Oct', 'test', 'one final score']], { rowTones: [null, null, 'good'] }), pair(79, 78, undefined, 'October, holdout')]) },
       { id: 'weights', label: 'Weight late parcels more: only 8 in 100 are late',
         consequence: 'Caught rises to 88 on the random rows and 73 live. The gap between the 2 numbers stays.',
         sim: only([pair(88, 73)]) },
@@ -209,7 +209,7 @@ const timeSplit: Idea = {
       nudge: 'Work out what a model that always says genuine would score, and how many frauds it would catch.',
       before: only([grid('100,000 holdout swipes', 'fraud', 'genuine', [0, 100, 0, 99900], ['bad', 'bad', undefined, undefined])]),
       options: [
-        { id: 'weights', label: 'Weight the rare class up, or upsample it in training', consequence: 'Each fraud now counts like a thousand genuine swipes. Caught 81 of 100, at 1 false alarm in 200.', sim: only([grid('100,000 holdout swipes', 'fraud', 'genuine', [81, 19, 500, 99400], ['good', undefined, undefined, undefined])]) },
+        { id: 'weights', label: 'Weight the rare class up, or upsample it in training', consequence: 'Each fraud now counts like a thousand genuine swipes. Caught 81 of 100, at 1 false positive in 200.', sim: only([grid('100,000 holdout swipes', 'fraud', 'genuine', [81, 19, 500, 99400], ['good', undefined, undefined, undefined])]) },
         { id: 'more-rows', label: 'Add a second year of swipes to the training rows', consequence: 'Twice the rows, the same 1 in 1,000. Caught 2 of 100.', sim: only([bill('Frauds caught', '2 of 100', 'bad')]) },
         { id: 'time-split', label: 'Split by date: older swipes train, the newest month tests', consequence: 'An honest test of a model that still says genuine every time.', sim: only([bill('Frauds caught', '0 of 100', 'bad')]) },
       ],
@@ -239,11 +239,11 @@ const timeSplit: Idea = {
       nudge: 'Think about which rows chose the winning setting, and whether those same rows can then give an honest score.',
       before: only([table('30 runs', ['setting', 'test score'], [['depth 4', 79], ['depth 9', 83], ['depth 12', 81]], { rowTones: [null, 'warn', null] })]),
       options: [
-        { id: 'three-sets', label: 'Validation rows; the test is opened once, at the end', consequence: 'Validation picks depth 6. The untouched test says 77. Live: 76.', sim: only([pair(77, 76, undefined, 'Test, opened once')]) },
+        { id: 'three-sets', label: 'A validation set; the test is opened once, at the end', consequence: 'Validation picks depth 6. The untouched test says 77. Live: 76.', sim: only([pair(77, 76, undefined, 'Test, opened once')]) },
         { id: 'more-rows', label: 'A bigger test set, so one lucky score matters less', consequence: '30 looks at a bigger test still fit the settings to it. 82, then 75 live.', sim: only([pair(82, 75)]) },
         { id: 'kfold', label: '5 fold cross validation, picking by the mean fold score', consequence: 'A fair pick, at 5 times the training: 150 runs instead of 30. On 2 million rows one validation set picks the same depth, and the test still has to stay unopened.', sim: only([bill('Tuning bill', '$6,000', 'bad', '$1,500')]) },
       ],
-      correct: 'three-sets', why: 'Choosing among 30 runs by their test score fits the settings to the test rows. Validation rows do the choosing; the test gives one final, honest number.' },
+      correct: 'three-sets', why: 'Choosing among 30 runs by their test score fits the settings to the test set. The validation set does the choosing; the test gives one final, honest number.' },
     { id: 'time-split-photos', from: 'job', report: 'Asked: split 4,000 skin photos for Care, taken over 2 years at 3 clinics. What is known about them is shown here.', plain: 'The team asks how to divide 4,000 skin photos for Care into training and test sets. They were taken over 2 years at 3 clinics. The card shows what is known about them: 1 photo per patient, the same camera model throughout, and about the same number of rare cases each year.',
       ask: 'How are the photos split?',
       nudge: 'Check what the card says about the photos, such as how many belong to each patient and whether anything changes over the years.',
@@ -1154,7 +1154,7 @@ const peaks: Record<string, Level['peak']> = {
 const levels: Level[] = [
   { id: 'data-1', title: '99%', hook: '99 of 100 late parcels caught on holdout rows. Live, 58. Which of those 2 numbers did the notebook earn?', hookBy: 'quality', brief: 'Last time you got the returns model live at Tycho Market, and every order now gets a score before it is packed. Now it is week 3, and you are at Tycho Freight, the delivery service. Freight\'s analysts built a model that says which parcels will arrive late, and it caught 99 of every 100 late parcels in its test. Today you find out whether that number can be believed.', symptom: 'A notebook that scores 99 and fails live', idea: leakage, peak: peaks['data-1'], reflect: 'Why did using only what dispatch knows at 8 am make the holdout and live scores agree? One line, in your own words.', proof: 'With only what dispatch knows at 8 am, the model caught 81 in 100 late parcels on holdout rows, and 79 in 100 in its first live week.',
     after: { by: 'quality', text: 'The late model reads only what dispatch knows at 8 am. Holdout 81, live 79. I would still like a test on weeks it never saw.' } },
-  { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave away the answer out of the late parcel model, and its test score and its live score finally agreed: 81 and 79. Mirae, the research scientist, would still like a test on weeks the model never saw. So far the test rows were picked at random from January to October, but the model will be used on next month\'s parcels. Today is about whether that test was fair to the future.', symptom: 'Holdout 84, live 71', idea: timeSplit, peak: peaks['data-2'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
+  { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave away the answer out of the late parcel model, and its test score and its live score finally agreed: 81 and 79. Mirae, the research scientist, would still like a test on weeks the model never saw. So far the test set were picked at random from January to October, but the model will be used on next month\'s parcels. Today is about whether that test was fair to the future.', symptom: 'Holdout 84, live 71', idea: timeSplit, peak: peaks['data-2'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
     after: { by: 'quality', text: 'October said 79 and November said 78. I would like December before I sign, and I will sign.' } },
   { id: 'data-3', title: '6 terabytes', hook: 'MemoryError at row 41,000,000 of 9,800,000,000. Kernel restarted. Source: freight.scan_log, 6 TB.', hookBy: 'ops', brief: 'Last time the late parcel test came out honest: 79 on October, and 78 live in November. Now the model needs fresh inputs every night from Tycho Freight\'s scan log, the record of every time a parcel is scanned at a depot or on a van. That log is huge, 6 TB, or about 6,000 GB, and the analysts\' notebook has started crashing on it. Today you decide where those inputs get built.', hookPlain: 'The analysts\' notebook tried to load Freight\'s scan log, the record of every parcel scan, and stopped after 41 million of its 9.8 billion rows. MemoryError means the machine ran out of working memory, and "kernel restarted" means the program that runs the notebook shut down and started over. Without that log the model has no fresh inputs for tomorrow\'s warnings, and freight.scan_log is the name of the table, 6 TB in size. The notebook holds tables in memory with pandas, a Python tool that is quick on a sample but stuck when the data outgrows the machine.', symptom: 'A notebook that dies at row 41 million', idea: prepTool, peak: peaks['data-3'], reflect: 'Why was SQL in BigQuery the right place to build these features? One line, in your own words.', proof: 'The nightly SQL read 6.1 TB of scans in 4 minutes and wrote 2,000,000 rows, and the notebook that died at row 41 million now reads 300 MB without restarting.',
     after: { by: 'speed', text: 'Features are ready at 2:04 every night. I told dispatch the 8 am warnings start Monday.' } },

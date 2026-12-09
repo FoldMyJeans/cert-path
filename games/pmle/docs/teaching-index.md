@@ -18,8 +18,8 @@ A term this level names first but only in its options or clue is marked "(here)"
 
 ### lowcode-2: Right 96% of the time
 
-- First to teach: precision, recall, threshold, PR AUC, boosted tree, cutoff, false alarm, false alarms, accuracy, ML.EVALUATE, ML.ROC_CURVE, AUC PR, AUC, ROC AUC, RMSE, MAE, MAPE, AUTO_CLASS_WEIGHTS, BOOSTED_TREE_CLASSIFIER, F1, class weights
-- Relies on: cutoff, ML.ROC_CURVE, model, class weights, training, holdout
+- First to teach: precision, recall, threshold, PR AUC, boosted tree, false positive, false positives, accuracy, ML.EVALUATE, ML.ROC_CURVE, AUC PR, AUC, ROC AUC, RMSE, MAE, MAPE, AUTO_CLASS_WEIGHTS, BOOSTED_TREE_CLASSIFIER, F1, class weights
+- Relies on: threshold, ML.ROC_CURVE, model, class weights, training, holdout
 - Not taught before this level: none
 
 ### lowcode-3: Missing at 6
@@ -51,13 +51,13 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### data-1: 99%
 
 - First to teach: notebook, data leakage, training-serving skew, time split, leakage
-- Relies on: training, holdout, model, example, notebook
+- Relies on: test set, training, holdout, model, example, notebook
 - Not taught before this level: none
 
 ### data-2: Next month is not a random month
 
 - First to teach: validation rows, upsampling, cross validation, folds, downsampling, upweighting
-- Relies on: validation rows, holdout, model
+- Relies on: holdout, model
 - Not taught before this level: none
 
 ### data-3: 6 terabytes
@@ -151,19 +151,19 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### serve-3: Which version is live?
 
 - First to teach: Model Registry, model version, alias, rollback, champion
-- Relies on: model, false alarms, endpoint, champion, alias, Model Registry, label, Cloud Storage
+- Relies on: model, false positives, endpoint, champion, alias, Model Registry, label, Cloud Storage
 - Not taught before this level: none
 
 ### serve-4: 5% first
 
 - First to teach: traffic split, canary, A/B test, shadow deployment
-- Relies on: endpoint, false alarms, holdout, training, features
+- Relies on: endpoint, false positives, holdout, training, features
 - Not taught before this level: none
 
 ### serve-5: What the swipe does not carry
 
 - First to teach: Feature Store, online serving, point in time lookup, postprocessing, Bigtable, enrichment transform
-- Relies on: model, training, false alarms, Agent Platform, Feature Store, endpoint, BigQuery, example
+- Relies on: model, training, false positives, Agent Platform, Feature Store, endpoint, BigQuery, example
 - Not taught before this level: none
 
 ### serve-6: Payday noon

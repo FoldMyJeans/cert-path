@@ -13,7 +13,7 @@ import { curve, e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 // A message pays when more than 27 in 100 flags are real; Mirae asks for 30.
 
 const HELD = '10,000 holdout orders, 400 of them returns';
-/** Caught against false alarms on the holdout orders. */
+/** Caught against false positives on the holdout orders. */
 const returns = (caught: number, alarms: number, title = HELD) => {
   const good = caught >= 280 && caught / (caught + alarms) >= 0.3;
   return grid(title, 'return', 'kept', [caught, 400 - caught, alarms, 9600 - alarms], [good ? 'good' : 'bad', good ? undefined : 'bad', alarms > 1000 ? 'bad' : undefined, undefined]);
@@ -189,35 +189,35 @@ const modelType: Idea = {
 
 const threshold: Idea = {
   id: 'threshold',
-  idea: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then pick the cutoff, the chance above which you act, by weighing what a missed return costs against what a wasted message costs.',
-  nearMiss: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then leave the cutoff, the chance above which you act, at 50%, which already weighs what a missed return costs against what a wasted message costs.',
-  nearMissWhy: '50% is only a default and knows nothing about costs. A missed return costs $11 and a message costs $1, so the best cutoff here is far lower.',
-  runnerUp: 'Retrain with class weights and keep the cutoff at 50%',
+  idea: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then pick the threshold, the chance above which you act, by weighing what a missed return costs against what a wasted message (a false positive) costs.',
+  nearMiss: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then leave the threshold, the chance above which you act, at 50%, which already weighs what a missed return costs against what a wasted message (a false positive) costs.',
+  nearMissWhy: '50% is only a default and knows nothing about costs. A missed return costs $11 and a message costs $1, so the best threshold here is far lower.',
+  runnerUp: 'Retrain with class weights and keep the threshold at 50%',
   facts: ['A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A33', 'A34', 'A35', 'A58'],
-  part: 'A 25% cutoff on the returns model, chosen from ML.ROC_CURVE',
+  part: 'A 25% threshold on the returns model, chosen from ML.ROC_CURVE',
   attempt: {
     key: 'threshold-a',
-    setup: 'The research scientist (Mirae) tested the model on 10,000 past orders it never saw in training, kept aside to test it: holdout orders. Customers returned 400 of them. The model gives each order a % chance of being returned. Above a cutoff, it flags the order: it says this one will be returned. Right now the cutoff is 50%. Of the 400 returns it flagged 136, so its recall, how many returns it caught, is 34 in 100. Of its 223 flags, 136 were real, so its precision, how many flags were real, is 61 in 100. A model that says no return to every order is 96% right too: accuracy cannot tell the 2 apart. Before packing a flagged order, Market can send a "check your size and color" message. It costs $1 of support time, and past tests show it stops 1 return in 3. A missed return costs $11. Each message that reaches a real return saves about $3.67 ($11, stopped 1 time in 3), so more than 27 in 100 messages must reach one to pay for themselves. 2 tools are on the table, ML.ROC_CURVE and class weights, both pictured beside the numbers.',
+    setup: 'The research scientist (Mirae) tested the model on 10,000 past orders it never saw in training, kept aside to test it: holdout orders. Customers returned 400 of them. The model gives each order a % chance of being returned. Above a threshold, it flags the order: it says this one will be returned. Right now the threshold is 50%. Of the 400 returns it flagged 136, so its recall, how many returns it caught, is 34 in 100. Of its 223 flags, 136 were real, so its precision, how many flags were real, is 61 in 100. A model that says no return to every order is 96% right too: accuracy cannot tell the 2 apart. Before packing a flagged order, Market can send a "check your size and color" message. It costs $1 of support time, and past tests show it stops 1 return in 3. A missed return costs $11. Each message that reaches a real return saves about $3.67 ($11, stopped 1 time in 3), so more than 27 in 100 messages must reach one to pay for themselves. 2 tools are on the table, ML.ROC_CURVE and class weights, both pictured beside the numbers.',
     ask: 'Market wants at least 70 in 100 returns caught, with messages that pay for themselves. What do you change? Make your call: you will see the next month either way.',
-    nudge: 'Work out how many messages must reach a real return to pay for themselves, then see which way the cutoff has to move.',
-    before: only([returns(136, 87), tiles(tile('Right overall (accuracy)', '96.5%'), tile('Model that always says no return', '96%'), tile('Returns caught (recall)', '34 in 100', 'bad', '70 or more'))], 'Cutoff 50%: the model flags an order when its chance of return is above 50%.'),
+    nudge: 'Work out how many messages must reach a real return to pay for themselves, then see which way the threshold has to move.',
+    before: only([returns(136, 87), tiles(tile('Right overall (accuracy)', '96.5%'), tile('Model that always says no return', '96%'), tile('Returns caught (recall)', '34 in 100', 'bad', '70 or more'))], 'Threshold 50%: the model flags an order when its chance of return is above 50%.'),
     options: [
-      { id: 'threshold', label: 'Lower the cutoff to 25%, picked from ML.ROC_CURVE',
-        consequence: 'Next month, with a 25% cutoff: the model catches 288 of 400 returns, 72 in 100. It also messages 641 customers who would have kept the order, so 31 in 100 messages reach a real return. That is enough for the messages to pay for themselves.',
+      { id: 'threshold', label: 'Lower the threshold to 25%, picked from ML.ROC_CURVE',
+        consequence: 'Next month, with a 25% threshold: the model catches 288 of 400 returns, 72 in 100. It also messages 641 customers who would have kept the order, so 31 in 100 messages reach a real return. That is enough for the messages to pay for themselves.',
         sim: only([returns(288, 641), rates(288, 641, 'good')], 'Right overall falls to 92.5%. Nobody at Market asked for that number.') },
-      { id: 'weights', label: 'Retrain with class weights and keep the cutoff at 50%',
+      { id: 'weights', label: 'Retrain with class weights and keep the threshold at 50%',
         consequence: 'Class weights are the right tool when a model has learned to ignore the rare class. Returns now count 24 times as much in training, so every chance moves up. At 50% it catches 332 of 400, but it messages 1,050 customers who kept the order: only 24 in 100 messages reach a return, so the messages cost more than they save.',
         sim: only([returns(332, 1050), rates(332, 1050, 'bad')]) },
-      { id: 'high', label: 'Raise the cutoff to 80%, so every message is worth it',
-        consequence: 'With an 80% cutoff, every flag is a real return, but there are only 52 of them. 348 returns ship with no message, at $11 each.',
+      { id: 'high', label: 'Raise the threshold to 80%, so every message is worth it',
+        consequence: 'With an 80% threshold, every flag is a real return, but there are only 52 of them. 348 returns ship with no message, at $11 each.',
         sim: only([returns(52, 0), rates(52, 0, 'bad')]) },
     ],
     correct: 'threshold',
     runnerUp: 'weights',
-    why: 'The cutoff, also called the threshold, is the dial between recall (returns caught) and precision (flags that were real), and the costs pick the setting: a message costs $1, a missed return $11. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; weights moved every score and left the cutoff where nobody chose it. To compare 2 models on a class this rare, use PR AUC, one score for recall and precision across every cutoff, not accuracy.',
+    why: 'The threshold, also called the threshold, is the dial between recall (returns caught) and precision (flags that were real), and the costs pick the setting: a message costs $1, a missed return $11. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; weights moved every score and left the threshold where nobody chose it. To compare 2 models on a class this rare, use PR AUC, one score for recall and precision across every threshold, not accuracy.',
   },
   incidents: [
-    { id: 'threshold-block', from: 'cost', report: 'At Tycho Bank, the cards business, the fraud model scores every card swipe and blocks those above its cutoff. Support and the fraud team disagree about where the cutoff sits; 1 day\'s swipes and what each mistake costs are shown here.', plain: 'The finance partner noticed that Tycho Bank\'s fraud model checks every card swipe and blocks the ones above its cutoff, and support and the fraud team disagree about where that cutoff should sit. The grid counts 1 day\'s swipes: 380 frauds caught, 20 missed, 2,000 genuine swipes blocked by mistake and 997,600 genuine swipes let through. A good card that is blocked costs a $90 support call and often a customer, and a fraud that is missed costs $400.',
+    { id: 'threshold-block', from: 'cost', report: 'At Tycho Bank, the cards business, the fraud model scores every card swipe and blocks those above its threshold. Support and the fraud team disagree about where the threshold sits; 1 day\'s swipes and what each mistake costs are shown here.', plain: 'The finance partner noticed that Tycho Bank\'s fraud model checks every card swipe and blocks the ones above its threshold, and support and the fraud team disagree about where that threshold should sit. The grid counts 1 day\'s swipes: 380 frauds caught, 20 missed, 2,000 genuine swipes blocked by mistake and 997,600 genuine swipes let through. A good card that is blocked costs a $90 support call and often a customer, and a fraud that is missed costs $400.',
       ask: 'What do you change?',
       nudge: 'Work out what today\'s blocks save and what they cost: frauds stopped times $400, against good cards blocked times $90.',
       before: only([grid('1 day of swipes', 'fraud', 'genuine', [380, 20, 2000, 997600], ['good', undefined, 'bad', undefined]), tiles(tile('Good card blocked', '$90 support call, and often a lost customer'), tile('Fraud missed', '$400'))]),
@@ -226,7 +226,7 @@ const threshold: Idea = {
         { id: 'high', label: 'Raise it until a block is worth its call', consequence: 'Blocks fall to 300 good cards a day. 1,700 fewer good cards blocked saves $153,000; 60 more frauds get through at $400 each, $24,000. The day costs $129,000 less.', sim: only([grid('1 day of swipes', 'fraud', 'genuine', [320, 80, 300, 999300], ['good', 'warn', 'good', undefined])]) },
         { id: 'weights', label: 'Retrain with class weights', consequence: 'Fraud counts for more, the scores rise, and more good cards are blocked.', sim: only([bill('Good cards blocked', '2,600 a day', 'bad')]) },
       ],
-      correct: 'high', why: 'Today\'s blocks stop 380 frauds: 380 × $400 = $152,000 saved. They also block 2,000 good cards: 2,000 × $90 = $180,000 in calls. The blocks already cost more than they save, so the cutoff goes up, not down. The same check as Market\'s messages: a block pays only when more than 18 in 100 blocks are real fraud ($90 ÷ ($400 + $90)), and today 380 of 2,380 are, 16 in 100. A miss costs more than a false alarm, but false alarms are far more common. The same dial as Market\'s, turned the other way.' },
+      correct: 'high', why: 'Today\'s blocks stop 380 frauds: 380 × $400 = $152,000 saved. They also block 2,000 good cards: 2,000 × $90 = $180,000 in calls. The blocks already cost more than they save, so the threshold goes up, not down. The same check as Market\'s messages: a block pays only when more than 18 in 100 blocks are real fraud ($90 ÷ ($400 + $90)), and today 380 of 2,380 are, 16 in 100. A miss costs more than a false positive, but false positives are far more common. The same dial as Market\'s, turned the other way.' },
     { id: 'threshold-refill', from: 'risk', report: 'At Tycho Care, the clinics, the model flags patients who may skip a heart drug refill, and nurses call the flagged ones. The holdout results and what each mistake costs are shown here.', plain: 'The model risk lead pointed out that Tycho Care\'s model flags patients who may skip a heart drug refill, and nurses phone the flagged ones. The grid counts holdout patients: of the 400 who skip, the model caught 210 and missed 190, and it also flagged 300 patients who would have refilled anyway. A missed patient may end up in hospital, while a reminder call costs a nurse 4 minutes.',
       ask: 'What do you change?',
       nudge: 'Compare what a missed patient costs with what one extra call costs.',
@@ -234,9 +234,9 @@ const threshold: Idea = {
       options: [
         { id: 'high', label: 'Higher, so nurses only call sure cases', consequence: 'Nurses save an hour a day. 260 patients who skip are never called.', sim: only([bill('Patients missed', '260 of 400', 'bad')]) },
         { id: 'threshold', label: 'Lower, so few who skip are missed', consequence: 'Caught rises to 372 of 400. Nurses make 900 more calls a week: 60 hours. 28 patients are missed instead of 190.', sim: only([grid('holdout patients', 'skips', 'refills', [372, 28, 1200, 8400], ['good', undefined, 'warn', undefined])]) },
-        { id: 'prauc', label: 'Keep it, and compare models on PR AUC first', consequence: 'A useful number for picking a model. The cutoff, and the 190 missed patients, stay where they are.', sim: only([bill('Patients missed', '190 of 400', 'bad')]) },
+        { id: 'prauc', label: 'Keep it, and compare models on PR AUC first', consequence: 'A useful number for picking a model. The threshold, and the 190 missed patients, stay where they are.', sim: only([bill('Patients missed', '190 of 400', 'bad')]) },
       ],
-      correct: 'threshold', why: 'A miss costs far more than a 4 minute call, so recall wins: lower the cutoff and pay in false alarms.' },
+      correct: 'threshold', why: 'A miss costs far more than a 4 minute call, so recall wins: lower the threshold and pay in false positives.' },
     { id: 'threshold-prauc', from: 'quality', report: 'Tycho Freight, the delivery service: 1 parcel in 500 is damaged. Model A scores ROC AUC 0.97, Model B 0.95. Freight wants damaged parcels caught.', plain: 'The research scientist is comparing 2 models that look for damaged parcels at Tycho Freight, the delivery service, where only 1 parcel in 500 is damaged. ROC AUC and PR AUC are both scores out of 1 for how well a model separates damaged parcels from good ones, higher being better, but they count the mistakes differently. The report gives only ROC AUC, and Freight wants the damaged parcels caught.',
       ask: 'How do you compare the 2 models?',
       nudge: 'Look at how rare damaged parcels are, and at what each score rewards.',
@@ -244,19 +244,19 @@ const threshold: Idea = {
       options: [
         { id: 'prauc', label: 'Compare PR AUC, which looks only at flags and catches', consequence: 'Model A 0.22, Model B 0.41. At 60 caught in 100, B\'s flags are real 3 times as often.', sim: only([tiles(tile('Model A, PR AUC', '0.22', 'bad'), tile('Model B, PR AUC', '0.41', 'good'))]) },
         { id: 'rocauc', label: 'Ship Model A: its ROC AUC of 0.97 beats 0.95 for B', consequence: 'A ranks the 499 good parcels beautifully, which ROC AUC rewards. Its flags are mostly good parcels.', sim: only([bill('A\'s flags that were damaged', '7 in 100', 'bad')]) },
-        { id: 'accuracy', label: 'Compare their accuracy on holdout parcels at a 50% cutoff', consequence: 'Both 99.8 in 100. Saying "fine" to every parcel scores the same.', sim: only([tiles(tile('A', '99.8'), tile('B', '99.8'))]) },
+        { id: 'accuracy', label: 'Compare their accuracy on holdout parcels at a 50% threshold', consequence: 'Both 99.8 in 100. Saying "fine" to every parcel scores the same.', sim: only([tiles(tile('A', '99.8'), tile('B', '99.8'))]) },
       ],
       correct: 'prauc', why: 'With 1 positive in 500, ROC AUC is lifted by the easy mass of good parcels. PR AUC only scores flags and catches, so it tells the truth about the rare class.' },
-    { id: 'threshold-cheats', from: 'ops', report: 'play-cheat-v1 eval: 1 cheat in 300 matches. Every chance under 3%. A 2% cutoff flags 41% of matches. ROC curve flat near 0.5.', plain: 'An alert came in from play-cheat-v1, the model that looks for cheating in Tycho Play\'s games, and "eval" means its test on holdout matches. Only 1 match in 300 is a cheat, the model gives every match under a 3% chance of cheating, and a 2% cutoff flags 41% of matches. The ROC curve, a chart of how well the model tells cheats from honest players, is nearly flat, and a ROC AUC of 0.54 is close to the 0.5 of a coin toss.',
+    { id: 'threshold-cheats', from: 'ops', report: 'play-cheat-v1 eval: 1 cheat in 300 matches. Every chance under 3%. A 2% threshold flags 41% of matches. ROC curve flat near 0.5.', plain: 'An alert came in from play-cheat-v1, the model that looks for cheating in Tycho Play\'s games, and "eval" means its test on holdout matches. Only 1 match in 300 is a cheat, the model gives every match under a 3% chance of cheating, and a 2% threshold flags 41% of matches. The ROC curve, a chart of how well the model tells cheats from honest players, is nearly flat, and a ROC AUC of 0.54 is close to the 0.5 of a coin toss.',
       ask: 'What does Play fix first?',
-      nudge: 'Look at the range of scores the model gives and ask what any cutoff could pick from.',
+      nudge: 'Look at the range of scores the model gives and ask what any threshold could pick from.',
       before: only([text('ML.EVALUATE, holdout', [{ k: 'scores', v: 'all between 0.002 and 0.031', tone: 'warn' }, { k: 'roc_auc', v: '0.54', tone: 'bad' }])]),
       options: [
-        { id: 'threshold', label: 'Try more cutoffs between 2% and 3%', consequence: 'Every cutoff is a coin toss: the scores do not separate cheats from players.', sim: only([bill('ROC AUC', '0.54', 'bad')]) },
-        { id: 'high', label: 'Raise the cutoff to 50%', consequence: 'Nothing scores above 3%, so nothing is ever flagged.', sim: only([bill('Cheats caught', '0', 'bad')]) },
-        { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS', consequence: 'The model stops treating "no cheat" as the safe answer and learns to separate them. ROC AUC 0.88. Now a cutoff means something.', sim: only([bill('ROC AUC', '0.88', 'good')]) },
+        { id: 'threshold', label: 'Try more thresholds between 2% and 3%', consequence: 'Every threshold is a coin toss: the scores do not separate cheats from players.', sim: only([bill('ROC AUC', '0.54', 'bad')]) },
+        { id: 'high', label: 'Raise the threshold to 50%', consequence: 'Nothing scores above 3%, so nothing is ever flagged.', sim: only([bill('Cheats caught', '0', 'bad')]) },
+        { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS', consequence: 'The model stops treating "no cheat" as the safe answer and learns to separate them. ROC AUC 0.88. Now a threshold means something.', sim: only([bill('ROC AUC', '0.88', 'good')]) },
       ],
-      correct: 'weights', why: 'A cutoff can only pick from scores that separate the classes. This model learned that "no" is nearly always right; weighting the rare class inversely to its count makes it learn cheats at all.' },
+      correct: 'weights', why: 'A threshold can only pick from scores that separate the classes. This model learned that "no" is nearly always right; weighting the rare class inversely to its count makes it learn cheats at all.' },
     { id: 'threshold-trainrows', from: 'quality', report: 'Recall 0.91 on the new Market model, from the ML.EVALUATE run shown here. The launch note goes out today, and returns are 4 in 100 orders.', plain: 'The research scientist has a launch note ready for the new Market model that quotes a recall of 91 in 100, meaning the model catches 91 of every 100 returns. In the output shown, "rows" names the table the scores were measured on (orders_train is the table the model learned from), and pr_auc is a score out of 1 for how well the flags and the catches balance. Returns are 4 in 100 orders, so the number in the note sets what Market expects the model to catch.',
       ask: 'What do you do before the launch note goes out?',
       nudge: 'Look at which table the shown score was measured on, and whether the model had seen those rows.',
@@ -267,14 +267,14 @@ const threshold: Idea = {
         { id: 'accuracy', label: 'Send it with PR AUC 0.88 instead, since returns are rare', consequence: 'The right number for a rare class, measured on rows it trained on. Live PR AUC is 0.52.', sim: only([tiles(tile('PR AUC in the note', '0.88', 'bad'), tile('PR AUC live', '0.52', 'bad'))]) },
       ],
       correct: 'heldback', why: 'A model is judged on rows it never saw. Evaluate on holdout data; a score on training rows measures memory.' },
-    { id: 'threshold-automl', from: 'cost', report: 'Market\'s fake return claims: 1 in 1,000. AutoML on Agent Platform (formerly Vertex AI) trained with its default goal. It catches 9 in 100. Each one costs $140.', plain: 'The finance partner raised fake return claims at Market: 1 claim in 1,000 is fake, and each one costs $140. AutoML on Agent Platform, Google Cloud\'s tool that trains models for you, was left on its default objective, the score it tries to improve while it trains, and it catches only 9 in 100 fakes at 1 false alarm in 100. A false alarm here is an honest claim that gets flagged.',
+    { id: 'threshold-automl', from: 'cost', report: 'Market\'s fake return claims: 1 in 1,000. AutoML on Agent Platform (formerly Vertex AI) trained with its default goal. It catches 9 in 100. Each one costs $140.', plain: 'The finance partner raised fake return claims at Market: 1 claim in 1,000 is fake, and each one costs $140. AutoML on Agent Platform, Google Cloud\'s tool that trains models for you, was left on its default objective, the score it tries to improve while it trains, and it catches only 9 in 100 fakes at 1 false positive in 100. A false positive here is an honest claim that gets flagged.',
       ask: 'What do you change in the AutoML training?',
       nudge: 'Look at what AutoML is trying to improve while it trains, and at what the many honest claims do to that score.',
       before: only([text('AutoML tabular training', [{ k: 'objective', v: 'AUC ROC (default)' }, { k: 'fakes caught at 1 alarm in 100', v: '9 in 100', tone: 'bad' }])]),
       options: [
         { id: 'accuracy', label: 'Optimize log loss for well calibrated scores', consequence: 'Better scores for the 999 honest claims. Fakes caught: 11 in 100.', sim: only([bill('Fakes caught', '11 in 100', 'bad')]) },
-        { id: 'prauc', label: 'Set the optimization objective to AUC PR', consequence: 'AutoML now favors the rare class. 46 in 100 fakes caught at the same false alarm rate.', sim: only([bill('Fakes caught', '46 in 100', 'good')]) },
-        { id: 'high', label: 'Keep the model and raise the cutoff', consequence: 'Fewer alarms, fewer fakes caught: 5 in 100.', sim: only([bill('Fakes caught', '5 in 100', 'bad')]) },
+        { id: 'prauc', label: 'Set the optimization objective to AUC PR', consequence: 'AutoML now favors the rare class. 46 in 100 fakes caught at the same false positive rate.', sim: only([bill('Fakes caught', '46 in 100', 'good')]) },
+        { id: 'high', label: 'Keep the model and raise the threshold', consequence: 'Fewer alarms, fewer fakes caught: 5 in 100.', sim: only([bill('Fakes caught', '5 in 100', 'bad')]) },
       ],
       correct: 'prauc', why: 'AutoML lets you pick what it optimizes. AUC PR puts the weight on the less common class; the default ROC AUC is lifted by the easy honest claims.' },
     { id: 'metric-mae', from: 'quality', report: 'Tycho Freight, the delivery service, predicts delivery hours per parcel, and 2 models are close. 3 in 1,000 parcels sit 8 days in customs; a model sees which routes risk it, never which parcel. Dispatch\'s note is shown here.', plain: 'The research scientist is choosing between 2 models that predict how many hours each Freight parcel takes to arrive. RMSE squares each miss in hours before averaging, MAE averages the misses as they are, and MAPE is a miss as a % of the true value, so the 2 models rank differently under each. Dispatch loads vans from each parcel\'s predicted hours, and the rare customs holds go to a separate desk.',
@@ -307,18 +307,18 @@ const threshold: Idea = {
         { id: 'mape', label: 'MAPE: misses as a % of demand', consequence: 'Closed machines need $0 on Sundays. A % of zero has no value, and AutoML shows no MAPE for this target.', sim: only([bill('MAPE', 'not shown', 'bad')]) },
       ],
       correct: 'rmse', why: 'When one big miss costs far more than many small ones, judge by RMSE: it squares each miss, so large errors dominate. MAE counts one $9,000 miss the same as 15 $600 ones.' },
-    { id: 'threshold-exam-ulcer', exam: true, from: 'risk', report: 'At Tycho Care, the clinics, the BigQuery ML logistic regression flags diabetic patients likely to develop a foot ulcer within a year, so a podiatrist sees them first. It was trained on 60,000 patient records, and about 3 in 100 patients develop one. Its ROC AUC on holdout patients is 0.91, yet the clinic sees few of the patients who go on to develop one. The clinical rule, the clinic\'s capacity and ML.ROC_CURVE output on 10,000 holdout patients are shown here. Each clinic visit is billed to the patient\'s insurer, not to Care.', plain: 'Tycho Care\'s model scores diabetic patients on their chance of a foot ulcer, and a podiatrist, a foot doctor, sees the flagged ones first. In the table, the threshold is the cutoff, recall is the share of the 300 real ulcers flagged, and "patients flagged" is how many of 10,000 would get a clinic visit, when the clinic has 1,500 visits a year.',
+    { id: 'threshold-exam-ulcer', exam: true, from: 'risk', report: 'At Tycho Care, the clinics, the BigQuery ML logistic regression flags diabetic patients likely to develop a foot ulcer within a year, so a podiatrist sees them first. It was trained on 60,000 patient records, and about 3 in 100 patients develop one. Its ROC AUC on holdout patients is 0.91, yet the clinic sees few of the patients who go on to develop one. The clinical rule, the clinic\'s capacity and ML.ROC_CURVE output on 10,000 holdout patients are shown here. Each clinic visit is billed to the patient\'s insurer, not to Care.', plain: 'Tycho Care\'s model scores diabetic patients on their chance of a foot ulcer, and a podiatrist, a foot doctor, sees the flagged ones first. In the table, the threshold is the threshold, recall is the share of the 300 real ulcers flagged, and "patients flagged" is how many of 10,000 would get a clinic visit, when the clinic has 1,500 visits a year.',
       ask: 'What should you do?',
       nudge: 'Compare the clinical rule and the clinic\'s visits with the rows of the table.',
       before: only([text('clinical rule and capacity', [{ k: 'clinical lead', v: 'at least 80 in 100 future ulcers seen first' }, { k: 'podiatry clinic', v: '1,500 visits a year per 10,000 patients' }]),
         table('ML.ROC_CURVE, 10,000 holdout patients, 300 ulcers', ['threshold', 'recall', 'patients flagged'], [[0.5, 0.31, 140], [0.3, 0.62, 610], [0.15, 0.83, 1240], [0.08, 0.93, 2350]])]),
       options: [
-        { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS and keep the cutoff at 50%', consequence: 'Ulcers now count 33 times as much in training and every score rises. At 50% it catches 94 in 100 and flags 2,600 patients: the clinic\'s 1,500 visits are gone by August.', sim: only([tiles(tile('Ulcers seen first', '94 in 100', 'good', '80 or more'), tile('Patients flagged', '2,600', 'bad', '1,500 or fewer'))]) },
+        { id: 'weights', label: 'Retrain with AUTO_CLASS_WEIGHTS and keep the threshold at 50%', consequence: 'Ulcers now count 33 times as much in training and every score rises. At 50% it catches 94 in 100 and flags 2,600 patients: the clinic\'s 1,500 visits are gone by August.', sim: only([tiles(tile('Ulcers seen first', '94 in 100', 'good', '80 or more'), tile('Patients flagged', '2,600', 'bad', '1,500 or fewer'))]) },
         { id: 'threshold', label: 'Pass THRESHOLD 0.15 to ML.PREDICT, read off ML.ROC_CURVE', consequence: '83 in 100 future ulcers are seen first, and 1,240 of every 10,000 patients are flagged, inside the clinic\'s 1,500 visits.', sim: only([tiles(tile('Ulcers seen first', '83 in 100', 'good', '80 or more'), tile('Patients flagged', '1,240', 'good', '1,500 or fewer'))]) },
-        { id: 'trees', label: 'Retrain as a BOOSTED_TREE_CLASSIFIER and keep the 50% cutoff', consequence: 'ROC AUC 0.92, a slightly better ranking at the same cutoff: 36 in 100 future ulcers seen first, under the clinical lead\'s 80.', sim: only([bill('Ulcers seen first', '36 in 100', 'bad', '80 or more')]) },
+        { id: 'trees', label: 'Retrain as a BOOSTED_TREE_CLASSIFIER and keep the 50% threshold', consequence: 'ROC AUC 0.92, a slightly better ranking at the same threshold: 36 in 100 future ulcers seen first, under the clinical lead\'s 80.', sim: only([bill('Ulcers seen first', '36 in 100', 'bad', '80 or more')]) },
         { id: 'lowcut', label: 'Pass THRESHOLD 0.08 to ML.PREDICT, catching 93 in 100', consequence: 'Recall is well over the floor, but 2,350 of every 10,000 patients are flagged, and the clinic has 1,500 visits.', sim: only([tiles(tile('Ulcers seen first', '93 in 100', 'good', '80 or more'), tile('Patients flagged', '2,350', 'bad', '1,500 or fewer'))]) },
       ],
-      correct: 'threshold', why: 'An ROC AUC of 0.91 says the scores already rank patients well; only the cutoff is wrong. Read the curve for the highest cutoff that meets the recall floor and fits the capacity: 15%. An 8% cutoff catches more and overruns the clinic. Class weights move every score up and overshoot the clinic; a stronger model at the same 50% cutoff still misses the recall floor. Who pays for the visit decides nothing here.' },
+      correct: 'threshold', why: 'An ROC AUC of 0.91 says the scores already rank patients well; only the threshold is wrong. Read the curve for the highest threshold that meets the recall floor and fits the capacity: 15%. An 8% threshold catches more and overruns the clinic. Class weights move every score up and overshoot the clinic; a stronger model at the same 50% threshold still misses the recall floor. Who pays for the visit decides nothing here.' },
     { id: 'metric-exam-tolls', exam: true, from: 'cost', report: 'Tycho Freight, the delivery service, is training an AutoML tabular regression model on Agent Platform to predict the road tolls of each trip, so that every quote includes them. 2 million past trips sit in BigQuery, from short city runs to long haul runs across 3 countries. Finance has written down how it will judge the quotes, in the note shown here, beside a sample of the trips table. The model is retrained once a month on a budget of 20 node hours.', plain: 'Tycho Freight, the delivery service, wants each trip quote to include its road tolls, and finance has written down how it will judge the quotes. In the table "route" is the kind of trip and "tolls" is the true amount, which is $0 on 41 in 100 trips.',
       ask: 'Which approach meets these requirements?',
       nudge: 'Look at how finance judges a miss, and at what the trips with $0 tolls do to some scores.',
@@ -348,25 +348,25 @@ const threshold: Idea = {
     question: 'What are we deciding? What to change so the model catches enough returns at a fair cost.',
     scenario: 'Tycho Market wants [[most]] returns caught. A message costs [[call]] and stops 1 return in 3, and each return costs $11. Returns are [[rare]]. The model is [[acc]], scored on [[rows]].',
     phrases: [
-      { id: 'most', text: '70 in 100', owner: 'quality', why: 'The model must catch at least 7 in 10 returns. That is the minimum, so the 50% cutoff is out.' },
-      { id: 'call', text: '$1', owner: 'cost', why: 'A message is cheap next to a return, so the cutoff can go low, as long as enough messages reach a real return to cover their $1. Each one that does saves about $3.67 ($11, stopped 1 time in 3), so more than 27 in 100 must.' },
+      { id: 'most', text: '70 in 100', owner: 'quality', why: 'The model must catch at least 7 in 10 returns. That is the minimum, so the 50% threshold is out.' },
+      { id: 'call', text: '$1', owner: 'cost', why: 'A message is cheap next to a return, so the threshold can go low, as long as enough messages reach a real return to cover their $1. Each one that does saves about $3.67 ($11, stopped 1 time in 3), so more than 27 in 100 must.' },
       { id: 'rare', text: '4 in 100 orders', owner: 'quality', alt: 'job', why: 'So rare that a model saying no return to every order is 96% right. Accuracy cannot judge it; recall and precision can.' },
       { id: 'acc', text: '96% right', owner: null, why: 'This is the trap: the same score as saying no to every order.' },
-      { id: 'rows', text: '10,000 holdout orders', owner: null, why: 'The right orders to score on, but they do not move the cutoff.' },
+      { id: 'rows', text: '10,000 holdout orders', owner: null, why: 'The right orders to score on, but they do not move the threshold.' },
     ],
-    verdict: 'A 25% cutoff: 72 in 100 returns caught, and 31 in 100 messages reach a real return, chosen from what each mistake costs.',
+    verdict: 'A 25% threshold: 72 in 100 returns caught, and 31 in 100 messages reach a real return, chosen from what each mistake costs.',
   },
   practice: {
     question: 'What are we deciding? What to change so the fraud model catches enough fraud at a fair cost.',
-    scenario: 'Tycho Bank, the cards business, wants [[most]] fraud payments caught. A text asking the cardholder to confirm costs [[text]], and a missed fraud costs $100. Fraud is [[rare]]. At the 50% cutoff the model is [[acc]], and Bank handles [[volume]].',
+    scenario: 'Tycho Bank, the cards business, wants [[most]] fraud payments caught. A text asking the cardholder to confirm costs [[text]], and a missed fraud costs $100. Fraud is [[rare]]. At the 50% threshold the model is [[acc]], and Bank handles [[volume]].',
     phrases: [
-      { id: 'most', text: '80 in 100', owner: 'quality', why: 'The model must catch at least 8 in 10 frauds. That is the floor, so the cutoff has to move down until it does.' },
-      { id: 'text', text: '50 cents', owner: 'cost', why: 'A text is cheap next to a fraud, so the cutoff can go low. Each text that reaches a real fraud saves $100, which is 200 times 50 cents, so the texts pay as long as more than 1 in 200 of them reach a real fraud.' },
+      { id: 'most', text: '80 in 100', owner: 'quality', why: 'The model must catch at least 8 in 10 frauds. That is the floor, so the threshold has to move down until it does.' },
+      { id: 'text', text: '50 cents', owner: 'cost', why: 'A text is cheap next to a fraud, so the threshold can go low. Each text that reaches a real fraud saves $100, which is 200 times 50 cents, so the texts pay as long as more than 1 in 200 of them reach a real fraud.' },
       { id: 'rare', text: '2 in 1,000 payments', owner: 'quality', alt: 'job', why: 'So rare that a model calling every payment safe is 99.8% right. Accuracy cannot judge it; recall and precision can.' },
       { id: 'acc', text: '99.8% right', owner: null, why: 'This is the trap: the same score as calling every payment safe.' },
-      { id: 'volume', text: '5 million payments a day', owner: null, why: 'Volume sets how many texts go out in all, not where the cutoff sits.' },
+      { id: 'volume', text: '5 million payments a day', owner: null, why: 'Volume sets how many texts go out in all, not where the threshold sits.' },
     ],
-    verdict: 'A lower cutoff, picked from recall and precision: at least 80 in 100 frauds caught, and more than 1 in 200 texts reaching a real one.',
+    verdict: 'A lower threshold, picked from recall and precision: at least 80 in 100 frauds caught, and more than 1 in 200 texts reaching a real one.',
   },
 };
 
@@ -1126,7 +1126,7 @@ const geminiCost: Idea = {
 // ---------- Launch: Market\'s returns model, from blank ----------
 
 // Game prices: monthly, scaled for Tycho Market. Real prices depend on volume and region.
-// Share of flags that are real, at the cutoff that catches 72 in 100 returns, by model and features.
+// Share of flags that are real, at the threshold that catches 72 in 100 returns, by model and features.
 const REAL_AT_72: Record<string, number> = { 'logreg/transform': 31, 'logreg/raw': 24, 'logreg/ids': 12, 'trees/transform': 38, 'trees/raw': 33, 'trees/ids': 13, automl: 40 };
 const CAUGHT_AT_HALF: Record<string, number> = { logreg: 34, trees: 41, automl: 44 };
 
@@ -1165,10 +1165,10 @@ const launch: LaunchSpec = {
       { id: 'ids', name: 'Every column, order and shopper IDs included', short: 'All columns', desc: 'Nothing left out; BigQuery ML preprocesses the rest.', cost: 0, managed: 1, care: 0 },
       { id: 'raw', name: 'Raw columns, IDs left out', short: 'Raw, no IDs', desc: 'BigQuery ML scales and encodes them itself.', cost: 0, managed: 2, care: 2 } ] },
     { key: 'cut', title: 'When the model says yes', options: [
-      { id: 'half', name: 'The default cutoff, 50%', short: 'Cutoff 50%', desc: 'Flags an order when its chance of return is above 50%.', cost: 0, managed: 2, care: 1 },
-      { id: 'curve', name: 'Cutoff read off ML.ROC_CURVE: the highest that catches 72 in 100', short: 'Cutoff from the curve', desc: 'Chosen on holdout orders.', cost: 0, managed: 1, care: 2 },
-      { id: 'low', name: 'A 10% cutoff: flag anything doubtful', short: 'Cutoff 10%', desc: 'Almost no return slips through.', cost: 0, managed: 1, care: 3 },
-      { id: 'weights', name: 'Class weights in training, cutoff 50%', short: 'Class weights', desc: 'Returns count 24 times as much while training.', cost: 0, managed: 2, care: 2 } ] },
+      { id: 'half', name: 'The default threshold, 50%', short: 'Threshold 50%', desc: 'Flags an order when its chance of return is above 50%.', cost: 0, managed: 2, care: 1 },
+      { id: 'curve', name: 'Threshold read off ML.ROC_CURVE: the highest that catches 72 in 100', short: 'Threshold from the curve', desc: 'Chosen on holdout orders.', cost: 0, managed: 1, care: 2 },
+      { id: 'low', name: 'A 10% threshold: flag anything doubtful', short: 'Threshold 10%', desc: 'Almost no return slips through.', cost: 0, managed: 1, care: 3 },
+      { id: 'weights', name: 'Class weights in training, threshold 50%', short: 'Class weights', desc: 'Returns count 24 times as much while training.', cost: 0, managed: 2, care: 2 } ] },
     { key: 'score', title: 'When new orders are scored', options: [
       { id: 'nightly', name: 'Scheduled scoring at 2 am', short: 'Nightly', desc: 'Every order of the day, once, at night.', cost: 15, managed: 2, care: 0 },
       { id: 'quarter', name: 'Scheduled scoring every 15 minutes', short: 'Every 15 minutes', desc: 'The orders that arrived since the last run.', cost: 60, managed: 2, care: 2 },
@@ -1220,7 +1220,7 @@ const launch: LaunchSpec = {
       n('bq', 'Orders in BigQuery', '40,000 a day'),
       off.has('feat') ? n('feat', 'Features', 'AutoML builds its own', 'idle') : n('feat', f?.short ?? 'Features', f ? `$${f.cost.toLocaleString('en-US')} a month` : 'not built', tone('job'), !f),
       n('model', m?.short ?? 'Model', m ? `$${m.cost.toLocaleString('en-US')} a month` : 'not built', tone('job'), !m),
-      off.has('cut') ? n('cut', 'No cutoff', 'not a yes or no model', 'idle') : n('cut', c?.short ?? 'Cutoff', c ? 'yes or no' : 'not built', tone('quality'), !c),
+      off.has('cut') ? n('cut', 'No threshold', 'not a yes or no model', 'idle') : n('cut', c?.short ?? 'Threshold', c ? 'yes or no' : 'not built', tone('quality'), !c),
       n('score', s?.short ?? 'Scoring', s ? `$${s.cost.toLocaleString('en-US')} a month` : 'not built', tone('speed'), !s),
       n('wh', 'Warehouse', 'packs at 2 hours'),
     ];
@@ -1257,7 +1257,7 @@ const launch: LaunchSpec = {
     headline: ['I launched a returns model', 'that flags orders before packing'],
     sub: ['4 orders in 100 are returned,', 'so 96% right meant nothing.'],
     parts: ['BigQuery ML', 'TRANSFORM clause', 'ML.ROC_CURVE'],
-    post: 'I launched a returns model in a study game about machine learning: 40,000 orders a day, 4 in 100 returned, and the cutoff set by what a miss and a false alarm each cost.',
+    post: 'I launched a returns model in a study game about machine learning: 40,000 orders a day, 4 in 100 returned, and the threshold set by what a miss and a false positive each cost.',
   },
   cheapHint(p) {
     const tips: string[] = [];
@@ -1307,11 +1307,11 @@ const levels: Level[] = [
     reflect: 'Why was classification the right kind of model for Market\'s question? One line, in your own words.',
     proof: 'On 10,000 past orders it never saw in training, the orders it gave a 50% chance or more were returned 61 times in 100. The rest were returned 3 times in 100.',
     after: { by: 'job', text: 'Asked: which orders are returned. Each new order now has a % chance of being returned. Coat sales have their own forecast.' } },
-  { id: 'lowcode-2', title: 'Right 96% of the time', hook: 'Your returns model is right 96% of the time. Yet it missed 264 of the 400 orders customers returned. How can both be true?', hookBy: 'quality', brief: 'Last time you built Tycho Market\'s first model, and every new order now gets a % chance of being returned. The research scientist (Mirae) then tried it on 10,000 past orders it had never seen, and it was right 96% of the time. Yet it missed 264 of the 400 orders customers actually returned. Today you work out how a model can score so well and still miss so much.', symptom: '96% right, most returns missed', idea: threshold, peak: peaks['lowcode-2'],
+  { id: 'lowcode-2', title: 'Right 96% of the time', hook: 'Your returns model is right 96% of the time. Yet it missed 264 of the 400 orders customers returned. How can both be true?', hookBy: 'quality', brief: 'Last time you built Tycho Market\'s first model, and every new order now gets a % chance of being returned. The research scientist (Mirae) then tried it on 10,000 past orders kept out of training (engineers call them the holdout, or test set), and it was right 96% of the time. Yet it missed 264 of the 400 orders customers actually returned. Today you work out how a model can score so well and still miss so much.', symptom: '96% right, most returns missed', idea: threshold, peak: peaks['lowcode-2'],
     reflect: 'The model was right 96% of the time. Why was that not good enough for Market? One line, in your own words.',
-    proof: 'On the 10,000 holdout orders, the 25% cutoff caught 288 of 400 returns, and 31 in 100 messages reached a real return, above the 27 in 100 it needs to pay for itself: a message to a real return saves about $3.67 ($11 for the return, stopped 1 time in 3), so $1 per message pays once more than 27 in 100 reach a real return. The same check works for any flag, with any costs: work out what the flags save on the real ones and what they cost on the rest. If they cost more than they save, raise the cutoff; if they save more, lowering it can catch more.',
-    after: { by: 'quality', text: '72 in 100 caught at a 25% cutoff, and 31 in 100 messages reach a real return. Same holdout orders. Would 27% be better? One more run.' } },
-  { id: 'lowcode-3', title: 'Missing at 6', hook: 'ml.predict market.returns 06:00: Column price_band is not found in the input data. 3,400 orders unscored.', hookBy: 'ops', brief: 'Last time you set the cutoff for the returns model, so a flag now means a real chance of a return. The model went live this week, and every morning at 6 a scheduled query, a saved query that runs on a timer, sends the day\'s orders to it. This morning it sent nothing back. Today you find out why, and make sure it cannot happen again.', hookPlain: 'At 6 this morning the returns model gave no return chance to 3,400 orders, so the warehouse packed them unchecked. The model expected a column called price_band, which sorts each order into a price range, and the table of today\'s orders did not have one. "ml.predict" is the step that asks a model for its scores, and "unscored" means an order got none.', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
+    proof: 'On the 10,000 holdout orders, the 25% threshold caught 288 of 400 returns, and 31 in 100 messages reached a real return, above the 27 in 100 it needs to pay for itself: a message to a real return saves about $3.67 ($11 for the return, stopped 1 time in 3), so $1 per message pays once more than 27 in 100 reach a real return. The same check works for any flag, with any costs: work out what the flags save on the real ones and what they cost on the rest. If they cost more than they save, raise the threshold; if they save more, lowering it can catch more.',
+    after: { by: 'quality', text: '72 in 100 caught at a 25% threshold, and 31 in 100 messages reach a real return. Same holdout orders. Would 27% be better? One more run.' } },
+  { id: 'lowcode-3', title: 'Missing at 6', hook: 'ml.predict market.returns 06:00: Column price_band is not found in the input data. 3,400 orders unscored.', hookBy: 'ops', brief: 'Last time you set the threshold for the returns model, so a flag now means a real chance of a return. The model went live this week, and every morning at 6 a scheduled query, a saved query that runs on a timer, sends the day\'s orders to it. This morning it sent nothing back. Today you find out why, and make sure it cannot happen again.', hookPlain: 'At 6 this morning the returns model gave no return chance to 3,400 orders, so the warehouse packed them unchecked. The model expected a column called price_band, which sorts each order into a price range, and the table of today\'s orders did not have one. "ml.predict" is the step that asks a model for its scores, and "unscored" means an order got none.', symptom: 'Orders unscored since 6 am', idea: transform, peak: peaks['lowcode-3'],
     reflect: 'Why did moving the bands and scaling into the TRANSFORM clause fix the 6 am failure? One line, in your own words.',
     proof: 'At 6 am, 3,412 raw orders went into ML.PREDICT and all 3,412 were scored, with the price bands cut at training\'s own points.',
     after: { by: 'ops', text: 'ml.predict market.returns_v2 06:00: 3,412 rows in, 3,412 scored. Bands from TRANSFORM.' } },
@@ -1364,7 +1364,7 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
       n('bq', 'Orders in BigQuery', '40,000 a day'),
       n('tf', 'TRANSFORM', l3 ? 'bands and scaling' : 'not built', at(l3), !l3),
       n('m', 'Returns model', l1 ? 'BigQuery ML, classification' : 'not built', at(l1), !l1),
-      n('cut', 'Cutoff', l2 ? '25%, from ML.ROC_CURVE' : 'not built', at(l2), !l2),
+      n('cut', 'Threshold', l2 ? '25%, from ML.ROC_CURVE' : 'not built', at(l2), !l2),
       n('wh', 'Warehouse', 'flags before packing'),
     ],
     edges: [

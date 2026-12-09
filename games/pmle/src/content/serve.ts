@@ -7,10 +7,10 @@ import { e, grid, curve, n, only, sim, table, text, tile, tiles } from './kit';
 // Every wrong option in an attempt is the right answer somewhere in this unit; every claim names a row in facts-serve.ts.
 
 // ---------- Shared numbers ----------
-// Holdout rows: 100,000 swipes, 1 in 1,000 fraud, so 100 frauds. False alarms 480 means about 1 in 208 genuine swipes.
+// Holdout rows: 100,000 swipes, 1 in 1,000 fraud, so 100 frauds. False positives 480 means about 1 in 208 genuine swipes.
 
 const HELD = '100,000 holdout swipes, 100 of them fraud';
-/** Caught against false alarms on the holdout swipes. */
+/** Caught against false positives on the holdout swipes. */
 const fraud = (caught: number, alarms = 480, title = HELD) =>
   grid(title, 'fraud', 'genuine', [caught, 100 - caught, alarms, 99900 - alarms], [caught >= 80 ? 'good' : 'bad', caught >= 80 ? undefined : 'bad', alarms > 600 ? 'bad' : undefined, undefined]);
 /** Latency before p50 and p95 are named (levels 1 to 5): typical and slowest 1 in 20. */
@@ -333,7 +333,7 @@ const containers: Idea = {
 
 // ---------- Level 3: Model Registry ----------
 
-const VERS = ['version', 'aliases', 'AUC, holdout', 'false alarms per 100k'];
+const VERS = ['version', 'aliases', 'AUC, holdout', 'false positives per 100k'];
 const registry: Idea = {
   id: 'registry',
   idea: 'Every model lives in Model Registry as numbered versions, each with its evaluation scores. An alias, a name like default or champion, points at 1 version, so a rollback is just moving the pointer back to the old version.',
@@ -343,7 +343,7 @@ const registry: Idea = {
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
-    setup: 'Monday, fraud v3 went live. By Tuesday false alarms have doubled: 960 in 100,000 swipes, not 480. Customers are declined at dinner. v2 is still in Model Registry, Agent Platform\'s list of models and their versions, with its evaluation. Tycho\'s deploy step always deploys the version carrying the alias champion.',
+    setup: 'Monday, fraud v3 went live. By Tuesday false positives have doubled: 960 in 100,000 swipes, not 480. Customers are declined at dinner. v2 is still in Model Registry, Agent Platform\'s list of models and their versions, with its evaluation. Tycho\'s deploy step always deploys the version carrying the alias champion.',
     ask: 'How do you put v2 back?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
@@ -351,7 +351,7 @@ const registry: Idea = {
       bill('Declined customers since Monday', '1,140', 'bad')]),
     options: [
       { id: 'version', label: 'Find v2\'s file and upload it again as a new version, v4',
-        consequence: 'Finding the file takes the afternoon. Now v2 and v4 are one model under 2 numbers, and v4 has no evaluation attached. False alarms run high until 7 pm.',
+        consequence: 'Finding the file takes the afternoon. Now v2 and v4 are one model under 2 numbers, and v4 has no evaluation attached. False positives run high until 7 pm.',
         sim: only([table('fraud model in Model Registry', VERS, [['v2', '', 0.91, 480], ['v3', 'default', 0.93, 960], ['v4', 'champion', 'none', 'none']], { rowTones: [null, null, 'warn'] }), bill('Back to normal', '7:00 pm', 'warn')]) },
       { id: 'newmodel', label: 'Register v2\'s file as a separate model, fraud-rollback',
         consequence: 'The endpoint now serves a model with no history: no versions, no evaluation, no link to the data it learned from. Next month nobody knows which fraud model is real.',
@@ -456,7 +456,7 @@ const registry: Idea = {
     scenario: 'Fraud v4 went live [[time]] and [[alarms]]. v3 is [[kept]]. The deploy step [[follows]]. The team keeps [[files]].',
     phrases: [
       { id: 'time', text: 'at 9:05 on Monday', owner: null, why: 'The time it went live says nothing about how to get back.' },
-      { id: 'alarms', text: 'false alarms doubled', owner: 'risk', why: 'Customers are being declined now, so the way back has to be fast.' },
+      { id: 'alarms', text: 'false positives doubled', owner: 'risk', why: 'Customers are being declined now, so the way back has to be fast.' },
       { id: 'kept', text: 'still in Model Registry with its evaluation', owner: 'cost', alt: 'speed', why: 'Version 3 is still stored with its evaluation, so putting it back needs no rebuilding.' },
       { id: 'follows', text: 'deploys whatever carries the champion alias (a label pinned to 1 version, so moving the label changes what goes live)', owner: 'speed', why: 'Moving 1 label and rerunning the deploy takes minutes.' },
       { id: 'files', text: 'every model file in Cloud Storage', owner: null, either: true, why: 'The files being kept means v3 could be uploaded again as a new version, so it counts toward that option. But moving the alias is much quicker than uploading again.' },
@@ -491,10 +491,10 @@ const rollout: Idea = {
   facts: ['D14', 'D15', 'D13'],
   part: 'A traffic split on the fraud endpoint',
   attempt: {
-    setup: 'Fraud v4 beat v3 on the same holdout swipes: 86 frauds caught in 100 against 84, the same false alarms. Those rows are last month. Tycho Bank sees 1.2 million swipes a day, and today\'s are not last month\'s. Both versions can be deployed to the one fraud endpoint.',
+    setup: 'Fraud v4 beat v3 on the same holdout swipes: 86 frauds caught in 100 against 84, the same false positives. Those rows are last month. Tycho Bank sees 1.2 million swipes a day, and today\'s are not last month\'s. Both versions can be deployed to the one fraud endpoint.',
     ask: 'How does v4 go live?',
     nudge: 'Look at what v4 has already proven and what it has not yet met.',
-    before: only([table('same holdout swipes', ['version', 'caught of 100', 'false alarms per 100k'], [['v3', 84, 480], ['v4', 86, 480]], { rowTones: [null, 'good'], plain: 'Both versions were tested on the same holdout swipes. "Caught of 100" is how many of 100 real frauds each one flagged, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }), split('v3', 100, 'v4', 0, 'idle')]),
+    before: only([table('same holdout swipes', ['version', 'caught of 100', 'false positives per 100k'], [['v3', 84, 480], ['v4', 86, 480]], { rowTones: [null, 'good'], plain: 'Both versions were tested on the same holdout swipes. "Caught of 100" is how many of 100 real frauds each one flagged, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }), split('v3', 100, 'v4', 0, 'idle')]),
     options: [
       { id: 'ab', label: 'Split 50/50 between v3 and v4 for 2 weeks, then compare',
         consequence: 'Half of all customers meet a version no live swipe has tested yet. The comparison is solid. Had v4 misbehaved, 600,000 swipes a day would have met it.',
@@ -503,10 +503,10 @@ const rollout: Idea = {
         consequence: 'No customer meets v4, and its answers are logged beside v3\'s. 2 weeks later it still decides nothing. Tobi moves his date twice.',
         sim: only([split('v3', 100, 'v4 copy, unused', 100, 'warn'), bill('Days until v4 decides', '14 or more', 'warn', 'this week')]) },
       { id: 'canary', label: 'Deploy v4 to the same endpoint with 5% of traffic, watch a day, then 100',
-        consequence: '60,000 swipes reach v4 on day one. Its false alarms and speed match v3, so Wednesday it takes 100%. Had it misbehaved, 5% would have seen it for a day.',
+        consequence: '60,000 swipes reach v4 on day one. Its false positives and speed match v3, so Wednesday it takes 100%. Had it misbehaved, 5% would have seen it for a day.',
         sim: sim([n('pos', 'Checkout', '1.2 million a day'), n('ep', 'Fraud endpoint', 'split 95 / 5'), n('v3', 'v3', '95%'), n('v4', 'v4', '5%', 'good')],
           [e('pos', 'ep', 3), e('ep', 'v3', 3), e('ep', 'v4', 1, 'good')], undefined,
-          [table('day one, live', ['version', 'swipes', 'false alarms per 100k', 'slowest 1 in 20'], [['v3', '1,140,000', 478, '61 ms'], ['v4', '60,000', 483, '63 ms']], { rowTones: [null, 'good'] })]) },
+          [table('day one, live', ['version', 'swipes', 'false positives per 100k', 'slowest 1 in 20'], [['v3', '1,140,000', 478, '61 ms'], ['v4', '60,000', 483, '63 ms']], { rowTones: [null, 'good'] })]) },
     ],
     correct: 'canary',
     runnerUp: 'ab',
@@ -533,12 +533,12 @@ const rollout: Idea = {
         { id: 'ab', label: 'A 50/50 A/B test for 2 weeks',consequence: 'Half of all applicants are decided by it.', sim: only([bill('Applicants decided by it', '50%', 'bad', '0')]) },
       ],
       correct: 'shadow', why: 'When no person may get an answer from the new model yet, a shadow sees live traffic and decides nothing. Its answers are reviewed first.' },
-    { id: 'roll-back', from: 'ops', report: 'canary fraud-v5 at 5%, 3 hours in: slowest 1 in 20 at 240 ms (v4: 61). False alarms twice v4\'s.', plain: 'An alert from a trial of fraud version 5 on 5% of swipes: 3 hours in, its slowest 1 in 20 answers take 240 ms where v4\'s take 61, and its false alarms, genuine swipes flagged as fraud, are twice v4\'s. In the table, "share" is the part of all swipes each version answers, and checkout allows 100 ms.',
+    { id: 'roll-back', from: 'ops', report: 'canary fraud-v5 at 5%, 3 hours in: slowest 1 in 20 at 240 ms (v4: 61). False positives twice v4\'s.', plain: 'An alert from a trial of fraud version 5 on 5% of swipes: 3 hours in, its slowest 1 in 20 answers take 240 ms where v4\'s take 61, and its false positives, genuine swipes flagged as fraud, are twice v4\'s. In the table, "share" is the part of all swipes each version answers, and checkout allows 100 ms.',
       ask: 'What now?',
-      nudge: 'Look at how v5 compares with v4 on speed and false alarms, and how many swipes it has reached so far.',
-      before: only([table('canary, 3 hours', ['version', 'share', 'false alarms per 100k', 'slowest 1 in 20'], [['v4', '95%', 480, '61 ms'], ['v5', '5%', 990, '240 ms']], { rowTones: [null, 'bad'] })]),
+      nudge: 'Look at how v5 compares with v4 on speed and false positives, and how many swipes it has reached so far.',
+      before: only([table('canary, 3 hours', ['version', 'share', 'false positives per 100k', 'slowest 1 in 20'], [['v4', '95%', 480, '61 ms'], ['v5', '5%', 990, '240 ms']], { rowTones: [null, 'bad'] })]),
       options: [
-        { id: 'ramp', label: 'Go to 100%; v5 beat v4 offline', consequence: 'Every customer now waits 240 ms and twice the false alarms.', sim: only([bill('Customers on v5', '100%', 'bad')]) },
+        { id: 'ramp', label: 'Go to 100%; v5 beat v4 offline', consequence: 'Every customer now waits 240 ms and twice the false positives.', sim: only([bill('Customers on v5', '100%', 'bad')]) },
         { id: 'rollback', label: 'Set v5\'s share to 0 and v4\'s to 100, then find out why', consequence: 'In a minute every swipe is back on v4. 5% of swipes met v5 for 3 hours.', sim: only([split('v4', 100, 'v5', 0), bill('Swipes that met v5', '17,000', 'warn')]) },
         { id: 'hold', label: 'Hold v5 at 5% for another day to be sure', consequence: 'Another 60,000 swipes meet a version that is already slow and twice as wrong.', sim: only([bill('More swipes on v5', '60,000', 'bad')]) },
       ],
@@ -630,7 +630,7 @@ const serveFeatures: Idea = {
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
     options: [
       { id: 'client-sends', label: 'Have the checkout app count the card\'s history and send it',
-        consequence: 'Checkout counts its own way: by its own clock, failed swipes included. Card 4410 is 2 in training and 5 at checkout. The model sees numbers it never learned and flags 3 times the usual false alarms.',
+        consequence: 'Checkout counts its own way: by its own clock, failed swipes included. Card 4410 is 2 in training and 5 at checkout. The model sees numbers it never learned and flags 3 times the usual false positives.',
         sim: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout count', 5, '$58.00']], { rowTones: [null, 'bad'] }), fraud(83, 1_450, 'live week, per 100,000 swipes')]) },
       { id: 'featurestore', label: 'Agent Platform Feature Store, serving the tables online',
         consequence: 'The endpoint fetches card 4410\'s 2 values by its ID in 6 ms. They are the numbers training saw, from the same tables.',
@@ -656,7 +656,7 @@ const serveFeatures: Idea = {
         { id: 'featurestore', label: 'Serve the features online from Feature Store', consequence: 'Serving was never the problem. Training still reads today\'s values.', sim: only([tiles(tile('Held back', '97', 'warn'), tile('Live', '71', 'bad'))]) },
       ],
       correct: 'pit', why: 'A training row may only use what was known at its moment. Point in time lookups on the feature tables keep later values out, so holdout and live agree.' },
-    { id: 'feat-post', from: 'job', report: 'Asked: approve, ask for a code, or decline. The endpoint returns 0.73. 3 checkout apps each turn it into a decision their own way.', plain: 'The team asked for a 3 way decision on each swipe: approve, ask for a code, or decline. The endpoint returns only a score, and the shop till, web and phone checkout apps each turn it into a decision using their own cutoffs.',
+    { id: 'feat-post', from: 'job', report: 'Asked: approve, ask for a code, or decline. The endpoint returns 0.73. 3 checkout apps each turn it into a decision their own way.', plain: 'The team asked for a 3 way decision on each swipe: approve, ask for a code, or decline. The endpoint returns only a score, and the shop till, web and phone checkout apps each turn it into a decision using their own thresholds.',
       ask: 'Where does 0.73 become a decision?',
       nudge: 'Look at how many places the score is turned into a decision today.',
       before: only([table('score 0.73, 3 apps', ['app', 'decision'], [['shop till', 'decline'], ['web', 'ask for a code'], ['phone', 'approve']], { rowTones: ['bad', null, 'bad'] })]),
@@ -981,7 +981,7 @@ const serveHardware: Idea = {
   facts: ['D7', 'D22', 'D23', 'D24', 'D25', 'D26', 'D6'],
   part: 'The 8 bit fraud network on CPU replicas',
   attempt: {
-    setup: 'Mirae\'s deep network catches 87 frauds in 100 against the trees\' 84, at the same false alarms. On the CPU replicas its p95 is 160 ms; checkout waits 100. Recall on holdout swipes must stay at 85 or more, and the serving bill is $700 a month.',
+    setup: 'Mirae\'s deep network catches 87 frauds in 100 against the trees\' 84, at the same false positives. On the CPU replicas its p95 is 160 ms; checkout waits 100. Recall on holdout swipes must stay at 85 or more, and the serving bill is $700 a month.',
     ask: 'How do you make it fast enough?',
     nudge: 'Look at what must stay the same, what may change, and what the bill allows.',
     before: only([tiles(tile('Model size', '1.2 GB'), tile('p95', '160 ms', 'bad', 'under 100 ms'), tile('Caught of 100', '87', 'good', '85 or more'), tile('Bill', '$700 a month'))]),
@@ -1120,7 +1120,7 @@ const launch: LaunchSpec = {
   brief: 'Tycho Bank\'s checkout sends each card swipe to the fraud model and waits at most 100 ms for an answer. Swipes run 40 a second at night and 900 a second at payday noon. About 1 swipe in 1,000 is fraud. The model needs each card\'s last 10 minutes and 30 days of spending, which sit in BigQuery feature tables. Card systems run on Tycho\'s own network, and card numbers may not cross the public internet. A new version may reach no more than 5% of customers before it is trusted.',
   checks: {
     job: 'Asked: score each swipe at checkout, before the payment goes through.',
-    quality: 'At least 80 of every 100 frauds caught on holdout swipes, at 1 false alarm in 200. Where did that number come from?',
+    quality: 'At least 80 of every 100 frauds caught on holdout swipes, at 1 false positive in 200. Where did that number come from?',
     speed: 'p95 under 100 ms at payday noon, and the first swipe of the morning too.',
     cost: 'Under $2,500 a month. A fraud costs Tycho Bank $400 on average.',
     risk: 'Does a card number ever cross the internet? If a new version is wrong, how many customers meet it?',
@@ -1168,7 +1168,7 @@ const launch: LaunchSpec = {
       ? { ok: false, why: 'Caught 31 of 100: a 2 am score never sees the swipe.' }
       : p.feat === 'req'
         ? { ok: false, why: 'Caught 55 of 100. Without the card\'s last 10 minutes the model misses the rapid small swipes.' }
-        : { ok: true, why: `Caught ${caught} of 100 on holdout swipes, at 1 false alarm in 208.` };
+        : { ok: true, why: `Caught ${caught} of 100 on holdout swipes, at 1 false positive in 208.` };
     const base = p.model === 'trees' ? 22 : p.model === 'dnnq' ? 70 : 35;
     const p95 = base + (p.feat === 'fs' ? 6 : p.feat === 'bq' ? 1400 : 0) + (p.mode === 'cloudrun' ? 8 : p.mode === 'public' ? 4 : 0);
     let speed: Mark;
@@ -1273,13 +1273,13 @@ const peaks: Record<string, Level['peak']> = {
   },
   'serve-3': {
     by: 'quality', title: 'Tuesday, 7:06 pm',
-    text: 'Champion moves back to v2 and the deploy step reruns. 6 minutes later false alarms are 480 per 100,000 again, and v3 waits in the registry for a post mortem.',
-    sim: only([table('fraud model in Model Registry', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', '', 0.93, 960]], { rowTones: ['good', null] }), bill('False alarms per 100k, live', '480', 'good')]),
+    text: 'Champion moves back to v2 and the deploy step reruns. 6 minutes later false positives are 480 per 100,000 again, and v3 waits in the registry for a post mortem.',
+    sim: only([table('fraud model in Model Registry', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', '', 0.93, 960]], { rowTones: ['good', null] }), bill('False positives per 100k, live', '480', 'good')]),
   },
   'serve-4': {
     by: 'risk', title: 'Canary, day 1',
-    text: 'v4 takes 5%: 60,000 swipes. Its false alarms and speed match v3. Wednesday it takes 100%, and nobody outside Kepler noticed the change.',
-    sim: only([table('day one, live', ['version', 'swipes', 'false alarms per 100k'], [['v3', '1,140,000', 478], ['v4', '60,000', 483]], { rowTones: [null, 'good'] }), split('v3', 0, 'v4', 100)]),
+    text: 'v4 takes 5%: 60,000 swipes. Its false positives and speed match v3. Wednesday it takes 100%, and nobody outside Kepler noticed the change.',
+    sim: only([table('day one, live', ['version', 'swipes', 'false positives per 100k'], [['v3', '1,140,000', 478], ['v4', '60,000', 483]], { rowTones: [null, 'good'] }), split('v3', 0, 'v4', 100)]),
   },
   'serve-5': {
     by: 'quality', title: 'Friday night rush',
@@ -1307,13 +1307,13 @@ const levels: Level[] = [
     reflect: 'Why was the prebuilt XGBoost container enough for model.bst, and what would have called for a custom one? One line, in your own words.',
     proof: 'The prebuilt container passed its health check with 200 OK and took 100% of traffic, with 0 lines of server code.',
     after: { by: 'speed', text: 'The fraud model is live on Tuesday, in Google\'s container. I told Freight their PyTorch model can ship the same way.' } },
-  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 scored 0.93 on holdout swipes. False alarms doubled overnight. Which version is answering right now?', hookBy: 'quality', brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 scored best on holdout swipes. Overnight it started flagging twice as many genuine swipes as fraud, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False alarms doubled overnight', idea: registry, peak: peaks['serve-3'],
+  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 scored 0.93 on holdout swipes. False positives doubled overnight. Which version is answering right now?', hookBy: 'quality', brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 scored best on holdout swipes. Overnight it started flagging twice as many genuine swipes as fraud, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False positives doubled overnight', idea: registry, peak: peaks['serve-3'],
     reflect: 'Why did moving the champion alias back to v2 undo the damage faster than uploading v2 again? One line, in your own words.',
-    proof: 'After the alias moved, false alarms were back to 480 per 100,000 swipes in 6 minutes.',
+    proof: 'After the alias moved, false positives were back to 480 per 100,000 swipes in 6 minutes.',
     after: { by: 'quality', text: '6 versions, each with its evaluation and an alias. v3 scored 0.93 and failed live. I would like to know why before v4.' } },
   { id: 'serve-4', title: '5% first', hook: 'Version 4 is better on last month\'s swipes. Who is the first customer it declines, and will we know by lunch?', hookBy: 'risk', brief: 'Last time you undid version 3 in 6 minutes, after it flagged far too many genuine swipes. Mirae studied it and trained version 4, which does better than version 3 on last month\'s swipes. Tycho Bank sees 1.2 million swipes a day, and Yara, the model risk lead, wants to know who meets the new version first. Today you decide how version 4 reaches customers.', symptom: 'A better version nobody dares ship', idea: rollout, peak: peaks['serve-4'],
     reflect: 'Why did a 5% canary suit v4 better than a 50/50 A/B test? One line, in your own words.',
-    proof: 'On day one, 60,000 swipes reached v4 live, and its false alarms (483 per 100,000) and slowest 1 in 20 (63 ms) matched v3\'s 478 and 61 ms.',
+    proof: 'On day one, 60,000 swipes reached v4 live, and its false positives (483 per 100,000) and slowest 1 in 20 (63 ms) matched v3\'s 478 and 61 ms.',
     after: { by: 'risk', text: 'Every new fraud version meets 5% of customers for a day first. Who are the 5%? Anyone. That is fair.' } },
   { id: 'serve-5', title: 'What the swipe does not carry', hook: 'Swipes in the last 10 minutes was the strongest feature in training. At checkout, where does that number come from?', hookBy: 'quality', brief: 'Last time version 4 met only a small slice of customers at first, behaved itself, and then took over. Mirae\'s model also leans on a card\'s recent history, like how many swipes it made in the last 10 minutes, which was easy to count in training. At checkout the swipe arrives with only an amount, a merchant and a card. Today you find out where the model gets that history.', symptom: 'The best feature missing at checkout', idea: serveFeatures, peak: peaks['serve-5'],
     reflect: 'Why must the card history at checkout come from the same tables training used? One line, in your own words.',
@@ -1335,7 +1335,7 @@ const changes: ChangeOrder[] = [
   { id: 'rings', by: 'quality', text: 'Fraud rings now test stolen cards with small swipes first. Mirae\'s bar rises to 85 caught in 100.',
     dropTips: ['The 8 bit network costs $150 more to catch 2 more frauds in 100. The brief asks for 80.'],
     brief: [['About 1 swipe in 1,000 is fraud.', 'About 1 swipe in 1,000 is fraud, and fraud rings now test stolen cards with small swipes first.']],
-    checks: { quality: 'At least 85 of every 100 frauds caught on holdout swipes, rings included, at 1 false alarm in 200. On which rows?' },
+    checks: { quality: 'At least 85 of every 100 frauds caught on holdout swipes, rings included, at 1 false positive in 200. On which rows?' },
     judge(p, v) {
       if (!v.marks.quality?.ok) return v;
       if (p.model === 'trees') return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'Caught 82 of 100 with rings in the holdout swipes. The trees miss the small test swipes.' } } };
@@ -1401,7 +1401,7 @@ export const serve: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'A fraud costs Tycho Bank $400. A false alarm costs a customer their dinner. The whole check may cost $2,500 a month. Build it.',
+  launchLine: 'A fraud costs Tycho Bank $400. A false positive costs a customer their dinner. The whole check may cost $2,500 a month. Build it.',
   launchBy: 'cost',
   cloud,
 };

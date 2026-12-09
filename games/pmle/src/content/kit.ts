@@ -19,7 +19,7 @@ export const tiles = (...t: TilesArt['tiles']): TilesArt => ({ kind: 'tiles', ti
 export const tile = (label: string, value: string, tone?: Tone, target?: string): TilesArt['tiles'][number] => ({ label, value, tone, target });
 /** Two distributions over the same bins: training data against now. */
 export const hist = (title: string, bins: string[], a: HistArt['a'], b: HistArt['b'], says: string): HistArt => ({ kind: 'hist', title, bins, a, b, says });
-/** What the model said against what was true: [caught, missed, false alarms, correct rejections]. */
+/** What the model said against what was true: [caught, missed, false positives, correct rejections]. */
 export const grid = (title: string, pos: string, neg: string, cells: GridArt['cells'], tones?: GridArt['tones']): GridArt => ({ kind: 'grid', title, pos, neg, cells, tones });
 /** A prompt and reply, a log, a config, a SQL statement. */
 export const text = (title: string, lines: TextArt['lines'], plain?: string): TextArt => (plain ? { kind: 'text', title, lines, plain } : { kind: 'text', title, lines });

@@ -5,7 +5,7 @@ import { levelText, termsIn } from './terms';
 
 // Zero knowledge assumed: a word a beginner cannot know is defined where it first appears, and never later.
 const MUST_DEFINE = ['SQL', 'BigQuery', 'CREATE MODEL', 'logistic regression', 'linear regression', 'k-means', 'ARIMA_PLUS', 'forecast',
-  'cutoff', 'threshold', 'false alarm', 'false alarms', 'recall', 'precision', 'PR AUC', 'ROC AUC', 'accuracy', 'class weights',
+  'threshold', 'false positive', 'false positives', 'recall', 'precision', 'PR AUC', 'ROC AUC', 'accuracy', 'class weights',
   'classification', 'regression', 'clustering', 'leakage', 'epochs', 'drift', 'skew', 'pipeline', 'endpoint', 'latency', 'Gemini',
   'AutoML', 'Cloud Storage', 'API', 'PyTorch', 'TensorFlow', 'XGBoost', 'scikit-learn', 'Docker', 'CSV', 'replicas', 'tokens', 'CMEK'];
 
