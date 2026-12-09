@@ -407,6 +407,21 @@ const ownerName = (o: Owner) => (o === 'job' ? 'the ticket' : cast[o].name);
  * Check opens once every row is sorted. From the second unit, a second step asks whose concern each deciding phrase is.
  * Nothing is taken away for a wrong sort; the result says why, one short line a phrase.
  */
+/** One nudge on how to sort, varied by case so it does not read the same every time. */
+const CLUE_HINTS = [
+  'Picture each detail being different. If the right build would change with it, it changes the choice.',
+  'Ask of each phrase: if this were not true, would we pick something else?',
+  'Swap the number or fact in your head. Does a different option win now?',
+  'A detail can be true and still not matter here. Keep only what moves the decision.',
+  'Imagine the opposite of each phrase. If the answer flips, it changes the choice.',
+  'Some details only set the scene. Others rule options in or out. Which is which?',
+];
+function clueHint(key: string): string {
+  let h = 0;
+  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return CLUE_HINTS[h % CLUE_HINTS.length];
+}
+
 export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, practicing }: { clue: Clue; askOwners: boolean; saved?: ClueSave; onSave?: (c: ClueSave) => void; /** A fresh case of the same pattern, offered after the check. */ practice?: Clue; /** This is the practice case itself: no score, a different last button. */ practicing?: boolean; onDone: (right: number, total: number) => void }) {
   const { announce } = useMotion();
   const [sorts, setSorts] = useState<ClueSave['sorts']>(saved?.sorts ?? {});
@@ -415,7 +430,10 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
   const save = useRef(onSave);
   save.current = onSave;
   useEffect(() => { save.current?.({ sorts, owners: own, step }); }, [sorts, own, step]);
-  const deciders = clue.phrases.filter(decides);
+  // Phrases in the order they appear in the request, whatever order the content lists them in.
+  const at = (id: string) => { const i = clue.scenario.indexOf(`[[${id}]]`); return i < 0 ? Infinity : i; };
+  const inOrder = [...clue.phrases].sort((a, b) => at(a.id) - at(b.id));
+  const deciders = inOrder.filter(decides);
   const withOwners = askOwners && deciders.length > 0;
   const sorted = clue.phrases.filter(p => sorts[p.id]).length;
   const owned = deciders.filter(p => own[p.id]).length;
@@ -450,8 +468,8 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
       <li key={p.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
         <span style={{ marginTop: 2 }}>{same ? <Check ok={true} /> : <Check ok={false} />}</span>
         <span style={{ fontSize: 15, lineHeight: '22px' }}>
-          <strong>“{p.text}”</strong> {p.either ? 'can be read either way.' : decides(p) ? 'points to the answer.' : 'is just background.'} <Gloss text={p.why} />
-          {!same && <span className="small" style={{ display: 'block' }}>You sorted it as {sorts[p.id] === 'decides' ? 'pointing to the answer' : 'just background'}.</span>}
+          <strong>“{p.text}”</strong> <b>{p.either ? 'Could go either way.' : decides(p) ? 'Changes the choice.' : 'Does not change the choice.'}</b> <Gloss text={p.why} />
+          {!same && <span className="small" style={{ display: 'block' }}>You said {sorts[p.id] === 'decides' ? 'it changes the choice' : 'the choice stays the same'}.</span>}
         </span>
       </li>
     );
@@ -489,16 +507,17 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
         {step === 'sort' && (
           <>
             {clue.question && <p className="lead" style={{ color: 'var(--ink)', margin: 0 }}><Gloss text={clue.question} /></p>}
-            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800 }}>Some phrases in this request point to the answer. The rest are just background. Sort each phrase.</p>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, margin: 0 }}>For each phrase: would it change what we build?</p>
+            <p className="small" style={{ margin: 0 }}>{clueHint(clue.scenario)}</p>
             <span className="small">No points are taken away. Check opens once every phrase has a place.</span>
             <div className="sortgrid" role="group" aria-label="Sort each phrase">
-              {clue.phrases.map(p => (
+              {inOrder.map(p => (
                 <div key={p.id} className="sortrow" role="radiogroup" aria-label={`“${p.text}”`}>
                   <span className="sorttext">“{p.text}”</span>
                   <span className="sortpick">
                     {(['decides', 'detail'] as const).map(v => (
                       <button key={v} type="button" role="radio" aria-checked={sorts[p.id] === v} className="sortbtn" onClick={() => setSorts(x => ({ ...x, [p.id]: v }))}>
-                        {v === 'decides' ? 'Points to the answer' : 'Just background'}
+                        {v === 'decides' ? 'Yes, it changes the choice' : 'No, the choice stays the same'}
                       </button>
                     ))}
                   </span>
@@ -515,18 +534,18 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
               <b>{sc.sortRight} of {clue.phrases.length} sorted the same way as the team</b>
               {step === 'done' && !withOwners && clue.verdict}
             </div>
-            <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>{clue.phrases.map(sortLine)}</ul>
+            <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>{inOrder.map(sortLine)}</ul>
           </>
         )}
         {step === 'sorted' && (
           <>
-            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, marginTop: 8 }}>Each phrase that points to the answer is someone's concern. Whose?</p>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, marginTop: 8 }}>Each phrase that changes the choice matters to someone. Whose?</p>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => setStep('owners')}>Next: whose concern</button>
           </>
         )}
         {step === 'owners' && (
           <>
-            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, marginTop: 8 }}>Each phrase that points to the answer is someone's concern. Pick whose.</p>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, marginTop: 8 }}>Each phrase that changes the choice matters to someone. Pick whose.</p>
             {deciders.map(p => (
               <div key={p.id} className="stack" style={{ gap: 8, paddingTop: 4 }}>
                 <span style={{ fontWeight: 800 }}>“{p.text}” is a concern for</span>

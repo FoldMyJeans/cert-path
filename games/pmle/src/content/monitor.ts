@@ -166,7 +166,7 @@ const skewDrift: Idea = {
     question: 'What are we deciding? How the live model gets watched so a problem is caught early.',
     scenario: 'Tycho Care\'s no show model goes live Monday. Whether a patient came is known [[late]]. A new clinic in Harbor [[joins]], with patients the model never saw. Tobi wants each score in [[ms]], and the model trained on [[rows]].',
     phrases: [
-      { id: 'late', text: 'up to 6 weeks later', owner: 'quality', why: 'This points to the answer because the true result of each appointment arrives 6 weeks late, so an early warning has to come from the incoming patient data instead.' },
+      { id: 'late', text: 'up to 6 weeks later', owner: 'quality', why: 'The true result of each appointment arrives 6 weeks late, so an early warning has to come from the incoming patient data instead.' },
       { id: 'joins', text: 'joins on day 10', owner: 'quality', alt: 'risk', why: 'New patients who look unlike the training data show up within days as a gap from that data (called skew), which is the kind of early warning the team needs.' },
       { id: 'ms', text: '80 ms', owner: null, why: 'How fast the model answers says nothing about what it reads.' },
       { id: 'rows', text: '2 million rows', owner: null, why: '2 million rows is plenty, and size says nothing about when the inputs move.' },
@@ -334,7 +334,7 @@ const conceptDrift: Idea = {
     phrases: [
       { id: 'policy', text: 'changed what counts as a fake review', owner: 'job', alt: 'quality', why: 'The answer changed while the reviews did not, which is concept drift, so retrain on reviews labeled under the new rule.' },
       { id: 'sameday', text: 'the same day', owner: 'speed', alt: 'quality', why: 'Labels that arrive the same day can show it and feed the retrain.' },
-      { id: 'flat', text: 'under 0.05 (a score from 0 to 1 for how far today\'s reviews sit from the training reviews)', owner: null, either: true, why: 'It is background because a calm score says nothing about whether the model is still right. It also points to the answer, because reviews that did not move rule out an input problem and leave a change in the right answer.' },
+      { id: 'flat', text: 'under 0.05 (a score from 0 to 1 for how far today\'s reviews sit from the training reviews)', owner: null, either: true, why: 'A calm score says nothing about whether the model is still right. It also changes the choice, because reviews that did not move rule out an input problem and leave a change in the right answer.' },
       { id: 'cpu', text: '2 CPUs', owner: null, why: 'Hardware does not change what counts as fake.' },
       { id: 'price', text: '$30', owner: null, why: 'The bill is small either way.' },
     ],
@@ -484,9 +484,9 @@ const bias: Idea = {
     question: 'What are we deciding? How to check that the approval model treats every group fairly before launch.',
     scenario: 'Tycho Bank\'s card approval model scores [[overall]] overall. Customers over 70 are [[share]] of applicants, and among those who later repay they are refused [[twice]] as often as everyone else. The model answers in [[ms]].',
     phrases: [
-      { id: 'twice', text: 'twice', owner: 'risk', why: 'This points to the answer because one group\'s good customers are refused twice as often, so the check must be run separately for each age band, with a minimum score for each.' },
-      { id: 'overall', text: 'AUC 0.91 (a score where 1 means the model always ranks repayers above defaulters)', owner: null, why: 'It is background because one overall number can hide a group the model treats badly, so it cannot tell us how to check fairness.' },
-      { id: 'share', text: '6 in 100', owner: null, either: true, why: 'It is background because the size of the group does not change which check to run. It also points to the answer, because a group this small barely moves the overall score, which is why the unfairness hides there.' },
+      { id: 'twice', text: 'twice', owner: 'risk', why: 'One group\'s good customers are refused twice as often, so the check must be run separately for each age band, with a minimum score for each.' },
+      { id: 'overall', text: 'AUC 0.91 (a score where 1 means the model always ranks repayers above defaulters)', owner: null, why: 'One overall number can hide a group the model treats badly, so it cannot tell us how to check fairness.' },
+      { id: 'share', text: '6 in 100', owner: null, either: true, why: 'The size of the group does not change which check to run. It also changes the choice, because a group this small barely moves the overall score, which is why the unfairness hides there.' },
       { id: 'ms', text: '40 ms', owner: null, why: 'Speed is not the question.' },
     ],
     verdict: 'Slice approval quality by age band, with a floor for each slice, before launch.',
@@ -633,8 +633,8 @@ const explain: Idea = {
     question: 'What are we deciding? How to explain one refused limit increase to the customer.',
     scenario: 'Tycho Bank refuses a card limit increase. The customer [[asks]] why hers was refused, and the bank answers [[days]]. The model is [[trees]], trained on [[rows]] in BigQuery ML.',
     phrases: [
-      { id: 'asks', text: 'asks', owner: 'risk', why: 'This points to the answer because one person asks about one decision, so it needs an explanation of this one score, not a ranking across all customers.' },
-      { id: 'trees', text: 'boosted trees (many small yes or no decision trees added up, each fixing the last one\'s mistakes)', owner: 'risk', why: 'This points to the answer because trees give no smooth slope to follow, so the explanation must come from Shapley based attributions (Tree SHAP in ML.EXPLAIN_PREDICT) instead of integrated gradients.' },
+      { id: 'asks', text: 'asks', owner: 'risk', why: 'One person asks about one decision, so it needs an explanation of this one score, not a ranking across all customers.' },
+      { id: 'trees', text: 'boosted trees (many small yes or no decision trees added up, each fixing the last one\'s mistakes)', owner: 'risk', why: 'Trees give no smooth slope to follow, so the explanation must come from Shapley based attributions (Tree SHAP in ML.EXPLAIN_PREDICT) instead of integrated gradients.' },
       { id: 'days', text: 'within 30 days', owner: null, why: 'Within 30 days is a deadline for the letter, not a choice of method.' },
       { id: 'rows', text: '9 million rows', owner: null, why: '9 million rows does not change which question is asked.' },
     ],
@@ -819,8 +819,8 @@ const genaiGuard: Idea = {
     question: 'What are we deciding? How to stop the assistant from leaking another patient\'s data.',
     scenario: 'Care\'s assistant will answer [[who]]. Its tool can [[tool]]. In testing, a message got it to [[leak]]. It runs on [[model]] and answers in [[time]].',
     phrases: [
-      { id: 'tool', text: 'read every patient\'s refills', owner: 'risk', why: 'This points to the answer because a tool that can read every patient\'s refills gives a trick something to leak, so it should be limited to the signed in patient (least privilege).' },
-      { id: 'leak', text: 'repeat another patient\'s record number', owner: 'risk', why: 'This points to the answer because a message that tricks the assistant into leaking private data is what Model Armor, a Google screening service, checks for in prompts and replies.' },
+      { id: 'tool', text: 'read every patient\'s refills', owner: 'risk', why: 'A tool that can read every patient\'s refills gives a trick something to leak, so it should be limited to the signed in patient (least privilege).' },
+      { id: 'leak', text: 'repeat another patient\'s record number', owner: 'risk', why: 'A message that tricks the assistant into leaking private data is what Model Armor, a Google screening service, checks for in prompts and replies.' },
       { id: 'who', text: '30,000 patients a month', owner: null, why: 'How many patients use the assistant does not change it.' },
       { id: 'model', text: 'Gemini Flash', owner: null, why: 'Any model can be argued with, so the guard sits outside the model.' },
       { id: 'time', text: 'about 2 seconds', owner: null, why: 'Speed is not the risk here.' },
@@ -970,8 +970,8 @@ const genaiEval: Idea = {
     question: 'What are we deciding? Which kind of test shows whether the new assistant is as good as the old one.',
     scenario: 'Tycho Bank\'s chat assistant moves from [[old]] to [[new]]. Every answer must come from [[pages]]. There are [[logs]] logged questions and [[refs]].',
     phrases: [
-      { id: 'pages', text: 'the bank\'s 60 fee pages', owner: 'quality', why: 'This points to the answer because every answer must match a source, so the test should check each answer against those pages (a grounding check).' },
-      { id: 'refs', text: 'no reference answers (no written correct reply for each question to compare against)', owner: 'quality', why: 'This points to the answer because without a correct reply to compare with, matching words has nothing to work on, so a second model (an LLM judge) grades each answer against a rubric, a short list of what a good answer must do.' },
+      { id: 'pages', text: 'the bank\'s 60 fee pages', owner: 'quality', why: 'Every answer must match a source, so the test should check each answer against those pages (a grounding check).' },
+      { id: 'refs', text: 'no reference answers (no written correct reply for each question to compare against)', owner: 'quality', why: 'Without a correct reply to compare with, matching words has nothing to work on, so a second model (an LLM judge) grades each answer against a rubric, a short list of what a good answer must do.' },
       { id: 'old', text: 'Gemini Pro', owner: null, why: 'Which model it was does not matter.' },
       { id: 'new', text: 'Gemini Flash', owner: null, why: 'The new model is what is being judged, not the method.' },
       { id: 'logs', text: '1,200', owner: null, why: 'That is enough questions to sample, and the count does not pick the metric.' },

@@ -29,7 +29,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
           </div>
         ) : (
           <div className="card stack" style={{ gap: 10 }}>
-            <span className="small" style={{ fontWeight: 650 }}>{course.title} · all six exam sections</span>
+            <span className="small" style={{ fontWeight: 650 }}>{course.title} · all 6 exam sections</span>
             {ended ? (
               <>
                 <span className="h2">6 models live. Kepler can vouch for every one.</span>
