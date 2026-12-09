@@ -238,8 +238,8 @@ const threshold: Idea = {
       nudge: 'Compare what a missed patient costs with what one extra call costs.',
       before: only([grid('holdout patients', 'skips', 'refills', [210, 190, 300, 9300], ['warn', 'bad', undefined, undefined]), tiles(tile('Patients missed', '190 of 400', 'bad'), tile('A missed patient', 'may be admitted to hospital'), tile('A reminder call', '4 minutes of a nurse'))]),
       options: [
-        { id: 'high', label: 'A higher threshold, so nurses only call sure cases', consequence: 'Nurses save an hour a day. 260 patients who skip are never called.', sim: only([bill('Patients missed', '260 of 400', 'bad')]) },
-        { id: 'threshold', label: 'A lower threshold, so few who skip are missed', consequence: 'Caught rises to 372 of 400. Nurses make 900 more calls a week: 60 hours. 28 patients are missed instead of 190.', sim: only([grid('holdout patients', 'skips', 'refills', [372, 28, 1200, 8400], ['good', undefined, 'warn', undefined])]) },
+        { id: 'high', label: 'Raise the threshold, so nurses only call sure cases', consequence: 'Nurses save an hour a day. 260 patients who skip are never called.', sim: only([bill('Patients missed', '260 of 400', 'bad')]) },
+        { id: 'threshold', label: 'Lower the threshold, so few who skip are missed', consequence: 'Caught rises to 372 of 400. Nurses make 900 more calls a week: 60 hours. 28 patients are missed instead of 190.', sim: only([grid('holdout patients', 'skips', 'refills', [372, 28, 1200, 8400], ['good', undefined, 'warn', undefined])]) },
         { id: 'prauc', label: 'Keep the threshold, and compare models on PR AUC first', consequence: 'A useful number for picking a model. The threshold, and the 190 missed patients, stay where they are.', sim: only([bill('Patients missed', '190 of 400', 'bad')]) },
       ],
       correct: 'threshold', why: 'A miss costs far more than a 4 minute call, so recall wins: lower the threshold and pay in false positives.' },
