@@ -4,6 +4,7 @@ import { Portrait } from '../../../../shared/cast/Portrait';
 import { CASTS } from '../../../../shared/cast/casts';
 import type { Mood } from '../../../../shared/cast/types';
 import { useMotion } from './motion';
+import { useEffect, useRef } from 'react';
 
 export type Speaker = Owner | 'ops';
 
@@ -59,8 +60,20 @@ export function Check({ ok, size = 20 }: { ok: boolean; size?: number }) {
 /** The level header's "Team" button: the 4 people who ask for things, with what each cares about. Open on demand, so it costs nothing to skip. */
 export function TeamCard() {
   const people: Speaker[] = ['quality', 'speed', 'cost', 'risk'];
+  const box = useRef<HTMLDetailsElement>(null);
+  // A click or tap anywhere outside, or Escape, closes the card.
+  useEffect(() => {
+    const close = (ev: PointerEvent | KeyboardEvent) => {
+      const d = box.current;
+      if (!d?.open) return;
+      if (ev instanceof KeyboardEvent ? ev.key === 'Escape' : !d.contains(ev.target as Node)) d.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
+  }, []);
   return (
-    <details className="teamcard">
+    <details className="teamcard" ref={box}>
       <summary className="btn btn-quiet">Team</summary>
       <div className="teamcard-panel card stack" role="group" aria-label="Your team">
         <b>Who asks you for things</b>

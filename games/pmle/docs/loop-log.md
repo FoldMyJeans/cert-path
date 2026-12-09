@@ -355,3 +355,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - The coach reads the screen in every step; while a question is open it helps with the numbers and keeps the answer back.
 - Titles use digits; the tour ends with a "What is ahead" map of the 6 units; a Team button in the level header lists the 4 people and what each watches.
 - "Try a similar one" after the clue check: a new practice case of the same decision for every level, not scored.
+- Team card closes on a click or tap anywhere outside it, or Escape.
