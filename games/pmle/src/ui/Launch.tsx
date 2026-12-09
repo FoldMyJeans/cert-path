@@ -429,7 +429,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               </div>
             )}
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong></span>
+              <span style={{ fontSize: 17 }}>{spec.oneOff ? 'First month bill' : 'Monthly bill'} <strong className="bill" style={{ fontSize: 26, marginLeft: 6 }}>{usd(result ? result.v.bill : bill)}</strong> <span className="small" style={{ marginLeft: 6 }}>budget {usd(spec.budget)}</span></span>
               <button type="button" className={result ? 'btn btn-quiet' : 'btn btn-primary'} ref={launchRef} disabled={!ready || arriving} onClick={go}>{prev || result ? 'Launch again' : 'Launch'}</button>
             </div>
           </div>
