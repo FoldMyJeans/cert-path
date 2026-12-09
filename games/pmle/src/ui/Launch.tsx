@@ -148,6 +148,15 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   }, [focusTo]);
   const resRef = useRef<HTMLParagraphElement>(null);
   const diagRef = useRef<HTMLDivElement>(null);
+  // From 1280px the diagram sits beside the parts with room to stand tall (styles.css .launchsplit).
+  const [split, setSplit] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1280px)').matches);
+  useEffect(() => {
+    if (typeof matchMedia === 'undefined') return;
+    const m = matchMedia('(min-width: 1280px)');
+    const on = () => setSplit(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
 
   const pick = (id: string, byPointer: boolean) => {
     if (result) { setPrev(result); setResult(null); }
@@ -244,6 +253,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
       : `${result.passed} of ${result.total} checks at ${usd(result.v.bill)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass every check. Change a part and launch again.`
     : null;
 
+  const pinned = !(result && revealed >= checks.length);
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -295,8 +305,9 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
         <div className="stack launchsplit">
           {/* On a narrow screen the diagram stays pinned while parts are picked below it; on a wide one they sit side by side. */}
           {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. On a wide screen the result takes a full row under both, so nothing else moves. */}
-          <div ref={diagRef} className={result && revealed >= checks.length ? 'launchdiag' : 'launchdiag launchpin'} style={{ scrollMarginTop: 8 }}>
-            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} fling={arriving ? undefined : flingDiagram} />
+          <div ref={diagRef} className={pinned ? 'launchdiag launchpin' : 'launchdiag'} style={{ scrollMarginTop: 8 }}>
+            {/* Under 1280px the pin caps its height, so the parts stay in a row and scroll sideways rather than stack and shrink. */}
+            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} fling={arriving ? undefined : flingDiagram} across={pinned && !split} />
           </div>
           {result && revealed >= checks.length && (
             <div className="card stack launchresult" style={{ animation: 'rise 250ms both' }}>

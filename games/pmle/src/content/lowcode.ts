@@ -1147,7 +1147,7 @@ const launch: LaunchSpec = {
     job: 'Asked: flag each new order a customer is likely to return.',
     quality: 'At least 70 of every 100 returns caught on holdout orders, and at least 30 of every 100 flags real. Where did those numbers come from?',
     speed: 'The flag lands before the warehouse packs the order. 300 packers start at 6 am.',
-    cost: 'Under $500 a month. A return costs Market $11; a $1 message stops 1 in 3.',
+    cost: 'Under $500 a month. A return costs Market $11; a $1 fit check stops 33% of the returns it reaches.',
   },
   budget: 500,
   oneOff: false,

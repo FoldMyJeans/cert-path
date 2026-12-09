@@ -375,3 +375,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - "held back" (made up) becomes "holdout", the real term, glossed as also called the test set (about 420 uses).
 - Exam words: false alarm becomes false positive, cutoff becomes threshold, test and validation rows become test and validation set; lowcode-2 bridges the plain words to holdout and false positive. Rule added to voice.md.
 - Fit check: the $1 "check your size and color" message becomes a friendly fit check, with a dry aside in brackets. voice.md now allows a little humor where a scene invites it.
+- Launch board under 1280px: the pinned diagram keeps its parts in a row and scrolls sideways, instead of stacking and shrinking to unreadable under the height cap. Oskar check now says fit check, 33%.

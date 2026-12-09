@@ -135,6 +135,9 @@ export interface DiagramProps {
   dim?: string[];
   /** Built nodes the player can throw sideways to remove, and what removing one does. */
   fling?: { ids: string[]; onFling: (id: string) => void };
+  /** Keep the parts in a row and scroll sideways when the box is narrow, instead of stacking them. For a diagram
+   * whose height is capped (pinned above the parts), where a tall stack would shrink until its text is unreadable. */
+  across?: boolean;
 }
 
 /** Nodes that were dashed or missing before and are solid now: the build moment plays on them. */
@@ -156,7 +159,7 @@ export function Diagram(props: DiagramProps) {
   return <SystemDiagram {...props} />;
 }
 
-function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim, fling }: DiagramProps) {
+function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim, fling, across }: DiagramProps) {
   const faint = new Set(dim ?? []);
   const { reduced } = useMotion();
   const throwable = useFling(id => fling?.onFling(id), reduced);
@@ -169,7 +172,7 @@ function SystemDiagram({ sim, frames, label, version, compact, rush, scale, dim,
   const all = useMemo(() => [sim, ...(frames ?? []).filter(f => f.nodes.length)], [sim, frames]);
   const [boxW, setBoxW] = useState(0);
   const horiz = useMemo(() => layout(all, false), [all]);
-  const vertical = boxW > 0 && boxW - 28 < horiz.w * MIN_SCALE;
+  const vertical = !across && boxW > 0 && boxW - 28 < horiz.w * MIN_SCALE;
   // The frame (viewBox) comes from every state, so the diagram never rescales. Positions come from the
   // current state, so present nodes stay centerd; a node that moves glides there (see .node in styles.css).
   const { pos, w, h } = useMemo(() => {
