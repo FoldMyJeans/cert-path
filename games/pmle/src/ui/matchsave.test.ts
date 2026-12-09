@@ -26,25 +26,33 @@ describe('the idea check pick survives a reload', () => {
     expect(back.inLevel?.match).toBeUndefined();
   });
 
-  it('opens with the near miss check locked and its result shown', () => {
+  it('opens with the trap check locked and its result shown', () => {
     const back = parseSave(JSON.stringify(saveLevelStep(fresh(), step)))!;
     const html = render(levelStep(back, level.id)!);
-    // Every word of the near miss is a disabled button, and there is no Check to press again.
-    const words = [...html.matchAll(/<button[^>]*aria-pressed[^>]*>/g)].map(m => m[0]);
-    expect(words.length).toBe(level.idea.nearMiss.split(' ').length);
-    expect(words.every(b => b.includes('disabled'))).toBe(true);
+    // Level 3 of the course is an exam check: every option is locked, the right one marked, and no Check to press again.
+    const opts = [...html.matchAll(/<button[^>]*role="radio"[^>]*>/g)].map(m => m[0]);
+    expect(opts.length).toBe(4);
+    expect(opts.every(b => b.includes('disabled'))).toBe(true);
     expect(html).not.toContain('>Check<');
-    // The changed words are marked, with why it is wrong, then the idea said right.
     expect(html).toContain('data-state="right"');
-    expect(html).toContain('Why it is wrong:');
+    expect(html).toContain('The trap:');
     expect(html).toContain('The idea, said right');
   });
 
-  it('asks for the wrong words before showing the idea', () => {
+  it('asks the exam check before showing the idea', () => {
     const html = render({ ...step, matchPick: undefined, match: undefined });
-    expect(html).toContain('Which words?');
+    expect(html).toContain('Which advice is right?');
     expect(html).toContain('>Check<');
-    expect(html).not.toContain('Why it is wrong:');
+    expect(html).not.toContain('The trap:');
     expect(html).not.toContain('The idea, said right');
+  });
+
+  it('1 level in 3 asks true or false instead, the first level included', () => {
+    const l0 = unit.levels[0];
+    const html = renderToStaticMarkup(createElement(LevelScreen, {
+      unit, level: l0, incident: null, done: [], resume: { ...step, levelId: l0.id, matchPick: undefined, match: undefined }, onIncident: () => {}, onFinish: () => {}, onLeave: () => {},
+    }));
+    expect(html).toContain('Tap True or False for each.');
+    expect([...html.matchAll(/>True</g)].length).toBe(3);
   });
 });

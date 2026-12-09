@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { TrapCheck, trapMode } from './TrapCheck';
 import { useMotion } from './motion';
 import { AskCoach } from './AskCoach';
 import { TeamCard } from './Cast';
@@ -10,6 +11,7 @@ import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
 import { Gloss } from './Gloss';
 import { course } from '../content/course';
+import { levelsOf } from '../engine/course';
 import { facts } from '../content/facts';
 import { pageTitles } from '../content/pagetitles';
 import type { ClueSave, LevelProgress } from '../engine/game';
@@ -38,21 +40,6 @@ export function pageName(u: string): string {
   const generic = /^(overview|intro|introduction|docs|index)$/.test(last);
   const topic = generic && parts.length > 1 ? `${words(parts[parts.length - 2])} overview` : words(last);
   return topic && topic !== product ? `${product}: ${topic}` : product;
-}
-/** Words of b that are not in the longest common run of words with a, so a near miss shows exactly what it changed. */
-function wordDiff(a: string, b: string): { w: string; changed: boolean }[] {
-  const A = a.split(' '), B = b.split(' ');
-  const L = Array.from({ length: A.length + 1 }, () => new Array<number>(B.length + 1).fill(0));
-  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--)
-    L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  const out: { w: string; changed: boolean }[] = [];
-  let i = 0, j = 0;
-  while (j < B.length) {
-    if (i < A.length && A[i] === B[j]) { out.push({ w: B[j], changed: false }); i++; j++; }
-    else if (i < A.length && L[i + 1][j] >= L[i][j + 1]) i++;
-    else { out.push({ w: B[j], changed: true }); j++; }
-  }
-  return out;
 }
 
 /** What this level holds, in the order it comes, from the steps it really has. */
@@ -93,16 +80,12 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   // Self explanation: the player says why it worked before reading the idea, then compares.
   const [said, setSaid] = useState(resume?.said ?? '');
   const [compared] = useState(resume?.compared ?? false);
-  // The near miss check: the words of the near miss the player tapped as the wrong ones, and the result once checked.
+  // The trap check's result: an exam check or true or false on the idea and its near miss.
   const [match, setMatch] = useState<'yes' | 'no' | null>(resume?.match ?? null);
-  const [taps, setTaps] = useState<number[]>([]);
   const first = unit === course.units[0];
   const reflect = level.reflect?.trim() || 'Why did this work? Say it in one line.';
   const idea = useRef<HTMLDivElement>(null);
   useEffect(() => { if (match) idea.current?.focus(); }, [match]);
-  // The near miss, word by word, with the words that differ from the idea marked. The player looks for those.
-  const miss = useMemo(() => wordDiff(level.idea.idea, level.idea.nearMiss), [level]);
-  const changed = miss.flatMap((p, k) => (p.changed ? [k] : []));
   // The Google pages this idea was checked against, one link each.
   const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
   const t0 = useRef(Date.now() - (resume?.ms ?? 0));
@@ -128,8 +111,6 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   useEffect(() => { hush(); h1.current?.focus(); window.scrollTo({ top: 0 }); }, [beat, hush]);
   const idx = level ? unit.levels.indexOf(level) + 1 : 0;
   const labels: Record<Beat, string> = { hook: 'Brief', testout: 'Test out', incident: 'Incident', attempt: 'Try it', clue: 'Find the clue', done: 'Done' };
-  // Right when the taps hit at least 1 changed word and no word the near miss shares with the idea.
-  const check = () => { if (match || !taps.length) return; setMatch(taps.some(k => changed.includes(k)) && taps.every(k => changed.includes(k)) ? 'yes' : 'no'); };
   const finish = () => { if (said.trim()) rememberSaid(level.idea.id, said.trim()); onFinish({ attemptCorrect, clueRight: clue[0], clueTotal: clue[1], minutes, selfCheck: match }); };
   const before = incident ? saidFor(incident.fromLevel.idea.id) : null;
   const shown = beats.filter((b): b is Exclude<Beat, 'hook'> => b !== 'hook');
@@ -229,25 +210,9 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
                 <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
               </span>
             </label>
-            <div className="stack" style={{ gap: 8 }}>
-              <span style={{ fontWeight: 800 }} id="miss-q">This sounds right, but some words make it wrong. Which words?</span>
-              <p className="lead" role="group" aria-labelledby="miss-q" style={{ margin: 0, lineHeight: '34px' }}>
-                {miss.map((p, k) => {
-                  const on = taps.includes(k);
-                  const state = match ? (p.changed ? 'right' : on ? 'tried' : undefined) : undefined;
-                  return <span key={k}>{k ? ' ' : ''}<button type="button" disabled={!!match} aria-pressed={on} data-state={state}
-                    onClick={() => setTaps(t => (on ? t.filter(x => x !== k) : [...t, k]))}
-                    style={{ font: 'inherit', padding: '2px 4px', margin: '0 -2px', borderRadius: 6, cursor: match ? 'default' : 'pointer', color: 'inherit',
-                      border: '1.5px solid ' + (state === 'right' ? 'var(--green)' : state === 'tried' || on ? 'var(--ink)' : 'transparent'),
-                      background: state === 'right' ? 'var(--green-surface)' : on ? '#F3F5F8' : 'transparent', textDecoration: match || on ? 'none' : 'underline dotted var(--line-strong)' }}>{p.w}</button></span>;
-                })}
-              </p>
-              {!match && <span className="small">{taps.length ? `${taps.length} ${taps.length === 1 ? 'word' : 'words'} marked. Tap again to unmark.` : 'Tap the words to mark them.'}</span>}
-              {!match && <button type="button" className="btn btn-primary btn-wide" disabled={!taps.length} onClick={check}>Check</button>}
-            </div>
+            <TrapCheck level={level} mode={trapMode(levelsOf(course).indexOf(level))} done={match} onDone={setMatch} />
             {match && (
               <>
-                <div className={`panel ${match === 'yes' ? 'panel-good' : 'panel-plain'}`} role="status"><b>{match === 'yes' ? 'Yes, those words are the trap' : 'The words that make it wrong are marked in green above'}</b><span><strong>Why it is wrong:</strong> {level.idea.nearMissWhy}</span></div>
                 <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea, said right</b>{level.idea.idea}
                   {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noopener noreferrer" aria-label={`${pageName(u)}, Google page, opens in a new tab`}>{pageName(u)}</a></span>)}</span>}</div>
               </>
