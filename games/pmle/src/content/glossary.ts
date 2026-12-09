@@ -19,8 +19,8 @@ export const tourTerms: Record<string, [string, string]> = {
   'training data': ['The past examples a model learns from, like the 8 past parcels in the tour.', 'tour'],
   'prediction': ["The model's answer for a case it has not seen, like a new parcel.", 'tour'],
   'overfitting': ["Fitting the past examples so tightly that the model fails on new ones, like the intern's rule.", 'tour'],
-  'held back': ['Set aside before training, so the model never sees them. Its score on them shows how it will do on new cases, like the 8 new parcels in the tour.', 'tour'],
-  'test set': ['The held back rows used for the final check of a model.', 'tour'],
+  'holdout': ['Rows set aside before training, so the model never sees them. Its score on them shows how it will do on new cases, like the 8 new parcels in the tour. Also called the test set.', 'tour'],
+  'test set': ['The holdout rows used for the final check of a model.', 'tour'],
   'par': ['The cheapest design that passes every check. Matching it is the best possible launch.', 'tour'],
 };
 

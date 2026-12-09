@@ -5,7 +5,7 @@ export const looksData: Record<string, Look[]> = {
   'data-1': [
     { name: 'Notebook', icon: 'doc', gives: { icon: 'code', text: 'Code and notes in cells, run one at a time' }, gets: { icon: 'chart', text: 'Tables, charts and a trained model, cell by cell' },
       like: 'a lab notebook that runs: the notes, the code and the results on one page.' },
-    { name: 'Held back score', icon: 'check', gives: { icon: 'table', text: 'Past rows set aside before training' }, gets: { icon: 'number', text: 'A score before anyone relies on the model' },
+    { name: 'Holdout score', icon: 'check', gives: { icon: 'table', text: 'Past rows set aside before training' }, gets: { icon: 'number', text: 'A score before anyone relies on the model' },
       like: 'a driving test on a closed course.' },
     { name: 'Live score', icon: 'gauge', gives: { icon: 'truck', text: 'The real parcels of the first live week' }, gets: { icon: 'number', text: 'The score that counts' },
       like: 'the same driver on real streets, in real traffic.' },

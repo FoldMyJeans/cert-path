@@ -157,7 +157,7 @@ export function targetText(t: TilesArt['tiles'][number]): string | undefined {
   if (all && all[1] === all[2]) return `all ${all[2]}`;
   const unit = unitOf(tg);
   if (/^(h|min|minutes?|s|ms|days?|GB)$/.test(unit) || /bill|cost|input|drift|skew|latency|p95|false|leak|through|error|wait|off style|memory|copies|conversions|replicas|places/i.test(t.label)) return `at most ${tg}`;
-  if (/recall|caught|precision|accuracy|auc|held back|passed|runs|busy|lowest|fields|apps|useful/i.test(t.label)) return `at least ${tg}`;
+  if (/recall|caught|precision|accuracy|auc|held back|holdout|passed|runs|busy|lowest|fields|apps|useful/i.test(t.label)) return `at least ${tg}`;
   const v = num(t.value), n = num(tg);
   if (v !== null && n !== null && v !== n && unitOf(t.value) === unit && (t.tone === 'good' || t.tone === 'bad')) return `${(t.tone === 'good') === (v > n) ? 'at least' : 'at most'} ${tg}`;
   return `target ${tg}`;

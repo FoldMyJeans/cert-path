@@ -372,3 +372,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - Table review: all 263 tables read against their text. Fixed 18 where a fact the text names was not in the table (constant 12 kg, missing rows that make a sum, a missing side of a comparison, a header that mixed scaled and raw units) or where text and table disagreed.
 - Counts as digits everywhere a player reads them (2 days, not two days); voice test holds it. The scaling incident now shows the average weight each path subtracts (10, 13, 7.5 kg), so its scaled numbers can be checked.
 - Find the clue asks "would it change what we build?" with Yes/No buttons, a varied hint per case, and feedback "Changes the choice" / "Does not change the choice". The sort grid now lists phrases in the order the request shows them (23 of 78 cases were out of order).
+- "held back" (made up) becomes "holdout", the real term, glossed as also called the test set (about 420 uses).

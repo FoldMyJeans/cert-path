@@ -1,9 +1,9 @@
 // Tempting wrong versions of each unit 2 idea, for the match step. Each is the honest case for another option.
 export const foilsData: Record<string, { text: string; why: string }[]> = {
   'data-1': [
-    { text: 'A test score that high means the test rows were too much like the training rows. Split by date, so the test rows come after the training rows, and the held back score falls to what the model really does live.',
+    { text: 'A test score that high means the test rows were too much like the training rows. Split by date, so the test rows come after the training rows, and the holdout score falls to what the model really does live.',
       why: 'A date split makes the test more like the future, but the delivery scan time would still be in every row and still hand the model the answer. Only dropping columns filled in after 8 am closes the gap.' },
-    { text: 'Late parcels are only 8 in 100, so the model barely learns them. Weight late parcels more in training, and the live score climbs toward the held back one.',
+    { text: 'Late parcels are only 8 in 100, so the model barely learns them. Weight late parcels more in training, and the live score climbs toward the holdout one.',
       why: 'The model caught 99 of 100 late parcels in its test, so it did not ignore them. The test was rigged by columns that are only known after delivery.' },
   ],
   'data-2': [

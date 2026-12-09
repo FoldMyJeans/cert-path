@@ -9,6 +9,6 @@ describe('glossary matching', () => {
     expect(terms('The model learns the label from each example')).toEqual(['model', 'label', 'example']);
   });
   it('takes the longest term', () => {
-    expect(terms('Keep held back rows out of it')).toEqual(['held back']);
+    expect(terms('Keep holdout rows out of it')).toEqual(['holdout']);
   });
 });

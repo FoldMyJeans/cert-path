@@ -12,7 +12,7 @@ export const termsTrain: Record<string, [string, string]> = {
   'loss': ['The model\'s error while it learns. Training lowers it step by step.', 'train-2'],
   'validation rows': ['Rows held back from training to watch it as it runs and to pick settings.', 'train-2'],
   'early stopping': ['Stop training when validation loss stops improving, and keep the best epoch.', 'train-2'],
-  'underfitting': ['Too simple or too short a training: the model is poor on training and held back rows alike.', 'train-2'],
+  'underfitting': ['Too simple or too short a training: the model is poor on training and holdout rows alike.', 'train-2'],
   'regularization': ['A penalty or trick that makes memorizing harder, such as L2 or dropout.', 'train-2'],
   'dropout': ['Switching off random units at each training step, so no one unit can memorize.', 'train-2'],
   'learning rate': ['How big a step each update takes. Too big and loss blows up; too small and training crawls.', 'train-3'],

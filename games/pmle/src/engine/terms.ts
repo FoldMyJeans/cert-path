@@ -2,7 +2,7 @@ import type { Course, Level } from './types';
 import { glossary, termPattern } from '../content/glossary';
 
 /** Words the "How a model learns" tour shows before naming them, so no level needs to introduce them again. */
-export const TOUR_TERMS = ['model', 'example', 'feature', 'features', 'label', 'training', 'prediction', 'overfitting', 'held back', 'test set', 'par'];
+export const TOUR_TERMS = ['model', 'example', 'feature', 'features', 'label', 'training', 'prediction', 'overfitting', 'holdout', 'test set', 'par'];
 
 const canon = new Map(Object.keys(glossary).map(k => [k.toLowerCase(), k]));
 

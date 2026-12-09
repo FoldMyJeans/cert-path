@@ -402,7 +402,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
                   <Saw lines={[
                     'The 8 past parcels both rules learned from are the training data.',
                     'The intern\'s rule fitted them so tightly it failed on new ones. That is overfitting.',
-                    'Monday\'s parcels played the part of held back rows: parcels kept out of training to test a rule before it ships, also called a test set.',
+                    'Monday\'s parcels played the part of holdout rows: parcels kept out of training to test a rule before it ships, also called a test set.',
                     'Each answer a rule gives for a new parcel is a prediction.',
                   ]} />
                   <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Continue</button>
