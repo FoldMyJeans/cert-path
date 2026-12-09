@@ -106,6 +106,12 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
   // the pick instead, with its changed words marked and why it is wrong.
   const ideaChoices = useMemo((): { text: string; from: LevelT | null; right: boolean; why?: string }[] => {
     let h = 0; for (const c of level.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    // Options written for this level's own question: the answer and 2 tempting wrong answers to the same question.
+    if (level.reflectOptions) {
+      const out: { text: string; from: LevelT | null; right: boolean; why?: string }[] = level.reflectOptions.wrong.map(w => ({ text: w.text, from: null, right: false, why: w.why }));
+      out.splice(h % (out.length + 1), 0, { text: level.reflectOptions.right, from: null, right: true });
+      return out;
+    }
     // Tempting wrong versions of this level's own decision, when the level has them: a real choice, not a lookup.
     if (level.idea.foils?.length) {
       const out: { text: string; from: LevelT | null; right: boolean; why?: string }[] = level.idea.foils.map(f => ({ text: f.text, from: null, right: false, why: f.why }));
@@ -271,7 +277,7 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
                 <div className="panel panel-plain"><b>The question</b>{reflect}{said.trim() && <span style={{ display: 'block', marginTop: 6 }}><strong>You said:</strong> {said.trim()}</span>}</div>
                 <div className="stack" style={{ gap: 6 }} ref={pickRef}>
                   <span style={{ fontWeight: 800 }} id="match-q">{said.trim() ? 'Which of these is closest to what you meant?' : 'Which of these is closest to what you said to yourself?'}</span>
-                  <span className="small" id="match-note">{level.idea.foils?.length ? readNote(level.id) : `One line is this level's idea. ${ideaChoices.length > 2 ? `The other ${ideaChoices.length - 1} are ideas from ${foilsFromLater ? 'other' : 'earlier'} levels` : `The other is the idea from ${foilsFromLater ? 'another' : 'an earlier'} level`}, there on purpose, so you choose by meaning.`}</span>
+                  <span className="small" id="match-note">{level.reflectOptions ? `One line answers the question. The other ${ideaChoices.length - 1} are tempting wrong answers to it. Read each one to the end.` : level.idea.foils?.length ? readNote(level.id) : `One line is this level's idea. ${ideaChoices.length > 2 ? `The other ${ideaChoices.length - 1} are ideas from ${foilsFromLater ? 'other' : 'earlier'} levels` : `The other is the idea from ${foilsFromLater ? 'another' : 'an earlier'} level`}, there on purpose, so you choose by meaning.`}</span>
                   <div className="stack" role="group" aria-labelledby="match-q" aria-describedby="match-note" style={{ gap: 8 }}>
                     {ideaChoices.map((c, k) => {
                       const right = c.right;
@@ -289,7 +295,8 @@ export function LevelScreen({ unit, level, incident, done, words = [], resume, o
                   {/* A term inside a button cannot be tapped, so the terms of every line are listed once below them. */}
                   {ideaTerms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={ideaTerms.join(', ')} /></p>}
                 </div>
-                {match && <div className="panel panel-info" ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the idea' : 'This is the idea'}</b>{level.idea.idea} {match === 'yes'
+                {match && level.reflectOptions && <div className={`panel ${match === 'yes' ? 'panel-good' : 'panel-plain'}`} ref={idea} tabIndex={-1} role="status"><b>{match === 'yes' ? 'That is the answer' : 'The answer'}</b>{level.reflectOptions.right}</div>}
+                {match && <div className="panel panel-info" ref={level.reflectOptions ? undefined : idea} tabIndex={level.reflectOptions ? undefined : -1} role={level.reflectOptions ? undefined : 'status'}><b>{level.reflectOptions ? 'The idea behind it' : match === 'yes' ? 'That is the idea' : 'This is the idea'}</b>{level.idea.idea} {match === 'yes'
                   ? 'The incidents will check it in new settings.'
                   : 'Say it once more in your own words, without looking. It comes back sooner as an incident, so you meet it again while it is fresh.'}
                   {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noopener noreferrer" aria-label={`${pageName(u)}, Google page, opens in a new tab`}>{pageName(u)}</a></span>)}</span>}</div>}

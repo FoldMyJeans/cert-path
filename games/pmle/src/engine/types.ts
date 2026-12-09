@@ -254,6 +254,12 @@ export interface Level {
   after?: Line;
   /** The reflection question on the Done step, fitted to what this level did. */
   reflect?: string;
+  /**
+   * The options under the reflection question, written for that exact question: the right answer (both halves when
+   * the question asks 2 things) and 2 tempting wrong answers to the same question, each with why it is wrong.
+   * A player who answered right in their own words should recognize the right one as theirs. Set in reflect.ts.
+   */
+  reflectOptions?: { right: string; wrong: { text: string; why: string }[] };
   /** One evidence line for the Done step, from the level's own numbers: what shows the model works. */
   proof?: string;
 }
