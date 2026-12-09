@@ -138,16 +138,18 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const unusedActive = !need.includes(active);
   const optsRef = useRef<HTMLDivElement>(null);
   const launchRef = useRef<HTMLButtonElement>(null);
-  const [focusTo, setFocusTo] = useState<{ to: 'opts' | 'launch'; n: number } | null>(null);
+  const [focusTo, setFocusTo] = useState<{ to: 'opts' | 'launch'; n: number; still: boolean } | null>(null);
   useEffect(() => {
     if (!focusTo) return;
     const el = focusTo.to === 'opts' ? optsRef.current?.querySelector<HTMLElement>('button:not([disabled])') : launchRef.current;
-    el?.focus();
+    // A tap or click leaves the page where the player put it: they scroll to Launch themselves. A keyboard pick
+    // lets focus bring its target into view, so focus is never off screen.
+    el?.focus({ preventScroll: focusTo.still });
   }, [focusTo]);
   const resRef = useRef<HTMLParagraphElement>(null);
   const diagRef = useRef<HTMLDivElement>(null);
 
-  const pick = (id: string) => {
+  const pick = (id: string, byPointer: boolean) => {
     if (result) { setPrev(result); setResult(null); }
     setAsking(false);
     const next = { ...picks, [active]: id };
@@ -158,7 +160,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     announce(`${col.title}: ${chosen.short}. ${gapCol ? `Next: ${gapCol.title}.` : 'Every part is chosen. Ready to launch.'}`);
     if (gap) setActive(gap);
     // The clicked option leaves the page when the next column opens, so focus moves on with it, after the render.
-    setFocusTo({ to: gap ? 'opts' : 'launch', n: Date.now() });
+    setFocusTo({ to: gap ? 'opts' : 'launch', n: Date.now(), still: byPointer });
   };
 
   // Take parts out: one thrown off the board or deleted from its slot, or every part at once. The column opens
@@ -181,7 +183,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const clearAll = () => {
     setAsking(false);
     takeOut(spec.columns.map(c => c.key), 'Every part removed');
-    setTimeout(() => slotsRef.current?.querySelector<HTMLButtonElement>('.slot:not([disabled])')?.focus(), 0);
+    setTimeout(() => slotsRef.current?.querySelector<HTMLButtonElement>('.slot:not([disabled])')?.focus({ preventScroll: true }), 0);
   };
   const nodeOf = (c: { key: string; node?: string }) => c.node ?? c.key;
   const placed = spec.columns.filter(c => need.includes(c.key) && picks[c.key]);
@@ -374,7 +376,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             {!unusedActive && (
               <div className="opts" role="group" aria-label={col.title} ref={optsRef}>
                 {col.options.map(o => (
-                  <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={() => pick(o.id)}>
+                  <button key={o.id} type="button" className="opt" aria-pressed={picks[active] === o.id} onClick={e => pick(o.id, e.detail > 0)}>
                     <span style={{ flex: 1 }}>{o.name}<small>{o.desc}</small></span>
                     <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>${o.cost.toLocaleString('en-US')}</span>
                   </button>
