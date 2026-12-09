@@ -361,3 +361,4 @@ An Opus accuracy reviewer checked every new incident against current docs (repor
 - The "closest to what you meant" step now offers 2 tempting wrong versions of the same decision (the honest case for another option), each with why not after the pick, in place of unrelated ideas from earlier levels. Unit 1 done.
 - New words on a level's first screen fold into one line, so the first screen is not a dictionary.
 - Unit 2 (Freight's data): pictures and tempting wrong versions, reviewed in the browser one level at a time. Pictures that hinted at the answer were made neutral; data 5's setup no longer explains only the right option. Fixed "the The data launch".
+- Unit 3 (Play's models): pictures and tempting wrong versions, reviewed one level at a time. Made the boosted trees picture generic, explained Dockerfile, lengthened short wrong versions so length gives nothing away.

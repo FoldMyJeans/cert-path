@@ -3,13 +3,15 @@ import { looksLowcode } from './looks-lowcode';
 import { foilsLowcode } from './foils-lowcode';
 import { looksData } from './looks-data';
 import { foilsData } from './foils-data';
+import { looksTrain } from './looks-train';
+import { foilsTrain } from './foils-train';
 import { lookLinks } from './look-links';
 
 /** Picture it, by level id. */
 const withLink = (l: Look): Look => ({ ...l, link: l.link ?? lookLinks[l.name] });
-export const looks: Record<string, Look[]> = Object.fromEntries(Object.entries({ ...looksLowcode, ...looksData }).map(([k, v]) => [k, v.map(withLink)]));
+export const looks: Record<string, Look[]> = Object.fromEntries(Object.entries({ ...looksLowcode, ...looksData, ...looksTrain }).map(([k, v]) => [k, v.map(withLink)]));
 /** Tempting wrong versions of each idea, by level id. */
-export const foils: Record<string, { text: string; why: string }[]> = { ...foilsLowcode, ...foilsData };
+export const foils: Record<string, { text: string; why: string }[]> = { ...foilsLowcode, ...foilsData, ...foilsTrain };
 
 /** Puts each level's pictures on its attempt. */
 export function withLooks(u: Unit): Unit {
