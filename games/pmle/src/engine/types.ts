@@ -146,12 +146,16 @@ export interface DataStory {
  * - drop: the named columns slide out.
  * - split: rows sort by `column` (or shuffle), a line cuts them, and the last `test` rows become the test set.
  * - weight: the named rows grow, counting more in training.
+ * - transform: the named columns' values turn into `to` (one array per row, in the columns' order), as scaling or bands do.
+ * - skew: a live row joins under the first row; the `diff` columns flash where training and serving disagree (empty: they match).
  * In every kind, `still` marks columns that stay and still matter (a leak the move did not remove).
  */
 export type Motion =
   | { kind: 'drop'; columns: string[]; term: string; note: string }
   | { kind: 'split'; column?: string; test: number; term: string; note: string; still?: string[] }
-  | { kind: 'weight'; rows: number[]; term: string; note: string; still?: string[] };
+  | { kind: 'weight'; rows: number[]; term: string; note: string; still?: string[] }
+  | { kind: 'transform'; columns: string[]; to: (string | number)[][]; term: string; note: string; still?: string[] }
+  | { kind: 'skew'; live: (string | number)[]; diff: string[]; term: string; note: string };
 
 /** Recall, shown as an incident. Several surface variants per idea so wording cannot be memorised. */
 export interface IncidentVariant {

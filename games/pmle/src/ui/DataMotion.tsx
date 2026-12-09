@@ -22,7 +22,7 @@ export function DataMotion({ story, motion }: { story: DataStory; motion: Motion
   const col = (name: string) => story.columns.indexOf(name);
   const later = new Set(story.known?.after ?? []);
   const dropped = new Set(motion.kind === 'drop' ? motion.columns : []);
-  const still = new Set(motion.kind !== 'drop' ? motion.still ?? [] : []);
+  const still = new Set(motion.kind === 'split' || motion.kind === 'weight' || motion.kind === 'transform' ? motion.still ?? [] : []);
 
   // Row order: as given, then for a split, sorted by the column (or a fixed shuffle when there is none).
   const order = useMemo(() => {
@@ -60,9 +60,16 @@ export function DataMotion({ story, motion }: { story: DataStory; motion: Motion
     maxWidth: gone(c) ? 0 : 160,
     opacity: gone(c) ? 0 : 1,
     overflow: 'hidden', whiteSpace: 'nowrap',
-    background: hot(c) ? 'var(--red-surface)' : undefined,
+    background: hot(c) ? 'var(--red-surface)' : moved(c) ? 'var(--blue-surface)' : undefined,
     transition: 'max-width 450ms ease, opacity 350ms ease, padding 450ms ease, background 250ms ease',
   });
+  // A transform swaps the named columns' values once the move lands; the cell keeps a highlight so the change is seen.
+  const shownValue = (i: number, k: number, v: string | number) => {
+    if (motion.kind !== 'transform' || phase < 2) return v;
+    const j = motion.columns.indexOf(story.columns[k]);
+    return j < 0 ? v : motion.to[i]?.[j] ?? v;
+  };
+  const moved = (c: string) => motion.kind === 'transform' && motion.columns.includes(c) && phase >= 1;
   const heavy = (i: number) => motion.kind === 'weight' && phase >= 2 && motion.rows.includes(i);
 
   return (
@@ -95,10 +102,18 @@ export function DataMotion({ story, motion }: { story: DataStory; motion: Motion
                   background: motion.kind === 'split' && phase >= 2 ? (at >= testFrom ? 'var(--blue-surface)' : undefined) : heavy(i) ? 'var(--amber-surface)' : undefined,
                   fontWeight: heavy(i) ? 800 : undefined, fontSize: heavy(i) ? '1.12em' : undefined, transition: 'font-size 400ms ease, background 300ms ease',
                 }}>
-                  {story.rows[i].map((v, k) => <td key={k} style={cell(story.columns[k])}>{v}</td>)}
+                  {story.rows[i].map((v, k) => <td key={k} style={cell(story.columns[k])}>{shownValue(i, k, v)}</td>)}
                 </tr>
               </Row>
             ))}
+            {motion.kind === 'skew' && phase >= 1 && (
+              <tr style={{ borderTop: '2px dashed var(--ink)' }}>
+                {motion.live.map((v, k) => {
+                  const bad = motion.diff.includes(story.columns[k]) && phase >= 2;
+                  return <td key={k} style={{ ...cell(story.columns[k]), background: bad ? 'var(--red-surface)' : motion.diff.length === 0 && phase >= 2 ? 'var(--green-surface)' : undefined, fontWeight: bad ? 800 : undefined }}>{k === 0 ? `${v} (live)` : v}</td>;
+                })}
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
