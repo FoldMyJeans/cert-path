@@ -40,7 +40,7 @@ export const looksLowcode: Record<string, Look[]> = {
   'lowcode-5': [
     { name: 'Gemini', icon: 'sparkle', gives: { icon: 'chat', text: 'A prompt: instructions and a question' }, gets: { icon: 'doc', text: 'A written answer' },
       like: 'a fast, well read new hire who now and then states a rule that does not exist.' },
-    { name: 'Grounding', icon: 'book', gives: { icon: 'doc', text: 'The question, plus your own pages' }, gets: { icon: 'chat', text: 'An answer drawn from those pages' },
+    { name: 'Grounding', icon: 'book', gives: { icon: 'doc', text: 'The question, plus your own pages' }, gets: { icon: 'chat', text: 'An answer drawn from those pages. Fetching pages first is RAG, retrieval augmented generation' },
       like: "an open book exam. The model looks up today's rules before it answers." },
     { name: 'Supervised tuning', icon: 'gears', gives: { icon: 'list', text: 'Hundreds of pairs: a prompt and the answer you want' }, gets: { icon: 'sparkle', text: 'A Gemini that answers more like those pairs' },
       like: 'coaching the new hire on past chats. What they learn stays as it was that day.' },

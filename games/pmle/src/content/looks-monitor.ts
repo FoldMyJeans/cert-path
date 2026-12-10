@@ -31,8 +31,8 @@ export const looksMonitor: Record<string, Look[]> = {
       like: 'counting how many visitors come by bus each week.' },
   ],
   'monitor-4': [
-    { name: 'ML.EXPLAIN_PREDICT', icon: 'search', gives: { icon: 'doc', text: '1 row, such as one refill' }, gets: { icon: 'list', text: 'Its score, and how much each feature pushed it up or down from a typical score' },
-      like: 'a receipt that itemizes one bill.' },
+    { name: 'ML.EXPLAIN_PREDICT', icon: 'search', gives: { icon: 'doc', text: '1 row, such as one refill' }, gets: { icon: 'list', text: 'Its score, and how much each feature pushed it up or down from a typical score: its feature attributions' },
+      like: 'a receipt that itemizes one bill: each line is a feature attribution.' },
     { name: 'ML.GLOBAL_EXPLAIN', icon: 'chart', gives: { icon: 'table', text: 'A trained model and all its rows' }, gets: { icon: 'list', text: 'Features ranked by how much they matter overall' },
       like: 'a year\'s spending summary by category.' },
     { name: 'Logistic regression weights', icon: 'number', gives: { icon: 'brain', text: 'A simple model: one weight per feature' }, gets: { icon: 'list', text: 'The same fixed weights read for every row' },
