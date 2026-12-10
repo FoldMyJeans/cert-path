@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
 import { newLooks, rawReportFirst } from './firstMeet';
-import { outChoices } from './Look';
 
 const levels = course.units.flatMap(u => u.levels);
 const key = (l: (typeof levels)[number]) => l.idea.attempt.key ?? l.idea.id;
@@ -19,13 +18,13 @@ describe('first meetings', () => {
       for (const k of l.idea.attempt.look ?? []) met.add(k.name.toLowerCase());
     }
   });
-  it('the "what comes out" tap holds the right answer once, among different ones', () => {
-    const all = levels.flatMap(l => l.idea.attempt.look ?? []);
-    for (const k of all) {
-      const c = outChoices(k, all);
-      expect(c.filter(x => x === k.gets.text)).toHaveLength(1);
-      expect(new Set(c).size).toBe(c.length);
-      expect(c.length).toBeGreaterThanOrEqual(2);
+  // Before the pick a new term shows only its name and everyday comparison; the comparison must not word the answer.
+  it('a new term named before the pick never words the right option', () => {
+    const grams = (t: string) => { const w = t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean); return new Set(w.slice(0, -3).map((_, i) => w.slice(i, i + 4).join(' '))); };
+    for (const l of levels) {
+      const a = l.idea.attempt;
+      const right = grams(a.options.find(o => o.id === a.correct)!.label);
+      for (const k of newLooks(key(l))) for (const g of grams(k.like)) expect(right.has(g), `${l.id}: ${k.name} says "${g}"`).toBe(false);
     }
   });
   it('units 1 and 2 tell incidents plainly first; later units lead with the report', () => {

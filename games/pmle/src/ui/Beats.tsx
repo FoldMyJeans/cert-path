@@ -1,10 +1,10 @@
 import { CoachWhy } from './Coach';
 import { DataMotion } from './DataMotion';
 import { hasPlay, PlayInput } from './play/Play';
-import { LookTap } from './Look';
-import { allLooks, names, newLooks, rawReportFirst } from './firstMeet';
+import { LookCard, NewTerms } from './Look';
+import { newLooks, rawReportFirst } from './firstMeet';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Attempt, Choice, Clue, IncidentVariant, Look, Owner, Sim } from '../engine/types';
+import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
 import { answerKey, isRight, rightIds } from '../engine/types';
 import type { Confidence } from '../engine/recall';
 import { orderFor } from '../engine/launch';
@@ -21,7 +21,7 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [], two = false, soft = false, pictures }: {
+export function Options({ qkey, options, pick, setPick, committed, correct, shownWrongAnswer, ruledOut = [], two = false, soft = false }: {
   /** pick is one id, or for a pick two case the ids joined by +. correct likewise. */
   qkey: string; options: Choice[]; pick: string | null; setPick: (id: string) => void; committed: boolean; correct: string; shownWrongAnswer: boolean;
   /** Options already run and missed: shown as wrong and not pickable again. */
@@ -31,7 +31,6 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
   /** A first try, where a miss is expected: a pick that missed is marked as tried, never as wrong. */
   soft?: boolean;
   /** Tools met here for the first time, under the option that names them, each as a "what comes out" tap. */
-  pictures?: { byOption: Record<string, Look[]>; pool: Look[] };
 }) {
   const picks = pick ? pick.split('+') : [];
   const rights = correct ? correct.split('+') : [];
@@ -63,7 +62,6 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
           else state = 'dim';
         }
         if (soft && state === 'wrong') state = 'tried';
-        const pics = !committed ? pictures?.byOption[o.id] ?? [] : [];
         return (
           <div key={o.id} className="stack" style={{ gap: 6 }}>
           <button type="button" className="opt" aria-pressed={on} data-state={state} disabled={committed || out}
@@ -75,7 +73,6 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
             </span>
             <span>{o.label}{out && <span className="sr">{soft ? ' Already tried.' : ' Already run: missed.'}</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}{!out && state === 'tried' && <span className="sr"> Your pick, missed.</span>}</span>
           </button>
-          {pics.map(l => <div key={l.name} style={{ marginLeft: 16 }}><LookTap l={l} pool={pictures!.pool} /></div>)}
           </div>
         );
       })}
@@ -359,21 +356,8 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
   const shownOpt = !ran ? null : ran2 ? (correct2 ? chosen2 : right) : showRight ? right : chosen;
   const nowLabel = ran2 ? (correct2 ? 'Your second pick' : 'The best pick') : showRight ? 'The best pick' : correct ? 'After your pick' : 'Your pick';
   const stage = useRevealStage(`${ran}-${ran2}-${showRight}-${atStart}`, ran);
-  // Tools this level is the first to show, as taps: under the option that names each, or above the input.
+  // Terms this level is the first to show: named before the pick, pictured (what goes in, what comes out) after it.
   const fresh = useMemo(() => newLooks(qkey), [qkey]);
-  const pictures = useMemo(() => {
-    const byOption: Record<string, Look[]> = {};
-    const loose: Look[] = [];
-    for (const l of fresh) {
-      const o = !hasPlay(a.play) ? a.options.find(x => names(x.label, l)) : undefined;
-      if (o) (byOption[o.id] ??= []).push(l); else loose.push(l);
-    }
-    const own = a.look ?? [];
-    const pool = own.length > 2 ? own : [...own, ...allLooks];
-    // Under the options only when every option gets one: a card under some options and not others would point at the answer.
-    if (a.options.some(o => !byOption[o.id])) return { byOption: {}, loose: fresh, pool };
-    return { byOption, loose, pool };
-  }, [fresh, a]);
   const coachWhy = chosen && <CoachWhy facts={[a.setup, `${chosen.label}: ${chosen.consequence}`, `${right.label}: ${right.consequence}`, a.why]} situation={`${a.setup} ${a.ask}`} picked={chosen.label} right={right.label} />;
   return (
     <div className="play">
@@ -384,19 +368,15 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}
+        {!ran && fresh.length > 0 && <NewTerms looks={fresh} />}
         <p className="lead"><Gloss text={a.setup} /></p>
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
         <Nudge key={qkey} text={a.nudge} hidden={ran} />
-        {!ran && pictures.loose.length > 0 && (
-          <div className="stack" style={{ gap: 10 }}>
-            {pictures.loose.map(l => <LookTap key={l.name} l={l} pool={pictures.pool} />)}
-          </div>
-        )}
         {retry
           ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} soft />
           : hasPlay(a.play) && !ran
             ? <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} correct={a.correct} />
-            : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft pictures={pictures} />}
+            : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
         {!ran && (
           <>
             <span className="small">A guess is fine.</span>
@@ -407,6 +387,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
           <>
             <div className="panel panel-good"><b>It works</b><Gloss text={chosen!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><strong>Why not “{runner.label}”:</strong> <Gloss text={a.why} /></span></div>
             <WhyNot options={a.options} picked={pick!} correct={a.correct} />
+            {fresh.length > 0 && <LookCard looks={fresh} open />}
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(true)}>Continue</button>
           </>
         )}
@@ -415,7 +396,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
             <div className="panel panel-info" role="status"><b>Here is what happens</b><Gloss text={chosen!.consequence} /></div>
             {retry && !ran2 ? (
               <>
-                <span className="small">Pick again from the other 2. Your first pick still counts; this one is for you.</span>
+                <span className="small">Pick again from the other 2.</span>
                 <button type="button" className="btn btn-primary btn-wide" disabled={!pick2} onClick={run2}>Run it again</button>
               </>
             ) : retry && ran2 && correct2 ? (
@@ -423,6 +404,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
                 <div className="panel panel-good"><b>That one works</b><Gloss text={chosen2!.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} picked={pick!} correct={a.correct} open />
                 {coachWhy}
+                {fresh.length > 0 && <LookCard looks={fresh} open />}
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             ) : !showRight ? (
@@ -436,6 +418,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
                 <div className="panel panel-good"><b>The best pick: {right.label}</b><Gloss text={right.consequence} /><span style={{ display: 'block', marginTop: 8 }}><Gloss text={a.why} /></span></div>
                 <WhyNot options={a.options} picked={pick!} correct={a.correct} also={ran2 ? pick2 : null} open />
                 {coachWhy}
+                {fresh.length > 0 && <LookCard looks={fresh} open />}
                 <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={() => onDone(false)}>Continue</button>
               </>
             )}
