@@ -1,16 +1,15 @@
 import { per, usd } from '../engine/launch';
 import { useEffect, useRef, useState } from 'react';
 import type { Unit } from '../engine/types';
-import type { Score } from '../engine/launch';
 import { useMotion } from './motion';
 import { drawMark, MARK_ON } from './mark';
-import { gridPost, parCount, type GridRow } from '../engine/share';
+import { gridPost, parCount, type FirstLaunch, type GridRow } from '../engine/share';
 
 const W = 1080, H = 1350;
 
 interface Field { passing: number; total: number; par: number }
 
-function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: Field, parHit: boolean) {
+function draw(c: HTMLCanvasElement, unit: Unit, first: FirstLaunch, bill: number, f: Field, parHit: boolean) {
   const g = c.getContext('2d');
   if (!g) return;
   c.width = W; c.height = H;
@@ -57,7 +56,7 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillText('checks passed on the first launch', x, 1050);
   g.fillStyle = '#C9CFD8'; g.font = font(500, 30);
   const missed = first.checks.filter(c => !c.ok).map(c => ({ job: 'the job', quality: 'quality', speed: 'speed', cost: 'cost', risk: 'risk' } as const)[c.owner]);
-  g.fillText(first.passed === first.total ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; ${bill === f.par ? 'this one is par.' : `par is ${usd(f.par)}.`}` : `Missed ${missed.join(' and ')} on the first try. ${parHit ? 'Then found par.' : 'Fixed on the next.'}`, x, 1100);
+  g.fillText(first.passed === first.total ? `${usd(bill)} ${per(unit.launch)}. ${f.passing} of ${f.total} designs pass; ${first.par ? 'this one is par.' : `par is ${usd(f.par)}.`}` : `Missed ${missed.join(' and ')} on the first try. ${parHit ? 'Then found par.' : 'Fixed on the next.'}`, x, 1100);
   g.fillText('Bills from the game\'s price model, not quotes', x, 1145);
 
   g.fillStyle = '#2B2F37'; g.fillRect(x, 1210, W - 2 * x, 2);
@@ -65,7 +64,7 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
   g.fillText(`${unit.course} path · Unofficial, not affiliated with Google`, x, 1262);
 }
 
-export function ShareDialog({ unit, first, bill, passing, total, par, parHit, seat, onClose }: { unit: Unit; first: Score; bill: number; passing: number; total: number; par: number; parHit: boolean; seat: string | null; onClose: () => void }) {
+export function ShareDialog({ unit, first, bill, passing, total, par, parHit, seat, onClose }: { unit: Unit; first: FirstLaunch; bill: number; passing: number; total: number; par: number; parHit: boolean; seat: string | null; onClose: () => void }) {
   const text =
     `${unit.launch.share.post}\n\n` +
     `First launch: ${first.passed} of ${first.total} checks (the job, quality, speed, cost, risk).${parHit ? ' Then I found par: the design that passes every check at the lowest cost, losses counted.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
