@@ -8,7 +8,7 @@ export const looksTrain: Record<string, Look[]> = {
     { name: 'Deep network', icon: 'brain', gives: { icon: 'photo', text: 'Images, text, sound, or very wide data, lots of it' }, gets: { icon: 'brain', text: 'A model that finds its own features, layer by layer' },
       like: 'a stack of filters, each layer finding patterns in what the layer before it found.' },
     { name: 'ARIMA_PLUS', icon: 'chart', gives: { icon: 'chart', text: 'One number over time: players per day' }, gets: { icon: 'chart', text: 'That number for the days ahead' },
-      like: 'a weather forecast for one number, built from its own past.' },
+      like: 'a weather forecast: one number, from its own past.' },
   ],
   'train-2': [
     { name: 'Epoch', icon: 'book', gives: { icon: 'table', text: 'All the training rows' }, gets: { icon: 'number', text: 'One full pass of learning over them' },
@@ -17,7 +17,7 @@ export const looksTrain: Record<string, Look[]> = {
       like: 'scores on the homework you practiced, next to scores on fresh questions, week by week.' },
     { name: 'Early stopping', icon: 'clock', gives: { icon: 'chart', text: 'Validation loss after each epoch' }, gets: { icon: 'check', text: 'Training ends, and the best epoch is kept' },
       like: 'a coach who ends practice once the drills stop helping.' },
-    { name: 'More layers', icon: 'stack', gives: { icon: 'brain', text: 'A network with extra layers' }, gets: { icon: 'brain', text: 'A model that can learn finer patterns' },
+    { name: 'More layers', icon: 'stack', gives: { icon: 'brain', text: 'A network with extra layers' }, gets: { icon: 'brain', text: 'A model that can learn finer patterns. It cures underfitting, not memorizing' },
       like: 'a taller stack of filters.' },
   ],
   'train-3': [
@@ -47,7 +47,7 @@ export const looksTrain: Record<string, Look[]> = {
       like: 'a furnished apartment. Move in with your suitcase.' },
     { name: 'Custom container in Artifact Registry', icon: 'stack', gives: { icon: 'code', text: 'A build recipe (a Dockerfile) with your code and your own libraries, built once' }, gets: { icon: 'box', text: 'An image stored in Artifact Registry, pulled by every job' },
       like: 'furnishing your own place, and keeping the plan so every copy comes out the same.' },
-    { name: 'Kubeflow on GKE', icon: 'server', gives: { icon: 'gears', text: 'A cluster of machines your team builds and runs' }, gets: { icon: 'box', text: 'Containers run your way, on machines you look after' },
+    { name: 'Kubeflow', icon: 'server', gives: { icon: 'gears', text: 'A GKE cluster of machines your team builds and runs' }, gets: { icon: 'box', text: 'Containers run your way, on machines you look after' },
       like: 'owning the whole building, maintenance included.' },
   ],
   'train-6': [
@@ -56,7 +56,7 @@ export const looksTrain: Record<string, Look[]> = {
     { name: 'GPU', icon: 'chip', gives: { icon: 'number', text: 'Many same shaped calculations, and custom steps too' }, gets: { icon: 'number', text: 'Thousands done at once' },
       like: 'a big kitchen crew all chopping at the same time.' },
     { name: 'TPU, and a TPU slice', icon: 'server', gives: { icon: 'table', text: 'Huge batches of matrix multiplication' }, gets: { icon: 'number', text: 'Done on Google chips built only for that, several working as one' },
-      like: 'a row of factory machines, each built for one product, wired together.' },
+      like: 'a row of factory machines built for one product.' },
   ],
   'train-7': [
     { name: 'Data parallel', icon: 'copies', gives: { icon: 'copies', text: 'A full copy of the model on each chip, each batch split between them' }, gets: { icon: 'arrows', text: 'Each copy learns from its share, and they swap updates every step' },
@@ -68,7 +68,7 @@ export const looksTrain: Record<string, Look[]> = {
   ],
   'train-8': [
     { name: 'Prompt', icon: 'chat', gives: { icon: 'list', text: 'Rules and sample replies, sent as text with each question' }, gets: { icon: 'chat', text: 'Replies that follow them, most of the time' },
-      like: 'a briefing note handed over before every shift.' },
+      like: 'a briefing note before every shift.' },
     { name: 'Grounding', icon: 'book', gives: { icon: 'doc', text: 'The question, plus your own pages' }, gets: { icon: 'chat', text: 'An answer drawn from those pages' },
       like: "an open book exam. The model looks up today's facts before it answers." },
     { name: 'Supervised tuning', icon: 'gears', gives: { icon: 'list', text: 'Hundreds of pairs: a prompt and the reply you want' }, gets: { icon: 'sparkle', text: 'A Gemini that replies more like those pairs' },

@@ -32,7 +32,7 @@ const batchOnline: Idea = {
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
   attempt: {
-    setup: 'Mirae\'s fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance from home. Tycho Bank\'s checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that still meets the 100 ms limit.',
+    setup: 'The fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance. Checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that meets the 100 ms limit.',
     ask: 'How does checkout get the model\'s answer?',
     nudge: 'Look at what checkout knows only at the moment of the swipe, and how long it can wait.',
     before: sim(
@@ -56,7 +56,7 @@ const batchOnline: Idea = {
           [e('pos', 'bq', 3, 'warn'), e('bq', 'ans', 1, 'bad')], 'A query per swipe: built for piles of rows, not 1 row in a hurry.',
           [wait(1_900, 2_400, 'bad')]) },
     ],
-    play: { kind: 'slider', prompt: 'Drag to choose where and when each swipe gets its score, and read what checkout gets.', label: 'Scored', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag to choose where and when a swipe is scored.', label: 'Scored', start: 0, stops: [
       { value: 'last night', option: 'batch', readout: [{ label: 'Sees this swipe\'s amount and place', value: 'no' }, { label: 'Checkout waits for', value: 'a stored score' }, { label: 'Runs', value: 'a job each night' }] },
       { value: 'in BigQuery', option: 'bqml', readout: [{ label: 'Sees this swipe\'s amount and place', value: 'yes' }, { label: 'Checkout waits for', value: 'a query, about 2 seconds' }, { label: 'Runs', value: 'a query per swipe' }] },
       { value: 'on an endpoint', option: 'online', readout: [{ label: 'Sees this swipe\'s amount and place', value: 'yes' }, { label: 'Checkout waits for', value: 'a call, about 40 ms' }, { label: 'Runs', value: 'a server, all day' }] },
@@ -194,7 +194,7 @@ const containers: Idea = {
   facts: ['D8', 'D9', 'D10', 'D11', 'D35'],
   part: 'The prebuilt XGBoost container for the fraud model',
   attempt: {
-    setup: 'Mirae saved the retrained fraud model as model.bst, an XGBoost 2.1 file. XGBoost is a library for boosted trees. An endpoint runs it inside a container, a packaged server that loads the model and answers on a health check and a predict route. This model needs rows in, a score out, nothing else, and Tobi promised it for Friday.',
+    setup: 'Mirae saved the retrained fraud model as model.bst, an XGBoost 2.1 file. XGBoost is a library for boosted trees. An endpoint runs it inside a container, a packaged server that loads the model and answers requests. This model needs rows in, a score out, nothing else, and Tobi promised it for Friday.',
     ask: 'What serves model.bst?',
     nudge: 'Look at what the model needs around it, and how many days are left until Friday.',
     before: only([text('fraud model files', [{ k: 'file', v: 'gs://tycho-bank-models/fraud/v1/model.bst' }, { k: 'framework', v: 'XGBoost 2.1' }, { k: 'container', v: 'not chosen', tone: 'warn' }], 'These are the details of the saved model: where its file sits in Google Cloud Storage, which library built it, and the fact that nothing has been picked yet to run it.')]),
@@ -348,17 +348,17 @@ const registry: Idea = {
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
-    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives (the genuine swipes it flags as fraud) have doubled. v2 is still in Model Registry, so a rollback, which puts the older version back, is possible. Tycho\'s deploy step always deploys the version carrying the alias champion, the version in production now.',
+    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry. Tycho\'s deploy step always deploys the version carrying the alias champion, the version in production.',
     ask: 'How do you put v2 back?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
       table('fraud model in Model Registry', VERS, [['v1', '', 0.89, 510], ['v2', '', 0.91, 480], ['v3', 'default, champion', 0.93, 960]], { rowTones: [null, null, 'bad'], cellTones: { '2,3': 'bad' }, note: 'v3\'s 960 is live; its 0.93 was on the test set.', plain: 'Each row is 1 version of the fraud model. Aliases are labels pinned to a version, AUC is a score from 0 to 1 for how well it ranks fraud above genuine swipes, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }),
       bill('Declined customers since Monday', '1,140', 'bad')]),
     options: [
-      { id: 'version', label: 'Find v2\'s file and upload it again as a new version, v4',
+      { id: 'version', label: 'Upload v2\'s file again as a new version, v4, and rerun the deploy step',
         consequence: 'Finding the file takes the afternoon. Now v2 and v4 are one model under 2 numbers, and v4 has no evaluation attached. False positives run high until 7 pm.',
         sim: only([table('fraud model in Model Registry', VERS, [['v2', '', 0.91, 480], ['v3', 'default', 0.93, 960], ['v4', 'champion', 'none', 'none']], { rowTones: [null, null, 'warn'] }), bill('Back to normal', '7:00 pm', 'warn')]) },
-      { id: 'newmodel', label: 'Register v2\'s file as a separate model, fraud-rollback',
+      { id: 'newmodel', label: 'Register v2\'s file as a separate model, fraud-rollback, and rerun the deploy step',
         consequence: 'The endpoint now serves a model with no history: no versions, no evaluation, no link to the data it learned from. Next month nobody knows which fraud model is real.',
         sim: only([table('Model Registry', ['model', 'versions', 'evaluation'], [['fraud', 'v1, v2, v3', 'yes'], ['fraud-rollback', 'v1', 'none']], { rowTones: [null, 'bad'] })]) },
       { id: 'alias', label: 'Move the champion alias from v3 back to v2 and rerun the deploy step',
@@ -374,7 +374,7 @@ const registry: Idea = {
     ] },
     correct: 'alias',
     runnerUp: 'version',
-    why: 'An alias sits on 1 version at a time and can be moved, so a rollback moves a pointer instead of rebuilding a model. Uploading the file again also works, slower, and leaves one model under 2 numbers with no evaluation.',
+    why: 'An alias sits on 1 version at a time and can be moved, so a rollback, which puts the older version back, moves a pointer instead of rebuilding a model. Uploading the file again also works, slower, and leaves one model under 2 numbers with no evaluation.',
   },
   incidents: [
     { id: 'reg-retrain', from: 'quality', report: 'I retrained fraud on April swipes. Same features, same label, AUC 0.92 on May. Where does it go, and does it go live today?', plain: 'Mirae retrained the fraud model on April swipes, with the same features and the same label, the thing it predicts, and it scored an AUC of 0.92 on May. AUC is a score from 0 to 1 for how well a model ranks fraud above genuine swipes, and Mirae asks where the new model is filed and whether it goes live today.',
@@ -643,8 +643,8 @@ const serveFeatures: Idea = {
     story: { title: 'Swipes the fraud model learned from, a few rows', label: 'fraud?',
       columns: ['card', 'time', 'amount', 'swipes, last 10 min', 'avg spend, 30 days', 'fraud?'],
       rows: [['5127', '11:52', '$9.80', 0, '$22.40', 'no'], ['3308', '11:56', '$310.00', 4, '$95.10', 'yes'], ['6062', '11:58', '$27.50', 1, '$48.70', 'no'], ['4410', '12:01', '$44.10', 2, '$61.20', 'no']] },
-    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery: swipes in the last 10 minutes and average spend over 30 days. The endpoint must answer within 100 ms. Live features computed differently from training ones cause training serving skew.',
-    ask: 'How does the model get the card\'s history at checkout?',
+    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery: swipes in the last 10 minutes and average spend over 30 days. Checkout needs an answer within 100 ms. Features computed differently live cause training serving skew.',
+    ask: 'How does the model get the card\'s history?',
     nudge: 'Look at the checkout request row of the table, and at how long checkout can wait.',
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
     options: [
@@ -663,7 +663,7 @@ const serveFeatures: Idea = {
         consequence: 'Right numbers, wrong speed: each query takes 1.4 seconds. Checkout gives up at 100 ms.',
         sim: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['query per swipe', 2, '$61.20']]), wait(1_400, 2_100, 'bad')]) },
     ],
-    play: { kind: 'sort', prompt: 'Sort what the model needs for card 4410: does checkout send it, or must it come from elsewhere?', buckets: ['Checkout sends it', 'It must come from elsewhere'], wrong: 'client-sends', items: [
+    play: { kind: 'sort', prompt: 'Sort what the model needs for card 4410: does checkout send it, or not?', buckets: ['Checkout sends it', 'It must come from elsewhere'], wrong: 'client-sends', items: [
       { id: 'amount', text: 'The swipe\'s amount, $44.10', bucket: 'Checkout sends it' },
       { id: 'card', text: 'The card number, 4410', bucket: 'Checkout sends it' },
       { id: 'swipes', text: 'Swipes on the card in the last 10 minutes', bucket: 'It must come from elsewhere' },
@@ -1029,7 +1029,7 @@ const serveHardware: Idea = {
         consequence: 'The model is a quarter the size and p95 falls to 72 ms. On the same test set swipes it catches 86, one fewer. The bill does not move.',
         sim: only([tiles(tile('Model size', '0.3 GB', 'good'), tile('p95', '72 ms', 'good', 'under 100 ms'), tile('Caught of 100', '86', 'good', '85 or more'), tile('Bill', '$700 a month', 'good'))]) },
     ],
-    play: { kind: 'slider', prompt: 'Drag how many bits each of the network\'s weights is stored in, on the same CPU replicas.', label: 'Bits per weight', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag how many bits each weight is stored in, on the same CPU replicas.', label: 'Bits per weight', start: 0, stops: [
       { value: '32 (today)', readout: [{ label: 'Model size', value: '1.2 GB' }, { label: 'p95 on the CPU replicas', value: '160 ms' }] },
       { value: '8', option: 'quantize', readout: [{ label: 'Model size', value: '0.3 GB' }, { label: 'p95 on the CPU replicas', value: '72 ms' }] },
     ] },
@@ -1353,7 +1353,7 @@ const levels: Level[] = [
     reflect: 'Why was the prebuilt XGBoost container enough for model.bst, and what would have called for a custom one? One line, in your own words.',
     proof: 'The prebuilt container passed its health check with 200 OK and took 100% of traffic, with 0 lines of server code.',
     after: { by: 'speed', text: 'The fraud model is live on Tuesday, in Google\'s container. No server code for us to look after.' } },
-  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 scored 0.93 on the test set. False positives doubled overnight. Which version is answering right now?', hookBy: 'quality', brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 scored best on the test set. Overnight it started flagging twice as many genuine swipes as fraud, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False positives doubled overnight', idea: registry, peak: peaks['serve-3'],
+  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 scored 0.93 on the test set. False positives doubled overnight. Which version is answering right now?', hookBy: 'quality', brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 scored best on the test set. Overnight its false positives, the genuine swipes flagged as fraud, doubled, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False positives doubled overnight', idea: registry, peak: peaks['serve-3'],
     reflect: 'Why did moving the champion alias back to v2 undo the damage faster than uploading v2 again? One line, in your own words.',
     proof: 'After the alias moved, false positives were back to 480 per 100,000 swipes in 6 minutes.',
     after: { by: 'quality', text: '6 versions, each with its evaluation and an alias. v3 scored 0.93 and failed live. I would like to know why before v4.' } },
