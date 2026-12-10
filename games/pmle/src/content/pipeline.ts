@@ -32,7 +32,7 @@ const orchestrate: Idea = {
   facts: ['E1', 'E2', 'E3', 'E4', 'E5', 'E28', 'E29', 'E30', 'E31', 'E32', 'E33'],
   part: 'The returns pipeline on Agent Platform Pipelines: pull, train, evaluate, score',
   attempt: {
-    setup: 'In week 1 Mirae built the returns model by hand: pull orders, train, evaluate, and score new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the 4 steps to run each week on Agent Platform, in order, with a record of what made each model. A DAG is a list of tasks and the order they run in. A component is one step packed in its own container.',
+    setup: 'In week 1 Mirae built the returns model by hand: pull orders, train, evaluate, and score new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the 4 steps to run each week on Agent Platform, in order, with a record of what made each model. A component is one step packed in its own container.',
     ask: 'What runs the steps?',
     nudge: 'Look at what Kepler wants to be able to say later about each model, and ask which kind of tool is built to keep that record.',
     before: only([
@@ -187,7 +187,7 @@ const pipelineCache: Idea = {
   facts: ['E6', 'E7', 'E8', 'E9', 'E10', 'E33', 'E35'],
   part: 'Execution caching on the returns pipeline; the pull reads a dated snapshot',
   attempt: {
-    setup: 'The returns pipeline pulls 2 years of orders (40 minutes, $18 of the $21 a run costs), then trains, evaluates and scores. The pull reads a dated snapshot, orders_2026_11_29. Mirae is editing only the evaluate step and ran the pipeline 11 times yesterday, each run sent with enable_caching=False, copied from a tutorial.',
+    setup: 'The returns pipeline pulls 2 years of orders (40 minutes, $18 of a $21 run), then trains, evaluates and scores. The pull reads a dated snapshot. Mirae edits only the evaluate step; she ran it 11 times yesterday, each with enable_caching=False from a tutorial.',
     ask: 'What do you change?',
     nudge: 'Look at the tile showing how many of the 11 runs changed the pull input, and ask what the pull gains by running again.',
     before: only([
@@ -204,7 +204,7 @@ const pipelineCache: Idea = {
         consequence: 'Run 12: pull and train find an earlier execution with the same inputs and spec in ML Metadata and reuse its outputs. Only evaluate runs: 2 minutes, $2.',
         sim: only([table('run 12', RUNS, [['12', 'cached', 'cached', '2 min', '$2']], { cellTones: { '0,1': 'good', '0,2': 'good', '0,4': 'good' } })]) },
     ],
-    play: { kind: 'sort', prompt: 'With execution caching on, a step is skipped when its inputs and code match an earlier run. Sort each step: can it safely reuse its last output, or must it run again?', buckets: ['Reuse the last output', 'Run again'], wrong: 'nocache', items: [
+    play: { kind: 'sort', prompt: 'With execution caching on, a step is skipped when its inputs and code match an earlier run. Sort each step: reuse its last output, or run again?', buckets: ['Reuse the last output', 'Run again'], wrong: 'nocache', items: [
       { id: 'pull', text: 'Pull 2 years of orders from the dated snapshot orders_2026_11_29', bucket: 'Reuse the last output' },
       { id: 'train', text: 'Train on those same rows with the same settings', bucket: 'Reuse the last output' },
       { id: 'eval', text: 'Evaluate, with the code Mirae just edited', bucket: 'Run again' },
@@ -348,7 +348,7 @@ const validate: Idea = {
   facts: ['E11', 'E12', 'E13', 'E14'],
   part: 'Data validation after the pull, and a gate against the champion before deploy',
   attempt: {
-    setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it. An export change had left past returns empty on 38 in 100 orders, and on Monday v7 flags 3,390 of 3,400. Nothing checked the rows or compared v7 with v6, the champion it replaced. Drift is live inputs moving away from what they were, such as bigger holiday baskets. A schema lists the expected columns and their types.',
+    setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it. An export change left past returns empty on 38 in 100 orders; on Monday v7 flags 3,390 of 3,400. Nothing checked the rows or compared v7 with v6, the champion. A schema lists expected columns and types.',
     ask: 'What stops a week like this before it trains a model?',
     nudge: 'Look at the 38 in 100 empty past returns, and ask at which point in the run it could first be noticed and named.',
     before: only([
@@ -366,7 +366,7 @@ const validate: Idea = {
         consequence: 'The alert fires Monday afternoon, after v7 has flagged a day of orders.',
         sim: only([bill('Orders flagged before the alert', '3,390', 'bad')]) },
     ],
-    play: { kind: 'order', prompt: 'Put the weekly run in order, so a week like this one stops as early as it can.', wrong: 'evalgate', answer: ['pull', 'check', 'train', 'gate'], blocks: [
+    play: { kind: 'order', prompt: 'Order the weekly run so a week like this stops as early as it can.', wrong: 'evalgate', answer: ['pull', 'check', 'train', 'gate'], blocks: [
       { id: 'pull', text: 'Pull the week\'s orders' },
       { id: 'check', text: 'Check the rows against the training data: empty columns, types, ranges' },
       { id: 'train', text: 'Train v7' },
@@ -491,7 +491,7 @@ const samePrep: Idea = {
     story: { title: 'Training orders, one feature built in SQL, a few rows', label: 'returned?',
       columns: ['order', 'shopper', 'returns, last 90 days', 'score', 'returned?'],
       rows: [['88120', 5521, 3, '41%', 'yes'], ['88131', 6104, 0, '8%', 'no'], ['88157', 4410, 5, '63%', 'yes'], ['88162', 7023, 1, '15%', 'no']] },
-    setup: 'Since week 9 the returns model also answers at checkout, from an endpoint that waits 300 ms at most. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from a cache of web orders only. The tiles show how many returns it catches on the test set and live.',
+    setup: 'Since week 9 the returns model also answers at checkout, within 300 ms. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from web orders only. The tiles show test set and live catches.',
     ask: 'What do you change?',
     nudge: 'Compare the 2 caught tiles, then the 2 rows of the shopper table.',
     before: only([
@@ -651,7 +651,7 @@ const retrainPolicy: Idea = {
   part: 'A drift alert on basket size and category that starts the returns pipeline',
   attempt: {
     key: 'retrain-policy-a',
-    setup: 'Returns arrive up to 30 days after the order, so an order\'s label is final a month later. In week 4 holiday shoppers came with bigger baskets, and caught fell from 72 to 41 in 100; nobody saw it until the returns came in, 3 weeks later. The returns pipeline can now start itself: retraining on its own is CT, continuous training. A drift score compares this week\'s inputs with the training rows, from 0, the same mix, to 1, nothing in common.',
+    setup: 'An order\'s return label is final 30 days later. In week 4 holiday shoppers brought bigger baskets, and caught fell from 72 to 41 in 100; nobody saw it until 3 weeks later. Retraining on its own is CT, continuous training. A drift score runs from 0, inputs like the training rows, to 1, nothing in common.',
     ask: 'What should start the retrain?',
     nudge: 'Compare how soon the baskets show the change with how soon the returns do.',
     before: only([
@@ -811,7 +811,7 @@ const cicdCt: Idea = {
   facts: ['E23', 'E24', 'E25', 'E18', 'E27'],
   part: 'A Cloud Build trigger: test, build into Artifact Registry, deploy the pipeline to test then production',
   attempt: {
-    setup: 'Kepler changes pipeline code about twice a week. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed and the returns model missed a week\'s retrain.',
+    setup: 'Kepler changes pipeline code twice a week. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed and the week\'s retrain was missed.',
     ask: 'What do you add?',
     nudge: 'Look at when the broken change first ran, and ask when you would want it to run first.',
     before: only([
@@ -829,7 +829,7 @@ const cicdCt: Idea = {
         consequence: 'The gate checks models. This change never made one: the run died before evaluation.',
         sim: only([bill('Gate reached', 'no', 'bad')]) },
     ],
-    play: { kind: 'order', prompt: 'Put a code change\'s path in order, so a broken change is found as early as it can be.', wrong: 'ct', answer: ['commit', 'test', 'deploy', 'sunday'], blocks: [
+    play: { kind: 'order', prompt: 'Order a code change\'s path so a broken change is found as early as it can be.', wrong: 'ct', answer: ['commit', 'test', 'deploy', 'sunday'], blocks: [
       { id: 'commit', text: 'An engineer commits a change to the pipeline code' },
       { id: 'test', text: 'Cloud Build runs the tests on the feature code' },
       { id: 'deploy', text: 'The compiled pipeline and its step images are deployed' },

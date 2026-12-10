@@ -22,7 +22,7 @@ const modelFamily: Idea = {
   facts: ['C1', 'C2', 'C3', 'C4', 'C37', 'C47', 'C51'],
   part: 'Boosted trees in BigQuery ML, scoring every player each Monday',
   attempt: {
-    setup: 'Tycho Play wants to know which players will stop playing. The table shows what Play has: 1 row per player per week, with a yes or no answer, back next week? Play\'s analysts write SQL and judge models by AUC, how well they rank leavers above stayers. A deep network is a model of many layers that learns its own features, often from images, text or very wide data.',
+    setup: 'Tycho Play wants to know which players will stop playing. The table shows 1 row per player per week, with a yes or no answer: back next week? Play\'s analysts write SQL and judge models by AUC, how well they rank leavers above stayers.',
     ask: 'What do you train first?',
     nudge: 'Look at the tiles: how many rows and columns, and where they already sit.',
     before: only([
@@ -198,7 +198,7 @@ const overfit: Idea = {
   facts: ['C5', 'C6', 'C36', 'C52', 'C53'],
   part: 'Early stopping on the level picker, keeping the best validation epoch',
   attempt: {
-    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, full passes over the training rows, 256 rows at a time (the batch size), and its loss, the error while learning, fell on those rows every epoch. The validation set is held back to watch training. Early stopping ends training once validation loss stops improving and keeps the best epoch. Underfitting is the opposite of memorizing: both curves stay high.',
+    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, 256 rows at a time, and its loss fell on those rows every epoch. The validation set is held back to watch training. Underfitting is when both curves stay high.',
     ask: 'What do you change?',
     nudge: 'Compare the 2 AUC tiles: one is on the training rows, the other on rows the network never saw.',
     before: only([
@@ -363,7 +363,7 @@ const tuning: Idea = {
   part: 'Tuned learning rate and batch size for the level picker',
   attempt: {
     key: 'tuning-a',
-    setup: 'The level picker\'s learning rate, the size of each learning step, and its batch size were picked by hand, and test set AUC is 0.80; Mirae wants 0.83. Oskar will pay for 40 runs of 1 hour this week. A trial is one run with one set of settings. A tuning job runs many trials and keeps the best. Grid search tries every combination of a fixed list, once each.',
+    setup: 'The level picker\'s learning rate, the size of each step, and its batch size were picked by hand, and test AUC is 0.80; Mirae wants 0.83. A trial is one run with one set of settings.',
     ask: 'How do you search for better settings?',
     nudge: 'Look at which trials get to see earlier scores before they choose their settings.',
     before: only([
@@ -382,7 +382,7 @@ const tuning: Idea = {
         consequence: 'Done in 1 hour, but every trial is picked blind, with no earlier result to learn from. Best AUC 0.815.',
         sim: only([tiles(tile('Best test set AUC', '0.815', 'bad', '0.83'), tile('Wall time', '1 h', 'good'), tile('Trials that learned', '0', 'bad'))]) },
     ],
-    play: { kind: 'slider', prompt: 'A trial can learn from trials that already finished, but trials that start together cannot see each other\'s scores. Drag how many of the 40 run at once.', label: 'Trials at once', start: 2, stops: [
+    play: { kind: 'slider', prompt: 'Trials that run together cannot learn from each other\'s scores. Oskar pays for 40 one hour trials. Drag how many run at once.', label: 'Trials at once', start: 2, stops: [
       { value: '1', readout: [{ label: 'Hours until all 40 finish', value: '40 h' }, { label: 'Trials that see earlier scores', value: '39 of 40' }] },
       { value: '4', option: 'bayes', readout: [{ label: 'Hours until all 40 finish', value: '10 h' }, { label: 'Trials that see earlier scores', value: '36 of 40' }] },
       { value: '10', readout: [{ label: 'Hours until all 40 finish', value: '4 h' }, { label: 'Trials that see earlier scores', value: '30 of 40' }] },
@@ -521,7 +521,7 @@ const trainFail: Idea = {
     story: { title: 'Rows the level picker reads, a few of them',
       columns: ['player', 'level', 'minutes played', 'stored in', 'read'],
       rows: [['P-55120', 4, 38, 'play.csv', 'line 1'], ['P-55121', 7, 12, 'play.csv', 'line 2'], ['P-55122', 2, 55, 'play.csv', 'line 3'], ['P-55123', 9, 21, 'play.csv', 'line 4']] },
-    setup: 'The level picker now learns from 30 days of play, and one training run takes 11 hours. TFRecord is a file format that stores training rows as compact records, fast to read in parallel. The rows sit in Cloud Storage, Google Cloud\'s file store.',
+    setup: 'The level picker learns from 30 days of play, and a training run takes 11 hours. The rows sit in Cloud Storage, Google Cloud\'s file store.',
     ask: 'What makes it faster?',
     nudge: 'Look at how busy the chips are and what the reader is doing while they wait.',
     before: sim([n('gcs', 'One CSV file', '900 GB'), n('read', 'Reader', 'line by line'), n('gpu', '4 GPUs', '15% busy', 'bad')],
@@ -731,7 +731,7 @@ const customTraining: Idea = {
   facts: ['C17', 'C18', 'C19', 'C20', 'C21', 'C22'],
   part: 'The level picker as a custom container in Artifact Registry, run as a training job',
   attempt: {
-    setup: 'The level picker is PyTorch and needs Play\'s own private C++ library, which no public package has. Today it trains on one engineer\'s workstation; you want a managed job on Agent Platform. A container packages code with everything it needs, and a custom container is one you build yourself. Artifact Registry is Google Cloud\'s store for container images. GKE runs containers on clusters your own team manages.',
+    setup: 'The level picker is PyTorch and needs Play\'s own private C++ library, which no public package has. Today it trains on one engineer\'s workstation; you want a managed job on Agent Platform.',
     ask: 'How do you package it?',
     nudge: 'Look at what the code needs that no public package contains.',
     before: only([text('what the code needs', [{ k: 'framework', v: 'PyTorch' }, { k: 'library', v: 'play-levelgraph (C++, private)' }, { k: 'Python packages', v: '14' }, { k: 'runs on', v: 'one workstation', tone: 'bad' }], 'This is what the level picker\'s code needs in order to run. It uses the PyTorch framework, 14 Python packages and a private C++ library of Play\'s own for level graphs that no public package contains, and today it runs only on one workstation.')]),
@@ -865,7 +865,7 @@ const accelerator: Idea = {
   facts: ['C23', 'C13', 'C15', 'C50'],
   part: 'A TPU slice for the level picker',
   attempt: {
-    setup: 'The level picker learns a list of 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow with only standard operations, and almost all its work is big matrix multiplications. On CPUs, the general purpose chips in every machine, one run takes 30 hours.',
+    setup: 'The level picker learns 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow with only standard operations, almost all big matrix multiplications. On CPUs, the general purpose chips in every machine, a run takes 30 hours.',
     ask: 'What should it train on?',
     nudge: 'Look at what kind of math the model does, how big each batch is, and how many custom steps it has.',
     before: only([tiles(tile('Run on CPUs', '30 h', 'bad', '6 h'), tile('Batch', '16,384'), tile('Custom operations', '0'), tile('Lists of numbers', '3 M players'))]),
@@ -1005,7 +1005,7 @@ const distributed: Idea = {
     story: { title: 'One batch of the season model, a few rows',
       columns: ['player', 'season level', 'minutes played', 'trained on'],
       rows: [['P-71304', 4, 38, 'GPU 1'], ['P-71305', 7, 12, 'GPU 1'], ['P-71306', 2, 55, 'GPU 1'], ['P-71307', 9, 21, 'GPU 1']] },
-    setup: 'Play\'s season model is PyTorch with custom operations, so it trains on GPUs. Its weights, the numbers it learned, take 2 GB. On 1 GPU a run takes 16 hours, and it must finish in 5. Data parallel training puts a full copy of the model on each chip, and each copy takes a share of every batch. Model parallel training splits the model itself across chips, for a model too big for one.',
+    setup: 'Play\'s season model is PyTorch with custom operations, so it trains on GPUs. Its weights, the numbers it learned, take 2 GB. On 1 GPU a run takes 16 hours, and it must finish in 5.',
     ask: 'How do you use the 4?',
     nudge: 'Look at how much of 1 GPU memory the weights take, and how many GPUs are free.',
     before: only([tiles(tile('Weights', '2 GB', undefined, 'fits in 16 GB'), tile('On 1 GPU', '16 h', 'bad', '5 h'), tile('GPUs free', '4'))]),
