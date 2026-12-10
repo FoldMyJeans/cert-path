@@ -59,6 +59,12 @@ const modelType: Idea = {
         consequence: 'Grouping is the right tool when a table has no answer column. It finds 3 groups of shoppers. Group 3 returns 8 in 100 orders, the other 2 groups 3 and 4. Order 88213 is in group 2, so nobody can say whether it will be returned.',
         sim: only([table('k-means groups', ['group', 'shoppers', 'return rate'], [[1, '41,000', '3%'], [2, '18,000', '4%'], [3, '9,000', '8%']], { rowTones: [null, 'warn', null] }), bill('Orders marked', '0', 'bad')]) },
     ],
+    play: { kind: 'sort', prompt: 'Sort each question Market could ask by the kind of model that answers it.', buckets: ['Classification', 'Forecast', 'Clustering'], wrong: 'forecast', items: [
+      { id: 'returned', text: 'Will an order be returned: yes or no?', bucket: 'Classification' },
+      { id: 'week', text: 'How many returns will come in next week?', bucket: 'Forecast' },
+      { id: 'alike', text: 'Which shoppers behave alike? No column says.', bucket: 'Clustering' },
+      { id: 'reason', text: 'Which of Market\'s 4 return reasons will an order have?', bucket: 'Classification' },
+    ] },
     correct: 'classify',
     runnerUp: 'forecast',
     why: 'Market asked a yes or no about each order, and 2 years of past orders already hold that answer: that is classification. A forecast is right about the daily total and silent about each order. Clustering is for tables with no answer column at all.',

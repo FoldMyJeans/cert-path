@@ -525,7 +525,7 @@ const pii: Idea = {
   attempt: {
     story: { title: 'Training table, a few rows', label: 'late?', columns: DRIVERS,
       rows: [['P-1031', 'Dana Ruiz', '+1 555 0141', 'D-2207', 42, 'yes'], ['P-1032', 'Sam Okafor', '+1 555 0177', 'D-1180', 12, 'no'], ['P-1033', 'Dana Ruiz', '+1 555 0141', 'D-2207', 88, 'yes'], ['P-1034', 'Ines Moreau', '+1 555 0163', 'D-3051', 27, 'no']] },
-    setup: 'The training table holds driver and recipient names and phones, plus driver id, which joins parcels to shifts. The model needs driver id and no names. The tiles show who works in the table. Sensitive Data Protection can swap a value for a token.',
+    setup: 'The training table holds driver and recipient names and phones, plus driver id, which joins parcels to shifts. The tiles show who works in the table. Sensitive Data Protection can swap a value for a token.',
     ask: 'What do you change?',
     nudge: 'Look at the tiles: how many people can read the table, and who 1 of them is.',
     before: only([table('training table, today', DRIVERS, [['P-1031', 'Dana Ruiz', '+1 555 0141', 'D-2207', 42, 'yes'], ['P-1032', 'Sam Okafor', '+1 555 0177', 'D-1180', 12, 'no']], { label: 5, plain: 'Each row is one parcel with its driver\'s name, phone number and driver id. The driver id is a code that links the parcel to that driver\'s shift records.' }),
@@ -544,6 +544,11 @@ const pii: Idea = {
         consequence: 'The disk is encrypted with Freight\'s key. Everyone who may read the table still reads every driver\'s phone number.',
         sim: only([bill('Names readable by the team', '41,000', 'bad')]) },
     ],
+    play: { kind: 'spot', prompt: 'Tap the root of the problem: the one thing to change.', items: [
+      { id: 'readers', text: '7 people can read the table, and 1 of them is an agency contractor', option: 'col-access' },
+      { id: 'keys', text: 'The table is encrypted with Google\'s default keys', option: 'cmek' },
+      { id: 'names', text: 'Names and phones sit in a training table whose model never uses them', option: 'sdp-deid' },
+    ] },
     correct: 'sdp-deid',
     runnerUp: 'col-access',
     why: 'The model needs a driver to join on, not a driver\'s name. Remove and replace the personal data, and the people go while the signal stays, so a later copy or export carries nobody. Policy tags only decide who reads a column that is still there.',
