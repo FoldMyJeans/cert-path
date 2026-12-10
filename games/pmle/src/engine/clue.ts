@@ -20,3 +20,7 @@ export function clueScore(clue: Clue, c: Pick<ClueSave, 'sorts' | 'owners'>, ask
 
 /** Every phrase has a place, so Check can open. */
 export const allSorted = (clue: Clue, sorts: ClueSave['sorts']): boolean => clue.phrases.every(p => !!sorts[p.id]);
+
+/** The clue is required for the first two levels of a unit (index 0 and 1) and optional after that. */
+export const CLUE_REQUIRED_LEVELS = 2;
+export const clueIsOptional = (levelIndexInUnit: number) => levelIndexInUnit >= CLUE_REQUIRED_LEVELS;

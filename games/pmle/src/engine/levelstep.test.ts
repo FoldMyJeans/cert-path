@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { finishLevel, fresh, levelStep, saveLevelStep, type LevelProgress } from './game';
 import { exportSave, importSave, parseSave } from './store';
-import { allSorted, clueScore } from './clue';
+import { allSorted, clueIsOptional, clueScore } from './clue';
 import { closest } from './match';
 import { course } from '../content/course';
 
@@ -84,5 +84,21 @@ describe('closest to what the player wrote', () => {
     expect(closest('', lines)).toBeNull();
     expect(closest('no idea', lines)).toBeNull();
     expect(closest('predicts', lines)).toBeNull();
+  });
+});
+
+describe('the clue is optional after the first two levels of a unit', () => {
+  it('is required for levels 1 and 2 and optional from level 3', () => {
+    expect([0, 1, 2, 3, 4].map(clueIsOptional)).toEqual([false, false, true, true, true]);
+  });
+
+  it('a skipped clue (0 of 0) still completes the level, records it, and does not mark the idea weak', () => {
+    const s = finishLevel(fresh(), now, 'x-3', 'idea-x', true, 0, 0, 2);
+    expect(s.levelsDone).toContain('x-3');
+    expect(s.memories.find(m => m.ideaId === 'idea-x')).toBeTruthy();
+    const ev = s.events.find(e => e.kind === 'level.done');
+    expect(ev?.data).toMatchObject({ levelId: 'x-3', clueRight: 0, clueTotal: 0 });
+    const strong = finishLevel(fresh(), now, 'x-3', 'idea-x', true, 4, 4, 2).memories[0];
+    expect(s.memories[0]).toEqual(strong);
   });
 });
