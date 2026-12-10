@@ -495,7 +495,7 @@ function EventCard({ unit, spec, ev, launched }: { unit: Unit; spec: LaunchSpec;
       </div>
       {hit.length
         ? <p style={{ margin: 0 }}><strong>It breaks your build.</strong> {hit.map(o => `${nm(o)}: ${keep.score.checks.find(x => x.owner === o)!.why}`).join(' ')}</p>
-        : <p style={{ margin: 0 }}><strong>Your build rides it out.</strong> {keep.score.checks.find(x => x.owner === ev.by)?.why ?? ''}</p>}
+        : <p style={{ margin: 0 }}><strong>{(keep.score.v.loss ?? 0) > 0 && (es.lossWhat ?? spec.lossWhat) ?'Your build passes every check, but it still costs money.' : 'Your build rides it out.'}</strong> {keep.score.checks.find(x => x.owner === ev.by)?.why ?? ''}</p>}
       {!ran && (
         <>
           <p className="small" style={{ margin: 0 }}>You may swap one part. It costs {usd(ev.fee)} once: {ev.feeWhy}. Or keep the build and take what the event costs. Either way the launch counts as it is.</p>
