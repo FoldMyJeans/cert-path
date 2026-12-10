@@ -355,10 +355,10 @@ const registry: Idea = {
       table('fraud model in Model Registry', VERS, [['v1', '', 0.89, 510], ['v2', '', 0.91, 480], ['v3', 'default, champion', 0.93, 960]], { rowTones: [null, null, 'bad'], cellTones: { '2,3': 'bad' }, note: 'v3\'s 960 is live; its 0.93 was on the test set.', plain: 'Each row is 1 version of the fraud model. Aliases are labels pinned to a version, AUC is a score from 0 to 1 for how well it ranks fraud above genuine swipes, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }),
       bill('Declined customers since Monday', '1,140', 'bad')]),
     options: [
-      { id: 'version', label: 'Find v2\'s file and upload it again as a new version, v4',
+      { id: 'version', label: 'Upload v2\'s file again as a new version, v4, and rerun the deploy step',
         consequence: 'Finding the file takes the afternoon. Now v2 and v4 are one model under 2 numbers, and v4 has no evaluation attached. False positives run high until 7 pm.',
         sim: only([table('fraud model in Model Registry', VERS, [['v2', '', 0.91, 480], ['v3', 'default', 0.93, 960], ['v4', 'champion', 'none', 'none']], { rowTones: [null, null, 'warn'] }), bill('Back to normal', '7:00 pm', 'warn')]) },
-      { id: 'newmodel', label: 'Register v2\'s file as a separate model, fraud-rollback',
+      { id: 'newmodel', label: 'Register v2\'s file as a separate model, fraud-rollback, and rerun the deploy step',
         consequence: 'The endpoint now serves a model with no history: no versions, no evaluation, no link to the data it learned from. Next month nobody knows which fraud model is real.',
         sim: only([table('Model Registry', ['model', 'versions', 'evaluation'], [['fraud', 'v1, v2, v3', 'yes'], ['fraud-rollback', 'v1', 'none']], { rowTones: [null, 'bad'] })]) },
       { id: 'alias', label: 'Move the champion alias from v3 back to v2 and rerun the deploy step',
