@@ -23,7 +23,7 @@ export const termsTrain: Record<string, [string, string]> = {
   'Bayesian optimization': ['A search that picks the next settings to try from how earlier trials scored.', 'train-3'],
   'grid search': ['Trying every combination of a fixed list of settings, once each.', 'train-3'],
   'Vizier': ['Agent Platform Vizier: Google\'s optimization service behind hyperparameter tuning.', 'train-3'],
-  'GPU': ['A chip with thousands of small cores for the matrix math networks run on.', 'train-4'],
+  'GPU': ['A chip with thousands of small cores for the matrix math networks run on.', 'data-5'],
   'GPUs': ['Chips with thousands of small cores for the matrix math networks run on.', 'train-2'],
   'TFRecord': ['A file format that stores training rows as compact records, fast to read in parallel.', 'train-4'],
   'prefetch': ['Load the next batch while the chips work on this one, so they never wait.', 'train-4'],

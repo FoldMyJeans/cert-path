@@ -70,7 +70,7 @@ const leakage: Idea = {
     ] },
     correct: 'drop-leak',
     runnerUp: 'time-split',
-    why: 'Hours in transit exists only after delivery, so the model read the answer off it: data leakage. A time split makes the test fairer but keeps the column, so the test set score still lies. Use only what is known when the prediction is made, and the test set and live numbers agree.',
+    why: 'Hours in transit exists only after delivery, so the model read the answer off it. That is data leakage: a column that holds the answer, or only exists after the prediction moment. A time split makes the test fairer but keeps the column, so the test set score still lies. Use only what is known when the prediction is made, and the test set and live numbers agree.',
   },
   incidents: [
     { id: 'leakage-refund', from: 'quality', report: 'Market\'s returns model catches 99 of 100 returns on the test set, 62 live. Its top column is refund_issued.', plain: 'Mirae noticed that Market\'s returns model catches 99 of 100 returns on the test set, which were kept out of training, but only 62 in real use, so its score cannot be trusted before orders are packed. Its top column, refund_issued, says whether finance has already refunded the order.',
@@ -359,7 +359,7 @@ const prepTool: Idea = {
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38', 'B44'],
   part: 'Parcel features built in BigQuery SQL, every night',
   attempt: {
-    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million. A pipeline is a chain of steps that read, change and write data.',
+    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million. A pipeline is a chain of steps that read, change and write data. A kernel is the program that runs a notebook.',
     ask: 'Where do the features get computed?',
     nudge: 'Compare the size of the scan log with the memory of the notebook, and notice where the log already lives.',
     before: only([
@@ -699,7 +699,7 @@ const notebook: Idea = {
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
   attempt: {
-    setup: '5 people share one notebook machine, with one login and a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Nobody can say who exported the parcels table.',
+    setup: '5 people share one notebook machine, with one login and a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Nobody can say who exported the parcels table. A GPU is a chip for fast training.',
     ask: 'Where does the team work from Monday?',
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([
@@ -718,7 +718,7 @@ const notebook: Idea = {
           [e('tpl', 'rt', 1, 'good'), e('nb', 'rt', 2, 'good')], undefined,
           [text('who ran it?', [{ k: 'Mon 10:12', v: 'export freight.parcels to a file' }, { k: 'user', v: 'mirae.song', tone: 'good' }]), tiles(tile('Weekend bill', '$0', 'good'), tile('Machines to manage', '0', 'good'))]) },
     ],
-    play: { kind: 'slider', prompt: 'Drag from your own machine to one Google runs, and watch what the team gains and loses.', label: 'Who runs the machines', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag from your own machine to one Google runs.', label: 'Who runs the machines', start: 0, stops: [
       { value: 'You, 1 shared', option: 'cmek', readout: [{ label: 'Machines the team looks after', value: '1, shared by 5 on 1 login' }, { label: 'The log names who ran a cell', value: 'No' }, { label: 'Notebooks shared', value: 'By email' }, { label: 'Own container image', value: 'Yes' }] },
       { value: 'You, 1 each', option: 'workbench', readout: [{ label: 'Machines the team looks after', value: '5, kept in step by hand' }, { label: 'The log names who ran a cell', value: 'Yes' }, { label: 'Notebooks shared', value: 'By email' }, { label: 'Own container image', value: 'Yes' }] },
       { value: 'Google', option: 'colab', readout: [{ label: 'Machines the team looks after', value: '0' }, { label: 'The log names who ran a cell', value: 'Yes' }, { label: 'Notebooks shared', value: 'Through IAM' }, { label: 'Own container image', value: 'No: 1 runtime template for the team' }] },
