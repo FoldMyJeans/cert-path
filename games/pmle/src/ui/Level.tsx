@@ -18,6 +18,8 @@ import type { ClueSave, LevelProgress } from '../engine/game';
 import { MicButton, addSpoken } from './Mic';
 import { EventCard, Previously, SayIt, TeamIntros } from './StoryBits';
 import { bridge, incidentIntros, openingIntros, practiceIntros } from './continuity';
+import { NewTerms } from './Look';
+import { briefLooks } from './firstMeet';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | 'testout' | null }
 
@@ -135,6 +137,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             <TeamIntros lines={openingIntros(level)} />
             {idx === 1 && <Previously unit={unit} />}
             <EventCard id={level.event} />
+            {briefLooks(level.idea.attempt.key ?? level.idea.id).length > 0 && <NewTerms looks={briefLooks(level.idea.attempt.key ?? level.idea.id)} />}
             <div className="panel panel-plain">
               <b>This level</b>
               {level.brief && <Gloss text={level.brief} />}
