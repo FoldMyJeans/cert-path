@@ -15,17 +15,17 @@ export const checks: Record<string, Check> = {
   'lowcode-2': {
     ask: 'A shop flags orders likely to come back. A missed return costs $11, and a message costs $1. Where does the threshold go?',
     options: [
-      ok('Below 50%, weighing an $11 miss against a $1 message'),
-      { text: 'Leave it at 50%, the default that balances both errors', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
-      { text: 'Raise it until nearly every flag is a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
+      ok('Lower it, because an $11 miss outweighs a $1 message'),
+      { text: 'Leave it at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
+      { text: 'Raise it until nearly every message reaches a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
       { text: 'Keep 50% and retrain with class weights', why: 'Class weights change training, but nobody weighed the $11 miss against the $1 message. The threshold is where that trade is made.' },
     ],
   },
   'lowcode-3': {
     ask: 'A model bands prices at training. At the 6 am scoring, the same $34 order lands in a different band. What fixes it?',
     options: [
-      ok('Put the banding in TRANSFORM, which keeps training\'s edges'),
-      { text: 'Work the edges out again from each new day of orders, so they stay fresh', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
+      ok('Put the banding in TRANSFORM, which saves training\'s edges'),
+      { text: 'Work the edges out from each new day of orders, so they stay current', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
       { text: 'Move the banding into a view that both steps read', why: 'A view works the edges out again from the rows it reads, so the edges still move. TRANSFORM keeps training\'s exact numbers.' },
       { text: 'Drop the bands and train on raw prices only', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
     ],
@@ -33,10 +33,10 @@ export const checks: Record<string, Check> = {
   'lowcode-5': {
     ask: 'A help assistant must answer from 40 help pages that change every month. It makes up rules. What do you do?',
     options: [
-      ok('Ground it on the help pages, read fresh on every answer'),
+      ok('Ground it on the help pages, looked up at each answer'),
       { text: 'Tune it on past chats, so the rules live inside the model', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
       { text: 'Move up to a larger model', why: 'A larger model still guesses at rules it was never shown. Grounding hands it the pages.' },
-      { text: 'Tell it in the prompt to use only the real rules on the pages', why: 'No instruction gives a model rules it has never seen. Grounding does.' },
+      { text: 'Paste the 10 most asked rules into the prompt', why: 'The other 30 pages are still missing, and the pasted copy goes stale next month. Grounding reads all of the current pages.' },
     ],
   },
   'lowcode-6': {
