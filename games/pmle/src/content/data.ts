@@ -46,11 +46,11 @@ const leakage: Idea = {
       table('one parcel at the 8 am pickup', PARCEL, [['P-2210', 35, 'North', 8, 'not yet', '?']], { label: 5, cellTones: { '0,4': 'idle' }, plain: 'This is one parcel at the moment dispatch has to warn about it. A value that does not exist yet shows as "not yet", and the "?" is the answer the model must give.' }),
       pair(99, 58)]),
     options: [
-      { id: 'time-split', label: 'Split by date instead of at random, so the test set comes after the training rows',
+      { id: 'time-split', label: 'Split by date, so the test set comes after the training rows',
         consequence: 'Hours in transit, filled in only after delivery, is still in every row, so the model still reads the answer off it, whatever the test set. Test set: 98. Live: 58.',
         motion: { kind: 'split', column: 'date', test: 2, still: ['hours in transit', 'delivery scan'], term: 'time split', note: 'The newest rows now test the model, but hours in transit and delivery scan are still in every row, so the answer still leaks in.' },
         sim: only([pair(98, 58), table('what the model leans on', ['column', 'share of the decision'], [['hours in transit', '91%'], ['km', '4%'], ['depot', '3%']], { rowTones: ['bad', null, null] })]) },
-      { id: 'drop-leak', label: 'Drop the 2 columns not known at 8 am: hours in transit and delivery scan time',
+      { id: 'drop-leak', label: 'Drop 2 columns: hours in transit and delivery scan time',
         consequence: 'The test set score falls to 81. Live, the first week: 79. The model now leans on distance, depot and weather, which dispatch has at 8 am.',
         motion: { kind: 'drop', columns: ['hours in transit', 'delivery scan'], term: 'data leakage, removed', note: 'Both columns are filled in after delivery, so the model never has them at 8 am. Training without them looks like live.' },
         sim: sim([n('tbl', 'Parcels table', 'columns known at 8 am', 'good'), n('nb', 'Notebook model', 'retrained'), n('live', 'Dispatch, 8 am', 'warnings', 'good')],
