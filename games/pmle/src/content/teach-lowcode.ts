@@ -42,6 +42,12 @@ export const teachLowcode: Record<string, Teach[]> = {
     t('RMSE', 'number', 'a teacher who takes off extra marks for big mistakes.'),
     t('MAPE', 'number', 'saying a train was 10% late, not 5 minutes late.'),
   ],
+  'metric-exam-tolls': [
+    t('RMSE', 'number', 'a teacher who takes off extra marks for big mistakes.'),
+    t('MAE', 'number', 'how many minutes late the trains were, on average.'),
+    t('MAPE', 'number', 'saying a train was 10% late, not 5 minutes late.'),
+    t('RMSLE', 'number', 'RMSE on the log of each value: a miss counts by how many times too big or small it was. Zeros are fine.'),
+  ],
   'threshold-exam-ulcer': [
     t('ML.PREDICT', 'brain', 'handing forms to an expert who stamps a score on each one.'),
     t('BOOSTED_TREE_CLASSIFIER', 'tree', 'the name on the order form for boosted trees that answer yes or no.'),

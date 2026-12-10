@@ -274,7 +274,7 @@ export const tfs: Record<string, Tf> = {
   ],
   'train-4': [
     T('GPUs that sit mostly idle usually mean the input is too slow.'),
-    F('An out of memory error means you need more GPUs.', 'Out of memory means the batch is too big for the chip.'),
+    F('When GPUs sit waiting on data, adding more GPUs speeds the run up.', 'More GPUs only wait more. Make the input faster first.'),
     F('A loss that stops being a number means the batch is too small.', 'It means steps that are too big, or bad inputs.'),
   ],
   'train-7': [
