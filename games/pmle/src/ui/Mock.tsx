@@ -1,9 +1,9 @@
 import { NewTerms } from './Look';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
 import { answerKey } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { MOCK_FULL, MOCK_PACE_MIN, mockPaper, mockResult, reviewItem, UNIT_CHECK, type MockQuestion, type MockResult } from '../engine/mock';
+import { DRILL_SIZE, drillCases, drillPaper, MOCK_FULL, MOCK_PACE_MIN, mockPaper, mockResult, reviewItem, UNIT_CHECK, type MockQuestion, type MockResult } from '../engine/mock';
 import { SECTIONS } from '../engine/record';
 import { orderFor } from '../engine/launch';
 import { Options, Speech, useKeys } from './Beats';
@@ -29,7 +29,7 @@ const mins = (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
  * The practice check, exam shaped: mixed sections in the guide's proportions, no system diagram, no answers until
  * the end, free to go back and change. The clock shows pace and never stops anyone. It never moves the recall schedule.
  */
-export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
+export function MockScreen({ s, course, unit, drill, onFinish, onLeave, onDirty, onSection }: {
   s: GameState;
   course: Course;
   /** A section check: 5 questions from this unit only. Missing for the full practice check. */
@@ -38,15 +38,21 @@ export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
   onLeave: () => void;
   /** Says whether leaving now would lose answers. */
   onDirty?: (d: 'mock' | null) => void;
+  /** "Practise this decision": this done level's exam cases, two at a time, not saved as a check. */
+  drill?: string;
+  /** Open this unit's section check, offered when a drill has too few cases. */
+  onSection?: () => void;
 }) {
   const { announce } = useMotion();
   // A check in progress survives a reload of the tab: its cases, picks and clock sit in session storage.
-  const [kept] = useState(() => restore(course, unit));
-  const draw = (seed: number) => (unit ? mockPaper(s, course, seed, UNIT_CHECK, unit) : mockPaper(s, course, seed));
+  const [kept] = useState(() => (drill ? null : restore(course, unit)));
+  const cases = useMemo(() => (drill ? drillCases(course, drill) : []), [course, drill]);
+  const [round, setRound] = useState(0);
+  const draw = (seed: number) => (drill ? drillPaper(cases, seed) : unit ? mockPaper(s, course, seed, UNIT_CHECK, unit) : mockPaper(s, course, seed));
   const [nudge, setNudge] = useState(false);
-  const [paper, setPaper] = useState<MockQuestion[]>(() => kept?.paper ?? draw(Date.now()));
+  const [paper, setPaper] = useState<MockQuestion[]>(() => kept?.paper ?? draw(drill ? 0 : Date.now()));
   // The full length paper: as many as the learned ideas can fill, up to the exam's size. None on a section check.
-  const [full] = useState<MockQuestion[]>(() => (unit ? [] : mockPaper(s, course, Date.now() + 1, MOCK_FULL)));
+  const [full] = useState<MockQuestion[]>(() => (unit || drill ? [] : mockPaper(s, course, Date.now() + 1, MOCK_FULL)));
   const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>(kept ? 'asking' : 'intro');
   const finishRef = useRef<HTMLButtonElement>(null);
   // With blanks left, the first Finish asks first and offers the first blank; a second press finishes.
@@ -62,7 +68,7 @@ export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
   const [now, setNow] = useState(() => (kept ? Date.now() : 0));
   const [result, setResult] = useState<MockResult | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
-  const last = [...(s.mocks ?? [])].reverse().find(m => m.unit === unit);
+  const last = drill ? undefined : [...(s.mocks ?? [])].reverse().find(m => m.unit === unit);
   const sectionName = unit ? SECTIONS[unit]?.name : undefined;
   // Every question, in order, with the pick, the answer and the trap: kept as it was answered.
   const [reviewed, setReviewed] = useState<{ m: MockQuestion; pick: string | null }[]>([]);
@@ -90,6 +96,7 @@ export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
   // The saved run goes only when the check is really left (the screen unmounts), never while the leave dialog is open.
   useEffect(() => () => { try { sessionStorage.removeItem(RUN_KEY); } catch { /* nothing kept */ } }, []);
   useEffect(() => {
+    if (drill) return;
     try {
       if (phase === 'asking') sessionStorage.setItem(RUN_KEY, JSON.stringify({ ids: paper.map(m => m.variant.id), picks, i, t0, unit: unit ?? null }));
       else sessionStorage.removeItem(RUN_KEY);
@@ -120,16 +127,35 @@ export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
     setReviewed(paper.map((m, k) => ({ m, pick: picks[k] ?? null })));
     setPhase('done');
     announce(`${r.right} of ${r.total} right. Practice in a game, not an exam score.`);
-    onFinish(r);
+    // A drill is a replay of one idea the player chose: it is not a check, so it never feeds the record or readiness.
+    if (!drill) onFinish(r);
   };
 
   const pace = paper.length * MOCK_PACE_MIN;
-  const kicker = <div className="small" style={{ fontWeight: 650 }}>{unit ? `Section check · ${sectionName}` : `Practice check · ${course.title}`}</div>;
+const drillLevel = drill ? cases[0]?.level ?? course.units.flatMap(u => u.levels).find(l => l.id === drill) : undefined;
+  const drillUnit = drill ? course.units.find(u => u.levels.some(l => l.id === drill)) : undefined;
+  const kicker = <div className="small" style={{ fontWeight: 650 }}>{drill ? `Practise this decision · ${drillLevel?.title ?? ''}` : unit ? `Section check · ${sectionName}` : `Practice check · ${course.title}`}</div>;
   const closeBtn = (
     <button type="button" className="iconbtn" aria-label={unit ? 'Leave the section check' : 'Leave the practice check'} onClick={onLeave}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   );
+
+  if (drill && !paper.length) {
+    return (
+      <div className="wrap stack" style={{ gap: 20 }}>
+        <div className="row" style={{ gap: 8, flexWrap: 'nowrap', alignItems: 'flex-start' }}>{closeBtn}<div>{kicker}<h1 className="h2" ref={h1} tabIndex={-1}>Too few cases to replay</h1></div></div>
+        <div className="card stack" style={{ maxWidth: 680 }}>
+          <p className="lead" style={{ margin: 0 }}>This idea has {cases.length === 0 ? 'no exam style case' : '1 exam style case'} yet. A replay needs {DRILL_SIZE}, so it would only repeat itself.</p>
+          {drillUnit && SECTIONS[drillUnit.id] && <p style={{ margin: 0 }}>The section check on {SECTIONS[drillUnit.id].name} asks {UNIT_CHECK} exam style cases from this unit, this idea among them.</p>}
+          <div className="row">
+            {onSection && <button type="button" className="btn btn-primary" onClick={onSection}>Take the section check</button>}
+            <button type="button" className={onSection ? 'btn btn-quiet' : 'btn btn-primary'} onClick={onLeave}>Back to the level</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!paper.length || (phase === 'asking' && !q)) {
     return (
@@ -145,10 +171,12 @@ export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
       <div className="wrap stack" style={{ gap: 20 }}>
         <div className="row" style={{ gap: 8, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
           {closeBtn}
-          <div>{kicker}<h1 className="h2" ref={h1} tabIndex={-1}>{unit ? `${paper.length} questions on ${sectionName}` : 'A check shaped like the exam'}</h1></div>
+          <div>{kicker}<h1 className="h2" ref={h1} tabIndex={-1}>{drill ? `${paper.length} exam style cases, no story` : unit ? `${paper.length} questions on ${sectionName}` : 'A check shaped like the exam'}</h1></div>
         </div>
         <div className="card stack" style={{ maxWidth: 680 }}>
-          <p className="lead">{unit
+          <p className="lead">{drill
+            ? `The decision from ${drillLevel?.title ?? 'this level'}, asked as the exam asks it: ${paper.length} of its ${cases.length} exam style cases, with new numbers and no story. Nothing here is saved to your record.`
+            : unit
             ? `${paper.length} exam style questions on this unit's exam section only. It is optional: the next unit is open either way.`
             : `${paper.length} questions from the ideas you have learned. They mix the sections you have reached, weighted as the exam weights them.`}</p>
           <ul className="stack small" style={{ margin: 0, paddingLeft: 20, gap: 6 }}>
@@ -183,7 +211,7 @@ export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
           <p className="lead" style={{ margin: 0 }}>{mins(result.minutes)}, against the exam's pace of {pace} minutes. {result.minutes <= pace ? 'Inside the pace.' : 'Over the pace. On the exam, move on from a question you are stuck on and come back to it.'}</p>
           <h2 className="h2" style={{ fontSize: 18 }}>By exam section</h2>
           <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 10 }}>
-            {course.units.filter(u => SECTIONS[u.id] && (!unit || u.id === unit)).map(u => {
+            {course.units.filter(u => SECTIONS[u.id] && (!unit || u.id === unit) && (!drillUnit || u.id === drillUnit.id)).map(u => {
               const r = result.bySection[u.id];
               return (
                 <li key={u.id} className="mock-section">
@@ -232,8 +260,10 @@ export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
           </section>
         )}
         <div className="row">
-          <button type="button" className="btn btn-primary" onClick={onLeave}>{unit ? 'Back to the path' : 'Back to your record'}</button>
-          <button type="button" className="btn btn-quiet" onClick={() => start(draw(Date.now()))}>Take another check</button>
+          <button type="button" className="btn btn-primary" onClick={onLeave}>{unit || drill ? 'Back to the path' : 'Back to your record'}</button>
+          {drill
+            ? <button type="button" className="btn btn-quiet" onClick={() => { const r = round + 1; setRound(r); start(draw(r)); }}>{cases.length > DRILL_SIZE ? `Next ${DRILL_SIZE} cases` : 'Ask them again'}</button>
+            : <button type="button" className="btn btn-quiet" onClick={() => start(draw(Date.now()))}>Take another check</button>}
         </div>
       </div>
     );

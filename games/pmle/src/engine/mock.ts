@@ -194,3 +194,22 @@ export const mockIdeas = (s: GameState, course: Course) =>
 
 /** Whether a check can be offered yet. */
 export const mockOpen = (s: GameState, course: Course) => mockIdeas(s, course) >= MOCK_MIN_IDEAS;
+
+/** "Practise this decision": a done level's idea, asked again as exam length cases, two at a time, with no story. */
+export const DRILL_SIZE = 2;
+
+/** One level's exam length cases, in the order the idea holds them. Empty for an unknown level. */
+export function drillCases(course: Course, levelId: string): MockQuestion[] {
+  for (const u of course.units) {
+    const l = u.levels.find(x => x.id === levelId);
+    if (l) return l.idea.incidents.filter(v => v.exam).map(v => ({ unitId: u.id, level: l, variant: v }));
+  }
+  return [];
+}
+
+/** Round r of a drill: the next two cases, wrapping round, so a new round starts where the last one stopped. Empty when the idea has too few. */
+export function drillPaper(cases: MockQuestion[], round: number): MockQuestion[] {
+  if (cases.length < DRILL_SIZE) return [];
+  const at = (round * DRILL_SIZE) % cases.length;
+  return Array.from({ length: DRILL_SIZE }, (_, k) => cases[(at + k) % cases.length]);
+}

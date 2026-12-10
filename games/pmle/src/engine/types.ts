@@ -438,6 +438,18 @@ export interface ChangeOrder {
   judge(p: Picks, base: Verdict): Verdict;
 }
 
+/**
+ * A mid-month event after a launch: something in the world breaks part of the player's own build.
+ * The same brief is re-judged, as a change order is. The player may swap one part, for a one-off fee, or take the loss.
+ */
+export interface LaunchEvent extends ChangeOrder {
+  /** When it happens, in a few words: "Week 2, Tuesday". */
+  when: string;
+  /** The one-off cost of swapping a part mid-month, in dollars, and what it pays for. */
+  fee: number;
+  feeWhy: string;
+}
+
 export interface Unit {
   id: string;
   number: number;
@@ -450,6 +462,8 @@ export interface Unit {
   levels: Level[];
   launch: LaunchSpec;
   changes?: ChangeOrder[];
+  /** The mid-month event after the launch, from Unit 2 on. */
+  event?: LaunchEvent;
   launchLine: string;
   launchBy?: Owner;
   clock?: string;
