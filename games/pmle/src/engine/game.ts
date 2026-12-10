@@ -22,7 +22,23 @@ export interface LaunchRecord {
   cleared: boolean;
   /** Some launch hit par: every check at the lowest passing bill. */
   par: boolean;
+  /**
+   * Par's bill when the record was won, or at the latest launch while it is not won yet. Stored, so a later rebalance
+   * of the launch never takes back a par the player already earned. Null when no design passes every check.
+   */
+  parBill: number | null;
+  /** The first launch was the par design, as judged when it was played. The share grid reads this, never a rescore. */
+  firstPar: boolean;
+  /** One mark per check of the first launch, in check order, as judged when it was played. */
+  firstMarks: LaunchMark[];
+  /** Set when the record was carried over from a change order that was replaced: the old order's key. */
+  from?: string;
 }
+
+export interface LaunchMark { owner: Owner; ok: boolean }
+
+/** A launch record in the shape a version 1 save held it, before the stored par fields. */
+export type LaunchRecordV1 = Omit<LaunchRecord, 'parBill' | 'firstPar' | 'firstMarks' | 'from'>;
 
 export interface GameEvent {
   t: string;
@@ -67,7 +83,8 @@ export interface LevelProgress {
 }
 
 export interface GameState {
-  version: 1;
+  /** The save's shape. A shape change bumps it and adds a step to migrate in compat.ts: see docs/save-compat.md. */
+  version: 2;
   seat: Seat | null;
   /** The first incident is done (it needs no sign up and no seat). */
   onboarded: boolean;
@@ -93,11 +110,16 @@ export interface GameState {
   mockPitched?: boolean;
   /** The level being played, at its last step. Missing on saves from before, and once the level is finished. */
   inLevel?: LevelProgress | null;
+  /**
+   * Records kept verbatim for launches that no longer have a screen (change orders replaced under a new id), so nothing
+   * a player earned is ever deleted. Missing until a save has one.
+   */
+  archived?: { launches: Record<string, LaunchRecordV1> };
 }
 
 export function fresh(): GameState {
   return {
-    version: 1,
+    version: 2,
     seat: null,
     onboarded: false,
     levelsDone: [],
@@ -114,7 +136,7 @@ export function fresh(): GameState {
   };
 }
 
-export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0, total: 0, cleared: false, par: false });
+export const noLaunch = (): LaunchRecord => ({ first: null, firstPassed: 0, firstBill: null, last: null, best: null, bestPassed: 0, tries: 0, total: 0, cleared: false, par: false, parBill: null, firstPar: false, firstMarks: [] });
 
 /** This unit's launch record, empty when never launched. */
 export function rec(s: GameState, unitId: string): LaunchRecord {
@@ -290,6 +312,11 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
         total: result.total,
         cleared: L.cleared || result.passed === result.total,
         par: L.par || result.par,
+        // Par as it stood when this was played: kept once won, so a rebalance cannot take the win back.
+        parBill: L.par ? L.parBill : Number.isFinite(sp.par) ? sp.par : null,
+        firstPar: firstTime ? result.par : L.firstPar,
+        firstMarks: firstTime ? result.checks.map(c => ({ owner: c.owner, ok: c.ok })) : L.firstMarks,
+        ...(L.from ? { from: L.from } : {}),
       } },
       ...played(s, now),
       events: log(s, now, 'launch', { unit: unit.id, change: change?.id ?? null, picks, passed: result.passed, bill: result.v.bill, first: firstTime }),
