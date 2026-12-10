@@ -134,9 +134,9 @@ export const checks: Record<string, Check> = {
   'serve-1': {
     ask: 'A card swipe at checkout needs a fraud score within 100 ms. How do you serve the model?',
     options: [
-      ok('Deploy it to an online endpoint'),
-      { text: 'Score every card in a nightly batch job', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
-      { text: 'Run ML.PREDICT in BigQuery on each swipe', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
+      ok('Deploy it to an online endpoint that checkout calls per swipe'),
+      { text: 'Score every card in a nightly batch job and store the scores', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
+      { text: 'Run ML.PREDICT in BigQuery on each swipe, where the model already sits', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
     ],
   },
   'serve-3': {
@@ -156,12 +156,12 @@ export const checks: Record<string, Check> = {
     ],
   },
   'serve-6': {
-    ask: 'At the payday peak an endpoint gets 900 requests a second. Each one is fast on its own, but they queue. What do you change?',
+    ask: 'At the payday peak an endpoint gets 900 requests a second. The typical answer stays quick, but the slowest ones take over 800 ms. What do you change?',
     options: [
-      ok('Autoscale replicas, from a minimum of 3 up to 20'),
-      { text: 'One much bigger machine, kept as a single replica', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
-      { text: 'Add a GPU to each replica', why: 'A tree model barely speeds up on a GPU, and each request is already fast. The queue is the problem.' },
-      { text: 'Put the endpoint behind Private Service Connect', why: 'That keeps traffic off the internet. It adds no throughput.' },
+      ok('Autoscale between 3 and 20 replicas on CPU load'),
+      { text: 'One much larger machine type, kept as a single replica', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
+      { text: 'Add a GPU to each replica to speed up every answer', why: 'A tree model barely speeds up on a GPU, and each request is already fast. The queue is the problem.' },
+      { text: 'Move the endpoint behind Private Service Connect', why: 'That keeps traffic off the internet. It adds no throughput.' },
     ],
   },
   'serve-7': {
