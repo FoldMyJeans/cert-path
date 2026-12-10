@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "seat": "engineer",
+ "onboarded": true,
+ "levelsDone": [],
+ "memories": [],
+ "launches": {},
+ "days": [
+  "2026-11-02"
+ ],
+ "freezes": 1,
+ "examDay": null,
+ "examOutcome": null,
+ "motion": "system",
+ "sound": false,
+ "minutes": {},
+ "events": [
+  {
+   "t": "2026-11-02T14:00:00.000Z",
+   "kind": "seat",
+   "data": {
+    "seat": "engineer"
+   }
+  },
+  {
+   "t": "2026-11-02T14:01:00.000Z",
+   "kind": "onboard.done",
+   "data": {
+    "skipped": false
+   }
+  }
+ ]
+}

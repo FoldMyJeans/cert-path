@@ -259,12 +259,15 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               {unit.changes.map(c => {
                 const cr = rec(s, launchKey(unit.id, c));
                 const status = cr.par ? 'Par' : cr.last ? `${cr.bestPassed} of ${cr.total} checks` : 'Not tried';
+                // Tries carried over from the earlier version of this order, before it was rewritten.
+                const earlier = cr.from ? ' Your tries came from an earlier version of this order.' : '';
                 return (
                   <button key={c.id} type="button" className="check changeorder" onClick={() => onOpen(`change-${unit.id}-${c.id}`)}
-                    aria-label={`Change order from ${cast[c.by].name}: ${c.text} Status: ${status}.`}>
+                    title={earlier.trim() || undefined}
+                    aria-label={`Change order from ${cast[c.by].name}: ${c.text} Status: ${status}.${earlier}`}>
                     <Avatar who={c.by} size={32} />
                     <span style={{ flex: 1, textAlign: 'left' }}>{c.text}</span>
-                    <span className="chip" data-good={cr.par || undefined}>{status}</span>
+                    <span className="chip" data-good={cr.par || undefined}>{status}{cr.from ? ' · earlier version' : ''}</span>
                   </button>
                 );
               })}
