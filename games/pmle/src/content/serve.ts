@@ -348,7 +348,7 @@ const registry: Idea = {
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
-    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives (genuine swipes it flags as fraud) have doubled. v2 is still in Model Registry. Tycho\'s deploy step always deploys the version carrying the alias champion, the version in production.',
+    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry. Tycho\'s deploy step always deploys the version carrying the alias champion, the version in production.',
     ask: 'How do you put v2 back?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
@@ -374,7 +374,7 @@ const registry: Idea = {
     ] },
     correct: 'alias',
     runnerUp: 'version',
-    why: 'An alias sits on 1 version at a time and can be moved, so a rollback moves a pointer instead of rebuilding a model. Uploading the file again also works, slower, and leaves one model under 2 numbers with no evaluation.',
+    why: 'An alias sits on 1 version at a time and can be moved, so a rollback, which puts the older version back, moves a pointer instead of rebuilding a model. Uploading the file again also works, slower, and leaves one model under 2 numbers with no evaluation.',
   },
   incidents: [
     { id: 'reg-retrain', from: 'quality', report: 'I retrained fraud on April swipes. Same features, same label, AUC 0.92 on May. Where does it go, and does it go live today?', plain: 'Mirae retrained the fraud model on April swipes, with the same features and the same label, the thing it predicts, and it scored an AUC of 0.92 on May. AUC is a score from 0 to 1 for how well a model ranks fraud above genuine swipes, and Mirae asks where the new model is filed and whether it goes live today.',
@@ -1353,7 +1353,7 @@ const levels: Level[] = [
     reflect: 'Why was the prebuilt XGBoost container enough for model.bst, and what would have called for a custom one? One line, in your own words.',
     proof: 'The prebuilt container passed its health check with 200 OK and took 100% of traffic, with 0 lines of server code.',
     after: { by: 'speed', text: 'The fraud model is live on Tuesday, in Google\'s container. No server code for us to look after.' } },
-  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 scored 0.93 on the test set. False positives doubled overnight. Which version is answering right now?', hookBy: 'quality', brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 scored best on the test set. Overnight it started flagging twice as many genuine swipes as fraud, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False positives doubled overnight', idea: registry, peak: peaks['serve-3'],
+  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 scored 0.93 on the test set. False positives doubled overnight. Which version is answering right now?', hookBy: 'quality', brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 scored best on the test set. Overnight its false positives, the genuine swipes flagged as fraud, doubled, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False positives doubled overnight', idea: registry, peak: peaks['serve-3'],
     reflect: 'Why did moving the champion alias back to v2 undo the damage faster than uploading v2 again? One line, in your own words.',
     proof: 'After the alias moved, false positives were back to 480 per 100,000 swipes in 6 minutes.',
     after: { by: 'quality', text: '6 versions, each with its evaluation and an alias. v3 scored 0.93 and failed live. I would like to know why before v4.' } },

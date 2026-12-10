@@ -359,7 +359,7 @@ const prepTool: Idea = {
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38', 'B44'],
   part: 'Parcel features built in BigQuery SQL, every night',
   attempt: {
-    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million. A kernel runs a notebook.',
+    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million.',
     ask: 'Where do the features get computed?',
     nudge: 'Compare the size of the scan log with the memory of the notebook, and notice where the log already lives.',
     before: only([
@@ -367,7 +367,7 @@ const prepTool: Idea = {
       tiles(tile('Scan log', '6 TB'), tile('Notebook memory', '52 GB', 'bad'), tile('Features needed', 'every night'))]),
     options: [
       { id: 'dataflow', label: 'A Dataflow job that reads the log and writes a features table',
-        consequence: 'It works, after a week of writing an Apache Beam pipeline for what is a GROUP BY. Its workers read the table out of BigQuery and write it back in.',
+        consequence: 'It works, after a week of writing Apache Beam code for what is a GROUP BY. Its workers read the table out of BigQuery and write it back in.',
         sim: only([tiles(tile('Days to build', '6', 'warn'), tile('Code to maintain', '420 lines', 'warn'), tile('Nightly bill', '$31', 'warn'))]) },
       { id: 'bq-sql', label: 'SQL in BigQuery: group scans by parcel into a nightly features table',
         consequence: 'The 6 TB is read where it sits in 4 minutes. The notebook then reads a 2 million row features table: 300 MB, which fits.',
@@ -699,7 +699,7 @@ const notebook: Idea = {
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
   attempt: {
-    setup: '5 people share one notebook machine, one login, a public IP. It ran all weekend: $310. Notebooks go by email, so 2 copies disagree. Nobody knows who exported the table. A GPU is a fast training chip.',
+    setup: '5 people share one notebook machine, one login, a public IP. It ran all weekend: $310. Notebooks go by email, so 2 copies disagree. Nobody knows who exported the table.',
     ask: 'Where does the team work from Monday?',
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([
@@ -707,7 +707,7 @@ const notebook: Idea = {
       text('who ran it?', [{ k: 'Fri 17:42', v: 'export freight.parcels to a file' }, { k: 'user', v: 'jupyter (shared)', tone: 'bad' }], 'This log entry shows that a copy of the parcels table was saved as a plain text file on Friday at 17:42. The user is "jupyter (shared)", the one login all 5 people use, so the log cannot say which of them did it.')]),
     options: [
       { id: 'workbench', label: 'One Workbench instance each on Agent Platform: no public IP, idle shutdown after 60 minutes',
-        consequence: 'Safe and cheap: weekend bill $0. But 5 machines to keep in step, and the notebooks still travel by email.',
+        consequence: 'Safe and cheap: weekend bill $0. But 5 machines to keep in step (each can add a GPU, a chip for fast training), and the notebooks still travel by email.',
         sim: only([tiles(tile('Weekend bill', '$0', 'good'), tile('Machines to keep in step', '5', 'warn'), tile('Notebook copies', 'by email', 'bad'))]) },
       { id: 'cmek', label: 'Keep the shared machine and encrypt its disk with Freight\'s own keys (CMEK)',
         consequence: 'The disk is encrypted. The machine is still public, still one login, still billing all weekend.',
@@ -1209,7 +1209,7 @@ const levels: Level[] = [
     after: { by: 'quality', text: 'The late model reads only what dispatch knows at 8 am. Test set 81, live 79. I would still like a test on weeks it never saw.' } },
   { id: 'data-2', title: 'Next month is not a random month', hook: 'Asked: warn dispatch about late parcels next month. The notebook was tested on days picked at random from January to October.', hookBy: 'job', brief: 'Last time you took the column that gave the answer away out of the late parcel model, and its test and live scores finally agreed: 81 and 79. Today Mirae, the research scientist, asks whether a test picked at random from January to October is fair to next month\'s parcels.', symptom: 'Test set 84, live 71', idea: timeSplit, peak: peaks['data-2'], skip: ['incident'], reflect: 'Why was a split by date the honest test here? One line, in your own words.', proof: 'Tested once on October, it caught 79 in 100 late parcels. In live November, on parcels it never saw, it caught 78.',
     after: { by: 'quality', text: 'October said 79 and November said 78. I would like December before I sign, and I will sign.' } },
-  { id: 'data-3', title: '6 terabytes', hook: 'MemoryError at row 41,000,000 of 9,800,000,000. Kernel restarted. Source: freight.scan_log, 6 TB.', hookBy: 'ops', brief: 'Last time the late parcel test came out honest: 79 on October, and 78 live in November. Today the model needs fresh inputs every night from Tycho Freight\'s 6 TB scan log, the record of every parcel scan, which crashes the analysts\' notebook, and you decide where those inputs get built.', hookPlain: 'The analysts\' notebook tried to load Freight\'s scan log, the record of every parcel scan, and stopped after 41 million of its 9.8 billion rows. MemoryError means the machine ran out of working memory, and "kernel restarted" means the program that runs the notebook shut down and started over. Without that log the model has no fresh inputs for tomorrow\'s warnings, and freight.scan_log is the name of the table, 6 TB in size. The notebook holds tables in memory with pandas, a Python tool that is quick on a sample but stuck when the data outgrows the machine.', symptom: 'A notebook that dies at row 41 million', idea: prepTool, peak: peaks['data-3'], reflect: 'Why was SQL in BigQuery the right place to build these features? One line, in your own words.', proof: 'The nightly SQL read 6.1 TB of scans in 4 minutes and wrote 2,000,000 rows, and the notebook that died at row 41 million now reads 300 MB without restarting.',
+  { id: 'data-3', title: '6 terabytes', hook: 'MemoryError at row 41,000,000 of 9,800,000,000. Kernel restarted. Source: freight.scan_log, 6 TB.', hookBy: 'ops', brief: 'Last time the late parcel test came out honest: 79 on October, and 78 live in November. Today the model needs fresh inputs every night from Tycho Freight\'s 6 TB scan log, the record of every parcel scan, which crashes the analysts\' notebook, and you decide where those inputs get built.', hookPlain: 'The analysts\' notebook tried to load Freight\'s scan log, the record of every parcel scan, and stopped after 41 million of its 9.8 billion rows. MemoryError means the machine ran out of working memory, and a kernel is the program that runs the notebook, so "kernel restarted" means it shut down and started over. Without that log the model has no fresh inputs for tomorrow\'s warnings, and freight.scan_log is the name of the table, 6 TB in size. The notebook holds tables in memory with pandas, a Python tool that is quick on a sample but stuck when the data outgrows the machine.', symptom: 'A notebook that dies at row 41 million', idea: prepTool, peak: peaks['data-3'], reflect: 'Why was SQL in BigQuery the right place to build these features? One line, in your own words.', proof: 'The nightly SQL read 6.1 TB of scans in 4 minutes and wrote 2,000,000 rows, and the notebook that died at row 41 million now reads 300 MB without restarting.',
     after: { by: 'speed', text: 'Features are ready at 2:04 every night. I told dispatch the 8 am warnings start Monday.' } },
   { id: 'data-4', title: 'Names in the table', hook: 'The training table has every driver\'s name and phone. Who will open it, and does the model need to know who drove?', hookBy: 'risk', brief: 'Last time the nightly features were set to be ready by 2:04 each morning, so the 8 am warnings start Monday. Today Yara, the model risk lead, looks at the people inside the training table: Tycho Freight\'s drivers are in it, and people from inside and outside Tycho are about to work in it.', symptom: 'Driver names in the training data', idea: pii, peak: peaks['data-4'], reflect: 'Why did removing names and tokenizing driver id fit better than hiding the columns from some readers? One line, in your own words.', proof: 'With names and phones gone and driver id tokenized, the model still caught 81 in 100 late parcels on the test set, and 80 live.',
     after: { by: 'risk', text: 'The training table holds tokens, not drivers. Who can find a driver from it now? Nobody, not even us.' } },

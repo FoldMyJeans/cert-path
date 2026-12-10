@@ -45,7 +45,7 @@ export const looksData: Record<string, Look[]> = {
       like: 'a safe deposit box where you hold the only key.' },
   ],
   'data-5': [
-    { name: 'Workbench instance', icon: 'server', gives: { icon: 'gears', text: 'Your own machine settings: image, GPUs, network' }, gets: { icon: 'doc', text: 'A notebook machine you control, and look after' },
+    { name: 'Workbench instance', icon: 'server', gives: { icon: 'gears', text: 'Your own machine settings: image, GPUs, network' }, gets: { icon: 'doc', text: 'A notebook machine you control and look after, with a GPU, a chip for fast training, if you ask' },
       like: 'your own car. Drive it anywhere, and you fuel it and service it.' },
     { name: 'Colab Enterprise', icon: 'people', gives: { icon: 'doc', text: 'Notebooks shared through IAM, and a runtime template: one saved machine setup' }, gets: { icon: 'clock', text: 'Machines Google starts and stops, each run in the name of who ran it' },
       like: 'a car share: pick one up when needed, and someone else does the servicing.' },

@@ -34,7 +34,7 @@ const ORDER_COLS = ['order ID', 'price', 'size', 'category', 'past returns', 're
 
 const modelType: Idea = {
   id: 'model-type',
-  idea: 'The kind of answer you want picks the model. A yes or no for each order (will it be returned?) is classification. A number (how much will it cost?) is regression, or forecasting when it is a number over time (sales each week); with no answer column at all, just finding orders that look alike, it is clustering.',
+  idea: 'The kind of answer you want picks the model. A yes or no for each order (will it be returned?) is classification. Regression means predicting a number (how much will it cost?), or forecasting when it is a number over time (sales each week); with no answer column at all, just finding orders that look alike, it is clustering.',
   nearMiss: 'The kind of answer you want picks the model. A yes or no for each order (will it be returned?) is regression. A number (how much will it cost?) is classification, or forecasting when it is a number over time (sales each week); with no answer column at all, just finding orders that look alike, it is clustering.',
   nearMissWhy: 'Classification picks between answers like yes or no; regression predicts a number. This version swaps the 2.',
   runnerUp: 'Forecast the daily return count with ARIMA_PLUS',
@@ -402,7 +402,7 @@ const transform: Idea = {
     story: { title: 'Training orders with the 2 built features, a few rows', label: 'returned?',
       columns: ['order', 'price', 'past returns', 'price_band', 'returns_scaled', 'returned?'],
       rows: [['88412', '$34', 2, '$20 to $50', 0.8, 'yes'], ['88437', '$12', 0, 'under $20', -1.2, 'no'], ['88450', '$68', 1, 'over $50', -0.2, 'yes'], ['88471', '$45', 3, '$20 to $50', 1.8, 'no']] },
-    setup: 'The research scientist (Mirae) trained the model in BigQuery ML, which builds models with SQL. CREATE MODEL is the statement that trains one. Her query cut price into 3 bands and scaled past returns so 0 means average; the first table shows both. Today a scheduled query sends raw orders to ML.PREDICT, and nothing makes the bands or the scaling.',
+    setup: 'The research scientist (Mirae) trained the model in BigQuery ML, which builds models with SQL. CREATE MODEL is the statement that trains one. Her query cut price into 3 bands and scaled past returns so 0 means average; the table shows both. Today scheduled scoring sends raw orders to ML.PREDICT, with no bands or scaling.',
     ask: 'How do today\'s orders get the same features?',
     nudge: 'Look at the second table: what the 6:00 row has in the price_band and returns_scaled columns.',
     before: only([
@@ -587,7 +587,7 @@ const automlOrApi: Idea = {
   facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37', 'A45', 'A46', 'A47', 'A48', 'A53', 'A54'],
   part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
   attempt: {
-    setup: 'Staff sort 8,000 return photos a week by hand into Market\'s 4 reasons, such as torn seam. Each reason has 3,000 or more sorted photos. Nobody at Market writes model code. An API is a service your code calls for an answer.',
+    setup: 'Staff sort 8,000 return photos a week by hand into Market\'s 4 reasons, such as torn seam. Each reason has 3,000 or more sorted photos. Nobody at Market writes model code.',
     ask: 'What sorts the photos?',
     nudge: 'Look at whether the reasons are general ones or Market\'s own, and at what Market already has for each.',
     before: only([table('return photos, sorted by staff', ['photo', 'item', 'reason'], [['r-1101.jpg', 'shirt', 'torn seam'], ['r-1102.jpg', 'jeans', 'fine to resell'], ['r-2290.jpg', 'dress', '?']], { label: 2, plain: 'Each row is one returned item: the name of its photo file, what the item is, and the reason staff gave after looking at the photo. Photo r-2290 has a question mark because nobody has sorted it yet.' })], '8,000 a week, by hand.'),
@@ -1365,7 +1365,7 @@ const levels: Level[] = [
     reflect: 'Why did moving the bands and scaling into the TRANSFORM clause fix the 6 am failure? One line, in your own words.',
     proof: 'At 6 am, 3,412 raw orders went into ML.PREDICT and all 3,412 were scored, with the price bands cut at training\'s own points.',
     after: { by: 'ops', text: 'ml.predict market.returns_v2 06:00: 3,412 rows in, 3,412 scored. Bands from TRANSFORM.' } },
-  { id: 'lowcode-4', title: 'Torn seam or wrong size', hook: 'Asked: sort the photos of returned items, so refunds go out in a day, not a week.', hookBy: 'job', brief: 'Last time you fixed the 6 am scoring, so the returns model scores every order each morning. Today Tycho Market has a new problem: staff sort 8,000 return photos a week by hand into Market\'s own reasons, such as a torn seam, and you pick what sorts them so refunds go out in a day.', symptom: '8,000 return photos a week, sorted by hand', idea: automlOrApi, peak: peaks['lowcode-4'], skip: ['incident'],
+  { id: 'lowcode-4', title: 'Torn seam or wrong size', hook: 'Asked: sort the photos of returned items, so refunds go out in a day, not a week.', hookBy: 'job', brief: 'Last time you fixed the 6 am scoring, so the returns model scores every order each morning. Today Tycho Market has a new problem: staff sort 8,000 return photos a week by hand into Market\'s own reasons, such as a torn seam, and you pick what sorts them so refunds go out in a day. An API is a service your code calls for an answer.', symptom: '8,000 return photos a week, sorted by hand', idea: automlOrApi, peak: peaks['lowcode-4'], skip: ['incident'],
     reflect: 'Why was AutoML the right tool for Market\'s photos, rather than a ready made vision API? One line, in your own words.',
     proof: 'On test set photos it never trained on, the model sorted 91 in 100 into the right reason, and staff only look at the ones it is unsure of.',
     after: { by: 'job', text: 'Asked: sort return photos. 8,000 a week now sort into Market\'s own 4 reasons; refunds go out the next day.' } },
