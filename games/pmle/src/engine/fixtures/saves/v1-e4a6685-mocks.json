@@ -1,0 +1,958 @@
+{
+ "version": 1,
+ "seat": "engineer",
+ "onboarded": true,
+ "levelsDone": [
+  "lowcode-1",
+  "lowcode-2",
+  "lowcode-3",
+  "lowcode-4",
+  "lowcode-5",
+  "lowcode-6",
+  "data-1",
+  "data-2",
+  "data-3",
+  "data-4",
+  "data-5",
+  "data-6",
+  "train-1",
+  "train-2",
+  "train-3",
+  "train-4",
+  "train-5",
+  "train-6",
+  "train-7",
+  "train-8"
+ ],
+ "memories": [
+  {
+   "ideaId": "model-type",
+   "card": {
+    "due": "2026-11-04T15:09:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-03T15:09:00.000Z"
+   },
+   "shown": "2026-11-03T15:09:00.000Z",
+   "seen": [
+    "model-type-coats",
+    "model-type-groups"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "threshold",
+   "card": {
+    "due": "2026-11-03T15:03:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T15:03:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "transform",
+   "card": {
+    "due": "2026-11-05T16:04:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T16:04:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "automl-or-api",
+   "card": {
+    "due": "2026-11-05T17:05:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T17:05:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "pick-gemini",
+   "card": {
+    "due": "2026-11-03T18:06:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T18:06:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "gemini-cost",
+   "card": {
+    "due": "2026-11-05T19:07:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T19:07:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "leakage",
+   "card": {
+    "due": "2026-11-06T15:19:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-05T15:19:00.000Z"
+   },
+   "shown": "2026-11-05T15:19:00.000Z",
+   "seen": [
+    "leakage-refund",
+    "leakage-patient"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "time-split",
+   "card": {
+    "due": "2026-11-05T15:13:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T15:13:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "prep-tool",
+   "card": {
+    "due": "2026-11-07T16:14:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T16:14:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "pii",
+   "card": {
+    "due": "2026-11-07T17:15:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T17:15:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "notebook",
+   "card": {
+    "due": "2026-11-05T18:16:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T18:16:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "experiments",
+   "card": {
+    "due": "2026-11-07T19:17:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T19:17:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "model-family",
+   "card": {
+    "due": "2026-11-08T15:31:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-07T15:31:00.000Z"
+   },
+   "shown": "2026-11-07T15:31:00.000Z",
+   "seen": [
+    "model-family-forecast",
+    "model-family-explain"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "overfit",
+   "card": {
+    "due": "2026-11-07T15:23:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T15:23:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "tuning",
+   "card": {
+    "due": "2026-11-09T16:24:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T16:24:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "train-fail",
+   "card": {
+    "due": "2026-11-09T17:25:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T17:25:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "custom-training",
+   "card": {
+    "due": "2026-11-07T18:26:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T18:26:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "accelerator",
+   "card": {
+    "due": "2026-11-09T19:27:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T19:27:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "distributed",
+   "card": {
+    "due": "2026-11-09T20:28:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T20:28:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "fine-tune",
+   "card": {
+    "due": "2026-11-07T21:29:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T21:29:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  }
+ ],
+ "launches": {
+  "lowcode": {
+   "first": {
+    "model": "linreg",
+    "feat": "query",
+    "cut": null,
+    "score": "nightly"
+   },
+   "firstPassed": 0,
+   "firstBill": 65,
+   "last": {
+    "model": "logreg",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "quarter"
+   },
+   "best": {
+    "model": "logreg",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "quarter"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true
+  },
+  "data": {
+   "first": {
+    "data": "all",
+    "split": "timeup",
+    "prep": "dataflow",
+    "pii": "hash"
+   },
+   "firstPassed": 2,
+   "firstBill": 1300,
+   "last": {
+    "data": "pickup",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "hash"
+   },
+   "best": {
+    "data": "pickup",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "hash"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true
+  },
+  "train": {
+   "first": {
+    "method": "trees",
+    "data": null,
+    "hardware": null,
+    "tuning": null,
+    "machines": null
+   },
+   "firstPassed": 2,
+   "firstBill": 120,
+   "last": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "tpu",
+    "tuning": "bayes",
+    "machines": "spotckpt"
+   },
+   "best": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "tpu",
+    "tuning": "bayes",
+    "machines": "spotckpt"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true
+  }
+ },
+ "days": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-07",
+  "2026-11-10",
+  "2026-11-11"
+ ],
+ "freezes": 1,
+ "examDay": null,
+ "examOutcome": null,
+ "motion": "system",
+ "sound": false,
+ "minutes": {
+  "2026-11-02": 57,
+  "2026-11-04": 57,
+  "2026-11-06": 84,
+  "2026-11-10": 24,
+  "2026-11-11": 9
+ },
+ "events": [
+  {
+   "t": "2026-11-02T14:00:00.000Z",
+   "kind": "seat",
+   "data": {
+    "seat": "engineer"
+   }
+  },
+  {
+   "t": "2026-11-02T14:01:00.000Z",
+   "kind": "onboard.done",
+   "data": {
+    "skipped": false
+   }
+  },
+  {
+   "t": "2026-11-02T14:02:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-02T15:03:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-02T16:04:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-02T17:05:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-02T18:06:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-02T19:07:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-03T14:08:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-type",
+    "variantId": "model-type-coats",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-03T15:09:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-type",
+    "variantId": "model-type-groups",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-03T16:10:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": null,
+    "picks": {
+     "model": "linreg",
+     "feat": "query",
+     "cut": null,
+     "score": "nightly"
+    },
+    "passed": 0,
+    "bill": 65,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-03T17:11:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": null,
+    "picks": {
+     "model": "logreg",
+     "feat": "transform",
+     "cut": "curve",
+     "score": "quarter"
+    },
+    "passed": 4,
+    "bill": 110,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-04T14:12:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-04T15:13:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-04T16:14:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-04T17:15:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-04T18:16:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-04T19:17:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-05T14:18:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "leakage",
+    "variantId": "leakage-refund",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-05T15:19:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "leakage",
+    "variantId": "leakage-patient",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-05T16:20:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": null,
+    "picks": {
+     "data": "all",
+     "split": "timeup",
+     "prep": "dataflow",
+     "pii": "hash"
+    },
+    "passed": 2,
+    "bill": 1300,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-05T17:21:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": null,
+    "picks": {
+     "data": "pickup",
+     "split": "timew",
+     "prep": "bq",
+     "pii": "hash"
+    },
+    "passed": 4,
+    "bill": 650,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-06T14:22:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-06T15:23:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-06T16:24:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-06T17:25:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-06T18:26:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-06T19:27:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-06T20:28:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-7",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 13
+   }
+  },
+  {
+   "t": "2026-11-06T21:29:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-8",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 14
+   }
+  },
+  {
+   "t": "2026-11-07T14:30:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-family",
+    "variantId": "model-family-forecast",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-07T15:31:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-family",
+    "variantId": "model-family-explain",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-07T16:32:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": null,
+    "picks": {
+     "method": "trees",
+     "data": null,
+     "hardware": null,
+     "tuning": null,
+     "machines": null
+    },
+    "passed": 2,
+    "bill": 120,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-07T17:33:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": null,
+    "picks": {
+     "method": "dnn",
+     "data": "shards",
+     "hardware": "tpu",
+     "tuning": "bayes",
+     "machines": "spotckpt"
+    },
+    "passed": 4,
+    "bill": 1080,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-10T14:34:00.000Z",
+   "kind": "mock.done",
+   "data": {
+    "right": 8,
+    "total": 15
+   }
+  },
+  {
+   "t": "2026-11-11T14:36:00.000Z",
+   "kind": "mock.done",
+   "data": {
+    "right": 5,
+    "total": 6
+   }
+  }
+ ],
+ "mocks": [
+  {
+   "at": "2026-11-10T14:35:00.000Z",
+   "right": 8,
+   "total": 15,
+   "minutes": 24,
+   "bySection": {
+    "data": [
+     3,
+     5
+    ],
+    "train": [
+     4,
+     6
+    ],
+    "lowcode": [
+     1,
+     4
+    ]
+   },
+   "ids": [
+    "prep-tool-exam-views",
+    "overfit-exam-baskets",
+    "transform-two",
+    "custom-training-exam-noshow",
+    "pii-exam-pool",
+    "tuning-exam-fraud",
+    "automl-exam-pallets",
+    "threshold-exam-ulcer",
+    "model-family-exam-hubs",
+    "leakage-exam-loans",
+    "time-split-exam-tactics",
+    "notebook-exam-pricing",
+    "train-fail-exam-nan",
+    "accelerator-exam-accounts",
+    "gemini-exam-branch"
+   ]
+  },
+  {
+   "at": "2026-11-11T14:37:00.000Z",
+   "right": 5,
+   "total": 6,
+   "minutes": 9,
+   "bySection": {
+    "lowcode": [
+     1,
+     2
+    ],
+    "train": [
+     2,
+     2
+    ],
+    "data": [
+     2,
+     2
+    ]
+   },
+   "ids": [
+    "cost-two",
+    "overfit-exam-refills",
+    "metric-exam-tolls",
+    "model-family-exam-refusals",
+    "leakage-exam-basket",
+    "time-split-exam-screening"
+   ]
+  }
+ ]
+}
