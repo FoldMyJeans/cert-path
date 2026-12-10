@@ -1017,7 +1017,7 @@ const experiments: Idea = {
     phrases: [
       { id: 'six', text: '6 runs a day (6 separate tries, each with its own settings)', owner: 'speed', either: true, why: 'Many quick tries a day point to logging each run as it happens, instead of building a pipeline for every idea. It can also be read as background, because how often she runs does not say where the runs should be kept.' },
       { id: 'compare', text: 'compare every run\'s settings and score (side by side in one table)', owner: 'quality', alt: 'job', why: 'Seeing runs side by side with their settings and scores is what Experiments is for.' },
-      { id: 'what', text: 'weeks of data and settings (for example 8 or 12 weeks of history, or 100 or 300 small models)', owner: null, why: 'What changes between runs does not pick the tracking tool.' },
+      { id: 'what', text: 'weeks of data and settings (for example 8 or 12 weeks of history, or 100 or 300 small models)', owner: 'quality', alt: 'job', either: true, why: 'The weeks and settings change on every run, and those are what each run must log next to its score. If nothing changed between runs, there would be nothing to compare. It can also be read as background, since any change could be logged the same way.' },
       { id: 'trees', text: 'many small models added together, each one fixing the mistakes of the one before', owner: null, why: 'Runs from any kind of model can be logged the same way, so the model type does not pick the tool.' },
       { id: 'size', text: '2 million rows', owner: null, why: 'Any number of rows can be logged the same way, so size does not pick where runs are tracked.' },
     ],

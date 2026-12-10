@@ -517,7 +517,7 @@ const bias: Idea = {
     scenario: 'Tycho Bank\'s card approval model scores [[overall]] overall. Customers over 70 are [[share]] of applicants, and among those who later repay they are refused [[twice]] as often as everyone else. The model answers in [[ms]].',
     phrases: [
       { id: 'twice', text: 'twice', owner: 'risk', why: 'One group\'s good customers are refused twice as often, so the check must be run separately for each age band, with a minimum score for each.' },
-      { id: 'overall', text: 'AUC 0.91 (a score where 1 means the model always ranks repayers above defaulters)', owner: null, why: 'One overall number can hide a group the model treats badly, so it cannot tell us how to check fairness.' },
+      { id: 'overall', text: 'AUC 0.91 (a score where 1 means the model always ranks repayers above defaulters)', owner: 'quality', either: true, why: 'A strong overall score is exactly what hides the group, so it is why you slice: it points to the check. It can also be read as background, since the overall number alone cannot show which group fails.' },
       { id: 'share', text: '6 in 100', owner: null, either: true, why: 'The size of the group does not change which check to run. It also decides it, because a group this small barely moves the overall score, which is why the unfairness hides there.' },
       { id: 'ms', text: '40 ms', owner: null, why: 'Speed is not the question.' },
     ],
@@ -527,7 +527,7 @@ const bias: Idea = {
     question: 'What are we deciding? How to check that the urgent message model works for every patient group before launch.',
     scenario: 'Tycho Care, the clinics, has a model that flags urgent patient messages. It catches [[avg]] of urgent messages overall. Messages in Spanish are [[small]] of the total, and the model misses urgent ones in Spanish [[gap]]. It runs on [[runs]].',
     phrases: [
-      { id: 'avg', text: '91%', owner: null, why: 'One overall number can hide a group the model treats badly, so it cannot show how to check fairness.' },
+      { id: 'avg', text: '91%', owner: 'quality', either: true, why: 'A good overall number is what hides the group, so it is why you slice. It can also be read as background, since the overall number alone cannot show which group fails.' },
       { id: 'small', text: '5 in 100', owner: null, either: true, why: 'Read as background, the size of the group does not change which check to run. Read as a pointer, a group this small barely moves the overall score, which is why the gap hides there, so it is fair to count it either way.' },
       { id: 'gap', text: '3 times as often', owner: 'risk', why: 'One group\'s urgent patients are missed 3 times as often, so recall must be measured for each language, with a floor for each.' },
       { id: 'runs', text: 'a CPU endpoint', owner: null, why: 'Where the model runs does not change who it fails.' },
