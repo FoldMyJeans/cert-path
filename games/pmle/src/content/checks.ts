@@ -212,36 +212,36 @@ export const checks: Record<string, Check> = {
   'monitor-2': {
     ask: 'A new clinic rule makes the same messages urgent. Input monitors stay green, and urgent recall falls. What do you do?',
     options: [
-      ok('Concept drift: retrain on data labeled under the new rule'),
-      { text: 'Data drift: watch the inputs more closely', why: 'Data drift is a change in the inputs, and the inputs did not change. Their meaning did.' },
-      { text: 'Tighten every drift alert from 0.3 to 0.1', why: 'The messages did not change, so no input monitor moves at any threshold.' },
-      { text: 'Wait a month to be sure it is not noise', why: 'The rule changed on a known date, so the cause is not in doubt.' },
+      ok('Retrain on data labeled under the new rule'),
+      { text: 'Watch the inputs more closely for data drift', why: 'Data drift is a change in the inputs, and the inputs did not change. Their meaning did.' },
+      { text: 'Tighten every drift alert from 0.3 down to 0.1', why: 'The messages did not change, so no input monitor moves at any threshold.' },
+      { text: 'Retrain on all 12 months of messages, for more data', why: 'Old labels outvote the few weeks under the new rule. The model needs data labeled under that rule.' },
     ],
   },
   'monitor-3': {
     ask: 'A triage model scores well overall. You suspect voicemail patients get worse answers. What do you do before launch?',
     options: [
-      ok('Slice recall by channel, with a floor for each slice'),
-      { text: 'Drop the channel column and retrain', why: 'That hides the groups from you, not from the model. Voicemail text still differs, and the overall score still hides the gap.' },
-      { text: 'Add channel to Model Monitoring\'s drift watch', why: 'A drift watch counts how many voicemails arrive, not how well they are answered.' },
-      { text: 'Trust the overall score, since it is high', why: 'A high overall score is exactly what hides a small group doing badly.' },
+      ok('Slice recall by channel and set a floor'),
+      { text: 'Drop the channel column from the features and retrain', why: 'That hides the groups from you, not from the model. Voicemail text still differs, and the overall score still hides the gap.' },
+      { text: 'Add channel to Model Monitoring\'s drift watch, with an alert', why: 'A drift watch counts how many voicemails arrive, not how well they are answered.' },
+      { text: 'Raise the overall recall bar from 0.85 to 0.90', why: 'A higher overall bar is still an average. A small group can sit far below it while the average passes.' },
     ],
   },
   'monitor-5': {
     ask: 'Attack messages trick a patient assistant into showing other patients\' refills. What stops the leak?',
     options: [
-      ok('Each tool reaches only the signed in patient\'s data'),
+      ok('Scope each tool to the signed in patient'),
       { text: 'Tools keep their service account, and Model Armor screens messages', why: 'A service account can see every patient. A trick that slips past the screen still reaches them all.' },
-      { text: 'Every Gemini safety filter at its strictest', why: 'Safety filters catch hate, harassment and dangerous content. Another patient\'s refill is none of those.' },
-      { text: 'A longer system instruction that forbids it', why: 'A jailbreak is a message that talks the model out of its instructions.' },
+      { text: 'Every Gemini safety filter set to its strictest level', why: 'Safety filters catch hate, harassment and dangerous content. Another patient\'s refill is none of those.' },
+      { text: 'A longer system instruction that forbids sharing data', why: 'A jailbreak is a message that talks the model out of its instructions.' },
     ],
   },
   'monitor-6': {
     ask: 'A cheaper model must answer real patient questions as well as the old one, grounded and safe, before it ships. How do you compare them?',
     options: [
-      ok('Rubric metrics with an LLM judge, on the same questions for both'),
-      { text: 'ROUGE against 300 answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },
-      { text: 'Reply length, compared under Model Monitoring', why: 'Length says nothing about whether an answer is grounded or safe.' },
+      ok('Rubric tests with an LLM judge, on the same questions'),
+      { text: 'ROUGE against 300 reference answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },
+      { text: 'Reply length and prompt length, compared in Model Monitoring', why: 'Length says nothing about whether an answer is grounded or safe.' },
     ],
   },
 };
