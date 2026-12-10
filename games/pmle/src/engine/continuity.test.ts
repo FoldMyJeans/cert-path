@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
 import { EVENTS, TEAMS, TEAM_INTRO, teamsIn } from '../content/story';
-import { bridge, incidentIntros, incidentTeam, openingIntros, practiceIntros } from '../ui/continuity';
-import type { Level } from './types';
+import { bridge, incidentTeam, openingIntros, practiceIntros } from '../ui/continuity';
+import type { Level, Team } from './types';
 
 // One story per level: the brief, the Try it and the clue all tell the scene's story, about the scene's business.
 // Review incidents keep their own business, and say why they cut in, in one line.
@@ -68,8 +68,24 @@ describe('review incidents inside a level', () => {
     }
   });
 
-  it('a business named for the first time gets its one line intro', () => {
-    for (const { l, v } of pairs) for (const line of incidentIntros(l, v)) expect(Object.values(TEAM_INTRO)).toContain(line);
+});
+
+describe('New team cards', () => {
+  // The first level, in course order, whose opening, Try it, clue or practice case names each business.
+  const surfaces = (l: Level) => `${l.hook} ${l.hookPlain ?? ''} ${l.brief ?? ''} ${l.idea.attempt.setup} ${clueShown(l) ? `${l.idea.clue.question ?? ''} ${l.idea.clue.scenario}` : ''} ${l.idea.practice?.scenario ?? ''}`;
+  const firstLevel = (t: Team) => levels.findIndex(l => teamsIn(surfaces(l)).includes(t));
+
+  it('no business is called new twice, and none is called new after the level that first names it', () => {
+    const called = new Map<Team, number>();
+    levels.forEach((l, i) => {
+      for (const line of [...openingIntros(l), ...practiceIntros(l)]) {
+        const t = TEAMS.find(x => TEAM_INTRO[x] === line)!;
+        expect(called.has(t), `${l.id} calls ${t} new again (first at level ${called.get(t)})`).toBe(false);
+        called.set(t, i);
+        expect(i, `${t} is called new at ${l.id}, after it first appears`).toBe(firstLevel(t));
+      }
+    });
+    expect([...called.keys()].sort()).toEqual([...TEAMS].sort());
   });
 });
 
