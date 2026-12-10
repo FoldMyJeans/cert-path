@@ -1357,7 +1357,7 @@ const levels: Level[] = [
     reflect: 'Why did moving the champion alias back to v2 undo the damage faster than uploading v2 again? One line, in your own words.',
     proof: 'After the alias moved, false positives were back to 480 per 100,000 swipes in 6 minutes.',
     after: { by: 'quality', text: '6 versions, each with its evaluation and an alias. v3 scored 0.93 and failed live. I would like to know why before v4.' } },
-  { id: 'serve-4', title: '5% first', hook: 'Version 4 is better on last month\'s swipes. Who is the first customer it declines, and will we know by lunch?', hookBy: 'risk', brief: 'Last time you undid version 3 in 6 minutes, after it flagged far too many genuine swipes. Mirae studied it and trained version 4, which does better than version 3 on last month\'s swipes. Tycho Bank sees 1.2 million swipes a day, and Yara, the model risk lead, wants to know who meets the new version first. Today you decide how version 4 reaches customers.', symptom: 'A better version nobody dares ship', idea: rollout, peak: peaks['serve-4'],
+  { id: 'serve-4', title: 'Who meets v4 first', hook: 'Version 4 is better on last month\'s swipes. Who is the first customer it declines, and will we know by lunch?', hookBy: 'risk', brief: 'Last time you undid version 3 in 6 minutes, after it flagged far too many genuine swipes. Mirae studied it and trained version 4, which does better than version 3 on last month\'s swipes. Tycho Bank sees 1.2 million swipes a day, and Yara, the model risk lead, wants to know who meets the new version first. Today you decide how version 4 reaches customers.', symptom: 'A better version nobody dares ship', idea: rollout, peak: peaks['serve-4'],
     reflect: 'Why did a 5% canary suit v4 better than a 50/50 A/B test? One line, in your own words.',
     proof: 'On day one, 60,000 swipes reached v4 live, and its false positives (483 per 100,000) and slowest 1 in 20 (63 ms) matched v2\'s 478 and 61 ms.',
     after: { by: 'risk', text: 'Every new fraud version meets 5% of customers for a day first. Who are the 5%? Anyone. That is fair.' } },
@@ -1394,6 +1394,7 @@ const event: LaunchEvent = {
 const changes: ChangeOrder[] = [
   { id: 'rings', by: 'quality', text: 'Fraud rings now test stolen cards with tiny swipes first, and the 8 bit network rounds tiny amounts together. Mirae\'s bar rises to 85 caught in 100, and Oskar raises the budget to $3,000: a ring costs more than GPUs.',
     budget: 3000,
+    targets: [['80 or more', '85 or more']],
     dropTips: [treesTip()],
     brief: [['About 1 swipe in 1,000 is fraud:', 'About 1 swipe in 1,000 is fraud, and rings now test stolen cards with tiny swipes first:']],
     checks: {

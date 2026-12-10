@@ -16,7 +16,9 @@ const SEED = ['Private Service Connect', 'recall', 'precision', 'CI', 'CD', 'con
   'Document AI', 'Form Parser', 'Spot VMs', 'checkpoint', 'LoRA', 'LLM judge', 'class weights', 'function calling', 'ARIMA_PLUS',
   'AUTO_CLASS_WEIGHTS', 'RunInference', 'RAG', 'training-serving skew', 'feature attribution', 'upsampling', 'Spark',
   'service account', 'Pub/Sub', 'point in time lookup', 'Cloud Build', 'prompt injection', 'rubric based metrics', 'false positive',
-  'matrix factorization', 'Model Garden', 'adapter', 'embedding', 'Compute Engine', 'container', 'regression', 'PR AUC', 'grounding'];
+  'matrix factorization', 'Model Garden', 'adapter', 'embedding', 'Compute Engine', 'container', 'regression', 'PR AUC', 'grounding',
+  // Round 2 (Dec 2026).
+  'RMSLE', 'NaN', 'regularization', 'TRANSFORM', 'Artifact Registry', 'Sensitive Data Protection'];
 
 /** At most this many terms first taught on one screen, a term and its plural counted once. The target is 2. */
 const NEW_TERMS_PER_SCREEN = 5;

@@ -1,4 +1,4 @@
-import { CHECK_ORDER, type ChangeOrder, type LaunchEvent, type LaunchSpec, type Owner, type Picks, type Verdict } from './types';
+import { CHECK_ORDER, type ChangeOrder, type LaunchEvent, type LaunchSpec, type Owner, type Picks, type Sim, type Verdict } from './types';
 
 /** Dollars with thousands separators: $6,200. */
 export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -42,6 +42,27 @@ export interface Space {
 }
 
 /** The launch with one change order applied: same columns and prices, new facts, re-judged. */
+function retarget(sim: Sim, was: number, c: ChangeOrder, v: Verdict | null): Sim {
+  if (!c.budget && !c.targets?.length) return sim;
+  const money = (n: number) => usd(n);
+  const fix = (t: string) => {
+    let out = t;
+    for (const [from, to] of c.targets ?? []) out = out.replace(from, to);
+    return c.budget ? out.replace(money(was), money(c.budget)) : out;
+  };
+  return {
+    ...sim,
+    art: sim.art?.map(a => (a.kind !== 'tiles' ? a : {
+      ...a,
+      tiles: a.tiles.map(t => {
+        const target = t.target === undefined ? undefined : fix(t.target);
+        const bill = c.budget && v && t.label === 'Bill' && t.tone !== 'idle' ? (v.bill <= c.budget ? 'good' as const : 'bad' as const) : t.tone;
+        return { ...t, target, tone: bill };
+      }),
+    })),
+  };
+}
+
 export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
   return {
     ...spec,
@@ -55,6 +76,9 @@ export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
     checks: { ...spec.checks, ...c.checks } as LaunchSpec['checks'],
     twist: c.text,
     judge: p => c.judge(p, spec.judge(p)),
+    // The picture's tiles were written for the launch as briefed. A change that moves the budget or a bar moves the
+    // tile's target and the bill's colour with it (round 2: the bill read red against $2,500 after the budget rose).
+    sim: (p, v) => retarget(spec.sim(p, v), spec.budget, c, v),
   };
 }
 
@@ -236,6 +260,50 @@ export function eventMonth(spec: LaunchSpec, ev: LaunchEvent, launched: Picks, s
   const fee = sameDesign(picks, base) ? 0 : ev.fee;
   const sc = score(es, space(es), picks);
   return { picks, score: sc, fee, month: sc.v.bill + fee + (sc.v.loss ?? 0) };
+}
+
+/**
+ * The order the launch screen shows its slots in. The columns follow the unit's levels, so shown as written a launch
+ * read as a recap, top to bottom. A fixed shuffle per unit, never the written order. Display only: scoring and par
+ * walk spec.columns as written.
+ */
+export function slotOrder<T>(unitId: string, cols: T[]): T[] {
+  const out = orderFor(`slots-${unitId}`, cols);
+  return cols.length > 1 && out.every((c, i) => c === cols[i]) ? [...out.slice(1), out[0]] : out;
+}
+
+/** The best answer to an event: keep the build or swap one used part. More checks passed wins, then the lower month. */
+export function bestEventMove(spec: LaunchSpec, ev: LaunchEvent, launched: Picks): { swap: Swap | null; m: EventMonth } {
+  let best = { swap: null as Swap | null, m: eventMonth(spec, ev, launched) };
+  for (const key of needed(spec, launched)) {
+    for (const o of spec.columns.find(c => c.key === key)!.options) {
+      if (o.id === launched[key]) continue;
+      const m = eventMonth(spec, ev, launched, { key, id: o.id });
+      if (m.score.passed > best.m.score.passed || (m.score.passed === best.m.score.passed && m.month < best.m.month)) best = { swap: { key, id: o.id }, m };
+    }
+  }
+  return best;
+}
+
+/** One plain line after an event: was the player's move the better one, and by how much. */
+export function eventVerdict(spec: LaunchSpec, ev: LaunchEvent, launched: Picks, mine: EventMonth): string {
+  const best = bestEventMove(spec, ev, launched);
+  const keep = eventMonth(spec, ev, launched);
+  const name = (s: Swap | null) => {
+    if (!s) return 'keeping your build';
+    const c = spec.columns.find(x => x.key === s.key)!;
+    return `swapping ${c.title.toLowerCase()} to ${c.options.find(o => o.id === s.id)!.short}`;
+  };
+  const by = (a: EventMonth, b: EventMonth) => (a.score.passed !== b.score.passed
+    ? `${b.score.passed - a.score.passed} more ${b.score.passed - a.score.passed === 1 ? 'check' : 'checks'} passed`
+    : `${usd(a.month - b.month)} less this month`);
+  const beats = (a: EventMonth, b: EventMonth) => a.score.passed > b.score.passed || (a.score.passed === b.score.passed && a.month < b.month);
+  if (!beats(best.m, mine)) {
+    const other = sameDesign(mine.picks, keep.picks) ? null : keep;
+    return other && beats(mine, other) ? `Your move was the better one: ${by(other, mine)} than keeping your build. A failed check counts first, then money.`
+      : 'Your move was the best one: no single swap does better this month. A failed check counts first, then money.';
+  }
+  return `Better was ${name(best.swap)}: ${by(mine, best.m)}. A failed check counts first, then money.`;
 }
 
 // Bots. None may pass all four checks: if one does, the brief can be solved by a habit instead of a decision.

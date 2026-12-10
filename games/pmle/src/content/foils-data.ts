@@ -15,7 +15,7 @@ export const foilsData: Record<string, { text: string; why: string }[]> = {
   'data-3': [
     { text: 'When data is too big for one machine, build a pipeline that spreads the work over many machines. Dataflow adds machines as the log grows, so 6 TB is no trouble, and the same pipeline can stream new scans later.',
       why: 'Dataflow would work, but the scan log already sits in BigQuery, and grouping it is plain SQL. A pipeline adds code and a service to run, for no gain.' },
-    { text: 'When a notebook runs out of memory, give it more memory. A machine with 1 TB loads far more rows, pandas stays the tool the analysts know, and nothing new has to be learned.',
+    { text: 'When a notebook hits its memory limit, give it more memory. A machine with 1 TB loads far more rows, pandas stays the tool the analysts know, and nothing new has to be learned.',
       why: 'The log is 6 TB and grows 200 GB a month, so 1 TB of memory still cannot hold it. SQL in BigQuery works on it where it lives.' },
   ],
   'data-4': [

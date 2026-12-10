@@ -255,6 +255,7 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .term-wrap { white-space: nowrap; }
 .term-in-card { cursor: inherit; }
 .term-info { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; border: 1.5px solid var(--muted); color: var(--muted); font: italic 700 12px/1 Georgia, serif; cursor: help; vertical-align: 1px; position: relative; }
+.term-info::before { content: 'i'; }
 .term-info::after { content: ''; position: absolute; inset: -8px; }
 .term-info[aria-expanded='true'] { border-color: var(--blue); color: var(--blue); }
 .term-info:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
