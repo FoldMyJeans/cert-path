@@ -49,7 +49,7 @@ const leakage: Idea = {
         sim: only([pair(98, 58), table('what the model leans on', ['column', 'share of the decision'], [['hours in transit', '91%'], ['km', '4%'], ['depot', '3%']], { rowTones: ['bad', null, null] })]) },
       { id: 'drop-leak', label: 'Drop the 2 columns not known at 8 am: hours in transit and delivery scan time',
         consequence: 'The test set score falls to 81. Live, the first week: 79. The model now leans on distance, depot and weather, which dispatch has at 8 am.',
-        motion: { kind: 'drop', columns: ['hours in transit', 'delivery scan'], term: 'target leakage, removed', note: 'Both columns are filled in after delivery, so the model never has them at 8 am. Training without them looks like live.' },
+        motion: { kind: 'drop', columns: ['hours in transit', 'delivery scan'], term: 'data leakage, removed', note: 'Both columns are filled in after delivery, so the model never has them at 8 am. Training without them looks like live.' },
         sim: sim([n('tbl', 'Parcels table', 'columns known at 8 am', 'good'), n('nb', 'Notebook model', 'retrained'), n('live', 'Dispatch, 8 am', 'warnings', 'good')],
           [e('tbl', 'nb', 2, 'good'), e('nb', 'live', 2, 'good')], '2 numbers that agree.',
           [pair(81, 79), table('what the model leans on', ['column', 'share of the decision'], [['km', '34%'], ['weather at pickup', '29%'], ['depot', '22%']], { rowTones: ['good', null, null] })]) },
@@ -356,7 +356,7 @@ const prepTool: Idea = {
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38', 'B44'],
   part: 'Parcel features built in BigQuery SQL, every night',
   attempt: {
-    setup: 'The model needs nightly features from the scan log, such as scans per parcel and missed scans. The log is 6 TB in BigQuery, grows 200 GB a month, and crashes Mirae\'s notebook at row 41 million. Dataflow is Google Cloud\'s managed service for a pipeline: steps that read data, change it and write it out, on machines it adds as needed.',
+    setup: 'The model needs nightly features from the scan log, such as scans per parcel and missed scans. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million. Dataflow runs a pipeline, steps that read, change and write data, on machines it adds as needed.',
     ask: 'Where do the features get computed?',
     nudge: 'Compare the size of the scan log with the memory of the notebook, and notice where the log already lives.',
     before: only([
@@ -522,7 +522,7 @@ const pii: Idea = {
   attempt: {
     story: { title: 'Training table, a few rows', label: 'late?', columns: DRIVERS,
       rows: [['P-1031', 'Dana Ruiz', '+1 555 0141', 'D-2207', 42, 'yes'], ['P-1032', 'Sam Okafor', '+1 555 0177', 'D-1180', 12, 'no'], ['P-1033', 'Dana Ruiz', '+1 555 0141', 'D-2207', 88, 'yes'], ['P-1034', 'Ines Moreau', '+1 555 0163', 'D-3051', 27, 'no']] },
-    setup: 'The training table holds driver names, phones and recipient names, plus driver id, which joins each parcel to shift records. The model needs driver id and never a name, and the tiles show who will work in the table. Policy tags decide who may read a column, which stays in the table. Sensitive Data Protection finds personal data and can drop it, band it or swap it for a token. CMEK, customer managed encryption keys, encrypts data with a key you hold and can revoke.',
+    setup: 'The training table holds driver names, phones and recipient names, plus driver id, which joins each parcel to shift records. The model needs driver id and never a name, and the tiles show who will work in the table. Policy tags decide who may read a column, which stays in the table. Sensitive Data Protection finds personal data and can drop it, band it or swap it for a token.',
     ask: 'What do you change?',
     nudge: 'Look at the tiles: how many people can read the table, and who 1 of them is.',
     before: only([table('training table, today', DRIVERS, [['P-1031', 'Dana Ruiz', '+1 555 0141', 'D-2207', 42, 'yes'], ['P-1032', 'Sam Okafor', '+1 555 0177', 'D-1180', 12, 'no']], { label: 5, plain: 'Each row is one parcel with its driver\'s name, phone number and driver id. The driver id is a code that links the parcel to that driver\'s shift records.' }),
@@ -543,7 +543,7 @@ const pii: Idea = {
     ],
     correct: 'sdp-deid',
     runnerUp: 'col-access',
-    why: 'The model needs a driver to join on, not a driver\'s name. De-identify the table and the people go while the signal stays, so a later copy or export carries nobody. Policy tags only decide who reads a column that is still there.',
+    why: 'The model needs a driver to join on, not a driver\'s name. Remove and replace the personal data, and the people go while the signal stays, so a later copy or export carries nobody. Policy tags only decide who reads a column that is still there.',
   },
   incidents: [
     { id: 'pii-discover', from: 'risk', report: 'Kepler wants to train on 400 BigQuery tables across Tycho. Nobody has a list of which ones hold phone numbers or card numbers, and Yara wants one before anything is copied.', plain: 'Yara needs to know which of 400 BigQuery tables hold personal data, such as phone or card numbers, before Kepler copies any of them for training. Nobody has a list, and the card shows 400 tables with a "?" for how many are known to hold personal data.',
@@ -684,27 +684,27 @@ const pii: Idea = {
 
 const notebook: Idea = {
   id: 'notebook',
-  idea: 'Use Colab Enterprise when a team must share notebooks without looking after machines, since Google runs them. Use Workbench when the team needs control, such as its own container image or a service account (the identity the notebook runs as). Both can use GPUs and a customer managed key, and both stop idle machines.',
-  nearMiss: 'Use Workbench when a team must share notebooks without looking after machines, since Google runs them. Use Colab Enterprise when the team needs control, such as its own container image or a service account (the identity the notebook runs as). Both can use GPUs and a customer managed key, and both stop idle machines.',
-  nearMissWhy: 'Workbench is the one you set up yourself, with your own image and service account; Colab Enterprise is the one Google runs for you. This version swaps them.',
+  idea: 'Use Colab Enterprise when a team must share notebooks without looking after machines, since Google runs them. Use Workbench when the team needs control, such as its own software setup or a service account (the identity the notebook runs as). Both can use GPUs and a customer managed key, and both stop idle machines.',
+  nearMiss: 'Use Workbench when a team must share notebooks without looking after machines, since Google runs them. Use Colab Enterprise when the team needs control, such as its own software setup or a service account (the identity the notebook runs as). Both can use GPUs and a customer managed key, and both stop idle machines.',
+  nearMissWhy: 'Workbench is the one you set up yourself, with your own software setup and service account; Colab Enterprise is the one Google runs for you. This version swaps them.',
   runnerUp: 'One Workbench instance per person',
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
   attempt: {
-    setup: '5 people prototype the late model on one shared notebook machine, with one login and a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Yara asks who ran the cell that exported the parcels table. Mirae\'s model uses scikit-learn, a popular Python library of classic models.',
+    setup: '5 people prototype the late model on one shared notebook machine, with one login and a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Yara asks who ran the cell that exported the parcels table.',
     ask: 'Where does the team work from Monday?',
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([
       tiles(tile('People on one login', '5', 'bad'), tile('Public IP', 'yes', 'bad'), tile('Weekend bill', '$310', 'bad')),
       text('who ran it?', [{ k: 'Fri 17:42', v: 'export freight.parcels to CSV' }, { k: 'user', v: 'jupyter (shared)', tone: 'bad' }], 'This log entry shows that a copy of the parcels table was saved as a CSV file, a plain text table, on Friday at 17:42. The user is "jupyter (shared)", the one login all 5 people use, so the log cannot say which of them did it.')]),
     options: [
-      { id: 'workbench', label: 'One Workbench instance each on Agent Platform (formerly Vertex AI): no public IP, idle shutdown after 60 minutes',
+      { id: 'workbench', label: 'One Workbench instance each on Agent Platform: no public IP, idle shutdown after 60 minutes',
         consequence: 'Safe and cheap: weekend bill $0. But 5 machines to keep in step, and the notebooks still travel by email.',
         sim: only([tiles(tile('Weekend bill', '$0', 'good'), tile('Machines to keep in step', '5', 'warn'), tile('Notebook copies', 'by email', 'bad'))]) },
       { id: 'cmek', label: 'Keep the shared machine and encrypt its disk with Freight\'s own keys (CMEK)',
         consequence: 'The disk is encrypted. The machine is still public, still one login, still billing all weekend.',
         sim: only([tiles(tile('Public IP', 'yes', 'bad'), tile('Weekend bill', '$310', 'bad'), tile('Who ran it', 'unknown', 'bad'))]) },
-      { id: 'colab', label: 'Colab Enterprise: notebooks shared through IAM, runtimes from one runtime template, idle runtimes shut down',
+      { id: 'colab', label: 'Colab Enterprise: notebooks shared through IAM, runtimes from one shared machine setup, idle runtimes shut down',
         consequence: 'All 5 open the same notebook. Each person\'s code runs with their own access, so the log names who ran what. Idle runtimes stop; nobody manages a machine.',
         sim: sim([n('tpl', 'Runtime template', 'one for the team', 'good'), n('nb', 'Shared notebook', 'IAM, 5 people', 'good'), n('rt', 'Runtimes', 'start on use, stop idle', 'good')],
           [e('tpl', 'rt', 1, 'good'), e('nb', 'rt', 2, 'good')], undefined,
@@ -875,7 +875,7 @@ const notebook: Idea = {
       { id: 'five', text: '5 people (each opening the others\' notebooks)', owner: 'risk', alt: 'cost', either: true, why: 'Sharing among 5 people points to a tool that shares through IAM, Google Cloud\'s access control, instead of by email. Both tools can share, so it can also be read as background.' },
       { id: 'nomachines', text: 'nobody wants to manage a machine (no setting up, updating or stopping servers)', owner: 'cost', why: 'A tool whose runtimes start when used and stop when idle leaves no machine for anyone to look after.' },
       { id: 'who', text: 'to know who ran each cell (a cell is one block of notebook code)', owner: 'risk', why: 'Each person must run code under their own access, so every run has a name next to it.' },
-      { id: 'sklearn', text: 'uses scikit-learn (a common Python library for training models)', owner: null, why: 'Both Colab Enterprise and Workbench run scikit-learn, so it does not separate the tools.' },
+      { id: 'sklearn', text: 'uses a common Python library for training models', owner: null, why: 'Both Colab Enterprise and Workbench run that library, so it does not separate the tools.' },
       { id: 'small', text: 'a 300 MB features table', owner: null, why: '300 MB fits in either tool, so the size does not separate them.' },
     ],
     verdict: 'Colab Enterprise: shared through IAM, each user\'s own access, idle runtimes stopped.',
@@ -906,7 +906,7 @@ const experiments: Idea = {
   facts: ['B25', 'B26', 'B27', 'B28'],
   part: 'Experiments on Agent Platform: every late model run, compared',
   attempt: {
-    setup: 'Mirae ran the late model 40 times in 2 weeks, changing the weeks of data and the settings several times a day. The best run caught 83 of 100 on October, and nobody can say which weeks, settings or notebook version made it. Experiments on Agent Platform logs each run\'s data, settings and scores side by side; ML Metadata records which data, code and runs made each model; Agent Platform Pipelines runs steps in order, the same way each time. Her model is boosted trees: many small trees, each correcting the last.',
+    setup: 'Mirae ran the late model 40 times in 2 weeks, changing the weeks of data and the settings several times a day. The best run caught 83 of 100 on October, and nobody can say which weeks, settings or notebook version made it. ',
     ask: 'How should runs be kept from now on?',
     nudge: 'Look at what the best run is missing today, and how often Mirae changes things while she tries ideas.',
     before: only([table('what is known about the best run', ['question', 'answer'], [['caught of 100', '83'], ['weeks of data', '?'], ['settings', '?'], ['notebook version', '?']], { cellTones: { '1,1': 'bad', '2,1': 'bad', '3,1': 'bad' } })]),
@@ -1015,7 +1015,7 @@ const experiments: Idea = {
       { id: 'six', text: '6 runs a day (6 separate tries, each with its own settings)', owner: 'speed', either: true, why: 'Many quick tries a day point to logging each run as it happens, instead of building a pipeline for every idea. It can also be read as background, because how often she runs does not say where the runs should be kept.' },
       { id: 'compare', text: 'compare every run\'s settings and score (side by side in one table)', owner: 'quality', alt: 'job', why: 'Seeing runs side by side with their settings and scores is what Experiments is for.' },
       { id: 'what', text: 'weeks of data and settings (for example 8 or 12 weeks of history, or 100 or 300 small models)', owner: null, why: 'What changes between runs does not pick the tracking tool.' },
-      { id: 'trees', text: 'boosted trees (many small models added together, each one fixing the mistakes of the one before)', owner: null, why: 'Runs from any kind of model can be logged the same way, so the model type does not pick the tool.' },
+      { id: 'trees', text: 'many small models added together, each one fixing the mistakes of the one before', owner: null, why: 'Runs from any kind of model can be logged the same way, so the model type does not pick the tool.' },
       { id: 'size', text: '2 million rows', owner: null, why: 'Any number of rows can be logged the same way, so size does not pick where runs are tracked.' },
     ],
     verdict: 'Experiments on Agent Platform: every run logged and compared.',
@@ -1027,7 +1027,7 @@ const experiments: Idea = {
       { id: 'tries', text: 'tries 10 settings a day', owner: 'speed', either: true, why: 'Many quick tries point to logging each run as it happens, not building a pipeline for every idea. It can also be read as background, because how often she runs does not say where runs are kept.' },
       { id: 'best', text: 'find which run scored best last week, and with which settings', owner: 'quality', alt: 'job', why: 'Finding the best of many runs needs each run\'s settings and score kept side by side, which is what Experiments is for.' },
       { id: 'git', text: 'saves her notebook to Git each night', owner: null, why: 'Saving the code keeps the code, not each run\'s settings and score, so it does not track the runs.' },
-      { id: 'net', text: 'a small deep network', owner: null, why: 'Runs from any kind of model are logged the same way, so the model type does not pick the tool.' },
+      { id: 'net', text: 'a model with many layers', owner: null, why: 'Runs from any kind of model are logged the same way, so the model type does not pick the tool.' },
       { id: 'gpu', text: 'on 1 GPU', owner: null, why: 'The hardware does not pick where runs are tracked.' },
     ],
     verdict: 'Experiments on Agent Platform: every run\'s settings and score logged and compared.',
@@ -1238,7 +1238,7 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
     nodes: [
       n('log', 'Scan log', '6 TB in BigQuery'),
       n('sql', 'Nightly SQL', l3 ? 'features by parcel' : 'not built', at(l3), !l3),
-      n('sdp', 'Sensitive Data Protection', l4 ? 'no names, tokens' : 'not built', at(l4), !l4),
+      n('sdp', l4 ? 'Sensitive Data Protection' : 'Name remover', l4 ? 'no names, tokens' : 'not built', at(l4), !l4),
       n('cols', 'Columns known at 8 am', l1 ? 'no hours in transit' : 'not built', at(l1), !l1),
       n('split', 'Split by date', l2 ? 'Jan to Aug, Sep, Oct' : 'not built', at(l2), !l2),
       n('model', 'Late model', '8 am warnings'),
@@ -1253,9 +1253,9 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
   };
   const lab: Sim = {
     nodes: [
-      n('nb', 'Colab Enterprise', l5 ? 'shared, idle stops' : 'not built', at(l5), !l5),
+      n('nb', l5 ? 'Colab Enterprise' : 'Shared notebooks', l5 ? 'shared, idle stops' : 'not built', at(l5), !l5),
       n('exp', 'Experiments', l6 ? '40 runs compared' : 'not built', at(l6), !l6),
-      n('md', 'ML Metadata', l6 ? 'lineage' : 'not built', at(l6), !l6),
+      n('md', l6 ? 'ML Metadata' : 'Run history', l6 ? 'lineage' : 'not built', at(l6), !l6),
     ],
     edges: [
       e('nb', 'exp', live(l5, l6), l5 && l6 ? 'good' : 'idle', 'each run'),
