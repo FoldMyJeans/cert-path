@@ -165,13 +165,16 @@ const sentence = (x: string) => { const t = x.trim(); return /[.!?]$/.test(t) ? 
 
 /**
  * One question of a finished check, ready to review. A wrong pick shows its own consequence as the trap, since
- * that is the one the player fell for. A right or blank answer shows the near miss the level taught for that idea.
+ * that is the one the player fell for. A right or blank answer shows the case's first wrong option and why it fails,
+ * and the idea's near miss only if a case ever had no such option.
  */
 export function reviewItem(m: MockQuestion, pick: string | null): ReviewItem {
   const ids = pick ? pick.split('+') : [];
   const label = (id: string) => m.variant.options.find(o => o.id === id)?.label ?? id;
   const answer = rightIds(m.variant);
-  const wrong = ids.map(id => m.variant.options.find(o => o.id === id)).find(o => o && !answer.includes(o.id));
+  // The player's own wrong pick first; with none, the case's first wrong option, which is right for some other constraint.
+  const wrong = ids.map(id => m.variant.options.find(o => o.id === id)).find(o => o && !answer.includes(o.id))
+    ?? m.variant.options.find(o => !answer.includes(o.id) && o.consequence.trim());
   const trap = wrong
     ? `${sentence(wrong.label)} ${sentence(wrong.consequence)}`
     : `“${m.level.idea.nearMiss}” ${sentence(m.level.idea.nearMissWhy)}`;

@@ -117,7 +117,7 @@ describe('per question review', () => {
       }
     }
   });
-  it('names the wrong pick as the trap, and the near miss when the pick was right', () => {
+  it('names the wrong pick as the trap, and a wrong option of the same case when the pick was right', () => {
     const m = all.find(x => !x.variant.also)!;
     const wrong = m.variant.options.find(o => o.id !== m.variant.correct)!;
     const miss = reviewItem(m, wrong.id);
@@ -126,7 +126,9 @@ describe('per question review', () => {
     expect(miss.trap).toContain(wrong.consequence.trim().replace(/[.!?]$/, ''));
     const hit = reviewItem(m, m.variant.correct);
     expect(hit.right).toBe(true);
-    expect(hit.trap).toContain(m.level.idea.nearMiss);
+    const first = m.variant.options.find(o => o.id !== m.variant.correct)!;
+    expect(hit.trap.startsWith(first.label.trim().replace(/[.!?]$/, ''))).toBe(true);
     expect(reviewItem(m, null).picked).toEqual([]);
+    expect(reviewItem(m, null).trap).toBe(hit.trap);
   });
 });
