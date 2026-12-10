@@ -8,11 +8,11 @@ import { monitor } from './monitor';
 import { withStory } from './story';
 import { withLooks } from './looks';
 import { withReflect } from './reflect';
-import { withTeach } from './teach';
+import { withBoxes } from './teach';
 
-export const course: Course = {
+export const course: Course = withBoxes({
   id: 'pmle',
   title: 'Professional Machine Learning Engineer',
   // Exam order. Units 4 to 6 answer the turn at the end of unit 3: a live model nobody watched.
-  units: [lowcode, data, train, serve, pipeline, monitor].map(withStory).map(withLooks).map(withReflect).map(withTeach),
-};
+  units: [lowcode, data, train, serve, pipeline, monitor].map(withStory).map(withLooks).map(withReflect),
+});

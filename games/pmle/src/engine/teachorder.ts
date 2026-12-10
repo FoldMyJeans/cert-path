@@ -17,6 +17,8 @@ export interface Screen {
   use: string;
   /** Text read before the first tap on a Try it, for the reading budget. */
   beforeTap?: string;
+  /** What this screen teaches holds for this screen only: an incident is one of several variants, so a player may never meet it. */
+  local?: boolean;
 }
 
 const clueText = (c: Level['idea']['clue']) => {
@@ -41,6 +43,7 @@ export const boxText = (box: Teach[]) => box.map(lookText).join(' ');
 export function incidentScreen(v: IncidentVariant): Screen {
   return {
     id: `incident ${v.id}`,
+    local: true,
     teach: boxText(v.teach ?? []),
     box: v.teach ?? [],
     use: [v.report, v.plain ?? '', simText(v.before), v.ask, v.nudge ?? '', ...v.options.map(o => `${o.label}. ${o.consequence}`), v.why].join(' '),
@@ -69,8 +72,9 @@ export function levelScreens(l: Level, fresh: Look[]): Screen[] {
     { id: `${l.id} try it`, teach: [l.brief ?? '', l.symptom, l.hook, l.hookPlain ?? '', a.setup, box].join(' '), box: fresh,
       use: [simText(a.before), a.ask, a.nudge ?? '', playText, ...a.options.map(o => o.label)].join(' '),
       beforeTap: [box, a.setup, a.ask].join(' ') },
-    { id: `${l.id} reveal`, teach: (a.look ?? []).map(k => `${k.gives.text} ${k.gets.text}`).join(' '), box: [],
-      use: [...a.options.map(o => `${o.consequence} ${o.motion?.note ?? ''}`), a.why].join(' ') },
+    // After Run it: the pictures show what goes in and comes out, and a data move names its exam term as it happens.
+    { id: `${l.id} reveal`, teach: [...(a.look ?? []).map(k => `${k.gives.text} ${k.gets.text}`), ...a.options.map(o => (o.motion ? `${o.motion.term}: ${o.motion.note}` : ''))].join(' '), box: [],
+      use: [...a.options.map(o => o.consequence), a.why].join(' ') },
     ...(l.skip?.includes('clue') ? [] : [{ id: `${l.id} clue`, teach: '', box: [], use: clueText(i.clue) }]),
     ...(i.practice ? [{ id: `${l.id} practice`, teach: '', box: [], use: clueText(i.practice) }] : []),
     { id: `${l.id} done`, teach: '', box: [], use: [i.idea, i.nearMiss, i.nearMissWhy, ...(i.foils ?? []).flatMap(f => [f.text, f.why]),
@@ -107,19 +111,23 @@ export function firstTaught(course: Course): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const s of playOrder(course)) {
     const fresh = termsIn(s.teach).filter(t => !taught.has(stem(t)));
-    fresh.forEach(t => taught.add(stem(t)));
+    if (!s.local) fresh.forEach(t => taught.add(stem(t)));
     out.set(s.id, fresh);
   }
   return out;
 }
 
-/** Each term a screen uses that neither an earlier screen nor this screen's scene or box taught. */
+/**
+ * Each term a screen uses that neither an earlier screen nor this screen's scene or box taught. An incident's box
+ * teaches that incident only: which variant a player meets is chosen at review time, so later screens cannot rely on it.
+ */
 export function leaks(course: Course): string[] {
   const taught = tourTaught();
   const out: string[] = [];
   for (const s of playOrder(course)) {
-    termsIn(s.teach).forEach(t => taught.add(stem(t)));
-    for (const t of termsIn(s.use)) if (!taught.has(stem(t))) { out.push(`${s.id}: ${t}`); taught.add(stem(t)); }
+    const here = s.local ? new Set(taught) : taught;
+    termsIn(s.teach).forEach(t => here.add(stem(t)));
+    for (const t of termsIn(s.use)) if (!here.has(stem(t))) { out.push(`${s.id}: ${t}`); here.add(stem(t)); }
   }
   return out;
 }

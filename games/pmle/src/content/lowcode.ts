@@ -396,7 +396,7 @@ const transform: Idea = {
     story: { title: 'Training orders with the 2 built features, a few rows', label: 'returned?',
       columns: ['order', 'price', 'past returns', 'price_band', 'returns_scaled', 'returned?'],
       rows: [['88412', '$34', 2, '$20 to $50', 0.8, 'yes'], ['88437', '$12', 0, 'under $20', -1.2, 'no'], ['88450', '$68', 1, 'over $50', -0.2, 'yes'], ['88471', '$45', 3, '$20 to $50', 1.8, 'no']] },
-    setup: 'To train, the research scientist (Mirae) cut price into 3 bands, and scaled each shopper\'s past returns so 0 means average, in a query; the first table shows both. This morning a scheduled query sent today\'s raw orders to ML.PREDICT, and nothing in that job makes the bands or the scaling.',
+    setup: 'To train, the research scientist (Mirae) cut price into 3 bands, and scaled each shopper\'s past returns so 0 means average, in a query; the first table shows both. This morning a scheduled query sent today\'s raw orders to ML.PREDICT, and nothing in that job makes the bands or the scaling. The model was trained in BigQuery ML, with a CREATE MODEL statement.',
     ask: 'How do today\'s orders get the same features?',
     nudge: 'Look at the second table: what the 6:00 row has in the price_band and returns_scaled columns.',
     before: only([
