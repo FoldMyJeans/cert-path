@@ -95,11 +95,11 @@ export const TEAM_INTRO: Record<Team, string> = {
 };
 export const TEAMS = Object.keys(TEAM_INTRO) as Team[];
 
-/** The businesses a text names, in the order it names them. A name at the start of a sentence counts only after "Tycho". */
+/** The businesses a text names, in the order it names them: always capitalized, so "play" the verb never counts. */
 export function teamsIn(text: string): Team[] {
   const out: Team[] = [];
-  for (const m of text.matchAll(/(Tycho |[a-z0-9,;:)] )(Market|Freight|Play|Bank|Care)\b|^(Market|Freight|Play|Bank|Care)'s\b|[.?!] (Market|Freight|Play|Bank|Care)'s\b/g)) {
-    const t = (m[2] ?? m[3] ?? m[4]) as Team;
+  for (const m of text.matchAll(/(Tycho |[a-z0-9,;:)] |[.?!] |^)(Market|Freight|Play|Bank|Care)\b/g)) {
+    const t = m[2] as Team;
     if (!out.includes(t)) out.push(t);
   }
   return out;
