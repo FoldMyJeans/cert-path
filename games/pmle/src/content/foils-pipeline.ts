@@ -2,7 +2,7 @@
 export const foilsPipeline: Record<string, { text: string; why: string }[]> = {
   'pipeline-1': [
     { text: 'When steps must run in order every week, schedule them as a DAG on Managed Service for Apache Airflow. It runs, retries and logs each task, and its run history shows what happened each week.',
-      why: 'Airflow knows tasks ran, not which orders and settings made each model. Pipelines record every artifact, so a model traces back to its data.' },
+      why: 'Airflow knows tasks ran, not which orders and settings made each model. Pipelines record every table and model they make, so a model traces back to its data.' },
     { text: 'Run the 4 steps as Python tasks on a Ray cluster on Agent Platform. Ray spreads the work across machines, so the weekly run finishes fast, and the steps stay plain Python the team already writes.',
       why: 'Ray spreads heavy Python across machines. These 4 steps are BigQuery queries, and Ray records nothing about what made each model.' },
   ],

@@ -1,4 +1,4 @@
-import type { Icon, Look } from '../engine/types';
+import type { Icon, Look, Teach } from '../engine/types';
 import { Gloss } from './Gloss';
 
 // Simple line drawings on a 24 box. Stroke only, so they take the text color.
@@ -90,7 +90,7 @@ export function LookCard({ looks, open }: { looks: Look[]; open: boolean }) {
  * New terms on a Try it page, before the pick: the name and the everyday comparison only. What a term does (what comes
  * out) waits until after Run it, since it often names the right option and would answer the question for the player.
  */
-export function NewTerms({ looks }: { looks: Look[] }) {
+export function NewTerms({ looks }: { looks: Teach[] }) {
   return (
     <div className="stack" style={{ gap: 6, padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--page)' }}>
       <span className="kicker" style={{ margin: 0 }}>New on this page</span>

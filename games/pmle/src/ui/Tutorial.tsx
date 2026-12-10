@@ -433,6 +433,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
                   {course.units.map(u => <li key={u.id}><strong>{u.title}.</strong> {AHEAD[u.id] ?? u.subtitle}</li>)}
                 </ol>
               </div>
+              <p className="small" style={{ margin: 0 }}>A note on names: Google renamed Vertex AI to Agent Platform. Older docs and videos use the old name; this game uses the new one.</p>
             </div>
             <div className="card stack">
               <span className="kicker">Your first ticket</span>

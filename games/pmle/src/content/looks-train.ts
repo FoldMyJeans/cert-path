@@ -21,11 +21,11 @@ export const looksTrain: Record<string, Look[]> = {
       like: 'a taller stack of filters.' },
   ],
   'train-3': [
-    { name: 'Hyperparameters', icon: 'dial', gives: { icon: 'gears', text: 'Settings chosen before training: learning rate, batch size' }, gets: { icon: 'brain', text: 'A better or worse model from the same data' },
-      like: 'the oven temperature and baking time, picked before the cake goes in.' },
+    { name: 'Hyperparameter', icon: 'dial', gives: { icon: 'gears', text: 'Settings chosen before training: learning rate, batch size' }, gets: { icon: 'brain', text: 'A better or worse model from the same data' },
+      like: 'the oven heat and baking time, picked before the cake goes in.' },
     { name: 'Grid search', icon: 'table', gives: { icon: 'list', text: 'A fixed list of values for each setting' }, gets: { icon: 'table', text: 'Every combination tried once' },
       like: 'baking one of every cake on the menu.' },
-    { name: 'Tuning job (Vizier)', icon: 'search', gives: { icon: 'dial', text: 'Ranges for each setting, a score to beat, a number of trials' }, gets: { icon: 'check', text: 'The best settings it found' },
+    { name: 'Tuning job', icon: 'search', gives: { icon: 'dial', text: 'Ranges for each setting, a score to beat, a number of trials' }, gets: { icon: 'check', text: 'The best settings it found, each new trial picked from earlier scores by Vizier, Agent Platform\'s optimizer (Bayesian optimization)' },
       like: 'a baker who picks the next recipe from how the earlier cakes tasted.' },
     { name: 'Trials at once', icon: 'copies', gives: { icon: 'copies', text: 'Several trials started together' }, gets: { icon: 'clock', text: 'Done sooner, each blind to the others\' scores' },
       like: 'baking 4 cakes at the same time.' },
@@ -55,7 +55,7 @@ export const looksTrain: Record<string, Look[]> = {
       like: 'a handful of expert chefs who can cook anything.' },
     { name: 'GPU', icon: 'chip', gives: { icon: 'number', text: 'Many same shaped calculations, and custom steps too' }, gets: { icon: 'number', text: 'Thousands done at once' },
       like: 'a big kitchen crew all chopping at the same time.' },
-    { name: 'TPU slice', icon: 'server', gives: { icon: 'table', text: 'Huge batches of matrix multiplication' }, gets: { icon: 'number', text: 'Done on Google chips built only for that, several working as one' },
+    { name: 'TPU, and a TPU slice', icon: 'server', gives: { icon: 'table', text: 'Huge batches of matrix multiplication' }, gets: { icon: 'number', text: 'Done on Google chips built only for that, several working as one' },
       like: 'a row of factory machines, each built for one product, wired together.' },
   ],
   'train-7': [

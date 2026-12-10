@@ -31,8 +31,8 @@ export const looksMonitor: Record<string, Look[]> = {
       like: 'counting how many visitors come by bus each week.' },
   ],
   'monitor-4': [
-    { name: 'ML.EXPLAIN_PREDICT', icon: 'search', gives: { icon: 'doc', text: '1 row, such as one refill' }, gets: { icon: 'list', text: 'Its score, and how much each feature pushed it up or down from a typical score' },
-      like: 'a receipt that itemizes one bill.' },
+    { name: 'ML.EXPLAIN_PREDICT', icon: 'search', gives: { icon: 'doc', text: '1 row, such as one refill' }, gets: { icon: 'list', text: 'Its score, and how much each feature pushed it up or down from a typical score: its feature attributions' },
+      like: 'a receipt that itemizes one bill: each line is a feature attribution.' },
     { name: 'ML.GLOBAL_EXPLAIN', icon: 'chart', gives: { icon: 'table', text: 'A trained model and all its rows' }, gets: { icon: 'list', text: 'Features ranked by how much they matter overall' },
       like: 'a year\'s spending summary by category.' },
     { name: 'Logistic regression weights', icon: 'number', gives: { icon: 'brain', text: 'A simple model: one weight per feature' }, gets: { icon: 'list', text: 'The same fixed weights read for every row' },
@@ -49,7 +49,7 @@ export const looksMonitor: Record<string, Look[]> = {
       like: 'a briefing note handed over before every shift.' },
   ],
   'monitor-6': [
-    { name: 'Gen AI evaluation service', icon: 'check', gives: { icon: 'chat', text: 'A set of questions, a model and a prompt, old and new' }, gets: { icon: 'chart', text: 'Scores on a checklist, such as grounding and safety, graded by a judge model' },
+    { name: 'Gen AI evaluation service', icon: 'check', gives: { icon: 'chat', text: 'A set of questions, a model and a prompt, old and new' }, gets: { icon: 'chart', text: 'Rubric based metrics: scores on a checklist, such as grounding and safety, graded by an LLM judge, a model that marks answers' },
       like: 'an examiner marking every answer against a rubric.' },
     { name: 'ROUGE', icon: 'number', gives: { icon: 'doc', text: 'A reply and a reference answer' }, gets: { icon: 'number', text: 'How many words they share' },
       like: 'checking an essay by counting words it shares with the model answer.' },

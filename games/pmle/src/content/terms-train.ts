@@ -16,7 +16,7 @@ export const termsTrain: Record<string, [string, string]> = {
   'regularization': ['A penalty or trick that makes memorizing harder, such as L2 or dropout.', 'train-2'],
   'dropout': ['Switching off random units at each training step, so no one unit can memorize.', 'train-2'],
   'learning rate': ['How big a step each update takes. Too big and loss blows up; too small and training crawls.', 'train-3'],
-  'batch size': ['How many rows each training step reads at once.', 'train-3'],
+  'batch size': ['How many rows each training step reads at once.', 'train-2'],
   'hyperparameter': ['A setting you choose before training, like the learning rate. The model does not learn it.', 'train-3'],
   'trial': ['One training run with one set of settings, inside a tuning job.', 'train-3'],
   'tuning job': ['A job that runs many trials and keeps the settings that score best on the metric you name.', 'train-3'],

@@ -13,25 +13,25 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### lowcode-1: Which orders are returned
 
 - First to teach: weights, BigQuery ML, classification, regression, clustering, SQL, BigQuery, CREATE MODEL, logistic regression, linear regression, k-means, ARIMA_PLUS, forecast, matrix factorization, ML.RECOMMEND, FEEDBACK_TYPE
-- Relies on: model, logistic regression, forecast, ARIMA_PLUS, k-means, SQL
+- Relies on: model, forecast, SQL
 - Not taught before this level: none
 
 ### lowcode-2: Right 96% of the time
 
 - First to teach: precision, recall, threshold, PR AUC, boosted tree, false positive, false positives, accuracy, ML.EVALUATE, ML.ROC_CURVE, AUC PR, AUC, ROC AUC, RMSE, MAE, MAPE, AUTO_CLASS_WEIGHTS, BOOSTED_TREE_CLASSIFIER, F1, class weights
-- Relies on: threshold, ML.ROC_CURVE, model, class weights, training, holdout
+- Relies on: threshold, model, class weights, training, test set
 - Not taught before this level: none
 
 ### lowcode-3: Missing at 6
 
 - First to teach: TRANSFORM clause, one hot encoding, bucketize, bucketized, feature importance, ML.PREDICT, feature cross, ML.FEATURE_CROSS, PCA, PCA_EXPLAINED_VARIANCE_RATIO
-- Relies on: features, TRANSFORM clause, CREATE MODEL, model, ML.PREDICT, training, feature, SQL, BigQuery ML, one hot encoding
+- Relies on: features, TRANSFORM clause, CREATE MODEL, model, ML.PREDICT, training, feature, SQL, BigQuery ML
 - Not taught before this level: none
 
 ### lowcode-4: Torn seam or wrong size
 
 - First to teach: layers, Agent Platform, AutoML, prebuilt API, custom training, API, Cloud Storage, PyTorch, transfer learning, pretrained, Natural Language API, entity sentiment, Speech-to-Text, Chirp 3, batch recognition, Document AI, Invoice Parser, Form Parser, Cloud Translation, glossary
-- Relies on: AutoML, Agent Platform, model, holdout, API, label, training, custom training, PyTorch, example, Cloud Storage
+- Relies on: AutoML, Agent Platform, model, test set, API, label, training, custom training, example
 - Not taught before this level: none
 
 ### lowcode-5: The assistant
@@ -51,13 +51,13 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### data-1: 99%
 
 - First to teach: notebook, data leakage, training-serving skew, time split, leakage
-- Relies on: test set, training, holdout, model, example, notebook
+- Relies on: test set, training, model, example, notebook
 - Not taught before this level: none
 
 ### data-2: Next month is not a random month
 
 - First to teach: validation rows, upsampling, cross validation, folds, downsampling, upweighting
-- Relies on: holdout, model
+- Relies on: test set, model
 - Not taught before this level: none
 
 ### data-3: 6 terabytes
@@ -75,13 +75,13 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### data-5: 1 login, 5 people
 
 - First to teach: IAM, service account, Colab Enterprise, Workbench, idle shutdown, scikit-learn, runtime template, scheduled notebook run, GitHub, Git, Cloud Scheduler, JAX, Compute Engine, conda environment
-- Relies on: Workbench, Agent Platform, idle shutdown, CMEK, Colab Enterprise, IAM, runtime template, notebook, model, scikit-learn, training, features
+- Relies on: Workbench, Agent Platform, idle shutdown, CMEK, Colab Enterprise, IAM, notebook, model, training, features
 - Not taught before this level: none
 
 ### data-6: Run 23
 
 - First to teach: LLM judge, LLM, Experiments on Agent Platform, ML Metadata, lineage, Agent Platform Pipelines, boosted trees, decision trees, decision tree
-- Relies on: notebook, Agent Platform Pipelines, pipeline, model, lineage, ML Metadata, Experiments on Agent Platform, example, boosted trees
+- Relies on: notebook, Agent Platform Pipelines, pipeline, model, lineage, ML Metadata, Experiments on Agent Platform, example
 - Not taught before this level: none
 
 ## 3. Bigger models
@@ -89,19 +89,19 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### train-1: The right kind of model
 
 - First to teach: deep network, DNN, large language model, softmax
-- Relies on: deep network, training, Agent Platform, AUC, holdout, boosted trees, BigQuery ML, CREATE MODEL, SQL, ARIMA_PLUS, model, BigQuery, label
+- Relies on: deep network, training, Agent Platform, AUC, test set, boosted trees, BigQuery ML, CREATE MODEL, SQL, ARIMA_PLUS, model, BigQuery, label
 - Not taught before this level: none
 
 ### train-2: 2 curves
 
-- First to teach: L2, hidden units, epoch, loss, early stopping, underfitting, regularization, dropout, GPUs, epochs, data augmentation, L1, L1_REG, L2_REG
-- Relies on: epochs, training, loss, epoch, AUC, holdout, layers, early stopping, GPUs
-- Not taught before this level: none
+- First to teach: L2, hidden units, epoch, loss, early stopping, underfitting, regularization, dropout, batch size, GPUs, epochs, data augmentation, L1, L1_REG, L2_REG
+- Relies on: epochs, training, loss, epoch, AUC, test set, layers, early stopping, GPUs
+- Not taught before this level: GPUs (here)
 
 ### train-3: 40 trials
 
-- First to teach: learning rate, batch size, hyperparameter, trial, tuning job, Bayesian optimization, grid search, Vizier, random search, cloudml-hypertune
-- Relies on: grid search, learning rate, AUC, tuning job, Agent Platform, Vizier, trial, model, PyTorch, Cloud Storage
+- First to teach: learning rate, hyperparameter, trial, tuning job, Bayesian optimization, grid search, Vizier, random search, cloudml-hypertune
+- Relies on: grid search, learning rate, AUC, tuning job, Vizier, trial, model
 - Not taught before this level: none
 
 ### train-4: 15% busy
@@ -119,13 +119,13 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### train-6: CPU, GPU or TPU
 
 - First to teach: CPU, TPU, TPU slice, custom operation, TensorFlow
-- Relies on: CPU, TPU slice, GPUs, model, JAX
+- Relies on: CPU, TPU slice, GPUs, model
 - Not taught before this level: none
 
 ### train-7: More workers is not free
 
 - First to teach: data parallel, model parallel, Reduction Server, all-reduce, worker pool, Keras, MirroredStrategy, MultiWorkerMirroredStrategy, TPUStrategy, TF_CONFIG
-- Relies on: batch size, GPU, model parallel, layers, GPUs, data parallel, model, PyTorch, Spot VMs
+- Relies on: batch size, GPU, model parallel, layers, GPUs, data parallel, model, PyTorch
 - Not taught before this level: none
 
 ### train-8: Prompt, ground, then tune
@@ -157,12 +157,12 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### serve-4: 5% first
 
 - First to teach: traffic split, canary, A/B test, shadow deployment
-- Relies on: endpoint, false positives, holdout, training, features
+- Relies on: endpoint, false positives, test set, training, features
 - Not taught before this level: none
 
 ### serve-5: What the swipe does not carry
 
-- First to teach: Feature Store, online serving, point in time lookup, postprocessing, Bigtable, enrichment transform
+- First to teach: Feature Store, online serving, point in time lookup, postprocessing, Bigtable, enrichment transform, skew
 - Relies on: model, training, false positives, Agent Platform, Feature Store, endpoint, BigQuery, example
 - Not taught before this level: none
 
@@ -175,7 +175,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### serve-7: Smaller, then faster
 
 - First to teach: quantization, quantize, quantized, distillation, edge
-- Relies on: GPU, replicas, p95, replica, GPUs, model, training, quantize, weights, CPU, holdout, recall, example, layers
+- Relies on: GPU, replicas, p95, replica, GPUs, model, training, quantize, weights, CPU, test set, recall, example, layers
 - Not taught before this level: none
 
 ## 5. Pipelines
@@ -183,8 +183,8 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### pipeline-1: Twice the same way
 
 - First to teach: Kubeflow Pipelines SDK, component, artifact, Managed Service for Apache Airflow, DAG, Ray, TFX, exit handler, Eventarc
-- Relies on: DAG, Managed Service for Apache Airflow, Agent Platform Pipelines, component, Kubeflow Pipelines SDK, pipeline, artifact, ML Metadata, Ray, Agent Platform, SQL, BigQuery, model, logistic regression, BigQuery ML
-- Not taught before this level: Managed Service for Apache Airflow (here), component (here)
+- Relies on: DAG, Managed Service for Apache Airflow, Agent Platform Pipelines, component, pipeline, model, ML Metadata, Ray, Agent Platform, SQL, BigQuery, logistic regression, BigQuery ML
+- Not taught before this level: none
 
 ### pipeline-2: Do not pull it twice
 
@@ -195,7 +195,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### pipeline-3: Check the rows, then the model
 
 - First to teach: data validation, evaluation gate, schema, drift
-- Relies on: model, evaluation gate, training, champion, holdout, data validation, drift, pipeline, example, logistic regression
+- Relies on: model, evaluation gate, training, champion, test set, data validation, drift, pipeline, example, logistic regression
 - Not taught before this level: none
 
 ### pipeline-4: 1 number, 2 paths
@@ -206,28 +206,28 @@ A term this level names first but only in its options or clue is marked "(here)"
 
 ### pipeline-5: Before the returns come in
 
-- First to teach: none
+- First to teach: drift score, continuous training
 - Relies on: drift, pipeline, example
 - Not taught before this level: none
 
 ### pipeline-6: Test the code, train the model
 
-- First to teach: CI, CD, continuous training, Cloud Build, build trigger
-- Relies on: continuous training, Cloud Build, evaluation gate, pipeline, drift, training, GitHub
+- First to teach: CI, CD, Cloud Build, build trigger
+- Relies on: continuous training, Cloud Build, evaluation gate, pipeline, drift, training
 - Not taught before this level: none
 
 ## 6. Watching
 
 ### monitor-1: Before the labels come
 
-- First to teach: Model Monitoring, alert threshold, sampling rate, skew, request-response logging, container logging, access logging, notification channels
+- First to teach: Model Monitoring, alert threshold, sampling rate, request-response logging, container logging, access logging, notification channels
 - Relies on: Model Monitoring, skew, drift, feature, threshold, training data, label, recall, model
 - Not taught before this level: none
 
 ### monitor-2: Same messages, new answer
 
 - First to teach: concept drift, continuous evaluation
-- Relies on: drift, recall, model, holdout, label, training
+- Relies on: drift, recall, model, label, training
 - Not taught before this level: none
 
 ### monitor-3: Who gets the worse answer

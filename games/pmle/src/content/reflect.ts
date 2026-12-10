@@ -65,7 +65,7 @@ export const reflectOptions: Record<string, Opts> = {
   'data-5': o(
     'The team needed to share notebooks and see who ran what, without looking after machines, since Google runs Colab Enterprise.',
     ['Colab Enterprise is the only notebook that shuts down idle machines, and the 62 hour weekend bill was the problem it had to fix.', 'Workbench can stop idle machines too. The difference is sharing and who looks after the machines.'],
-    ['Colab Enterprise lets the team bring its own container image and service account, which Freight needed.', 'That is Workbench\'s strength. Colab Enterprise fits when sharing matters more than control.'],
+    ['Colab Enterprise lets the team bring its own software setup and service account, which Freight needed.', 'That is Workbench\'s strength. Colab Enterprise fits when sharing matters more than control.'],
   ),
   'data-6': o(
     'While ideas change, each run needs its data, settings and scores side by side. A pipeline repeats a run once it is chosen.',
@@ -135,7 +135,7 @@ export const reflectOptions: Record<string, Opts> = {
     ['A canary never sends real swipes to the new version, so no customer is at risk while v4 is checked.', 'That is a shadow. A canary sends real swipes to v4, just a small share first.'],
   ),
   'serve-5': o(
-    'The model learned from those numbers. Counted another way at checkout, the live inputs drift from what it learned.',
+    'The model learned from those numbers. Counted another way at checkout, the live inputs move away from what it learned.',
     ['The checkout app has no access to the card history, so the numbers had to come from somewhere else that already stored them.', 'The app could count it. A second count is the problem: it drifts from the tables training used.'],
     ['Reading the training tables is simply faster than counting at checkout, and the swipe has 100 ms.', 'Speed helps, but the reason is agreement: the model must get the same numbers it learned from.'],
   ),

@@ -176,6 +176,8 @@ export interface IncidentVariant {
   /** An exam length case: a longer report with two or more constraints and four options, as the real exam reads. Practice checks ask these first. */
   exam?: boolean;
   why: string;
+  /** "New on this page": terms this case is the first to need, each with its everyday comparison, shown above the report. */
+  teach?: Teach[];
 }
 
 /** The right option ids of a case: one, or two for a pick two case. */
@@ -229,6 +231,9 @@ export type Play =
 /** Small drawings the picture card uses. Drawn in ui/Look.tsx. */
 export const ICONS = ['table', 'photo', 'doc', 'chat', 'chip', 'box', 'gears', 'clock', 'list', 'shield', 'key', 'chart', 'server', 'person', 'people', 'lock', 'search', 'tag', 'code', 'number', 'bell', 'check', 'split', 'copies', 'flow', 'cloud', 'coin', 'tree', 'brain', 'dial', 'mail', 'card', 'sparkle', 'book', 'cart', 'truck', 'stack', 'eye', 'arrows', 'gauge', 'gamepad', 'clinic'] as const;
 export type Icon = typeof ICONS[number];
+
+/** A term in a "New on this page" box: its name, a drawing and an everyday comparison. */
+export type Teach = Pick<Look, 'name' | 'icon' | 'like'>;
 
 /** One tool or idea, drawn as a machine: what you hand it, what it is, what you get back. */
 export interface Look {
@@ -358,6 +363,8 @@ export interface LaunchSpec {
   /** The warm opening of the launch: what the unit built, and what building it whole from blank means. Set in story.ts. */
   recap?: string;
   brief: string;
+  /** "New on this page": terms the brief or its parts are the first to need, shown above the brief. */
+  teach?: Teach[];
   /** What each owner checks, in their own voice. Cost is always present. */
   checks: Partial<Record<Owner, string>> & { cost: string };
   /** The monthly budget. Several designs fit under it; the cheapest that passes everything is par. */
