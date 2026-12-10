@@ -11,7 +11,7 @@ export const looksServe: Record<string, Look[]> = {
       like: 'a mail merge: one run fills in every row of the list.' },
   ],
   'serve-2': [
-    { name: 'Serving container', icon: 'box', gives: { icon: 'doc', text: 'A model file' }, gets: { icon: 'server', text: 'A server that loads it, answers "ready?", and returns predictions' },
+    { name: 'Serving container', icon: 'box', gives: { icon: 'doc', text: 'A model file' }, gets: { icon: 'server', text: 'A server that loads it, answers a health check ("ready?") and a predict route, and returns predictions' },
       like: 'a vending machine: load the stock, and it serves each request.' },
     { name: 'Prebuilt container', icon: 'box', gives: { icon: 'doc', text: 'A model file from a common framework, such as TensorFlow or scikit-learn' }, gets: { icon: 'server', text: "Served by Google's ready made server" },
       like: 'a standard vending machine that takes the usual stock.' },
@@ -25,7 +25,7 @@ export const looksServe: Record<string, Look[]> = {
       like: 'a library catalog that keeps every edition of a book.' },
     { name: 'Version', icon: 'number', gives: { icon: 'doc', text: 'A new upload of a model' }, gets: { icon: 'number', text: 'The next number: v4 after v3' },
       like: 'a new edition of the same book.' },
-    { name: 'Alias', icon: 'tag', gives: { icon: 'tag', text: 'A name, such as champion, and 1 version' }, gets: { icon: 'arrows', text: 'Anything that asks for champion gets that version' },
+    { name: 'Alias', icon: 'tag', gives: { icon: 'tag', text: 'A name, such as champion, and 1 version' }, gets: { icon: 'arrows', text: 'Anything that asks for champion gets that version, so a rollback moves the alias' },
       like: 'a sticky note on one edition, saying "this one".' },
   ],
   'serve-4': [
@@ -38,7 +38,7 @@ export const looksServe: Record<string, Look[]> = {
   ],
   'serve-5': [
     { name: 'Feature Store', icon: 'stack', gives: { icon: 'key', text: 'An ID, such as a card number' }, gets: { icon: 'table', text: 'That ID\'s feature values, read from BigQuery tables in milliseconds (online serving)' },
-      like: 'a pharmacist who pulls up your file by name the moment you reach the counter.' },
+      like: 'a pharmacist who pulls your file by name at the counter.' },
     { name: 'BigQuery query', icon: 'search', gives: { icon: 'code', text: 'SQL over large tables' }, gets: { icon: 'table', text: 'Exact answers, in seconds' },
       like: 'a search of the whole archive for each question.' },
     { name: 'Counting in the app', icon: 'code', gives: { icon: 'card', text: 'The swipes the checkout app has seen itself' }, gets: { icon: 'number', text: 'A count, worked out by the app\'s own code' },
@@ -56,7 +56,7 @@ export const looksServe: Record<string, Look[]> = {
   ],
   'serve-7': [
     { name: 'Quantization (quantize, quantized)', icon: 'dial', gives: { icon: 'brain', text: 'A model with numbers stored in 32 bits' }, gets: { icon: 'brain', text: 'The same model in 8 bits: smaller and faster, a little less exact' },
-      like: 'a photo saved at lower quality: a smaller file, a little less detail.' },
+      like: 'a smaller photo file with a little less detail.' },
     { name: 'Distillation (distill)', icon: 'brain', gives: { icon: 'brain', text: 'A big model\'s answers on many examples' }, gets: { icon: 'brain', text: 'A new, small model trained to copy them' },
       like: 'a student who learns from a master\'s worked answers.' },
     { name: 'GPU replicas', icon: 'chip', gives: { icon: 'brain', text: 'A big network, under load' }, gets: { icon: 'number', text: 'Its math done in parallel on GPUs' },

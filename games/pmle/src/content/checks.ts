@@ -45,7 +45,7 @@ export const checks: Record<string, Check> = {
       ok('Cache the opening, so repeat calls pay less for it'),
       { text: 'Send the questions as a batch job at half the price', why: 'A batch answers within hours. Shoppers wait in the chat for seconds.' },
       { text: 'Buy Provisioned Throughput for a steady rate', why: 'It reserves capacity for a rate you must promise. It does not make the repeated tokens cheaper.' },
-      { text: 'Send the calls to the global endpoint', why: 'The global endpoint helps at peak when the data need not stay in 1 region. It does not cut the price of repeated tokens.' },
+      { text: 'Move to a smaller model that bills less per token', why: 'It lowers the price of every token, and the answers can get worse. Caching cuts the repeated opening and keeps the answers.' },
     ],
   },
   // ---------- Unit 2 ----------
@@ -167,9 +167,9 @@ export const checks: Record<string, Check> = {
   'serve-7': {
     ask: 'A boosted tree model must answer under steady load, as cheaply as possible. Which hardware serves it?',
     options: [
-      ok('Plain CPU replicas'),
-      { text: 'GPU replicas, since GPUs are faster', why: 'Trees gain little from a GPU. GPUs pay off for big networks under heavy load.' },
-      { text: 'A TPU, built for large transformers', why: 'TPUs suit large transformers, not a tree model.' },
+      ok('CPU replicas, sized for peak'),
+      { text: 'GPU replicas, for faster scoring', why: 'Trees gain little from a GPU. GPUs pay off for big networks under heavy load.' },
+      { text: 'A TPU slice, for the heaviest scoring', why: 'TPUs suit large transformers, not a tree model.' },
     ],
   },
   // ---------- Unit 5 ----------
@@ -205,7 +205,7 @@ export const checks: Record<string, Check> = {
       ok('CI: Cloud Build tests the feature code on each commit'),
       { text: 'CT: the Sunday retrain itself', why: 'CT retrains on new data. It found the break days late, and the week\'s retrain was lost.' },
       { text: 'The evaluation gate before deploy', why: 'The gate stops bad models, not broken code. A crashed step makes no model to compare.' },
-      { text: 'CD: deploy the pipeline straight to production', why: 'CD ships the pipeline. Without the tests in CI, it ships the break faster.' },
+      { text: 'CD: a trigger that deploys each commit to production', why: 'CD ships the pipeline. Without the tests in CI, it ships the break faster.' },
     ],
   },
   // ---------- Unit 6 ----------

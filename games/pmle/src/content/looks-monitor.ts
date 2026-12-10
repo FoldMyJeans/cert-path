@@ -28,7 +28,7 @@ export const looksMonitor: Record<string, Look[]> = {
     { name: 'Dropping columns', icon: 'table', gives: { icon: 'table', text: 'A training table without some columns' }, gets: { icon: 'brain', text: 'A model that never reads them' },
       like: 'grading essays with the names covered.' },
     { name: 'Drift watch on a column', icon: 'eye', gives: { icon: 'chart', text: '1 column\'s live mix, week by week' }, gets: { icon: 'bell', text: 'An alert when the mix shifts' },
-      like: 'counting how many visitors come by bus each week.' },
+      like: 'counting bus visitors each week.' },
   ],
   'monitor-4': [
     { name: 'ML.EXPLAIN_PREDICT', icon: 'search', gives: { icon: 'doc', text: '1 row, such as one refill' }, gets: { icon: 'list', text: 'Its score, and how much each feature pushed it up or down from a typical score: its feature attributions' },
@@ -46,7 +46,7 @@ export const looksMonitor: Record<string, Look[]> = {
     { name: 'Scoped tool', icon: 'key', gives: { icon: 'person', text: 'The signed in patient' }, gets: { icon: 'lock', text: 'A tool that can read only that patient\'s records' },
       like: 'a hotel key that opens one room.' },
     { name: 'System instruction', icon: 'doc', gives: { icon: 'list', text: 'Rules written in text, sent before every conversation' }, gets: { icon: 'chat', text: 'Replies that follow them, most of the time' },
-      like: 'a briefing note handed over before every shift.' },
+      like: 'a briefing note before every shift.' },
   ],
   'monitor-6': [
     { name: 'Gen AI evaluation service', icon: 'check', gives: { icon: 'chat', text: 'A set of questions, a model and a prompt, old and new' }, gets: { icon: 'chart', text: 'Rubric based metrics: scores on a checklist, such as grounding and safety, graded by an LLM judge, a model that marks answers' },
