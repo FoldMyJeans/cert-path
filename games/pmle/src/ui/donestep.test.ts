@@ -29,3 +29,21 @@ describe('the player\'s own line comes back at the next incident', () => {
     expect(render()).not.toContain('Last time you said');
   });
 });
+
+// The clue is required for the first two levels of a unit and optional after that: a Skip button shows only from the third.
+describe('skipping the clue', () => {
+  const unit = course.units[0];
+  const at = (n: number) => renderToStaticMarkup(createElement(LevelScreen, {
+    unit, level: unit.levels[n], incident: null, done: [],
+    resume: { levelId: unit.levels[n].id, beat: 'clue', incident: false, ms: 0, attemptPick: 'x', attemptCorrect: true },
+    onIncident: () => {}, onFinish: () => {}, onLeave: () => {},
+  }));
+  it('shows no Skip on levels 1 and 2', () => {
+    expect(at(0)).not.toContain('Skip the clue');
+    expect(at(1)).not.toContain('Skip the clue');
+  });
+  it('shows Skip from level 3 on', () => {
+    expect(at(2)).toContain('Skip the clue');
+    expect(at(unit.levels.length - 1)).toContain('Skip the clue');
+  });
+});

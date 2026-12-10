@@ -16,5 +16,10 @@
 .sort-name { font-size: 13px; font-weight: 800; color: var(--muted); }
 .sort-card { text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--card); cursor: grab; font: inherit; font-size: 15px; line-height: 20px; font-weight: 650; color: var(--ink); transition: border-color var(--t-quick); }
 .sort-card:hover { border-color: var(--dash); }
+.sort-card { display: flex; flex-direction: column; gap: 8px; }
+.sort-to { display: flex; flex-wrap: wrap; gap: 6px; }
+.sort-put { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--page); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.sort-put:hover { border-color: var(--ink); }
+.sort-put[data-here] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .sort-pool .sort-card { flex: 1 1 200px; }
 @media (prefers-reduced-motion: reduce) { .order-block, .sort-bucket, .sort-card { transition: none; } }

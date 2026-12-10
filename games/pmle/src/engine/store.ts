@@ -16,6 +16,13 @@ export function parseSave(raw: string | null | undefined): GameState | null {
   }
 }
 
+/**
+ * Change orders that were replaced by a different one under a new id ("unit:change"): lowcode calls became email, and
+ * pipeline spring and export became saturday and contract. The old record was judged against another fact, so it is
+ * dropped rather than mapped: the new order shows as not tried, and nothing reads a record that no longer has a screen.
+ */
+export const RETIRED_CHANGE_ORDERS = ['lowcode:calls', 'pipeline:spring', 'pipeline:export'] as const;
+
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = <T,>(x: unknown, ok: (v: unknown) => boolean): T[] => (Array.isArray(x) ? (x.filter(ok) as T[]) : []);
 
@@ -23,7 +30,7 @@ const arr = <T,>(x: unknown, ok: (v: unknown) => boolean): T[] => (Array.isArray
 function repair(s: GameState): GameState {
   const d = fresh();
   const launches = obj(s.launches)
-    ? Object.fromEntries(Object.entries(s.launches).filter(([, r]) => obj(r) && typeof r.tries === 'number'))
+    ? Object.fromEntries(Object.entries(s.launches).filter(([k, r]) => obj(r) && typeof r.tries === 'number' && !(RETIRED_CHANGE_ORDERS as readonly string[]).includes(k)))
     : {};
   return {
     ...s,

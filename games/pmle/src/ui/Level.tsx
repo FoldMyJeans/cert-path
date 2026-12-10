@@ -12,8 +12,8 @@ import { Diagram } from './Diagram';
 import { Gloss } from './Gloss';
 import { course } from '../content/course';
 import { levelsOf } from '../engine/course';
-import { facts } from '../content/facts';
-import { pageTitles } from '../content/pagetitles';
+import { clueIsOptional } from '../engine/clue';
+import { pageName, sourceLinks, VISIBLE_LINKS } from '../engine/sources';
 import type { ClueSave, LevelProgress } from '../engine/game';
 import { MicButton, addSpoken } from './Mic';
 
@@ -21,30 +21,11 @@ export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueT
 
 type Beat = 'hook' | 'testout' | 'incident' | 'attempt' | 'clue' | 'done';
 
-/** A readable name for a Google docs link, from its path: product, then topic. "bigquery/.../bigqueryml-syntax-create-glm" reads "BigQuery: create linear and logistic regression". */
-const PRODUCTS: Record<string, string> = {
-  'gemini-enterprise-agent-platform': 'Agent Platform', 'vertex-ai': 'Agent Platform', bigquery: 'BigQuery', architecture: 'Architecture Center',
-  dataflow: 'Dataflow', colab: 'Colab Enterprise', tpu: 'Cloud TPU', blog: 'Google Cloud blog', 'sensitive-data-protection': 'Sensitive Data Protection',
-  'document-ai': 'Document AI', 'machine-learning': 'Google ML guides', translate: 'Cloud Translation', 'model-armor': 'Model Armor',
-  'kubernetes-engine': 'GKE', build: 'Cloud Build', vision: 'Cloud Vision', 'speech-to-text': 'Speech to Text', run: 'Cloud Run', 'natural-language': 'Natural Language', fh: 'Google',
-};
-const WORDS: Record<string, string> = { ai: 'AI', ml: 'ML', bqml: 'BigQuery ML', bigqueryml: '', syntax: '', glm: 'linear and logistic regression', kmeans: 'k means', gpu: 'GPU', gpus: 'GPUs', tpu: 'TPU', tpus: 'TPUs', automl: 'AutoML', llm: 'LLM', rag: 'RAG', vpc: 'VPC', sc: 'Service Controls', api: 'API', sdk: 'SDK', xai: 'Explainable AI', pca: 'PCA', arima: 'ARIMA', tf: 'TensorFlow', tfx: 'TFX', kfp: 'Kubeflow Pipelines', mlops: 'MLOps', bigquery: 'BigQuery', vertex: 'Vertex', gemini: 'Gemini' };
-export function pageName(u: string): string {
-  if (pageTitles[u]) return pageTitles[u];
-  let path = '';
-  try { path = new URL(u).pathname; } catch { return u; }
-  const parts = path.replace(/\.(md|html|txt|pdf)$/, '').split('/').filter(Boolean);
-  const product = parts.map(x => PRODUCTS[x]).find(Boolean) ?? 'Google';
-  const words = (seg: string) => seg.split(/[-_]+/).map(w => WORDS[w] ?? w).filter(Boolean).join(' ');
-  const last = parts[parts.length - 1] ?? '';
-  const generic = /^(overview|intro|introduction|docs|index)$/.test(last);
-  const topic = generic && parts.length > 1 ? `${words(parts[parts.length - 2])} overview` : words(last);
-  return topic && topic !== product ? `${product}: ${topic}` : product;
-}
+export { pageName };
 
 /** What this level holds, in the order it comes, from the steps it really has. */
-function plan(beats: string[]): string {
-  const parts = [beats.includes('incident') && 'an incident from an earlier idea', 'one new idea to try', beats.includes('clue') && 'a clue to find'].filter(Boolean) as string[];
+function plan(beats: string[], clueOptional = false): string {
+  const parts = [beats.includes('incident') && 'an incident from an earlier idea', 'one new idea to try', beats.includes('clue') && (clueOptional ? 'a clue to find (you can skip it)' : 'a clue to find')].filter(Boolean) as string[];
   const s = parts.join(', then ');
   return s[0].toUpperCase() + s.slice(1) + '.';
 }
@@ -83,11 +64,12 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   // The trap check's result: an exam check or true or false on the idea and its near miss.
   const [match, setMatch] = useState<'yes' | 'no' | null>(resume?.match ?? null);
   const first = unit === course.units[0];
+  const clueOptional = clueIsOptional(unit.levels.indexOf(level));
   const reflect = level.reflect?.trim() || 'Why did this work? Say it in one line.';
   const idea = useRef<HTMLDivElement>(null);
   useEffect(() => { if (match) idea.current?.focus(); }, [match]);
-  // The Google pages this idea was checked against, one link each.
-  const sources = useMemo(() => [...new Set(level.idea.facts.map(id => facts.find(f => f.id === id)?.source).filter((u): u is string => !!u))], [level]);
+  // The pages this idea was checked against, only for what this level teaches: two worth a click, the rest behind a disclosure.
+  const sources = useMemo(() => sourceLinks(level), [level]);
   const t0 = useRef(Date.now() - (resume?.ms ?? 0));
   // Every step and answer goes into the save, so a reload opens the level here.
   const step = useRef(onStep);
@@ -149,7 +131,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             <div className="panel panel-plain">
               <b>This level</b>
               {level.brief && <Gloss text={level.brief} />}
-              <span className="small" style={{ display: 'block', marginTop: level.brief ? 8 : 0 }}>{plan(beats)}</span>
+              <span className="small" style={{ display: 'block', marginTop: level.brief ? 8 : 0 }}>{plan(beats, clueOptional)}</span>
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
             {testOutCases(level).length > 0 && <button type="button" className="btn btn-quiet btn-wide" onClick={() => setBeat('testout')}>I know this: test out</button>}
@@ -187,6 +169,9 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       {beat === 'clue' && (
         <ClueBeat clue={level.idea.clue} practice={level.idea.practice} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
       )}
+      {beat === 'clue' && clueOptional && (
+        <button type="button" className="btn btn-quiet btn-wide" onClick={() => { setClue([0, 0]); next(); }}>Skip the clue</button>
+      )}
 
       {beat === 'done' && (
         <div className="play">
@@ -214,7 +199,26 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             {match && (
               <>
                 <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea, said right</b>{level.idea.idea}
-                  {sources.length > 0 && <span className="small" style={{ display: 'block', marginTop: 6 }}>Checked against Google: {sources.map((u, k) => <span key={u}>{k ? ', ' : ''}<a href={u} target="_blank" rel="noopener noreferrer" aria-label={`${pageName(u)}, Google page, opens in a new tab`}>{pageName(u)}</a></span>)}</span>}</div>
+                  {sources.length > 0 && (
+                    <span className="sources small" style={{ display: 'block', marginTop: 6 }}>
+                      <span style={{ display: 'block' }}><b>Checked against:</b></span>
+                      {sources.slice(0, VISIBLE_LINKS).map(x => (
+                        <span key={x.url} style={{ display: 'block', marginTop: 2 }}>
+                          <a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={`${x.label}, ${x.site} page, opens in a new tab`}>{x.label}</a>
+                          <span> {x.why}</span>
+                        </span>
+                      ))}
+                      {sources.length > VISIBLE_LINKS && (
+                        <details style={{ marginTop: 4 }}>
+                          <summary style={{ cursor: 'pointer', minHeight: 32 }}>Sources ({sources.length})</summary>
+                          <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                            {sources.map(x => <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={`${x.label}, ${x.site} page, opens in a new tab`}>{x.label}</a></li>)}
+                          </ul>
+                        </details>
+                      )}
+                    </span>
+                  )}
+                </div>
               </>
             )}
                         <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
