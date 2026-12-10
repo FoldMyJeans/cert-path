@@ -12,6 +12,7 @@ export const termsLowcode: Record<string, [string, string]> = {
   'recall': ['Of the real cases, how many the model caught: of the orders customers returned, the share it had flagged.', 'lowcode-2'],
   'threshold': ['The % chance above which the model flags a row, for example 50%. Lower it to catch more, with more false positives.', 'lowcode-2'],
   'PR AUC': ['One score for how a model trades recall against precision at every threshold. Honest when the thing you look for is rare.', 'lowcode-2'],
+  'TRANSFORM': ['The TRANSFORM clause of a BigQuery ML CREATE MODEL: feature steps the model saves and repeats on every new row.', 'lowcode-3'],
   'TRANSFORM clause': ['The part of a BigQuery ML CREATE MODEL that holds feature steps, so the model repeats them on every new row.', 'lowcode-3'],
   'one hot encoding': ['Turning a category column into one yes or no column per value.', 'lowcode-3'],
   'bucketize': ['Cut a number into bands, like price under 20, 20 to 50, and over 50.', 'lowcode-3'],
@@ -55,6 +56,7 @@ export const termsLowcode: Record<string, [string, string]> = {
   // Named in this unit's incidents.
   'RMSE': ['Root mean squared error: square each miss, average them, take the root. Big misses count the most.', 'lowcode-2'],
   'MAE': ['Mean absolute error: the average size of a miss, in the answer\'s own units.', 'lowcode-2'],
+  'RMSLE': ['Root mean squared log error: RMSE worked on the log of each value plus 1, so a miss counts by its ratio to the true value, and a true value of 0 is fine.', 'lowcode-2'],
   'MAPE': ['The average miss as a % of the true value. It has no value when a true value is 0.', 'lowcode-2'],
   'feature cross': ['A new column made of 2 columns together, like shoes_small, so the model can weigh each pair on its own.', 'lowcode-3'],
   'ML.FEATURE_CROSS': ['The BigQuery ML function that crosses category columns into one value per combination.', 'lowcode-3'],

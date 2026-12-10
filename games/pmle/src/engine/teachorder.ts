@@ -53,7 +53,8 @@ export function incidentScreen(v: IncidentVariant): Screen {
 export function launchScreen(u: Unit): Screen {
   const s: LaunchSpec = u.launch;
   const opts = s.columns.flatMap(c => [c.title, ...c.options.map(o => `${o.name}. ${o.short}. ${o.desc}`)]);
-  const changes = (u.changes ?? []).flatMap(c => [c.text, ...(c.brief ?? []).flat(), ...Object.values(c.checks ?? {})]);
+  // The mid-month event is read on the launch screen too, so its words count like a change order's.
+  const changes = [...(u.changes ?? []), ...(u.event ? [u.event] : [])].flatMap(c => [c.text, ...(c.brief ?? []).flat(), ...Object.values(c.checks ?? {}), u.event === c ? u.event.feeWhy : '']);
   return {
     id: `launch ${u.id}`,
     teach: boxText(s.teach ?? []),
