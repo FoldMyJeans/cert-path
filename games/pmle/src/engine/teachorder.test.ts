@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
 import { define } from '../content/glossary';
+import { briefLooks } from '../content/looks-brief';
 import { firstTaught, leaks, playOrder, words } from './teachorder';
 
 // Teach before ask. The course is walked in play order (teachorder.ts) and every surface a player reads is checked:
@@ -21,10 +22,16 @@ const SEED = ['Private Service Connect', 'recall', 'precision', 'CI', 'CD', 'con
 const NEW_TERMS_PER_SCREEN = 5;
 /** A review case can come back from any earlier level, so its box may hold one more. */
 const NEW_TERMS_PER_CASE = 6;
-/** At most this many words before the first tap on a Try it: the box, the setup and the ask. */
-const WORDS_BEFORE_TAP = 130;
+/** At most this many words before the first tap on a Try it: the box, the setup, the ask and a play's prompt. */
+const WORDS_BEFORE_TAP = 144;
 
 describe('teach before ask', () => {
+  it('every tool a Brief page names is one of its level\'s pictured tools', () => {
+    const levels = new Map(course.units.flatMap(u => u.levels).map(l => [l.id, l]));
+    const miss = Object.entries(briefLooks).flatMap(([id, names]) => names.filter(n => !levels.get(id)?.idea.attempt.look?.some(k => k.name === n && k.brief)).map(n => `${id}: ${n}`));
+    expect(miss).toEqual([]);
+  });
+
   it('every seed word from the playtests is a glossary term', () => {
     expect(SEED.filter(w => !define(w))).toEqual([]);
   });

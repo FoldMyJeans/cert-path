@@ -16,6 +16,8 @@ import { clueIsOptional } from '../engine/clue';
 import { pageName, sourceLinks, VISIBLE_LINKS } from '../engine/sources';
 import type { ClueSave, LevelProgress } from '../engine/game';
 import { MicButton, addSpoken } from './Mic';
+import { NewTerms } from './Look';
+import { briefLooks } from './firstMeet';
 
 export interface LevelResult { attemptCorrect: boolean; clueRight: number; clueTotal: number; minutes: number; selfCheck?: 'yes' | 'part' | 'no' | 'testout' | null }
 
@@ -128,6 +130,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
           <div className="card stack">
             <Speech who={level.hookBy} text={level.hook} first={first} incident />
             {level.hookPlain && <p className="small" style={{ margin: 0 }}><b>What this means: </b><Gloss text={level.hookPlain} /></p>}
+            {briefLooks(level.idea.attempt.key ?? level.idea.id).length > 0 && <NewTerms looks={briefLooks(level.idea.attempt.key ?? level.idea.id)} />}
             <div className="panel panel-plain">
               <b>This level</b>
               {level.brief && <Gloss text={level.brief} />}

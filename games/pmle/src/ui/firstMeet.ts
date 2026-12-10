@@ -29,6 +29,11 @@ const incidentUnit = new Map<string, number>();
 /** The tools this Try it shows for the first time in the course. Empty when every one was met in an earlier level. */
 export const newLooks = (qkey: string): Look[] => firstAt.get(qkey) ?? [];
 
+/** The new tools the Brief page names, so the Try it box can stay at two. */
+export const briefLooks = (qkey: string): Look[] => newLooks(qkey).filter(k => k.brief);
+/** The new tools the Try it page names before the pick. */
+export const tryLooks = (qkey: string): Look[] => newLooks(qkey).filter(k => !k.brief);
+
 /** Units 1 and 2 tell an incident in plain words first; from unit 3 on, the raw report leads. */
 export const rawReportFirst = (incidentId: string): boolean => (incidentUnit.get(incidentId) ?? 0) >= 2;
 

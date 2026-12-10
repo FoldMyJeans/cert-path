@@ -245,6 +245,8 @@ export interface Look {
   like: string;
   /** Google's own page or video about it. */
   link?: { label: string; url: string };
+  /** Named in the Brief page's "New on this page" box, not the Try it one, so no page names more than two new terms. */
+  brief?: true;
 }
 
 export interface CluePhrase {
