@@ -55,16 +55,16 @@ export const checks: Record<string, Check> = {
       ok('Split by date: test on the newest month'),
       { text: 'Keep the split, and upsample late parcels in all 3 sets', why: 'Extra copies belong in the training rows only. In the test they make the score look better than real life.' },
       { text: 'Add class weights so the model learns rare late parcels', why: 'Rare outcomes are not why the score fell. A random test held days from every month, so it was easier than the future.' },
-      { text: 'Drop the storm days and test again on a random split', why: 'Storms are not the only pattern that changes over time. A date split tests on a month the model has not seen, as live use does.' },
+      { text: 'Test on 3 times as many parcels, picked at random', why: 'More random rows still hold days from every month the model trained on. A date split tests on a month it has not seen, as live use does.' },
     ],
   },
   'data-3': {
     ask: 'A 6 TB scan log sits in BigQuery and grows every month. A team must group it by depot before training. What do they use?',
     options: [
-      ok('SQL in BigQuery, where the 6 TB already sits'),
+      ok('SQL in BigQuery, next to the data'),
       { text: 'pandas in a notebook, the tool the team knows best', why: 'pandas loads everything into one machine\'s memory, and 6 TB does not fit.' },
       { text: 'A Dataflow pipeline that spreads the work over many machines', why: 'Dataflow would work, but grouping is plain SQL, and the data is already in BigQuery. A pipeline adds code to run for no gain.' },
-      { text: 'A notebook machine with 1 TB of memory', why: '1 TB still cannot hold 6 TB, and the log keeps growing.' },
+      { text: 'A Spark cluster on Dataproc that reads the log from BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
     ],
   },
   'data-5': {
@@ -72,14 +72,14 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Colab Enterprise, with notebooks shared through IAM'),
       { text: 'One Workbench instance for each analyst, with no public IP', why: 'Workbench is the one you set up and look after yourself. That is 5 machines to run, and they want none.' },
-      { text: 'Encrypt the shared machine\'s disk', why: 'Encryption does not say who ran which cell or end the emailed copies. The one login is the problem.' },
+      { text: 'Keep the shared machine and take its public IP away', why: 'A private machine still has one login, so nothing says who ran which cell, and notebooks still go by email.' },
       { text: 'Keep the login, and shut the machine down when idle', why: 'It cuts the bill, but 5 people still share 1 login, and notebooks still travel by email.' },
     ],
   },
   'data-6': {
     ask: 'An analyst tries 6 settings a day and must find which run scored best, and with what. What does she set up?',
     options: [
-      ok('Log every run in Experiments'),
+      ok('Log each run\'s settings and score in Experiments'),
       { text: 'Read the best model\'s lineage in ML Metadata', why: 'ML Metadata records where a model came from. Comparing runs side by side is what Experiments does.' },
       { text: 'Turn the notebook into a pipeline', why: 'A pipeline repeats a recipe you have settled on. She is still trying settings, so she needs to log and compare them first.' },
       { text: 'Save the notebook\'s code each night', why: 'Saved code keeps the code, not each run\'s settings and score.' },
