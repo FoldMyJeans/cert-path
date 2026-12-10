@@ -165,6 +165,7 @@ export function App() {
         resume={G.levelStep(s, level.id)} onStep={p => update(x => G.saveLevelStep(x, p))}
         onIncident={(idea, v, c, conf) => update(x => G.answerIncident(x, clock(), idea, v, c, conf))}
         onFinish={r => { update(x => G.finishLevel(x, clock(), level.id, level.idea.id, r.attemptCorrect, r.clueRight, r.clueTotal, r.minutes, r.selfCheck)); const nx = levelUnit!.levels[levelUnit!.levels.indexOf(level) + 1]; go(nx && !s.levelsDone.includes(nx.id) ? `level/${nx.id}` : 'path'); }}
+        onDrill={s.levelsDone.includes(level.id) ? () => go(`drill-${level.id}`) : undefined}
         onLeave={() => leave('path')} />
     );
   } else if (launchUnit && G.unitOpen(s, course, launchUnit.id)) {
@@ -201,6 +202,11 @@ export function App() {
   } else if (route.startsWith('mock-') && s.onboarded && unitCheckOpen(s, course, route.slice(5))) {
     // A section check at the end of a unit: optional, and it never moves the recall schedule either.
     screen = <MockScreen key={route} s={s} course={course} unit={route.slice(5)} onDirty={setDirty} onFinish={r => update(x => G.finishMock(x, clock(), r))} onLeave={() => leave('path')} />
+  } else if (route.startsWith('drill-') && s.onboarded && s.levelsDone.includes(route.slice(6))) {
+    // Practise this decision: a done level's exam cases, two at a time. Not a check, so nothing is saved.
+    const du = unitOfLevel(course, route.slice(6))!;
+    screen = <MockScreen key={route} s={s} course={course} drill={route.slice(6)} onFinish={() => {}} onDirty={setDirty} onLeave={() => leave('path')}
+      onSection={unitCheckOpen(s, course, du.id) ? () => go(`mock-${du.id}`) : undefined} />;
   } else if (route === 'record' && s.onboarded) {
     screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (route === 'path' && s.onboarded) {
@@ -219,7 +225,7 @@ export function App() {
   const weekStarts = [1, 3, 5, 8, 10, 12];
   const curUnit = course.units.findIndex(u => !G.rec(s, u.id).cleared);
   const week = curUnit < 0 ? 13 : weekStarts[curUnit] + (course.units[curUnit].levels.filter(l => s.levelsDone.includes(l.id)).length >= course.units[curUnit].levels.length / 2 ? 1 : 0);
-  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'mock' || route.startsWith('mock-');
+  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'mock' || route.startsWith('mock-') || route.startsWith('drill-');
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">
