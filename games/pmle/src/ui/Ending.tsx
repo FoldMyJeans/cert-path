@@ -65,7 +65,7 @@ export function Ending({ s, course, due, onShift, onPath }: { s: GameState; cour
             <figure key={b.u.id} className="card stack" style={{ gap: 8, margin: 0 }}>
               <figcaption className="row" style={{ justifyContent: 'space-between' }}>
                 <strong>{b.u.title}</strong>
-                <span className="chip" data-good={b.r.par || undefined}>{b.r.par ? 'Par' : `${b.r.bestPassed} of ${b.r.total}`}</span>
+                <span className="chip" data-good={b.r.par || undefined}>{b.r.par ? 'Par' : `${b.r.bestPassed} of ${b.r.total} checks`}</span>
               </figcaption>
               <Diagram sim={b.sim} compact label={`${b.u.title} launch, as you built it.`} />
             </figure>

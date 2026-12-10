@@ -1,7 +1,7 @@
 import type { ChangeOrder, Course, Owner, Picks, Unit } from './types';
 import { levelOfIdea } from './course';
 import { learn, review, pickIncident, pickVariant, type Confidence, type Memory } from './recall';
-import { score, space, withChange, type Score } from './launch';
+import { score, space, total, withChange, type Score } from './launch';
 import type { MockResult } from './mock';
 
 
@@ -270,8 +270,9 @@ export function launch(s: GameState, unit: Unit, now: Date, picks: Picks, change
   const result = score(spec, sp, picks);
   const L = rec(s, key);
   const firstTime = L.first === null;
-  // Best is the design that passes most checks, and among those the cheapest, so par always shows the par design.
-  const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (L.best === null || result.v.bill < score(spec, sp, L.best).v.bill));
+  // Best is the design that passes most checks, and among those the lowest bill plus expected loss, so par always shows the par design.
+  const was = L.best === null ? null : score(spec, sp, L.best).v;
+  const better = result.passed > L.bestPassed || (result.passed === L.bestPassed && (was === null || total(result.v) < total(was) || (total(result.v) === total(was) && result.v.bill < was.bill)));
   return {
     result,
     state: {
