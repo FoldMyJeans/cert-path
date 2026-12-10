@@ -217,10 +217,11 @@ export interface EventMonth {
   month: number;
 }
 
-/** Owners whose check a design passed before the event and fails under it. */
+/** Owners whose scored check a design passed before the event and fails under it. */
 export function broken(spec: LaunchSpec, ev: LaunchEvent, p: Picks): Owner[] {
   const before = score(spec, space(spec), p), after = score(withChange(spec, ev), space(withChange(spec, ev)), p);
-  return after.checks.filter((c, i) => before.checks[i].ok && !c.ok).map(c => c.owner);
+  // A check that is not scored under the event (cost, once the design stops working) is not a break of its own.
+  return after.checks.filter((c, i) => before.checks[i].ok && c.scored && !c.ok).map(c => c.owner);
 }
 
 /**
