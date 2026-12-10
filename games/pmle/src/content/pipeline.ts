@@ -811,7 +811,7 @@ const cicdCt: Idea = {
   facts: ['E23', 'E24', 'E25', 'E18', 'E27'],
   part: 'A Cloud Build trigger: test, build into Artifact Registry, deploy the pipeline to test then production',
   attempt: {
-    setup: 'Kepler changes pipeline code twice a week. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed and the week\'s retrain was missed.',
+    setup: 'Kepler changes pipeline code twice a week. Each Sunday run also retrains the model on the week\'s orders. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed and the week\'s retrain was missed.',
     ask: 'What do you add?',
     nudge: 'Look at when the broken change first ran, and ask when you would want it to run first.',
     before: only([

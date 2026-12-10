@@ -32,7 +32,7 @@ const batchOnline: Idea = {
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
   attempt: {
-    setup: 'Mirae\'s fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance from home. Tycho Bank\'s checkout waits at most 100 milliseconds for each answer.',
+    setup: 'Mirae\'s fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance from home. Tycho Bank\'s checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that still meets the 100 ms limit.',
     ask: 'How does checkout get the model\'s answer?',
     nudge: 'Look at what checkout knows only at the moment of the swipe, and how long it can wait.',
     before: sim(
@@ -1014,7 +1014,7 @@ const serveHardware: Idea = {
   facts: ['D7', 'D22', 'D23', 'D24', 'D25', 'D26', 'D6'],
   part: 'The 8 bit fraud network on CPU replicas',
   attempt: {
-    setup: 'Mirae\'s deep network catches more fraud than the trees, but on the CPU replicas it is too slow for checkout. Recall must stay at 85 in 100 or more.',
+    setup: 'Mirae\'s deep network catches more fraud than the trees, but on the CPU replicas it is too slow for checkout. Recall must stay at 85 in 100 or more. The serving bill must not grow.',
     ask: 'How do you make it fast enough?',
     nudge: 'Look at what must stay the same, what may change, and what the bill allows.',
     before: only([tiles(tile('Model size', '1.2 GB'), tile('p95', '160 ms', 'bad', 'under 100 ms'), tile('Caught of 100', '87', 'good', '85 or more'), tile('Bill', '$700 a month'))]),
