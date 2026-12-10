@@ -212,7 +212,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
                 <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
               </span>
             </label>
-            <TrapCheck level={level} mode={trapMode(levelsOf(course).indexOf(level))} done={match} onDone={setMatch} />
+            <TrapCheck level={level} mode={trapMode(levelsOf(course).indexOf(level))} index={levelsOf(course).indexOf(level)} done={match} onDone={setMatch} />
             {match && (
               <>
                 <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea, said right</b>{level.idea.idea}
