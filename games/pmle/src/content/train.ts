@@ -232,7 +232,7 @@ const overfit: Idea = {
     ],
     correct: 'earlystop',
     runnerUp: 'moreepochs',
-    why: 'The 2 curves should agree. When validation turns up while training keeps falling, the model is memorizing the training rows, so keep the epoch where validation was best. More epochs and more layers both feed the memorizing; they help only when both curves sit high together, which is underfitting.',
+    why: 'The 2 curves should agree. When validation turns up while training keeps falling, the model is memorizing the training rows, so keep the epoch where validation was best. More epochs and more layers both feed the memorizing; they help only for underfitting, when both curves sit high together.',
   },
   incidents: [
     { id: 'overfit-under', from: 'quality', report: 'Freight\'s network stops at its 10 epoch limit with test set AUC 0.71. Its loss curves are shown here.', plain: 'Mirae reports that Freight\'s network stopped at its limit of 10 epochs, which are 10 full passes over the training rows, with AUC 0.71 on the test set. Loss is the error the network is trying to shrink, and the chart shows it still falling on both the training rows and the validation set, the rows held back to watch progress, when training stops. A model that scores 0.71 is not good enough to use.',
@@ -361,8 +361,8 @@ const overfit: Idea = {
 
 const tuning: Idea = {
   id: 'tuning',
-  idea: 'A hyperparameter tuning job tries settings for you (learning rate, batch size) and keeps the ones that score best on the validation set, by the metric you name. With few trials, run a few at a time so each round learns from the last (Bayesian optimization); run them all at once only when finishing fast matters more.',
-  nearMiss: 'A hyperparameter tuning job tries settings for you (learning rate, batch size) and keeps the ones that score best on the validation set, by the metric you name. With few trials, run them all at once so each gets the same fair start; run a few at a time only when finishing fast matters more.',
+  idea: 'A hyperparameter tuning job tries settings for you (learning rate, the size of each step, batch size) and keeps the ones that score best on the validation set, by the metric you name. With few trials, run a few at a time so each round learns from the last (Bayesian optimization); run them all at once only when finishing fast matters more.',
+  nearMiss: 'A hyperparameter tuning job tries settings for you (learning rate, the size of each step, batch size) and keeps the ones that score best on the validation set, by the metric you name. With few trials, run them all at once so each gets the same fair start; run a few at a time only when finishing fast matters more.',
   nearMissWhy: 'Trials run all at once cannot learn from each other, so each one is a blind guess. With few trials, learning from earlier ones finds good settings sooner.',
   runnerUp: 'All trials at once',
   facts: ['C7', 'C8', 'C9', 'C10', 'C11', 'C48'],
@@ -378,7 +378,7 @@ const tuning: Idea = {
     ]),
     options: [
       { id: 'grid', label: 'A grid search: 5 values of one setting by 8 of another, each pair once',
-        consequence: '40 evenly spaced pairs. The best learning rate sits between 2 grid lines, and half the trials sit in corners that were never going to work. Best AUC 0.82.',
+        consequence: '40 evenly spaced pairs. The best step size sits between 2 grid lines, and half the trials sit in corners that were never going to work. Best AUC 0.82.',
         sim: only([tiles(tile('Best test set AUC', '0.82', 'bad', '0.83'), tile('Trials', '40'), tile('Hopeless trials', '22', 'bad'))]) },
       { id: 'bayes', label: 'A tuning job: 40 trials, 4 at a time, learning from earlier ones',
         consequence: 'Vizier is Agent Platform\'s tuning service. It picks each new set of trials from what the last ones scored, closing in on the good region. After 10 hours the best trial reaches AUC 0.84.',
@@ -746,7 +746,7 @@ const customTraining: Idea = {
         consequence: 'The prebuilt image has PyTorch but not Play\'s library. Every run spends 20 minutes compiling it, and the first night the build fails for a missing system package.',
         sim: only([text('job log', [{ k: '00:00', v: 'pulling prebuilt PyTorch image' }, { k: '00:02', v: 'building play-levelgraph from source' }, { k: '00:21', v: 'error: missing libboost', tone: 'bad' }])]) },
       { id: 'gke', label: 'Kubeflow on a new cluster that the ML team builds and runs',
-        consequence: 'It trains, after the ML team sets up a cluster, GPU node pools and Kubeflow, and keeps them patched. Open source Kubeflow on GKE sits outside standard support.',
+        consequence: 'It trains, after the ML team sets up a cluster, GPU node pools and Kubeflow, and keeps them patched. Open source Kubeflow on GKE, a managed Kubernetes service, sits outside standard support.',
         sim: only([tiles(tile('Clusters to run', '1', 'warn'), tile('Setup', '2 weeks', 'bad'), tile('Support', 'none standard', 'warn'))]) },
       { id: 'custom', label: 'A custom container with the library built in, pushed to Artifact Registry',
         consequence: 'The image holds PyTorch, the library and the code. A custom training job pulls it and starts in 2 minutes, the same way every night.',
@@ -756,7 +756,7 @@ const customTraining: Idea = {
     ],
     correct: 'custom',
     runnerUp: 'prebuilt',
-    why: 'Prebuilt containers suit Python code on a framework version that has an image: low setup. Private or custom dependencies call for a custom container, built once so every run starts ready. Kubeflow on GKE works, but pays only when a team already runs the clusters.',
+    why: 'Prebuilt containers suit Python code on a framework version that has an image: low setup. Private or custom dependencies call for a custom container, built once so every run starts ready. Kubeflow on a cluster works, but pays only when a team already runs the clusters.',
   },
   incidents: [
     { id: 'custom-training-prebuilt', from: 'cost', report: 'Market\'s returns model is scikit-learn plus 3 common Python packages. Someone proposes building and patching a custom image for it every month.', plain: 'Oskar heard a proposal to build and patch a custom image, a packaged copy of the software environment, every month for Market\'s returns model. The model uses scikit-learn, a common Python library, plus 3 other common packages, and requirements.txt is the file that lists what the code needs installed. Oskar is counting the team\'s hours.',
@@ -778,7 +778,7 @@ const customTraining: Idea = {
         { id: 'custom', label: 'A custom training job on Agent Platform', consequence: 'Managed and simple, and outside the clusters the policy names.', sim: T(tile('Policy', 'broken', 'bad')) },
         { id: 'prebuilt', label: 'A prebuilt container job on Agent Platform', consequence: 'Same problem: it runs outside the Bank\'s clusters.', sim: T(tile('Policy', 'broken', 'bad')) },
       ],
-      correct: 'gke', why: 'When the clusters exist, are staffed and are required, Kubeflow on GKE is the fit. The managed job is the usual answer only when nobody wants to run clusters.' },
+      correct: 'gke', why: 'When the clusters exist, are staffed and are required, Kubeflow on a cluster is the fit. The managed job is the usual answer only when nobody wants to run clusters.' },
     { id: 'custom-training-tabwf', from: 'quality', report: 'Freight likes AutoML\'s scores on its tabular data but must show each step: which features were built, which models were tried.', plain: 'Mirae says Freight likes AutoML, which tries models and settings by itself, because it scores AUC 0.86 on its table data. But Freight must be able to show each step taken, such as which features were built and which models were tried, and today none of those steps are visible.',
       ask: 'What do you switch to?',
       nudge: 'Look at what Freight must be able to show and whether any step is open to view today.',

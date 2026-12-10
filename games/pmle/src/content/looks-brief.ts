@@ -19,6 +19,7 @@ export const briefLooks: Record<string, string[]> = {
   'train-3': ['Hyperparameter', 'Grid search'],
   'train-4': ['One big CSV file', 'GPU'],
   'train-5': ['Custom container in Artifact Registry'],
+  'train-6': ['CPU'],
   'train-7': ['Data parallel'],
   'serve-2': ['Custom inference routine'],
   'serve-3': ['Model Registry'],
