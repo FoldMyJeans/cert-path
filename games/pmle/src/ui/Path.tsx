@@ -11,7 +11,9 @@ import { AskCoach } from './AskCoach';
 import { TychoDialog } from './TychoMap';
 import type { PacePlan } from '../engine/exam';
 import { SHIFT } from '../engine/oncall';
-import { mockOpen } from '../engine/mock';
+import { lastUnitCheck, mockOpen, UNIT_CHECK, unitCheckOpen } from '../engine/mock';
+import { SECTIONS } from '../engine/record';
+import { PracticeEntry } from './Readiness';
 
 function when(d: Date, now: Date): string {
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -63,9 +65,11 @@ export function nextStep(s: GameState, course: Course): Step {
   return { kind: 'launch', unit: open[open.length - 1] };
 }
 
-export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPlan, onPassed }: {
+export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPlan, onPassed, onPitched }: {
   s: GameState; course: Course; now: Date; onOpen: (to: string) => void;
   oncall: number; nextDue: Date | null; plan: PacePlan; onPlan: () => void; onPassed: () => void;
+  /** The practice check's first pitch was waved off. */
+  onPitched?: () => void;
 }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const cur = useRef<HTMLButtonElement>(null);
@@ -118,7 +122,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
           {s.levelsDone.length > 0 && (
             <div className="strip">
               <button type="button" className="linkbtn" onClick={() => onOpen('record')}>Your record by exam section</button>
-              {mockOpen(s, course) && <button type="button" className="linkbtn" onClick={() => onOpen('mock')}>Take a practice check</button>}
+              {mockOpen(s, course) && <button type="button" className="linkbtn" onClick={() => onOpen('mock')}>Practice check</button>}
             </div>
           )}
           <div className="strip"><AskCoach className="linkbtn" /><button type="button" className="linkbtn" onClick={() => setMap(true)}>Who you build for at Tycho</button></div>
@@ -222,8 +226,22 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               </button>
             </div>
           </div>
+          {/* The end of a unit offers a short check on its exam section. Optional: nothing waits on it. */}
+          {unitCheckOpen(s, course, unit.id) && (() => {
+            const uc = lastUnitCheck(s, unit.id);
+            return (
+              <div className="oncall" data-quiet="true">
+                <div>
+                  <div className="t" style={{ fontSize: 15 }}>Section check: {SECTIONS[unit.id].name}</div>
+                  <div className="s">{uc ? `Last time ${uc.right} of ${uc.total}. ` : ''}{UNIT_CHECK} exam style questions on this unit, each answer explained. Optional: the next unit is open either way.</div>
+                </div>
+                <button type="button" className="btn btn-quiet" onClick={() => onOpen(`mock-${unit.id}`)}>{uc ? 'Check again' : 'Take the check'}</button>
+              </div>
+            );
+          })()}
         </div>
         <div className="stack">
+          <PracticeEntry s={s} course={course} onMock={() => onOpen('mock')} onPitched={onPitched} />
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h2 className="h2">Tycho on Google Cloud</h2>
             <span className="small">Dashed until you build it</span>
