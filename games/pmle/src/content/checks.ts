@@ -105,10 +105,10 @@ export const checks: Record<string, Check> = {
     ],
   },
   'train-5': {
-    ask: 'Nightly PyTorch training needs a private library that takes 20 minutes to install. What does the job run in?',
+    ask: 'Freight\'s route model is written in R, a statistics language, with 12 R packages. It must train every night on Agent Platform. What does the job run in?',
     options: [
-      ok('A custom container with the library built in'),
-      { text: 'Google\'s prebuilt PyTorch container, installing the library each night', why: 'Prebuilt containers hold the common frameworks, not your private library. Installing it every night is slow and can change.' },
+      ok('A custom container with R and its packages built in'),
+      { text: 'Google\'s prebuilt container for the closest Python framework', why: 'Prebuilt training containers hold common Python frameworks. R is another language, so it needs its own container.' },
       { text: 'Kubeflow on a new GKE cluster', why: 'It works, but the team would build and run a cluster for this. A custom container on Agent Platform gives the same freedom.' },
       { text: 'A notebook left running overnight', why: 'A notebook is not a repeatable training job, and the library still has to be installed in it.' },
     ],
@@ -192,11 +192,11 @@ export const checks: Record<string, Check> = {
     ],
   },
   'pipeline-5': {
-    ask: 'Returns arrive up to 30 days late, and shoppers change mid month. What should start the retrain?',
+    ask: 'Care\'s nurses mark each message urgent or not the same day it arrives. Messages shift when a new clinic joins. What should start the retrain?',
     options: [
-      ok('Input drift in what orders look like'),
-      { text: 'A drop in quality, measured on returns', why: 'Quality needs the returns, so it fires a month late. Drift shows the day orders change.' },
-      { text: 'The 1st of each month, on finished orders', why: 'A monthly run on month old orders trains on shoppers who have already changed.' },
+      ok('A drop in quality, measured on the same day labels'),
+      { text: 'Input drift in what messages look like', why: 'Drift is the early sign when labels come a month late. Here they come the same day, so measure quality itself. Drift can also fire on a shift that does not hurt it.' },
+      { text: 'The 1st of each month, on last month\'s messages', why: 'A calendar run fits slow, steady change. A new clinic can shift messages in a day, and the run waits for the 1st.' },
     ],
   },
   'pipeline-6': {
