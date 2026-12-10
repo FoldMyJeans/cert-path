@@ -1,13 +1,13 @@
 import { NewTerms } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchEvent, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
-import { againstPar, broken, complete, eventMonth, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import { againstPar, broken, complete, eventMonth, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
 import { useMotion } from './motion';
 import { GridShareDialog, ShareDialog } from './Share';
-import type { GridRow } from '../engine/share';
+import { firstLaunch, type GridRow } from '../engine/share';
 import { Speech } from './Beats';
 import { useFling } from './fling';
 
@@ -268,7 +268,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   }, [result, revealed, reduced]);
 
   const checks = ownersOf(spec).map(o => ({ who: o, name: o === 'job' ? cast.job.name : unit.number === 1 ? RoleFirst(o) : `${cast[o].name}, ${cast[o].role}`, text: spec.checks[o]! }));
-  const first = record.first ? score(spec, sp, record.first) : null;
+  // The first launch as judged when it was played, from the record: a later rebalance never changes it.
+  const first = firstLaunch(record);
   const cheaper = result ? sp.all.filter(d => d.v.bill > result.v.bill).length : 0;
   const summary = result
     ? result.passed === result.total
@@ -448,7 +449,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
         </div>
       </div>
       {shareGrid && grid && <GridShareDialog rows={grid} onClose={() => setShareGrid(false)} />}
-      {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={sp.par} parHit={!!record.par} seat={seat} onClose={() => setShare(false)} />}
+      {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={record.parBill ?? sp.par} parHit={!!record.par} seat={seat} onClose={() => setShare(false)} />}
     </div>
   );
 }
