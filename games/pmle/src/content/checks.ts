@@ -134,9 +134,9 @@ export const checks: Record<string, Check> = {
   'serve-1': {
     ask: 'A card swipe at checkout needs a fraud score within 100 ms. How do you serve the model?',
     options: [
-      ok('Deploy it to an online endpoint'),
-      { text: 'Score every card in a nightly batch job', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
-      { text: 'Run ML.PREDICT in BigQuery on each swipe', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
+      ok('Deploy it to an online endpoint that checkout calls for each swipe'),
+      { text: 'Score every card in a nightly batch job and store the scores', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
+      { text: 'Run ML.PREDICT in BigQuery on each swipe, where the model sits', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
     ],
   },
   'serve-3': {
@@ -156,12 +156,12 @@ export const checks: Record<string, Check> = {
     ],
   },
   'serve-6': {
-    ask: 'At the payday peak an endpoint gets 900 requests a second. Each one is fast on its own, but they queue. What do you change?',
+    ask: 'At the payday peak an endpoint gets 900 requests a second. The typical answer stays quick, but the slowest ones take over 800 ms. What do you change?',
     options: [
-      ok('Autoscale replicas, from a minimum of 3 up to 20'),
-      { text: 'One much bigger machine, kept as a single replica', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
-      { text: 'Add a GPU to each replica', why: 'A tree model barely speeds up on a GPU, and each request is already fast. The queue is the problem.' },
-      { text: 'Put the endpoint behind Private Service Connect', why: 'That keeps traffic off the internet. It adds no throughput.' },
+      ok('Autoscale between 3 and 20 replicas on CPU load'),
+      { text: 'One much larger machine type, kept as a single replica', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
+      { text: 'Add a GPU to each replica to speed up every answer', why: 'A tree model barely speeds up on a GPU, and each request is already fast. The queue is the problem.' },
+      { text: 'Move the endpoint behind Private Service Connect', why: 'That keeps traffic off the internet. It adds no throughput.' },
     ],
   },
   'serve-7': {
@@ -177,7 +177,7 @@ export const checks: Record<string, Check> = {
     ask: 'Freight\'s pipeline has caching on. Its first step reads the live fuel price table with the same query every night. Since Monday, every model has trained on Monday\'s prices. What do you change?',
     options: [
       ok('Turn caching off for the fuel price step only'),
-      { text: 'Nothing: same query, same inputs, so the cached prices are right', why: 'The query text matches, but the table behind it changes daily. A step that reads something that changes must run fresh.' },
+      { text: 'Leave caching on, since the query and its inputs are unchanged', why: 'The query text matches, but the table behind it changes daily. A step that reads something that changes must run fresh.' },
       { text: 'Turn caching off for the whole pipeline', why: 'That fits when every step reads something that changes. Here the later steps get the same inputs and can reuse their outputs.' },
       { text: 'Add a check that fails the run when prices are over a day old', why: 'That catches the stale prices, but then every run fails, because caching keeps handing back Monday\'s output. The step itself must run fresh.' },
     ],
@@ -186,7 +186,7 @@ export const checks: Record<string, Check> = {
     ask: 'A pipeline retrains every week on an export whose columns changed twice this year. What stops a bad model shipping?',
     options: [
       ok('Validate the rows, then compare models on the same test set'),
-      { text: 'Score the new model on its own training rows', why: 'A model always looks good on its own training rows, so a worse one gets through.' },
+      { text: 'Validate the rows, then deploy the model with the lower training loss', why: 'Training loss measures fit to rows the model has seen. Both models must be scored on the same test set.' },
       { text: 'Alert on live drift after deploy, then roll back', why: 'The alert fires after a broken model is already live. Validation stops the run first.' },
       { text: 'Only an evaluation gate after training', why: 'The test set came from the same broken export. Check the rows before training.' },
     ],
@@ -194,9 +194,9 @@ export const checks: Record<string, Check> = {
   'pipeline-5': {
     ask: 'Care\'s nurses mark each message urgent or not the same day it arrives. Messages shift when a new clinic joins. What should start the retrain?',
     options: [
-      ok('A drop in quality, measured on the same day labels'),
-      { text: 'Input drift in what messages look like', why: 'Drift is the early sign when labels come a month late. Here they come the same day, so measure quality itself. Drift can also fire on a shift that does not hurt it.' },
-      { text: 'The 1st of each month, on last month\'s messages', why: 'A calendar run fits slow, steady change. A new clinic can shift messages in a day, and the run waits for the 1st.' },
+      ok('A drop in quality, measured on same day labels'),
+      { text: 'Input drift in what the messages look like, over a set threshold', why: 'Drift is the early sign when labels come a month late. Here they come the same day, so measure quality itself. Drift can also fire on a shift that does not hurt it.' },
+      { text: 'The 1st of each month, on last month\'s labeled messages', why: 'A calendar run fits slow, steady change. A new clinic can shift messages in a day, and the run waits for the 1st.' },
     ],
   },
   'pipeline-6': {
@@ -212,36 +212,36 @@ export const checks: Record<string, Check> = {
   'monitor-2': {
     ask: 'A new clinic rule makes the same messages urgent. Input monitors stay green, and urgent recall falls. What do you do?',
     options: [
-      ok('Concept drift: retrain on data labeled under the new rule'),
-      { text: 'Data drift: watch the inputs more closely', why: 'Data drift is a change in the inputs, and the inputs did not change. Their meaning did.' },
-      { text: 'Tighten every drift alert from 0.3 to 0.1', why: 'The messages did not change, so no input monitor moves at any threshold.' },
-      { text: 'Wait a month to be sure it is not noise', why: 'The rule changed on a known date, so the cause is not in doubt.' },
+      ok('Retrain on data labeled under the new rule'),
+      { text: 'Watch the inputs more closely for data drift', why: 'Data drift is a change in the inputs, and the inputs did not change. Their meaning did.' },
+      { text: 'Tighten every drift alert from 0.3 down to 0.1', why: 'The messages did not change, so no input monitor moves at any threshold.' },
+      { text: 'Retrain on all 12 months of messages, for more data', why: 'Old labels outvote the few weeks under the new rule. The model needs data labeled under that rule.' },
     ],
   },
   'monitor-3': {
     ask: 'A triage model scores well overall. You suspect voicemail patients get worse answers. What do you do before launch?',
     options: [
-      ok('Slice recall by channel, with a floor for each slice'),
-      { text: 'Drop the channel column and retrain', why: 'That hides the groups from you, not from the model. Voicemail text still differs, and the overall score still hides the gap.' },
-      { text: 'Add channel to Model Monitoring\'s drift watch', why: 'A drift watch counts how many voicemails arrive, not how well they are answered.' },
-      { text: 'Trust the overall score, since it is high', why: 'A high overall score is exactly what hides a small group doing badly.' },
+      ok('Slice recall by channel and set a floor'),
+      { text: 'Drop the channel column from the features and retrain', why: 'That hides the groups from you, not from the model. Voicemail text still differs, and the overall score still hides the gap.' },
+      { text: 'Add channel to Model Monitoring\'s drift watch, with an alert', why: 'A drift watch counts how many voicemails arrive, not how well they are answered.' },
+      { text: 'Raise the overall recall bar from 0.85 to 0.90', why: 'A higher overall bar is still an average. A small group can sit far below it while the average passes.' },
     ],
   },
   'monitor-5': {
     ask: 'Attack messages trick a patient assistant into showing other patients\' refills. What stops the leak?',
     options: [
-      ok('Each tool reaches only the signed in patient\'s data'),
+      ok('Scope each tool to the signed in patient'),
       { text: 'Tools keep their service account, and Model Armor screens messages', why: 'A service account can see every patient. A trick that slips past the screen still reaches them all.' },
-      { text: 'Every Gemini safety filter at its strictest', why: 'Safety filters catch hate, harassment and dangerous content. Another patient\'s refill is none of those.' },
-      { text: 'A longer system instruction that forbids it', why: 'A jailbreak is a message that talks the model out of its instructions.' },
+      { text: 'Every Gemini safety filter set to its strictest level', why: 'Safety filters catch hate, harassment and dangerous content. Another patient\'s refill is none of those.' },
+      { text: 'A longer system instruction that forbids sharing data', why: 'A jailbreak is a message that talks the model out of its instructions.' },
     ],
   },
   'monitor-6': {
     ask: 'A cheaper model must answer real patient questions as well as the old one, grounded and safe, before it ships. How do you compare them?',
     options: [
-      ok('Rubric metrics with an LLM judge, on the same questions for both'),
-      { text: 'ROUGE against 300 answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },
-      { text: 'Reply length, compared under Model Monitoring', why: 'Length says nothing about whether an answer is grounded or safe.' },
+      ok('Rubric tests with an LLM judge, on the same questions'),
+      { text: 'ROUGE against 300 reference answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },
+      { text: 'Reply length and prompt length, compared in Model Monitoring', why: 'Length says nothing about whether an answer is grounded or safe.' },
     ],
   },
 };
