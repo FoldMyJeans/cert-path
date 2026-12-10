@@ -1489,7 +1489,7 @@ const launch: LaunchSpec = {
   columns: [
     { key: 'method', node: 'train', title: 'Model and product', options: [
       { id: 'trees', name: 'Boosted trees in BigQuery ML', short: 'BigQuery ML trees', desc: 'One CREATE MODEL statement on the 4,000 columns. Trains where the rows sit, in about an hour.', cost: 120, managed: 3, care: 2 },
-      { id: 'dnn', name: 'A deep network with a list of numbers per player and level, as a custom training job', short: 'Custom network', desc: 'Play\'s TensorFlow code in a custom container on Agent Platform. You pick its data, hardware, tuning and machines.', cost: 60, managed: 1, care: 2 },
+      { id: 'dnn', name: 'A deep network with a list of numbers per player and level, as a custom training job', short: 'Custom network', desc: 'Play\'s own training code in a custom container on Agent Platform. You pick its data, hardware, tuning and machines.', cost: 60, managed: 1, care: 2 },
       { id: 'automl', name: 'AutoML on Agent Platform', short: 'AutoML', desc: 'Point it at the table and the answer column. It builds features, tries models and tunes itself.', cost: 1900, managed: 4, care: 2 },
       { id: 'linear', name: 'Logistic regression in BigQuery ML', short: 'BigQuery ML linear', desc: 'One weight per column, readable on a page. Trains in under an hour.', cost: 40, managed: 3, care: 1 },
     ] },

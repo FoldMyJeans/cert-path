@@ -1241,6 +1241,7 @@ const event: LaunchEvent = {
 const changes: ChangeOrder[] = [
   { id: 'penalty', by: 'quality', text: 'Freight\'s biggest customer now charges a penalty for every late parcel nobody warned it about. Mirae\'s bar rises to 80 caught in 100.',
     dropTips: [weatherTip()],
+    targets: [['75 or more', '80 or more']],
     brief: [['Mirae wants 75 of every 100 late parcels caught', 'Mirae wants 80 of every 100 late parcels caught']],
     checks: { quality: 'At least 80 of every 100 late parcels caught, on weeks after the training data ends. On which weeks?' },
     judge(p, v) {

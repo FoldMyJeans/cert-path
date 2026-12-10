@@ -1394,6 +1394,7 @@ const event: LaunchEvent = {
 const changes: ChangeOrder[] = [
   { id: 'rings', by: 'quality', text: 'Fraud rings now test stolen cards with tiny swipes first, and the 8 bit network rounds tiny amounts together. Mirae\'s bar rises to 85 caught in 100, and Oskar raises the budget to $3,000: a ring costs more than GPUs.',
     budget: 3000,
+    targets: [['80 or more', '85 or more']],
     dropTips: [treesTip()],
     brief: [['About 1 swipe in 1,000 is fraud:', 'About 1 swipe in 1,000 is fraud, and rings now test stolen cards with tiny swipes first:']],
     checks: {
