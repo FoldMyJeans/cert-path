@@ -20,7 +20,7 @@ export const termsMonitor: Record<string, [string, string]> = {
   'computation-based metrics': ['Scores computed by a formula against a reference answer, like ROUGE word overlap or exact match.', 'monitor-6'],
   'rubric based metrics': ['Pass or fail tests an LLM judge runs on each answer, for answers with no single right wording.', 'monitor-6'],
   'grounding': ['Whether every sentence of a reply is supported by the source it was meant to come from.', 'monitor-6'],
-  'skew': ['Live inputs that differ from the training data for the same kind of row, often because 2 code paths built them.', 'monitor-1'],
+  'skew': ['Live inputs that differ from the training data for the same kind of row, often because 2 code paths built them.', 'serve-5'],
   'ML.EXPLAIN_PREDICT': ['The BigQuery ML function that returns each answer with how much each feature pushed it.', 'monitor-4'],
   'ML.GLOBAL_EXPLAIN': ['The BigQuery ML function that ranks the features by how much they matter across all answers.', 'monitor-4'],
   'Tree SHAP': ['A fast way to split a tree model\'s score into one share per feature, so each single answer can be explained.', 'monitor-6'],

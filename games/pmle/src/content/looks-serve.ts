@@ -29,7 +29,7 @@ export const looksServe: Record<string, Look[]> = {
       like: 'a sticky note on one edition, saying "this one".' },
   ],
   'serve-4': [
-    { name: 'Canary', icon: 'split', gives: { icon: 'card', text: 'Live requests' }, gets: { icon: 'split', text: 'A small slice to the new version, the rest to the old one' },
+    { name: 'Canary', icon: 'split', gives: { icon: 'card', text: 'Live requests' }, gets: { icon: 'split', text: 'A traffic split: a small slice to the new version, the rest to the old one' },
       like: 'opening a new checkout lane with one cashier before switching the whole store.' },
     { name: 'A/B test', icon: 'split', gives: { icon: 'card', text: 'Live requests split between 2 versions, often 50/50' }, gets: { icon: 'chart', text: 'An outcome compared between the 2 groups' },
       like: '2 recipes served to 2 halves of the restaurant, then the plates compared.' },
@@ -37,7 +37,7 @@ export const looksServe: Record<string, Look[]> = {
       like: 'a trainee working beside the cashier on every order, whose receipts go in a drawer.' },
   ],
   'serve-5': [
-    { name: 'Feature Store', icon: 'stack', gives: { icon: 'key', text: 'An ID, such as a card number' }, gets: { icon: 'table', text: 'That ID\'s feature values, read from BigQuery tables, in milliseconds' },
+    { name: 'Feature Store', icon: 'stack', gives: { icon: 'key', text: 'An ID, such as a card number' }, gets: { icon: 'table', text: 'That ID\'s feature values, read from BigQuery tables in milliseconds (online serving)' },
       like: 'a pharmacist who pulls up your file by name the moment you reach the counter.' },
     { name: 'BigQuery query', icon: 'search', gives: { icon: 'code', text: 'SQL over large tables' }, gets: { icon: 'table', text: 'Exact answers, in seconds' },
       like: 'a search of the whole archive for each question.' },
@@ -55,9 +55,9 @@ export const looksServe: Record<string, Look[]> = {
       like: 'a kitchen crew all chopping at the same moment.' },
   ],
   'serve-7': [
-    { name: 'Quantize', icon: 'dial', gives: { icon: 'brain', text: 'A model with numbers stored in 32 bits' }, gets: { icon: 'brain', text: 'The same model in 8 bits: smaller and faster, a little less exact' },
+    { name: 'Quantization (quantize, quantized)', icon: 'dial', gives: { icon: 'brain', text: 'A model with numbers stored in 32 bits' }, gets: { icon: 'brain', text: 'The same model in 8 bits: smaller and faster, a little less exact' },
       like: 'a photo saved at lower quality: a smaller file, a little less detail.' },
-    { name: 'Distill', icon: 'brain', gives: { icon: 'brain', text: 'A big model\'s answers on many examples' }, gets: { icon: 'brain', text: 'A new, small model trained to copy them' },
+    { name: 'Distillation (distill)', icon: 'brain', gives: { icon: 'brain', text: 'A big model\'s answers on many examples' }, gets: { icon: 'brain', text: 'A new, small model trained to copy them' },
       like: 'a student who learns from a master\'s worked answers.' },
     { name: 'GPU replicas', icon: 'chip', gives: { icon: 'brain', text: 'A big network, under load' }, gets: { icon: 'number', text: 'Its math done in parallel on GPUs' },
       like: 'a bigger kitchen with a bigger crew.' },

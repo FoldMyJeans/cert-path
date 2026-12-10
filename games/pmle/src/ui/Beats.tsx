@@ -267,10 +267,13 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
  */
 function Report({ v, rawFirst, missed }: { v: IncidentVariant; rawFirst: boolean; missed: boolean }) {
   const [flip, setFlip] = useState(false);
-  if (!v.plain) return <Speech who={v.from} text={v.report} incident />;
+  // Terms this case is the first to need, named with their everyday comparison before the report.
+  const box = v.teach?.length ? <NewTerms looks={v.teach} /> : null;
+  if (!v.plain) return <div className="stack" style={{ gap: 6 }}>{box}<Speech who={v.from} text={v.report} incident /></div>;
   const other = rawFirst ? flip || missed : flip;
   return (
     <div className="stack" style={{ gap: 6 }}>
+      {box}
       {rawFirst ? <Speech who={v.from} text={v.report} incident /> : <Speech who={v.from} text={v.plain} narrate incident />}
       {other
         ? (rawFirst ? <p className="narration" style={{ margin: 0 }}><Gloss text={v.plain} /></p> : <p className="small" style={{ margin: 0 }}><b>The original report: </b><Gloss text={v.report} /></p>)
