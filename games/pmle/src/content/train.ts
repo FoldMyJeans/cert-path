@@ -1147,7 +1147,7 @@ const distributed: Idea = {
     phrases: [
       { id: 'fits', text: 'takes 3 GB on a 24 GB GPU (the whole model fits in 1 GPU\'s memory with room to spare)', owner: 'job', why: 'The model fits on 1 GPU, so a full copy can go on each GPU. That is data parallel, where each copy trains on its own share of the rows, not model parallel.' },
       { id: 'deadline', text: 'in 4 hours', owner: 'speed', why: '1 GPU cannot make it, but several GPUs, each with its share of the rows, can. So the work must be spread out.' },
-      { id: 'hours', text: 'takes 14 hours', owner: null, either: true, why: 'The size of the gap says how many GPUs are needed, not how to split the work. It can also decide it, since 14 hours against a 4 hour deadline is what shows that 1 GPU is not enough.' },
+      { id: 'hours', text: 'takes 14 hours', owner: 'speed', why: '14 hours against a 4 hour deadline is what shows 1 GPU is not enough. If it took 3 hours, there would be nothing to spread.' },
       { id: 'torch', text: 'PyTorch', owner: null, why: 'PyTorch does data parallel and model parallel both, so it does not choose how to split the work.' },
       { id: 'spot', text: 'uses cheap machines Google can take back', owner: null, why: 'Cheap machines set the price and need saved progress, but they do not change how the work is split across GPUs.' },
     ],
@@ -1159,7 +1159,7 @@ const distributed: Idea = {
     phrases: [
       { id: 'fits', text: 'needs 5 GB on a 40 GB GPU', owner: 'job', why: 'The whole model fits on 1 GPU, so each GPU can hold a full copy and train on its own share of the rows. That is data parallel, not model parallel.' },
       { id: 'deadline', text: 'within 6 hours', owner: 'speed', why: '20 hours of work in 6 hours needs at least 4 GPUs (20 divided by 6 is more than 3), and a few more since each one spends part of every step sharing updates. So the work must be spread out.' },
-      { id: 'slow', text: 'needs 20 hours', owner: null, either: true, why: 'The size of the gap says how many GPUs are needed, not how to split the work. It can also decide it, since 20 hours against a 6 hour limit shows that 1 GPU is not enough.' },
+      { id: 'slow', text: 'needs 20 hours', owner: 'speed', why: '20 hours against a 6 hour limit is what shows 1 GPU is not enough. If it took 5 hours, there would be nothing to spread.' },
       { id: 'tf', text: 'TensorFlow', owner: null, why: 'TensorFlow does data parallel and model parallel both, so it does not choose how to split the work.' },
       { id: 'data', text: 'sits in Cloud Storage', owner: null, why: 'Where the rows sit does not change how the work is split across GPUs.' },
     ],
