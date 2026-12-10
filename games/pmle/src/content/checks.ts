@@ -15,17 +15,17 @@ export const checks: Record<string, Check> = {
   'lowcode-2': {
     ask: 'A shop flags orders likely to come back. A missed return costs $11, and a message costs $1. Where does the threshold go?',
     options: [
-      ok('Below 50%, weighing an $11 miss against a $1 message'),
-      { text: 'Leave it at 50%, the default that balances both errors', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
-      { text: 'Raise it until nearly every flag is a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
+      ok('Lower it, because an $11 miss outweighs a $1 message'),
+      { text: 'Leave it at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
+      { text: 'Raise it until nearly every message reaches a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
       { text: 'Keep 50% and retrain with class weights', why: 'Class weights change training, but nobody weighed the $11 miss against the $1 message. The threshold is where that trade is made.' },
     ],
   },
   'lowcode-3': {
     ask: 'A model bands prices at training. At the 6 am scoring, the same $34 order lands in a different band. What fixes it?',
     options: [
-      ok('Put the banding in TRANSFORM, which keeps training\'s edges'),
-      { text: 'Work the edges out again from each new day of orders, so they stay fresh', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
+      ok('Put the banding in TRANSFORM, which saves training\'s edges'),
+      { text: 'Work the edges out from each new day of orders, so they stay current', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
       { text: 'Move the banding into a view that both steps read', why: 'A view works the edges out again from the rows it reads, so the edges still move. TRANSFORM keeps training\'s exact numbers.' },
       { text: 'Drop the bands and train on raw prices only', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
     ],
@@ -33,10 +33,10 @@ export const checks: Record<string, Check> = {
   'lowcode-5': {
     ask: 'A help assistant must answer from 40 help pages that change every month. It makes up rules. What do you do?',
     options: [
-      ok('Ground it on the help pages, read fresh on every answer'),
+      ok('Ground it on the help pages, looked up at each answer'),
       { text: 'Tune it on past chats, so the rules live inside the model', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
       { text: 'Move up to a larger model', why: 'A larger model still guesses at rules it was never shown. Grounding hands it the pages.' },
-      { text: 'Tell it in the prompt to use only the real rules on the pages', why: 'No instruction gives a model rules it has never seen. Grounding does.' },
+      { text: 'Paste the 10 most asked rules into the prompt', why: 'The other 30 pages are still missing, and the pasted copy goes stale next month. Grounding reads all of the current pages.' },
     ],
   },
   'lowcode-6': {
@@ -55,16 +55,16 @@ export const checks: Record<string, Check> = {
       ok('Split by date: test on the newest month'),
       { text: 'Keep the split, and upsample late parcels in all 3 sets', why: 'Extra copies belong in the training rows only. In the test they make the score look better than real life.' },
       { text: 'Add class weights so the model learns rare late parcels', why: 'Rare outcomes are not why the score fell. A random test held days from every month, so it was easier than the future.' },
-      { text: 'Drop the storm days and test again on a random split', why: 'Storms are not the only pattern that changes over time. A date split tests on a month the model has not seen, as live use does.' },
+      { text: 'Test on 3 times as many parcels, picked at random', why: 'More random rows still hold days from every month the model trained on. A date split tests on a month it has not seen, as live use does.' },
     ],
   },
   'data-3': {
     ask: 'A 6 TB scan log sits in BigQuery and grows every month. A team must group it by depot before training. What do they use?',
     options: [
-      ok('SQL in BigQuery, where the 6 TB already sits'),
+      ok('SQL in BigQuery, next to the data'),
       { text: 'pandas in a notebook, the tool the team knows best', why: 'pandas loads everything into one machine\'s memory, and 6 TB does not fit.' },
       { text: 'A Dataflow pipeline that spreads the work over many machines', why: 'Dataflow would work, but grouping is plain SQL, and the data is already in BigQuery. A pipeline adds code to run for no gain.' },
-      { text: 'A notebook machine with 1 TB of memory', why: '1 TB still cannot hold 6 TB, and the log keeps growing.' },
+      { text: 'A Spark cluster on Dataproc that reads the log from BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
     ],
   },
   'data-5': {
@@ -72,14 +72,14 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Colab Enterprise, with notebooks shared through IAM'),
       { text: 'One Workbench instance for each analyst, with no public IP', why: 'Workbench is the one you set up and look after yourself. That is 5 machines to run, and they want none.' },
-      { text: 'Encrypt the shared machine\'s disk', why: 'Encryption does not say who ran which cell or end the emailed copies. The one login is the problem.' },
+      { text: 'Keep the shared machine and take its public IP away', why: 'A private machine still has one login, so nothing says who ran which cell, and notebooks still go by email.' },
       { text: 'Keep the login, and shut the machine down when idle', why: 'It cuts the bill, but 5 people still share 1 login, and notebooks still travel by email.' },
     ],
   },
   'data-6': {
     ask: 'An analyst tries 6 settings a day and must find which run scored best, and with what. What does she set up?',
     options: [
-      ok('Log every run in Experiments'),
+      ok('Log each run\'s settings and score in Experiments'),
       { text: 'Read the best model\'s lineage in ML Metadata', why: 'ML Metadata records where a model came from. Comparing runs side by side is what Experiments does.' },
       { text: 'Turn the notebook into a pipeline', why: 'A pipeline repeats a recipe you have settled on. She is still trying settings, so she needs to log and compare them first.' },
       { text: 'Save the notebook\'s code each night', why: 'Saved code keeps the code, not each run\'s settings and score.' },
@@ -101,7 +101,7 @@ export const checks: Record<string, Check> = {
       ok('A few at a time, learning as it goes'),
       { text: 'All 40 at once, so each gets a fair start', why: 'Trials that start together cannot learn from each other. That fits only when finishing fast matters more.' },
       { text: 'A grid that tries every combination once', why: 'A grid spends trials on settings earlier trials already showed are poor.' },
-      { text: 'Settings picked by hand from past runs', why: 'A tuning job searches for you and learns from each trial. Hand picks test only what you already guessed.' },
+      { text: 'Random settings, 40 at once, then the best one', why: 'Random picks cannot learn from each other, and nobody is waiting on this. A few at a time finds good settings sooner.' },
     ],
   },
   'train-5': {
@@ -110,7 +110,7 @@ export const checks: Record<string, Check> = {
       ok('A custom container with R and its packages built in'),
       { text: 'Google\'s prebuilt container for the closest Python framework', why: 'Prebuilt training containers hold common Python frameworks. R is another language, so it needs its own container.' },
       { text: 'Kubeflow on a new GKE cluster', why: 'It works, but the team would build and run a cluster for this. A custom container on Agent Platform gives the same freedom.' },
-      { text: 'A notebook left running overnight', why: 'A notebook is not a repeatable training job, and the library still has to be installed in it.' },
+      { text: 'A prebuilt container that installs R and the 12 packages at the start of each job', why: 'Every night pays for a long install, and an install can fail. A custom container is built once and starts ready.' },
     ],
   },
   'train-6': {
@@ -126,7 +126,7 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Tune it on the rated replies'),
       { text: 'Ground it on the help center pages', why: 'Grounding brings facts, and the facts are already right. Style is what fails, and 3,000 rated replies can teach it.' },
-      { text: 'Add 20 more rules to the prompt', why: 'Rules and samples in the prompt already miss. Hundreds of rated examples teach a style better.' },
+      { text: 'Add 40 more sample replies to the prompt', why: 'The prompt already holds samples and still misses. 3,000 rated replies teach a style better than 40 more pasted in.' },
       { text: 'Move up to a larger model', why: 'A larger model does not know the brand\'s voice either. The rated replies do.' },
     ],
   },
