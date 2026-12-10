@@ -41,7 +41,7 @@ describe('the idea check pick survives a reload', () => {
 
   it('asks the exam check before showing the idea', () => {
     const html = render({ ...step, matchPick: undefined, match: undefined });
-    expect(html).toContain('Which advice is right?');
+    expect(html).toContain('Exam check');
     expect(html).toContain('>Check<');
     expect(html).not.toContain('The trap:');
     expect(html).not.toContain('The idea, said right');
