@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { GridRow } from '../engine/share';
+import { GridShareDialog } from './Share';
 import type { Course, Owner } from '../engine/types';
 import type { GameState } from '../engine/game';
 import { rec } from '../engine/game';
@@ -11,8 +13,9 @@ import { MOCK_FULL } from '../engine/mock';
 import { readiness, readyForFull } from '../engine/readiness';
 
 /** The end of the story: six models are live, and the four people who wanted different things sign the same page. */
-export function Ending({ s, course, due, onShift, onPath, onMock }: { s: GameState; course: Course; due: number; onShift: () => void; onPath: () => void; onMock?: () => void }) {
+export function Ending({ s, course, due, onShift, onPath, onMock, grid }: { s: GameState; course: Course; due: number; grid?: GridRow[]; onShift: () => void; onPath: () => void; onMock?: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
+  const [sharing, setSharing] = useState(false);
   const ready = readyForFull(readiness(s, course, new Date()));
   const { announce } = useMotion();
   const atPar = course.units.filter(u => rec(s, u.id).par).length;
@@ -56,6 +59,7 @@ export function Ending({ s, course, due, onShift, onPath, onMock }: { s: GameSta
             {/* With nothing due, the shift would open empty, so the path is the way on and the line says when on call starts. */}
             {due > 0 && <button type="button" className="btn btn-primary" onClick={onShift}>Take the first shift, {due} {due === 1 ? 'incident' : 'incidents'}</button>}
             <button type="button" className={due > 0 ? 'btn btn-quiet' : 'btn btn-primary'} onClick={onPath}>Back to the path</button>
+            {grid && <button type="button" className="btn btn-quiet" onClick={() => setSharing(true)}>Share your launches</button>}
           </div>
           {due === 0 && <p className="small" style={{ margin: 0 }}>No shift yet. The path shows the day of your first one.</p>}
         </div>
@@ -83,6 +87,7 @@ export function Ending({ s, course, due, onShift, onPath, onMock }: { s: GameSta
           ))}
         </div>
       </section>}
+      {sharing && grid && <GridShareDialog rows={grid} onClose={() => setSharing(false)} />}
     </div>
   );
 }
