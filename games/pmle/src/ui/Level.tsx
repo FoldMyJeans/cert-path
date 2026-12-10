@@ -144,7 +144,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       {beat === 'hook' && (
         <div className="play hookplay">
           <div className="card stack">
-            <Speech who={level.hookBy} text={level.hook} first={first} />
+            <Speech who={level.hookBy} text={level.hook} first={first} incident />
             {level.hookPlain && <p className="small" style={{ margin: 0 }}><b>What this means: </b><Gloss text={level.hookPlain} /></p>}
             <div className="panel panel-plain">
               <b>This level</b>
@@ -224,7 +224,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             </ul>
             {match && (
               <p className="small" style={{ margin: 0 }}>
-                <strong>Next:</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the ${unit.title.replace(/^the /i, '')} launch. Build the whole system from blank.`}
+                <strong>{idx < unit.levels.length ? `Next level, ${unit.levels[idx].title}:` : 'Next:'}</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the ${unit.title.replace(/^the /i, '')} launch. Build the whole system from blank.`}
               </p>
             )}
             {match && <button type="button" className="btn btn-primary btn-wide" onClick={finish}>Continue</button>}

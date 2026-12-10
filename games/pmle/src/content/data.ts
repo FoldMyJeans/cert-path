@@ -15,8 +15,11 @@ const HELD = '2,500 test set parcels, 200 of them late';
 const lateGrid = (caught: number, alarms: number, title = HELD) =>
   grid(title, 'late', 'on time', [caught, 200 - caught, alarms, 2300 - alarms], [caught >= 150 ? 'good' : 'bad', caught >= 150 ? undefined : 'bad', alarms > 400 ? 'bad' : undefined, undefined]);
 /** The pair this unit is about: the test set score against the live score, in late parcels caught of 100. */
-const pair = (held: number, live: number, tone?: Tone, heldLabel = 'Test set') =>
-  tiles(tile(heldLabel, `${held} of 100`), tile('Live, first week', `${live} of 100`, tone ?? (Math.abs(held - live) <= 3 ? 'good' : 'bad'), 'close to test set'));
+const pair = (held: number, live: number, tone?: Tone, heldLabel = 'Test set') => {
+  const t = tone ?? (Math.abs(held - live) <= 3 ? 'good' : 'bad');
+  // The note must say what the number does: close only when it is, and the gap when it is not.
+  return tiles(tile(heldLabel, `${held} of 100`), tile('Live, first week', `${live} of 100`, t, t === 'good' ? 'close to test set' : live === held ? 'same as test set' : `${Math.abs(held - live)} ${live < held ? 'below' : 'above'} test set`));
+};
 const bill = (label: string, value: string, tone?: Tone, target?: string) => tiles(tile(label, value, tone, target));
 const PARCEL = ['parcel', 'km', 'depot', 'pickup hour', 'hours in transit', 'late?'];
 

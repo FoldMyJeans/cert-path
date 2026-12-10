@@ -129,13 +129,13 @@ export function useKeys(map: Record<string, () => void>, on: boolean) {
   }, [on]);
 }
 
-export function Speech({ who, text, label, first, narrate }: { who: Owner | 'ops'; text: string; label?: string; /** The first unit: the role leads, the name follows in brackets. */ first?: boolean; /** A telling about what this person raised, in the third person: a plain card, not a speech bubble. */ narrate?: boolean }) {
+export function Speech({ who, text, label, first, narrate, incident }: { who: Owner | 'ops'; text: string; label?: string; /** Something went wrong: an ops line is then an incident report, otherwise a run log. */ incident?: boolean; /** The first unit: the role leads, the name follows in brackets. */ first?: boolean; /** A telling about what this person raised, in the third person: a plain card, not a speech bubble. */ narrate?: boolean }) {
   const c = cast[who];
   return (
     <div className="speaker">
       <Avatar who={who} size={52} />
       <div>
-        <div className="who">{label ?? <>{narrate && who !== 'ops' ? 'Raised by ' : ''}{who === 'ops' ? 'Incident report' : first && who !== 'job' ? RoleFirst(who) : `${c.name}, ${c.role}`}</>}</div>
+        <div className="who">{label ?? <>{narrate && who !== 'ops' ? 'Raised by ' : ''}{who === 'ops' ? (incident ? 'Incident report' : 'Run log') : first && who !== 'job' ? RoleFirst(who) : `${c.name}, ${c.role}`}</>}</div>
         <p className={narrate ? 'narration' : 'bubble'} data-long={text.split(/\s+/).length > 40 || undefined}><Gloss text={text} /></p>
       </div>
     </div>
@@ -267,11 +267,11 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
  */
 function Report({ v, rawFirst, missed }: { v: IncidentVariant; rawFirst: boolean; missed: boolean }) {
   const [flip, setFlip] = useState(false);
-  if (!v.plain) return <Speech who={v.from} text={v.report} />;
+  if (!v.plain) return <Speech who={v.from} text={v.report} incident />;
   const other = rawFirst ? flip || missed : flip;
   return (
     <div className="stack" style={{ gap: 6 }}>
-      {rawFirst ? <Speech who={v.from} text={v.report} /> : <Speech who={v.from} text={v.plain} narrate />}
+      {rawFirst ? <Speech who={v.from} text={v.report} incident /> : <Speech who={v.from} text={v.plain} narrate incident />}
       {other
         ? (rawFirst ? <p className="narration" style={{ margin: 0 }}><Gloss text={v.plain} /></p> : <p className="small" style={{ margin: 0 }}><b>The original report: </b><Gloss text={v.report} /></p>)
         : <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setFlip(true)}>{rawFirst ? 'Say it plainly' : 'See the original report'}</button>}
