@@ -1,3 +1,4 @@
+import { usd } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Unit, Verdict } from '../engine/types';
 import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -1037,8 +1038,10 @@ const genaiEval: Idea = {
 // 30 days late, so only a skew watch catches the phone messages in time, and par moves to sampled skew.
 
 const PHONE_TIP = 'With nurse labels the same day, the daily check sees recall fall on day 2; an input watch adds cost this brief does not need.';
-const FULL_TIP = 'Sampling 10 in 100 messages fires the same skew alert for $160 less.';
-const AUDIT_TIP = '2 nurses labeling 500 messages a month costs more than joining the labels Care already writes.';
+// Money hints: every figure comes from the option prices, so a hint cannot drift from the bill.
+const price = (k: string, id: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id)!.cost;
+const fullTip = () => `Sampling 10 in 100 messages fires the same skew alert for ${usd(price('watch', 'skew100') - price('watch', 'skew10'))} less.`;
+const auditTip = () => `2 nurses labeling 500 messages a month cost ${usd(price('labels', 'monthly') - price('labels', 'daily'))} more than joining the labels Care already writes.`;
 
 const launch: LaunchSpec = {
   brief: 'Tycho Care\'s triage model sorts 4,000 clinic messages a day; 1 in 25 is urgent and goes to a queue nurses read within an hour. A nurse sets each message\'s final category the same day. The model trained on app messages only; from day one, 15 in 100 live messages are phone voicemails, transcribed. Nurses must see why each message was marked urgent. Care\'s board wants urgent recall for every channel, language and age band, monthly.',
@@ -1125,8 +1128,8 @@ const launch: LaunchSpec = {
   cheapHint(p) {
     const tips: string[] = [];
     if (p.labels === 'daily' && p.watch !== 'none') tips.push(PHONE_TIP);
-    if (p.watch === 'skew100') tips.push(FULL_TIP);
-    if (p.labels === 'monthly') tips.push(AUDIT_TIP);
+    if (p.watch === 'skew100') tips.push(fullTip());
+    if (p.labels === 'monthly') tips.push(auditTip());
     return tips.length ? tips.join(' ') : null;
   },
 };

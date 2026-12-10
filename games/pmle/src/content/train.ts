@@ -1,3 +1,4 @@
+import { usd } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Unit, Verdict } from '../engine/types';
 import { curve, e, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -1425,8 +1426,10 @@ const optCost = (spec: LaunchSpec, p: Picks) => {
   return spec.columns.reduce((s, c) => s + (off.has(c.key) ? 0 : c.options.find(o => o.id === p[c.key])?.cost ?? 0), 0);
 };
 
-const GPU_TIP = '4 GPUs cost $500 a month more than a TPU slice, and this model is the TPU\'s case: matrix math, big batches, no custom operations.';
-const STANDARD_TIP = 'Spot VMs with checkpoints cost $570 a month less. A preempted run resumes from its last checkpoint and still finishes in time.';
+// Money hints: every figure comes from the option prices, so a hint cannot drift from the bill.
+const price = (k: string, id: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id)!.cost;
+const GPU_TIP = () => `4 GPUs cost ${usd(price('hardware', 'gpu4dp') - price('hardware', 'tpu'))} a month more than a TPU slice, and this model is the TPU's case: matrix math, big batches, no custom operations.`;
+const STANDARD_TIP = () => `Spot VMs with checkpoints cost ${usd(price('machines', 'standard') - price('machines', 'spotckpt'))} a month less. A preempted run resumes from its last checkpoint and still finishes in time.`;
 
 function pickerSim(spec: LaunchSpec, p: Picks, v: Verdict | null): Sim {
   const off = new Set(spec.unused(p));
@@ -1533,7 +1536,7 @@ const launch: LaunchSpec = {
   },
   cheapHint(p) {
     if (p.method !== 'dnn') return null;
-    const tips = [p.hardware === 'gpu4dp' ? GPU_TIP : '', p.machines === 'standard' ? STANDARD_TIP : ''].filter(Boolean);
+    const tips = [p.hardware === 'gpu4dp' ? GPU_TIP() : '', p.machines === 'standard' ? STANDARD_TIP() : ''].filter(Boolean);
     return tips.length ? tips.join(' ') : null;
   },
 };
@@ -1542,14 +1545,14 @@ const launch: LaunchSpec = {
 
 const changes: ChangeOrder[] = [
   { id: 'customop', by: 'quality', text: 'Mirae\'s next version adds a custom PyTorch operation for level graphs. It must run partly on the CPU.',
-    dropTips: [GPU_TIP],
+    dropTips: [GPU_TIP()],
     brief: [['It is TensorFlow with no custom operations.', 'It is now PyTorch, with a custom operation that must run partly on the CPU.']],
     judge(p, v) {
       if (p.method !== 'dnn' || p.hardware !== 'tpu' || !v.marks.job?.ok) return v;
       return verdictOf(p, v.bill, runOf(p, true), LIMIT, '6:00');
     } },
   { id: 'cutoff', by: 'speed', text: 'Play moves the refresh to 2:30 so players in Asia get their pick at breakfast. Training now gets 2 and a half hours.',
-    dropTips: [STANDARD_TIP],
+    dropTips: [STANDARD_TIP()],
     brief: [['between 0:00 and the 6:00 refresh', 'between 0:00 and a new 2:30 refresh']],
     checks: { speed: 'Done by 2:30 on the worst night of the month, preemptions included. Asia opens the game at 2:30.' },
     judge(p, v) {
