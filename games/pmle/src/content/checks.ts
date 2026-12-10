@@ -116,7 +116,7 @@ export const checks: Record<string, Check> = {
   'train-6': {
     ask: 'A plain TensorFlow model does huge matrix math in big batches, with no custom operations. Which chip trains it fastest for the money?',
     options: [
-      ok('TPUs, built for big matrix math'),
+      ok('TPU chips, rented by the hour'),
       { text: '4 GPUs, the usual pick for deep learning', why: 'GPUs would work, and they cope better with custom operations. With none here, a TPU does this faster and for less.' },
       { text: 'A bigger CPU machine with 96 cores', why: 'CPUs suit small models and quick trials. Even 96 cores do matrix math far slower than a chip built for it.' },
     ],
@@ -174,12 +174,12 @@ export const checks: Record<string, Check> = {
   },
   // ---------- Unit 5 ----------
   'pipeline-2': {
-    ask: 'A pipeline pulls the same dated snapshot on every run. Only the evaluate step changed. How do you stop paying for the pull?',
+    ask: 'Freight\'s pipeline has caching on. Its first step reads the live fuel price table with the same query every night. Since Monday, every model has trained on Monday\'s prices. What do you change?',
     options: [
-      ok('Turn on execution caching'),
-      { text: 'Keep the step names the same, so caching matches them', why: 'Caching matches a step\'s inputs and settings, not its name.' },
-      { text: 'Start clean on every run while you are editing', why: 'The snapshot gives the same rows every time. Caching reruns only the step that changed.' },
-      { text: 'Rebuild the pipeline from a template', why: 'A template still pulls on every run if caching is off. The waste is the setting.' },
+      ok('Turn caching off for the fuel price step only'),
+      { text: 'Nothing: same query, same inputs, so the cached prices are right', why: 'The query text matches, but the table behind it changes daily. A step that reads something that changes must run fresh.' },
+      { text: 'Turn caching off for the whole pipeline', why: 'That fits when every step reads something that changes. Here the later steps get the same inputs and can reuse their outputs.' },
+      { text: 'Add a check that fails the run when prices are over a day old', why: 'That catches the stale prices, but then every run fails, because caching keeps handing back Monday\'s output. The step itself must run fresh.' },
     ],
   },
   'pipeline-3': {
