@@ -293,6 +293,14 @@ export interface Idea {
   clue: Clue;
   /** A second, shorter case of the same pattern with different phrases, offered after the clue check as practice. Not scored. */
   practice?: Clue;
+  /**
+   * The Done step's exam check, written as a short scenario: "A team sees X. What do you do?" The first option is
+   * right, and the second is the trap the reveal explains. Each wrong option is a real decision that would be right
+   * under some other constraint. Set in checks.ts; without it the check is built from the idea and its near miss.
+   */
+  check?: { ask: string; options: { text: string; why: string }[] };
+  /** The Done step's true or false: 3 statements, one claim each. Set in checks.ts. */
+  tf?: { text: string; right: boolean; why: string }[];
 }
 
 export interface Level {
