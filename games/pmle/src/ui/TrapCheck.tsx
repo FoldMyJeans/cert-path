@@ -66,7 +66,8 @@ export function TrapCheck({ level, mode, done, onDone }: { level: Level; mode: T
             const state = answered ? (c.right ? 'right' : pick === i ? 'wrong' : 'dim') : undefined;
             return (
               <button key={i} type="button" className="opt" role="radio" aria-checked={pick === i} aria-pressed={pick === i} data-state={state} disabled={answered} onClick={() => setPick(i)}>
-                <span style={{ display: 'block', textAlign: 'left' }}><Gloss text={c.text} /></span>
+                <span style={{ display: 'block', textAlign: 'left' }}><Gloss text={c.text} card />
+                  {answered && (c.right || pick === i) && <span className="opt-tag" data-tag={c.right ? 'right' : 'wrong'}>{pick === i ? (c.right ? 'Your pick, right' : 'Your pick, wrong') : 'Right answer'}</span>}</span>
               </button>
             );
           })}

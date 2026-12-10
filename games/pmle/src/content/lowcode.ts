@@ -226,7 +226,7 @@ const threshold: Idea = {
     ] },
     correct: 'threshold',
     runnerUp: 'weights',
-    why: 'The threshold, also called the threshold, is the dial between recall (returns caught) and precision (flags that were real), and the costs pick the setting: a message costs $1, a missed return $11. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; the retrain moved every score and left the threshold where nobody chose it.',
+    why: 'The threshold, also called the cutoff, is the dial between recall (returns caught) and precision (flags that were real), and the costs pick the setting: a message costs $1, a missed return $11. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; the retrain moved every score and left the threshold where nobody chose it.',
   },
   incidents: [
     { id: 'threshold-block', from: 'cost', report: 'At Tycho Bank, the cards business, the fraud model scores every card swipe and blocks those above its threshold. Support and the fraud team disagree about where the threshold sits; 1 day\'s swipes and what each mistake costs are shown here.', plain: 'The finance partner noticed that Tycho Bank\'s fraud model checks every card swipe and blocks the ones above its threshold, and support and the fraud team disagree about where that threshold should sit. The grid counts 1 day\'s swipes: 380 frauds caught, 20 missed, 2,000 genuine swipes blocked by mistake and 997,600 genuine swipes let through. A good card that is blocked costs a $90 support call and often a customer, and a fraud that is missed costs $400.',

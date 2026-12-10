@@ -255,7 +255,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
       <div className="mock-q">
       <div className="card stack mock-case">
         {v.teach?.length ? <NewTerms looks={v.teach} /> : null}
-        <Speech who={v.from} text={v.report} />
+        <Speech who={v.from} text={v.report} incident />
         {/* The exam's own wording stays first here, since this is exam practice; the plain telling waits behind a click instead of repeating it. */}
         {v.plain && <details className="whynot"><summary>Explain this case</summary><p><Gloss text={v.plain} /></p></details>}
         {(v.before.art?.length || v.before.log) ? (

@@ -112,10 +112,13 @@ h1:focus { outline: none; }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opt { width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--card); cursor: pointer; font-size: 17px; line-height: 24px; font-weight: 650; display: flex; gap: 12px; align-items: flex-start; transition: border-color var(--t-quick), background var(--t-quick); min-height: 56px; }
 .opt:hover:not(:disabled) { border-color: var(--dash); }
-.opt[aria-pressed='true'] { border-color: var(--ink); background: #F3F5F8; box-shadow: inset 0 0 0 1px var(--ink); }
+.opt[aria-pressed='true'] { border-color: var(--blue); background: var(--blue-surface, #EEF2FF); box-shadow: inset 0 0 0 2px var(--blue); }
 .opt:disabled { cursor: default; }
 .opt .mark { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-strong); margin-top: 0; display: flex; align-items: center; justify-content: center; }
-.opt[aria-pressed='true'] .mark { border-color: var(--ink); background: var(--ink); }
+.opt[aria-pressed='true'] .mark { border-color: var(--blue); background: var(--blue); }
+.opt-tag { display: block; width: fit-content; margin-top: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 800; background: var(--card); border: 1.5px solid var(--line-strong); color: var(--ink); }
+.opt-tag[data-tag='right'] { border-color: var(--green); color: var(--green); }
+.opt-tag[data-tag='wrong'], .opt-tag[data-tag='tried'] { border-color: var(--red-text); color: var(--red-text); }
 .opt .mark[data-two] { border-radius: 6px; }
 .opt[data-state='right'] { border-color: var(--green); background: var(--green-surface); }
 .opt[data-state='right'] .mark { border-color: var(--green); background: var(--green); }
@@ -250,6 +253,11 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .term[aria-expanded='true'] { text-decoration-style: solid; text-decoration-color: var(--blue); }
 .term:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
 .term-wrap { white-space: nowrap; }
+.term-in-card { cursor: inherit; }
+.term-info { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; border: 1.5px solid var(--muted); color: var(--muted); font: italic 700 12px/1 Georgia, serif; cursor: help; vertical-align: 1px; position: relative; }
+.term-info::after { content: ''; position: absolute; inset: -8px; }
+.term-info[aria-expanded='true'] { border-color: var(--blue); color: var(--blue); }
+.term-info:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .term-wrap .term { white-space: normal; }
 .def { display: block; margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: var(--blue-surface, #EEF2FF); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; }
 
@@ -507,6 +515,9 @@ mark.swap { background: var(--amber-surface); color: var(--ink); box-shadow: ins
 .node.faint > *, .edge.faint > * { opacity: 0.3; }
 .opt[data-state='tried'] { border-color: var(--line-strong); background: var(--blue-surface); }
 .opt[data-state='tried'] .mark { border-color: var(--red-text); background: var(--red-text); }
+/* After a run the mark on the card says what it was; the pick outline gives way to it. */
+.opt[data-state] { box-shadow: none; }
+.opt[data-state='tried'] { border-color: var(--red-text); }
 .tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--blue-surface); color: #12366F; font-size: 12px; font-weight: 800; vertical-align: 1px; }
 .phrase[data-static] { cursor: default; }
 .phrase[data-static]:hover { background: #EEF1F5; }

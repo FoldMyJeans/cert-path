@@ -285,7 +285,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
             <h1 className="h2" ref={h1} tabIndex={-1}>{change ? 'One fact changed. Fix your design.' : 'Build the whole system, from blank'}</h1>
           </div>
         </div>
-        {first && <span className="chip">Best: {Math.max(record.bestPassed, first.passed)} of {first.total}{record.bestPassed > first.passed ? ` · ${change ? 'first try' : 'first launch'} ${first.passed}` : ''}</span>}
+        {first && <span className="chip">Best: {Math.max(record.bestPassed, first.passed)} of {first.total} checks{record.bestPassed > first.passed ? ` · ${change ? 'first try' : 'first launch'} ${first.passed}` : ''}</span>}
       </div>
 
       <div className="play launchplay">
