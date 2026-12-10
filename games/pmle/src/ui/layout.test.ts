@@ -62,6 +62,24 @@ describe('diagram layout', () => {
   });
 });
 
+describe('node boxes', () => {
+  it('never overlap, even partly, in any design of any launch, wide or tall', () => {
+    const bad: string[] = [];
+    for (const g of groups()) for (const vertical of [false, true]) {
+      const frame = layout(g.frames, vertical);
+      for (const sim of g.frames) {
+        const { pos } = layout([sim], vertical, { w: frame.w, h: frame.h });
+        const [W, H] = [160, 72]; // a node box is 160 wide and 72 tall either way round
+        const p = [...pos.values()];
+        for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
+          if (p[i].x < p[j].x + W && p[j].x < p[i].x + W && p[i].y < p[j].y + H && p[j].y < p[i].y + H) bad.push(`${g.where} ${p[i].id} over ${p[j].id}${vertical ? ' (tall)' : ''}`);
+        }
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+});
+
 describe('links', () => {
   it('a link that would run under a node takes a lane around it', () => {
     const bad: string[] = [];
