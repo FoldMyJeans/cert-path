@@ -8,7 +8,8 @@ import { firstTaught, leaks, playOrder, words } from './teachorder';
 // the Try it ask, options and play; the reveal and why not lines; Find the clue and its practice; the Done checks
 // (exam check, true or false, reflection); every incident, as spaced review and in the practice check; and each launch
 // brief, its checks, its parts and its change orders. A glossary term on any of them must have been taught on an
-// earlier screen, or in this screen's scene or "New on this page" box.
+// earlier screen, or defined on this screen. Defined is stricter than named: a teach card in the box, or a sentence that
+// says what the term is ("X is ...", "X, the ...", "X (the ...)", "A X ..."). A bare mention in a brief does not count.
 
 // Seeded from the three blind playtests' unknown-terms lists (Dec 2026): words that decided an answer before the game
 // taught them. Each must be a glossary term, so the walk below sees it wherever it appears.
@@ -41,7 +42,7 @@ describe('teach before ask', () => {
     expect(SEED.filter(w => !define(w))).toEqual([]);
   });
 
-  it('no screen uses a term before a screen teaches it', () => {
+  it('no screen uses a term before a screen defines it', () => {
     expect(leaks(course)).toEqual([]);
   });
 
