@@ -1,0 +1,320 @@
+import type { Idea, Unit } from '../engine/types';
+
+// The Done step's last check, by level id. Levels that get an exam check have `check`: a short scenario, the right
+// decision first, then the trap, then other real decisions that would be right under some other constraint. Levels
+// that get true or false have `tf`: 3 statements, one claim each. Which a level gets is set by trapMode.
+
+type Check = NonNullable<Idea['check']>;
+type Tf = NonNullable<Idea['tf']>;
+const ok = (text: string) => ({ text, why: '' });
+const T = (text: string, why = '') => ({ text, right: true, why });
+const F = (text: string, why: string) => ({ text, right: false, why });
+
+export const checks: Record<string, Check> = {
+  // ---------- Unit 1 ----------
+  'lowcode-2': {
+    ask: 'A shop flags orders likely to come back. A missed return costs $11, and a message costs $1. Where does the threshold go?',
+    options: [
+      ok('Below 50%, weighing an $11 miss against a $1 message'),
+      { text: 'Leave it at 50%, the default that balances both errors', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
+      { text: 'Raise it until nearly every flag is a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
+      { text: 'Keep 50% and retrain with class weights', why: 'Class weights change training, but nobody weighed the $11 miss against the $1 message. The threshold is where that trade is made.' },
+    ],
+  },
+  'lowcode-3': {
+    ask: 'A model bands prices at training. At the 6 am scoring, the same $34 order lands in a different band. What fixes it?',
+    options: [
+      ok('Put the banding in TRANSFORM, which keeps training\'s edges'),
+      { text: 'Work the edges out again from each new day of orders, so they stay fresh', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
+      { text: 'Move the banding into a view that both steps read', why: 'A view works the edges out again from the rows it reads, so the edges still move. TRANSFORM keeps training\'s exact numbers.' },
+      { text: 'Drop the bands and train on raw prices only', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
+    ],
+  },
+  'lowcode-5': {
+    ask: 'A help assistant must answer from 40 help pages that change every month. It makes up rules. What do you do?',
+    options: [
+      ok('Ground it on the help pages, read fresh on every answer'),
+      { text: 'Tune it on past chats, so the rules live inside the model', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
+      { text: 'Move up to a larger model', why: 'A larger model still guesses at rules it was never shown. Grounding hands it the pages.' },
+      { text: 'Tell it in the prompt to use only the real rules on the pages', why: 'No instruction gives a model rules it has never seen. Grounding does.' },
+    ],
+  },
+  'lowcode-6': {
+    ask: 'Every call to a shop\'s chat assistant repeats the same 30,000 token opening, and shoppers wait for each answer. What cuts the bill most?',
+    options: [
+      ok('Cache the opening, so repeat calls pay less for it'),
+      { text: 'Send the questions as a batch job at half the price', why: 'A batch answers within hours. Shoppers wait in the chat for seconds.' },
+      { text: 'Buy Provisioned Throughput for a steady rate', why: 'It reserves capacity for a rate you must promise. It does not make the repeated tokens cheaper.' },
+      { text: 'Send the calls to the global endpoint', why: 'The global endpoint helps at peak when the data need not stay in 1 region. It does not cut the price of repeated tokens.' },
+    ],
+  },
+  // ---------- Unit 2 ----------
+  'data-2': {
+    ask: 'A late parcel model scored 84 on a random test split, then 71 on the month after. What do you change first?',
+    options: [
+      ok('Split by date: test on the newest month'),
+      { text: 'Keep the split, and upsample late parcels in all 3 sets', why: 'Extra copies belong in the training rows only. In the test they make the score look better than real life.' },
+      { text: 'Add class weights so the model learns rare late parcels', why: 'Rare outcomes are not why the score fell. A random test held days from every month, so it was easier than the future.' },
+      { text: 'Drop the storm days and test again on a random split', why: 'Storms are not the only pattern that changes over time. A date split tests on a month the model has not seen, as live use does.' },
+    ],
+  },
+  'data-3': {
+    ask: 'A 6 TB scan log sits in BigQuery and grows every month. A team must group it by depot before training. What do they use?',
+    options: [
+      ok('SQL in BigQuery, where the 6 TB already sits'),
+      { text: 'pandas in a notebook, the tool the team knows best', why: 'pandas loads everything into one machine\'s memory, and 6 TB does not fit.' },
+      { text: 'A Dataflow pipeline that spreads the work over many machines', why: 'Dataflow would work, but grouping is plain SQL, and the data is already in BigQuery. A pipeline adds code to run for no gain.' },
+      { text: 'A notebook machine with 1 TB of memory', why: '1 TB still cannot hold 6 TB, and the log keeps growing.' },
+    ],
+  },
+  'data-5': {
+    ask: '5 analysts share 1 notebook login and email notebooks to each other. None of them want to look after machines. What do you set up?',
+    options: [
+      ok('Colab Enterprise, with notebooks shared through IAM'),
+      { text: 'One Workbench instance for each analyst, with no public IP', why: 'Workbench is the one you set up and look after yourself. That is 5 machines to run, and they want none.' },
+      { text: 'Encrypt the shared machine\'s disk', why: 'Encryption does not say who ran which cell or end the emailed copies. The one login is the problem.' },
+      { text: 'Keep the login, and shut the machine down when idle', why: 'It cuts the bill, but 5 people still share 1 login, and notebooks still travel by email.' },
+    ],
+  },
+  'data-6': {
+    ask: 'An analyst tries 6 settings a day and must find which run scored best, and with what. What does she set up?',
+    options: [
+      ok('Log every run in Experiments'),
+      { text: 'Read the best model\'s lineage in ML Metadata', why: 'ML Metadata records where a model came from. Comparing runs side by side is what Experiments does.' },
+      { text: 'Turn the notebook into a pipeline', why: 'A pipeline repeats a recipe you have settled on. She is still trying settings, so she needs to log and compare them first.' },
+      { text: 'Save the notebook\'s code each night', why: 'Saved code keeps the code, not each run\'s settings and score.' },
+    ],
+  },
+  // ---------- Unit 3 ----------
+  'train-2': {
+    ask: 'Training loss keeps falling. Validation loss turned up at epoch 12. What do you do?',
+    options: [
+      ok('Stop at epoch 12, or regularize'),
+      { text: 'Train more epochs, since it is still learning', why: 'It is memorizing. More epochs fit the training rows tighter and new rows worse.' },
+      { text: 'Give the model more layers', why: 'A bigger network memorizes even more. That fixes underfitting, where both losses stay high.' },
+      { text: 'Call it underfitting and add features', why: 'Underfitting is when both losses stay high. Here one falls while the other rises: memorizing.' },
+    ],
+  },
+  'train-3': {
+    ask: 'A tuning job has a budget of 40 trials, and nobody needs the result today. How should it run them?',
+    options: [
+      ok('A few at a time, learning as it goes'),
+      { text: 'All 40 at once, so each gets a fair start', why: 'Trials that start together cannot learn from each other. That fits only when finishing fast matters more.' },
+      { text: 'A grid that tries every combination once', why: 'A grid spends trials on settings earlier trials already showed are poor.' },
+      { text: 'Settings picked by hand from past runs', why: 'A tuning job searches for you and learns from each trial. Hand picks test only what you already guessed.' },
+    ],
+  },
+  'train-5': {
+    ask: 'Nightly PyTorch training needs a private library that takes 20 minutes to install. What does the job run in?',
+    options: [
+      ok('A custom container with the library built in'),
+      { text: 'Google\'s prebuilt PyTorch container, installing the library each night', why: 'Prebuilt containers hold the common frameworks, not your private library. Installing it every night is slow and can change.' },
+      { text: 'Kubeflow on a new GKE cluster', why: 'It works, but the team would build and run a cluster for this. A custom container on Agent Platform gives the same freedom.' },
+      { text: 'A notebook left running overnight', why: 'A notebook is not a repeatable training job, and the library still has to be installed in it.' },
+    ],
+  },
+  'train-6': {
+    ask: 'A plain TensorFlow model does huge matrix math in big batches, with no custom operations. Which chip trains it fastest for the money?',
+    options: [
+      ok('TPUs, built for big matrix math'),
+      { text: '4 GPUs, the usual pick for deep learning', why: 'GPUs would work, and they cope better with custom operations. With none here, a TPU does this faster and for less.' },
+      { text: 'A bigger CPU machine with 96 cores', why: 'CPUs suit small models and quick trials. Even 96 cores do matrix math far slower than a chip built for it.' },
+    ],
+  },
+  'train-8': {
+    ask: 'A support helper\'s facts are right, but its replies do not sound like the brand. The team has 3,000 rated replies. What next?',
+    options: [
+      ok('Tune it on the rated replies'),
+      { text: 'Ground it on the help center pages', why: 'Grounding brings facts, and the facts are already right. Style is what fails, and 3,000 rated replies can teach it.' },
+      { text: 'Add 20 more rules to the prompt', why: 'Rules and samples in the prompt already miss. Hundreds of rated examples teach a style better.' },
+      { text: 'Move up to a larger model', why: 'A larger model does not know the brand\'s voice either. The rated replies do.' },
+    ],
+  },
+  // ---------- Unit 4 ----------
+  'serve-1': {
+    ask: 'A card swipe at checkout needs a fraud score within 100 ms. How do you serve the model?',
+    options: [
+      ok('Deploy it to an online endpoint'),
+      { text: 'Score every card in a nightly batch job', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
+      { text: 'Run ML.PREDICT in BigQuery on each swipe', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
+    ],
+  },
+  'serve-3': {
+    ask: 'v3 of a fraud model is catching less. v2 is still in Model Registry. How do you roll back?',
+    options: [
+      ok('Move the champion alias back to v2, with nothing copied'),
+      { text: 'Upload v2\'s file again as v4', why: 'v2 is already there. Uploading it again is slower and loses the link to v2\'s scores.' },
+      { text: 'Register v2\'s file as a new model and point the endpoint at it', why: 'The deploy step follows the champion alias on the fraud model. A separate model breaks that.' },
+    ],
+  },
+  'serve-4': {
+    ask: 'v4 beat v3 offline. You want v4 making real decisions soon, with few customers exposed if it fails. What do you run?',
+    options: [
+      ok('A canary: 5% of swipes to v4, then 100%'),
+      { text: 'A shadow: v4 gets a copy of each swipe, its answers unused', why: 'A shadow is safe, but its answers decide nothing, so v4 never makes a real decision.' },
+      { text: 'A 50/50 A/B test for 2 weeks', why: 'Half of all swipes go to a version nobody has seen live. 5% would show any surprise just as well.' },
+    ],
+  },
+  'serve-6': {
+    ask: 'At the payday peak an endpoint gets 900 requests a second. Each one is fast on its own, but they queue. What do you change?',
+    options: [
+      ok('Autoscale replicas, from a minimum of 3 up to 20'),
+      { text: 'One much bigger machine, kept as a single replica', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
+      { text: 'Add a GPU to each replica', why: 'A tree model barely speeds up on a GPU, and each request is already fast. The queue is the problem.' },
+      { text: 'Put the endpoint behind Private Service Connect', why: 'That keeps traffic off the internet. It adds no throughput.' },
+    ],
+  },
+  'serve-7': {
+    ask: 'A boosted tree model must answer under steady load, as cheaply as possible. Which hardware serves it?',
+    options: [
+      ok('Plain CPU replicas'),
+      { text: 'GPU replicas, since GPUs are faster', why: 'Trees gain little from a GPU. GPUs pay off for big networks under heavy load.' },
+      { text: 'A TPU, built for large transformers', why: 'TPUs suit large transformers, not a tree model.' },
+    ],
+  },
+  // ---------- Unit 5 ----------
+  'pipeline-2': {
+    ask: 'A pipeline pulls the same dated snapshot on every run. Only the evaluate step changed. How do you stop paying for the pull?',
+    options: [
+      ok('Turn on execution caching'),
+      { text: 'Keep the step names the same, so caching matches them', why: 'Caching matches a step\'s inputs and settings, not its name.' },
+      { text: 'Start clean on every run while you are editing', why: 'The snapshot gives the same rows every time. Caching reruns only the step that changed.' },
+      { text: 'Rebuild the pipeline from a template', why: 'A template still pulls on every run if caching is off. The waste is the setting.' },
+    ],
+  },
+  'pipeline-3': {
+    ask: 'A pipeline retrains every week on an export whose columns changed twice this year. What stops a bad model shipping?',
+    options: [
+      ok('Validate the rows, then compare models on the same test set'),
+      { text: 'Score the new model on its own training rows', why: 'A model always looks good on its own training rows, so a worse one gets through.' },
+      { text: 'Alert on live drift after deploy, then roll back', why: 'The alert fires after a broken model is already live. Validation stops the run first.' },
+      { text: 'Only an evaluation gate after training', why: 'The test set came from the same broken export. Check the rows before training.' },
+    ],
+  },
+  'pipeline-5': {
+    ask: 'Returns arrive up to 30 days late, and shoppers change mid month. What should start the retrain?',
+    options: [
+      ok('Input drift in what orders look like'),
+      { text: 'A drop in quality, measured on returns', why: 'Quality needs the returns, so it fires a month late. Drift shows the day orders change.' },
+      { text: 'The 1st of each month, on finished orders', why: 'A monthly run on month old orders trains on shoppers who have already changed.' },
+    ],
+  },
+  'pipeline-6': {
+    ask: 'A commit broke the train step, and nobody knew until Sunday\'s retrain failed. What would have caught it on the day?',
+    options: [
+      ok('CI: Cloud Build tests the feature code on each commit'),
+      { text: 'CT: the Sunday retrain itself', why: 'CT retrains on new data. It found the break days late, and the week\'s retrain was lost.' },
+      { text: 'The evaluation gate before deploy', why: 'The gate stops bad models, not broken code. A crashed step makes no model to compare.' },
+      { text: 'CD: deploy the pipeline straight to production', why: 'CD ships the pipeline. Without the tests in CI, it ships the break faster.' },
+    ],
+  },
+  // ---------- Unit 6 ----------
+  'monitor-2': {
+    ask: 'A new clinic rule makes the same messages urgent. Input monitors stay green, and urgent recall falls. What do you do?',
+    options: [
+      ok('Concept drift: retrain on data labeled under the new rule'),
+      { text: 'Data drift: watch the inputs more closely', why: 'Data drift is a change in the inputs, and the inputs did not change. Their meaning did.' },
+      { text: 'Tighten every drift alert from 0.3 to 0.1', why: 'The messages did not change, so no input monitor moves at any threshold.' },
+      { text: 'Wait a month to be sure it is not noise', why: 'The rule changed on a known date, so the cause is not in doubt.' },
+    ],
+  },
+  'monitor-3': {
+    ask: 'A triage model scores well overall. You suspect voicemail patients get worse answers. What do you do before launch?',
+    options: [
+      ok('Slice recall by channel, with a floor for each slice'),
+      { text: 'Drop the channel column and retrain', why: 'That hides the groups from you, not from the model. Voicemail text still differs, and the overall score still hides the gap.' },
+      { text: 'Add channel to Model Monitoring\'s drift watch', why: 'A drift watch counts how many voicemails arrive, not how well they are answered.' },
+      { text: 'Trust the overall score, since it is high', why: 'A high overall score is exactly what hides a small group doing badly.' },
+    ],
+  },
+  'monitor-5': {
+    ask: 'Attack messages trick a patient assistant into showing other patients\' refills. What stops the leak?',
+    options: [
+      ok('Each tool reaches only the signed in patient\'s data'),
+      { text: 'Tools keep their service account, and Model Armor screens messages', why: 'A service account can see every patient. A trick that slips past the screen still reaches them all.' },
+      { text: 'Every Gemini safety filter at its strictest', why: 'Safety filters catch hate, harassment and dangerous content. Another patient\'s refill is none of those.' },
+      { text: 'A longer system instruction that forbids it', why: 'A jailbreak is a message that talks the model out of its instructions.' },
+    ],
+  },
+  'monitor-6': {
+    ask: 'A cheaper model must answer real patient questions as well as the old one, grounded and safe, before it ships. How do you compare them?',
+    options: [
+      ok('Rubric metrics with an LLM judge, on the same questions for both'),
+      { text: 'ROUGE against 300 answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },
+      { text: 'Reply length, compared under Model Monitoring', why: 'Length says nothing about whether an answer is grounded or safe.' },
+    ],
+  },
+};
+
+export const tfs: Record<string, Tf> = {
+  'lowcode-1': [
+    T('"Will this order be returned?" is a classification question.'),
+    F('Predicting what a return will cost is classification.', 'A number is regression. Classification picks between answers like yes or no.'),
+    F('Finding orders that look alike, with no answer column, is forecasting.', 'With no answer column, grouping alike rows is clustering. Forecasting predicts a number over time.'),
+  ],
+  'lowcode-4': [
+    T('A prebuilt API labels shoes and shirts out of the box.'),
+    F('A prebuilt API can learn your own return reasons from your photos.', 'A prebuilt API knows only the general labels Google trained it on. AutoML learns your own labels.'),
+    F('AutoML needs you to write model code.', 'AutoML learns from your labeled examples with no model code.'),
+  ],
+  'data-1': [
+    T('A model should train only on what is known at the moment of prediction.'),
+    F('A column filled in after the prediction, like delivery time, is safe to train on.', 'It hands the model the answer. The live model never gets that column, so the live score falls.'),
+    F('A very high test score means the live score will be high too.', 'A leaked column makes the test score soar while the live score does not follow.'),
+  ],
+  'data-4': [
+    T('An access rule leaves every name in the table.', 'It only controls who opens the table. Anyone let in still sees the names.'),
+    F('Encryption stops allowed users from reading the names.', 'Encryption protects data from outsiders. Everyone allowed in still reads every name.'),
+    F('A token in place of the driver id stops rows from joining.', 'The same driver always gets the same token, so rows still join.'),
+  ],
+  'train-1': [
+    T('On an ordinary table, boosted trees usually do best.'),
+    F('ARIMA_PLUS gives a yes or no for each player.', 'ARIMA_PLUS forecasts one number over time, such as players per day.'),
+    F('A deep network is the first pick for a table of 40 columns.', 'Deep networks earn their cost on images, text and very wide data. On a table, boosted trees do as well or better.'),
+  ],
+  'train-4': [
+    T('GPUs that sit mostly idle usually mean the input is too slow.'),
+    F('An out of memory error means you need more GPUs.', 'Out of memory means the batch is too big for the chip.'),
+    F('A loss that stops being a number means the batch is too small.', 'It means steps that are too big, or bad inputs.'),
+  ],
+  'train-7': [
+    T('A model that fits on one device can be copied onto every device.'),
+    F('Model parallel is the usual choice when a model fits on one device.', 'Model parallel is for a model too big for one device. A model that fits is copied: data parallel.'),
+    F('Halving the batch size makes a run finish sooner.', 'Half the batch means twice the steps, so the run is not shorter.'),
+  ],
+  'serve-2': [
+    T('XGBoost has a prebuilt serving container.'),
+    F('A model with no extra code around it needs a custom container.', 'With no extra code, the prebuilt container for its framework already runs it.'),
+    T('A framework with no prebuilt container can be served from a custom container.'),
+  ],
+  'serve-5': [
+    T('Feature Store serves a card\'s last 30 days of spending at prediction time.'),
+    F('Rebuilding features in the calling app keeps them in step with training.', 'A second copy of the feature code can fall out of step with training. That gap is training serving skew.'),
+    F('A BigQuery query is fast enough for a 100 ms checkout.', 'A query takes seconds. Feature Store serves the values in milliseconds.'),
+  ],
+  'pipeline-1': [
+    T('Agent Platform Pipelines records what made each model.'),
+    F('Airflow keeps a record of the data behind each model.', 'Airflow knows which tasks ran, not what made each model.'),
+    F('Ray is a scheduler for weekly data jobs.', 'Ray spreads Python code across many machines. It is not a schedule.'),
+  ],
+  'pipeline-4': [
+    T('A feature built in 2 places can drift apart between training and serving.'),
+    F('TRANSFORM can count a shopper\'s returns in the last 90 days.', 'TRANSFORM sees only the row being scored. A count over other rows belongs in Feature Store.'),
+    T('Feature Store can serve a value built from other rows.'),
+  ],
+  'monitor-1': [
+    T('Skew measures how far live inputs are from the training data.'),
+    F('Drift is measured against the training data.', 'Drift compares live inputs with earlier weeks of live inputs. The gap from the training data is skew.'),
+    F('With labels 30 days late, recall shows a change within days.', 'Recall needs the labels, so it shows a change a month late. Input monitors see it in days.'),
+  ],
+  'monitor-4': [
+    T('A question about one prediction needs a local explanation.'),
+    F('Global importance explains why one refill was flagged.', 'Global importance is an average over every row. It cannot say why this one was flagged.'),
+    F('A linear model\'s weights change from one refill to the next.', 'Its weights are the same for every refill, so they do not explain one refill.'),
+  ],
+};
+
+/** Puts each level's written check on its idea. */
+export function withChecks(u: Unit): Unit {
+  return { ...u, levels: u.levels.map(l => ({ ...l, idea: { ...l.idea, check: checks[l.id] ?? l.idea.check, tf: tfs[l.id] ?? l.idea.tf } })) };
+}
