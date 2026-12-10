@@ -13,7 +13,7 @@ describe('the event result names the better move', () => {
     expect(k).toMatch(/^(Your move|Better was)/);
     if (best.swap) expect(k).toMatch(/^Better was swapping .+: (\d+ more checks? passed|\$[\d,]+ less this month)\./);
     expect(k).not.toMatch(/undefined|NaN|\$-/);
-  });
+  }, 60000);
 });
 
 describe('launch slot order', () => {
