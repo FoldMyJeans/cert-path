@@ -283,7 +283,7 @@ export const tfs: Record<string, Tf> = {
     F('Halving the batch size makes a run finish sooner.', 'Half the batch means twice the steps, so the run is not shorter.'),
   ],
   'serve-2': [
-    T('XGBoost has a prebuilt serving container.'),
+    T('Care\'s scikit-learn model, saved as model.joblib, has a prebuilt serving container too.'),
     F('A model with no extra code around it needs a custom container.', 'With no extra code, the prebuilt container for its framework already runs it.'),
     T('A framework with no prebuilt container can be served from a custom container.'),
   ],
