@@ -1,4 +1,4 @@
-import { CHECK_ORDER, type ChangeOrder, type LaunchSpec, type Owner, type Picks, type Verdict } from './types';
+import { CHECK_ORDER, type ChangeOrder, type LaunchEvent, type LaunchSpec, type Owner, type Picks, type Verdict } from './types';
 
 /** Dollars with thousands separators: $6,200. */
 export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -200,6 +200,41 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
     hint: d.works ? spec.cheapHint?.(p, sp.par) ?? null : null,
     costScored: d.works,
   };
+}
+
+// ---------- Mid-month events ----------
+
+/** One part swapped: the column and the option it takes. */
+export interface Swap { key: string; id: string }
+
+export interface EventMonth {
+  /** The design that runs the rest of the month: the launched one, or it with one part swapped. */
+  picks: Picks;
+  score: Score;
+  /** The one-off swap fee, 0 when nothing was swapped. */
+  fee: number;
+  /** What the month costs: the bill, the swap fee and the loss the brief prices. */
+  month: number;
+}
+
+/** Owners whose check a design passed before the event and fails under it. */
+export function broken(spec: LaunchSpec, ev: LaunchEvent, p: Picks): Owner[] {
+  const before = score(spec, space(spec), p), after = score(withChange(spec, ev), space(withChange(spec, ev)), p);
+  return after.checks.filter((c, i) => before.checks[i].ok && !c.ok).map(c => c.owner);
+}
+
+/**
+ * The rest of the month under the event. With no swap the design runs as launched. A swap changes exactly one part
+ * and pays the event's fee once. A swap that changes nothing is no swap and costs nothing.
+ */
+export function eventMonth(spec: LaunchSpec, ev: LaunchEvent, launched: Picks, swap?: Swap | null): EventMonth {
+  const es = withChange(spec, ev);
+  if (swap && !spec.columns.find(c => c.key === swap.key)?.options.some(o => o.id === swap.id)) throw new Error(`No part ${swap.key}=${swap.id}`);
+  const base = normalize(spec, launched);
+  const picks = swap ? normalize(spec, { ...launched, [swap.key]: swap.id }) : base;
+  const fee = sameDesign(picks, base) ? 0 : ev.fee;
+  const sc = score(es, space(es), picks);
+  return { picks, score: sc, fee, month: sc.v.bill + fee + (sc.v.loss ?? 0) };
 }
 
 // Bots. None may pass all four checks: if one does, the brief can be solved by a habit instead of a decision.

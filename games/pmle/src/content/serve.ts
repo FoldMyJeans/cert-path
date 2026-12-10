@@ -1,5 +1,5 @@
 import { usd, works } from '../engine/launch';
-import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, LaunchEvent, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { e, grid, curve, n, only, sim, table, text, tile, tiles } from './kit';
 
 // Unit 4 of the Machine Learning Engineer course: Serving. Weeks 8 to 9 at Tycho Bank.
@@ -1371,6 +1371,20 @@ const levels: Level[] = [
 
 // ---------- Change orders: one fact changes after the launch passes ----------
 
+// ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
+
+const event: LaunchEvent = {
+  id: 'blackfriday', by: 'speed', when: 'Week 4, Friday noon',
+  text: 'Black Friday falls on payday. At noon swipes reach 1,800 a second, twice an ordinary payday.',
+  fee: 300, feeWhy: 'a rushed deploy of the new part and a day on a 5% canary',
+  brief: [['900 a second at payday noon', '900 a second at payday noon, and 1,800 on Black Friday']],
+  judge(p, v) {
+    if (!v.marks.speed?.ok) return v;
+    if (p.model === 'dnnq') return { ...v, lane: 'slow', marks: { ...v.marks, speed: { ok: false, why: 'Black Friday noon: the 8 bit network needs 70 ms of CPU per swipe, and all 20 replicas fill by 11:50. p95 410 ms until 12:40.' } } };
+    return { ...v, marks: { ...v.marks, speed: { ok: true, why: `Black Friday noon: 1,800 swipes a second, and 20 replicas still answer at p95 ${p.model === 'trees' ? 41 : 63} ms.` } } };
+  },
+};
+
 const changes: ChangeOrder[] = [
   { id: 'rings', by: 'quality', text: 'Fraud rings now test stolen cards with tiny swipes first, and the 8 bit network rounds tiny amounts together. Mirae\'s bar rises to 85 caught in 100, and Oskar raises the budget to $3,000: a ring costs more than GPUs.',
     budget: 3000,
@@ -1448,6 +1462,7 @@ export const serve: Unit = {
   levels,
   launch,
   changes,
+  event,
   launchLine: 'A fraud costs Tycho Bank $400. A false positive costs a customer their dinner. The whole check may cost $2,500 a month. Build it.',
   launchBy: 'cost',
   cloud,
