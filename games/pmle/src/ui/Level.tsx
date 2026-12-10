@@ -30,7 +30,7 @@ function plan(beats: string[], clueOptional = false): string {
   return s[0].toUpperCase() + s.slice(1) + '.';
 }
 
-export function LevelScreen({ unit, level, incident, done, resume, onStep, onIncident, onFinish, onLeave }: {
+export function LevelScreen({ unit, level, incident, done, resume, onStep, onIncident, onFinish, onLeave, onDrill }: {
   unit: Unit;
   level: LevelT;
   incident: { variant: IncidentVariant; due: boolean; fromLevel: LevelT } | null;
@@ -40,6 +40,8 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   onIncident: (ideaId: string, variantId: string, correct: boolean, conf: Confidence) => void;
   onFinish: (r: LevelResult) => void;
   onLeave: () => void;
+  /** A done level: replay its decision as exam style cases, with no story. */
+  onDrill?: () => void;
   /** This level's saved step, when the player left it part way. The level opens there. */
   resume?: LevelProgress | null;
   /** Called at every step with the step and the answers so far, so the save carries them. */
@@ -135,6 +137,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
             {testOutCases(level).length > 0 && <button type="button" className="btn btn-quiet btn-wide" onClick={() => setBeat('testout')}>I know this: test out</button>}
+            {onDrill && <button type="button" className="btn btn-quiet btn-wide" onClick={onDrill}>Practise this decision: exam style cases, no story</button>}
           </div>
           <div className="stage stack" style={{ gap: 8 }}>
             <span className="small" style={{ fontWeight: 700 }}>Where this sits at Tycho</span>
