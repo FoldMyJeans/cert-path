@@ -1,5 +1,5 @@
 import { usd, works } from '../engine/launch';
-import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, LaunchEvent, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 
 // Unit 2 of the Machine Learning Engineer course: The data. Weeks 3 to 4 at Tycho Freight.
@@ -1216,6 +1216,23 @@ const levels: Level[] = [
 
 // ---------- Change orders: one fact changes after the launch passes ----------
 
+// ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
+
+const event: LaunchEvent = {
+  id: 'sensors', by: 'quality', when: 'Week 2, Tuesday',
+  text: 'Lightning takes out the weather sensors at 3 depots for the rest of the month. Weather now reads blank there, and storm days come without warning.',
+  fee: 200, feeWhy: 'Mirae\'s day to change the part and retrain off schedule',
+  brief: [['About 8 parcels in 100 arrive late.', 'About 8 parcels in 100 arrive late. From week 2, 3 depots send no weather reading.']],
+  judge(p, v) {
+    if (!v.marks.quality?.ok) return v;
+    if (p.data === 'pickupwx') return { ...v, marks: { ...v.marks, quality: { ok: true, why: `Caught ${caughtOf(p)} of 100. The outlook feed still covers the 3 blank depots.` } } };
+    const c = caughtOf(p) - 4;
+    return { ...v, marks: { ...v.marks, quality: c >= 75
+      ? { ok: true, why: `Caught ${c} of 100 with 3 depots blank. Upsampled late parcels keep it at the bar, just.` }
+      : { ok: false, why: `Caught ${c} of 100 with 3 depots blank. Storm days at those depots surprise the model.` } } };
+  },
+};
+
 const changes: ChangeOrder[] = [
   { id: 'penalty', by: 'quality', text: 'Freight\'s biggest customer now charges a penalty for every late parcel nobody warned it about. Mirae\'s bar rises to 80 caught in 100.',
     dropTips: [weatherTip()],
@@ -1285,6 +1302,7 @@ export const data: Unit = {
   levels,
   launch,
   changes,
+  event,
   launchLine: 'Dispatch wants a warning on every parcel by the 8 am pickup. The whole model may cost $1,200 a month. Build it.',
   launchBy: 'cost',
   cloud,
