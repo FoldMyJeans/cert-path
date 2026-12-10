@@ -362,7 +362,7 @@ export interface LaunchSpec {
   brief: string;
   /** What each owner checks, in their own voice. Cost is always present. */
   checks: Partial<Record<Owner, string>> & { cost: string };
-  /** The monthly budget. Several designs fit under it; the cheapest that passes everything is par. */
+  /** The monthly budget. Several designs fit under it; par is the one that passes everything at the lowest bill plus expected loss. */
   budget: number;
   /** Bills hold one-off costs (a training run), so they read as the first month, not every month. */
   oneOff?: boolean;

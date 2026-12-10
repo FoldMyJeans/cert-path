@@ -27,7 +27,7 @@ export const CAST_LINES = [
   "Kepler is Tycho's new machine learning team. The player is Kepler's engineer. The team that signs off each build:",
   'Mirae, the research scientist: cares whether a model is right on data it never saw.',
   'Tobi, the product engineer: cares whether the answer arrives in time.',
-  'Oskar, the finance partner: cares about the cheapest design that passes every check.',
+  'Oskar, the finance partner: cares about the design that passes every check at the lowest cost: the bill plus the losses the brief prices.',
   'Yara, model risk: cares whether a model is fair, explainable, private and safe, and who it could harm.',
   'The ticket is the request from a division: what the model must predict.',
 ];
