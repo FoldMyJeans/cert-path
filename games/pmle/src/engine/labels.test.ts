@@ -56,3 +56,20 @@ describe('on target labels agree with the number and the target they label', () 
     expect(labelAgrees({ label: 'Bill', value: '$231', tone: 'bad', target: '$400' })?.ok).toBe(false);
   });
 });
+
+/** Every string anywhere in the course data. */
+function strings(node: unknown, out: string[], seen = new Set<unknown>()): void {
+  if (typeof node === 'string') { out.push(node); return; }
+  if (!node || typeof node !== 'object' || seen.has(node)) return;
+  seen.add(node);
+  for (const v of Object.values(node as object)) strings(v, out, seen);
+}
+
+describe('copy slips', () => {
+  const all: string[] = [];
+  for (const u of course.units) strings(u, all);
+  it('no line defines a term as itself ("the threshold, also called the threshold")', () => {
+    const bad = all.filter(t => { const m = /\b([a-z][a-z ]{2,30}?),? (?:also called|also known as|or) (?:the )?([a-z ]{3,30}?)[ ,.]/i.exec(t); return !!m && m[1].toLowerCase().replace(/^the /, '').trim() === m[2].toLowerCase().trim(); });
+    expect(bad.map(t => t.slice(0, 80))).toEqual([]);
+  });
+});

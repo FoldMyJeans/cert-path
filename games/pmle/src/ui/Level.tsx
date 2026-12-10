@@ -204,7 +204,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             {level.proof && <div className="panel panel-plain"><b>How we know it works</b><Gloss text={level.proof} /></div>}
             <label className="stack" style={{ gap: 6 }}>
               <span style={{ fontWeight: 800 }}>{reflect}</span>
-              <span className="small">Optional.</span>
+              <span className="small">Optional. Your line is shown back to you the next time an incident uses this idea.</span>
               <span className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
                 <input type="text" className="explain" style={{ flex: 1, minWidth: 0, minHeight: 44 }} maxLength={200} spellCheck value={said} onChange={ev => setSaid(ev.target.value)} placeholder="One line, or skip it" />
                 <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
@@ -224,7 +224,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             </ul>
             {match && (
               <p className="small" style={{ margin: 0 }}>
-                <strong>{idx < unit.levels.length ? `Next level, ${unit.levels[idx].title}:` : 'Next:'}</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the ${unit.title.replace(/^the /i, '')} launch. Build the whole system from blank.`}
+                <strong>{idx < unit.levels.length ? `Next level, ${unit.levels[idx].title}:` : 'Next:'}</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the launch. Build the whole system from blank.`}
               </p>
             )}
             {match && <button type="button" className="btn btn-primary btn-wide" onClick={finish}>Continue</button>}

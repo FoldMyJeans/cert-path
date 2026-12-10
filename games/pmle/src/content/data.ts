@@ -659,7 +659,7 @@ const pii: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How to handle the personal data in the training table.',
-    scenario: 'The table holds [[names]]. The model must [[join]]. [[contractor]] works in it. It is [[region]] and [[size]].',
+    scenario: 'The table holds [[names]]. The model must [[join]]. [[contractor]] works in it. It is [[region]], and it holds [[size]].',
     phrases: [
       { id: 'names', text: 'driver names and phones', owner: 'risk', why: 'The model never uses names and phones, so there is no reason to keep them in the table at all.' },
       { id: 'join', text: 'join shifts on driver id (a code like D-2207 that links each parcel to its driver\'s shift records)', owner: 'risk', alt: 'quality', either: true, why: 'The model needs this link, so the driver id has to stay in some form, which is a reason to keep it. The raw id could still point to one driver, so it is also a reason to swap it for a token that joins the same way.' },
