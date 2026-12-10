@@ -41,8 +41,8 @@ const modelType: Idea = {
   facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A61'],
   part: 'A returns model in BigQuery ML: classification, trained on 2 years of orders',
   attempt: {
-    setup: 'Tycho Market keeps 2 years of past orders in BigQuery, shown in the table. The model fills in the blank for each new order, so the warehouse can check risky orders first. A model answers with a yes or no, a number (regression), a number over time, or groups of look alike rows.',
-    ask: 'Look at the last column of the table. Which kind of model fills it in?',
+    setup: 'Tycho Market keeps 2 years of orders in BigQuery, shown in the table. A model fills the last column for each new order, so risky ones get checked first. Models answer yes or no, a number (regression), a number over time, or look alike groups.',
+    ask: 'Which kind of model fills in the last column?',
     nudge: 'Look at which column is blank for the new order, and what kind of answer the warehouse needs for it.',
     before: only([table('Market orders, 2 years', ORDER_COLS, [['88190', '$64', 'M', 'shoes', 0, 'no'], ['88191', '$129', 'S', 'dresses', 3, 'yes'], ['88192', '$18', 'L', 'socks', 1, 'no'], ['88213', '$89', 'M', 'jackets', 2, '?']], { label: 5, plain: 'Each row is one order: its number, price, size and category, how many orders the shopper has returned before, and whether this order was returned. The last column holds the answer for past orders and a question mark for order 88213, which is new.' })], 'Order 88213 is new. Its returned? column is blank: that is what the model fills in.'),
     options: [
@@ -200,8 +200,8 @@ const threshold: Idea = {
     story: { title: 'Test set orders at a 50% threshold, a few rows', label: 'returned?',
       columns: ['order', 'chance of return', 'flagged?', 'returned?'],
       rows: [['90031', '82%', 'yes', 'yes'], ['90044', '64%', 'yes', 'no'], ['90058', '57%', 'yes', 'yes'], ['90086', '28%', 'no', 'yes'], ['90093', '9%', 'no', 'no']] },
-    setup: 'The model flags an order when its chance of a return passes a threshold, now 50%. Recall, the share of returns caught, is 34 in 100. Precision, the share of flags that are real, is 61 in 100. Accuracy is 96%, as it is for a model that flags nothing. A $1 message stops a third of the returns it reaches; a missed return costs $11. Messages pay when more than 27 in 100 reach a real return.',
-    ask: 'Market wants 70 in 100 returns caught, and messages that pay. What do you change?',
+    setup: 'The model flags an order when its return chance passes a threshold, now 50%. Recall, the share of returns caught, is 34 in 100. Precision, the share of flags that are real, is 61. Accuracy is 96%, as for flagging nothing. A $1 message stops a third of the returns it reaches; a missed return costs $11, so messages pay while precision is above 27.',
+    ask: 'Market wants 70 in 100 caught, and messages that pay. What do you change?',
     nudge: 'Work out how many messages must reach a real return to pay for themselves, then see which way the threshold has to move.',
     before: only([returns(136, 87), tiles(tile('Right overall (accuracy)', '96.5%'), tile('Model that always says no return', '96%'), tile('Returns caught (recall)', '34 in 100', 'bad', '70 or more'))], 'Threshold 50%: the model flags an order when its chance of return is above 50%.'),
     options: [
@@ -396,7 +396,7 @@ const transform: Idea = {
     story: { title: 'Training orders with the 2 built features, a few rows', label: 'returned?',
       columns: ['order', 'price', 'past returns', 'price_band', 'returns_scaled', 'returned?'],
       rows: [['88412', '$34', 2, '$20 to $50', 0.8, 'yes'], ['88437', '$12', 0, 'under $20', -1.2, 'no'], ['88450', '$68', 1, 'over $50', -0.2, 'yes'], ['88471', '$45', 3, '$20 to $50', 1.8, 'no']] },
-    setup: 'To train, the research scientist (Mirae) cut price into 3 bands, and scaled each shopper\'s past returns so 0 means average, in a query; the first table shows both. This morning a scheduled query sent today\'s raw orders to ML.PREDICT, and nothing in that job makes the bands or the scaling. The model was trained in BigQuery ML, with a CREATE MODEL statement.',
+    setup: 'The research scientist (Mirae) trained the model in BigQuery ML with a CREATE MODEL statement. Her query cut price into 3 bands and scaled past returns so 0 means average; the first table shows both. Today a scheduled query sends raw orders to ML.PREDICT, and nothing makes the bands or the scaling.',
     ask: 'How do today\'s orders get the same features?',
     nudge: 'Look at the second table: what the 6:00 row has in the price_band and returns_scaled columns.',
     before: only([
@@ -581,7 +581,7 @@ const automlOrApi: Idea = {
   facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37', 'A45', 'A46', 'A47', 'A48', 'A53', 'A54'],
   part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
   attempt: {
-    setup: 'Shoppers upload a photo with each return, 8,000 a week, and staff sort them by hand into Market\'s 4 reasons, such as torn seam. There are 2 years of sorted photos, 3,000 or more per reason. Nobody at Market writes model code. Agent Platform, Google Cloud\'s machine learning workshop, offers the 3 ways above.',
+    setup: 'Staff sort 8,000 return photos a week by hand into Market\'s 4 reasons, such as torn seam. Each reason has 3,000 or more sorted photos. Nobody at Market writes model code.',
     ask: 'What sorts the photos?',
     nudge: 'Look at whether the reasons are general ones or Market\'s own, and at what Market already has for each.',
     before: only([table('return photos, sorted by staff', ['photo', 'item', 'reason'], [['r-1101.jpg', 'shirt', 'torn seam'], ['r-1102.jpg', 'jeans', 'fine to resell'], ['r-2290.jpg', 'dress', '?']], { label: 2, plain: 'Each row is one returned item: the name of its photo file, what the item is, and the reason staff gave after looking at the photo. Photo r-2290 has a question mark because nobody has sorted it yet.' })], '8,000 a week, by hand.'),
@@ -597,7 +597,7 @@ const automlOrApi: Idea = {
         consequence: '6 weeks of an engineer Market does not have. 92 in 100 right, one point above AutoML, and the code is now Market\'s to keep.',
         sim: only([tiles(tile('Weeks to live', '6', 'bad'), tile('Right on the test set', '92 in 100'))]) },
     ],
-    play: { kind: 'sort', prompt: 'Sort each question about a return photo: could a model trained on everyone\'s photos answer it, or only one trained on Market\'s own sorted photos?', buckets: ['Any photo model knows it', 'Only Market\'s photos teach it'], wrong: 'api', items: [
+    play: { kind: 'sort', prompt: 'Sort each question about a photo: can any photo model answer it, or only one trained on Market\'s photos?', buckets: ['Any photo model knows it', 'Only Market\'s photos teach it'], wrong: 'api', items: [
       { id: 'item', text: 'Is it a dress, a shirt or shoes?', bucket: 'Any photo model knows it' },
       { id: 'color', text: 'What color is it?', bucket: 'Any photo model knows it' },
       { id: 'seam', text: 'Is the seam torn?', bucket: 'Only Market\'s photos teach it' },
@@ -784,7 +784,7 @@ const pickGemini: Idea = {
   facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49', 'A57'],
   part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
   attempt: {
-    setup: 'Most support questions are about Market\'s own return rules: 40 help pages that change every month. In a first test, Gemini Flash, a generative model that writes an answer from a prompt (the text you send it), answered with a rule Market never had. Flash is Gemini\'s fast, cheap size; Pro is bigger and slower. The assistant must be live by Friday.',
+    setup: 'Support questions are mostly about Market\'s return rules: 40 help pages that change monthly. In a test, Gemini Flash, Gemini\'s fast, cheap size, answered a prompt (the text you send it) with a rule Market never had. Pro is bigger and slower. It must be live by Friday.',
     ask: 'What do you build?',
     nudge: 'Look at how often the facts change and at how many days there are before Friday.',
     before: only([text('first test, Gemini Flash', [{ k: 'prompt', v: ASK }, { k: 'reply', v: 'Yes, within 30 days, if unused.', tone: 'bad' }, { k: 'Market\'s rule, page 12', v: '14 days, only if the seal is unbroken.' }], 'The prompt is the question sent to the model, and the reply is what it wrote back. Market\'s real rule on page 12 of its help pages says something different.')]),
@@ -985,7 +985,7 @@ const geminiCost: Idea = {
   facts: ['A28', 'A29', 'A30', 'A31', 'A32', 'A21', 'A38', 'A39', 'A40', 'A50', 'A55', 'A56'],
   part: 'Context caching on the assistant\'s 30,000 tokens of help pages',
   attempt: {
-    setup: 'Each question the assistant sends starts with the same 30,000 tokens of help pages (a token is about 4 characters, and Gemini bills each one), and 6,000 shoppers a day wait in the chat for answers.',
+    setup: 'Each question the assistant sends starts with the same 30,000 tokens of help pages (a token is about 4 characters), and 6,000 shoppers a day wait in the chat for answers.',
     ask: 'What cuts the cost of each answer?',
     nudge: 'Look at how much of each request is identical, and at whether the shopper is waiting.',
     before: only([text('one request', [{ k: 'help pages', v: '30,000 tokens, the same every time' }, { k: 'question', v: '40 tokens' }, { k: 'reply', v: '180 tokens' }, { k: 'the same in every request', v: '30,000 of 30,220 tokens, 99%' }], 'A token is a small piece of text, about 4 characters, and the model bills for every one it reads and writes. Every question carries the same 30,000 tokens of help pages, then the shopper\'s 40 token question, and the reply is 180 tokens.'),
@@ -1001,7 +1001,7 @@ const geminiCost: Idea = {
         consequence: 'Reserved capacity at a fixed price. Every request still sends 30,000 tokens, and the reservation is sized for them.',
         sim: only([tiles(tile('Cost per answer', '4.4 cents', 'bad', 'under 3 cents'), tile('Refusals', '0'))]) },
     ],
-    play: { kind: 'sort', prompt: 'Each lever fits a different kind of work. Put each job under the lever that fits it; Market\'s chat is one of them.', buckets: ['Context caching', 'Batch inference', 'Provisioned Throughput'], wrong: 'batch', items: [
+    play: { kind: 'sort', prompt: 'Each lever fits a different kind of work. Put each job under its lever; Market\'s chat is one.', buckets: ['Context caching', 'Batch inference', 'Provisioned Throughput'], wrong: 'batch', items: [
       { id: 'chat', text: 'Market\'s chat: the same 30,000 tokens start every question, and the shopper is waiting', bucket: 'Context caching' },
       { id: 'tags', text: 'Write tags for 20,000 old product pages, needed by next week', bucket: 'Batch inference' },
       { id: 'steady', text: 'A steady 300 requests a minute at checkout that must never be refused, even at peak', bucket: 'Provisioned Throughput' },
