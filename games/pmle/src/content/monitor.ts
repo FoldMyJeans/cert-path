@@ -1209,14 +1209,23 @@ const levels: Level[] = [
 
 // ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
 
+// Each week the 80 plus band stays under 0.85, about 20 urgent messages are read late, at about $30 in nurse callbacks each.
+const LATE_WEEK = 600;
+const watching = (watch: string | null | undefined) => watch === 'drift' || watch === 'skew10' || watch === 'skew100';
+
 const event: LaunchEvent = {
   id: 'over80', by: 'risk', when: 'Week 2, Monday',
-  text: 'A new heart drug launches, and messages from patients over 80 change. Urgent recall for the 80 plus band falls to 0.70.',
+  text: 'A new heart drug launches, and messages from patients over 80 change. Urgent recall for the 80 plus band falls to 0.70. Each week it stays under 0.85, about 20 urgent messages are read late, at about $30 in nurse callbacks each.',
   fee: 120, feeWhy: 'a nurse\'s day to set up the new part off schedule',
+  lossWhat: 'urgent messages from the 80 plus band read late',
   judge(p, v) {
     if (!v.marks.risk?.ok) return v;
-    if (p.labels === 'monthly') return { ...v, marks: { ...v.marks, risk: { ok: false, why: 'The week 4 audit holds 9 messages from the 80 plus band, too few to read a recall. The board sees every slice at 0.85 or more.' } } };
-    return { ...v, marks: { ...v.marks, risk: { ok: true, why: 'The daily join shows the 80 plus band at 0.70 by Friday. A retrain with their labeled messages reads 0.86 by week 4, and the board sees both.' } } };
+    if (p.labels === 'monthly') return { ...v, loss: 4 * LATE_WEEK, marks: { ...v.marks, risk: { ok: false, why: 'The week 4 audit holds 9 messages from the 80 plus band, too few to read a recall. The board sees every slice at 0.85 or more.' } } };
+    // Daily labels show the dip by Friday. An input watch names the change on day 2, so nurses label the band that week.
+    const weeks = watching(p.watch) ? 2 : 3;
+    return { ...v, loss: weeks * LATE_WEEK, marks: { ...v.marks, risk: { ok: true, why: watching(p.watch)
+      ? 'The input watch named the change on day 2. Nurses labeled the 80 plus band that week, and a retrain read 0.86 by the end of week 3. The board sees both numbers.'
+      : 'The daily join shows the 80 plus band at 0.70 by Friday. Nurses label the band from then, and a retrain reads 0.86 by week 4. The board sees both numbers.' } } };
   },
 };
 
@@ -1250,7 +1259,7 @@ function monitorCloud(done: string[], launched: boolean): { title: string; sim: 
     { title: 'Care refills and triage', sim: sim(
       [n('in', 'Refills and messages', '4,000 messages a day'), n('models', 'Refill and triage models', launched ? 'watched' : 'live'),
         part('watch', 'monitor-1', 'Model Monitoring', 'skew and drift', 'Input watch'), part('labels', 'monitor-2', 'Daily label check', 'retrain under 0.82'),
-        part('slices', 'monitor-3', 'Recall per slice', 'floor 0.85'), part('reasons', 'monitor-4', 'Reasons per flag', 'ML.EXPLAIN_PREDICT')],
+        part('slices', 'monitor-3', 'Recall per group', 'floor 0.85'), part('reasons', 'monitor-4', 'Reasons per flag', 'ML.EXPLAIN_PREDICT')],
       [e('in', 'models', 3), e('models', 'watch', on('monitor-1'), tone('monitor-1')), e('models', 'labels', on('monitor-2'), tone('monitor-2')),
         e('labels', 'slices', on('monitor-3'), tone('monitor-3')), e('models', 'reasons', on('monitor-4'), tone('monitor-4'))],
       launched ? 'Every channel above 0.85, and someone hears within days when one is not.' : undefined) },

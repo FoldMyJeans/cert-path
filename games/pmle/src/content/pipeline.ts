@@ -1160,16 +1160,23 @@ const levels: Level[] = [
 
 // ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
 
+// Days the old version keeps scoring wrong after the slow shift starts, for each way of starting a retrain.
+// Nightly: the run that night learns it. Weekly: the Sunday run, day 5. Drift: it crosses 0.3 on day 12 and the new
+// version clears the gate on day 13. Quality: labels are 30 days late. Monthly: the 1st, 26 days on. By hand: 19.
+const SLOW_SHIFT_DAYS: Record<string, number> = { nightly: 2, weekly: 5, drift: 13, quality: 31, monthly: 26 };
+
 const event: LaunchEvent = {
-  id: 'renamed', by: 'quality', when: 'Week 2, Tuesday',
-  text: 'Shoppers shift with the spring sale. The same day, the shop\'s export renames basket_size, and the column arrives blank.',
-  fee: 100, feeWhy: 'Kepler\'s afternoon to change the part and run the pipeline by hand once',
+  id: 'renamed', by: 'speed', when: 'Week 2, Tuesday',
+  text: 'The spring sale starts a slow shift. Baskets grow a little each day, and input drift reads 0.1 after a week, 0.2 after 10 days, and crosses 0.3 on day 12. Each wrong day still costs Market about $1,800.',
+  fee: 100, feeWhy: 'Kepler\'s afternoon to change the trigger and run the pipeline by hand once',
   judge(p, v) {
-    if (p.orch === 'hand') return v;
-    if (checksRows(p.gate)) return { ...v, loss: pipelineLoss(p, undefined, false), marks: { ...v.marks, quality: v.marks.quality?.ok ? { ok: true, why: 'Data checks stopped the first run after Tuesday at the pull and named basket_size. Fixed that morning; the next run trained on clean rows.' } : v.marks.quality! } };
-    const loss = pipelineLoss(p, undefined, false) + EXPORT_COST;
+    const days = p.orch === 'hand' ? 19 : SLOW_SHIFT_DAYS[p.trigger!] ?? 0;
+    const loss = days * WRONG_DAY + (checksRows(p.gate) ? 0 : EXPORT_LOSS);
     if (!v.marks.speed?.ok) return { ...v, loss };
-    return { ...v, loss, lane: 'late', marks: { ...v.marks, speed: { ok: false, why: 'Every retrain after Tuesday learned from rows with basket_size blank. The gate held each worse version, so the old one scored for 9 days after the shift while Kepler traced the rows.' } } };
+    if (days <= 7) return { ...v, loss, marks: { ...v.marks, speed: { ok: true, why: p.trigger === 'weekly'
+      ? 'The Sunday run, day 5, learned the baskets as they had grown and cleared the gate by morning. The next Sunday run catches up with the rest.'
+      : 'The run on day 1 learned the new baskets and cleared the gate by morning. Each night after it learns a little more.' } } };
+    return { ...v, loss, lane: 'late', marks: { ...v.marks, speed: { ok: false, why: `Drift crossed 0.3 on day 12, and the new version cleared the gate on day ${days}. The old version scored wrong for ${days} days, over the 7 Market was told.` } } };
   },
 };
 

@@ -70,7 +70,7 @@ const leakage: Idea = {
     ] },
     correct: 'drop-leak',
     runnerUp: 'time-split',
-    why: 'Hours in transit exists only after delivery, so the model read the answer off it: data leakage. A time split makes the test fairer but keeps the column, so the test set score still lies. Use only what is known when the prediction is made, and the test set and live numbers agree.',
+    why: 'Hours in transit exists only after delivery, so the model read the answer off it. That is data leakage: a column that holds the answer, or only exists after the prediction moment. A time split makes the test fairer but keeps the column, so the test set score still lies. Use only what is known when the prediction is made, and the test set and live numbers agree.',
   },
   incidents: [
     { id: 'leakage-refund', from: 'quality', report: 'Market\'s returns model catches 99 of 100 returns on the test set, 62 live. Its top column is refund_issued.', plain: 'Mirae noticed that Market\'s returns model catches 99 of 100 returns on the test set, which were kept out of training, but only 62 in real use, so its score cannot be trusted before orders are packed. Its top column, refund_issued, says whether finance has already refunded the order.',
@@ -359,7 +359,7 @@ const prepTool: Idea = {
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38', 'B44'],
   part: 'Parcel features built in BigQuery SQL, every night',
   attempt: {
-    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million.',
+    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million. A kernel runs a notebook.',
     ask: 'Where do the features get computed?',
     nudge: 'Compare the size of the scan log with the memory of the notebook, and notice where the log already lives.',
     before: only([
@@ -699,7 +699,7 @@ const notebook: Idea = {
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
   attempt: {
-    setup: '5 people share one notebook machine, one login, a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Nobody knows who exported the parcels table.',
+    setup: '5 people share one notebook machine, one login, a public IP. It ran all weekend: $310. Notebooks go by email, so 2 copies disagree. Nobody knows who exported the table. A GPU is a fast training chip.',
     ask: 'Where does the team work from Monday?',
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([

@@ -402,7 +402,7 @@ const transform: Idea = {
     story: { title: 'Training orders with the 2 built features, a few rows', label: 'returned?',
       columns: ['order', 'price', 'past returns', 'price_band', 'returns_scaled', 'returned?'],
       rows: [['88412', '$34', 2, '$20 to $50', 0.8, 'yes'], ['88437', '$12', 0, 'under $20', -1.2, 'no'], ['88450', '$68', 1, 'over $50', -0.2, 'yes'], ['88471', '$45', 3, '$20 to $50', 1.8, 'no']] },
-    setup: 'The research scientist (Mirae) trained the model in BigQuery ML with a CREATE MODEL statement. Her query cut price into 3 bands and scaled past returns so 0 means average; the first table shows both. Today a scheduled query sends raw orders to ML.PREDICT, and nothing makes the bands or the scaling.',
+    setup: 'The research scientist (Mirae) trained the model in BigQuery ML, which builds models with SQL. CREATE MODEL is the statement that trains one. Her query cut price into 3 bands and scaled past returns so 0 means average; the first table shows both. Today a scheduled query sends raw orders to ML.PREDICT, and nothing makes the bands or the scaling.',
     ask: 'How do today\'s orders get the same features?',
     nudge: 'Look at the second table: what the 6:00 row has in the price_band and returns_scaled columns.',
     before: only([
@@ -587,7 +587,7 @@ const automlOrApi: Idea = {
   facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37', 'A45', 'A46', 'A47', 'A48', 'A53', 'A54'],
   part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
   attempt: {
-    setup: 'Staff sort 8,000 return photos a week by hand into Market\'s 4 reasons, such as torn seam. Each reason has 3,000 or more sorted photos. Nobody at Market writes model code.',
+    setup: 'Staff sort 8,000 return photos a week by hand into Market\'s 4 reasons, such as torn seam. Each reason has 3,000 or more sorted photos. Nobody at Market writes model code. An API is a service your code calls for an answer.',
     ask: 'What sorts the photos?',
     nudge: 'Look at whether the reasons are general ones or Market\'s own, and at what Market already has for each.',
     before: only([table('return photos, sorted by staff', ['photo', 'item', 'reason'], [['r-1101.jpg', 'shirt', 'torn seam'], ['r-1102.jpg', 'jeans', 'fine to resell'], ['r-2290.jpg', 'dress', '?']], { label: 2, plain: 'Each row is one returned item: the name of its photo file, what the item is, and the reason staff gave after looking at the photo. Photo r-2290 has a question mark because nobody has sorted it yet.' })], '8,000 a week, by hand.'),

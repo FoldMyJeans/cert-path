@@ -194,13 +194,13 @@ const containers: Idea = {
   facts: ['D8', 'D9', 'D10', 'D11', 'D35'],
   part: 'The prebuilt XGBoost container for the fraud model',
   attempt: {
-    setup: 'Mirae saved the retrained fraud model as model.bst, an XGBoost 2.1 file. An endpoint runs it inside a container, a packaged server that loads the model and answers requests. This model needs rows in, a score out, nothing else, and Tobi promised it for Friday.',
+    setup: 'Mirae saved the retrained fraud model as model.bst, an XGBoost 2.1 file. XGBoost is a library for boosted trees. An endpoint runs it inside a container, a packaged server that loads the model and answers requests. This model needs rows in, a score out, nothing else, and Tobi promised it for Friday.',
     ask: 'What serves model.bst?',
     nudge: 'Look at what the model needs around it, and how many days are left until Friday.',
     before: only([text('fraud model files', [{ k: 'file', v: 'gs://tycho-bank-models/fraud/v1/model.bst' }, { k: 'framework', v: 'XGBoost 2.1' }, { k: 'container', v: 'not chosen', tone: 'warn' }], 'These are the details of the saved model: where its file sits in Google Cloud Storage, which library built it, and the fact that nothing has been picked yet to run it.')]),
     options: [
       { id: 'custom', label: 'A custom container: your own Python server and Dockerfile',
-        consequence: 'It works after 9 days. You wrote a server, its health check and its predict route, and now patch its base image every month. Nothing it does differs from Google\'s own.',
+        consequence: 'It works after 9 days. You wrote a server, its health check (the "ready?" answer) and its predict route (where requests arrive), and now patch its base image every month. Nothing it does differs from Google\'s own.',
         sim: only([tiles(tile('Days to live', '9', 'bad', 'by Friday'), tile('Server code you own', '640 lines', 'warn'))]) },
       { id: 'prebuilt', label: 'Agent Platform\'s prebuilt XGBoost container',
         consequence: 'You point it at model.bst in Cloud Storage. Google\'s server loads it and answers on the routes the endpoint expects. Live on Tuesday.',
@@ -213,7 +213,7 @@ const containers: Idea = {
     ],
     correct: 'prebuilt',
     runnerUp: 'custom',
-    why: 'Prebuilt containers exist for XGBoost, scikit-learn, TensorFlow and PyTorch, and they already answer the health and predict routes. A custom container is for a framework with none, or for code the model needs around it. Here there is neither.',
+    why: 'Prebuilt containers exist for XGBoost, scikit-learn (a library of classic models), TensorFlow and PyTorch, and they already answer the health and predict routes. A custom container is for a framework with none, or for code the model needs around it. Here there is neither.',
   },
   incidents: [
     { id: 'box-lgbm', from: 'ops', report: 'Play\'s level ranker is a LightGBM 4.3 model. It ranks levels while a player waits on the menu. Kepler has to put it on an endpoint this week. Google offers ready made serving containers only for TensorFlow, PyTorch, scikit-learn and XGBoost.', plain: 'An alert from Play: its level ranker, which puts levels in order while a player waits on the menu, is a LightGBM model, a kind of boosted tree model. Kepler has to put it on an endpoint this week, and the file is saved as model.txt. Google offers ready made serving containers only for TensorFlow, PyTorch, scikit-learn and XGBoost.',
@@ -348,7 +348,7 @@ const registry: Idea = {
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
-    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry, so it can go back. Tycho\'s deploy step always deploys the version carrying the alias champion.',
+    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives (genuine swipes it flags as fraud) have doubled. v2 is still in Model Registry. Tycho\'s deploy step always deploys the version carrying the alias champion, the version in production.',
     ask: 'How do you put v2 back?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
@@ -494,8 +494,8 @@ const split = (oldName: string, oldPct: number, newName: string, newPct: number,
 
 const rollout: Idea = {
   id: 'rollout',
-  idea: 'A new version meets live traffic a slice at a time: a canary sends 5% of swipes to it on the same endpoint, then 100%. An A/B test compares an outcome between versions (fraud caught); a shadow gets a copy of the traffic, but its answers decide nothing.',
-  nearMiss: 'A new version meets live traffic a slice at a time: a canary sends 5% of swipes to it on the same endpoint, then 100%. A shadow compares an outcome between versions (fraud caught); an A/B test gets a copy of the traffic, but its answers decide nothing.',
+  idea: 'A new version meets live traffic in steps: a canary sends 5% of swipes to it on the same endpoint, then 100%. An A/B test compares an outcome between versions (fraud caught); a shadow gets a copy of the traffic, but its answers decide nothing.',
+  nearMiss: 'A new version meets live traffic in steps: a canary sends 5% of swipes to it on the same endpoint, then 100%. A shadow compares an outcome between versions (fraud caught); an A/B test gets a copy of the traffic, but its answers decide nothing.',
   nearMissWhy: 'A shadow\'s answers are never used, so it changes no outcome to compare. An A/B test lets each version make real decisions. This version swaps them.',
   runnerUp: 'A 50/50 A/B test for 2 weeks',
   facts: ['D14', 'D15', 'D13'],
@@ -607,7 +607,7 @@ const rollout: Idea = {
     scenario: 'Fraud v4 beat v2 [[offline]]. Tycho Bank sees [[volume]]. Yara wants a bad version to reach [[few]]. Tobi wants it live [[soon]]. Both versions [[same]].',
     phrases: [
       { id: 'offline', text: 'on the same test set swipes (swipes set aside from training and used only for testing)', owner: 'quality', why: 'That comparison is already done, so what is left is the risk with live swipes, which an A/B test would not answer.' },
-      { id: 'volume', text: '1.2 million swipes a day', owner: null, either: true, why: 'A 5% slice is 60,000 swipes a day, enough for a canary to show trouble fast. But the same volume would also let a 50/50 test finish quickly, so it does not choose the method alone.' },
+      { id: 'volume', text: '1.2 million swipes a day', owner: null, either: true, why: 'A 5% share is 60,000 swipes a day, enough for a canary to show trouble fast. But the same volume would also let a 50/50 test finish quickly, so it does not choose the method alone.' },
       { id: 'few', text: 'no more than 5% of customers', owner: 'risk', why: 'A bad version may reach only a few customers, which rules out swapping all at once and a 50/50 split.' },
       { id: 'soon', text: 'this week', owner: 'speed', why: 'Going live this week rules out 2 weeks of shadow.' },
       { id: 'same', text: 'read the same features', owner: null, why: 'Both versions take the same inputs under every method, so this does not help choose.' },
@@ -619,12 +619,12 @@ const rollout: Idea = {
     scenario: 'Tycho Freight, the delivery service, has a new delivery time model that [[won]]. A wrong time may reach [[limit]]. Freight wants it fully live [[days]]. It runs [[region]] and serves [[volume]].',
     phrases: [
       { id: 'won', text: 'already beat the old one on the test set', owner: 'quality', why: 'The offline comparison is done, so a 50/50 A/B test would only repeat it on live customers.' },
-      { id: 'limit', text: 'only a small slice of customers', owner: 'risk', why: 'A bad version may reach only a few customers, which rules out switching everyone at once and a 50/50 split.' },
+      { id: 'limit', text: 'only a small share of customers', owner: 'risk', why: 'A bad version may reach only a few customers, which rules out switching everyone at once and a 50/50 split.' },
       { id: 'days', text: 'within 3 days', owner: 'speed', why: '3 days rules out weeks of shadow, where the new answers decide nothing.' },
       { id: 'region', text: 'in 1 region', owner: null, why: 'Where the endpoint runs is the same under every rollout, so it does not choose one.' },
-      { id: 'volume', text: '200,000 parcels a day', owner: null, why: 'A 5% slice is 10,000 parcels a day, enough to show trouble, but the volume fits every method and does not choose one.' },
+      { id: 'volume', text: '200,000 parcels a day', owner: null, why: 'A 5% share is 10,000 parcels a day, enough to show trouble, but the volume fits every method and does not choose one.' },
     ],
-    verdict: 'A canary: a small slice on the same endpoint for a day, then 100%.',
+    verdict: 'A canary: a small share on the same endpoint for a day, then 100%.',
   },
 };
 
