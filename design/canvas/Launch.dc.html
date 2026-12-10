@@ -34,7 +34,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
 <main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 4px 40px 40px; box-sizing: border-box; display: grid; grid-template-columns: clamp(300px, 28vw, 380px) minmax(0, 1fr); gap: clamp(20px, 2vw, 28px); align-items: start">
 
   <aside style="background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
-    <div style="font-size: 13px; font-weight: 800; color: #5A6270">New brief · Ottero Freight</div>
+    <div style="font-size: 13px; font-weight: 800; color: #5A6270">New brief · Tycho Freight</div>
     <p style="margin: 0; font-size: 17px; line-height: 26px">400 trucks. Each one sends its GPS position every 5 seconds. Dispatch wants each truck's average speed per minute on a live map. A repeated row just redraws the same dot.</p>
     <div style="display: flex; flex-direction: column; gap: 10px">
       <span style="{{lastLabelStyle}}">Your last launch</span>
@@ -127,7 +127,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
     <sc-if value="{{shipped}}" hint-placeholder-val="{{ false }}">
       <div style="background: #FFFFFF; border: 2px solid #22915A; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap">
-          <h1 style="margin: 0; font-size: 56px; line-height: 60px; font-weight: 800; letter-spacing: -0.03em">Ottero Freight is live.</h1>
+          <h1 style="margin: 0; font-size: 56px; line-height: 60px; font-weight: 800; letter-spacing: -0.03em">Tycho Freight is live.</h1>
           <span style="font-size: 34px; line-height: 40px; font-weight: 800; color: #17733A">{{billText}} a month</span>
         </div>
         <p style="margin: 0; font-size: 17px; line-height: 26px; color: #3C4350">At-least-once uses BigQuery's default stream, so Dataflow does less work. It costs less and lands sooner. Exactly-once would cost $30 more to stop repeats that only redraw a dot.</p>
@@ -139,7 +139,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #16418F;outline-offset:3p
         <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
           <a href="Main.dc.html" style="height: 52px; padding: 0 32px; border-radius: 14px; background: #2F6FEB; color: #FFFFFF; font-size: 17px; font-weight: 800; display: flex; align-items: center; box-shadow: 0 3px 0 #1F57C3">Continue</a>
           <a href="Share.dc.html" style="height: 52px; padding: 0 24px; border-radius: 14px; border: 2px solid #C9CFD8; box-sizing: border-box; color: #16181D; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#16181D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4M4 11v5h12v-5"/></svg>Share</a>
-          <span style="font-size: 15px; color: #5A6270">Freight joins Ottero's cloud on your path.</span>
+          <span style="font-size: 15px; color: #5A6270">Freight joins Tycho's cloud on your path.</span>
         </div>
       </div>
     </sc-if>

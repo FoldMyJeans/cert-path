@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tycho moose explorations</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EEF1F5;font-family:Figtree,sans-serif;color:#16181D;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E1E5EC}
+.row{display:flex}.big{flex:1;height:190px;display:flex;align-items:center;justify-content:center}
+.lt{background:#F6F8FB}.dk{background:#16181D}.bl{background:#2F6FEB}
+.small{display:flex;gap:14px;align-items:center;padding:12px 14px;border-top:1px solid #E1E5EC}
+.icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+h3{margin:0;padding:12px 14px 0;font-size:15px}
+.wm{padding:24px;display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<div class="grid" id="g"></div>
+<div class="card" style="margin-top:16px"><h3>Wordmark</h3><div class="wm" id="wm"></div></div>
+<script type="module">
+import { marks, wordmark } from './marks.js';
+const L = { ink: '#16181D', blue: '#2F6FEB', fur: '#16181D', snout: '#3A3F4B' };
+const D = { ink: '#F6F8FB', blue: '#6E9BF2', fur: '#F6F8FB', snout: '#C9D2E0' };
+const W = { ink: '#FFFFFF', blue: '#16181D', fur: '#FFFFFF', snout: '#D6E2FB' };
+const g = document.getElementById('g');
+const list = Object.keys(marks).flatMap(k => k === 'mascot' ? ['mascot:calm', 'mascot:happy', 'mascot:alarm'] : [k]);
+for (const key of list) {
+  const [k, mood] = key.split(':');
+  const f = (c, s) => marks[k](c, s, mood);
+  const dk = k === 'mascot' ? { ...L, fur: '#F6F8FB', ink: '#16181D', snout: '#C9D2E0' } : D;
+  g.insertAdjacentHTML('beforeend', `<div class="card" data-k="${key}"><h3>${key}</h3>
+    <div class="row"><div class="big lt">${f(L, 150)}</div><div class="big dk">${f(dk, 150)}</div></div>
+    <div class="small"><span class="icon bl">${f(W, 44)}</span><span class="icon dk">${f(dk, 44)}</span>${f(L, 32)}${f(L, 24)}${f(L, 16)}</div></div>`);
+}
+const focus = new URLSearchParams(location.search).get('focus');
+if (focus) {
+  const keys = focus.split(',');
+  document.body.innerHTML = '<div id="f" style="display:flex;flex-direction:column;gap:16px"></div>';
+  const f = document.getElementById('f');
+  for (const key of keys) {
+    const [k, mood] = key.split(':');
+    const draw = (c, s) => marks[k](c, s, mood);
+    const dk = k === 'mascot' ? { ...L, fur: '#F6F8FB', snout: '#C9D2E0' } : D;
+    const row = document.createElement('div');
+    row.className = 'card'; row.style.display = 'flex'; row.style.alignItems = 'center';
+    row.innerHTML = `<div class="big lt" style="height:300px;flex:0 0 300px">${draw(L, 260)}</div><div class="big dk" style="height:300px;flex:0 0 300px">${draw(dk, 260)}</div><div style="display:flex;gap:18px;align-items:center;padding:18px" class="px"></div>`;
+    f.appendChild(row);
+    const px = row.querySelector('.px');
+    for (const [s, c, bg] of [[16, L, '#F6F8FB'], [24, L, '#F6F8FB'], [32, W, '#2F6FEB']]) {
+      const img = new Image();
+      img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(draw(c, s));
+      const cv = document.createElement('canvas'); cv.width = s; cv.height = s;
+      cv.style.cssText = `width:${s * 6}px;height:${s * 6}px;image-rendering:pixelated;border-radius:8px;background:${bg}`;
+      img.onload = () => cv.getContext('2d').drawImage(img, 0, 0, s, s);
+      px.appendChild(cv);
+    }
+  }
+}
+document.getElementById('wm') && (document.getElementById('wm').innerHTML = wordmark(L, 72) + `<div class="dk" style="padding:16px;border-radius:12px">${wordmark(D, 72)}</div>` + wordmark(L, 28));
+</script></body></html>

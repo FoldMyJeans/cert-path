@@ -3,11 +3,11 @@
 Decisions from the first review council (game design, learning science plus exam accuracy, visual design, copy). Change these only on purpose.
 
 ## Signature: dashed until you build it
-Anything not built yet is a 2px dashed outline. Built is solid. It runs through the logo (the last dot is dashed in the current course's colour), the course cards (a mini pipeline, part dashed), the path, Ottero's cloud and the level complete moment. Later: small packets moving along built lines.
+Anything not built yet is a 2px dashed outline. Built is solid. It runs through the course cards (a mini pipeline, part dashed), the path, Tycho's cloud and the level complete moment. Later: small packets moving along built lines.
 
 ## Platform brand (neutral)
 - Ink `#16181D`, page `#F7F7F4`, card `#FFFFFF`, line `#E4E4DE`, muted text `#4A4A45` and `#6A6A64`.
-- Logo: four dots on a line, ink, the last one dashed. Never four colours at equal weight in a row (that reads as Google's mark).
+- Logo: the Tycho moose. The outline is a Y, the blue brow and nose bridge a T: Ty. Tycho Brahe kept a pet moose. Source of truth is `src/ui/mark.ts`. Wordmark: lowercase "tycho", Figtree 800, tracking -0.02em, ink. Files and rules in `design/brand/` (see its README). Never four colours at equal weight in a row (that reads as Google's mark).
 
 ## Google theme (near Google, never Google's exact tokens)
 - Blue `#2F6FEB` (fills, buttons with white text, 4.6:1), blue text `#1F57C3`, deep `#16418F` (focus ring).
@@ -44,7 +44,7 @@ Anything not built yet is a 2px dashed outline. Built is solid. It runs through 
 Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no "mock". "Find the clue", not "spot the tell" (poker slang). Current product names first.
 
 ## Unit launch (round 3)
-- The last node of every unit. A new Ottero business, a fresh brief, every part of the pipeline starts dashed. The player builds it from blank.
+- The last node of every unit. A new Tycho business, a fresh brief, every part of the pipeline starts dashed. The player builds it from blank.
 - Four checks, one per voice: the job, Dana (speed), Priya (the cheapest design that does the job for Dana), Theo (least access). Priya does not depend on Theo, so one mistake costs one check.
 - The running monthly bill is visible while building. Trading cost against the other checks is the game.
 - The first launch is scored. Relaunch is allowed so the player sees it live, but the badge keeps the first score and the last marks stay visible, dashed, while they rework.
@@ -64,7 +64,7 @@ Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no
 
 ## Desktop widths (round 5)
 - Every screen works at 1024, 1280 and 1440 with no sideways scroll. Below 1024 is the phone layout, still to come.
-- Path: the path column is 480px. Ottero's cloud stays beside it at every desktop width. When its panel is under 690px it switches to a vertical layout (container query), never drops below the path. In the real app, scroll the current level into view on load.
+- Path: the path column is 480px. Tycho's cloud stays beside it at every desktop width. When its panel is under 690px it switches to a vertical layout (container query), never drops below the path. In the real app, scroll the current level into view on load.
 - Launch: click a dashed part of the pipeline to build it, and its three options appear underneath. After each pick the next empty part opens. This replaced four option columns that did not fit at 1024. On narrow cards the slot labels hide once a part is built.
 - Side panels use clamp() widths (Onboard 340 to 480px, Launch brief 300 to 380px) so the main area keeps its room.
 - Diagram text never drops below 12.5px. Node labels may wrap; they never clip.
@@ -76,11 +76,11 @@ Plain and sharp, point first, no dashes, no exclamation marks, no hype words, no
 - v1 is download and paste: a 1080 × 1350 PNG made in the browser (4:5, the tallest shape LinkedIn's feed shows uncropped), editable post text, Open LinkedIn, then alt text to copy. Nothing is uploaded. LinkedIn's share link takes only a URL, so text cannot be prefilled there. `linkedin.com/feed/?shareActive=true` opening the composer is undocumented: test it before relying on it.
 - Later: a 1200 × 627 link preview (og:image) for a public share page. It needs the domain and an image function, so it waits.
 - Headline says "I designed", never "I built" plus a company name: on LinkedIn that reads as work history. The kicker says "study game" and "fictional" before the headline.
-- No course or exam name as a badge next to the "cert path" name, no vendor logos, no pass prediction. The footer and the post text both say unofficial and not affiliated. The post text ends with the game's link.
+- No course or exam name as a badge next to the Tycho name, no vendor logos, no pass prediction. The footer and the post text both say unofficial and not affiliated. The post text ends with the game's link.
 - Every stat names its target or source ("map update, target 10 s", "game price model"). The score is always the first launch. A 3 of 4 card says which check missed and what fixed it, in one line.
 - Nothing under 26px on the 1080 card, so nothing is under 13px in the feed. The dialog shows the card at 0.5 (0.4 when the dialog is under 900px), close to its feed size.
 - Dialog: Download image is the one primary button. One polite live region announces each action ("Image downloaded", "Post text copied", "Alt text copied"). Close is a button; Escape closes, Tab stays inside, focus returns to Share.
-- Dark card tokens (on ink `#16181D`): text `#FFFFFF` (17.8:1), secondary text `#A3AAB5` (7.6:1), body `#C9CFD8` (11.3:1), proof line `#E4E8EE` (14.4:1), pass score `#6FD39C` (9.7:1), dashed logo dot and packets `#5B8EF0` (5.6:1), divider `#2B2F37` (decorative). A 3 of 4 score stays white on purpose: no colour judges it.
+- Dark card tokens (on ink `#16181D`): text `#FFFFFF` (17.8:1), secondary text `#A3AAB5` (7.6:1), body `#C9CFD8` (11.3:1), proof line `#E4E8EE` (14.4:1), pass score `#6FD39C` (9.7:1), packets `#5B8EF0` (5.6:1), the T of the mark on ink `#6E9BF2`, divider `#2B2F37` (decorative). A 3 of 4 score stays white on purpose: no colour judges it.
 
 ## Exam date (round 8)
 - One optional date per course, off by default, kept on this computer only, never on a share card. Set from "Set an exam date" above the unit on the path. Once set, that strip shows "Exam Sat 30 Jan · 56 days left" and an "Exam plan" button that opens the dialog of the same name.
