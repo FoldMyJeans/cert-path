@@ -1,5 +1,5 @@
 import { usd } from '../engine/launch';
-import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, LaunchEvent, Idea, LaunchSpec, Level, Mark, Picks, Sim, Unit, Verdict } from '../engine/types';
 import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './kit';
 
 // Unit 6 of the Professional Machine Learning Engineer course: Watching. Weeks 12 to 13 at Tycho Care, pharmacy and clinics.
@@ -1207,6 +1207,19 @@ const levels: Level[] = [
 
 // ---------- Change order: one fact changes after the launch passes ----------
 
+// ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
+
+const event: LaunchEvent = {
+  id: 'over80', by: 'risk', when: 'Week 2, Monday',
+  text: 'A new heart drug launches, and messages from patients over 80 change. Urgent recall for the 80 plus band falls to 0.70.',
+  fee: 120, feeWhy: 'a nurse\'s day to set up the new part off schedule',
+  judge(p, v) {
+    if (!v.marks.risk?.ok) return v;
+    if (p.labels === 'monthly') return { ...v, marks: { ...v.marks, risk: { ok: false, why: 'The week 4 audit holds 9 messages from the 80 plus band, too few to read a recall. The board sees every slice at 0.85 or more.' } } };
+    return { ...v, marks: { ...v.marks, risk: { ok: true, why: 'The daily join shows the 80 plus band at 0.70 by Friday. A retrain with their labeled messages reads 0.86 by week 4, and the board sees both.' } } };
+  },
+};
+
 const changes: ChangeOrder[] = [
   { id: 'audit', by: 'quality', text: 'Care moves final categories to a clinical audit. Nurse labels now arrive 30 days after the message.',
     dropTips: [PHONE_TIP],
@@ -1259,6 +1272,7 @@ export const monitor: Unit = {
   levels,
   launch,
   changes,
+  event,
   launchLine: 'Care\'s board reads one report a month. Will every patient group be in it, and will we hear before they do?',
   launchBy: 'risk',
   cloud: monitorCloud,
