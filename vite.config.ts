@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 export default defineConfig(({ mode }) => {
 const GAMES = ['pde', 'adp', 'pmle'];
 const hub = mode === 'hub';
+const fixedNames = process.env.TYCHO_FIXED_NAMES === '1';
 const game = GAMES.includes(mode) ? mode : 'pde';
 const root = hub ? resolve(__dirname, 'hub') : resolve(__dirname, 'games', game);
 return {
@@ -22,8 +23,13 @@ return {
     outDir: hub ? resolve(__dirname, 'dist') : resolve(__dirname, 'dist', game),
     // The hub shares the dist root with the game folders, so it must never empty it.
     emptyOutDir: !hub,
-    // Fixed file names, so a republish to the artifact host replaces files instead of piling up hashed copies.
-    rollupOptions: { output: { entryFileNames: hub ? 'assets/hub.js' : 'assets/game.js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' } }
+    // Hashed file names by default, so a browser never keeps running an old game after a deploy:
+    // each build's index.html points at new file names. The Pages deploy replaces whole folders,
+    // so old hashed copies do not pile up there. Set TYCHO_FIXED_NAMES=1 for a republish to the
+    // artifact host, where fixed names replace files instead of adding hashed copies.
+    rollupOptions: { output: fixedNames
+      ? { entryFileNames: hub ? 'assets/hub.js' : 'assets/game.js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' }
+      : { entryFileNames: hub ? 'assets/hub-[hash].js' : 'assets/game-[hash].js', chunkFileNames: 'assets/[name]-[hash].js', assetFileNames: 'assets/[name]-[hash][extname]' } }
   },
   test: { root: __dirname, environment: 'node', include: ['games/*/src/**/*.test.ts', 'shared/**/*.test.{ts,tsx}', 'hub/src/**/*.test.ts'] }
 };
