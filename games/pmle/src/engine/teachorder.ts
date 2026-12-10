@@ -1,0 +1,111 @@
+import type { Course, IncidentVariant, LaunchSpec, Level, Look, Teach, Unit } from './types';
+import { namedAt } from '../content/glossary';
+import { TOUR_TERMS, termsIn } from './terms';
+
+// Teach before ask, in play order. The course is walked screen by screen as a player meets it: the tour, then each
+// unit's levels (Try it, its reveal, Find the clue, the practice clue, Done), the spaced review incidents of a level
+// once that level is learned, and the unit's launch. A screen teaches a term in its scene (hook, brief, setup) or in its
+// "New on this page" box; every other surface only uses terms. A term used before any screen taught it is a leak.
+
+export interface Screen {
+  id: string;
+  /** Text that teaches: the scene before the question, and the "New on this page" box. */
+  teach: string;
+  /** The box alone: the looks this screen shows first, so a term named only in a box counts too. */
+  box: Teach[];
+  /** Text the player reads while answering or right after: asks, options, feedback, checks. */
+  use: string;
+  /** Text read before the first tap on a Try it, for the reading budget. */
+  beforeTap?: string;
+}
+
+const clueText = (c: Level['idea']['clue']) => {
+  const s = c.scenario.replace(/\[\[(\w+)\]\]/g, (_, id) => c.phrases.find(p => p.id === id)?.text ?? '');
+  return [c.question ?? '', s, ...c.phrases.map(p => p.why), c.verdict].join(' ');
+};
+const lookText = (k: Teach) => `${k.name}. Like ${k.like}`;
+export const boxText = (box: Teach[]) => box.map(lookText).join(' ');
+
+export function incidentScreen(v: IncidentVariant): Screen {
+  return {
+    id: `incident ${v.id}`,
+    teach: boxText(v.teach ?? []),
+    box: v.teach ?? [],
+    use: [v.report, v.plain ?? '', v.ask, v.nudge ?? '', ...v.options.map(o => `${o.label}. ${o.consequence}`), v.why].join(' '),
+  };
+}
+
+export function launchScreen(u: Unit): Screen {
+  const s: LaunchSpec = u.launch;
+  const opts = s.columns.flatMap(c => [c.title, ...c.options.map(o => `${o.name}. ${o.short}. ${o.desc}`)]);
+  const changes = (u.changes ?? []).flatMap(c => [c.text, ...(c.brief ?? []).flat(), ...Object.values(c.checks ?? {})]);
+  return {
+    id: `launch ${u.id}`,
+    teach: boxText(s.teach ?? []),
+    box: s.teach ?? [],
+    use: [s.recap ?? '', s.brief, ...Object.values(s.checks), ...opts, ...changes].join(' '),
+  };
+}
+
+/** A level's screens in the order they play. Its incidents come later, once the level is learned. */
+export function levelScreens(l: Level, fresh: Look[]): Screen[] {
+  const a = l.idea.attempt, i = l.idea;
+  const play = a.play;
+  const playText = !play ? '' : [play.prompt, ...('items' in play ? play.items.map(x => x.text) : []), ...('blocks' in play ? play.blocks.map(x => x.text) : []), ...('buckets' in play ? play.buckets : [])].join(' ');
+  const box = boxText(fresh);
+  return [
+    { id: `${l.id} try it`, teach: [l.brief ?? '', l.symptom, l.hook, l.hookPlain ?? '', a.setup, box].join(' '), box: fresh,
+      use: [a.ask, a.nudge ?? '', playText, ...a.options.map(o => o.label)].join(' '),
+      beforeTap: [box, a.setup, a.ask].join(' ') },
+    { id: `${l.id} reveal`, teach: (a.look ?? []).map(k => `${k.gives.text} ${k.gets.text}`).join(' '), box: [],
+      use: [...a.options.map(o => `${o.consequence} ${o.motion?.note ?? ''}`), a.why].join(' ') },
+    ...(l.skip?.includes('clue') ? [] : [{ id: `${l.id} clue`, teach: '', box: [], use: clueText(i.clue) }]),
+    ...(i.practice ? [{ id: `${l.id} practice`, teach: '', box: [], use: clueText(i.practice) }] : []),
+    { id: `${l.id} done`, teach: '', box: [], use: [i.idea, i.nearMiss, i.nearMissWhy, ...(i.foils ?? []).flatMap(f => [f.text, f.why]),
+      l.reflect ?? '', l.reflectOptions?.right ?? '', ...(l.reflectOptions?.wrong ?? []).flatMap(w => [w.text, w.why]), l.proof ?? ''].join(' ') },
+  ];
+}
+
+/** Every screen of the course, in play order. */
+export function playOrder(course: Course): Screen[] {
+  const met = new Set<string>();
+  const out: Screen[] = [];
+  for (const u of course.units) {
+    for (const l of u.levels) {
+      const fresh = (l.idea.attempt.look ?? []).filter(k => !met.has(k.name.toLowerCase()));
+      for (const k of l.idea.attempt.look ?? []) met.add(k.name.toLowerCase());
+      out.push(...levelScreens(l, fresh));
+      // A level's incidents come back as spaced review, from the next level on, and in the practice check.
+      out.push(...l.idea.incidents.map(incidentScreen));
+    }
+    out.push(launchScreen(u));
+  }
+  return out;
+}
+
+const tourTaught = () => new Set([...TOUR_TERMS, ...Object.keys(namedAt).filter(k => namedAt[k] === 'tour')].map(t => t.toLowerCase()));
+
+/** Terms each screen is the first to teach, in play order. */
+export function firstTaught(course: Course): Map<string, string[]> {
+  const taught = tourTaught();
+  const out = new Map<string, string[]>();
+  for (const s of playOrder(course)) {
+    const fresh = termsIn(s.teach).filter(t => !taught.has(t.toLowerCase()));
+    fresh.forEach(t => taught.add(t.toLowerCase()));
+    out.set(s.id, fresh);
+  }
+  return out;
+}
+
+/** Each term a screen uses that neither an earlier screen nor this screen's scene or box taught. */
+export function leaks(course: Course): string[] {
+  const taught = tourTaught();
+  const out: string[] = [];
+  for (const s of playOrder(course)) {
+    termsIn(s.teach).forEach(t => taught.add(t.toLowerCase()));
+    for (const t of termsIn(s.use)) if (!taught.has(t.toLowerCase())) { out.push(`${s.id}: ${t}`); taught.add(t.toLowerCase()); }
+  }
+  return out;
+}
+
+export const words = (s: string) => s.split(/\s+/).filter(w => /\w/.test(w)).length;

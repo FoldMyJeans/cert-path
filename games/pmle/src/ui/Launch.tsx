@@ -1,3 +1,4 @@
+import { NewTerms } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
 import { complete, needed, normalize, ownersOf, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
@@ -296,6 +297,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
               <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
             </div>
           ) : <span className="chip chip-wrap" style={{ alignSelf: 'flex-start' }}>{record.tries ? `Twist: ${spec.twist}` : 'One fact here changes an answer from the levels'}</span>}
+          {spec.teach?.length ? <NewTerms looks={spec.teach} /> : null}
           {spec.recap && !change && <p className="lead">{spec.recap}</p>}
           <p className="lead" style={{ color: 'var(--ink)' }}>{spec.brief}</p>
           <div className="stack" style={{ gap: 8 }}>

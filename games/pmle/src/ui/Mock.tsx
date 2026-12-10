@@ -1,3 +1,4 @@
+import { NewTerms } from './Look';
 import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
 import { answerKey, isRight, rightIds } from '../engine/types';
@@ -253,6 +254,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
       {/* As on the exam screen: the case on the left, the question and answers beside it on a wide screen. */}
       <div className="mock-q">
       <div className="card stack mock-case">
+        {v.teach?.length ? <NewTerms looks={v.teach} /> : null}
         <Speech who={v.from} text={v.report} />
         {/* The exam's own wording stays first here, since this is exam practice; the plain telling waits behind a click instead of repeating it. */}
         {v.plain && <details className="whynot"><summary>Explain this case</summary><p><Gloss text={v.plain} /></p></details>}
