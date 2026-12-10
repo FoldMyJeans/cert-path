@@ -238,6 +238,50 @@ export function eventMonth(spec: LaunchSpec, ev: LaunchEvent, launched: Picks, s
   return { picks, score: sc, fee, month: sc.v.bill + fee + (sc.v.loss ?? 0) };
 }
 
+/**
+ * The order the launch screen shows its slots in. The columns follow the unit's levels, so shown as written a launch
+ * read as a recap, top to bottom. A fixed shuffle per unit, never the written order. Display only: scoring and par
+ * walk spec.columns as written.
+ */
+export function slotOrder<T>(unitId: string, cols: T[]): T[] {
+  const out = orderFor(`slots-${unitId}`, cols);
+  return cols.length > 1 && out.every((c, i) => c === cols[i]) ? [...out.slice(1), out[0]] : out;
+}
+
+/** The best answer to an event: keep the build or swap one used part. More checks passed wins, then the lower month. */
+export function bestEventMove(spec: LaunchSpec, ev: LaunchEvent, launched: Picks): { swap: Swap | null; m: EventMonth } {
+  let best = { swap: null as Swap | null, m: eventMonth(spec, ev, launched) };
+  for (const key of needed(spec, launched)) {
+    for (const o of spec.columns.find(c => c.key === key)!.options) {
+      if (o.id === launched[key]) continue;
+      const m = eventMonth(spec, ev, launched, { key, id: o.id });
+      if (m.score.passed > best.m.score.passed || (m.score.passed === best.m.score.passed && m.month < best.m.month)) best = { swap: { key, id: o.id }, m };
+    }
+  }
+  return best;
+}
+
+/** One plain line after an event: was the player's move the better one, and by how much. */
+export function eventVerdict(spec: LaunchSpec, ev: LaunchEvent, launched: Picks, mine: EventMonth): string {
+  const best = bestEventMove(spec, ev, launched);
+  const keep = eventMonth(spec, ev, launched);
+  const name = (s: Swap | null) => {
+    if (!s) return 'keeping your build';
+    const c = spec.columns.find(x => x.key === s.key)!;
+    return `swapping ${c.title.toLowerCase()} to ${c.options.find(o => o.id === s.id)!.short}`;
+  };
+  const by = (a: EventMonth, b: EventMonth) => (a.score.passed !== b.score.passed
+    ? `${b.score.passed - a.score.passed} more ${b.score.passed - a.score.passed === 1 ? 'check' : 'checks'} passed`
+    : `${usd(a.month - b.month)} less this month`);
+  const beats = (a: EventMonth, b: EventMonth) => a.score.passed > b.score.passed || (a.score.passed === b.score.passed && a.month < b.month);
+  if (!beats(best.m, mine)) {
+    const other = sameDesign(mine.picks, keep.picks) ? null : keep;
+    return other && beats(mine, other) ? `Your move was the better one: ${by(other, mine)} than keeping your build. A failed check counts first, then money.`
+      : 'Your move was the best one: no single swap does better this month. A failed check counts first, then money.';
+  }
+  return `Better was ${name(best.swap)}: ${by(mine, best.m)}. A failed check counts first, then money.`;
+}
+
 // Bots. None may pass all four checks: if one does, the brief can be solved by a habit instead of a decision.
 
 export type Bot = (spec: LaunchSpec, rng: () => number) => Picks;
