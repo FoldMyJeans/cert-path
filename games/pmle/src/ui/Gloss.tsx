@@ -27,12 +27,14 @@ export function Gloss({ text, card }: { text: string; card?: boolean }) {
     // Punctuation right after a term stays on its line, so a full stop never wraps alone.
     const tail = /^[.,;:!?)]+/.exec(text.slice(at + word.length))?.[0] ?? '';
     if (card) {
-      const toggle = (e: { stopPropagation: () => void; preventDefault: () => void }) => { e.stopPropagation(); e.preventDefault(); setOpen(o => (o === i ? null : i)); };
+      // A click on the "i" opens the meaning and still reaches the card, so the option is picked too (round 2: the "i"
+      // ate the click and Check stayed grey). Keys on the "i" stay with it, so Enter opens the meaning only.
+      const toggle = () => setOpen(o => (o === i ? null : i));
       out.push(
         <Fragment key={at}>
           <span className="term-wrap"><span className="term term-in-card">{word}</span>
             <span role="button" tabIndex={0} className="term-info" aria-label={`What is ${word}?`} aria-expanded={open === i}
-              onClick={toggle} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') toggle(e); }}>i</span>{tail}</span>
+              onClick={toggle} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); toggle(); } }} />{tail}</span>
           {open === i && <span className="def" role="note"> {define(word)} </span>}
         </Fragment>,
       );

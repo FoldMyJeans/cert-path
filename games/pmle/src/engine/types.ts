@@ -433,6 +433,8 @@ export interface ChangeOrder {
   text: string;
   checks?: Partial<LaunchSpec['checks']>;
   budget?: number;
+  /** Tile targets on the launch picture that the change moves, from and to, such as ['80 or more', '85 or more']. */
+  targets?: [string, string][];
   brief?: [string, string][];
   dropTips?: string[];
   /** A new description of what the loss counts, when the change order changes it. */

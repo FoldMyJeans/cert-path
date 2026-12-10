@@ -1,4 +1,4 @@
-import { CHECK_ORDER, type ChangeOrder, type LaunchEvent, type LaunchSpec, type Owner, type Picks, type Verdict } from './types';
+import { CHECK_ORDER, type ChangeOrder, type LaunchEvent, type LaunchSpec, type Owner, type Picks, type Sim, type Verdict } from './types';
 
 /** Dollars with thousands separators: $6,200. */
 export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -42,6 +42,27 @@ export interface Space {
 }
 
 /** The launch with one change order applied: same columns and prices, new facts, re-judged. */
+function retarget(sim: Sim, was: number, c: ChangeOrder, v: Verdict | null): Sim {
+  if (!c.budget && !c.targets?.length) return sim;
+  const money = (n: number) => usd(n);
+  const fix = (t: string) => {
+    let out = t;
+    for (const [from, to] of c.targets ?? []) out = out.replace(from, to);
+    return c.budget ? out.replace(money(was), money(c.budget)) : out;
+  };
+  return {
+    ...sim,
+    art: sim.art?.map(a => (a.kind !== 'tiles' ? a : {
+      ...a,
+      tiles: a.tiles.map(t => {
+        const target = t.target === undefined ? undefined : fix(t.target);
+        const bill = c.budget && v && t.label === 'Bill' && t.tone !== 'idle' ? (v.bill <= c.budget ? 'good' as const : 'bad' as const) : t.tone;
+        return { ...t, target, tone: bill };
+      }),
+    })),
+  };
+}
+
 export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
   return {
     ...spec,
@@ -55,6 +76,9 @@ export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
     checks: { ...spec.checks, ...c.checks } as LaunchSpec['checks'],
     twist: c.text,
     judge: p => c.judge(p, spec.judge(p)),
+    // The picture's tiles were written for the launch as briefed. A change that moves the budget or a bar moves the
+    // tile's target and the bill's colour with it (round 2: the bill read red against $2,500 after the budget rose).
+    sim: (p, v) => retarget(spec.sim(p, v), spec.budget, c, v),
   };
 }
 
