@@ -1,12 +1,13 @@
 import { NewTerms } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeOrder, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
-import { againstPar, complete, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import type { ChangeOrder, LaunchEvent, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
+import { againstPar, broken, complete, eventMonth, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
 import { useMotion } from './motion';
-import { ShareDialog } from './Share';
+import { GridShareDialog, ShareDialog } from './Share';
+import type { GridRow } from '../engine/share';
 import { Speech } from './Beats';
 import { useFling } from './fling';
 
@@ -115,7 +116,7 @@ function ringInView(d: HTMLDetailsElement) {
   box.scrollLeft = Math.max(0, s);
 }
 
-export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit, onDirty }: {
+export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, start, onEnding, waiting = [], onUnit, onDirty, grid }: {
   unit: Unit;
   /** A change order: the same brief with one fact changed, starting from the player's own design. */
   change?: ChangeOrder;
@@ -131,6 +132,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   onUnit?: (unitId: string) => void;
   /** Says whether leaving now would lose parts picked for an unlaunched build. */
   onDirty?: (d: 'launch' | null) => void;
+  /** Every launch's first try, for the share grid. */
+  grid?: GridRow[];
 }) {
   const spec = useMemo(() => (change ? withChange(unit.launch, change) : unit.launch), [unit, change]);
   const { reduced, announce } = useMotion();
@@ -148,6 +151,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const [prev, setPrev] = useState<Score | null>(null);
   const [revealed, setRevealed] = useState(0); // checks shown so far, for the load ramp
   const [share, setShare] = useState(false);
+  const [shareGrid, setShareGrid] = useState(false);
   const [hintFor, setHintFor] = useState<Score | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h1.current?.focus(); }, []);
@@ -341,7 +345,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                   <li key={checks[i].who} data-ok={r.scored ? String(r.ok) : undefined}>{r.scored ? <Check ok={r.ok} size={18} /> : <span style={{ width: 18 }} />} <span><strong>{checks[i].name}:</strong> {r.scored ? r.why : 'not scored'}</span></li>
                 ))}
               </ul>
-              {!change && (
+              {!change && unit.event && <EventCard key={`ev-${record.tries}`} unit={unit} spec={spec} ev={unit.event} launched={normalize(spec, picks)} />}
+              {!change && !unit.event && (
                 <div className={result.passed === result.total ? 'panel panel-good' : 'panel panel-info'}>
                   <b>The twist</b>{spec.twist[0].toUpperCase() + spec.twist.slice(1)}. {result.passed === result.total ? 'Your design handled it.' : 'If a check failed, see whether this is why.'}
                 </div>
@@ -367,7 +372,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
               <div className="row">
                 {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
-                {result.passed === result.total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share</button>}
+                {result.passed === result.total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share this launch</button>}
+                {!change && grid && <button type="button" className="btn btn-quiet" onClick={() => setShareGrid(true)}>Share your grid</button>}
                 {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(spec.columns[0].key); setTimeout(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
                 {/* After a pass the next unit is on the path, so that is the way on. */}
                 <button type="button" className={result.passed === result.total && !(onEnding && !waiting.length) ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
@@ -441,7 +447,104 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
 
         </div>
       </div>
+      {shareGrid && grid && <GridShareDialog rows={grid} onClose={() => setShareGrid(false)} />}
       {share && first && <ShareDialog unit={unit} first={first} bill={record.firstBill ?? 0} passing={sp.best.length} total={sp.all.length} par={sp.par} parHit={!!record.par} seat={seat} onClose={() => setShare(false)} />}
+    </div>
+  );
+}
+
+/**
+ * The mid-month event: the world breaks part of the launched build. The player may swap one part for a one-off fee,
+ * or keep the build and take the loss. Nothing here is saved or gates progress: it is a what if on the launched design.
+ */
+function EventCard({ unit, spec, ev, launched }: { unit: Unit; spec: LaunchSpec; ev: LaunchEvent; launched: Picks }) {
+  const { announce } = useMotion();
+  const es = useMemo(() => withChange(spec, ev), [spec, ev]);
+  const hit = useMemo(() => broken(spec, ev, launched), [spec, ev, launched]);
+  const keep = useMemo(() => eventMonth(spec, ev, launched), [spec, ev, launched]);
+  const [col, setCol] = useState<string | null>(null);
+  const [opt, setOpt] = useState<string | null>(null);
+  const [ran, setRan] = useState<'keep' | 'swap' | null>(null);
+  const outRef = useRef<HTMLDivElement>(null);
+  const used = needed(spec, launched);
+  const swap = col && opt && opt !== launched[col] ? { key: col, id: opt } : null;
+  const after = ran === 'swap' && swap ? eventMonth(spec, ev, launched, swap) : ran ? keep : null;
+  const nm = (o: Owner) => (o === 'job' ? cast.job.name : `${cast[o].name}, ${cast[o].role}`);
+  const money = (m: ReturnType<typeof eventMonth>) => {
+    const parts = [`bill ${usd(m.score.v.bill)}`];
+    if (m.fee) parts.push(`swap fee ${usd(m.fee)}`);
+    if (spec.lossWhat || es.lossWhat) parts.push(`${usd(m.score.v.loss ?? 0)} lost to ${es.lossWhat ?? spec.lossWhat}`);
+    return parts.length > 1 ? `${parts.join(' + ')} = ${usd(m.month)}` : usd(m.month);
+  };
+  const run = (how: 'keep' | 'swap') => {
+    setRan(how);
+    const m = how === 'swap' && swap ? eventMonth(spec, ev, launched, swap) : keep;
+    announce(`${m.score.passed} of ${m.score.total} checks for the rest of the month. This month: ${money(m)}.`);
+    setTimeout(() => outRef.current?.focus({ preventScroll: false }), 0);
+  };
+  const c = col ? spec.columns.find(x => x.key === col)! : null;
+  return (
+    <div className="panel panel-warn stack" style={{ gap: 10 }} data-event={ev.id}>
+      <b>Mid-month event · {ev.when}</b>
+      <div className="check" style={{ background: 'transparent', padding: 0 }}>
+        <Avatar who={ev.by} size={32} />
+        <div style={{ fontWeight: 650 }}>{ev.text}</div>
+      </div>
+      {hit.length
+        ? <p style={{ margin: 0 }}><strong>It breaks your build.</strong> {hit.map(o => `${nm(o)}: ${keep.score.checks.find(x => x.owner === o)!.why}`).join(' ')}</p>
+        : <p style={{ margin: 0 }}><strong>Your build rides it out.</strong> {keep.score.checks.find(x => x.owner === ev.by)?.why ?? ''}</p>}
+      {!ran && (
+        <>
+          <p className="small" style={{ margin: 0 }}>You may swap one part. It costs {usd(ev.fee)} once: {ev.feeWhy}. Or keep the build and take what the event costs. Either way the launch counts as it is.</p>
+          <div className="slots" role="group" aria-label="Part to swap">
+            {spec.columns.filter(x => used.includes(x.key)).map(x => (
+              <button key={x.key} type="button" className="slot" aria-pressed={col === x.key} data-active={col === x.key} onClick={() => { setCol(x.key); setOpt(launched[x.key] ?? null); }}>
+                <span className="k">{x.title}</span><span className="v">{x.options.find(o => o.id === launched[x.key])?.short}</span>
+              </button>
+            ))}
+          </div>
+          {c && (
+            <div className="opts" role="group" aria-label={`Swap ${c.title} for`}>
+              {c.options.map(o => (
+                <button key={o.id} type="button" className="opt" aria-pressed={opt === o.id} onClick={() => setOpt(o.id)}>
+                  <span style={{ flex: 1 }}>{o.name}{o.id === launched[c.key] ? <small>Yours now</small> : <small>{o.desc}</small>}</span>
+                  <span className="bill" style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{usd(o.cost)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="row">
+            <button type="button" className="btn btn-primary" disabled={!swap} onClick={() => run('swap')}>{swap ? `Swap to ${c!.options.find(o => o.id === swap.id)!.short}, ${usd(ev.fee)} fee` : 'Pick 1 part to swap'}</button>
+            <button type="button" className="btn btn-quiet" onClick={() => run('keep')}>Keep my build, take the loss</button>
+          </div>
+        </>
+      )}
+      {after && (
+        <div className="stack" style={{ gap: 8 }} ref={outRef} tabIndex={-1}>
+          <p style={{ margin: 0, fontWeight: 650 }}>The rest of the month: {after.score.passed} of {after.score.total} checks. This month: {money(after)}.</p>
+          {ran === 'swap' && <p className="small" style={{ margin: 0 }}>Keeping your build instead: {keep.score.passed} of {keep.score.total} checks, {money(keep)}.</p>}
+          <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 6 }}>
+            {after.score.checks.map(r => (
+              <li key={r.owner} className="row" style={{ gap: 8, alignItems: 'flex-start', flexWrap: 'nowrap' }} data-ok={r.scored ? String(r.ok) : undefined}>
+                {r.scored ? <Check ok={r.ok} size={18} /> : <span style={{ width: 18 }} />}
+                <span><strong>{unit.number === 1 ? roleFirst(r.owner) : nm(r.owner)}:</strong> {r.scored ? r.why : 'not scored'}</span>
+              </li>
+            ))}
+          </ul>
+          <details className="designs" open={wideScreen()} onToggle={e => ringInView(e.currentTarget)}>
+            <summary className="kicker">Every design under the event</summary>
+            <ChartLead spec={es} picks={after.picks} />
+            <div className="chartwrap">
+              <div className="chartscroll" tabIndex={0} role="region" aria-label="Chart of every design under the event, scrolls sideways"><Chart spec={es} mine={after.picks} reveal={false} /></div>
+              <Chart spec={es} mine={after.picks} reveal={false} labelsOnly />
+            </div>
+          </details>
+          <div className="row">
+            <button type="button" className="btn btn-quiet" onClick={() => { setRan(null); setCol(null); setOpt(null); }}>Try the event again</button>
+          </div>
+          <p className="small" style={{ margin: 0 }}>The event is a what if. Your launch and your path stay as they are.</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { usd, works } from '../engine/launch';
-import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, LaunchEvent, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './kit';
 
 // Unit 5 of the Machine Learning Engineer course: Pipelines. Weeks 10 to 11 at Kepler itself.
@@ -1158,6 +1158,21 @@ const levels: Level[] = [
 
 // ---------- Change orders: one fact changes after the launch passes ----------
 
+// ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
+
+const event: LaunchEvent = {
+  id: 'renamed', by: 'quality', when: 'Week 2, Tuesday',
+  text: 'Shoppers shift with the spring sale. The same day, the shop\'s export renames basket_size, and the column arrives blank.',
+  fee: 100, feeWhy: 'Kepler\'s afternoon to change the part and run the pipeline by hand once',
+  judge(p, v) {
+    if (p.orch === 'hand') return v;
+    if (checksRows(p.gate)) return { ...v, loss: pipelineLoss(p, undefined, false), marks: { ...v.marks, quality: v.marks.quality?.ok ? { ok: true, why: 'Data checks stopped the first run after Tuesday at the pull and named basket_size. Fixed that morning; the next run trained on clean rows.' } : v.marks.quality! } };
+    const loss = pipelineLoss(p, undefined, false) + EXPORT_COST;
+    if (!v.marks.speed?.ok) return { ...v, loss };
+    return { ...v, loss, lane: 'late', marks: { ...v.marks, speed: { ok: false, why: 'Every retrain after Tuesday learned from rows with basket_size blank. The gate held each worse version, so the old one scored for 9 days after the shift while Kepler traced the rows.' } } };
+  },
+};
+
 const changes: ChangeOrder[] = [
   { id: 'saturday', by: 'speed', text: 'Market now starts every promotion on a Saturday, and shoppers shift with it. The Sunday 2 am run trains on the new baskets the next night.',
     dropTips: [weeklyTip()],
@@ -1229,6 +1244,7 @@ export const pipeline: Unit = {
   levels,
   launch,
   changes,
+  event,
   launchLine: 'Mirae\'s question from week 10 has an answer. Build the pipeline that retrains the returns model and refuses to ship a worse one.',
   launchBy: 'quality',
   cloud,

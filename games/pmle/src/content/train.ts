@@ -1,5 +1,5 @@
 import { usd } from '../engine/launch';
-import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Unit, Verdict } from '../engine/types';
+import type { ChangeOrder, LaunchEvent, Idea, LaunchSpec, Level, Mark, Picks, Sim, Unit, Verdict } from '../engine/types';
 import { curve, e, n, only, sim, table, text, tile, tiles } from './kit';
 
 // Unit 3 of the Professional Machine Learning Engineer course: bigger models. Weeks 5 to 7 at Tycho Play, the game studio.
@@ -1549,6 +1549,22 @@ const launch: LaunchSpec = {
 
 // ---------- Change orders: one fact changes after the launch passes ----------
 
+// ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
+
+const event: LaunchEvent = {
+  id: 'spotstorm', by: 'speed', when: 'Week 3, Thursday night',
+  text: 'Another customer books most of the region\'s spare chips for a week. On the worst night, Spot runs are preempted 5 times, not once.',
+  fee: 150, feeWhy: 'a rebuilt training job and one night run twice',
+  brief: [['Training runs nightly between 0:00 and the 6:00 refresh.', 'Training runs nightly between 0:00 and the 6:00 refresh. This week Spot capacity is short.']],
+  judge(p, v) {
+    if (!v.marks.job?.ok || p.method !== 'dnn' || p.machines !== 'spotckpt') return v;
+    const r = runOf(p);
+    const hours = Math.round((r.hours + 2) * 10) / 10;
+    const nv = verdictOf(p, v.bill, { ...r, hours }, LIMIT, '6:00');
+    return nv.marks.speed?.ok ? nv : { ...nv, marks: { ...nv.marks, speed: { ok: false, why: `Worst night: ${hours} h, past 6:00. 5 preemptions cost 30 minutes each, and the chips had no slack for them.` } } };
+  },
+};
+
 const changes: ChangeOrder[] = [
   { id: 'customop', by: 'quality', text: 'Mirae\'s next version adds a custom PyTorch operation for level graphs. It must run partly on the CPU.',
     dropTips: [GPU_TIP()],
@@ -1710,6 +1726,7 @@ export const train: Unit = {
   levels,
   launch,
   changes,
+  event,
   launchLine: 'A player who stays earns Play $3 a month. Build me a level picker that costs less than the players it keeps.',
   launchBy: 'cost',
   cloud: trainCloud,
