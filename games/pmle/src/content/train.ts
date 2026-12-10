@@ -166,10 +166,10 @@ const modelFamily: Idea = {
   ],
   clue: {
     question: 'What are we deciding? Which kind of model answers Play\'s question.',
-    scenario: 'Tycho Play wants to know [[who]] will buy the season pass. [[rows]] sit in BigQuery, with 60 columns. The answer is [[yesno]]. Play\'s analysts [[sql]] and keep [[history]] of play.',
+    scenario: 'Tycho Play wants to know [[who]] will stop playing next week. [[rows]] sit in BigQuery, with 60 columns. The answer is [[yesno]]. Play\'s analysts [[sql]] and keep [[history]] of play.',
     phrases: [
       { id: 'who', text: 'which players (one answer for each player, not one total for the day)', owner: 'job', why: 'The question needs one answer per player, so the model cannot be a forecast. A time series gives one total per day, so ARIMA_PLUS is out.' },
-      { id: 'yesno', text: 'yes or no (a label such as "buys" or "does not buy" on every row)', owner: 'job', why: 'The answer is 1 label per row, which makes this classification on a table. That is the home ground of boosted trees, so it points to the kind of model.' },
+      { id: 'yesno', text: 'yes or no (a label such as "back" or "not back" on every row)', owner: 'job', why: 'The answer is 1 label per row, which makes this classification on a table. That is the home ground of boosted trees, so it points to the kind of model.' },
       { id: 'sql', text: 'write SQL every day', owner: 'cost', alt: 'speed', either: true, why: 'A SQL team can keep and rerun a model that lives in BigQuery ML, and cannot easily run one built in Python. It also does not decide it, because the table of yes or no labels already picks boosted trees without it.' },
       { id: 'rows', text: '18 million rows', owner: null, why: 'BigQuery ML trains on tables this size, so the row count does not change which kind of model fits.' },
       { id: 'history', text: '3 years', owner: null, why: 'A long history does not turn this into a forecast. The question is still one answer per player, so it says nothing about the kind of model.' },
@@ -334,7 +334,7 @@ const overfit: Idea = {
   ],
   clue: {
     question: 'What are we deciding? What is going wrong in the training run, and what to change.',
-    scenario: 'Play\'s new level picker trains for 60 epochs on [[rows]], using [[gpus]]. [[train]] every epoch, but [[val]]. The run [[cost]].',
+    scenario: 'Play\'s level picker trains for 40 epochs on [[rows]], using [[gpus]]. [[train]] every epoch, but [[val]]. The run [[cost]].',
     phrases: [
       { id: 'train', text: 'Training loss falls (its error on the rows it learns from keeps shrinking)', owner: 'quality', why: 'On its own it says little, since a falling error looks healthy. It points to the problem because it shows the gap once you put it next to the validation curve.' },
       { id: 'val', text: 'validation loss turns up after epoch 15 (its error on rows held back to check it starts growing after the 15th full pass)', owner: 'quality', why: 'The 2 curves disagree from epoch 15, which means the model is memorizing the training rows. So the fix is to keep epoch 15 with early stopping.' },
@@ -836,7 +836,7 @@ const customTraining: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How Play\'s training code is packaged and run.',
-    scenario: 'Play\'s new model is [[torch]] and needs [[lib]]. [[nobody]] runs clusters at Play. Its data is [[data]], and it trains [[gpus]].',
+    scenario: 'Play\'s level picker is [[torch]] and needs [[lib]]. [[nobody]] runs clusters at Play. Its data is [[data]], and it trains [[gpus]].',
     phrases: [
       { id: 'lib', text: 'a private C++ library (code the team wrote and compiled itself, which no standard image contains)', owner: 'job', why: 'No ready made training image has the library, so the code must be packaged with it. Building it into a custom container once solves that.' },
       { id: 'nobody', text: 'Nobody', owner: 'cost', alt: 'speed', either: true, why: 'With no team to run GKE and Kubeflow, the job must run as a managed training job on Agent Platform. It also does not decide it, because the private library alone already forces a custom container whoever is on the team.' },
@@ -972,8 +972,8 @@ const accelerator: Idea = {
       correct: 'spotckpt', why: 'A run that already checkpoints, with a window almost twice its length, is the ideal Spot workload: lower price, no charge while preempted, and the job resumes from its last checkpoint. The custom operations keep it off the TPU; fewer GPUs miss the window; Spot without resuming loses the work a preemption interrupts. Where the 2 TB sits rules nothing out.' },
   ],
   clue: {
-    question: 'What are we deciding? Which kind of chip trains the ranking model.',
-    scenario: 'Play\'s ranking model [[mm]], uses [[batch]], and has [[ops]]. It is [[fw]] and retrains [[night]].',
+    question: 'What are we deciding? Which kind of chip trains the level picker.',
+    scenario: 'Play\'s level picker [[mm]], uses [[batch]], and has [[ops]]. It is [[fw]] and retrains [[night]].',
     phrases: [
       { id: 'mm', text: 'is mostly matrix math (multiplying big grids of numbers, over and over)', owner: 'speed', why: 'Multiplying big grids of numbers is the one job TPUs are built for, so a model made mostly of it favors a TPU.' },
       { id: 'batch', text: 'batches of 32,768 (32,768 rows handled together in each step)', owner: 'speed', why: 'Such large batches keep every TPU chip full, so a TPU would not sit idle.' },
@@ -1149,7 +1149,7 @@ const distributed: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How to spread the training across several GPUs.',
-    scenario: 'Play\'s model [[fits]]. On 1 GPU it [[hours]]; it must finish [[deadline]]. It is [[torch]], and the team [[spot]].',
+    scenario: 'Play\'s season model [[fits]]. On 1 GPU it [[hours]]; it must finish [[deadline]]. It is [[torch]], and the team [[spot]].',
     phrases: [
       { id: 'fits', text: 'takes 3 GB on a 24 GB GPU (the whole model fits in 1 GPU\'s memory with room to spare)', owner: 'job', why: 'The model fits on 1 GPU, so a full copy can go on each GPU. That is data parallel, where each copy trains on its own share of the rows, not model parallel.' },
       { id: 'deadline', text: 'in 4 hours', owner: 'speed', why: '1 GPU cannot make it, but several GPUs, each with its share of the rows, can. So the work must be spread out.' },

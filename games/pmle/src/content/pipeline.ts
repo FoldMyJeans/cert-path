@@ -491,7 +491,7 @@ const samePrep: Idea = {
     story: { title: 'Training orders, one feature built in SQL, a few rows', label: 'returned?',
       columns: ['order', 'shopper', 'returns, last 90 days', 'score', 'returned?'],
       rows: [['88120', 5521, 3, '41%', 'yes'], ['88131', 6104, 0, '8%', 'no'], ['88157', 4410, 5, '63%', 'yes'], ['88162', 7023, 1, '15%', 'no']] },
-    setup: 'Since week 9 the returns model also answers at checkout, within 300 ms. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from web orders only. The tiles show test set and live catches.',
+    setup: 'The returns model now also answers at checkout, within 300 ms. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from web orders only. The tiles show test set and live catches.',
     ask: 'What do you change?',
     nudge: 'Compare the 2 caught tiles, then the 2 rows of the shopper table.',
     before: only([
@@ -811,7 +811,7 @@ const cicdCt: Idea = {
   facts: ['E23', 'E24', 'E25', 'E18', 'E27'],
   part: 'A Cloud Build trigger: test, build into Artifact Registry, deploy the pipeline to test then production',
   attempt: {
-    setup: 'Kepler changes pipeline code twice a week. Each Sunday run also retrains the model on the week\'s orders. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed and the week\'s retrain was missed.',
+    setup: 'Kepler changes the returns pipeline code twice a week. Each Sunday run also retrains the model on the week\'s orders. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed and the week\'s retrain was missed.',
     ask: 'What do you add?',
     nudge: 'Look at when the broken change first ran, and ask when you would want it to run first.',
     before: only([
@@ -926,7 +926,7 @@ const cicdCt: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How pipeline code gets tested and shipped.',
-    scenario: 'Kepler [[commits]]. Last month [[broke]]. The pipeline also [[sunday]]. The team [[six]] and keeps code [[github]].',
+    scenario: 'Kepler [[commits]] for the returns pipeline. Last month [[broke]]. The pipeline also [[sunday]]. The team [[six]] and keeps code [[github]].',
     phrases: [
       { id: 'commits', text: 'changes pipeline code twice a week', owner: 'cost', why: 'Each change needs tests and a build, which is CI (checking every change automatically) on Cloud Build.' },
       { id: 'broke', text: 'an untested change broke a Sunday run', owner: 'quality', why: 'The break should have been caught when the change was committed, not in production.' },
@@ -1138,11 +1138,11 @@ const levels: Level[] = [
     reflect: 'Why was it safe to reuse the pull step\'s output here? One line, in your own words.',
     proof: 'On Thursday\'s 11 runs the pull ran once and was reused 10 times: $41 for the day, not $231.',
     after: { by: 'cost', text: 'A run that changes one step costs $2, not $21. 10 runs a day, $190 a day back.' } },
-  { id: 'pipeline-3', title: 'Check the rows, then the model', hook: 'returns-weekly 02:41: deployed returns v7. 06:15: 3,400 orders scored, 3,390 flagged.', hookBy: 'ops', brief: 'Last time the team made the repeated runs cheap, so changing one step now costs about $2 instead of $21. The pipeline now runs by itself every Sunday at 2 am, with nobody sitting in front of it. Today it goes wrong in a way that only shows up when the week\'s orders start coming in on Monday.', hookPlain: 'The weekly pipeline called returns-weekly put a new returns model, version 7, live at 2:41, and at 6:15 that model scored 3,400 orders and flagged 3,390 of them. Scored means the model gave each order a chance of being returned, and flagged means it marked the order as likely to come back, so flagging almost every order tells the warehouse nothing. Deployed means the new version replaced the old one for real orders.', symptom: 'A retrain shipped a broken model', idea: validate, peak: peaks['pipeline-3'],
+  { id: 'pipeline-3', title: 'Check the rows, then the model', hook: 'returns-weekly 02:41: deployed returns v7. 06:15: 3,400 orders scored, 3,390 flagged.', hookBy: 'ops', brief: 'Last time the team made the repeated runs cheap, so changing one step now costs about $2 instead of $21. The pipeline now runs by itself every Sunday at 2 am, with nobody sitting in front of it. Today the returns pipeline goes wrong in a way that only shows up when the week\'s orders start coming in on Monday.', hookPlain: 'The weekly pipeline called returns-weekly put a new returns model, version 7, live at 2:41, and at 6:15 that model scored 3,400 orders and flagged 3,390 of them. Scored means the model gave each order a chance of being returned, and flagged means it marked the order as likely to come back, so flagging almost every order tells the warehouse nothing. Deployed means the new version replaced the old one for real orders.', symptom: 'A retrain shipped a broken model', idea: validate, peak: peaks['pipeline-3'],
     reflect: 'Why does a retraining pipeline need a data check before training and a gate before deploy? One line, in your own words.',
     proof: 'On the same test set orders, v8 caught 74 in 100 against v6\'s 72, and shipped. The broken week was stopped at 2:04, before any training.',
     after: { by: 'quality', text: 'Rows checked before training, models checked before deploy. 2 versions test set this month. I would like to know why each one lost.' } },
-  { id: 'pipeline-4', title: '1 number, 2 paths', hook: 'Test set, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. Since week 9 the returns model has also answered on Tycho Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that the model looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Test set and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
+  { id: 'pipeline-4', title: '1 number, 2 paths', hook: 'Test set, 72 in 100 caught. Live at checkout, 49. Same model, same week. Where does the gap come from?', hookBy: 'quality', brief: 'Last time the pipeline learned to stop bad rows and to block a model that does worse than the one already live, and it blocked 2 versions this month. The returns model now also answers on Tycho Market\'s checkout page while the shopper waits, not only in the overnight scoring. Today Mirae finds that it looks strong in her tests and weak with real shoppers, and she wants to know why.', symptom: 'Test set and live disagree', idea: samePrep, peak: peaks['pipeline-4'],
     reflect: 'Why did one feature table close the gap when a shared function could not? One line, in your own words.',
     proof: 'At checkout, live, the model now catches 71 in 100, against 72 on the test set.',
     after: { by: 'quality', text: 'Test set 72, live 71, and the count is defined once. I still want a month of live labels before I believe it.' } },

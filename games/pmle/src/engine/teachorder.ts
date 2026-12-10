@@ -84,7 +84,7 @@ export function levelScreens(l: Level, fresh: Look[]): Screen[] {
     ...(i.practice ? [{ id: `${l.id} practice`, teach: '', box: [], use: clueText(i.practice) }] : []),
     { id: `${l.id} done`, teach: '', box: [], use: [i.idea, i.nearMiss, i.nearMissWhy, ...(i.foils ?? []).flatMap(f => [f.text, f.why]),
       i.check?.ask ?? '', ...(i.check?.options ?? []).flatMap(o => [o.text, o.why]), ...(i.tf ?? []).flatMap(c => [c.text, c.why]),
-      l.reflect ?? '', l.reflectOptions?.right ?? '', ...(l.reflectOptions?.wrong ?? []).flatMap(w => [w.text, w.why]), l.proof ?? ''].join(' ') },
+      l.reflect ?? '', l.reflectOptions?.right ?? '', ...(l.reflectOptions?.wrong ?? []).flatMap(w => [w.text, w.why]), l.proof ?? '', l.sayIt?.text ?? ''].join(' ') },
   ];
 }
 
@@ -94,7 +94,7 @@ export function playOrder(course: Course): Screen[] {
   const out: Screen[] = [];
   for (const u of course.units) {
     // The unit's diagram on the path names every part from the start, dashed until its level is done.
-    out.push({ id: `${u.id} path diagram`, teach: '', box: [], use: u.cloud([], false).map(c => `${c.title} ${simText(c.sim)}`).join(' ') });
+    out.push({ id: `${u.id} path diagram`, teach: '', box: [], use: [u.previously ?? '', ...u.cloud([], false).map(c => `${c.title} ${simText(c.sim)}`)].join(' ') });
     for (const l of u.levels) {
       const fresh = (l.idea.attempt.look ?? []).filter(k => !met.has(k.name.toLowerCase()));
       for (const k of l.idea.attempt.look ?? []) met.add(k.name.toLowerCase());

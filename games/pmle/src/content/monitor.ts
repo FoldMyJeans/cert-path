@@ -175,14 +175,14 @@ const skewDrift: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How the live model gets watched so a problem is caught early.',
-    scenario: 'Tycho Care\'s no show model goes live Monday. Whether a patient came is known [[late]]. A new clinic in Harbor [[joins]], with patients the model never saw. Tobi wants each score in [[ms]], and the model trained on [[rows]].',
+    scenario: 'Tycho Care\'s refill model goes live Monday. Whether a refill was really missed is known [[late]]. A new clinic in Harbor [[joins]], with patients the model never saw. Tobi wants each score in [[ms]], and the model trained on [[rows]].',
     phrases: [
-      { id: 'late', text: 'up to 6 weeks later', owner: 'quality', why: 'The true result of each appointment arrives 6 weeks late, so an early warning has to come from the incoming patient data instead.' },
+      { id: 'late', text: '30 days later', owner: 'quality', why: 'The true result of each refill arrives 30 days late, so an early warning has to come from the incoming patient data instead.' },
       { id: 'joins', text: 'joins on day 10', owner: 'quality', alt: 'risk', why: 'New patients who look unlike the training data show up within days as a gap from that data (called skew), which is the kind of early warning the team needs.' },
       { id: 'ms', text: '80 ms', owner: null, why: 'How fast the model answers says nothing about what it reads.' },
       { id: 'rows', text: '2 million rows', owner: null, why: '2 million rows is plenty, and size says nothing about when the inputs move.' },
     ],
-    verdict: 'Model Monitoring on the endpoint: skew against the training data and drift over time, with an email alert, because the labels come 6 weeks late.',
+    verdict: 'Model Monitoring on the endpoint: skew against the training data and drift over time, with an email alert, because the labels come 30 days late.',
   },
   practice: {
     question: 'What are we deciding? How the live quit model gets watched so a problem shows early.',
@@ -351,15 +351,15 @@ const conceptDrift: Idea = {
   ],
   clue: {
     question: 'What are we deciding? What to do when the model has gotten worse, and how to find out why.',
-    scenario: 'Tycho Market\'s review model flags fake product reviews. On March 1 Market [[policy]]. Drift on every input stays [[flat]]. Moderators label each review [[sameday]]. The model runs on [[cpu]] and costs [[price]] a month.',
+    scenario: 'Tycho Care\'s triage model sorts clinic messages into urgent and routine. On December 1 the clinical leads [[policy]]. Drift on every input stays [[flat]]. Nurses label each message [[sameday]]. The model runs on [[cpu]] and costs [[price]] a month.',
     phrases: [
-      { id: 'policy', text: 'changed what counts as a fake review', owner: 'job', alt: 'quality', why: 'The answer changed while the reviews did not, which is concept drift, so retrain on reviews labeled under the new rule.' },
+      { id: 'policy', text: 'widened what counts as urgent', owner: 'job', alt: 'quality', why: 'The answer changed while the messages did not, which is concept drift, so retrain on messages labeled under the new rule.' },
       { id: 'sameday', text: 'the same day', owner: 'speed', alt: 'quality', why: 'Labels that arrive the same day can show it and feed the retrain.' },
-      { id: 'flat', text: 'under 0.05 (a score from 0 to 1 for how far today\'s reviews sit from the training reviews)', owner: null, either: true, why: 'A calm score says nothing about whether the model is still right. It also decides it, because reviews that did not move rule out an input problem and leave a change in the right answer.' },
-      { id: 'cpu', text: '2 CPUs', owner: null, why: 'Hardware does not change what counts as fake.' },
+      { id: 'flat', text: 'under 0.05 (a score from 0 to 1 for how far today\'s messages sit from the training messages)', owner: null, either: true, why: 'A calm score says nothing about whether the model is still right. It also decides it, because messages that did not move rule out an input problem and leave a change in the right answer.' },
+      { id: 'cpu', text: '2 CPUs', owner: null, why: 'Hardware does not change what counts as urgent.' },
       { id: 'price', text: '$30', owner: null, why: 'The bill is small either way.' },
     ],
-    verdict: 'Concept drift: retrain on reviews labeled under the new rule, and keep a daily label check so the next change shows.',
+    verdict: 'Concept drift: retrain on messages labeled under the new rule, and keep a daily label check so the next change shows.',
   },
   practice: {
     question: 'What are we deciding? What to do when the signature model starts getting parcels wrong.',
@@ -513,8 +513,19 @@ const bias: Idea = {
       correct: 'recall', why: 'Same chance of approval for applicants who would repay is equal opportunity: compare recall, the approval rate among real repayers, between groups. The test set rows have the outcomes, so it is one query. The approval share ignores who repays, AUC per band measures ranking rather than approval, and a weight is not a chance.' },
   ],
   clue: {
+    question: 'What are we deciding? How to check that the triage model works for every patient group before launch.',
+    scenario: 'Tycho Care\'s triage model flags urgent patient messages. It catches [[avg]] of urgent messages overall. Messages in Spanish are [[small]] of the total, and the model misses urgent ones in Spanish [[gap]]. It runs on [[runs]].',
+    phrases: [
+      { id: 'avg', text: '86%', owner: 'quality', either: true, why: 'A good overall number is what hides the group, so it is why you slice. It can also be read as background, since the overall number alone cannot show which group fails.' },
+      { id: 'small', text: '5 in 100', owner: null, either: true, why: 'Read as background, the size of the group does not change which check to run. Read as a pointer, a group this small barely moves the overall score, which is why the gap hides there, so it is fair to count it either way.' },
+      { id: 'gap', text: '3 times as often', owner: 'risk', why: 'One group\'s urgent patients are missed 3 times as often, so recall must be measured for each language, with a floor for each.' },
+      { id: 'runs', text: 'a CPU endpoint', owner: null, why: 'Where the model runs does not change who it fails.' },
+    ],
+    verdict: 'Slice recall by language, with a floor for each slice, before launch.',
+  },
+  practice: {
     question: 'What are we deciding? How to check that the approval model treats every group fairly before launch.',
-    scenario: 'Tycho Bank\'s card approval model scores [[overall]] overall. Customers over 70 are [[share]] of applicants, and among those who later repay they are refused [[twice]] as often as everyone else. The model answers in [[ms]].',
+    scenario: 'Tycho Bank, the cards business, has a card approval model that scores [[overall]] overall. Customers over 70 are [[share]] of applicants, and among those who later repay they are refused [[twice]] as often as everyone else. The model answers in [[ms]].',
     phrases: [
       { id: 'twice', text: 'twice', owner: 'risk', why: 'One group\'s good customers are refused twice as often, so the check must be run separately for each age band, with a minimum score for each.' },
       { id: 'overall', text: 'AUC 0.91 (a score where 1 means the model always ranks repayers above defaulters)', owner: 'quality', either: true, why: 'A strong overall score is exactly what hides the group, so it is why you slice: it points to the check. It can also be read as background, since the overall number alone cannot show which group fails.' },
@@ -522,17 +533,6 @@ const bias: Idea = {
       { id: 'ms', text: '40 ms', owner: null, why: 'Speed is not the question.' },
     ],
     verdict: 'Slice approval quality by age band, with a floor for each slice, before launch.',
-  },
-  practice: {
-    question: 'What are we deciding? How to check that the urgent message model works for every patient group before launch.',
-    scenario: 'Tycho Care, the clinics, has a model that flags urgent patient messages. It catches [[avg]] of urgent messages overall. Messages in Spanish are [[small]] of the total, and the model misses urgent ones in Spanish [[gap]]. It runs on [[runs]].',
-    phrases: [
-      { id: 'avg', text: '91%', owner: 'quality', either: true, why: 'A good overall number is what hides the group, so it is why you slice. It can also be read as background, since the overall number alone cannot show which group fails.' },
-      { id: 'small', text: '5 in 100', owner: null, either: true, why: 'Read as background, the size of the group does not change which check to run. Read as a pointer, a group this small barely moves the overall score, which is why the gap hides there, so it is fair to count it either way.' },
-      { id: 'gap', text: '3 times as often', owner: 'risk', why: 'One group\'s urgent patients are missed 3 times as often, so recall must be measured for each language, with a floor for each.' },
-      { id: 'runs', text: 'a CPU endpoint', owner: null, why: 'Where the model runs does not change who it fails.' },
-    ],
-    verdict: 'Slice recall by language, with a floor for each slice, before launch.',
   },
 };
 
@@ -1005,15 +1005,15 @@ const genaiEval: Idea = {
   ],
   clue: {
     question: 'What are we deciding? Which kind of test shows whether the new assistant is as good as the old one.',
-    scenario: 'Tycho Bank\'s chat assistant moves from [[old]] to [[new]]. Every answer must come from [[pages]]. There are [[logs]] logged questions and [[refs]].',
+    scenario: 'Tycho Care\'s patient assistant moves from [[old]] to [[new]]. Every answer must come from [[pages]]. There are [[logs]] logged questions and [[refs]].',
     phrases: [
-      { id: 'pages', text: 'the bank\'s 60 fee pages', owner: 'quality', why: 'Every answer must match a source, so the test should check each answer against those pages (a grounding check).' },
+      { id: 'pages', text: 'Care\'s 60 pharmacy policy pages', owner: 'quality', why: 'Every answer must match a source, so the test should check each answer against those pages (a grounding check).' },
       { id: 'refs', text: 'no reference answers (no written correct reply for each question to compare against)', owner: 'quality', why: 'Without a correct reply to compare with, matching words has nothing to work on, so a second model (an LLM judge) grades each answer against a rubric, a short list of what a good answer must do.' },
       { id: 'old', text: 'Gemini Pro', owner: null, why: 'Which model it was does not matter.' },
-      { id: 'new', text: 'Gemini Flash', owner: null, why: 'The new model is what is being judged, not the method.' },
+      { id: 'new', text: 'Gemini Flash Lite', owner: null, why: 'The new model is what is being judged, not the method.' },
       { id: 'logs', text: '1,200', owner: null, why: 'That is enough questions to sample, and the count does not pick the metric.' },
     ],
-    verdict: 'Rubric based metrics: grounding tests against the fee pages, run on old and new over the logged questions.',
+    verdict: 'Rubric based metrics: grounding tests against the policy pages, run on old and new over the logged questions.',
   },
   practice: {
     question: 'What are we deciding? Which kind of test shows whether the new prompt is as good as the old one.',
@@ -1191,7 +1191,7 @@ const peaks: Record<string, Level['peak']> = {
 };
 
 const levels: Level[] = [
-  { id: 'monitor-1', title: 'Before the labels come', hook: 'Watching costs $40 a month. In week 1 I cut it from Market, and Market lost $38,000. Price Care\'s properly.', hookBy: 'cost', brief: 'Last time the returns model retrained itself on a Sunday and refused to ship a worse version on Tuesday. Now it is week 12, the last stretch, and Kepler is at Tycho Care, the pharmacy and clinics. Care\'s refill model has just gone live, flagging refills likely to be missed so a pharmacist can call those patients first. Today is about how Kepler would know if it starts going wrong, when the real answers take a month to arrive.', symptom: 'Answers arrive in 30 days, and nobody is watching', idea: skewDrift, peak: peaks['monitor-1'],
+  { id: 'monitor-1', title: 'Before the labels come', hook: 'Watching costs $40 a month. Market had none, and its 3 wrong weeks cost it $38,000. Price Care\'s properly.', hookBy: 'cost', brief: 'Last time the returns model retrained itself on a Sunday and refused to ship a worse version on Tuesday. Now it is week 12, the last stretch, and Kepler is at Tycho Care, the pharmacy and clinics. Care\'s refill model has just gone live, flagging refills likely to be missed so a pharmacist can call those patients first. Today is about how Kepler would know if it starts going wrong, when the real answers take a month to arrive.', symptom: 'Answers arrive in 30 days, and nobody is watching', idea: skewDrift, peak: peaks['monitor-1'],
     after: { by: 'cost', text: '$40 a month buys an email on day 3 instead of a bill on day 30.' }, reflect: 'Why did watching the inputs fit better than waiting for labels that arrive 30 days late? One line, in your own words.', proof: 'On day 3, the days_supply alert reached Kepler, 27 days before the first label arrived.' },
   { id: 'monitor-2', skip: ['incident'], title: 'Same messages, new answer', hook: 'Recall 0.71 this week, 0.88 at launch. Every input monitor is green. Where did 17 points go?', hookBy: 'quality', brief: 'Last time you set up an early warning on the refill model\'s inputs, and an alert reached Kepler 27 days before any real answers came in. Now Tycho Care\'s other model, which sorts 4,000 clinic messages a day into urgent and routine, has a problem. Mirae reports that it catches 71% of urgent messages, down from 88% at launch, and none of the alarms went off. Today is about finding out where those 17 points went.', symptom: 'Every monitor green, recall falling', idea: conceptDrift, peak: peaks['monitor-2'],
     after: { by: 'quality', text: 'Recall is checked against nurse labels every day. When the guideline moves again, the retrain starts itself.' }, reflect: 'Why did retraining on newly labeled messages fit when every input monitor stayed green? One line, in your own words.', proof: 'On the newest test week, which it never trained on, the retrained model caught 87 in 100 urgent messages, over the 85 in 100 bar.' },

@@ -16,6 +16,8 @@ import { clueIsOptional } from '../engine/clue';
 import { pageName, sourceLinks, VISIBLE_LINKS } from '../engine/sources';
 import type { ClueSave, LevelProgress } from '../engine/game';
 import { MicButton, addSpoken } from './Mic';
+import { EventCard, Previously, SayIt, TeamIntros } from './StoryBits';
+import { bridge, incidentIntros, openingIntros, practiceIntros } from './continuity';
 import { NewTerms } from './Look';
 import { briefLooks } from './firstMeet';
 
@@ -130,6 +132,9 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
           <div className="card stack">
             <Speech who={level.hookBy} text={level.hook} first={first} incident />
             {level.hookPlain && <p className="small" style={{ margin: 0 }}><b>What this means: </b><Gloss text={level.hookPlain} /></p>}
+            <TeamIntros lines={openingIntros(level)} />
+            {idx === 1 && <Previously unit={unit} />}
+            <EventCard id={level.event} />
             {briefLooks(level.idea.attempt.key ?? level.idea.id).length > 0 && <NewTerms looks={briefLooks(level.idea.attempt.key ?? level.idea.id)} />}
             <div className="panel panel-plain">
               <b>This level</b>
@@ -155,6 +160,12 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
         <div className="panel panel-plain"><b>Last time you said</b>“{before}”</div>
       )}
       {beat === 'incident' && incident && (
+        <div className="stack" style={{ gap: 6 }}>
+          <p className="lead" style={{ margin: 0 }}>{bridge(level, incident.variant, incident.fromLevel)}</p>
+          <TeamIntros lines={incidentIntros(level, incident.variant)} />
+        </div>
+      )}
+      {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
           why={incident.due ? 'An idea you learned, in a new setting. Due today.' : 'Something you built before, somewhere else at Tycho.'}
@@ -170,7 +181,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       )}
 
       {beat === 'clue' && (
-        <ClueBeat clue={level.idea.clue} practice={level.idea.practice} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
+        <ClueBeat clue={level.idea.clue} practice={level.idea.practice} practiceIntro={practiceIntros(level)} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
       )}
       {beat === 'clue' && clueOptional && (
         <button type="button" className="btn btn-quiet btn-wide" onClick={() => { setClue([0, 0]); next(); }}>Skip the clue</button>
@@ -222,6 +233,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
                     </span>
                   )}
                 </div>
+                <SayIt line={level.sayIt} first={first} />
               </>
             )}
                         <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
