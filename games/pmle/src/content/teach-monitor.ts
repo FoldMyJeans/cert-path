@@ -3,6 +3,7 @@ import { t } from './teach-kit';
 
 // Unit 6: comparisons for terms a case is the first to need, keyed by that case. See teach.ts.
 export const teachMonitor: Record<string, Teach[]> = {
+  'genai-guard-x-bank': [t('Basic or advanced Sensitive Data Protection, in Model Armor', 'lock', 'a guard who only points at a card number (basic), or one who also covers it up (advanced, with your own templates).')],
   'skew-drift-cost': [t('Sampling rate', 'split', 'checking 1 bag in 10 at the airport rather than every bag.')],
   'skew-drift-logs': [t('Container logging', 'list', 'a cook\'s own notebook of what happened in the kitchen.')],
   'skew-drift-x-notify': [

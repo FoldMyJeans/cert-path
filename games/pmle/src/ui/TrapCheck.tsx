@@ -6,8 +6,8 @@ import { doneQuestion, type TrapMode } from '../engine/trapcheck';
 export { trapMode, type TrapMode } from '../engine/trapcheck';
 
 /** The last check of a level: an exam check or true or false. What it asks is built in engine/trapcheck.ts. */
-export function TrapCheck({ level, mode, done, onDone }: { level: Level; mode: TrapMode; done: 'yes' | 'no' | null; onDone: (r: 'yes' | 'no') => void }) {
-  const q = useMemo(() => doneQuestion(level, mode), [level, mode]);
+export function TrapCheck({ level, mode, index, done, onDone }: { level: Level; mode: TrapMode; index?: number; done: 'yes' | 'no' | null; onDone: (r: 'yes' | 'no') => void }) {
+  const q = useMemo(() => doneQuestion(level, mode, index), [level, mode, index]);
   const claims = q.claims;
 
   const [pick, setPick] = useState<number | null>(null);

@@ -154,7 +154,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: model, false positives, endpoint, champion, alias, Model Registry, label, Cloud Storage
 - Not taught before this level: none
 
-### serve-4: 5% first
+### serve-4: Who meets v4 first
 
 - First to teach: traffic split, canary, A/B test, shadow deployment
 - Relies on: endpoint, false positives, test set, training, features
