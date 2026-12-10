@@ -28,16 +28,15 @@ export const orderPick = (seq: string[], answer: string[], correct: string, wron
 
 /**
  * Put the steps in order: drag a block, or move it with its up and down buttons. The blocks start shuffled and
- * never solved. Nothing is picked until the player moves a block or says the order stands.
+ * never solved. The order is the working only: it never picks an option. The player picks the move from the options below it.
  */
-export function Order({ play, pick, setPick, qkey, correct }: PlayProps<'order'>) {
+export function Order({ play, qkey }: PlayProps<'order'>) {
   const ids = play.blocks.map(b => b.id);
-  const decided = pick === correct || pick === play.wrong;
-  const [seq, setSeq] = useState(() => (pick === correct ? play.answer : startOrder(ids, play.answer, qkey)));
-  const [touched, setTouched] = useState(decided);
+  const [seq, setSeq] = useState(() => startOrder(ids, play.answer, qkey));
+  const [touched, setTouched] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
   const text = (id: string) => play.blocks.find(b => b.id === id)!.text;
-  const commit = (next: string[]) => { setSeq(next); setTouched(true); setPick(orderPick(next, play.answer, correct, play.wrong)); };
+  const commit = (next: string[]) => { setSeq(next); setTouched(true); };
   const move = (from: number, to: number) => {
     if (to < 0 || to >= seq.length || from === to) return;
     const next = [...seq];
@@ -50,7 +49,6 @@ export function Order({ play, pick, setPick, qkey, correct }: PlayProps<'order'>
     const atEdge = from < to ? to === seq.length - 1 : to === 0;
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-order-move="${b}-${atEdge ? back : way}"]`)?.focus());
   };
-  const elsewhere = !!pick && !decided;
   return (
     <div className="stack" style={{ gap: 10 }}>
       <p className="lead"><Gloss text={play.prompt} /></p>
@@ -71,8 +69,7 @@ export function Order({ play, pick, setPick, qkey, correct }: PlayProps<'order'>
         ))}
       </ol>
       <span className="small" aria-live="polite">
-        {elsewhere ? 'You picked a different move below.'
-          : touched ? <>Your order is set. Move a block again to change it, or run it.</>
+        {touched ? <>Your order is set. Move a block again to change it. Then pick your move below.</>
           : <>Drag a block, or use its arrows, to put the steps in order. <button type="button" className="linkbtn" onClick={() => commit(seq)}>Keep this order</button></>}
       </span>
     </div>
