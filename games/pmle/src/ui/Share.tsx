@@ -4,6 +4,7 @@ import type { Unit } from '../engine/types';
 import type { Score } from '../engine/launch';
 import { useMotion } from './motion';
 import { drawMark, MARK_ON } from './mark';
+import { gridPost, parCount, type GridRow } from '../engine/share';
 
 const W = 1080, H = 1350;
 
@@ -65,27 +66,82 @@ function draw(c: HTMLCanvasElement, unit: Unit, first: Score, bill: number, f: F
 }
 
 export function ShareDialog({ unit, first, bill, passing, total, par, parHit, seat, onClose }: { unit: Unit; first: Score; bill: number; passing: number; total: number; par: number; parHit: boolean; seat: string | null; onClose: () => void }) {
+  const text =
+    `${unit.launch.share.post}\n\n` +
+    `First launch: ${first.passed} of ${first.total} checks (the job, quality, speed, cost, risk).${parHit ? ' Then I found par: the design that passes every check at the lowest cost, losses counted.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
+    `Unofficial and not affiliated with Google.`;
+  const alt = `Dark card. "${unit.launch.share.headline.join(' ')}." ${unit.launch.share.parts.join(', ')} in a row. ${first.passed} of ${first.total} checks passed on the first launch.`;
+  return <ShareShell title="Share your launch" file="tycho-launch.png" text={text} alt={alt} onClose={onClose}
+    paint={c => draw(c, unit, first, bill, { passing, total, par }, parHit)} deps={[unit, first, bill, passing, total, par, parHit]} />;
+}
+
+/** Every launch on one card, one row each, like a Wordle grid: a square per check on the first launch, and par marked. */
+function drawGrid(c: HTMLCanvasElement, rows: GridRow[]) {
+  const g = c.getContext('2d');
+  if (!g) return;
+  c.width = W; c.height = H;
+  g.fillStyle = '#16181D'; g.fillRect(0, 0, W, H);
+  const font = (w: number, s: number) => `${w} ${s}px Figtree, system-ui, sans-serif`;
+  const x = 88;
+  drawMark(g, x - 4, 62, 92, MARK_ON.dark);
+  g.fillStyle = '#FFFFFF'; g.font = font(800, 44); g.fillText('tycho', x + 108, 120);
+  g.fillStyle = '#A3AAB5'; g.font = font(650, 30);
+  g.fillText('A machine learning study game · fictional company', x, 250);
+  const played = rows.filter(r => r.played);
+  g.fillStyle = '#FFFFFF'; g.font = font(800, 72);
+  g.fillText(`I designed ${played.length} ML ${played.length === 1 ? 'system' : 'systems'}.`, x, 350);
+  g.fillStyle = '#C9CFD8'; g.font = font(500, 36);
+  g.fillText(`First launches: ${parCount(rows)}.`, x, 410);
+  const sq = 78, gap = 14, top = 480, rowH = 106;
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    g.fillStyle = r.played ? '#E4E8EE' : '#5C6370'; g.font = font(700, 30);
+    g.fillText(`Launch ${r.unit}`, x, y + sq / 2 + 10);
+    const n = r.played ? r.marks.length : 4;
+    for (let k = 0; k < n; k++) {
+      const bx = x + 190 + k * (sq + gap);
+      g.beginPath(); g.roundRect(bx, y, sq, sq, 12);
+      if (!r.played) { g.strokeStyle = '#3A3F48'; g.lineWidth = 3; g.stroke(); continue; }
+      g.fillStyle = r.marks[k].ok ? '#22915A' : '#3A3F48'; g.fill();
+    }
+    if (r.par) {
+      const px = x + 190 + n * (sq + gap) + 8;
+      g.strokeStyle = '#6FD39C'; g.lineWidth = 3; g.beginPath(); g.roundRect(px, y + 14, 104, sq - 28, 25); g.stroke();
+      g.fillStyle = '#6FD39C'; g.font = font(800, 30); g.fillText('par', px + 30, y + sq / 2 + 10);
+    }
+  });
+  g.fillStyle = '#C9CFD8'; g.font = font(500, 28);
+  g.fillText('Green: a check passed on the first launch.', x, 1150);
+  g.fillStyle = '#2B2F37'; g.fillRect(x, 1210, W - 2 * x, 2);
+  g.fillStyle = '#A3AAB5'; g.font = font(500, 26);
+  g.fillText('Professional Machine Learning Engineer path · Unofficial, not affiliated with Google', x, 1262, W - 2 * x);
+}
+
+export function GridShareDialog({ rows, onClose }: { rows: GridRow[]; onClose: () => void }) {
+  const played = rows.filter(r => r.played);
+  const alt = `Dark card. I designed ${played.length} ML systems in a study game. First launches: ${parCount(rows)}. ${played.map(r => `Launch ${r.unit}: ${r.passed} of ${r.total} checks${r.par ? ', par' : ''}`).join('. ')}.`;
+  return <ShareShell title="Share your launches" file="tycho-launches.png" text={gridPost(rows)} alt={alt} onClose={onClose}
+    paint={c => drawGrid(c, rows)} deps={[rows]} />;
+}
+
+function ShareShell({ title, file, text: initial, alt, paint, deps, onClose }: { title: string; file: string; text: string; alt: string; paint: (c: HTMLCanvasElement) => void; deps: unknown[]; onClose: () => void }) {
   const { announce } = useMotion();
   const ref = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const opener = useRef<Element | null>(document.activeElement);
-  const [text, setText] = useState(
-    `${unit.launch.share.post}\n\n` +
-    `First launch: ${first.passed} of ${first.total} checks (the job, quality, speed, cost, risk).${parHit ? ' Then I found par: the design that passes every check at the lowest cost, losses counted.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
-    `Unofficial and not affiliated with Google.`,
-  );
-  const alt = `Dark card. "${unit.launch.share.headline.join(' ')}." ${unit.launch.share.parts.join(', ')} in a row. ${first.passed} of ${first.total} checks passed on the first launch.`;
+  const [text, setText] = useState(initial);
 
   useEffect(() => {
     const d = ref.current!;
-    d.showModal();
+    if (!d.open) d.showModal();
     if (canvas.current) {
       const f = document.fonts?.ready ?? Promise.resolve();
-      f.then(() => draw(canvas.current!, unit, first, bill, { passing, total, par }, parHit));
+      f.then(() => paint(canvas.current!));
     }
     const back = () => (opener.current as HTMLElement | null)?.focus?.();
     return back;
-  }, [unit, first, bill, passing, total, par, parHit]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 
   const [img, setImg] = useState<string | null>(null);
   const download = () => {
@@ -93,7 +149,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
     setImg(url);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'tycho-launch.png';
+    a.download = file;
     a.click();
     announce('Image ready. If the download did not start, right-click the image and save it.');
   };
@@ -105,7 +161,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
     <dialog ref={ref} onClose={onClose} aria-labelledby="share-title" style={{ maxWidth: 'min(920px, calc(100vw - 32px))' }}>
       <div className="stack" style={{ padding: 24 }}>
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h2 className="h2" id="share-title">Share your launch</h2>
+          <h2 className="h2" id="share-title">{title}</h2>
           <button type="button" className="iconbtn" aria-label="Close" onClick={() => ref.current?.close()}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
