@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FactRow, Unit } from './types';
-import { bots, guessRate, orderFor, score, seeded, space, withChange } from './launch';
+import { bots, guessRate, orderFor, score, seeded, space, total, withChange } from './launch';
 
 // The content gates every unit must pass. Each unit test file calls these; the course test calls them for all units.
 
@@ -159,7 +159,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
       const spec = unit.launch;
       const sp = space(spec);
       expect(sp.best.length, 'designs that pass').toBeGreaterThanOrEqual(2);
-      expect(sp.best.filter(d => d.v.bill === sp.par).length, 'designs at par').toBe(1);
+      expect(sp.best.filter(d => total(d.v) === total(sp.parDesign!.v) && d.v.bill === sp.par).length, 'designs at par').toBe(1);
       for (const [name, bot] of Object.entries(bots)) {
         const s = score(spec, sp, bot(spec, seeded(1)));
         expect(s.passed, name).toBeLessThan(s.total);
@@ -180,7 +180,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
           const s = score(spec, sp, bot(spec, seeded(1)));
           expect(s.passed, `${c.id}: ${name}`).toBeLessThan(s.total);
         }
-        for (const d of base.best.filter(d => d.v.bill === base.par)) expect(score(spec, sp, d.p).par, `${c.id}: old par still par`).toBe(false);
+        expect(score(spec, sp, base.parDesign!.p).par, `${c.id}: old par still par`).toBe(false);
         for (const [from] of c.brief ?? []) expect(unit.launch.brief.includes(from), `${c.id}: brief has ${from}`).toBe(true);
       }
     });

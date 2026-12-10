@@ -1,4 +1,4 @@
-import { works } from '../engine/launch';
+import { usd, works } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -1041,13 +1041,20 @@ const experiments: Idea = {
 
 // Game prices: monthly, scaled for Tycho Freight. Real prices depend on volume and region.
 const caughtOf = (p: Picks) => (p.data === 'pickupwx' ? 82 : 78) + (p.split === 'timeup' ? 1 : 0);
+const price = (k: string, id: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id)!.cost;
+// Money hints: every figure comes from the option prices and caughtOf, so a hint cannot drift from the bill.
+// The brief prices no late parcel, so par is the lowest bill that passes; a hint names what the extra money buys.
+const weatherTip = () => `The weather feed costs ${usd(price('data', 'pickupwx') - price('data', 'pickup'))} to catch ${caughtOf({ data: 'pickupwx' }) - caughtOf({ data: 'pickup' })} more in 100. The brief asks for 75.`;
+const upTip = () => `Upsampling adds ${usd(price('split', 'timeup') - price('split', 'timew'))} of training rows to catch ${caughtOf({ split: 'timeup' }) - caughtOf({ split: 'timew' })} more in 100. Class weights do nearly as well for nothing.`;
+const flowTip = () => `The scan log is a table in BigQuery and the work is a GROUP BY. SQL does it for ${usd(price('prep', 'dataflow') - price('prep', 'bq'))} less.`;
+const encTip = () => `Encryption you never reverse is a hash that costs ${usd(price('pii', 'detenc') - price('pii', 'hash'))} more.`;
 
 const launch: LaunchSpec = {
   brief: 'Tycho Freight wants a late or on time warning for every parcel at the 8 am pickup, 2 million parcels a day, so dispatch can reroute. 3 years of parcels and a 6 TB scan log sit in BigQuery. About 8 parcels in 100 arrive late. The delivered parcels table holds hours in transit, driver names and phones, and the driver id that joins shift records. Mirae wants 75 of every 100 late parcels caught on weeks the model never saw.',
   checks: {
     job: 'Asked: a warning for every parcel at the 8 am pickup, 2 million a day.',
     quality: 'At least 75 of every 100 late parcels caught, on weeks after the training data ends. Where did that number come from?',
-    cost: 'Under $1,200 a month. A late parcel costs Freight $6 in refunds; a reroute costs $1.',
+    cost: 'Under $1,200 a month.',
     risk: 'Is any driver\'s name or phone in a table the model trains on? Who could read it there?',
   },
   budget: 1200,
@@ -1149,10 +1156,10 @@ const launch: LaunchSpec = {
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.data === 'pickupwx') tips.push('The weather feed costs $300 to catch 4 more in 100. The brief asks for 75.');
-    if (p.split === 'timeup') tips.push('Upsampling adds $150 of training rows to catch 1 more in 100. Class weights do nearly as well for nothing.');
-    if (p.prep === 'dataflow') tips.push('The scan log is a table in BigQuery and the work is a GROUP BY. SQL does it for $500 less.');
-    if (p.pii === 'detenc') tips.push('Encryption you never reverse is a hash that costs $70 more.');
+    if (p.data === 'pickupwx') tips.push(weatherTip());
+    if (p.split === 'timeup') tips.push(upTip());
+    if (p.prep === 'dataflow') tips.push(flowTip());
+    if (p.pii === 'detenc') tips.push(encTip());
     return tips.length ? tips.join(' ') : null;
   },
 };
@@ -1211,7 +1218,7 @@ const levels: Level[] = [
 
 const changes: ChangeOrder[] = [
   { id: 'penalty', by: 'quality', text: 'Freight\'s biggest customer now charges a penalty for every late parcel nobody warned it about. Mirae\'s bar rises to 80 caught in 100.',
-    dropTips: ['The weather feed costs $300 to catch 4 more in 100. The brief asks for 75.'],
+    dropTips: [weatherTip()],
     brief: [['Mirae wants 75 of every 100 late parcels caught', 'Mirae wants 80 of every 100 late parcels caught']],
     checks: { quality: 'At least 80 of every 100 late parcels caught, on weeks after the training data ends. On which weeks?' },
     judge(p, v) {
@@ -1220,7 +1227,7 @@ const changes: ChangeOrder[] = [
       return { ...v, marks: { ...v.marks, quality: { ok: true, why: `Caught ${caughtOf(p)} of 100 on October. The weather feed sees the storm days coming.` } } };
     } },
   { id: 'recontact', by: 'risk', text: 'Freight now offers route training to drivers whose parcels run late. Someone must find the real driver behind a flagged token.',
-    dropTips: ['Encryption you never reverse is a hash that costs $70 more.'],
+    dropTips: [encTip()],
     brief: [['the driver id that joins shift records.', 'the driver id that joins shift records. Freight must reach the real driver behind a flagged route.']],
     checks: { risk: 'Is any driver\'s name or phone in a table the model trains on? Can Freight, and only Freight, find the driver behind a flag?' },
     judge(p, v) {
@@ -1278,7 +1285,7 @@ export const data: Unit = {
   levels,
   launch,
   changes,
-  launchLine: 'A late parcel costs Freight $6 in refunds. A reroute costs $1. The whole model may cost $1,200 a month. Build it.',
+  launchLine: 'Dispatch wants a warning on every parcel by the 8 am pickup. The whole model may cost $1,200 a month. Build it.',
   launchBy: 'cost',
   cloud,
 };

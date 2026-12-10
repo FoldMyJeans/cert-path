@@ -1,4 +1,4 @@
-import { works } from '../engine/launch';
+import { usd, works } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { e, grid, curve, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -1147,8 +1147,16 @@ const serveHardware: Idea = {
 // Game prices: monthly, scaled for Tycho Bank. Real prices depend on volume and region.
 const MODE_NAME: Record<string, string> = { public: 'Public endpoint', batch: 'Nightly batch', psc: 'Private endpoint', cloudrun: 'Cloud Run server' };
 
+// Frauds a month: 1.2 million swipes a day, 1 in 1,000 fraud. Each one missed costs Tycho Bank $400, so a design's expected loss is its misses.
+const FRAUDS = 36000, FRAUD_COST = 400;
+const fraudLoss = (caught: number) => Math.round(((100 - caught) / 100) * FRAUDS * FRAUD_COST);
+const price = (k: string, id: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id)!.cost;
+// Money hints: every figure comes from the option prices and the loss above, so a hint cannot drift from the bill.
+const shadowTip = () => `A shadow runs a second model on every swipe for 2 weeks. A 5% canary meets Yara's rule for ${usd(price('roll', 'shadow') - price('roll', 'canary'))} less.`;
+const treesTip = () => `Boosted trees save ${usd(price('model', 'dnnq') - price('model', 'trees'))} a month and catch 2 fewer frauds in 100 than the 8 bit network: ${(FRAUDS / 50).toLocaleString('en-US')} more frauds a month at $400 each, ${usd(fraudLoss(84) - fraudLoss(86))}.`;
+
 const launch: LaunchSpec = {
-  brief: 'Tycho Bank\'s checkout sends each card swipe to the fraud model and waits at most 100 ms for an answer. Swipes run 40 a second at night and 900 a second at payday noon. About 1 swipe in 1,000 is fraud. The model needs each card\'s last 10 minutes and 30 days of spending, which sit in BigQuery feature tables. Card systems run on Tycho\'s own network, and card numbers may not cross the public internet. A new version may reach no more than 5% of customers before it is trusted.',
+  brief: 'Tycho Bank\'s checkout sends each card swipe to the fraud model and waits at most 100 ms for an answer. Swipes run 40 a second at night and 900 a second at payday noon, about 1.2 million a day. About 1 swipe in 1,000 is fraud: 36,000 frauds a month, and each one the model misses costs Tycho Bank $400. The model needs each card\'s last 10 minutes and 30 days of spending, which sit in BigQuery feature tables. Card systems run on Tycho\'s own network, and card numbers may not cross the public internet. A new version may reach no more than 5% of customers before it is trusted.',
   checks: {
     job: 'Asked: score each swipe at checkout, before the payment goes through.',
     quality: 'At least 80 of every 100 frauds caught on the test set, at 1 false positive in 200. Where did that number come from?',
@@ -1221,8 +1229,9 @@ const launch: LaunchSpec = {
       : p.roll === 'swap' || p.roll === 'ab'
         ? { ok: false, why: rollRisk[p.roll] }
         : { ok: true, why: `${batch ? 'Scores stay inside Tycho.' : 'Card numbers stay on an internal address.'} ${rollRisk[p.roll!]}` };
-    return { bill, marks: { job, quality, speed, risk }, lane };
+    return { bill, marks: { job, quality, speed, risk }, lane, loss: fraudLoss(caught) };
   },
+  lossWhat: 'missed frauds, at $400 each',
   kicker: 'Model 4 of 6 · Tycho Bank',
   twist: 'payday noon is 22 times the night',
   diagramLabel: "Tycho Bank's fraud check at checkout. Dashed parts are not built yet.",
@@ -1282,8 +1291,8 @@ const launch: LaunchSpec = {
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.roll === 'shadow') tips.push('A shadow runs a second model on every swipe for 2 weeks. A 5% canary meets Yara\'s rule for $550 less.');
-    if (p.model === 'dnnq') tips.push('The 8 bit network costs $150 more to catch 2 more frauds in 100. The brief asks for 80.');
+    if (p.roll === 'shadow') tips.push(shadowTip());
+    if (p.model === 'trees') tips.push(treesTip());
     return tips.length ? tips.join(' ') : null;
   },
 };
@@ -1363,17 +1372,24 @@ const levels: Level[] = [
 // ---------- Change orders: one fact changes after the launch passes ----------
 
 const changes: ChangeOrder[] = [
-  { id: 'rings', by: 'quality', text: 'Fraud rings now test stolen cards with small swipes first. Mirae\'s bar rises to 85 caught in 100.',
-    dropTips: ['The 8 bit network costs $150 more to catch 2 more frauds in 100. The brief asks for 80.'],
-    brief: [['About 1 swipe in 1,000 is fraud.', 'About 1 swipe in 1,000 is fraud, and fraud rings now test stolen cards with small swipes first.']],
-    checks: { quality: 'At least 85 of every 100 frauds caught on the test set, rings included, at 1 false positive in 200. On which rows?' },
+  { id: 'rings', by: 'quality', text: 'Fraud rings now test stolen cards with tiny swipes first, and the 8 bit network rounds tiny amounts together. Mirae\'s bar rises to 85 caught in 100, and Oskar raises the budget to $3,000: a ring costs more than GPUs.',
+    budget: 3000,
+    dropTips: [treesTip()],
+    brief: [['About 1 swipe in 1,000 is fraud:', 'About 1 swipe in 1,000 is fraud, and rings now test stolen cards with tiny swipes first:']],
+    checks: {
+      quality: 'At least 85 of every 100 frauds caught on the test set, rings included, at 1 false positive in 200. On which rows?',
+      cost: 'Under $3,000 a month. A fraud costs Tycho Bank $400 on average.',
+    },
     judge(p, v) {
       if (!v.marks.quality?.ok) return v;
-      if (p.model === 'trees') return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'Caught 82 of 100 with rings in the test set. The trees miss the small test swipes.' } } };
-      return { ...v, marks: { ...v.marks, quality: { ok: true, why: `Caught ${p.model === 'dnnq' ? 86 : 87} of 100, rings included. The network sees the pattern of small swipes.` } } };
+      const caught = p.model === 'trees' ? 82 : p.model === 'dnnq' ? 83 : 87;
+      const loss = fraudLoss(caught);
+      if (p.model === 'trees') return { ...v, loss, marks: { ...v.marks, quality: { ok: false, why: 'Caught 82 of 100 with rings in the test set. The trees miss the tiny test swipes.' } } };
+      if (p.model === 'dnnq') return { ...v, loss, marks: { ...v.marks, quality: { ok: false, why: 'Caught 83 of 100 with rings in the test set. At 8 bits, a $0.50 test swipe and a $0.60 one look the same.' } } };
+      return { ...v, loss, marks: { ...v.marks, quality: { ok: true, why: 'Caught 87 of 100, rings included. The full network on GPUs sees the pattern of tiny swipes.' } } };
     } },
   { id: 'regulator', by: 'risk', text: 'The banking regulator now asks that a new fraud version decide no customer\'s swipe until 2 weeks of its live answers are reviewed.',
-    dropTips: ['A shadow runs a second model on every swipe for 2 weeks. A 5% canary meets Yara\'s rule for $550 less.'],
+    dropTips: [shadowTip()],
     brief: [['A new version may reach no more than 5% of customers before it is trusted.', 'A new version may decide no customer\'s swipe until 2 weeks of its live answers are reviewed.']],
     checks: { risk: 'Does a card number ever cross the internet? Who meets a new version before 2 weeks of its answers are reviewed?' },
     judge(p, v) {

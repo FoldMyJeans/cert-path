@@ -240,7 +240,7 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
               </div>
               {unit.changes.map(c => {
                 const cr = rec(s, launchKey(unit.id, c));
-                const status = cr.par ? 'Par' : cr.last ? `${cr.bestPassed} of ${cr.total}` : 'Not tried';
+                const status = cr.par ? 'Par' : cr.last ? `${cr.bestPassed} of ${cr.total} checks` : 'Not tried';
                 return (
                   <button key={c.id} type="button" className="check changeorder" onClick={() => onOpen(`change-${unit.id}-${c.id}`)}
                     aria-label={`Change order from ${cast[c.by].name}: ${c.text} Status: ${status}.`}>

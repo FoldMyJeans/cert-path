@@ -10,6 +10,9 @@ export const ownersOf = (spec: LaunchSpec): Owner[] => CHECK_ORDER.filter(o => o
 
 const ok = (v: Verdict, o: Owner) => v.marks[o]?.ok ?? true;
 
+/** What a design really costs a month: the bill plus the expected loss the brief prices. Par is the lowest of these. */
+export const total = (v: Verdict) => v.bill + (v.loss ?? 0);
+
 /** Does the job and passes every check that is not money or risk: quality and speed. */
 export function works(v: Verdict): boolean {
   return ok(v, 'job') && ok(v, 'quality') && ok(v, 'speed');
@@ -30,8 +33,12 @@ export interface Space {
   all: Design[];
   /** Every design that passes every check. Several, by design: the brief is a choice, not a lookup. */
   best: Design[];
-  /** The lowest bill among the designs that pass every check. */
+  /** The bill of par: the passing design with the lowest bill plus expected loss, the lower bill on a tie. */
   par: number;
+  /** The par design itself, when any design passes. */
+  parDesign: Design | null;
+  /** The passing design with the lowest bill. Par unless a loss the brief prices outweighs the saving. */
+  cheapest: Design | null;
 }
 
 /** The launch with one change order applied: same columns and prices, new facts, re-judged. */
@@ -44,6 +51,7 @@ export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
       return h || null;
     }),
     brief: (c.brief ?? []).reduce((b, [from, to]) => b.replace(from, to), spec.brief),
+    lossWhat: c.lossWhat ?? spec.lossWhat,
     checks: { ...spec.checks, ...c.checks } as LaunchSpec['checks'],
     twist: c.text,
     judge: p => c.judge(p, spec.judge(p)),
@@ -105,8 +113,46 @@ export function enumerate(spec: LaunchSpec): Design[] {
 export function space(spec: LaunchSpec): Space {
   const all = enumerate(spec);
   const best = all.filter(d => d.all);
-  const par = best.length ? Math.min(...best.map(d => d.v.bill)) : Infinity;
-  return { all, best, par };
+  const pick = (key: (d: Design) => number[]) => best.reduce<Design | null>((m, d) => {
+    if (!m) return d;
+    const a = key(d), b = key(m);
+    return a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]) ? d : m;
+  }, null);
+  const parDesign = pick(d => [total(d.v), d.v.bill]);
+  const cheapest = pick(d => [d.v.bill, total(d.v)]);
+  return { all, best, par: parDesign ? parDesign.v.bill : Infinity, parDesign, cheapest };
+}
+
+/** Is this the par design? */
+export const isPar = (sp: Space, d: Design) => !!sp.parDesign && sameDesign(d.p, sp.parDesign.p);
+
+const fewer = (n: number) => (n < 0 ? 'more' : 'less');
+
+/**
+ * Where a passing design stands against par, in one sentence, from the same numbers that pick par:
+ * "Par passes every check for $190, $60 less." Null when the design is par.
+ */
+export function againstPar(spec: LaunchSpec, sp: Space, d: Design): string | null {
+  const par = sp.parDesign;
+  if (!par || isPar(sp, d)) return null;
+  const save = d.v.bill - par.v.bill;
+  const loss = (d.v.loss ?? 0) - (par.v.loss ?? 0);
+  const bill = `Par passes every check for ${usd(par.v.bill)}${save ? `, ${usd(Math.abs(save))} ${fewer(save)}` : ''}`;
+  return loss > 0 && spec.lossWhat ? `${bill}, and loses ${usd(loss)} a month less to ${spec.lossWhat}.` : `${bill}.`;
+}
+
+/**
+ * Why par is par when it is not the passing design with the lowest bill, in one plain line:
+ * the parts it keeps, what they add to the bill, and the loss they save. Null when par is also the cheapest bill.
+ */
+export function parWhy(spec: LaunchSpec, sp: Space): string | null {
+  const par = sp.parDesign, low = sp.cheapest;
+  if (!par || !low || isPar(sp, low)) return null;
+  const parts = spec.columns.filter(c => (par.p[c.key] ?? null) !== (low.p[c.key] ?? null) && par.p[c.key])
+    .map(c => c.options.find(o => o.id === par.p[c.key])!.short);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  const loss = (low.v.loss ?? 0) - (par.v.loss ?? 0);
+  return `Par keeps ${list}: ${usd(par.v.bill - low.v.bill)} more ${per(spec)} than the lowest passing bill, and ${usd(loss)} a month less lost to ${spec.lossWhat ?? 'what the brief prices'}.`;
 }
 
 export interface CheckResult { owner: Owner; ok: boolean; why: string; scored: boolean }
@@ -117,7 +163,7 @@ export interface Score {
   checks: CheckResult[];
   passed: number;
   total: number;
-  /** Passes every check at the lowest bill that can. */
+  /** Passes every check at the lowest bill plus expected loss: the par design. */
   par: boolean;
   /** Share of all designs that cost more than this one, 0 to 100. */
   cheaperThan: number;
@@ -137,8 +183,8 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
   let cheapWhy: string;
   if (!d.works) cheapWhy = `${usd(v.bill)} ${per(spec)}. Not scored until it does the job, right enough and fast enough.`;
   else if (!d.within) cheapWhy = `${usd(v.bill)} ${per(spec)}, over the ${usd(spec.budget)} budget.`;
-  else if (v.bill <= sp.par) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Nothing that passes every check costs less.`;
-  else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. A design that passes every check costs ${usd(v.bill - sp.par)} less.`;
+  else if (isPar(sp, d)) cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}. Par: nothing that passes every check costs less${sp.cheapest && !isPar(sp, sp.cheapest) ? `, counting ${spec.lossWhat}` : ''}.`;
+  else cheapWhy = `${usd(v.bill)} ${per(spec)}, under ${usd(spec.budget)}.${sp.parDesign ? ` ${againstPar(spec, sp, d)}` : ''}`;
   const checks: CheckResult[] = ownersOf(spec).map(o => o === 'cost'
     ? { owner: o, ok: d.within, why: cheapWhy, scored: d.works }
     : { owner: o, ok: ok(v, o), why: v.marks[o]?.why ?? '', scored: true });
@@ -149,7 +195,7 @@ export function score(spec: LaunchSpec, sp: Space, raw: Picks): Score {
     checks,
     passed,
     total: checks.length,
-    par: d.all && v.bill === sp.par,
+    par: d.all && isPar(sp, d),
     cheaperThan: Math.round((more / sp.all.length) * 100),
     hint: d.works ? spec.cheapHint?.(p, sp.par) ?? null : null,
     costScored: d.works,

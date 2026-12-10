@@ -357,6 +357,8 @@ export interface Verdict {
   marks: Partial<Record<Owner, Mark>>;
   /** Which chart row the design sits in. */
   lane?: string;
+  /** Expected loss a month, in dollars, from failure costs the brief itself states. Par ranks passing designs by bill plus loss. */
+  loss?: number;
 }
 
 export interface LaunchSpec {
@@ -367,7 +369,7 @@ export interface LaunchSpec {
   teach?: Teach[];
   /** What each owner checks, in their own voice. Cost is always present. */
   checks: Partial<Record<Owner, string>> & { cost: string };
-  /** The monthly budget. Several designs fit under it; the cheapest that passes everything is par. */
+  /** The monthly budget. Several designs fit under it; par is the one that passes everything at the lowest bill plus expected loss. */
   budget: number;
   /** Bills hold one-off costs (a training run), so they read as the first month, not every month. */
   oneOff?: boolean;
@@ -375,6 +377,8 @@ export interface LaunchSpec {
   /** Columns that are not used for these picks. */
   unused(p: Picks): string[];
   judge(p: Picks): Verdict;
+  /** What the loss counts, in a few words, when the judge sets one: "missed frauds, at $400 each". */
+  lossWhat?: string;
   /** Why a passing design is above par, for a known costly choice. Optional. */
   cheapHint?(p: Picks, par: number): string | null;
   /** The share card and post for this launch. Two short lines each. */
@@ -404,6 +408,8 @@ export interface ChangeOrder {
   budget?: number;
   brief?: [string, string][];
   dropTips?: string[];
+  /** A new description of what the loss counts, when the change order changes it. */
+  lossWhat?: string;
   judge(p: Picks, base: Verdict): Verdict;
 }
 
