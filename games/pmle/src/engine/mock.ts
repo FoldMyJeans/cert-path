@@ -2,7 +2,7 @@
 // exam guide's proportions, no answers until the end, a clock that shows pace and never stops anyone.
 // It reads the save but never moves the recall schedule: it is a check, not a review.
 import type { Course, IncidentVariant, Level } from './types';
-import { isRight } from './types';
+import { isRight, rightIds } from './types';
 import type { GameState } from './game';
 import { SECTIONS } from './record';
 import { seeded } from './launch';
@@ -27,7 +27,12 @@ export interface MockResult {
   bySection: Record<string, [number, number]>;
   /** The cases asked, so the next check draws others first. */
   ids?: string[];
+  /** Set on a section check: the one unit it drew from. Missing on a full check, and on saves from before. */
+  unit?: string;
 }
+
+/** The short check offered at the end of a unit, on that unit's exam section only. */
+export const UNIT_CHECK = 5;
 
 /** How many of n questions each section gets: the exam weights, largest remainder, among the sections given. */
 export function quotas(n: number, unitIds: string[]): Record<string, number> {
@@ -47,12 +52,12 @@ export function quotas(n: number, unitIds: string[]): Record<string, number> {
  * wording the player has not seen first. A section with too few cases passes its spare questions on.
  * Sections are interleaved, as on the exam, in an order fixed by the seed.
  */
-export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_SIZE): MockQuestion[] {
+export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_SIZE, only?: string): MockQuestion[] {
   const learned = new Set(s.memories.map(m => m.ideaId));
   const lastAsked = new Set(s.mocks?.[s.mocks.length - 1]?.ids ?? []);
   const seenOf = (ideaId: string) => s.memories.find(m => m.ideaId === ideaId)?.seen ?? [];
   const pools = course.units
-    .filter(u => SECTIONS[u.id])
+    .filter(u => SECTIONS[u.id] && (!only || u.id === only))
     .map(u => {
       const levels = u.levels.filter(l => learned.has(l.idea.id));
       // Unseen wording first for every idea, then seen, and cases the last check asked go last, so another check is
@@ -121,7 +126,7 @@ export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_S
   return picked;
 }
 
-export function mockResult(paper: MockQuestion[], picks: (string | null)[], minutes: number, now: Date): MockResult {
+export function mockResult(paper: MockQuestion[], picks: (string | null)[], minutes: number, now: Date, unit?: string): MockResult {
   const bySection: Record<string, [number, number]> = {};
   paper.forEach((m, i) => {
     const r = (bySection[m.unitId] ??= [0, 0]);
@@ -129,7 +134,58 @@ export function mockResult(paper: MockQuestion[], picks: (string | null)[], minu
     if (picks[i] && isRight(m.variant, picks[i]!.split('+'))) r[0]++;
   });
   const right = Object.values(bySection).reduce((a, r) => a + r[0], 0);
-  return { at: now.toISOString(), right, total: paper.length, minutes, bySection, ids: paper.map(m => m.variant.id) };
+  const r: MockResult = { at: now.toISOString(), right, total: paper.length, minutes, bySection, ids: paper.map(m => m.variant.id) };
+  if (unit) r.unit = unit;
+  return r;
+}
+
+/** A section check can be offered once every level of its unit is done. It never gates anything. */
+export const unitCheckOpen = (s: GameState, course: Course, unitId: string) => {
+  const u = course.units.find(x => x.id === unitId);
+  return !!u && !!SECTIONS[u.id] && u.levels.every(l => s.levelsDone.includes(l.id));
+};
+
+/** The latest section check on a unit, if any. */
+export const lastUnitCheck = (s: GameState, unitId: string) => [...(s.mocks ?? [])].reverse().find(m => m.unit === unitId);
+
+export interface ReviewItem {
+  section: string;
+  right: boolean;
+  /** The labels the player picked. Empty for a blank. */
+  picked: string[];
+  /** The labels of the right answer, two on a pick 2 case. */
+  answer: string[];
+  /** The trap, in the level feedback's voice: the wrong pick and what it does, or the idea's near miss. */
+  trap: string;
+  /** Why the right answer fixes the case. */
+  why: string;
+}
+
+const sentence = (x: string) => { const t = x.trim(); return /[.!?]$/.test(t) ? t : `${t}.`; };
+
+/**
+ * One question of a finished check, ready to review. A wrong pick shows its own consequence as the trap, since
+ * that is the one the player fell for. A right or blank answer shows the case's first wrong option and why it fails,
+ * and the idea's near miss only if a case ever had no such option.
+ */
+export function reviewItem(m: MockQuestion, pick: string | null): ReviewItem {
+  const ids = pick ? pick.split('+') : [];
+  const label = (id: string) => m.variant.options.find(o => o.id === id)?.label ?? id;
+  const answer = rightIds(m.variant);
+  // The player's own wrong pick first; with none, the case's first wrong option, which is right for some other constraint.
+  const wrong = ids.map(id => m.variant.options.find(o => o.id === id)).find(o => o && !answer.includes(o.id))
+    ?? m.variant.options.find(o => !answer.includes(o.id) && o.consequence.trim());
+  const trap = wrong
+    ? `${sentence(wrong.label)} ${sentence(wrong.consequence)}`
+    : `“${m.level.idea.nearMiss}” ${sentence(m.level.idea.nearMissWhy)}`;
+  return {
+    section: SECTIONS[m.unitId]?.name ?? m.unitId,
+    right: ids.length > 0 && isRight(m.variant, ids),
+    picked: ids.map(label),
+    answer: answer.map(label),
+    trap,
+    why: m.variant.why,
+  };
 }
 
 /** Learned ideas a check can draw on: those in a level of an exam section. */

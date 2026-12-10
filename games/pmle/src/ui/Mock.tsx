@@ -1,9 +1,9 @@
 import { NewTerms } from './Look';
 import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../engine/types';
-import { answerKey, isRight, rightIds } from '../engine/types';
+import { answerKey } from '../engine/types';
 import type { GameState } from '../engine/game';
-import { MOCK_FULL, MOCK_PACE_MIN, mockPaper, mockResult, type MockQuestion, type MockResult } from '../engine/mock';
+import { MOCK_FULL, MOCK_PACE_MIN, mockPaper, mockResult, reviewItem, UNIT_CHECK, type MockQuestion, type MockResult } from '../engine/mock';
 import { SECTIONS } from '../engine/record';
 import { orderFor } from '../engine/launch';
 import { Options, Speech, useKeys } from './Beats';
@@ -29,9 +29,11 @@ const mins = (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
  * The practice check, exam shaped: mixed sections in the guide's proportions, no system diagram, no answers until
  * the end, free to go back and change. The clock shows pace and never stops anyone. It never moves the recall schedule.
  */
-export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
+export function MockScreen({ s, course, unit, onFinish, onLeave, onDirty }: {
   s: GameState;
   course: Course;
+  /** A section check: 5 questions from this unit only. Missing for the full practice check. */
+  unit?: string;
   onFinish: (r: MockResult) => void;
   onLeave: () => void;
   /** Says whether leaving now would lose answers. */
@@ -39,11 +41,12 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
 }) {
   const { announce } = useMotion();
   // A check in progress survives a reload of the tab: its cases, picks and clock sit in session storage.
-  const [kept] = useState(() => restore(course));
+  const [kept] = useState(() => restore(course, unit));
+  const draw = (seed: number) => (unit ? mockPaper(s, course, seed, UNIT_CHECK, unit) : mockPaper(s, course, seed));
   const [nudge, setNudge] = useState(false);
-  const [paper, setPaper] = useState<MockQuestion[]>(() => kept?.paper ?? mockPaper(s, course, Date.now()));
-  // The full length paper: as many as the learned ideas can fill, up to the exam's size.
-  const [full] = useState<MockQuestion[]>(() => mockPaper(s, course, Date.now() + 1, MOCK_FULL));
+  const [paper, setPaper] = useState<MockQuestion[]>(() => kept?.paper ?? draw(Date.now()));
+  // The full length paper: as many as the learned ideas can fill, up to the exam's size. None on a section check.
+  const [full] = useState<MockQuestion[]>(() => (unit ? [] : mockPaper(s, course, Date.now() + 1, MOCK_FULL)));
   const [phase, setPhase] = useState<'intro' | 'asking' | 'done'>(kept ? 'asking' : 'intro');
   const finishRef = useRef<HTMLButtonElement>(null);
   // With blanks left, the first Finish asks first and offers the first blank; a second press finishes.
@@ -59,7 +62,10 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
   const [now, setNow] = useState(() => (kept ? Date.now() : 0));
   const [result, setResult] = useState<MockResult | null>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
-  const last = s.mocks?.[s.mocks.length - 1];
+  const last = [...(s.mocks ?? [])].reverse().find(m => m.unit === unit);
+  const sectionName = unit ? SECTIONS[unit]?.name : undefined;
+  // Every question, in order, with the pick, the answer and the trap: kept as it was answered.
+  const [reviewed, setReviewed] = useState<{ m: MockQuestion; pick: string | null }[]>([]);
   const q = phase === 'asking' ? paper[i] : undefined;
   const setPick = (id: string) => setPicks(ps => ps.map((p, k) => (k === i ? id || null : p)));
   // A pick two case: a letter toggles that option, and at most two stay picked.
@@ -85,7 +91,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
   useEffect(() => () => { try { sessionStorage.removeItem(RUN_KEY); } catch { /* nothing kept */ } }, []);
   useEffect(() => {
     try {
-      if (phase === 'asking') sessionStorage.setItem(RUN_KEY, JSON.stringify({ ids: paper.map(m => m.variant.id), picks, i, t0 }));
+      if (phase === 'asking') sessionStorage.setItem(RUN_KEY, JSON.stringify({ ids: paper.map(m => m.variant.id), picks, i, t0, unit: unit ?? null }));
       else sessionStorage.removeItem(RUN_KEY);
     } catch { /* storage blocked: the check still runs */ }
   }, [phase, paper, picks, i, t0]);
@@ -109,17 +115,18 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
     setPhase('asking');
   };
   const finish = () => {
-    const r = mockResult(paper, picks, Math.max(1, Math.round((Date.now() - t0) / 60000)), new Date());
+    const r = mockResult(paper, picks, Math.max(1, Math.round((Date.now() - t0) / 60000)), new Date(), unit);
     setResult(r);
+    setReviewed(paper.map((m, k) => ({ m, pick: picks[k] ?? null })));
     setPhase('done');
     announce(`${r.right} of ${r.total} right. Practice in a game, not an exam score.`);
     onFinish(r);
   };
 
   const pace = paper.length * MOCK_PACE_MIN;
-  const kicker = <div className="small" style={{ fontWeight: 650 }}>Practice check · {course.title}</div>;
+  const kicker = <div className="small" style={{ fontWeight: 650 }}>{unit ? `Section check · ${sectionName}` : `Practice check · ${course.title}`}</div>;
   const closeBtn = (
-    <button type="button" className="iconbtn" aria-label="Leave the practice check" onClick={onLeave}>
+    <button type="button" className="iconbtn" aria-label={unit ? 'Leave the section check' : 'Leave the practice check'} onClick={onLeave}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   );
@@ -138,12 +145,14 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
       <div className="wrap stack" style={{ gap: 20 }}>
         <div className="row" style={{ gap: 8, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
           {closeBtn}
-          <div>{kicker}<h1 className="h2" ref={h1} tabIndex={-1}>A check shaped like the exam</h1></div>
+          <div>{kicker}<h1 className="h2" ref={h1} tabIndex={-1}>{unit ? `${paper.length} questions on ${sectionName}` : 'A check shaped like the exam'}</h1></div>
         </div>
         <div className="card stack" style={{ maxWidth: 680 }}>
-          <p className="lead">{paper.length} questions from the ideas you have learned. They mix the sections you have reached, weighted as the exam weights them.</p>
+          <p className="lead">{unit
+            ? `${paper.length} exam style questions on this unit's exam section only. It is optional: the next unit is open either way.`
+            : `${paper.length} questions from the ideas you have learned. They mix the sections you have reached, weighted as the exam weights them.`}</p>
           <ul className="stack small" style={{ margin: 0, paddingLeft: 20, gap: 6 }}>
-            <li>No answers until the end, as on the exam. You can go back and change any answer before you finish.</li>
+            <li>No answers until the end, as on the exam. You can go back and change any answer before you finish. Then every question is reviewed, with its trap explained.</li>
             <li>No system diagram. You read each case from its words, and from a table or chart where the case has one.</li>
             <li>The exam allows about {MOCK_PACE_MIN} minutes a question, so this one paces at {pace} minutes. The clock only shows your pace. It never stops you.</li>
             <li>Some cases ask for 2 answers, as some exam questions do. Both must be right to count.</li>
@@ -152,6 +161,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
           {last && <p className="small" style={{ margin: 0 }}>Last time: {last.right} of {last.total} right, in {mins(last.minutes)}.</p>}
           <div className="row">
             <button type="button" className="btn btn-primary" style={{ flex: '1 1 240px' }} onClick={() => start()}>Start the check, {paper.length} questions</button>
+            {unit && <button type="button" className="btn btn-quiet" style={{ flex: '1 1 240px' }} onClick={onLeave}>Skip it for now</button>}
             {full.length > paper.length && <button type="button" className="btn btn-quiet" style={{ flex: '1 1 240px' }} onClick={() => start(full)}>Exam pace: {full.length} questions, {full.length * MOCK_PACE_MIN} minutes</button>}
           </div>
           {full.length > paper.length && full.length < MOCK_FULL && <p className="small" style={{ margin: 0 }}>The full length check grows to {MOCK_FULL} questions, the size of the exam, as you learn more ideas.</p>}
@@ -161,7 +171,8 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
   }
 
   if (phase === 'done' && result) {
-    const misses = paper.map((m, k) => ({ m, pick: picks[k] })).filter(x => !x.pick || !isRight(x.m.variant, x.pick.split('+')));
+    const items = reviewed.map(x => ({ ...x, r: reviewItem(x.m, x.pick) }));
+    const missed = items.filter(x => !x.r.right).length;
     return (
       <div className="wrap stack" style={{ gap: 20 }}>
         <div className="row" style={{ gap: 8, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
@@ -172,7 +183,7 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
           <p className="lead" style={{ margin: 0 }}>{mins(result.minutes)}, against the exam's pace of {pace} minutes. {result.minutes <= pace ? 'Inside the pace.' : 'Over the pace. On the exam, move on from a question you are stuck on and come back to it.'}</p>
           <h2 className="h2" style={{ fontSize: 18 }}>By exam section</h2>
           <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 10 }}>
-            {course.units.filter(u => SECTIONS[u.id]).map(u => {
+            {course.units.filter(u => SECTIONS[u.id] && (!unit || u.id === unit)).map(u => {
               const r = result.bySection[u.id];
               return (
                 <li key={u.id} className="mock-section">
@@ -189,19 +200,20 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
           </ul>
           <p className="small" style={{ margin: 0 }}>Practice in a game, not an exam score. {result.total} questions is a small sample, and they come from what you learned here. The real exam is 50 to 60 questions in 2 hours, in its own words. Play next in a section where you got under half.</p>
         </div>
-        {misses.length > 0 && (
-          <section className="stack" style={{ gap: 12 }} aria-labelledby="mock-misses">
+        {items.length > 0 && (
+          <section className="stack" style={{ gap: 12 }} aria-labelledby="mock-review">
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <h2 className="h2" id="mock-misses" style={{ fontSize: 18 }}>The ones to look at again</h2>
+              <div>
+                <h2 className="h2" id="mock-review" style={{ fontSize: 18 }}>Every question, reviewed</h2>
+                <p className="small" style={{ margin: 0 }}>{missed ? `${missed} to look at again, marked Missed.` : 'All right. The traps are still worth a read: the exam uses them.'}</p>
+              </div>
               <AskCoach context={{ screen: true }} />
             </div>
             <ol className="mock-misses">
-              {misses.map(({ m, pick }) => {
-                const chosen = (pick?.split('+') ?? []).map(id => m.variant.options.find(o => o.id === id)!).filter(Boolean);
-                const right = rightIds(m.variant).map(id => m.variant.options.find(o => o.id === id)!);
+              {items.map(({ m, r }, k) => {
                 return (
-                  <li key={m.variant.id} className="card stack" style={{ gap: 6 }}>
-                    <span className="small">{SECTIONS[m.unitId].name}{m.variant.exam ? "" : ` · ${m.level.title}`}</span>
+                  <li key={m.variant.id} className="card stack" style={{ gap: 6 }} data-right={r.right || undefined}>
+                    <span className="small"><strong style={{ color: r.right ? 'var(--green-text)' : 'var(--red-text)' }}>{r.right ? 'Right' : 'Missed'}</strong> · Question {k + 1} · {r.section}{m.variant.exam ? "" : ` · ${m.level.title}`}</span>
                     <span><Gloss text={m.variant.before.art?.length ? toNotes(m.variant.report) : withoutBelow(m.variant.report)} /> <strong><Gloss text={m.variant.ask} /></strong></span>
                     {/* The fix often turns on a number in the case's tables, so they stay one tap away. */}
                     {m.variant.before.art?.length ? (
@@ -210,8 +222,9 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
                         <Artefacts art={m.variant.before.art} version={`review-${m.variant.id}`} />
                       </details>
                     ) : null}
-                    <span><strong>You picked:</strong> {chosen.length ? chosen.map(o => <span key={o.id}>{o.label}. <Gloss text={o.consequence} /> </span>) : 'nothing.'}</span>
-                    <span><strong>The fix:</strong> {right.map(o => o.label).join(' and ')}. <Gloss text={m.variant.why} /></span>
+                    <span><strong>You picked:</strong> {r.picked.length ? r.picked.join(' and ') : 'nothing'}.</span>
+                    <span><strong>Right answer:</strong> {r.answer.join(' and ')}. <Gloss text={r.why} /></span>
+                    <span><strong>The trap:</strong> <Gloss text={r.trap} /></span>
                   </li>
                 );
               })}
@@ -219,8 +232,8 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
           </section>
         )}
         <div className="row">
-          <button type="button" className="btn btn-primary" onClick={onLeave}>Back to your record</button>
-          <button type="button" className="btn btn-quiet" onClick={() => start(mockPaper(s, course, Date.now()))}>Take another check</button>
+          <button type="button" className="btn btn-primary" onClick={onLeave}>{unit ? 'Back to the path' : 'Back to your record'}</button>
+          <button type="button" className="btn btn-quiet" onClick={() => start(draw(Date.now()))}>Take another check</button>
         </div>
       </div>
     );
@@ -290,10 +303,12 @@ export function MockScreen({ s, course, onFinish, onLeave, onDirty }: {
 const RUN_KEY = 'tycho.pmle.mock-run';
 
 /** The check in progress before a reload, if its cases all still exist. */
-function restore(course: Course): { paper: MockQuestion[]; picks: (string | null)[]; i: number; t0: number } | null {
+function restore(course: Course, unit?: string): { paper: MockQuestion[]; picks: (string | null)[]; i: number; t0: number } | null {
   try {
-    const r = JSON.parse(sessionStorage.getItem(RUN_KEY) ?? 'null') as { ids: string[]; picks: (string | null)[]; i: number; t0: number } | null;
+    const r = JSON.parse(sessionStorage.getItem(RUN_KEY) ?? 'null') as { ids: string[]; picks: (string | null)[]; i: number; t0: number; unit?: string | null } | null;
     if (!r || !Array.isArray(r.ids) || !r.ids.length) return null;
+    // A section check resumes only as that section's check, and a full check only as a full one.
+    if ((r.unit ?? undefined) !== unit) return null;
     const all = new Map(course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents.map(v => [v.id, { unitId: u.id, level: l, variant: v }] as const))));
     const paper = r.ids.map(id => all.get(id));
     if (paper.some(m => !m) || r.picks.length !== paper.length) return null;

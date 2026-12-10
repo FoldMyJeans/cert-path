@@ -22,7 +22,7 @@ import { ExamDialog } from './Exam';
 import { Ending } from './Ending';
 import { MockScreen } from './Mock';
 import { RecordScreen } from './Record';
-import { mockOpen } from '../engine/mock';
+import { mockOpen, unitCheckOpen } from '../engine/mock';
 import * as O from '../engine/oncall';
 import { newWords } from '../engine/terms';
 
@@ -175,7 +175,7 @@ export function App() {
         onLeave={() => leave('path')} />
     );
   } else if (route === 'ending' && G.storyEnded(s, course)) {
-    screen = <Ending s={s} course={course} due={O.onCallQueue(s, course, now).length} onShift={() => go('oncall')} onPath={() => go('path')} />;
+    screen = <Ending s={s} course={course} due={O.onCallQueue(s, course, now).length} onShift={() => go('oncall')} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (changeUnit && change && G.rec(s, changeUnit.id).cleared) {
     const unit = changeUnit;
     const own = G.rec(s, G.launchKey(unit.id, change));
@@ -194,15 +194,18 @@ export function App() {
   } else if (route === 'mock' && s.onboarded && mockOpen(s, course)) {
     // The check reads the save and never moves the recall schedule: finishMock keeps memories as they are.
     screen = <MockScreen s={s} course={course} onDirty={setDirty} onFinish={r => update(x => G.finishMock(x, clock(), r))} onLeave={() => leave('record')} />;
+  } else if (route.startsWith('mock-') && s.onboarded && unitCheckOpen(s, course, route.slice(5))) {
+    // A section check at the end of a unit: optional, and it never moves the recall schedule either.
+    screen = <MockScreen key={route} s={s} course={course} unit={route.slice(5)} onDirty={setDirty} onFinish={r => update(x => G.finishMock(x, clock(), r))} onLeave={() => leave('path')} />
   } else if (route === 'record' && s.onboarded) {
     screen = <RecordScreen s={s} course={course} now={now} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (route === 'path' && s.onboarded) {
     screen = <PathScreen s={s} course={course} now={now} onOpen={go} oncall={O.onCallQueue(s, course, now, Infinity).length} nextDue={O.nextDue(s, now)}
-      plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} />;
+      plan={plan} onPlan={() => setExamOpen(true)} onPassed={() => update(x => G.examPassed(x, clock()))} onPitched={() => update(G.pitchMock)} />;
   } else {
     // A link to a screen that is not open yet lands here: the address follows, so a reload or a share shows this screen.
     fallback = true;
-    screen = <Home s={s} course={course} plan={plan} now={now} oncall={O.onCallQueue(s, course, now).length} onStart={() => go('start')} onPath={() => go('path')} />;
+    screen = <Home s={s} course={course} plan={plan} now={now} oncall={O.onCallQueue(s, course, now).length} onStart={() => go('start')} onPath={() => go('path')} onMock={() => go('mock')} />;
   }
 
   // The story clock moves with the player's progress, never with real time.
@@ -212,7 +215,7 @@ export function App() {
   const weekStarts = [1, 3, 5, 8, 10, 12];
   const curUnit = course.units.findIndex(u => !G.rec(s, u.id).cleared);
   const week = curUnit < 0 ? 13 : weekStarts[curUnit] + (course.units[curUnit].levels.filter(l => s.levelsDone.includes(l.id)).length >= course.units[curUnit].levels.length / 2 ? 1 : 0);
-  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'mock';
+  const inPlay = route === 'start' || !!level || !!launchUnit || !!change || route === 'oncall' || route === 'mock' || route.startsWith('mock-');
   return (
     <MotionProvider pref={s.motion}>
       <header className="top">
