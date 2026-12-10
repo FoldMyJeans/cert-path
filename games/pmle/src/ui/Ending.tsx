@@ -99,7 +99,7 @@ function QuarterGrid({ s, course }: { s: GameState; course: Course }) {
   const rows = course.units.map(u => {
     const r = rec(s, u.id);
     const judge = (p: typeof r.first) => (p ? u.launch.judge(normalize(u.launch, p)) : null);
-    return { u, owners: ownersOf(u.launch), first: judge(r.first), now: judge(r.best ?? r.last) };
+    return { u, r, owners: ownersOf(u.launch), first: judge(r.first), now: judge(r.best ?? r.last) };
   });
   if (!rows.some(r => r.first)) return null;
   // Cost on a design that did not work was never scored, as the launch screen said.
@@ -113,14 +113,16 @@ function QuarterGrid({ s, course }: { s: GameState; course: Course }) {
         <table className="qgrid">
           <thead><tr><th scope="col">Model</th>{COLS.map(o => <th key={o} scope="col">{o === 'job' ? 'The ticket' : cast[o].name}</th>)}</tr></thead>
           <tbody>
-            {rows.map(({ u, owners, first, now }) => (
+            {rows.map(({ u, r, owners, first, now }) => (
               <tr key={u.id}>
                 <th scope="row">{u.title}</th>
                 {COLS.map(o => {
                   if (!owners.includes(o) || !first) return <td key={o} className="qnone">{first ? 'not checked' : 'not launched'}</td>;
                   // Cost counts only once the design works, as on the launch screen.
-                  const ok = o === 'cost' ? works(first) && first.bill <= u.launch.budget : first.marks[o]?.ok;
-                  const okNow = now ? (o === 'cost' ? works(now) && now.bill <= u.launch.budget : now.marks[o]?.ok) : undefined;
+                  // The first launch and a cleared launch read from the record, as judged when played, so a rebalance cannot rewrite them.
+                  const stored = r.firstMarks.find(m => m.owner === o);
+                  const ok = stored ? stored.ok : o === 'cost' ? works(first) && first.bill <= u.launch.budget : first.marks[o]?.ok;
+                  const okNow = r.cleared ? true : now ? (o === 'cost' ? works(now) && now.bill <= u.launch.budget : now.marks[o]?.ok) : undefined;
                   return (
                     <td key={o} data-ok={ok ? 'yes' : okNow ? 'fixed' : 'no'}>
                       <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}><Check ok={!!ok || !!okNow} />{cell(ok, okNow, o === 'cost' && !works(first))}</span>
