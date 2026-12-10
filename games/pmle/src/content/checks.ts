@@ -148,7 +148,7 @@ export const checks: Record<string, Check> = {
     ],
   },
   'serve-4': {
-    ask: 'v4 beat v3 offline. You want v4 making real decisions soon, with few customers exposed if it fails. What do you run?',
+    ask: 'v4 beat v2 offline. You want v4 making real decisions soon, with few customers exposed if it fails. What do you run?',
     options: [
       ok('A canary: 5% of swipes to v4, then 100%'),
       { text: 'A shadow: v4 gets a copy of each swipe, its answers unused', why: 'A shadow is safe, but its answers decide nothing, so v4 never makes a real decision.' },

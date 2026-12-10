@@ -132,3 +132,33 @@ describe('say it at work', () => {
     }
   });
 });
+
+describe('what is built and what is live', () => {
+  it('a unit closing never asks for, or promises, something the unit already built', () => {
+    for (const u of course.units) {
+      if (!u.closing) continue;
+      const built = new Set(u.levels.flatMap(l => l.title.toLowerCase().match(/[a-z]{6,}/g) ?? []));
+      for (const s of u.closing.text.split(/(?<=[.?!])\s+/).filter(x => /\basked for\b|\bI said yes\b|\bpromised\b/.test(x)))
+        expect((s.toLowerCase().match(/[a-z]{6,}/g) ?? []).filter(w => built.has(w)), `${u.id} closing: ${s}`).toEqual([]);
+    }
+  });
+
+  it('a level that says nothing is live does not follow a level that said it went live', () => {
+    for (const u of course.units) u.levels.forEach((l, i) => {
+      if (i === 0) return;
+      const now = `${l.hook} ${l.brief ?? ''}`;
+      if (!/\b(deploy blocked|not deployed|nothing is live)\b/i.test(now)) return;
+      const prev = u.levels[i - 1];
+      expect(`${prev.peak.text} ${prev.after?.text ?? ''}`, `${prev.id} says live, then ${l.id} says it is not`).not.toMatch(/\bis live\b|\bgoes live\b|\bnow gets an answer\b/i);
+    });
+  });
+
+  it('an incident that uploads a model as vN shows v(N-1) already in its table', () => {
+    for (const l of levels) for (const v of l.idea.incidents) for (const o of v.options) {
+      const m = /\bas v(\d+)\b/.exec(o.label);
+      if (!m || Number(m[1]) < 2) continue;
+      const shown = JSON.stringify(v.before);
+      expect(shown, `${l.id} / ${v.id}: "${o.label}" but v${Number(m[1]) - 1} is not in the table`).toContain(`v${Number(m[1]) - 1}`);
+    }
+  });
+});
