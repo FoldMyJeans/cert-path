@@ -79,7 +79,8 @@ function ChartLead({ spec, picks }: { spec: LaunchSpec; picks: Picks }) {
   const yours = !mine ? '' : mine.all
     ? (isPar(sp, mine) ? ' Yours is that one.' : ` Yours passes at ${usd(mine.v.bill)}. ${againstPar(spec, sp, mine)}`)
     : ' Yours misses at least 1 check.';
-  const why = parWhy(spec, sp);
+  // When yours is the lowest passing bill, the line above already says what par adds; say it once.
+  const why = mine && sp.cheapest && sameDesign(mine.p, sp.cheapest.p) && !isPar(sp, mine) ? null : parWhy(spec, sp);
   return (
     <>
       <p style={{ margin: 0, fontWeight: 650, color: 'var(--ink)' }}>
@@ -268,7 +269,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     ? result.passed === result.total
       ? result.par
         ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass every check, and none costs less${parWhy(spec, sp) ? `, counting ${spec.lossWhat}` : ''}.`
-        : `Passes every check at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.`
+        : `Passes every check at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and par, the best buy, costs ${usd(sp.par)}. Find it.`
       : `${result.passed} of ${result.total} checks at ${usd(result.v.bill)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass every check. Change a part and launch again.`
     : null;
 
