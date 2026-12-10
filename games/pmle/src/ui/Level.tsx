@@ -12,6 +12,7 @@ import { Diagram } from './Diagram';
 import { Gloss } from './Gloss';
 import { course } from '../content/course';
 import { levelsOf } from '../engine/course';
+import { clueIsOptional } from '../engine/clue';
 import { facts } from '../content/facts';
 import { pageTitles } from '../content/pagetitles';
 import type { ClueSave, LevelProgress } from '../engine/game';
@@ -43,8 +44,8 @@ export function pageName(u: string): string {
 }
 
 /** What this level holds, in the order it comes, from the steps it really has. */
-function plan(beats: string[]): string {
-  const parts = [beats.includes('incident') && 'an incident from an earlier idea', 'one new idea to try', beats.includes('clue') && 'a clue to find'].filter(Boolean) as string[];
+function plan(beats: string[], clueOptional = false): string {
+  const parts = [beats.includes('incident') && 'an incident from an earlier idea', 'one new idea to try', beats.includes('clue') && (clueOptional ? 'a clue to find (you can skip it)' : 'a clue to find')].filter(Boolean) as string[];
   const s = parts.join(', then ');
   return s[0].toUpperCase() + s.slice(1) + '.';
 }
@@ -83,6 +84,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   // The trap check's result: an exam check or true or false on the idea and its near miss.
   const [match, setMatch] = useState<'yes' | 'no' | null>(resume?.match ?? null);
   const first = unit === course.units[0];
+  const clueOptional = clueIsOptional(unit.levels.indexOf(level));
   const reflect = level.reflect?.trim() || 'Why did this work? Say it in one line.';
   const idea = useRef<HTMLDivElement>(null);
   useEffect(() => { if (match) idea.current?.focus(); }, [match]);
@@ -149,7 +151,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             <div className="panel panel-plain">
               <b>This level</b>
               {level.brief && <Gloss text={level.brief} />}
-              <span className="small" style={{ display: 'block', marginTop: level.brief ? 8 : 0 }}>{plan(beats)}</span>
+              <span className="small" style={{ display: 'block', marginTop: level.brief ? 8 : 0 }}>{plan(beats, clueOptional)}</span>
             </div>
             <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Start</button>
             {testOutCases(level).length > 0 && <button type="button" className="btn btn-quiet btn-wide" onClick={() => setBeat('testout')}>I know this: test out</button>}
@@ -186,6 +188,9 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
 
       {beat === 'clue' && (
         <ClueBeat clue={level.idea.clue} practice={level.idea.practice} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
+      )}
+      {beat === 'clue' && clueOptional && (
+        <button type="button" className="btn btn-quiet btn-wide" onClick={() => { setClue([0, 0]); next(); }}>Skip the clue</button>
       )}
 
       {beat === 'done' && (
