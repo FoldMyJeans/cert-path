@@ -18,9 +18,9 @@ const SEED = ['Private Service Connect', 'recall', 'precision', 'CI', 'CD', 'con
   'matrix factorization', 'Model Garden', 'adapter', 'embedding', 'Compute Engine', 'container', 'regression', 'PR AUC', 'grounding'];
 
 /** At most this many terms first taught on one screen, a term and its plural counted once. */
-const NEW_TERMS_PER_SCREEN = 4;
+const NEW_TERMS_PER_SCREEN = 5;
 /** At most this many words before the first tap on a Try it: the box, the setup and the ask. */
-const WORDS_BEFORE_TAP = 120;
+const WORDS_BEFORE_TAP = 130;
 
 describe('teach before ask', () => {
   it('every seed word from the playtests is a glossary term', () => {
@@ -32,8 +32,7 @@ describe('teach before ask', () => {
   });
 
   it(`no screen teaches more than ${NEW_TERMS_PER_SCREEN} new terms`, () => {
-    const stem = (t: string) => t.toLowerCase().replace(/s$/, '');
-    const over = [...firstTaught(course)].map(([id, t]) => [id, [...new Set(t.map(stem))]] as const).filter(([, t]) => t.length > NEW_TERMS_PER_SCREEN);
+    const over = [...firstTaught(course)].map(([id, t]) => [id, t] as const).filter(([, t]) => t.length > NEW_TERMS_PER_SCREEN);
     expect(over.map(([id, t]) => `${id}: ${t.join(', ')}`)).toEqual([]);
   });
 

@@ -1,4 +1,4 @@
-import type { Course, IncidentVariant, LaunchSpec, Level, Look, Teach, Unit } from './types';
+import type { Artefact, Course, IncidentVariant, LaunchSpec, Level, Look, Sim, Teach, Unit } from './types';
 import { namedAt } from '../content/glossary';
 import { TOUR_TERMS, termsIn } from './terms';
 
@@ -23,6 +23,18 @@ const clueText = (c: Level['idea']['clue']) => {
   const s = c.scenario.replace(/\[\[(\w+)\]\]/g, (_, id) => c.phrases.find(p => p.id === id)?.text ?? '');
   return [c.question ?? '', s, ...c.phrases.map(p => p.why), c.verdict].join(' ');
 };
+const artText = (a: Artefact): string => {
+  switch (a.kind) {
+    case 'table': return [a.title, ...a.cols, ...a.rows.flat().map(String), a.note ?? '', a.plain ?? ''].join(' ');
+    case 'curve': return [a.title, a.x, a.y, ...a.series.map(x => x.name), a.mark?.label ?? '', a.target?.label ?? '', a.says].join(' ');
+    case 'tiles': return a.tiles.map(t => `${t.label} ${t.value} ${t.target ?? ''}`).join(' ');
+    case 'hist': return [a.title, ...a.bins, a.a.name, a.b?.name ?? '', a.says].join(' ');
+    case 'grid': return [a.title, a.pos, a.neg].join(' ');
+    case 'text': return [a.title, ...a.lines.map(l => `${l.k ?? ''} ${l.v}`), a.plain ?? ''].join(' ');
+  }
+};
+/** What a diagram shows: its parts, their captions, the log line and the artefacts beside it. */
+export const simText = (s: Sim) => [...s.nodes.map(n => `${n.label} ${n.meter ?? ''}`), ...s.edges.map(e => e.label ?? ''), s.log ?? '', ...(s.art ?? []).map(artText)].join(' ');
 const lookText = (k: Teach) => `${k.name}. Like ${k.like}`;
 export const boxText = (box: Teach[]) => box.map(lookText).join(' ');
 
@@ -31,7 +43,7 @@ export function incidentScreen(v: IncidentVariant): Screen {
     id: `incident ${v.id}`,
     teach: boxText(v.teach ?? []),
     box: v.teach ?? [],
-    use: [v.report, v.plain ?? '', v.ask, v.nudge ?? '', ...v.options.map(o => `${o.label}. ${o.consequence}`), v.why].join(' '),
+    use: [v.report, v.plain ?? '', simText(v.before), v.ask, v.nudge ?? '', ...v.options.map(o => `${o.label}. ${o.consequence}`), v.why].join(' '),
   };
 }
 
@@ -55,7 +67,7 @@ export function levelScreens(l: Level, fresh: Look[]): Screen[] {
   const box = boxText(fresh);
   return [
     { id: `${l.id} try it`, teach: [l.brief ?? '', l.symptom, l.hook, l.hookPlain ?? '', a.setup, box].join(' '), box: fresh,
-      use: [a.ask, a.nudge ?? '', playText, ...a.options.map(o => o.label)].join(' '),
+      use: [simText(a.before), a.ask, a.nudge ?? '', playText, ...a.options.map(o => o.label)].join(' '),
       beforeTap: [box, a.setup, a.ask].join(' ') },
     { id: `${l.id} reveal`, teach: (a.look ?? []).map(k => `${k.gives.text} ${k.gets.text}`).join(' '), box: [],
       use: [...a.options.map(o => `${o.consequence} ${o.motion?.note ?? ''}`), a.why].join(' ') },
@@ -71,6 +83,8 @@ export function playOrder(course: Course): Screen[] {
   const met = new Set<string>();
   const out: Screen[] = [];
   for (const u of course.units) {
+    // The unit's diagram on the path names every part from the start, dashed until its level is done.
+    out.push({ id: `${u.id} path diagram`, teach: '', box: [], use: u.cloud([], false).map(c => `${c.title} ${simText(c.sim)}`).join(' ') });
     for (const l of u.levels) {
       const fresh = (l.idea.attempt.look ?? []).filter(k => !met.has(k.name.toLowerCase()));
       for (const k of l.idea.attempt.look ?? []) met.add(k.name.toLowerCase());
@@ -83,15 +97,17 @@ export function playOrder(course: Course): Screen[] {
   return out;
 }
 
-const tourTaught = () => new Set([...TOUR_TERMS, ...Object.keys(namedAt).filter(k => namedAt[k] === 'tour')].map(t => t.toLowerCase()));
+/** A term and its plural are one term: "token" taught covers "tokens". */
+export const stem = (t: string) => t.toLowerCase().replace(/s$/, '');
+const tourTaught = () => new Set([...TOUR_TERMS, ...Object.keys(namedAt).filter(k => namedAt[k] === 'tour')].map(stem));
 
 /** Terms each screen is the first to teach, in play order. */
 export function firstTaught(course: Course): Map<string, string[]> {
   const taught = tourTaught();
   const out = new Map<string, string[]>();
   for (const s of playOrder(course)) {
-    const fresh = termsIn(s.teach).filter(t => !taught.has(t.toLowerCase()));
-    fresh.forEach(t => taught.add(t.toLowerCase()));
+    const fresh = termsIn(s.teach).filter(t => !taught.has(stem(t)));
+    fresh.forEach(t => taught.add(stem(t)));
     out.set(s.id, fresh);
   }
   return out;
@@ -102,8 +118,8 @@ export function leaks(course: Course): string[] {
   const taught = tourTaught();
   const out: string[] = [];
   for (const s of playOrder(course)) {
-    termsIn(s.teach).forEach(t => taught.add(t.toLowerCase()));
-    for (const t of termsIn(s.use)) if (!taught.has(t.toLowerCase())) { out.push(`${s.id}: ${t}`); taught.add(t.toLowerCase()); }
+    termsIn(s.teach).forEach(t => taught.add(stem(t)));
+    for (const t of termsIn(s.use)) if (!taught.has(stem(t))) { out.push(`${s.id}: ${t}`); taught.add(stem(t)); }
   }
   return out;
 }

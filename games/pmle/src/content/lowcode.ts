@@ -41,21 +41,21 @@ const modelType: Idea = {
   facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A61'],
   part: 'A returns model in BigQuery ML: classification, trained on 2 years of orders',
   attempt: {
-    setup: 'Tycho Market keeps 2 years of past orders in BigQuery, shown in the table. The model fills in the blank for each new order, so the warehouse can check risky orders before packing. BigQuery ML trains a model inside BigQuery with one SQL statement, CREATE MODEL, which names the kind of model: logistic regression learns a yes or no, ARIMA_PLUS forecasts a total over time, and k-means sorts rows into groups of look alikes.',
+    setup: 'Tycho Market keeps 2 years of past orders in BigQuery, shown in the table. The model fills in the blank for each new order, so the warehouse can check risky orders first. A model answers with a yes or no, a number (regression), a number over time, or groups of look alike rows.',
     ask: 'Look at the last column of the table. Which kind of model fills it in?',
     nudge: 'Look at which column is blank for the new order, and what kind of answer the warehouse needs for it.',
     before: only([table('Market orders, 2 years', ORDER_COLS, [['88190', '$64', 'M', 'shoes', 0, 'no'], ['88191', '$129', 'S', 'dresses', 3, 'yes'], ['88192', '$18', 'L', 'socks', 1, 'no'], ['88213', '$89', 'M', 'jackets', 2, '?']], { label: 5, plain: 'Each row is one order: its number, price, size and category, how many orders the shopper has returned before, and whether this order was returned. The last column holds the answer for past orders and a question mark for order 88213, which is new.' })], 'Order 88213 is new. Its returned? column is blank: that is what the model fills in.'),
     options: [
-      { id: 'classify', label: 'Classify: for each order, predict yes, the customer returns it, or no (logistic regression)',
+      { id: 'classify', label: 'Classify: for each order, predict yes, the customer returns it, or no',
         consequence: 'It learns yes or no from 2 years of orders. Each new order gets a % chance of being returned: order 88213 has a 41% chance. The warehouse can check the risky orders before it packs them.',
         sim: sim([n('bq', 'Orders table', '2 years'), n('m', 'Returns model', 'classification', 'good'), n('out', 'Order 88213', '41% chance of return', 'good')],
           [e('bq', 'm', 2, 'good'), e('m', 'out', 2, 'good')], undefined,
           [text('CREATE MODEL', [{ v: 'CREATE MODEL market.returns OPTIONS(model_type=\'logistic_reg\', input_label_cols=[\'returned\'])', tone: 'good' }, { k: 'answers', v: 'yes or no, per order, with a % chance', tone: 'good' }])]) },
-      { id: 'forecast', label: 'Forecast how many orders are returned each day (ARIMA_PLUS)',
+      { id: 'forecast', label: 'Forecast how many orders are returned each day',
         consequence: 'A forecast is the right tool for a total over time. It predicts 1,640 returns next week, within 5%. But it names no order: the warehouse knows how busy it will be, not which order to check.',
         sim: only([curve('returns per day', 'day', 'returns', [{ name: 'actual', pts: [221, 240, 236, 228, 251] }, { name: 'forecast', pts: [225, 236, 239, 231, 247], dashed: true }], 'The forecast follows the daily total closely and names no order.'),
           bill('Orders marked', '0', 'bad')]) },
-      { id: 'cluster', label: 'Group shoppers who look alike, then find the groups that return most (k-means)',
+      { id: 'cluster', label: 'Group shoppers who look alike, then find the groups that return most',
         consequence: 'Grouping is the right tool when a table has no answer column. It finds 3 groups of shoppers. Group 3 returns 8 in 100 orders, the other 2 groups 3 and 4. Order 88213 is in group 2, so nobody can say whether it will be returned.',
         sim: only([table('k-means groups', ['group', 'shoppers', 'return rate'], [[1, '41,000', '3%'], [2, '18,000', '4%'], [3, '9,000', '8%']], { rowTones: [null, 'warn', null] }), bill('Orders marked', '0', 'bad')]) },
     ],
@@ -189,8 +189,8 @@ const modelType: Idea = {
 
 const threshold: Idea = {
   id: 'threshold',
-  idea: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then pick the threshold, the chance above which you act, by weighing what a missed return costs against what a wasted message (a false positive) costs.',
-  nearMiss: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then leave the threshold, the chance above which you act, at 50%, which already weighs what a missed return costs against what a wasted message (a false positive) costs.',
+  idea: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then pick the threshold, the chance above which you act, by weighing what a missed return costs against what a wasted message costs.',
+  nearMiss: 'When the thing you look for is rare (4 returns in 100 orders), accuracy hides it: a model that flags nothing is still 96% right. Count recall (how many real returns were flagged) and precision (how many flags were real returns). Then leave the threshold, the chance above which you act, at 50%, which already weighs what a missed return costs against what a wasted message costs.',
   nearMissWhy: '50% is only a default and knows nothing about costs. A missed return costs $11 and a message costs $1, so the best threshold here is far lower.',
   runnerUp: 'Retrain with class weights and keep the threshold at 50%',
   facts: ['A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A33', 'A34', 'A35', 'A58'],
@@ -200,12 +200,12 @@ const threshold: Idea = {
     story: { title: 'Test set orders at a 50% threshold, a few rows', label: 'returned?',
       columns: ['order', 'chance of return', 'flagged?', 'returned?'],
       rows: [['90031', '82%', 'yes', 'yes'], ['90044', '64%', 'yes', 'no'], ['90058', '57%', 'yes', 'yes'], ['90086', '28%', 'no', 'yes'], ['90093', '9%', 'no', 'no']] },
-    setup: 'The research scientist (Mirae) tested the model on 10,000 past orders kept out of training, the test set; customers returned 400 of them. The model gives each order a % chance of being returned and flags it above a threshold, now 50%. There its recall, how many returns it catches, is 34 in 100 (136 of 400), and its precision, how many flags are real, is 61 in 100 (136 of 223). Accuracy says 96%, but a model that never flags anything scores 96% too. Before packing a flagged order, Market can send a fit check, a note asking the customer to confirm size and color. It costs $1 and stops 33% of the returns it reaches; a missed return costs $11. So a message that reaches a real return saves about $3.63, and more than 27 in 100 messages must reach one to pay for themselves.',
-    ask: 'Market wants at least 70 in 100 returns caught, with messages that pay for themselves. What do you change? Make your call: you will see the next month either way.',
+    setup: 'The model flags an order when its chance of a return passes a threshold, now 50%. Recall, the share of returns caught, is 34 in 100. Precision, the share of flags that are real, is 61 in 100. Accuracy is 96%, as it is for a model that flags nothing. A $1 message stops a third of the returns it reaches; a missed return costs $11. Messages pay when more than 27 in 100 reach a real return.',
+    ask: 'Market wants 70 in 100 returns caught, and messages that pay. What do you change?',
     nudge: 'Work out how many messages must reach a real return to pay for themselves, then see which way the threshold has to move.',
     before: only([returns(136, 87), tiles(tile('Right overall (accuracy)', '96.5%'), tile('Model that always says no return', '96%'), tile('Returns caught (recall)', '34 in 100', 'bad', '70 or more'))], 'Threshold 50%: the model flags an order when its chance of return is above 50%.'),
     options: [
-      { id: 'threshold', label: 'Lower the threshold to 25%, picked from ML.ROC_CURVE',
+      { id: 'threshold', label: 'Lower the threshold to 25%, picked from the curve',
         motion: { kind: 'transform', columns: ['flagged?'], to: [['yes'], ['yes'], ['yes'], ['yes'], ['no']], term: 'threshold', note: 'At 25%, order 90086 with a 28% chance gets a message too, and it is a real return the 50% threshold missed.' },
         consequence: 'Next month, with a 25% threshold: the model catches 288 of 400 returns, 72 in 100. It also messages 641 customers who would have kept the order, so 31 in 100 messages reach a real return. That is enough for the messages to pay for themselves.',
         sim: only([returns(288, 641), rates(288, 641, 'good')], 'Right overall falls to 92.5%. Nobody at Market asked for that number.') },
@@ -226,7 +226,7 @@ const threshold: Idea = {
     ] },
     correct: 'threshold',
     runnerUp: 'weights',
-    why: 'The threshold, also called the threshold, is the dial between recall (returns caught) and precision (flags that were real), and the costs pick the setting: a message costs $1, a missed return $11. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; weights moved every score and left the threshold where nobody chose it. To compare 2 models on a class this rare, use PR AUC, one score for recall and precision across every threshold, not accuracy.',
+    why: 'The threshold, also called the threshold, is the dial between recall (returns caught) and precision (flags that were real), and the costs pick the setting: a message costs $1, a missed return $11. Class weights help a model that has learned to ignore the rare class, but this one already ranks returns well; the retrain moved every score and left the threshold where nobody chose it.',
   },
   incidents: [
     { id: 'threshold-block', from: 'cost', report: 'At Tycho Bank, the cards business, the fraud model scores every card swipe and blocks those above its threshold. Support and the fraud team disagree about where the threshold sits; 1 day\'s swipes and what each mistake costs are shown here.', plain: 'The finance partner noticed that Tycho Bank\'s fraud model checks every card swipe and blocks the ones above its threshold, and support and the fraud team disagree about where that threshold should sit. The grid counts 1 day\'s swipes: 380 frauds caught, 20 missed, 2,000 genuine swipes blocked by mistake and 997,600 genuine swipes let through. A good card that is blocked costs a $90 support call and often a customer, and a fraud that is missed costs $400.',
@@ -396,7 +396,7 @@ const transform: Idea = {
     story: { title: 'Training orders with the 2 built features, a few rows', label: 'returned?',
       columns: ['order', 'price', 'past returns', 'price_band', 'returns_scaled', 'returned?'],
       rows: [['88412', '$34', 2, '$20 to $50', 0.8, 'yes'], ['88437', '$12', 0, 'under $20', -1.2, 'no'], ['88450', '$68', 1, 'over $50', -0.2, 'yes'], ['88471', '$45', 3, '$20 to $50', 1.8, 'no']] },
-    setup: 'To train, the research scientist (Mirae) cut price into 3 bands by where training orders fell, and scaled the shopper\'s past returns to mean 0, in a query; the first table shows both, worked out once. This morning a scheduled query sent today\'s raw orders to ML.PREDICT, and nothing in that job makes the bands or the scaling. A TRANSFORM clause in CREATE MODEL stores feature steps with the model. One hot encoding, a 1 or 0 column for each value such as shoes, BigQuery ML already does by itself.',
+    setup: 'To train, the research scientist (Mirae) cut price into 3 bands, and scaled each shopper\'s past returns so 0 means average, in a query; the first table shows both. This morning a scheduled query sent today\'s raw orders to ML.PREDICT, and nothing in that job makes the bands or the scaling.',
     ask: 'How do today\'s orders get the same features?',
     nudge: 'Look at the second table: what the 6:00 row has in the price_band and returns_scaled columns.',
     before: only([
@@ -417,12 +417,12 @@ const transform: Idea = {
         sim: only([table('order 90114, price $34', ['path', 'price_band'], [['training', '$20 to $50'], ['today\'s view', 'over $50']], { rowTones: [null, 'bad'] }), rates(240, 720, 'bad')]) },
       { id: 'raw', label: 'Drop the computed columns and train on raw ones',
         motion: { kind: 'drop', columns: ['price_band', 'returns_scaled'], term: 'bucketing, removed', note: 'The 2 built columns are gone, so the model still learns from raw price with no bands, and caught falls to 61 in 100.' },
-        consequence: 'Scores flow again: BigQuery ML scales raw numbers and applies one hot encoding to categories itself. The bands are gone, and caught falls to 61 in 100 at the same share of real flags.',
+        consequence: 'Scores flow again: BigQuery ML scales raw numbers and turns categories into 1 or 0 columns itself. The bands are gone, and caught falls to 61 in 100 at the same share of real flags.',
         sim: only([rates(244, 560, 'bad')]) },
     ],
     correct: 'transform',
     runnerUp: 'view',
-    why: 'A view does run the same SQL on both paths, but band edges and means come from the rows it is given, so today\'s orders get today\'s edges. TRANSFORM saves the steps, such as bucketize and scale, and the numbers training computed, with the model; ML.PREDICT applies them to raw rows. ID columns stay out; feature importance shows when one sneaks in.',
+    why: 'A view does run the same SQL on both paths, but band edges and means come from the rows it is given, so today\'s orders get today\'s edges. TRANSFORM saves the steps, such as the bands and the scaling, and the numbers training computed, with the model; ML.PREDICT applies them to raw rows.',
   },
   incidents: [
     { id: 'transform-scale', from: 'quality', report: 'Tycho Freight, the delivery service, scales parcel weight to mean 0 in training. Scoring scales each day\'s 900 parcels by that day\'s own mean. The same parcel gets a different score each day.', plain: 'The research scientist noticed that the same 12 kg parcel at Tycho Freight, the delivery service, gets a different late score on different days. Scaling turns a weight into how far it sits from an average, in steps of 5 kg (0 is average, above 0 is heavier, below 0 is lighter), and training used its own average of 10 kg while each day\'s scoring uses that day\'s average, as the table shows. So the same 12 kg reads as light on Monday and heavy on Tuesday, and dispatch can\'t trust a score that moves with the day\'s mix of parcels.',
@@ -581,7 +581,7 @@ const automlOrApi: Idea = {
   facts: ['A15', 'A16', 'A17', 'A18', 'A19', 'A20', 'A37', 'A45', 'A46', 'A47', 'A48', 'A53', 'A54'],
   part: 'An AutoML image model that sorts return photos into Market\'s own reasons',
   attempt: {
-    setup: 'Shoppers upload a photo with each return, 8,000 a week, and staff sort them by hand into Market\'s own 4 reasons, such as torn seam and stain. 2 years of sorted photos sit in Cloud Storage, 3,000 or more for each reason, and nobody at Market writes model code. Agent Platform (formerly Vertex AI), Google Cloud\'s machine learning platform, offers 3 ways to get a model: a prebuilt API Google already trained, called with one request; AutoML, trained on your own labeled examples with no code; and custom training, your own model code, for example in PyTorch.',
+    setup: 'Shoppers upload a photo with each return, 8,000 a week, and staff sort them by hand into Market\'s own 4 reasons, such as torn seam and stain. There are 2 years of sorted photos, 3,000 or more per reason. Nobody at Market writes model code. Agent Platform, Google Cloud\'s machine learning workshop, offers the 3 ways above.',
     ask: 'What sorts the photos?',
     nudge: 'Look at whether the reasons are general ones or Market\'s own, and at what Market already has for each.',
     before: only([table('return photos, sorted by staff', ['photo', 'item', 'reason'], [['r-1101.jpg', 'shirt', 'torn seam'], ['r-1102.jpg', 'jeans', 'fine to resell'], ['r-2290.jpg', 'dress', '?']], { label: 2, plain: 'Each row is one returned item: the name of its photo file, what the item is, and the reason staff gave after looking at the photo. Photo r-2290 has a question mark because nobody has sorted it yet.' })], '8,000 a week, by hand.'),
@@ -593,7 +593,7 @@ const automlOrApi: Idea = {
       { id: 'api', label: 'The Vision API\'s label detection, with no training at all',
         consequence: 'Each photo comes back "dress, textile, sleeve, blue". Not one says torn seam, stain or fine to resell: those are Market\'s own reasons, and no general model learned them. Staff still sort all 8,000.',
         sim: only([text('Vision API labels, r-2290.jpg', [{ v: 'dress 0.97' }, { v: 'textile 0.91' }, { v: 'blue 0.88' }, { k: 'reason', v: 'none', tone: 'bad' }])]) },
-      { id: 'custom', label: 'Custom training: an image model written in PyTorch',
+      { id: 'custom', label: 'Custom training: an image model Market writes itself',
         consequence: '6 weeks of an engineer Market does not have. 92 in 100 right, one point above AutoML, and the code is now Market\'s to keep.',
         sim: only([tiles(tile('Weeks to live', '6', 'bad'), tile('Right on the test set', '92 in 100'))]) },
     ],
@@ -754,7 +754,7 @@ const automlOrApi: Idea = {
       { id: 'examples', text: 'thousands of sorted photos for each reason', owner: 'quality', why: 'A model can only learn a reason from examples of it. Thousands per reason is enough to train AutoML.' },
       { id: 'nocode', text: 'writes no model code', owner: 'cost', alt: 'speed', why: 'Custom training needs someone to write and keep the model code. A team with none rules it out.' },
       { id: 'volume', text: '8,000 a week', owner: null, why: 'Any of the 3 ways handles 8,000 photos a week, so the volume does not pick between them.' },
-      { id: 'gcs', text: 'in Cloud Storage (Google\'s file storage, where the photo files sit)', owner: null, why: 'Every option can read photos from Cloud Storage, so where they sit does not pick between them.' },
+      { id: 'gcs', text: 'in Google Cloud\'s file storage, where the photo files sit', owner: null, why: 'Every option can read photos from there, so where they sit does not pick between them.' },
     ],
     verdict: 'AutoML image classification: Market\'s own labels, enough examples, no model code.',
   },
@@ -784,7 +784,7 @@ const pickGemini: Idea = {
   facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49', 'A57'],
   part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
   attempt: {
-    setup: 'Most support questions are about Market\'s own return rules: 40 help pages that change every month. In a first test, Gemini Flash, a generative model that writes an answer from a prompt (the text you send it), answered with a rule Market never had. The product engineer (Tobi) wants the assistant live by Friday, 4 days away. Model Garden, Agent Platform\'s model catalog, lists Gemini and other models, and supervised tuning trains Gemini a little more on pairs of a prompt and the answer you want.',
+    setup: 'Most support questions are about Market\'s own return rules: 40 help pages that change every month. In a first test, Gemini Flash, a generative model that writes an answer from a prompt (the text you send it), answered with a rule Market never had. Flash is Gemini\'s fast, cheap size; Pro is bigger and slower. The assistant must be live by Friday.',
     ask: 'What do you build?',
     nudge: 'Look at how often the facts change and at how many days there are before Friday.',
     before: only([text('first test, Gemini Flash', [{ k: 'prompt', v: ASK }, { k: 'reply', v: 'Yes, within 30 days, if unused.', tone: 'bad' }, { k: 'Market\'s rule, page 12', v: '14 days, only if the seal is unbroken.' }], 'The prompt is the question sent to the model, and the reply is what it wrote back. Market\'s real rule on page 12 of its help pages says something different.')]),
@@ -985,7 +985,7 @@ const geminiCost: Idea = {
   facts: ['A28', 'A29', 'A30', 'A31', 'A32', 'A21', 'A38', 'A39', 'A40', 'A50', 'A55', 'A56'],
   part: 'Context caching on the assistant\'s 30,000 tokens of help pages',
   attempt: {
-    setup: 'Each question the assistant sends starts with the same 30,000 tokens of help pages (a token is about 4 characters, and Gemini bills each one), and 6,000 shoppers a day wait in the chat for answers. Context caching bills a repeated start at a tenth of the price. Batch inference runs many requests as one job at half price, answering within hours. Provisioned Throughput reserves a fixed rate of capacity for a monthly fee.',
+    setup: 'Each question the assistant sends starts with the same 30,000 tokens of help pages (a token is about 4 characters, and Gemini bills each one), and 6,000 shoppers a day wait in the chat for answers.',
     ask: 'What cuts the cost of each answer?',
     nudge: 'Look at how much of each request is identical, and at whether the shopper is waiting.',
     before: only([text('one request', [{ k: 'help pages', v: '30,000 tokens, the same every time' }, { k: 'question', v: '40 tokens' }, { k: 'reply', v: '180 tokens' }, { k: 'the same in every request', v: '30,000 of 30,220 tokens, 99%' }], 'A token is a small piece of text, about 4 characters, and the model bills for every one it reads and writes. Every question carries the same 30,000 tokens of help pages, then the shopper\'s 40 token question, and the reply is 180 tokens.'),
@@ -1391,10 +1391,10 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
   const at = (ok: boolean): Tone | undefined => (ok ? 'good' : undefined);
   const returnsModel: Sim = {
     nodes: [
-      n('bq', 'Orders in BigQuery', '40,000 a day'),
-      n('tf', 'TRANSFORM', l3 ? 'bands and scaling' : 'not built', at(l3), !l3),
+      n('bq', l1 ? 'Orders in BigQuery' : 'Orders table', '40,000 a day'),
+      n('tf', l3 ? 'TRANSFORM' : 'Feature steps', l3 ? 'bands and scaling' : 'not built', at(l3), !l3),
       n('m', 'Returns model', l1 ? 'BigQuery ML, classification' : 'not built', at(l1), !l1),
-      n('cut', 'Threshold', l2 ? '25%, from ML.ROC_CURVE' : 'not built', at(l2), !l2),
+      n('cut', l2 ? 'Threshold' : 'Flag line', l2 ? '25%, from ML.ROC_CURVE' : 'not built', at(l2), !l2),
       n('wh', 'Warehouse', 'flags before packing'),
     ],
     edges: [
@@ -1407,10 +1407,10 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
   const support: Sim = {
     nodes: [
       n('photos', 'Return photos', '8,000 a week'),
-      n('automl', 'AutoML image model', l4 ? 'Market\'s 4 reasons' : 'not built', at(l4), !l4),
+      n('automl', l4 ? 'AutoML image model' : 'Photo model', l4 ? 'Market\'s 4 reasons' : 'not built', at(l4), !l4),
       n('chat', 'Support chat', '6,000 questions a day'),
-      n('gem', 'Gemini Flash', l5 ? 'grounded on 40 pages' : 'not built', at(l5), !l5),
-      n('cache', 'Context cache', l6 ? 'help pages, a tenth the price' : 'not built', at(l6), !l6),
+      n('gem', l5 ? 'Gemini Flash' : 'Chat model', l5 ? 'grounded on 40 pages' : 'not built', at(l5), !l5),
+      n('cache', l6 ? 'Context cache' : 'Cost saver', l6 ? 'help pages, a tenth the price' : 'not built', at(l6), !l6),
     ],
     edges: [
       e('photos', 'automl', l4 ? 2 : 0, l4 ? 'good' : 'idle'),
