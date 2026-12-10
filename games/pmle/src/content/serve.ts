@@ -32,7 +32,7 @@ const batchOnline: Idea = {
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
   attempt: {
-    setup: 'Mirae\'s fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance from home. Tycho Bank\'s checkout waits at most 100 milliseconds for each answer.',
+    setup: 'Mirae\'s fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance from home. Tycho Bank\'s checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that still meets the 100 ms limit.',
     ask: 'How does checkout get the model\'s answer?',
     nudge: 'Look at what checkout knows only at the moment of the swipe, and how long it can wait.',
     before: sim(
@@ -348,7 +348,7 @@ const registry: Idea = {
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
-    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry, Agent Platform\'s list of models and their versions, so a rollback to it is possible. Tycho\'s deploy step always deploys the version carrying the alias champion.',
+    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry, so a rollback to it is possible. Tycho\'s deploy step always deploys the version carrying the alias champion.',
     ask: 'How do you put v2 back?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
@@ -501,7 +501,7 @@ const rollout: Idea = {
   facts: ['D14', 'D15', 'D13'],
   part: 'A traffic split on the fraud endpoint',
   attempt: {
-    setup: 'Fraud v4 beat v2 on the same test set swipes, but those swipes are last month\'s, and today\'s are not last month\'s. Both versions can be deployed to the one fraud endpoint.',
+    setup: 'Fraud v4 beat v2 on the same test set, but those swipes are last month\'s. Both versions can sit on the one fraud endpoint.',
     ask: 'How does v4 go live?',
     nudge: 'Look at what v4 has already proven and what it has not yet met.',
     before: only([table('same test set swipes', ['version', 'caught of 100', 'false positives per 100k'], [['v2', 84, 480], ['v4', 86, 480]], { rowTones: [null, 'good'], plain: 'Both versions were tested on the same test set swipes. "Caught of 100" is how many of 100 real frauds each one flagged, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }), split('v2', 100, 'v4', 0, 'idle')]),
@@ -643,7 +643,7 @@ const serveFeatures: Idea = {
     story: { title: 'Swipes the fraud model learned from, a few rows', label: 'fraud?',
       columns: ['card', 'time', 'amount', 'swipes, last 10 min', 'avg spend, 30 days', 'fraud?'],
       rows: [['5127', '11:52', '$9.80', 0, '$22.40', 'no'], ['3308', '11:56', '$310.00', 4, '$95.10', 'yes'], ['6062', '11:58', '$27.50', 1, '$48.70', 'no'], ['4410', '12:01', '$44.10', 2, '$61.20', 'no']] },
-    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery tables: swipes in the last 10 minutes and average spend over 30 days. The table shows what checkout sends for card 4410, and the endpoint must answer within 100 ms. Live features computed differently from training ones are called training serving skew.',
+    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery: swipes in the last 10 minutes and average spend over 30 days. The endpoint must answer within 100 ms. Live features computed differently from training ones cause training serving skew.',
     ask: 'How does the model get the card\'s history at checkout?',
     nudge: 'Look at the checkout request row of the table, and at how long checkout can wait.',
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
@@ -663,6 +663,12 @@ const serveFeatures: Idea = {
         consequence: 'Right numbers, wrong speed: each query takes 1.4 seconds. Checkout gives up at 100 ms.',
         sim: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['query per swipe', 2, '$61.20']]), wait(1_400, 2_100, 'bad')]) },
     ],
+    play: { kind: 'sort', prompt: 'Sort what the model needs for card 4410: does checkout send it, or must it come from elsewhere?', buckets: ['Checkout sends it', 'It must come from elsewhere'], wrong: 'client-sends', items: [
+      { id: 'amount', text: 'The swipe\'s amount, $44.10', bucket: 'Checkout sends it' },
+      { id: 'card', text: 'The card number, 4410', bucket: 'Checkout sends it' },
+      { id: 'swipes', text: 'Swipes on the card in the last 10 minutes', bucket: 'It must come from elsewhere' },
+      { id: 'spend', text: 'Average spend on the card over 30 days', bucket: 'It must come from elsewhere' },
+    ] },
     correct: 'featurestore',
     runnerUp: 'client-sends',
     why: 'The history must be the same numbers training saw, and arrive in milliseconds. Feature Store serves the BigQuery feature tables online by card ID, so one definition feeds both. A second count in the checkout app is fast and drifts from training.',
@@ -798,7 +804,7 @@ const endpointScale: Idea = {
   facts: ['D19', 'D20', 'D21', 'D22', 'D29', 'D30', 'D32', 'D33', 'D34', 'D36'],
   part: 'Autoscaling, min 3 max 20, on a private endpoint',
   attempt: {
-    setup: 'The fraud endpoint runs 1 replica, at most 2: copies of the model server, each on its own machine. Traffic is 40 swipes a second at night and 900 at payday noon. Checkout reaches it through Private Service Connect, a private address inside Tycho\'s network. p50 is the typical answer time; p95 is the time 95 of 100 answers beat.',
+    setup: 'The fraud endpoint runs 1 replica, at most 2. Traffic is 40 swipes a second at night and 900 at payday noon. Checkout reaches it through Private Service Connect, a private address inside Tycho\'s network. p95 is the time 95 of 100 answers beat.',
     ask: 'What do you change?',
     nudge: 'Look at how p50 and p95 move at noon, and what that says about a queue.',
     before: only([curve('latency at payday noon, replicas 1 to 2', 'time', 'ms', [{ name: 'p50', pts: [29, 30, 30, 31, 31, 30, 29] }, { name: 'p95', pts: [55, 60, 240, 820, 790, 300, 58], tone: 'bad' }], 'p50 stays near 30 ms while p95 climbs to 820 ms at noon.', { target: { y: 100, label: '100 ms' }, mark: { at: 3, label: '900 a second' } })]),
@@ -1008,7 +1014,7 @@ const serveHardware: Idea = {
   facts: ['D7', 'D22', 'D23', 'D24', 'D25', 'D26', 'D6'],
   part: 'The 8 bit fraud network on CPU replicas',
   attempt: {
-    setup: 'Mirae\'s deep network catches more fraud than the trees, but on the CPU replicas it is too slow for checkout. Recall on the test set must stay at 85 in 100 or more.',
+    setup: 'Mirae\'s deep network catches more fraud than the trees, but on the CPU replicas it is too slow for checkout. Recall must stay at 85 in 100 or more. The serving bill must not grow.',
     ask: 'How do you make it fast enough?',
     nudge: 'Look at what must stay the same, what may change, and what the bill allows.',
     before: only([tiles(tile('Model size', '1.2 GB'), tile('p95', '160 ms', 'bad', 'under 100 ms'), tile('Caught of 100', '87', 'good', '85 or more'), tile('Bill', '$700 a month'))]),

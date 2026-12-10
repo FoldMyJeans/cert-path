@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
 import { define } from '../content/glossary';
+import { briefLooks } from '../content/looks-brief';
 import { firstTaught, leaks, playOrder, words } from './teachorder';
 
 // Teach before ask. The course is walked in play order (teachorder.ts) and every surface a player reads is checked:
@@ -17,14 +18,23 @@ const SEED = ['Private Service Connect', 'recall', 'precision', 'CI', 'CD', 'con
   'service account', 'Pub/Sub', 'point in time lookup', 'Cloud Build', 'prompt injection', 'rubric based metrics', 'false positive',
   'matrix factorization', 'Model Garden', 'adapter', 'embedding', 'Compute Engine', 'container', 'regression', 'PR AUC', 'grounding'];
 
-/** At most this many terms first taught on one screen, a term and its plural counted once. */
+/** At most this many terms first taught on one screen, a term and its plural counted once. The target is 2. */
 const NEW_TERMS_PER_SCREEN = 5;
+/** A Brief page names at most 2; a Try it at most this many (train-3 and train-5 are at 4, 8 more at 3: see the PR). */
+const NEW_TERMS_PER_BRIEF = 2;
+const NEW_TERMS_PER_TRY = 4;
 /** A review case can come back from any earlier level, so its box may hold one more. */
 const NEW_TERMS_PER_CASE = 6;
-/** At most this many words before the first tap on a Try it: the box, the setup and the ask. */
-const WORDS_BEFORE_TAP = 130;
+/** At most this many words before the first tap on a Try it: the box, the setup, the ask and a play's prompt. */
+const WORDS_BEFORE_TAP = 95;
 
 describe('teach before ask', () => {
+  it('every tool a Brief page names is one of its level\'s pictured tools', () => {
+    const levels = new Map(course.units.flatMap(u => u.levels).map(l => [l.id, l]));
+    const miss = Object.entries(briefLooks).flatMap(([id, names]) => names.filter(n => !levels.get(id)?.idea.attempt.look?.some(k => k.name === n && k.brief)).map(n => `${id}: ${n}`));
+    expect(miss).toEqual([]);
+  });
+
   it('every seed word from the playtests is a glossary term', () => {
     expect(SEED.filter(w => !define(w))).toEqual([]);
   });
@@ -33,8 +43,9 @@ describe('teach before ask', () => {
     expect(leaks(course)).toEqual([]);
   });
 
-  it(`no screen teaches more than ${NEW_TERMS_PER_SCREEN} new terms, a review case ${NEW_TERMS_PER_CASE}`, () => {
-    const cap = (id: string) => (id.startsWith('incident ') ? NEW_TERMS_PER_CASE : NEW_TERMS_PER_SCREEN);
+  it(`no screen teaches more than ${NEW_TERMS_PER_SCREEN} new terms, a Brief ${NEW_TERMS_PER_BRIEF}, a Try it ${NEW_TERMS_PER_TRY}, a review case ${NEW_TERMS_PER_CASE}`, () => {
+    const cap = (id: string) => (id.startsWith('incident ') ? NEW_TERMS_PER_CASE : id.endsWith(' brief') ? NEW_TERMS_PER_BRIEF
+      : id.endsWith(' try it') ? NEW_TERMS_PER_TRY : NEW_TERMS_PER_SCREEN);
     const over = [...firstTaught(course)].map(([id, t]) => [id, t] as const).filter(([id, t]) => t.length > cap(id));
     expect(over.map(([id, t]) => `${id}: ${t.join(', ')}`)).toEqual([]);
   });

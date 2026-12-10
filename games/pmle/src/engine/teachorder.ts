@@ -67,11 +67,16 @@ export function levelScreens(l: Level, fresh: Look[]): Screen[] {
   const a = l.idea.attempt, i = l.idea;
   const play = a.play;
   const playText = !play ? '' : [play.prompt, ...('items' in play ? play.items.map(x => x.text) : []), ...('blocks' in play ? play.blocks.map(x => x.text) : []), ...('buckets' in play ? play.buckets : [])].join(' ');
-  const box = boxText(fresh);
+  const early = fresh.filter(k => k.brief), late = fresh.filter(k => !k.brief);
+  const box = boxText(late);
   return [
-    { id: `${l.id} try it`, teach: [l.brief ?? '', l.symptom, l.hook, l.hookPlain ?? '', a.setup, box].join(' '), box: fresh,
+    // The Brief is its own page, with its own Start tap: the path's symptom, the hook and the brief teach there.
+    // A level with many new terms names some in the Brief's own "New on this page" box.
+    { id: `${l.id} brief`, teach: [l.brief ?? '', l.symptom, l.hook, l.hookPlain ?? '', boxText(early)].join(' '), box: early, use: '' },
+    // Try it: what is read before the first tap is the box, the setup, the ask and a play's prompt.
+    { id: `${l.id} try it`, teach: [a.setup, box].join(' '), box: late,
       use: [simText(a.before), a.ask, a.nudge ?? '', playText, ...a.options.map(o => o.label)].join(' '),
-      beforeTap: [box, a.setup, a.ask].join(' ') },
+      beforeTap: [box, a.setup, a.ask, play?.prompt ?? ''].join(' ') },
     // After Run it: the pictures show what goes in and comes out, and a data move names its exam term as it happens.
     { id: `${l.id} reveal`, teach: [...(a.look ?? []).map(k => `${k.gives.text} ${k.gets.text}`), ...a.options.map(o => (o.motion ? `${o.motion.term}: ${o.motion.note}` : ''))].join(' '), box: [],
       use: [...a.options.map(o => o.consequence), a.why].join(' ') },
@@ -115,7 +120,8 @@ export function firstTaught(course: Course): Map<string, string[]> {
     if (!s.local) fresh.forEach(t => taught.add(stem(t)));
     // A term and its variants on the same screen count once: "tokens" with "token", "custom container"
     // with "container", the SQL option L1_REG with L1.
-    const key = (t: string) => stem(t).replace(/_/g, ' ').replace(/s\b/g, '');
+    // "quantize" and "quantized" with "quantization" too.
+    const key = (t: string) => stem(t).replace(/_/g, ' ').replace(/s\b/g, '').replace(/(ation|ed|e)$/, '');
     const has = (a: string, b: string) => a !== b && new RegExp(`(^|[ .])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`).test(a);
     const keys = [...new Set(fresh.map(key))];
     out.set(s.id, fresh.filter((t, i) => fresh.findIndex(o => key(o) === key(t)) === i && !keys.some(k => has(key(t), k))));

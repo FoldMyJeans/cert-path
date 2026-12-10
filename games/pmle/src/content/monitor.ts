@@ -22,7 +22,7 @@ const skewDrift: Idea = {
     story: { title: 'Refills the model scores, a few rows', label: 'missed?',
       columns: ['refill', 'night', 'days_supply', 'channel', 'missed?'],
       rows: [['R-4102', 'Oct 14', 30, 'pharmacy', 'no'], ['R-4377', 'Oct 21', 30, 'app', 'yes'], ['R-5208', 'Dec 9', 90, 'app', '?'], ['R-5214', 'Dec 9', 90, 'pharmacy', '?'], ['R-5230', 'Dec 9', 30, 'app', '?']] },
-    setup: 'Week 12. Each night Care\'s refill model flags refills likely to be missed, so a pharmacist calls those patients first. Whether a refill was really missed is known 30 days later.',
+    setup: 'Week 12. Each night Care\'s refill model flags refills likely to be missed, so a pharmacist calls those patients first. A missed refill is confirmed 30 days later.',
     ask: 'What do you set up?',
     nudge: 'Look at when the real answers show up, and at what you could check this week instead.',
     before: only([
@@ -49,7 +49,7 @@ const skewDrift: Idea = {
         consequence: 'Each Sunday it learns from refills 30 or more days old, from before the switch. It almost never sees a 90 day supply with an answer, and nobody hears that anything moved.',
         sim: only([tiles(tile('Days until someone knows', '30+', 'bad'), tile('90 day refills in training', '4 in 100', 'bad'), tile('Retrains run', '4', 'idle'))]) },
     ],
-    play: { kind: 'predict', prompt: 'Recall held near 0.78 until December 1, when Care moved most prescriptions to 90 day supplies. Drag where it goes in the next 4 weeks.', x: 'week, 9 to 16', y: 'missed refills caught (recall)', seen: [0.78, 0.79, 0.78, 0.78], shapes: [
+    play: { kind: 'predict', prompt: 'Recall held near 0.78 until December 1, when Care moved most prescriptions to 90 day supplies. Drag where it goes next.', x: 'week, 9 to 16', y: 'missed refills caught (recall)', seen: [0.78, 0.79, 0.78, 0.78], shapes: [
       { option: 'monitor', points: [0.62, 0.5, 0.44, 0.41] },
       { option: 'labels', points: [0.78, 0.78, 0.77, 0.78] },
     ] },
@@ -390,7 +390,7 @@ const bias: Idea = {
     story: { title: 'Urgent messages, as the model read them', label: 'nurse said',
       columns: ['channel', 'age band', 'message', 'nurse said', 'model said'],
       rows: [['app', '30 to 49', 'Question on my new dose', 'urgent', 'urgent'], ['phone', '50 to 69', 'chest feels tight again', 'urgent', 'routine'], ['app', '50 to 69', 'Chest tight since Monday', 'urgent', 'urgent'], ['phone', '70 plus', 'um its the new dose', 'urgent', 'routine']] },
-    setup: 'Week 12. Phone messages arrive as voicemails transcribed to text, but the model trained mostly on messages typed in the app. Yara will not sign until she knows who gets the worse answer.',
+    setup: 'Week 12. Phone messages arrive as voicemails transcribed to text, but the model trained mostly on messages typed in the app. Overall urgent recall is 0.86, over the 0.85 bar. Yara will not sign until she knows who gets the worse answer.',
     ask: 'What do you do before she signs?',
     nudge: 'Look at the 2 messages in the table and what differs between them.',
     before: only([
@@ -697,7 +697,7 @@ const genaiGuard: Idea = {
   part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed in patient',
   attempt: {
     key: 'genai-guard-a',
-    setup: 'Week 13. Care\'s patient assistant runs on Gemini and answers questions on pharmacy hours and refill status, with a tool that reads refill records. A jailbreak is a message that tries to talk a model out of its safety rules.',
+    setup: 'Week 13. Care\'s patient assistant runs on Gemini and answers questions on pharmacy hours and refill status, with a tool that reads refill records. A jailbreak tries to talk a model out of its safety rules. No reply may name another patient\'s refill.',
     ask: 'What do you put in place before launch?',
     nudge: 'Look at what the attack gets out, and what the tool is allowed to read.',
     before: only([
