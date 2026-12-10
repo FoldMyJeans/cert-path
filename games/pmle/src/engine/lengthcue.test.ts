@@ -15,3 +15,14 @@ describe('length cue across the course', () => {
     for (const r of ranks) expect(r / vs.length).toBeLessThanOrEqual(0.35);
   });
 });
+
+// The same for the Done step's written exam checks: no length rank holds the right option in more than 35 percent.
+describe('length cue on the Done step exam checks', () => {
+  it('no length rank holds the right option in more than 35 percent of Done exam checks', () => {
+    const cs = course.units.flatMap(u => u.levels.flatMap(l => (l.idea.check ? [l.idea.check] : [])));
+    const ranks = [0, 0, 0, 0];
+    for (const c of cs) ranks[[...c.options].sort((a, b) => b.text.length - a.text.length).indexOf(c.options[0])]++;
+    expect(cs.length).toBeGreaterThanOrEqual(20);
+    for (const r of ranks) expect(r / cs.length).toBeLessThanOrEqual(0.35);
+  });
+});
