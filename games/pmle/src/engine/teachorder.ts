@@ -78,6 +78,7 @@ export function levelScreens(l: Level, fresh: Look[]): Screen[] {
     ...(l.skip?.includes('clue') ? [] : [{ id: `${l.id} clue`, teach: '', box: [], use: clueText(i.clue) }]),
     ...(i.practice ? [{ id: `${l.id} practice`, teach: '', box: [], use: clueText(i.practice) }] : []),
     { id: `${l.id} done`, teach: '', box: [], use: [i.idea, i.nearMiss, i.nearMissWhy, ...(i.foils ?? []).flatMap(f => [f.text, f.why]),
+      i.check?.ask ?? '', ...(i.check?.options ?? []).flatMap(o => [o.text, o.why]), ...(i.tf ?? []).flatMap(c => [c.text, c.why]),
       l.reflect ?? '', l.reflectOptions?.right ?? '', ...(l.reflectOptions?.wrong ?? []).flatMap(w => [w.text, w.why]), l.proof ?? ''].join(' ') },
   ];
 }
