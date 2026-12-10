@@ -381,7 +381,7 @@ const tuning: Idea = {
         consequence: '40 evenly spaced pairs. The best learning rate sits between 2 grid lines, and half the trials sit in corners that were never going to work. Best AUC 0.82.',
         sim: only([tiles(tile('Best test set AUC', '0.82', 'bad', '0.83'), tile('Trials', '40'), tile('Hopeless trials', '22', 'bad'))]) },
       { id: 'bayes', label: 'A tuning job: 40 trials, 4 at a time, learning from earlier ones',
-        consequence: 'Vizier picks each new set of trials from what the last ones scored, closing in on the good region. After 10 hours the best trial reaches AUC 0.84.',
+        consequence: 'Vizier is Agent Platform\'s tuning service. It picks each new set of trials from what the last ones scored, closing in on the good region. After 10 hours the best trial reaches AUC 0.84.',
         sim: only([curve('Best AUC so far', 'trials, 4 to 40', 'test set AUC', [{ name: 'best so far', pts: [0.8, 0.81, 0.815, 0.825, 0.83, 0.835, 0.838, 0.84, 0.84, 0.84], tone: 'good' }], 'The best score climbs as each set of trials learns from the last.', { target: { y: 0.83, label: 'target 0.83' } }),
           tiles(tile('Best test set AUC', '0.84', 'good', '0.83'), tile('Wall time', '10 h'))]) },
       { id: 'allparallel', label: 'A tuning job: 40 trials, all 40 at once',
@@ -527,7 +527,7 @@ const trainFail: Idea = {
     story: { title: 'Rows the level picker reads, a few of them',
       columns: ['player', 'level', 'minutes played', 'stored in', 'read'],
       rows: [['P-55120', 4, 38, 'play.csv', 'line 1'], ['P-55121', 7, 12, 'play.csv', 'line 2'], ['P-55122', 2, 55, 'play.csv', 'line 3'], ['P-55123', 9, 21, 'play.csv', 'line 4']] },
-    setup: 'The level picker learns from 30 days of play, and a training run takes 11 hours. The rows sit in Cloud Storage, Google Cloud\'s file store.',
+    setup: 'The level picker learns from 30 days of play, and a training run takes 11 hours. The rows sit in Cloud Storage, which is Google Cloud\'s file store.',
     ask: 'What makes it faster?',
     nudge: 'Look at how busy the chips are and what the reader is doing while they wait.',
     before: sim([n('gcs', 'One CSV file', '900 GB'), n('read', 'Reader', 'line by line'), n('gpu', '4 GPUs', '15% busy', 'bad')],
@@ -730,14 +730,14 @@ const trainFail: Idea = {
 
 const customTraining: Idea = {
   id: 'custom-training',
-  idea: 'Run your own training code on Agent Platform in a container, a package of the code and everything it needs. Use a prebuilt container for common Python frameworks (PyTorch, TensorFlow), and a custom container for private libraries, other languages or slow installs. Use Kubeflow on GKE only when a team already runs those clusters, and AutoML in its step by step form when you want every step visible.',
-  nearMiss: 'Run your own training code on Agent Platform in a container, a package of the code and everything it needs. Use a prebuilt container for private libraries, other languages or slow installs, and a custom container for common Python frameworks (PyTorch, TensorFlow). Use Kubeflow on GKE only when a team already runs those clusters, and AutoML in its step by step form when you want every step visible.',
+  idea: 'Run your own training code on Agent Platform in a container, a package of the code and everything it needs. Use a prebuilt container for common Python frameworks (such as PyTorch), and a custom container for private libraries, other languages or slow installs. Use Kubeflow on GKE only when a team already runs those clusters, and AutoML in its step by step form when you want every step visible.',
+  nearMiss: 'Run your own training code on Agent Platform in a container, a package of the code and everything it needs. Use a prebuilt container for private libraries, other languages or slow installs, and a custom container for common Python frameworks (such as PyTorch). Use Kubeflow on GKE only when a team already runs those clusters, and AutoML in its step by step form when you want every step visible.',
   nearMissWhy: 'Prebuilt containers already hold the common frameworks but cannot hold your private libraries, which need a custom one. This version swaps them.',
   runnerUp: 'The prebuilt container, installing the library at start',
   facts: ['C17', 'C18', 'C19', 'C20', 'C21', 'C22'],
   part: 'The level picker as a custom container in Artifact Registry, run as a training job',
   attempt: {
-    setup: 'The level picker is PyTorch and needs Play\'s own private C++ library, which no public package has. Today it trains on one engineer\'s workstation; you want a managed job on Agent Platform.',
+    setup: 'The level picker is built with PyTorch, a Python library for neural networks, and needs Play\'s own private C++ library, which no public package has. Today it trains on one engineer\'s workstation; you want a managed job on Agent Platform.',
     ask: 'How do you package it?',
     nudge: 'Look at what the code needs that no public package contains.',
     before: only([text('what the code needs', [{ k: 'framework', v: 'PyTorch' }, { k: 'library', v: 'play-levelgraph (C++, private)' }, { k: 'Python packages', v: '14' }, { k: 'runs on', v: 'one workstation', tone: 'bad' }], 'This is what the level picker\'s code needs in order to run. It uses the PyTorch framework, 14 Python packages and a private C++ library of Play\'s own for level graphs that no public package contains, and today it runs only on one workstation.')]),
@@ -850,7 +850,7 @@ const customTraining: Idea = {
     question: 'What are we deciding? How Care\'s training code is packaged and run.',
     scenario: 'Tycho Care, the clinics, has a waiting time model [[lang]]. [[noteam]] at Care runs clusters. It trains [[weekly]] on [[data]], and [[cpu]].',
     phrases: [
-      { id: 'lang', text: 'written in R (a statistics language that no ready made training image includes)', owner: 'job', why: 'The ready made images cover Python frameworks such as PyTorch and TensorFlow, not R. So the code must ship in a custom container that has R in it.' },
+      { id: 'lang', text: 'written in R (a statistics language that no ready made training image includes)', owner: 'job', why: 'The ready made images cover Python frameworks, not R. So the code must ship in a custom container that has R in it.' },
       { id: 'noteam', text: 'No team', owner: 'cost', alt: 'speed', either: true, why: 'With nobody to run GKE and Kubeflow, the job runs as a managed custom training job on Agent Platform. It also does not decide it, because R alone already forces a custom container.' },
       { id: 'weekly', text: 'once a week', owner: null, why: 'How often it trains does not change how the code is packaged.' },
       { id: 'data', text: 'a table in BigQuery', owner: null, why: 'Both kinds of container read BigQuery, so where the data sits does not change the packaging.' },
@@ -871,7 +871,7 @@ const accelerator: Idea = {
   facts: ['C23', 'C13', 'C15', 'C50'],
   part: 'A TPU slice for the level picker',
   attempt: {
-    setup: 'The level picker learns 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow with only standard operations, almost all big matrix multiplications. On CPUs, the general purpose chips in every machine, a run takes 30 hours.',
+    setup: 'The level picker learns 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow, a Google library for neural networks, with only standard operations, almost all big matrix multiplications. On CPUs, the general purpose chips in every machine, a run takes 30 hours.',
     ask: 'What should it train on?',
     nudge: 'Look at what kind of math the model does, how big each batch is, and how many custom steps it has.',
     before: only([tiles(tile('Run on CPUs', '30 h', 'bad', '6 h'), tile('Batch', '16,384'), tile('Custom operations', '0'), tile('Lists of numbers', '3 M players'))]),

@@ -25,6 +25,8 @@ const clueText = (c: Level['idea']['clue']) => {
   const s = c.scenario.replace(/\[\[(\w+)\]\]/g, (_, id) => c.phrases.find(p => p.id === id)?.text ?? '');
   return [c.question ?? '', s, ...c.phrases.map(p => p.why), c.verdict].join(' ');
 };
+/** The plain line some artefacts carry beside them, read with the picture before the ask. */
+const artPlain = (a: Artefact): string => ("plain" in a && a.plain) || "";
 const artText = (a: Artefact): string => {
   switch (a.kind) {
     case 'table': return [a.title, ...a.cols, ...a.rows.flat().map(String), a.note ?? '', a.plain ?? ''].join(' ');
@@ -75,7 +77,7 @@ export function levelScreens(l: Level, fresh: Look[]): Screen[] {
     // A level with many new terms names some in the Brief's own "New on this page" box.
     { id: `${l.id} brief`, teach: [l.brief ?? '', l.symptom, l.hook, l.hookPlain ?? '', boxText(early)].join(' '), box: early, use: '' },
     // Try it: what is read before the first tap is the box, the setup, the ask and a play's prompt.
-    { id: `${l.id} try it`, teach: [a.setup, box].join(' '), box: late,
+    { id: `${l.id} try it`, teach: [a.setup, box, ...(a.before.art ?? []).map(artPlain)].join(' '), box: late,
       use: [simText(a.before), a.ask, a.nudge ?? '', playText, ...a.options.map(o => o.label)].join(' '),
       beforeTap: [box, a.setup, a.ask, play?.prompt ?? ''].join(' ') },
     // After Run it: the pictures show what goes in and comes out, and a data move names its exam term as it happens.
@@ -117,7 +119,7 @@ export function firstTaught(course: Course): Map<string, string[]> {
   const taught = tourTaught();
   const out = new Map<string, string[]>();
   for (const s of playOrder(course)) {
-    const fresh = termsIn(s.teach).filter(t => !taught.has(stem(t)));
+    const fresh = definedIn(s).filter(t => !taught.has(stem(t)));
     if (!s.local) fresh.forEach(t => taught.add(stem(t)));
     // A term and its variants on the same screen count once: "tokens" with "token", "custom container"
     // with "container", the SQL option L1_REG with L1.
@@ -131,15 +133,35 @@ export function firstTaught(course: Course): Map<string, string[]> {
 }
 
 /**
- * Each term a screen uses that neither an earlier screen nor this screen's scene or box taught. An incident's box
- * teaches that incident only: which variant a player meets is chosen at review time, so later screens cannot rely on it.
+ * The terms a screen really defines, which is stricter than naming them. A term counts when a teach card in the box is
+ * named for it, or a sentence of the scene defines it: "X is ...", "X are ...", "X means ...", "X stands for ...",
+ * "called X", "X: ..." (a data move naming its term), "X, the share of ...", a sentence that starts "A X ...", "X (the text you send it)" or "(X)" after its spelled
+ * out name. A bare mention does not count. A reveal page is not asked, and a Done page opens with its idea, so their own text can define too.
+ */
+export function definedIn(s: Screen): string[] {
+  const out = new Set<string>(s.box.flatMap(k => termsIn(k.name)));
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  // After Run it the player is told what happened, not asked: a reveal may define a term in its own words as it first uses it.
+  const text = s.id.endsWith(' reveal') || s.id.endsWith(' done') ? `${s.teach} ${s.use}` : s.teach;
+  for (const t of termsIn(text)) {
+    const e = esc(t), tail = '(?:s|es)?';
+    const gloss = '(?:the|a|an|what|when|where|which|how|one|your|its) ';
+    if (new RegExp(`(?<![\\w-])${e}${tail}(?: is | are | means | stands for |: |, ${gloss}| \\(${gloss})|(?:called|known as|short for) (?:its |the |a )?${e}\\b|\\(${e}\\)|(?:^|[.!?] )(?:A|An) ${e}\\b`, 'i').test(text)) out.add(t);
+  }
+  return [...out];
+}
+
+/**
+ * Each term a screen uses that no earlier screen defined and this screen does not define. A glossary term only named in
+ * a brief is a leak: the player met it without a definition. An incident's box defines for that incident only: which
+ * variant a player meets is chosen at review time, so later screens cannot rely on it.
  */
 export function leaks(course: Course): string[] {
   const taught = tourTaught();
   const out: string[] = [];
   for (const s of playOrder(course)) {
     const here = s.local ? new Set(taught) : taught;
-    termsIn(s.teach).forEach(t => here.add(stem(t)));
+    definedIn(s).forEach(t => here.add(stem(t)));
     for (const t of termsIn(s.use)) if (!here.has(stem(t))) { out.push(`${s.id}: ${t}`); here.add(stem(t)); }
   }
   return out;
