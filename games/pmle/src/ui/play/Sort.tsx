@@ -16,24 +16,22 @@ export function sortPick(items: { id: string; bucket: string }[], buckets: strin
 export const nextBucket = (at: number | null, n: number): number => (at == null ? 0 : (at + 1) % n);
 
 /**
- * Put each card in a bucket: drag it, or tap it to move it through the buckets. Once every card has a bucket the
- * sort picks an option: all right is the correct option, any slip is the play's wrong option.
+ * Put each card in a bucket: drag it, or tap it to move it through the buckets. Sorting is the working only: it never
+ * picks an option. The player picks the move from the options below it.
  */
-export function Sort({ play, pick, setPick, qkey, correct }: PlayProps<'sort'>) {
+export function Sort({ play, qkey }: PlayProps<'sort'>) {
   const cards = stableShuffle(play.items, qkey);
   const [placed, setPlaced] = useState<Placed>(() =>
-    Object.fromEntries(play.items.map(i => [i.id, pick === correct ? play.buckets.indexOf(i.bucket) : null])));
+    Object.fromEntries(play.items.map(i => [i.id, null])));
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const put = (id: string, b: number) => {
     const next = { ...placed, [id]: b };
     setPlaced(next);
-    setPick(sortPick(play.items, play.buckets, next, correct, play.wrong));
     // The card moved to another box: keep the keyboard on it.
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-sort-card="${id}"]`)?.focus());
   };
   const left = cards.filter(c => placed[c.id] == null).length;
-  const decided = pick === correct || pick === play.wrong;
   const card = (c: (typeof cards)[number]) => {
     const at = placed[c.id];
     const to = play.buckets[nextBucket(at, play.buckets.length)];
@@ -43,7 +41,7 @@ export function Sort({ play, pick, setPick, qkey, correct }: PlayProps<'sort'>) 
         onDragStart={e => { setDrag(c.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.id); }}
         onDragEnd={() => { setDrag(null); setOver(null); }}
         onClick={() => put(c.id, nextBucket(at, play.buckets.length))}>
-        <Gloss text={c.text} />
+        <Gloss text={c.text} card />
       </button>
     );
   };
@@ -65,9 +63,8 @@ export function Sort({ play, pick, setPick, qkey, correct }: PlayProps<'sort'>) 
         ))}
       </div>
       <span className="small" aria-live="polite">
-        {pick && !decided ? 'You picked a different move below.'
-          : left > 0 ? `Tap a card to move it to the next box, or drag it. ${left} to go.`
-          : 'Every card has a box. Tap one to move it again, or run it.'}
+        {left > 0 ? `Tap a card to move it to the next box, or drag it. ${left} to go.`
+          : 'Every card has a box. Tap one to move it again. Then pick your move below.'}
       </span>
     </div>
   );

@@ -8,6 +8,9 @@ import { Sort } from './Sort';
 
 const BUILT = { slider: Slider, predict: Predict, spot: Spot, order: Order, sort: Sort };
 
+/** Formats that only help the player think: they never pick an option, so the options stay on screen and the player picks one. */
+export const picksByOptions = (play: PlayT | undefined): boolean => !!play && (play.kind === 'order' || play.kind === 'sort' || play.kind === 'spot');
+
 /** Whether this format has a component yet. Try it shows the plain option list when it does not. */
 export function hasPlay(play: PlayT | undefined): play is PlayT {
   return !!play && !!BUILT[play.kind];
@@ -18,8 +21,7 @@ function reached(play: PlayT, options: Choice[]): string[] {
   switch (play.kind) {
     case 'slider': return play.stops.flatMap(s => (s.option ? [s.option] : []));
     case 'predict': return play.shapes.map(s => s.option);
-    case 'spot': return play.items.map(i => i.option);
-    case 'order': case 'sort': return options.map(o => o.id);
+    case 'spot': case 'order': case 'sort': return options.map(o => o.id);
   }
 }
 

@@ -1,8 +1,12 @@
 import { Fragment, useEffect, useState } from 'react';
 import { define, termPattern } from '../content/glossary';
 
-/** Text with each glossary term underlined once. Tap a term for its plain meaning. */
-export function Gloss({ text }: { text: string }) {
+/**
+ * Text with each glossary term underlined once. Tap a term for its plain meaning.
+ * With `card`, the text sits inside a tappable option, card or row: the term text then does nothing of its own, so a tap
+ * anywhere on the card selects it, and the meaning opens only from the small "i" beside the term.
+ */
+export function Gloss({ text, card }: { text: string; card?: boolean }) {
   // The open term is kept with its text, so a reused Gloss on a new question starts closed.
   const [opened, setOpened] = useState<{ text: string; at: number } | null>(null);
   const open = opened?.text === text ? opened.at : null;
@@ -22,6 +26,19 @@ export function Gloss({ text }: { text: string }) {
     const i = at;
     // Punctuation right after a term stays on its line, so a full stop never wraps alone.
     const tail = /^[.,;:!?)]+/.exec(text.slice(at + word.length))?.[0] ?? '';
+    if (card) {
+      const toggle = (e: { stopPropagation: () => void; preventDefault: () => void }) => { e.stopPropagation(); e.preventDefault(); setOpen(o => (o === i ? null : i)); };
+      out.push(
+        <Fragment key={at}>
+          <span className="term-wrap"><span className="term term-in-card">{word}</span>
+            <span role="button" tabIndex={0} className="term-info" aria-label={`What is ${word}?`} aria-expanded={open === i}
+              onClick={toggle} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') toggle(e); }}>i</span>{tail}</span>
+          {open === i && <span className="def" role="note"> {define(word)} </span>}
+        </Fragment>,
+      );
+      last = at + word.length + tail.length;
+      continue;
+    }
     out.push(
       <Fragment key={at}>
         <span className="term-wrap"><button type="button" className="term" aria-expanded={open === i} onClick={() => setOpen(o => (o === i ? null : i))}>{word}</button>{tail}</span>
