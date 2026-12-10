@@ -12,6 +12,7 @@ import { foilsPipeline } from './foils-pipeline';
 import { looksMonitor } from './looks-monitor';
 import { foilsMonitor } from './foils-monitor';
 import { lookLinks } from './look-links';
+import { briefLooks } from './looks-brief';
 
 /** Picture it, by level id. */
 const withLink = (l: Look): Look => ({ ...l, link: l.link ?? lookLinks[l.name] });
@@ -21,5 +22,6 @@ export const foils: Record<string, { text: string; why: string }[]> = { ...foils
 
 /** Puts each level's pictures on its attempt. */
 export function withLooks(u: Unit): Unit {
-  return { ...u, levels: u.levels.map(l => ({ ...l, idea: { ...l.idea, foils: foils[l.id] ?? l.idea.foils, attempt: { ...l.idea.attempt, look: looks[l.id] ?? l.idea.attempt.look } } })) };
+  const early = (id: string, k: Look): Look => (briefLooks[id]?.includes(k.name) ? { ...k, brief: true } : k);
+  return { ...u, levels: u.levels.map(l => ({ ...l, idea: { ...l.idea, foils: foils[l.id] ?? l.idea.foils, attempt: { ...l.idea.attempt, look: (looks[l.id] ?? l.idea.attempt.look)?.map(k => early(l.id, k)) } } })) };
 }

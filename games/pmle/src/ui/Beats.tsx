@@ -2,7 +2,7 @@ import { CoachWhy } from './Coach';
 import { DataMotion } from './DataMotion';
 import { hasPlay, picksByOptions, PlayInput } from './play/Play';
 import { LookCard, NewTerms } from './Look';
-import { newLooks, rawReportFirst } from './firstMeet';
+import { newLooks, rawReportFirst, tryLooks } from './firstMeet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Attempt, Choice, Clue, IncidentVariant, Owner, Sim } from '../engine/types';
 import { answerKey, isRight, rightIds } from '../engine/types';
@@ -379,7 +379,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
       </div>
       <div className="card stack">
         {title && <span className="kicker">{title}</span>}
-        {!ran && fresh.length > 0 && <NewTerms looks={fresh} />}
+        {!ran && tryLooks(qkey).length > 0 && <NewTerms looks={tryLooks(qkey)} />}
         <p className="lead"><Gloss text={a.setup} /></p>
         <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
         <Nudge key={qkey} text={a.nudge} hidden={ran} />
