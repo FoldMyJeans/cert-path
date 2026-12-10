@@ -101,7 +101,7 @@ export const checks: Record<string, Check> = {
       ok('A few at a time, learning as it goes'),
       { text: 'All 40 at once, so each gets a fair start', why: 'Trials that start together cannot learn from each other. That fits only when finishing fast matters more.' },
       { text: 'A grid that tries every combination once', why: 'A grid spends trials on settings earlier trials already showed are poor.' },
-      { text: 'Settings picked by hand from past runs', why: 'A tuning job searches for you and learns from each trial. Hand picks test only what you already guessed.' },
+      { text: 'Random settings, 40 at once, then the best one', why: 'Random picks cannot learn from each other, and nobody is waiting on this. A few at a time finds good settings sooner.' },
     ],
   },
   'train-5': {
@@ -110,7 +110,7 @@ export const checks: Record<string, Check> = {
       ok('A custom container with R and its packages built in'),
       { text: 'Google\'s prebuilt container for the closest Python framework', why: 'Prebuilt training containers hold common Python frameworks. R is another language, so it needs its own container.' },
       { text: 'Kubeflow on a new GKE cluster', why: 'It works, but the team would build and run a cluster for this. A custom container on Agent Platform gives the same freedom.' },
-      { text: 'A notebook left running overnight', why: 'A notebook is not a repeatable training job, and the library still has to be installed in it.' },
+      { text: 'A prebuilt container that installs R and the 12 packages at the start of each job', why: 'Every night pays for a long install, and an install can fail. A custom container is built once and starts ready.' },
     ],
   },
   'train-6': {
