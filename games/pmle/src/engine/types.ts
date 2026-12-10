@@ -334,6 +334,23 @@ export interface Level {
   proof?: string;
   /** Steps this level leaves out, so the rhythm varies from level to level. A skipped clue scores 0 of 0. */
   skip?: ('incident' | 'clue')[];
+  /** The one story this level tells: whose model, and the words that name it. Set in story.ts; story.test.ts checks every screen against it. */
+  scene?: Scene;
+  /** After the reveal: one plain sentence the player could say to a colleague, in a cast member's voice. Set in story.ts. */
+  sayIt?: Line;
+  /** Something that happened off screen that this level's text refers to, shown as a short incident the player can tap open. */
+  event?: string;
+}
+
+/** The businesses Kepler builds for. Kepler itself is the team, never a scene's business. */
+export type Team = 'Market' | 'Freight' | 'Play' | 'Bank' | 'Care';
+
+export interface Scene {
+  team: Team;
+  /** The model or system the level is about, as it reads after "Before we look at": "the returns model". */
+  model: string;
+  /** Words that name that model: the brief, the setup and the clue each use one of them, or the team's name. */
+  words: string[];
 }
 
 export interface LaunchOption {
@@ -442,6 +459,8 @@ export interface Unit {
   /** The review condition this unit's launch proves. */
   condition?: string;
   closing?: Line;
+  /** "Previously at Tycho": one line on what the player has built so far, shown at the start of every unit after the first. */
+  previously?: string;
   /** Tycho's systems for this unit: one diagram per lane, parts dashed until their level is done. */
   cloud(done: string[], launched: boolean): { title: string; sim: Sim }[];
 }
