@@ -1,6 +1,5 @@
 import type { Owner, Unit } from './types';
-import type { LaunchRecord } from './game';
-import { score, space } from './launch';
+import type { LaunchMark, LaunchRecord } from './game';
 
 /** One launch on the share grid: the first launch only, so the card cannot be polished by retrying. */
 export interface GridRow {
@@ -15,12 +14,17 @@ export interface GridRow {
   total: number;
 }
 
+/** A first launch as it was judged when played, read from the record: never rescored, so a rebalance cannot change it. */
+export interface FirstLaunch { passed: number; total: number; checks: LaunchMark[]; par: boolean }
+
+export const firstLaunch = (r: LaunchRecord): FirstLaunch | null =>
+  r.first ? { passed: r.firstPassed, total: r.firstMarks.length || r.total, checks: r.firstMarks, par: r.firstPar } : null;
+
 export function launchGrid(units: Unit[], rec: (unitId: string) => LaunchRecord): GridRow[] {
   return [...units].sort((a, b) => a.number - b.number).map(u => {
-    const r = rec(u.id);
-    if (!r.first) return { unit: u.number, title: u.title, played: false, marks: [], par: false, passed: 0, total: 0 };
-    const sc = score(u.launch, space(u.launch), r.first);
-    return { unit: u.number, title: u.title, played: true, marks: sc.checks.map(c => ({ owner: c.owner, ok: c.ok })), par: sc.par, passed: sc.passed, total: sc.total };
+    const f = firstLaunch(rec(u.id));
+    if (!f) return { unit: u.number, title: u.title, played: false, marks: [], par: false, passed: 0, total: 0 };
+    return { unit: u.number, title: u.title, played: true, marks: f.checks, par: f.par, passed: f.passed, total: f.total };
   });
 }
 
