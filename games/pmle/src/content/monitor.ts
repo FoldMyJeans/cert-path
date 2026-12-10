@@ -390,7 +390,7 @@ const bias: Idea = {
     story: { title: 'Urgent messages, as the model read them', label: 'nurse said',
       columns: ['channel', 'age band', 'message', 'nurse said', 'model said'],
       rows: [['app', '30 to 49', 'Question on my new dose', 'urgent', 'urgent'], ['phone', '50 to 69', 'chest feels tight again', 'urgent', 'routine'], ['app', '50 to 69', 'Chest tight since Monday', 'urgent', 'urgent'], ['phone', '70 plus', 'um its the new dose', 'urgent', 'routine']] },
-    setup: 'Week 12. Phone messages arrive as voicemails transcribed to text, but the model trained mostly on messages typed in the app. Overall urgent recall is 0.86, over the 0.85 bar. Yara will not sign until she knows who gets the worse answer.',
+    setup: 'Week 12. Phone messages are transcribed voicemails, but the model trained mostly on messages typed in the app. Overall urgent recall is 0.86, over the 0.85 bar. Yara will not sign until she knows who gets the worse answer.',
     ask: 'What do you do before she signs?',
     nudge: 'Look at the 2 messages in the table and what differs between them.',
     before: only([
@@ -697,7 +697,7 @@ const genaiGuard: Idea = {
   part: 'Model Armor in front of Care\'s assistant, and a refill tool scoped to the signed in patient',
   attempt: {
     key: 'genai-guard-a',
-    setup: 'Week 13. Care\'s patient assistant runs on Gemini and answers questions on pharmacy hours and refill status, with a tool that reads refill records. A jailbreak tries to talk a model out of its safety rules. No reply may name another patient\'s refill.',
+    setup: 'Week 13. Care\'s patient assistant runs on Gemini and answers pharmacy hours and refill status questions, with a tool that reads refills. A jailbreak tries to talk a model out of its rules. No reply may name another patient\'s refill.',
     ask: 'What do you put in place before launch?',
     nudge: 'Look at what the attack gets out, and what the tool is allowed to read.',
     before: only([
@@ -715,7 +715,7 @@ const genaiGuard: Idea = {
         consequence: 'Plain questions behave. 19 of 200 attacks still work: arguing with the instruction is exactly what they do.',
         sim: only([tiles(tile('Attacks that leak', '19 of 200', 'bad', '0'), tile('Tool can read', 'every patient', 'bad'))]) },
     ],
-    play: { kind: 'spot', prompt: 'Kepler sent 200 attack messages, and 23 got another patient\'s refill status. Tap the gap they got through.', items: [
+    play: { kind: 'spot', prompt: 'Of 200 attacks, 23 got another patient\'s refill status. Tap the gap.', items: [
       { id: 'filters', text: 'The safety filters for hate, harassment and dangerous content are left at their defaults', option: 'filters' },
       { id: 'instruction', text: 'The system instruction never says not to share another patient\'s data', option: 'prompt' },
       { id: 'tool', text: 'The refill tool can read every patient\'s records, not only the one signed in', option: 'armor' },

@@ -22,7 +22,7 @@ const modelFamily: Idea = {
   facts: ['C1', 'C2', 'C3', 'C4', 'C37', 'C47', 'C51'],
   part: 'Boosted trees in BigQuery ML, scoring every player each Monday',
   attempt: {
-    setup: 'Tycho Play wants to know which players will stop playing. The table shows 1 row per player per week, with a yes or no answer: back next week? Play\'s analysts write SQL and judge models by AUC, how well they rank leavers above stayers.',
+    setup: 'Play wants to know which players will leave. The table has 1 row per player per week and a yes or no answer: back next week? Play\'s analysts write SQL and judge models by AUC, how well they rank leavers above stayers.',
     ask: 'What do you train first?',
     nudge: 'Look at the tiles: how many rows and columns, and where they already sit.',
     before: only([
@@ -204,7 +204,7 @@ const overfit: Idea = {
   facts: ['C5', 'C6', 'C36', 'C52', 'C53'],
   part: 'Early stopping on the level picker, keeping the best validation epoch',
   attempt: {
-    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, 256 rows at a time, and its loss fell on those rows every epoch. The validation set is held back to watch training. Underfitting is when both curves stay high.',
+    setup: 'Play\'s deep network picks which level to offer each player next. It ran 40 epochs, 256 rows at a time, and its loss fell on those rows every epoch. The validation set is held back to watch training.',
     ask: 'What do you change?',
     nudge: 'Compare the 2 AUC tiles: one is on the training rows, the other on rows the network never saw.',
     before: only([
@@ -369,11 +369,11 @@ const tuning: Idea = {
   part: 'Tuned learning rate and batch size for the level picker',
   attempt: {
     key: 'tuning-a',
-    setup: 'The level picker\'s learning rate, the size of each step, and its batch size were picked by hand, and test AUC is 0.80; Mirae wants 0.83. A trial is one run with one set of settings.',
+    setup: 'The level picker\'s settings were picked by hand, and test AUC is 0.80; Mirae wants 0.83.',
     ask: 'How do you search for better settings?',
     nudge: 'Look at which trials get to see earlier scores before they choose their settings.',
     before: only([
-      table('settings picked by hand', ['setting', 'value', 'tried'], [['learning rate', 0.01, 'once'], ['batch size', 256, 'once']], { plain: 'This shows the 2 settings the level picker uses today and how many times each was tried. The learning rate is how big a step each update takes, and the batch size is how many rows each step reads.' }),
+      table('settings picked by hand', ['setting', 'value', 'tried'], [['step size', 0.01, 'once'], ['rows per step', 256, 'once']], { plain: 'This shows the 2 settings the level picker uses today and how many times each was tried. The step size is how big a step each update takes, and the rows per step is how many rows each step reads.' }),
       tiles(tile('Test set AUC', '0.80', 'warn', '0.83'), tile('Runs paid for', '40'), tile('One run', '1 h')),
     ]),
     options: [
@@ -737,15 +737,15 @@ const customTraining: Idea = {
   facts: ['C17', 'C18', 'C19', 'C20', 'C21', 'C22'],
   part: 'The level picker as a custom container in Artifact Registry, run as a training job',
   attempt: {
-    setup: 'The level picker is PyTorch and needs Play\'s own private C++ library, which no public package has. Today it trains on one engineer\'s workstation; you want a managed job on Agent Platform.',
+    setup: 'The level picker needs Play\'s own private C++ library, which no public package has. Today it trains on one engineer\'s workstation; you want a managed job on Agent Platform.',
     ask: 'How do you package it?',
     nudge: 'Look at what the code needs that no public package contains.',
-    before: only([text('what the code needs', [{ k: 'framework', v: 'PyTorch' }, { k: 'library', v: 'play-levelgraph (C++, private)' }, { k: 'Python packages', v: '14' }, { k: 'runs on', v: 'one workstation', tone: 'bad' }], 'This is what the level picker\'s code needs in order to run. It uses the PyTorch framework, 14 Python packages and a private C++ library of Play\'s own for level graphs that no public package contains, and today it runs only on one workstation.')]),
+    before: only([text('what the code needs', [{ k: 'framework', v: 'deep learning' }, { k: 'library', v: 'play-levelgraph (C++, private)' }, { k: 'Python packages', v: '14' }, { k: 'runs on', v: 'one workstation', tone: 'bad' }], 'This is what the level picker\'s code needs in order to run. It uses a deep learning framework, 14 Python packages and a private C++ library of Play\'s own for level graphs that no public package contains, and today it runs only on one workstation.')]),
     options: [
-      { id: 'prebuilt', label: 'The prebuilt PyTorch container, building the library when each job starts',
+      { id: 'prebuilt', label: 'The prebuilt container, building the library when each job starts',
         consequence: 'The prebuilt image has PyTorch but not Play\'s library. Every run spends 20 minutes compiling it, and the first night the build fails for a missing system package.',
         sim: only([text('job log', [{ k: '00:00', v: 'pulling prebuilt PyTorch image' }, { k: '00:02', v: 'building play-levelgraph from source' }, { k: '00:21', v: 'error: missing libboost', tone: 'bad' }])]) },
-      { id: 'gke', label: 'Kubeflow on a new GKE cluster that the ML team builds and runs',
+      { id: 'gke', label: 'Kubeflow on a new cluster that the ML team builds and runs',
         consequence: 'It trains, after the ML team sets up a cluster, GPU node pools and Kubeflow, and keeps them patched. Open source Kubeflow on GKE sits outside standard support.',
         sim: only([tiles(tile('Clusters to run', '1', 'warn'), tile('Setup', '2 weeks', 'bad'), tile('Support', 'none standard', 'warn'))]) },
       { id: 'custom', label: 'A custom container with the library built in, pushed to Artifact Registry',
@@ -871,7 +871,7 @@ const accelerator: Idea = {
   facts: ['C23', 'C13', 'C15', 'C50'],
   part: 'A TPU slice for the level picker',
   attempt: {
-    setup: 'The level picker learns 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow with only standard operations, almost all big matrix multiplications. On CPUs, the general purpose chips in every machine, a run takes 30 hours.',
+    setup: 'The level picker learns 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow with only standard operations, almost all big matrix multiplications. On CPUs, a run takes 30 hours.',
     ask: 'What should it train on?',
     nudge: 'Look at what kind of math the model does, how big each batch is, and how many custom steps it has.',
     before: only([tiles(tile('Run on CPUs', '30 h', 'bad', '6 h'), tile('Batch', '16,384'), tile('Custom operations', '0'), tile('Lists of numbers', '3 M players'))]),
@@ -886,7 +886,7 @@ const accelerator: Idea = {
         consequence: 'It works: 4 hours, at $44 a run. The TPU slice does it faster for less on this model.',
         sim: T(tile('Run time', '4 h', 'good', '6 h'), tile('Cost a run', '$44', 'warn')) },
     ],
-    play: { kind: 'slider', prompt: 'Drag across the 3 kinds of chip and read what each is built for.', label: 'Chip', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag across the 3 chips and read what each is built for.', label: 'Chip', start: 0, stops: [
       { value: '96 CPU cores', option: 'cpu', readout: [{ label: 'Built for', value: 'any work, a few steps at a time' }, { label: 'Custom operations', value: 'runs them' }] },
       { value: '4 GPUs', option: 'gpu', readout: [{ label: 'Built for', value: 'many calculations at once' }, { label: 'Custom operations', value: 'runs them' }] },
       { value: '8 TPU chips', option: 'tpu', readout: [{ label: 'Built for', value: 'big matrix multiplications in large batches' }, { label: 'Custom operations', value: 'standard ones only' }] },

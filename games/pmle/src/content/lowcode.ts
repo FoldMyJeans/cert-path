@@ -41,7 +41,7 @@ const modelType: Idea = {
   facts: ['A1', 'A2', 'A3', 'A4', 'A51', 'A61'],
   part: 'A returns model in BigQuery ML: classification, trained on 2 years of orders',
   attempt: {
-    setup: 'Tycho Market keeps 2 years of orders in BigQuery, shown in the table. A model fills the last column for each new order, so risky ones get checked first. Models answer yes or no, a number (regression), a number over time, or look alike groups.',
+    setup: 'Market keeps 2 years of orders in BigQuery. A model fills the last column for each new order, so risky ones get checked first. Models answer yes or no, a number, a number over time, or groups.',
     ask: 'Which kind of model fills in the last column?',
     nudge: 'Look at which column is blank for the new order, and what kind of answer the warehouse needs for it.',
     before: only([table('Market orders, 2 years', ORDER_COLS, [['88190', '$64', 'M', 'shoes', 0, 'no'], ['88191', '$129', 'S', 'dresses', 3, 'yes'], ['88192', '$18', 'L', 'socks', 1, 'no'], ['88213', '$89', 'M', 'jackets', 2, '?']], { label: 5, plain: 'Each row is one order: its number, price, size and category, how many orders the shopper has returned before, and whether this order was returned. The last column holds the answer for past orders and a question mark for order 88213, which is new.' })], 'Order 88213 is new. Its returned? column is blank: that is what the model fills in.'),
@@ -59,7 +59,7 @@ const modelType: Idea = {
         consequence: 'Grouping is the right tool when a table has no answer column. It finds 3 groups of shoppers. Group 3 returns 8 in 100 orders, the other 2 groups 3 and 4. Order 88213 is in group 2, so nobody can say whether it will be returned.',
         sim: only([table('k-means groups', ['group', 'shoppers', 'return rate'], [[1, '41,000', '3%'], [2, '18,000', '4%'], [3, '9,000', '8%']], { rowTones: [null, 'warn', null] }), bill('Orders marked', '0', 'bad')]) },
     ],
-    play: { kind: 'sort', prompt: 'Sort each question Market could ask by the kind of model that answers it.', buckets: ['Classification', 'Forecast', 'Clustering'], wrong: 'forecast', items: [
+    play: { kind: 'sort', prompt: 'Sort each question by the model that answers it.', buckets: ['Classification', 'Forecast', 'Clustering'], wrong: 'forecast', items: [
       { id: 'returned', text: 'Will an order be returned: yes or no?', bucket: 'Classification' },
       { id: 'week', text: 'How many returns will come in next week?', bucket: 'Forecast' },
       { id: 'alike', text: 'Which shoppers behave alike? No column says.', bucket: 'Clustering' },
@@ -206,10 +206,10 @@ const threshold: Idea = {
     story: { title: 'Test set orders at a 50% threshold, a few rows', label: 'returned?',
       columns: ['order', 'chance of return', 'flagged?', 'returned?'],
       rows: [['90031', '82%', 'yes', 'yes'], ['90044', '64%', 'yes', 'no'], ['90058', '57%', 'yes', 'yes'], ['90086', '28%', 'no', 'yes'], ['90093', '9%', 'no', 'no']] },
-    setup: 'The model flags an order when its return chance passes a threshold, now 50%. Recall, the share of returns caught, is 34 in 100. Precision, the share of flags that are real, is 61. Accuracy is 96%, as for flagging nothing. A $1 message stops a third of the returns it reaches; a missed return costs $11, so messages pay while precision is above 27.',
+    setup: 'The model flags orders above a 50% threshold. Recall, the share of returns caught, is 34 in 100. Precision, the share of flags that are real, is 61. It is right 96% of the time. A $1 message stops a third of the returns it reaches; a missed return costs $11, so messages pay above 27 precision.',
     ask: 'Market wants 70 in 100 caught, and messages that pay. What do you change?',
     nudge: 'Work out how many messages must reach a real return to pay for themselves, then see which way the threshold has to move.',
-    before: only([returns(136, 87), tiles(tile('Right overall (accuracy)', '96.5%'), tile('Model that always says no return', '96%'), tile('Returns caught (recall)', '34 in 100', 'bad', '70 or more'))], 'Threshold 50%: the model flags an order when its chance of return is above 50%.'),
+    before: only([returns(136, 87), tiles(tile('Right overall', '96.5%'), tile('Model that always says no return', '96%'), tile('Returns caught (recall)', '34 in 100', 'bad', '70 or more'))], 'Threshold 50%: the model flags an order when its chance of return is above 50%.'),
     options: [
       { id: 'threshold', label: 'Lower the threshold to 25%, picked from the curve',
         motion: { kind: 'transform', columns: ['flagged?'], to: [['yes'], ['yes'], ['yes'], ['yes'], ['no']], term: 'threshold', note: 'At 25%, order 90086 with a 28% chance gets a message too, and it is a real return the 50% threshold missed.' },
@@ -790,10 +790,10 @@ const pickGemini: Idea = {
   facts: ['A21', 'A22', 'A23', 'A24', 'A25', 'A26', 'A27', 'A41', 'A42', 'A43', 'A44', 'A38', 'A49', 'A57'],
   part: 'A support assistant on Gemini Flash, grounded on Market\'s 40 help pages',
   attempt: {
-    setup: 'Support questions are mostly about Market\'s return rules: 40 help pages that change monthly. In a test, Gemini Flash, Gemini\'s fast, cheap size, answered a prompt (the text you send it) with a rule Market never had. Pro is bigger and slower. It must be live by Friday.',
+    setup: 'Support questions are mostly about Market\'s return rules: 40 help pages that change monthly. In a test, Gemini Flash, the fast, cheap size, answered with a rule Market never had. Pro is bigger and slower. It must be live by Friday.',
     ask: 'What do you build?',
     nudge: 'Look at how often the facts change and at how many days there are before Friday.',
-    before: only([text('first test, Gemini Flash', [{ k: 'prompt', v: ASK }, { k: 'reply', v: 'Yes, within 30 days, if unused.', tone: 'bad' }, { k: 'Market\'s rule, page 12', v: '14 days, only if the seal is unbroken.' }], 'The prompt is the question sent to the model, and the reply is what it wrote back. Market\'s real rule on page 12 of its help pages says something different.')]),
+    before: only([text('first test, Gemini Flash', [{ k: 'question', v: ASK }, { k: 'reply', v: 'Yes, within 30 days, if unused.', tone: 'bad' }, { k: 'Market\'s rule, page 12', v: '14 days, only if the seal is unbroken.' }], 'The question is what was sent to the model, and the reply is what it wrote back. Market\'s real rule on page 12 of its help pages says something different.')]),
     options: [
       { id: 'ground', label: 'Gemini Flash, grounded on the 40 help pages',
         consequence: 'The right page goes in with each question, and the reply comes from it: "14 days, only if the seal is unbroken (page 12)." When a page changes, the next answer changes with it.',
@@ -1007,7 +1007,7 @@ const geminiCost: Idea = {
         consequence: 'Reserved capacity at a fixed price. Every request still sends 30,000 tokens, and the reservation is sized for them.',
         sim: only([tiles(tile('Cost per answer', '4.4 cents', 'bad', 'under 3 cents'), tile('Refusals', '0'))]) },
     ],
-    play: { kind: 'sort', prompt: 'Each lever fits a different kind of work. Put each job under its lever; Market\'s chat is one.', buckets: ['Context caching', 'Batch inference', 'Provisioned Throughput'], wrong: 'batch', items: [
+    play: { kind: 'sort', prompt: 'Put each job under the lever that fits it. Market\'s chat is one.', buckets: ['Context caching', 'Batch inference', 'Provisioned Throughput'], wrong: 'batch', items: [
       { id: 'chat', text: 'Market\'s chat: the same 30,000 tokens start every question, and the shopper is waiting', bucket: 'Context caching' },
       { id: 'tags', text: 'Write tags for 20,000 old product pages, needed by next week', bucket: 'Batch inference' },
       { id: 'steady', text: 'A steady 300 requests a minute at checkout that must never be refused, even at peak', bucket: 'Provisioned Throughput' },

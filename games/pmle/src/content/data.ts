@@ -38,7 +38,7 @@ const leakage: Idea = {
     story: { title: 'Delivered parcels, a few rows', label: 'late?', known: { at: '8 am', after: ['hours in transit', 'delivery scan'] },
       columns: ['parcel', 'date', 'km', 'depot', 'hours in transit', 'delivery scan', 'late?'],
       rows: [['P-1033', 'Wed 8 May', 88, 'East', 40, 'Fri 01:20', 'yes'], ['P-1036', 'Mon 10 Jun', 18, 'River', 6, 'Mon 14:30', 'no'], ['P-1031', 'Mon 6 May', 42, 'North', 31, 'Tue 15:10', 'no'], ['P-1035', 'Mon 3 Jun', 64, 'East', 33, 'Tue 17:00', 'yes'], ['P-1032', 'Tue 7 May', 12, 'River', 9, 'Tue 17:05', 'no']] },
-    setup: 'Freight\'s analysts built a late parcel model in a notebook. At the 8 am pickup it says late or on time for each parcel, so dispatch can reroute. On test set rows it caught 99 of 100 late parcels; in its first live week, 58.',
+    setup: 'Freight\'s analysts built a late parcel model in a notebook. At 8 am pickup it flags each parcel late or on time, so dispatch can reroute. On test set rows it caught 99 of 100 late parcels; in its first live week, 58.',
     ask: 'What do you change?',
     nudge: 'Compare what the 8 am pickup row holds with what the delivered rows hold, and ask which columns the model could not have at that moment.',
     before: only([
@@ -61,7 +61,7 @@ const leakage: Idea = {
         motion: { kind: 'weight', rows: [0, 3], still: ['hours in transit', 'delivery scan'], term: 'class weights', note: 'Late parcels now count more in training, but the 2 leaked columns are still there, so the model reads the answer off them even harder.' },
         sim: only([pair(99, 57)]) },
     ],
-    play: { kind: 'sort', prompt: 'Sort each column: does dispatch have it at the 8 am pickup, or only once the parcel is delivered?', buckets: ['Known at 8 am', 'Only known after delivery'], wrong: 'time-split', items: [
+    play: { kind: 'sort', prompt: 'Sort each column: does dispatch have it at 8 am, or only after delivery?', buckets: ['Known at 8 am', 'Only known after delivery'], wrong: 'time-split', items: [
       { id: 'km', text: 'km, how far the parcel travels', bucket: 'Known at 8 am' },
       { id: 'depot', text: 'depot, the hub that handles it', bucket: 'Known at 8 am' },
       { id: 'pickup', text: 'pickup hour', bucket: 'Known at 8 am' },
@@ -355,18 +355,18 @@ const prepTool: Idea = {
   idea: 'Prepare data where it already lives, with the tool that fits its shape (the 6 TB scan log stays in BigQuery). Use SQL for tables in BigQuery, Dataflow for streams or steps SQL cannot express, Spark for Spark code you already have, and pandas for a sample small enough for one machine\'s memory.',
   nearMiss: 'Prepare data where it already lives, with the tool that fits its shape (the 6 TB scan log stays in BigQuery). Use pandas for tables in BigQuery, Dataflow for streams or steps SQL cannot express, Spark for Spark code you already have, and SQL for a sample small enough for one machine\'s memory.',
   nearMissWhy: 'pandas loads everything into one machine\'s memory, and a 6 TB table does not fit. SQL runs inside BigQuery, next to the data.',
-  runnerUp: 'A Dataflow pipeline that reads the scan log',
+  runnerUp: 'A Dataflow job that reads the scan log',
   facts: ['B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B30', 'B31', 'B38', 'B44'],
   part: 'Parcel features built in BigQuery SQL, every night',
   attempt: {
-    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million. A pipeline is a chain of steps that read, change and write data.',
+    setup: 'The model needs nightly features from the scan log, such as scans per parcel. The log is 6 TB in BigQuery and crashes Mirae\'s notebook at row 41 million.',
     ask: 'Where do the features get computed?',
     nudge: 'Compare the size of the scan log with the memory of the notebook, and notice where the log already lives.',
     before: only([
       text('notebook log', [{ v: 'df = client.query(scan_log).to_dataframe()' }, { v: 'rows read: 41,000,000 of 9,800,000,000' }, { v: 'MemoryError: kernel restarted', tone: 'bad' }], 'The first line of code loads the whole scan log into the notebook\'s memory as a table called df. The next lines say it read 41 million of 9.8 billion rows before a MemoryError, meaning the machine ran out of working memory, and the notebook restarted.'),
       tiles(tile('Scan log', '6 TB'), tile('Notebook memory', '52 GB', 'bad'), tile('Features needed', 'every night'))]),
     options: [
-      { id: 'dataflow', label: 'A Dataflow pipeline that reads the log and writes a features table',
+      { id: 'dataflow', label: 'A Dataflow job that reads the log and writes a features table',
         consequence: 'It works, after a week of writing an Apache Beam pipeline for what is a GROUP BY. Its workers read the table out of BigQuery and write it back in.',
         sim: only([tiles(tile('Days to build', '6', 'warn'), tile('Code to maintain', '420 lines', 'warn'), tile('Nightly bill', '$31', 'warn'))]) },
       { id: 'bq-sql', label: 'SQL in BigQuery: group scans by parcel into a nightly features table',
@@ -378,9 +378,9 @@ const prepTool: Idea = {
         consequence: '6 TB still does not fit in 1 TB. The machine bills $40 an hour while it tries, and the log grows every month.',
         sim: only([text('notebook log', [{ v: 'rows read: 790,000,000' }, { v: 'MemoryError: kernel restarted', tone: 'bad' }]), bill('Machine', '$40 an hour', 'bad')]) },
     ],
-    play: { kind: 'sort', prompt: 'Where should each job run? One of them is Freight\'s scan log job.', buckets: ['SQL in BigQuery', 'A Dataflow pipeline', 'pandas in a notebook'], wrong: 'dataflow', items: [
+    play: { kind: 'sort', prompt: 'Where should each job run? One of them is Freight\'s scan log job.', buckets: ['SQL in BigQuery', 'A Dataflow job', 'pandas in a notebook'], wrong: 'dataflow', items: [
       { id: 'scanlog', text: 'Count scans per parcel every night, in the 6 TB scan log already in BigQuery', bucket: 'SQL in BigQuery' },
-      { id: 'stream', text: 'Flag a missed scan within a minute, as scans stream in from 400 depots', bucket: 'A Dataflow pipeline' },
+      { id: 'stream', text: 'Flag a missed scan within a minute, as scans stream in from 400 depots', bucket: 'A Dataflow job' },
       { id: 'sample', text: 'Plot km against lateness for a 20,000 row sample, once, to try an idea', bucket: 'pandas in a notebook' },
       { id: 'join', text: 'Join the depot table to the parcels table each morning; both are in BigQuery', bucket: 'SQL in BigQuery' },
     ] },
@@ -699,7 +699,7 @@ const notebook: Idea = {
   facts: ['B20', 'B21', 'B22', 'B23', 'B24', 'B32', 'B33', 'B34', 'B27', 'B35', 'B36', 'B37', 'B39', 'B40', 'B45'],
   part: 'Colab Enterprise for the late parcel notebooks, from one runtime template',
   attempt: {
-    setup: '5 people share one notebook machine, with one login and a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Nobody can say who exported the parcels table.',
+    setup: '5 people share one notebook machine, one login, a public IP. It ran all weekend: $310. Notebooks travel by email, and 2 copies disagree. Nobody knows who exported the parcels table.',
     ask: 'Where does the team work from Monday?',
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([
@@ -718,7 +718,7 @@ const notebook: Idea = {
           [e('tpl', 'rt', 1, 'good'), e('nb', 'rt', 2, 'good')], undefined,
           [text('who ran it?', [{ k: 'Mon 10:12', v: 'export freight.parcels to a file' }, { k: 'user', v: 'mirae.song', tone: 'good' }]), tiles(tile('Weekend bill', '$0', 'good'), tile('Machines to manage', '0', 'good'))]) },
     ],
-    play: { kind: 'slider', prompt: 'Drag from your own machine to one Google runs, and watch what the team gains and loses.', label: 'Who runs the machines', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag from your machine to one Google runs, and watch what changes.', label: 'Who runs the machines', start: 0, stops: [
       { value: 'You, 1 shared', option: 'cmek', readout: [{ label: 'Machines the team looks after', value: '1, shared by 5 on 1 login' }, { label: 'The log names who ran a cell', value: 'No' }, { label: 'Notebooks shared', value: 'By email' }, { label: 'Own container image', value: 'Yes' }] },
       { value: 'You, 1 each', option: 'workbench', readout: [{ label: 'Machines the team looks after', value: '5, kept in step by hand' }, { label: 'The log names who ran a cell', value: 'Yes' }, { label: 'Notebooks shared', value: 'By email' }, { label: 'Own container image', value: 'Yes' }] },
       { value: 'Google', option: 'colab', readout: [{ label: 'Machines the team looks after', value: '0' }, { label: 'The log names who ran a cell', value: 'Yes' }, { label: 'Notebooks shared', value: 'Through IAM' }, { label: 'Own container image', value: 'No: 1 runtime template for the team' }] },
@@ -914,7 +914,7 @@ const experiments: Idea = {
   facts: ['B25', 'B26', 'B27', 'B28'],
   part: 'Experiments on Agent Platform: every late model run, compared',
   attempt: {
-    setup: 'Mirae ran the late model 40 times in 2 weeks, changing data weeks and settings daily. The best run caught 83 of 100, and nobody can say which weeks, settings or notebook made it. ',
+    setup: 'Mirae ran the late model 40 times in 2 weeks, changing data and settings. The best run caught 83 of 100, but nobody can say which data, settings or notebook made it. ',
     ask: 'How should runs be kept from now on?',
     nudge: 'Look at what the best run is missing today, and how often Mirae changes things while she tries ideas.',
     before: only([table('what is known about the best run', ['question', 'answer'], [['caught of 100', '83'], ['weeks of data', '?'], ['settings', '?'], ['notebook version', '?']], { cellTones: { '1,1': 'bad', '2,1': 'bad', '3,1': 'bad' } })]),
@@ -931,7 +931,7 @@ const experiments: Idea = {
           [e('nb', 'exp', 2, 'good'), e('exp', 'cmp', 2, 'good')], undefined,
           [table('experiment late-parcels', RUNS, [['run-23', 'Jan to Aug', 6, 'yes', 83], ['run-31', 'Mar to Aug', 6, 'yes', 81], ['run-07', 'Jan to Aug', 12, 'no', 64]], { rowTones: ['good', null, null], cellTones: { '0,4': 'good' } })]) },
     ],
-    play: { kind: 'sort', prompt: 'Each tool keeps a different record. Put each job with its tool; Mirae\'s 40 tries is one.', buckets: ['Experiments on Agent Platform', 'ML Metadata', 'Agent Platform Pipelines'], wrong: 'pipeline', items: [
+    play: { kind: 'sort', prompt: 'Put each job with the tool that keeps its record. Mirae\'s 40 tries is one.', buckets: ['Experiments on Agent Platform', 'ML Metadata', 'Agent Platform Pipelines'], wrong: 'pipeline', items: [
       { id: 'tries', text: 'Compare Mirae\'s 40 tries side by side while she changes settings several times a day', bucket: 'Experiments on Agent Platform' },
       { id: 'audit', text: 'Show an auditor which table and which run made the model that is live now', bucket: 'ML Metadata' },
       { id: 'sunday', text: 'Retrain the chosen model the same way every Sunday', bucket: 'Agent Platform Pipelines' },

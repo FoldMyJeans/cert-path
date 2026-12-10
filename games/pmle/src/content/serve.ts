@@ -32,7 +32,7 @@ const batchOnline: Idea = {
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
   attempt: {
-    setup: 'Mirae\'s fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance from home. Tycho Bank\'s checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that still meets the 100 ms limit.',
+    setup: 'The fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance. Checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that meets the 100 ms limit.',
     ask: 'How does checkout get the model\'s answer?',
     nudge: 'Look at what checkout knows only at the moment of the swipe, and how long it can wait.',
     before: sim(
@@ -56,7 +56,7 @@ const batchOnline: Idea = {
           [e('pos', 'bq', 3, 'warn'), e('bq', 'ans', 1, 'bad')], 'A query per swipe: built for piles of rows, not 1 row in a hurry.',
           [wait(1_900, 2_400, 'bad')]) },
     ],
-    play: { kind: 'slider', prompt: 'Drag to choose where and when each swipe gets its score, and read what checkout gets.', label: 'Scored', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag to choose where and when a swipe is scored.', label: 'Scored', start: 0, stops: [
       { value: 'last night', option: 'batch', readout: [{ label: 'Sees this swipe\'s amount and place', value: 'no' }, { label: 'Checkout waits for', value: 'a stored score' }, { label: 'Runs', value: 'a job each night' }] },
       { value: 'in BigQuery', option: 'bqml', readout: [{ label: 'Sees this swipe\'s amount and place', value: 'yes' }, { label: 'Checkout waits for', value: 'a query, about 2 seconds' }, { label: 'Runs', value: 'a query per swipe' }] },
       { value: 'on an endpoint', option: 'online', readout: [{ label: 'Sees this swipe\'s amount and place', value: 'yes' }, { label: 'Checkout waits for', value: 'a call, about 40 ms' }, { label: 'Runs', value: 'a server, all day' }] },
@@ -194,7 +194,7 @@ const containers: Idea = {
   facts: ['D8', 'D9', 'D10', 'D11', 'D35'],
   part: 'The prebuilt XGBoost container for the fraud model',
   attempt: {
-    setup: 'Mirae saved the retrained fraud model as model.bst, an XGBoost 2.1 file. An endpoint runs it inside a container, a packaged server that loads the model and answers on a health check and a predict route. This model needs rows in, a score out, nothing else, and Tobi promised it for Friday.',
+    setup: 'Mirae saved the retrained fraud model as model.bst, an XGBoost 2.1 file. An endpoint runs it inside a container, a packaged server that loads the model and answers requests. This model needs rows in, a score out, nothing else, and Tobi promised it for Friday.',
     ask: 'What serves model.bst?',
     nudge: 'Look at what the model needs around it, and how many days are left until Friday.',
     before: only([text('fraud model files', [{ k: 'file', v: 'gs://tycho-bank-models/fraud/v1/model.bst' }, { k: 'framework', v: 'XGBoost 2.1' }, { k: 'container', v: 'not chosen', tone: 'warn' }], 'These are the details of the saved model: where its file sits in Google Cloud Storage, which library built it, and the fact that nothing has been picked yet to run it.')]),
@@ -348,7 +348,7 @@ const registry: Idea = {
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
-    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry, so a rollback to it is possible. Tycho\'s deploy step always deploys the version carrying the alias champion.',
+    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry, so it can go back. Tycho\'s deploy step always deploys the version carrying the alias champion.',
     ask: 'How do you put v2 back?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
@@ -643,8 +643,8 @@ const serveFeatures: Idea = {
     story: { title: 'Swipes the fraud model learned from, a few rows', label: 'fraud?',
       columns: ['card', 'time', 'amount', 'swipes, last 10 min', 'avg spend, 30 days', 'fraud?'],
       rows: [['5127', '11:52', '$9.80', 0, '$22.40', 'no'], ['3308', '11:56', '$310.00', 4, '$95.10', 'yes'], ['6062', '11:58', '$27.50', 1, '$48.70', 'no'], ['4410', '12:01', '$44.10', 2, '$61.20', 'no']] },
-    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery: swipes in the last 10 minutes and average spend over 30 days. The endpoint must answer within 100 ms. Live features computed differently from training ones cause training serving skew.',
-    ask: 'How does the model get the card\'s history at checkout?',
+    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery: swipes in the last 10 minutes and average spend over 30 days. Checkout needs an answer within 100 ms. Features computed differently live cause training serving skew.',
+    ask: 'How does the model get the card\'s history?',
     nudge: 'Look at the checkout request row of the table, and at how long checkout can wait.',
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
     options: [
@@ -663,7 +663,7 @@ const serveFeatures: Idea = {
         consequence: 'Right numbers, wrong speed: each query takes 1.4 seconds. Checkout gives up at 100 ms.',
         sim: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['query per swipe', 2, '$61.20']]), wait(1_400, 2_100, 'bad')]) },
     ],
-    play: { kind: 'sort', prompt: 'Sort what the model needs for card 4410: does checkout send it, or must it come from elsewhere?', buckets: ['Checkout sends it', 'It must come from elsewhere'], wrong: 'client-sends', items: [
+    play: { kind: 'sort', prompt: 'Sort what the model needs for card 4410: does checkout send it, or not?', buckets: ['Checkout sends it', 'It must come from elsewhere'], wrong: 'client-sends', items: [
       { id: 'amount', text: 'The swipe\'s amount, $44.10', bucket: 'Checkout sends it' },
       { id: 'card', text: 'The card number, 4410', bucket: 'Checkout sends it' },
       { id: 'swipes', text: 'Swipes on the card in the last 10 minutes', bucket: 'It must come from elsewhere' },
@@ -1029,7 +1029,7 @@ const serveHardware: Idea = {
         consequence: 'The model is a quarter the size and p95 falls to 72 ms. On the same test set swipes it catches 86, one fewer. The bill does not move.',
         sim: only([tiles(tile('Model size', '0.3 GB', 'good'), tile('p95', '72 ms', 'good', 'under 100 ms'), tile('Caught of 100', '86', 'good', '85 or more'), tile('Bill', '$700 a month', 'good'))]) },
     ],
-    play: { kind: 'slider', prompt: 'Drag how many bits each of the network\'s weights is stored in, on the same CPU replicas.', label: 'Bits per weight', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag how many bits each weight is stored in, on the same CPU replicas.', label: 'Bits per weight', start: 0, stops: [
       { value: '32 (today)', readout: [{ label: 'Model size', value: '1.2 GB' }, { label: 'p95 on the CPU replicas', value: '160 ms' }] },
       { value: '8', option: 'quantize', readout: [{ label: 'Model size', value: '0.3 GB' }, { label: 'p95 on the CPU replicas', value: '72 ms' }] },
     ] },

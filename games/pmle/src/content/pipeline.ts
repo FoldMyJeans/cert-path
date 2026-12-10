@@ -187,7 +187,7 @@ const pipelineCache: Idea = {
   facts: ['E6', 'E7', 'E8', 'E9', 'E10', 'E33', 'E35'],
   part: 'Execution caching on the returns pipeline; the pull reads a dated snapshot',
   attempt: {
-    setup: 'The returns pipeline pulls 2 years of orders (40 minutes, $18 of a $21 run), then trains, evaluates and scores. The pull reads a dated snapshot. Mirae edits only the evaluate step; she ran it 11 times yesterday, each with enable_caching=False from a tutorial.',
+    setup: 'The returns pipeline pulls 2 years of orders (40 minutes, $18 of a $21 run), then trains, evaluates and scores. The pull reads a dated snapshot. Mirae edits only evaluate and ran it 11 times yesterday, each with enable_caching=False from a tutorial.',
     ask: 'What do you change?',
     nudge: 'Look at the tile showing how many of the 11 runs changed the pull input, and ask what the pull gains by running again.',
     before: only([
@@ -204,7 +204,7 @@ const pipelineCache: Idea = {
         consequence: 'Run 12: pull and train find an earlier execution with the same inputs and spec in ML Metadata and reuse its outputs. Only evaluate runs: 2 minutes, $2.',
         sim: only([table('run 12', RUNS, [['12', 'cached', 'cached', '2 min', '$2']], { cellTones: { '0,1': 'good', '0,2': 'good', '0,4': 'good' } })]) },
     ],
-    play: { kind: 'sort', prompt: 'With execution caching on, a step is skipped when its inputs and code match an earlier run. Sort each step: reuse its last output, or run again?', buckets: ['Reuse the last output', 'Run again'], wrong: 'nocache', items: [
+    play: { kind: 'sort', prompt: 'A step is skipped when its inputs and code match an earlier run. Sort each step: reuse or run again?', buckets: ['Reuse the last output', 'Run again'], wrong: 'nocache', items: [
       { id: 'pull', text: 'Pull 2 years of orders from the dated snapshot orders_2026_11_29', bucket: 'Reuse the last output' },
       { id: 'train', text: 'Train on those same rows with the same settings', bucket: 'Reuse the last output' },
       { id: 'eval', text: 'Evaluate, with the code Mirae just edited', bucket: 'Run again' },
@@ -348,7 +348,7 @@ const validate: Idea = {
   facts: ['E11', 'E12', 'E13', 'E14'],
   part: 'Data validation after the pull, and a gate against the champion before deploy',
   attempt: {
-    setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it. An export change left past returns empty on 38 in 100 orders; on Monday v7 flags 3,390 of 3,400. Nothing checked the rows or compared v7 with v6, the champion. A schema lists expected columns and types.',
+    setup: 'Sunday the pipeline trained and deployed returns v7. An export change left past returns empty on 38 in 100 orders; Monday v7 flags 3,390 of 3,400. Nothing checked the rows or compared v7 with v6. A schema lists the expected columns.',
     ask: 'What stops a week like this before it trains a model?',
     nudge: 'Look at the 38 in 100 empty past returns, and ask at which point in the run it could first be noticed and named.',
     before: only([
@@ -366,7 +366,7 @@ const validate: Idea = {
         consequence: 'The alert fires Monday afternoon, after v7 has flagged a day of orders.',
         sim: only([bill('Orders flagged before the alert', '3,390', 'bad')]) },
     ],
-    play: { kind: 'order', prompt: 'Order the weekly run so a week like this stops as early as it can.', wrong: 'evalgate', answer: ['pull', 'check', 'train', 'gate'], blocks: [
+    play: { kind: 'order', prompt: 'Order the run so a bad week stops early.', wrong: 'evalgate', answer: ['pull', 'check', 'train', 'gate'], blocks: [
       { id: 'pull', text: 'Pull the week\'s orders' },
       { id: 'check', text: 'Check the rows against the training data: empty columns, types, ranges' },
       { id: 'train', text: 'Train v7' },
@@ -491,7 +491,7 @@ const samePrep: Idea = {
     story: { title: 'Training orders, one feature built in SQL, a few rows', label: 'returned?',
       columns: ['order', 'shopper', 'returns, last 90 days', 'score', 'returned?'],
       rows: [['88120', 5521, 3, '41%', 'yes'], ['88131', 6104, 0, '8%', 'no'], ['88157', 4410, 5, '63%', 'yes'], ['88162', 7023, 1, '15%', 'no']] },
-    setup: 'The returns model now also answers at checkout, within 300 ms. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over the orders table in training, but a Java service recounts it at checkout from web orders only. The tiles show test set and live catches.',
+    setup: 'The returns model also answers at checkout, within 300 ms. Its strongest feature, the shopper\'s returns in the last 90 days, is SQL over all orders in training, but a Java service recounts it at checkout from web orders only. Tiles show test and live catches.',
     ask: 'What do you change?',
     nudge: 'Compare the 2 caught tiles, then the 2 rows of the shopper table.',
     before: only([
@@ -811,7 +811,7 @@ const cicdCt: Idea = {
   facts: ['E23', 'E24', 'E25', 'E18', 'E27'],
   part: 'A Cloud Build trigger: test, build into Artifact Registry, deploy the pipeline to test then production',
   attempt: {
-    setup: 'Kepler changes the returns pipeline code twice a week. Each Sunday run also retrains the model on the week\'s orders. On Thursday an engineer renamed a column in the price band code, compiled the pipeline on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed and the week\'s retrain was missed.',
+    setup: 'Kepler changes the returns pipeline code twice a week; each Sunday run retrains the model. On Thursday an engineer renamed a column in the price band code, compiled it on a laptop and uploaded it. Nothing ran it until Sunday at 2:03, when the train step failed.',
     ask: 'What do you add?',
     nudge: 'Look at when the broken change first ran, and ask when you would want it to run first.',
     before: only([
@@ -829,7 +829,7 @@ const cicdCt: Idea = {
         consequence: 'The gate checks models. This change never made one: the run died before evaluation.',
         sim: only([bill('Gate reached', 'no', 'bad')]) },
     ],
-    play: { kind: 'order', prompt: 'Order a code change\'s path so a broken change is found as early as it can be.', wrong: 'ct', answer: ['commit', 'test', 'deploy', 'sunday'], blocks: [
+    play: { kind: 'order', prompt: 'Order a code change\'s path so a break is found as early as it can.', wrong: 'ct', answer: ['commit', 'test', 'deploy', 'sunday'], blocks: [
       { id: 'commit', text: 'An engineer commits a change to the pipeline code' },
       { id: 'test', text: 'Cloud Build runs the tests on the feature code' },
       { id: 'deploy', text: 'The compiled pipeline and its step images are deployed' },
