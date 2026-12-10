@@ -12,11 +12,8 @@ export function sortPick(items: { id: string; bucket: string }[], buckets: strin
   return items.every(i => buckets[placed[i.id]!] === i.bucket) ? correct : wrong;
 }
 
-/** A tap moves a card to the next bucket, round and round; a card not yet sorted goes to the first. */
-export const nextBucket = (at: number | null, n: number): number => (at == null ? 0 : (at + 1) % n);
-
 /**
- * Put each card in a bucket: drag it, or tap it to move it through the buckets. Sorting is the working only: it never
+ * Put each card in a bucket: drag it, or tap the name of the box it belongs in. One tap places it. Sorting is the working only: it never
  * picks an option. The player picks the move from the options below it.
  */
 export function Sort({ play, qkey }: PlayProps<'sort'>) {
@@ -29,20 +26,27 @@ export function Sort({ play, qkey }: PlayProps<'sort'>) {
     const next = { ...placed, [id]: b };
     setPlaced(next);
     // The card moved to another box: keep the keyboard on it.
-    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-sort-card="${id}"]`)?.focus());
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-sort-put="${id}:${b}"]`)?.focus());
   };
   const left = cards.filter(c => placed[c.id] == null).length;
   const card = (c: (typeof cards)[number]) => {
     const at = placed[c.id];
-    const to = play.buckets[nextBucket(at, play.buckets.length)];
+    // One tap on a box name puts the card there. No cycling: every box is its own button, so the keyboard needs Tab then Enter or Space.
     return (
-      <button key={c.id} type="button" className="sort-card" data-sort-card={c.id} draggable
-        aria-label={`${c.text} (${at == null ? 'not sorted yet' : `in ${play.buckets[at]}`}). Press to move it to ${to}.`}
+      <div key={c.id} className="sort-card" data-sort-card={c.id} draggable role="group"
+        aria-label={`${c.text} (${at == null ? 'not sorted yet' : `in ${play.buckets[at]}`})`}
         onDragStart={e => { setDrag(c.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.id); }}
-        onDragEnd={() => { setDrag(null); setOver(null); }}
-        onClick={() => put(c.id, nextBucket(at, play.buckets.length))}>
+        onDragEnd={() => { setDrag(null); setOver(null); }}>
         <Gloss text={c.text} card />
-      </button>
+        <span className="sort-to">
+          {play.buckets.map((name, b) => (
+            <button key={name} type="button" className="sort-put" data-here={at === b || undefined} aria-pressed={at === b}
+              aria-label={`Put "${c.text}" in ${name}`} data-sort-put={`${c.id}:${b}`} onClick={() => put(c.id, b)}>
+              {name}
+            </button>
+          ))}
+        </span>
+      </div>
     );
   };
   const zone = (b: number) => ({
@@ -63,8 +67,8 @@ export function Sort({ play, qkey }: PlayProps<'sort'>) {
         ))}
       </div>
       <span className="small" aria-live="polite">
-        {left > 0 ? `Tap a card to move it to the next box, or drag it. ${left} to go.`
-          : 'Every card has a box. Tap one to move it again. Then pick your move below.'}
+        {left > 0 ? `Tap the box each card belongs in, or drag it there. ${left} to go.`
+          : 'Every card has a box. Tap another box on a card to move it. Then pick your move below.'}
       </span>
     </div>
   );

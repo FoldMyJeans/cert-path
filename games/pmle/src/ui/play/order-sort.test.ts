@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../../content/course';
 import { orderPick, startOrder, stableShuffle } from './Order';
-import { nextBucket, sortPick } from './Sort';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Sort, sortPick } from './Sort';
 
 const MINE = ['lowcode', 'data', 'pipeline'];
 const levels = course.units.filter(u => MINE.includes(u.id)).flatMap(u => u.levels.map(l => ({ unit: u.id, l })));
@@ -27,10 +29,12 @@ describe('sort input', () => {
     expect(sortPick(items, ['A', 'B'], { x: 0, y: 1 }, 'ok', 'no')).toBe('ok');
     expect(sortPick(items, ['A', 'B'], { x: 1, y: 1 }, 'ok', 'no')).toBe('no');
   });
-  it('a tap moves a card through the buckets and round again', () => {
-    expect(nextBucket(null, 3)).toBe(0);
-    expect(nextBucket(0, 3)).toBe(1);
-    expect(nextBucket(2, 3)).toBe(0);
+  it('puts one button per box on every card, so one tap places it', () => {
+    const play = { kind: 'sort' as const, prompt: 'Sort.', buckets: ['Has it', 'Does not'], items: [{ id: 'x', text: 'Card one', bucket: 'Has it' }, { id: 'y', text: 'Card two', bucket: 'Does not' }], wrong: 'w' };
+    const html = renderToStaticMarkup(createElement(Sort, { play, qkey: 'k', options: [], pick: null, setPick: () => {}, correct: 'c' }));
+    expect((html.match(/data-sort-put=/g) ?? []).length).toBe(4);
+    expect(html).toContain('data-sort-put="x:1"');
+    expect(html).not.toContain('Press to move it to');
   });
 });
 
