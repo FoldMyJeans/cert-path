@@ -46,6 +46,12 @@ const modelFamily: Idea = {
           [e('bq', 'arima', 2), e('arima', 'list', 0, 'bad')], 'Forecast: 1.71 M players back next week. Which ones? Not its question.',
           [tiles(tile('Answer', 'a daily total', 'bad', '1 per player'))]) },
     ],
+    play: { kind: 'sort', prompt: 'Sort each question Play could ask by the model that fits it.', buckets: ['Boosted trees', 'Deep network', 'ARIMA_PLUS'], wrong: 'dnn', items: [
+      { id: 'back', text: 'Will a player be back next week, from 40 columns in a table?', bucket: 'Boosted trees' },
+      { id: 'shots', text: 'Which screenshots show a crashed game?', bucket: 'Deep network' },
+      { id: 'daily', text: 'How many players will log in each day next month?', bucket: 'ARIMA_PLUS' },
+      { id: 'leavers', text: 'How many players will stop next week, from past weekly totals?', bucket: 'ARIMA_PLUS' },
+    ] },
     correct: 'trees',
     runnerUp: 'dnn',
     why: 'Rows and columns with a yes or no answer, already in BigQuery, for a team that writes SQL: boosted trees in BigQuery ML are the strong first model for tables. A deep network earns its extra code on images, text or very wide data, and here it scores no better. ARIMA_PLUS forecasts one series, not one answer per player.',
