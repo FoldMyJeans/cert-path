@@ -1250,7 +1250,7 @@ function monitorCloud(done: string[], launched: boolean): { title: string; sim: 
     { title: 'Care refills and triage', sim: sim(
       [n('in', 'Refills and messages', '4,000 messages a day'), n('models', 'Refill and triage models', launched ? 'watched' : 'live'),
         part('watch', 'monitor-1', 'Model Monitoring', 'skew and drift', 'Input watch'), part('labels', 'monitor-2', 'Daily label check', 'retrain under 0.82'),
-        part('slices', 'monitor-3', 'Recall per slice', 'floor 0.85'), part('reasons', 'monitor-4', 'Reasons per flag', 'ML.EXPLAIN_PREDICT')],
+        part('slices', 'monitor-3', 'Recall per group', 'floor 0.85'), part('reasons', 'monitor-4', 'Reasons per flag', 'ML.EXPLAIN_PREDICT')],
       [e('in', 'models', 3), e('models', 'watch', on('monitor-1'), tone('monitor-1')), e('models', 'labels', on('monitor-2'), tone('monitor-2')),
         e('labels', 'slices', on('monitor-3'), tone('monitor-3')), e('models', 'reasons', on('monitor-4'), tone('monitor-4'))],
       launched ? 'Every channel above 0.85, and someone hears within days when one is not.' : undefined) },
