@@ -7,7 +7,7 @@ export const briefLooks: Record<string, string[]> = {
   'lowcode-3': ['TRANSFORM clause', 'ML.PREDICT'],
   'lowcode-4': ['Prebuilt API', 'Agent Platform'],
   'lowcode-5': ['Grounding', 'Model Garden'],
-  'lowcode-6': ['Global endpoint', 'Tokens'],
+  'lowcode-6': ['Provisioned Throughput', 'Tokens'],
   'data-1': ['Notebook', 'Test set score', 'Live score'],
   'data-2': ['Random split'],
   'data-3': ['pandas in a notebook', 'SQL in BigQuery'],

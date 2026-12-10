@@ -12,7 +12,7 @@ export const looksPipeline: Record<string, Look[]> = {
   ],
   'pipeline-2': [
     { name: 'Execution caching', icon: 'copies', gives: { icon: 'flow', text: 'A step whose inputs and settings match an earlier run' }, gets: { icon: 'check', text: "That run's outputs reused, the step not run again" },
-      like: 'a cook who reuses this morning\'s stock instead of boiling bones again.' },
+      like: 'a cook who reuses this morning\'s stock.' },
     { name: 'enable_caching=False', icon: 'gears', gives: { icon: 'flow', text: 'A pipeline run sent with this setting' }, gets: { icon: 'flow', text: 'Every step runs again, every time' },
       like: 'boiling fresh stock for every dish.' },
     { name: 'Template Gallery', icon: 'book', gives: { icon: 'search', text: 'A common task: train, evaluate, score' }, gets: { icon: 'flow', text: 'A pipeline Google wrote, to run as is or build on' },
@@ -22,7 +22,7 @@ export const looksPipeline: Record<string, Look[]> = {
     { name: 'Data validation', icon: 'shield', gives: { icon: 'table', text: 'New rows, and the training data\'s columns, ranges and missing values' }, gets: { icon: 'check', text: 'The run goes on, or stops with the column that broke' },
       like: 'checking the ingredients before cooking.' },
     { name: 'Evaluation gate', icon: 'check', gives: { icon: 'brain', text: 'A new model and the live one, scored on the same test set rows' }, gets: { icon: 'arrows', text: 'Deploy only if the new one wins' },
-      like: 'tasting the new dish against the old one before it goes on the menu.' },
+      like: 'tasting the new dish against the old before it goes on the menu.' },
     { name: 'Drift alert', icon: 'bell', gives: { icon: 'chart', text: 'Live inputs to a deployed model, week by week' }, gets: { icon: 'mail', text: 'An alert when they move far from before' },
       like: 'a thermometer on the fridge that beeps when it warms up.' },
   ],
@@ -48,6 +48,6 @@ export const looksPipeline: Record<string, Look[]> = {
     { name: 'Continuous training', icon: 'flow', gives: { icon: 'bell', text: 'New data, drift or a schedule' }, gets: { icon: 'brain', text: 'The pipeline retrains the model by itself' },
       like: 'a bakery that bakes when the shelves run low.' },
     { name: 'Evaluation gate', icon: 'check', gives: { icon: 'brain', text: 'A newly trained model and the live one' }, gets: { icon: 'arrows', text: 'Deploy only if the new one wins' },
-      like: 'tasting the new dish against the old one before it goes on the menu.' },
+      like: 'tasting the new dish against the old before it goes on the menu.' },
   ],
 };

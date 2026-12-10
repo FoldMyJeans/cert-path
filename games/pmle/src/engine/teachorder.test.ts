@@ -24,11 +24,11 @@ const SEED = ['Private Service Connect', 'recall', 'precision', 'CI', 'CD', 'con
 const NEW_TERMS_PER_SCREEN = 5;
 /** A Brief page names at most 2; a Try it at most this many (train-3 and train-5 are at 4, 8 more at 3: see the PR). */
 const NEW_TERMS_PER_BRIEF = 2;
-const NEW_TERMS_PER_TRY = 4;
+const NEW_TERMS_PER_TRY = 2;
 /** A review case can come back from any earlier level, so its box may hold one more. */
 const NEW_TERMS_PER_CASE = 6;
 /** At most this many words before the first tap on a Try it: the box, the setup, the ask and a play's prompt. */
-const WORDS_BEFORE_TAP = 95;
+const WORDS_BEFORE_TAP = 80;
 
 describe('teach before ask', () => {
   it('every tool a Brief page names is one of its level\'s pictured tools', () => {

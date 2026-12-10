@@ -48,7 +48,7 @@ export const lookLinks: Record<string, { label: string; url: string }> = {
   "TFRecord files": { label: "Read Google's page on converting data to TFRecord", url: "https://cloud.google.com/tpu/docs/classification-data-conversion" },
   "Container": { label: "Read Google's page on training in a custom container", url: "https://cloud.google.com/vertex-ai/docs/training/create-custom-container" },
   "Custom container in Artifact Registry": { label: "Watch Google's video: Intro to Artifact Registry", url: "https://www.youtube.com/watch?v=712Y0KpeHok" },
-  "Kubeflow on GKE": { label: "Watch Google's video: Google Kubernetes Engine in a minute", url: "https://www.youtube.com/watch?v=pQ87vVMZK-A" },
+  "Kubeflow": { label: "Watch Google's video: Google Kubernetes Engine in a minute", url: "https://www.youtube.com/watch?v=pQ87vVMZK-A" },
   "TPU, and a TPU slice": { label: "Read Google's page on TPUs", url: "https://cloud.google.com/tpu/docs/intro-to-tpu" },
   "Data parallel": { label: "Read Google's page on distributed training", url: "https://cloud.google.com/vertex-ai/docs/training/distributed-training" },
   "Model parallel": { label: "Read Google's page on distributed training", url: "https://cloud.google.com/vertex-ai/docs/training/distributed-training" },
