@@ -25,6 +25,7 @@ import { RecordScreen } from './Record';
 import { mockOpen, unitCheckOpen } from '../engine/mock';
 import * as O from '../engine/oncall';
 import { newWords } from '../engine/terms';
+import { launchGrid } from '../engine/share';
 
 const words = newWords(course);
 
@@ -96,6 +97,8 @@ export function App() {
   }, []);
   const update = useCallback((f: (s: G.GameState) => G.GameState) => setS(prev => f(prev)), []);
   const now = clock();
+  // The share grid: each launch's first try. Scoring enumerates every design, so it is worked out only when a launch changes.
+  const grid = useMemo(() => launchGrid(course.units, id => G.rec(s, id)), [s.launches]);
 
   // Pick the level's incident once, when the level opens, so it does not change mid level.
   const levelId = route.startsWith('level/') ? route.slice(6) : null;
@@ -172,10 +175,11 @@ export function App() {
         onEnding={unit.id === course.units[course.units.length - 1].id ? () => go('ending') : undefined}
         waiting={unit.id === course.units[course.units.length - 1].id ? G.conditions(s, course).open : []}
         onUnit={id => go(`launch-${id}`)}
+        grid={grid}
         onLeave={() => leave('path')} />
     );
   } else if (route === 'ending' && G.storyEnded(s, course)) {
-    screen = <Ending s={s} course={course} due={O.onCallQueue(s, course, now).length} onShift={() => go('oncall')} onPath={() => go('path')} onMock={() => go('mock')} />;
+    screen = <Ending s={s} course={course} grid={grid} due={O.onCallQueue(s, course, now).length} onShift={() => go('oncall')} onPath={() => go('path')} onMock={() => go('mock')} />;
   } else if (changeUnit && change && G.rec(s, changeUnit.id).cleared) {
     const unit = changeUnit;
     const own = G.rec(s, G.launchKey(unit.id, change));
