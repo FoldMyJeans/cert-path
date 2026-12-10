@@ -148,7 +148,7 @@ export const checks: Record<string, Check> = {
     ],
   },
   'serve-4': {
-    ask: 'v4 beat v3 offline. You want v4 making real decisions soon, with few customers exposed if it fails. What do you run?',
+    ask: 'v4 beat v2 offline. You want v4 making real decisions soon, with few customers exposed if it fails. What do you run?',
     options: [
       ok('A canary: 5% of swipes to v4, then 100%'),
       { text: 'A shadow: v4 gets a copy of each swipe, its answers unused', why: 'A shadow is safe, but its answers decide nothing, so v4 never makes a real decision.' },
@@ -283,7 +283,7 @@ export const tfs: Record<string, Tf> = {
     F('Halving the batch size makes a run finish sooner.', 'Half the batch means twice the steps, so the run is not shorter.'),
   ],
   'serve-2': [
-    T('XGBoost has a prebuilt serving container.'),
+    T('Care\'s scikit-learn model, saved as model.joblib, has a prebuilt serving container too.'),
     F('A model with no extra code around it needs a custom container.', 'With no extra code, the prebuilt container for its framework already runs it.'),
     T('A framework with no prebuilt container can be served from a custom container.'),
   ],
