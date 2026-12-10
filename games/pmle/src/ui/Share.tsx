@@ -71,7 +71,7 @@ export function ShareDialog({ unit, first, bill, passing, total, par, parHit, se
   const opener = useRef<Element | null>(document.activeElement);
   const [text, setText] = useState(
     `${unit.launch.share.post}\n\n` +
-    `First launch: ${first.passed} of ${first.total} checks (the job, quality, speed, cost, risk).${parHit ? ' Then I found par: the cheapest design that passes every check.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
+    `First launch: ${first.passed} of ${first.total} checks (the job, quality, speed, cost, risk).${parHit ? ' Then I found par: the design that passes every check at the lowest cost, losses counted.' : ''}${seat === 'manager' ? ' Good practice for judging the trade offs a team proposes.' : ''}\n\n` +
     `Unofficial and not affiliated with Google.`,
   );
   const alt = `Dark card. "${unit.launch.share.headline.join(' ')}." ${unit.launch.share.parts.join(', ')} in a row. ${first.passed} of ${first.total} checks passed on the first launch.`;

@@ -1,7 +1,7 @@
 import { NewTerms } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
-import { complete, needed, normalize, ownersOf, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import { againstPar, complete, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
@@ -44,7 +44,7 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
   if (labelsOnly) return <svg className="chartnames" viewBox={`0 0 ${L} ${H}`} aria-hidden="true"><rect y={T - 2} width={L - 4} height={H - T + 2} fill="#FFFFFF" /><line x1={L - 4} x2={L - 4} y1={T - 2} y2={H} stroke="#C9CFD8" strokeWidth={1.5} />{names}</svg>;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="group"
-      aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; the cheapest of them, par, costs ${usd(sp.par)}. Yours is ringed.`}>
+      aria-label={`Every one of the ${sp.all.length} designs by bill and ${spec.laneAxis}. ${sp.best.length} pass every check; par, the best buy of them, costs ${usd(sp.par)}. Yours is ringed.`}>
       {lanes.map((l, i) => (
         <g key={l.id}>
           <line x1={L} x2={W - R} y1={T + (i + 1) * lh} y2={T + (i + 1) * lh} stroke="#E4E8EE" />
@@ -58,9 +58,9 @@ function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Pic
       {dots.map((o, i) => {
         // A hover tip on every dot: its bill and how it did. Passing designs are few, so each one is a tab stop.
         const parts = o.mine || reveal ? spec.columns.map(c => c.options.find(x => x.id === o.d.p[c.key])?.short).filter(Boolean).join(', ') + '. ' : '';
-        const text = `${parts}${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (o.d.v.bill === sp.par ? 'par, the cheapest design that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`;
+        const text = `${parts}${usd(o.d.v.bill)}${spec.oneOff ? '' : ' a month'}: ${o.d.all ? (isPar(sp, o.d) ? 'par, the best buy that passes every check' : 'passes every check') : o.d.works ? 'works, but fails the budget or a check' : 'late or broken'}${o.mine ? '. Yours' : ''}`;
         const tip = <title>{text}</title>;
-        return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={o.d.v.bill === sp.par ? 7 : 5} fill="#22915A" tabIndex={0} role="img" aria-label={text} className="dotfocus">{tip}</circle>
+        return o.d.all ? <circle key={i} cx={o.cx} cy={o.cy} r={isPar(sp, o.d) ? 7 : 5} fill="#22915A" tabIndex={0} role="img" aria-label={text} className="dotfocus">{tip}</circle>
           // Shape, not only color: passing designs are solid, working ones hollow, broken ones small.
           : o.d.works ? <circle key={i} cx={o.cx} cy={o.cy} r={4.5} fill="#FFFFFF" stroke="#2F6FEB" strokeWidth={2}>{tip}</circle>
           : <circle key={i} cx={o.cx} cy={o.cy} r={3} fill="#868D99">{tip}</circle>;
@@ -78,13 +78,16 @@ function ChartLead({ spec, picks }: { spec: LaunchSpec; picks: Picks }) {
   const sp = useMemo(() => space(spec), [spec]);
   const mine = sp.all.find(d => sameDesign(d.p, normalize(spec, picks)));
   const yours = !mine ? '' : mine.all
-    ? (mine.v.bill === sp.par ? ' Yours is that one.' : ` Yours passes at ${usd(mine.v.bill)}, ${usd(mine.v.bill - sp.par)} more than it needs to.`)
+    ? (isPar(sp, mine) ? ' Yours is that one.' : ` Yours passes at ${usd(mine.v.bill)}. ${againstPar(spec, sp, mine)}`)
     : ' Yours misses at least 1 check.';
+  // When yours is the lowest passing bill, the line above already says what par adds; say it once.
+  const why = mine && sp.cheapest && sameDesign(mine.p, sp.cheapest.p) && !isPar(sp, mine) ? null : parWhy(spec, sp);
   return (
     <>
       <p style={{ margin: 0, fontWeight: 650, color: 'var(--ink)' }}>
-        {sp.all.length} ways to build it. {sp.best.length} pass every check, and the cheapest costs {usd(sp.par)} {per(spec)}.{yours}
+        {sp.all.length} ways to build it. {sp.best.length} pass every check, and par costs {usd(sp.par)} {per(spec)}.{yours}
       </p>
+      {why && <p className="small" style={{ margin: 0, color: 'var(--ink)' }}>{why}</p>}
       <p className="small" style={{ margin: 0 }}>Each dot is 1 way to build it. Left is cheaper; right of the dashed line is over budget. Rows sort them by {spec.laneAxis}.</p>
     </>
   );
@@ -266,8 +269,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const summary = result
     ? result.passed === result.total
       ? result.par
-        ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass every check, and none costs less.`
-        : `Passes every check at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and one costs ${usd(sp.par)}. That is par: find it.`
+        ? `${usd(result.v.bill)} ${per(spec)}: par. ${sp.best.length} of ${sp.all.length} designs pass every check, and none costs less${parWhy(spec, sp) ? `, counting ${spec.lossWhat}` : ''}.`
+        : `Passes every check at ${usd(result.v.bill)}. ${sp.best.length} of ${sp.all.length} designs pass, and par, the best buy, costs ${usd(sp.par)}. Find it.`
       : `${result.passed} of ${result.total} checks at ${usd(result.v.bill)} ${per(spec)}. ${sp.best.length} of ${sp.all.length} designs pass every check. Change a part and launch again.`
     : null;
 
@@ -358,7 +361,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                   <Speech who={unit.closing.by} text={unit.closing.text} first={unit.number === 1} />
                 </div>
               )}
-              <p className="small" style={{ margin: 0 }}>{origin ? `You changed ${swaps(spec, origin, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? 'Par: no design that passes every check costs less. ' : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total}. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
+              <p className="small" style={{ margin: 0 }}>{origin ? `You changed ${swaps(spec, origin, picks)} of ${spec.columns.length} parts from your design. ` : ''}{result.par ? `Par: no design that passes every check costs less${parWhy(spec, sp) ? `, counting ${spec.lossWhat}` : ''}. ` : result.passed === result.total ? `Cheaper than ${cheaper} of ${sp.all.length} designs. ` : ''}{first ? `Your best: ${Math.max(record.bestPassed, first.passed)} of ${first.total} checks. ${change ? 'First try' : 'First launch'}: ${first.passed}. Every launch teaches; try parts freely.` : ''}</p>
               {result.hint && !result.par && (hintFor === result
                 ? <p className="panel panel-info small" style={{ margin: 0 }}>{result.hint}</p>
                 : <button type="button" className="btn btn-quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setHintFor(result)}>Show a money hint</button>)}
@@ -379,7 +382,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 <Chart spec={spec} mine={picks} reveal={false} labelsOnly />
               </div>
               <div className="row small" style={{ gap: 16 }}>
-                <span><Dot c="#22915A" /> passes every check <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the cheapest of those</span>
+                <span><Dot c="#22915A" /> passes every check <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, background: '#22915A', margin: '0 4px', verticalAlign: -2 }} /> par: the best buy of those, bill plus the losses the brief prices</span>
                 <span><span aria-hidden="true" style={{ display: 'inline-block', width: 11, height: 11, borderRadius: 6, border: '2px solid #2F6FEB', background: '#fff', verticalAlign: -1 }} /> works, but over budget{ownersOf(spec).includes('risk') ? ` or fails ${cast.risk.name}'s check` : ''}</span>
                 <span><Dot c="#868D99" /> fails a check</span>
                 <span><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '3px solid #16181D', verticalAlign: -2 }} /> yours</span>

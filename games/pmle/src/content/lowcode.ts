@@ -1,4 +1,4 @@
-import { works } from '../engine/launch';
+import { usd, works } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { curve, e, grid, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -1170,6 +1170,17 @@ function flagRates(p: Picks): { caught: number; real: number } {
   return { caught: 72, real: r };
 }
 
+// Expected loss a month, from the brief's own figures: 1,600 returns a day at $11 each, and a $1 fit check message on every
+// flag, which stops 33% of the real returns it reaches. Designs that catch the same returns differ only in wasted messages.
+const RETURNS = 48000, RETURN_COST = 11, STOPS = 0.33;
+const messages = (caught: number, real: number) => (real ? Math.round((RETURNS * caught) / real) : 0);
+const returnsLoss = (caught: number, real: number, perMessage = 1) =>
+  Math.round((RETURNS - STOPS * RETURNS * (caught / 100)) * RETURN_COST + perMessage * messages(caught, real));
+const PAR_REAL = REAL_AT_72['trees/transform'];
+const price = (k: string, id: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id)!.cost;
+// Money hints: every figure comes from the option prices and the loss above, so a hint cannot drift from the bill.
+const flagsTip = (real: number) => `Boosted trees with TRANSFORM make ${PAR_REAL} of every 100 flags real; this design makes ${real}. That is ${(messages(72, real) - messages(72, PAR_REAL)).toLocaleString('en-US')} more fit check messages a month, at $1 each.`;
+const eachTip = () => `A query per order costs ${usd(price('score', 'each') - price('score', 'quarter'))} more than scoring every 15 minutes, and packing waits 2 hours either way.`;
 
 const launch: LaunchSpec = {
   brief: 'Market takes 40,000 orders a day, and customers return about 4 in 100 of them, at $11 each. The warehouse packs each order 2 hours after it is placed. A $1 fit check before packing (a polite one, of course) stops 33% of the returns it reaches. 2 years of orders, with the answer, sit in BigQuery, and the shop writes each new order there as a raw row. The research scientist (Mirae) will judge the model on 10,000 test set orders.',
@@ -1236,8 +1247,10 @@ const launch: LaunchSpec = {
     else if (p.score === 'nightly') { speed = { ok: false, why: 'An order placed at 9 am is packed by 11. The 2 am run flags it after it ships.' }; lane = 'late'; }
     else if (p.score === 'weekly') { speed = { ok: false, why: 'Monday\'s scores arrive days after the parcels left.' }; lane = 'late'; }
     else speed = { ok: true, why: p.score === 'each' ? 'Each order is flagged 2 seconds after it lands, long before packing.' : 'Each order is flagged within 15 minutes, well before packing at 2 hours.' };
-    return { bill, marks: { job, quality, speed }, lane };
+    const { caught, real } = job.ok ? flagRates(p) : { caught: 0, real: 0 };
+    return { bill, marks: { job, quality, speed }, lane, loss: returnsLoss(caught, real) };
   },
+  lossWhat: 'returns and fit check messages',
   kicker: 'Model 1 of 6 · Tycho Market',
   twist: 'a model that always says no is 96% right',
   diagramLabel: "Tycho Market\'s returns model. Dashed parts are not built yet.",
@@ -1291,8 +1304,9 @@ const launch: LaunchSpec = {
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.model === 'trees') tips.push('Boosted trees cost $80 more than logistic regression, for more real flags than the brief asks.');
-    if (p.score === 'each') tips.push('A query per order costs $340 more than scoring every 15 minutes, and packing waits 2 hours either way.');
+    const { caught, real } = flagRates(p);
+    if (caught === 72 && real < PAR_REAL) tips.push(flagsTip(real));
+    if (p.score === 'each') tips.push(eachTip());
     return tips.length ? tips.join(' ') : null;
   },
 };
@@ -1363,7 +1377,7 @@ const levels: Level[] = [
 
 const changes: ChangeOrder[] = [
   { id: 'fastpack', by: 'speed', text: 'Market\'s new warehouse packs each order 5 minutes after it is placed.',
-    dropTips: ['A query per order costs $340 more than scoring every 15 minutes, and packing waits 2 hours either way.'],
+    dropTips: [eachTip()],
     brief: [['The warehouse packs each order 2 hours after it is placed.', 'The new warehouse packs each order 5 minutes after it is placed.']],
     checks: { speed: 'The flag lands before the order is packed, 5 minutes after it is placed. 300 packers, no waiting.' },
     judge(p, v) {
@@ -1371,15 +1385,18 @@ const changes: ChangeOrder[] = [
       if (p.score === 'quarter') return { ...v, marks: { ...v.marks, speed: { ok: false, why: 'A run every 15 minutes: 2 orders in 3 are packed before their run.' } }, lane: 'late' };
       return { ...v, marks: { ...v.marks, speed: { ok: true, why: 'Each order is flagged 2 seconds after it lands, minutes before packing.' } } };
     } },
-  { id: 'calls', by: 'quality', text: 'The support team that sends the messages shrinks from 12 people to 8. The research scientist (Mirae) raises the bar for real flags to 35 in 100.',
-    dropTips: ['Boosted trees cost $80 more than logistic regression, for more real flags than the brief asks.'],
-    brief: [['A $1 fit check before packing (a polite one, of course) stops 33% of the returns it reaches.', 'A $1 fit check before packing (a polite one, of course) stops 33% of the returns it reaches, and the support team can send only 3,300 messages a day.']],
-    checks: { quality: 'At least 70 of every 100 returns caught on the test set, and at least 35 of every 100 flags real. Measured on which orders?' },
+  { id: 'email', by: 'cost', text: 'Market moves fit checks to an automatic email. Each one now costs nothing, and still stops 33% of the returns it reaches.',
+    dropTips: [flagsTip(REAL_AT_72['logreg/transform']), flagsTip(REAL_AT_72['trees/raw'])],
+    lossWhat: 'returns',
+    brief: [['A $1 fit check before packing (a polite one, of course) stops 33% of the returns it reaches.', 'A free fit check email before packing (a polite one, of course) stops 33% of the returns it reaches.']],
+    checks: {
+      quality: 'At least 70 of every 100 returns caught on the test set, and at least 30 of every 100 flags real: shoppers stop reading a sender who is mostly wrong. Measured on which orders?',
+      cost: 'Under $500 a month. A return costs Market $11; a free fit check email stops 33% of the returns it reaches.',
+    },
     judge(p, v) {
-      if (!v.marks.quality?.ok) return v;
+      if (!v.marks.job?.ok) return v;
       const { caught, real } = flagRates(p);
-      if (real < 35) return { ...v, marks: { ...v.marks, quality: { ok: false, why: `Only ${real} of 100 flags real: more messages than 8 people can send.` } } };
-      return { ...v, marks: { ...v.marks, quality: { ok: true, why: `Caught ${caught} of 100, with ${real} of every 100 flags real.` } } };
+      return { ...v, loss: returnsLoss(caught, real, 0) };
     } },
 ];
 

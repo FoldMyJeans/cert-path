@@ -1,4 +1,4 @@
-import { works } from '../engine/launch';
+import { usd, works } from '../engine/launch';
 import type { ChangeOrder, Idea, LaunchSpec, Level, Mark, Picks, Sim, Tone, Unit, Verdict } from '../engine/types';
 import { curve, e, grid, hist, n, only, sim, table, text, tile, tiles } from './kit';
 
@@ -954,6 +954,21 @@ const cicdCt: Idea = {
 
 // Game prices: monthly, scaled for Kepler. Real prices depend on volume and region.
 const FAST = new Set(['nightly', 'weekly', 'drift']);
+// Expected loss, from the brief's own figures. Shoppers shift 3 times a year, and each day the old version scores after a shift
+// costs Market about $1,800 in returns ($38,000 for 3 wrong weeks). A broken export, twice a year, costs $3,000 to trace.
+const SHIFTS = 3, WRONG_DAY = 1800, EXPORTS = 2, EXPORT_COST = 3000;
+/** Days the old version scores after a shift, on average, for each way of starting a retrain. By hand: 19. */
+const WRONG_DAYS: Record<string, number> = { nightly: 2, weekly: 4, drift: 3, quality: 31, monthly: 15 };
+const shiftLoss = (days: number) => Math.round((SHIFTS * days * WRONG_DAY) / 12);
+const EXPORT_LOSS = Math.round((EXPORTS * EXPORT_COST) / 12);
+const checksRows = (gate: string | null | undefined) => gate === 'data' || gate === 'both';
+const pipelineLoss = (p: Picks, days = p.orch === 'hand' ? 19 : WRONG_DAYS[p.trigger!] ?? 0, exports = true) =>
+  shiftLoss(days) + (exports && !checksRows(p.gate) ? EXPORT_LOSS : 0);
+const price = (k: string, id: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id)!.cost;
+// Money hints: every figure comes from the option prices and the losses above, so a hint cannot drift from the bill.
+const airflowTip = () => `An Airflow environment bills all month for a job that runs a few times. Pipelines bills per run, ${usd(price('orch', 'airflow') - price('orch', 'kfp'))} less.`;
+const checksTip = () => `Without data checks, each broken export trains a version on bad rows: ${EXPORTS} a year at ${usd(EXPORT_COST)} is ${usd(EXPORT_LOSS)} a month, against ${usd(price('gate', 'both') - price('gate', 'eval'))} for the checks.`;
+const weeklyTip = () => `A Sunday run leaves the old version scoring ${WRONG_DAYS.weekly} days after a shift on average, a drift trigger ${WRONG_DAYS.drift}. ${WRONG_DAYS.weekly - WRONG_DAYS.drift} day at ${usd(WRONG_DAY)}, ${SHIFTS} times a year, is ${usd(shiftLoss(WRONG_DAYS.weekly) - shiftLoss(WRONG_DAYS.drift))} a month, against ${usd(price('trigger', 'drift') - price('trigger', 'weekly'))} for the trigger.`;
 const SPEED_OK: Record<string, string> = {
   nightly: 'Retrained the night after any shift, through the gate by morning.',
   weekly: 'Retrained the Sunday after a shift: within 7 days.',
@@ -961,7 +976,7 @@ const SPEED_OK: Record<string, string> = {
 };
 
 const launch: LaunchSpec = {
-  brief: 'Market takes 40,000 orders a day, and about 4 in 100 come back, up to 30 days after the order. The returns model is a logistic regression with TRANSFORM in BigQuery ML, scored every 15 minutes. About 1 retrain in 5 comes out worse than the model it would replace. Shoppers shift a few times a year, and the shift shows in basket size within days. When they shift, Market wants a new version trained and through the gate within 7 days. Kepler changes the pipeline code twice a week. The shop\'s export has changed without warning twice this year. Mirae judges every version on the same 10,000 test set orders.',
+  brief: 'Market takes 40,000 orders a day, and about 4 in 100 come back, up to 30 days after the order. The returns model is a logistic regression with TRANSFORM in BigQuery ML, scored every 15 minutes. About 1 retrain in 5 comes out worse than the model it would replace. Shoppers shift about 3 times a year, and the shift shows in basket size within days; each day the old version keeps scoring after a shift costs Market about $1,800 in returns. When they shift, Market wants a new version trained and through the gate within 7 days. Kepler changes the pipeline code twice a week. The shop\'s export has changed without warning twice this year, and each time the bad rows took a week to trace: about $3,000 of the team\'s time. Mirae judges every version on the same 10,000 test set orders.',
   checks: {
     job: 'Asked: a returns model that retrains itself, from pipeline code tested before it runs in production.',
     quality: 'At least 70 of every 100 returns caught on the same 10,000 test set orders, 30 of 100 flags real, and no version shipped that does worse than the champion. Where did each number come from?',
@@ -1019,8 +1034,9 @@ const launch: LaunchSpec = {
     else if (FAST.has(p.trigger!)) { speed = { ok: true, why: SPEED_OK[p.trigger!] }; lane = 'fast'; }
     else if (p.trigger === 'quality') speed = { ok: false, why: 'Caught can only fall once returns arrive, 30 days on. The trigger fired on day 31.' };
     else speed = { ok: false, why: 'The 1st of the month fell 26 days after the spring shift.' };
-    return { bill, marks: { job, quality, speed }, lane };
+    return { bill, marks: { job, quality, speed }, lane, loss: pipelineLoss(p) };
   },
+  lossWhat: 'wrong days after a shift and broken exports',
   kicker: 'Model 5 of 6 · Kepler',
   twist: 'a return can arrive 30 days after the order',
   diagramLabel: "Kepler's returns pipeline for Tycho Market. Dashed parts are not built yet.",
@@ -1071,9 +1087,9 @@ const launch: LaunchSpec = {
   },
   cheapHint(p) {
     const tips: string[] = [];
-    if (p.orch === 'airflow') tips.push('An Airflow environment runs all month for one weekly job. Pipelines bills per run, $190 less.');
-    if (p.gate === 'both') tips.push('The data checks add $15. In this brief the gate alone keeps worse versions out.');
-    if (p.trigger === 'drift') tips.push('A drift trigger costs $30 more than a Sunday run, and Sunday already lands within 7 days.');
+    if (p.orch === 'airflow') tips.push(airflowTip());
+    if (p.gate === 'eval') tips.push(checksTip());
+    if (p.trigger === 'weekly') tips.push(weeklyTip());
     return tips.length ? tips.join(' ') : null;
   },
 };
@@ -1143,21 +1159,19 @@ const levels: Level[] = [
 // ---------- Change orders: one fact changes after the launch passes ----------
 
 const changes: ChangeOrder[] = [
-  { id: 'spring', by: 'speed', text: 'Market\'s spring sale starts midweek. Tobi told them a new version within 3 days of a shift, not 7.',
-    dropTips: ['A drift trigger costs $30 more than a Sunday run, and Sunday already lands within 7 days.'],
-    brief: [['through the gate within 7 days.', 'through the gate within 3 days.']],
-    checks: { speed: 'After shoppers shift, a new version is trained and through the gate within 3 days. I told Market Wednesday.' },
+  { id: 'saturday', by: 'speed', text: 'Market now starts every promotion on a Saturday, and shoppers shift with it. The Sunday 2 am run trains on the new baskets the next night.',
+    dropTips: [weeklyTip()],
+    brief: [['Shoppers shift about 3 times a year,', 'Shoppers shift about 3 times a year, always with a promotion Market starts on a Saturday,']],
     judge(p, v) {
-      if (!v.marks.speed?.ok || p.trigger !== 'weekly') return v;
-      return { ...v, lane: 'late', marks: { ...v.marks, speed: { ok: false, why: 'The sale began on a Monday. The Sunday run came 6 days later.' } } };
+      if (p.orch === 'hand' || p.trigger !== 'weekly') return v;
+      return { ...v, loss: pipelineLoss(p, 1), marks: { ...v.marks, speed: v.marks.speed?.ok ? { ok: true, why: 'The promotion started Saturday; the Sunday 2 am run trained on it and cleared the gate by morning.' } : v.marks.speed! } };
     } },
-  { id: 'export', by: 'quality', text: 'The shop\'s new export breaks a column about once a month. Mirae wants no version trained on rows that fail their checks.',
-    dropTips: ['The data checks add $15. In this brief the gate alone keeps worse versions out.'],
-    brief: [['The shop\'s export has changed without warning twice this year.', 'The shop\'s new export breaks a column about once a month.']],
-    checks: { quality: 'At least 70 of 100 returns caught on the same test set orders, 30 of 100 flags real, no worse version shipped, and none trained on rows that fail their checks. Which rows made this one?' },
+  { id: 'contract', by: 'quality', text: 'The shop now checks its own export against a data contract before it sends it. No broken export has reached Kepler since.',
+    dropTips: [checksTip()],
+    lossWhat: 'wrong days after a shift',
+    brief: [['The shop\'s export has changed without warning twice this year, and each time the bad rows took a week to trace: about $3,000 of the team\'s time.', 'The shop now checks its own export against a data contract before it sends it.']],
     judge(p, v) {
-      if (!v.marks.quality?.ok || p.gate !== 'eval') return v;
-      return { ...v, marks: { ...v.marks, quality: { ok: false, why: 'In March the export sent prices in cents. v12 trained on them, lost at the gate, and nobody knew why for a week.' } } };
+      return { ...v, loss: pipelineLoss(p, undefined, false) };
     } },
 ];
 

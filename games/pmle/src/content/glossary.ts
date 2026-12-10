@@ -21,7 +21,7 @@ export const tourTerms: Record<string, [string, string]> = {
   'overfitting': ["Fitting the past examples so tightly that the model fails on new ones, like the intern's rule.", 'tour'],
   'test set': ['Rows set aside before training, so the model never sees them. Its score on them shows how it will do on new cases, like the 8 new parcels in the tour. Also called the holdout.', 'tour'],
   'holdout': ['Another name for the test set: rows kept out of training for the final check of a model.', 'tour'],
-  'par': ['The cheapest design that passes every check. Matching it is the best possible launch.', 'tour'],
+  'par': ['The design that passes every check at the lowest cost, counting the losses the brief puts a price on. Matching it is the best possible launch.', 'tour'],
 };
 
 const units = [termsLowcode, termsData, termsTrain, termsServe, termsPipeline, termsMonitor];
