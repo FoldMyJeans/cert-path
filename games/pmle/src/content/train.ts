@@ -1551,17 +1551,21 @@ const launch: LaunchSpec = {
 
 // ---------- Mid-month event: after the launch, the world breaks one part of the player's build ----------
 
+// On the worst night Spot runs are preempted 5 times. Each costs up to 30 minutes of redone work (the checkpoint gap)
+// and, with spare chips short, about 30 more waiting for a free one. The base run already counts 1 preemption of 30 minutes.
+const STORM_PREEMPTS = 5, STORM_HOURS_EACH = 1;
+
 const event: LaunchEvent = {
   id: 'spotstorm', by: 'speed', when: 'Week 3, Thursday night',
-  text: 'Another customer books most of the region\'s spare chips for a week. On the worst night, Spot runs are preempted 5 times, not once.',
+  text: 'Another customer books most of the region\'s spare chips for a week. On the worst night, Spot runs are preempted 5 times, not once, and each restart waits for a free chip.',
   fee: 150, feeWhy: 'a rebuilt training job and one night run twice',
   brief: [['Training runs nightly between 0:00 and the 6:00 refresh.', 'Training runs nightly between 0:00 and the 6:00 refresh. This week Spot capacity is short.']],
   judge(p, v) {
     if (!v.marks.job?.ok || p.method !== 'dnn' || p.machines !== 'spotckpt') return v;
     const r = runOf(p);
-    const hours = Math.round((r.hours + 2) * 10) / 10;
+    const hours = Math.round((r.hours - 0.5 + STORM_PREEMPTS * STORM_HOURS_EACH) * 10) / 10;
     const nv = verdictOf(p, v.bill, { ...r, hours }, LIMIT, '6:00');
-    return nv.marks.speed?.ok ? nv : { ...nv, marks: { ...nv.marks, speed: { ok: false, why: `Worst night: ${hours} h, past 6:00. 5 preemptions cost 30 minutes each, and the chips had no slack for them.` } } };
+    return nv.marks.speed?.ok ? nv : { ...nv, marks: { ...nv.marks, speed: { ok: false, why: `Worst night: ${hours} h, past 6:00. 5 preemptions cost 30 minutes of redone work each and about 30 more waiting for a free chip. Standard VMs are never preempted.` } } };
   },
 };
 
