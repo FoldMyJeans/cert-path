@@ -10,6 +10,17 @@ import { SECTION_UNITS } from './record';
 
 const now = new Date('2026-12-07T10:00:00');
 const learnedAll = (): GameState => levelsOf(course).reduce((s, l) => finishLevel(s, now, l.id, l.idea.id, true, 3, 3, 6), fresh());
+
+// Round 2: a tester saw every section at 40% on a landing page before playing. A fresh save reads 0 everywhere; 40%
+// is exactly the recall weight with every idea learned and no checks taken, so that page held an old full save.
+describe('a brand new player', () => {
+  it('reads 0 in every section, onboarded or not', () => {
+    for (const s of [fresh(), { ...fresh(), onboarded: true }]) expect(readiness(s, course, now).map(r => r.score)).toEqual(readiness(s, course, now).map(() => 0));
+  });
+  it('40% in every section means every idea learned and no checks', () => {
+    expect(readiness(learnedAll(), course, now).every(r => Math.abs(r.score - 0.4) < 0.01)).toBe(true);
+  });
+});
 const check = (by: Record<string, [number, number]>, unit?: string): MockResult => ({
   at: now.toISOString(), right: Object.values(by).reduce((a, r) => a + r[0], 0), total: Object.values(by).reduce((a, r) => a + r[1], 0), minutes: 5, bySection: by, ...(unit ? { unit } : {}),
 });
