@@ -1,7 +1,7 @@
 import { NewTerms } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchEvent, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
-import { againstPar, broken, complete, eventMonth, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import { againstPar, broken, complete, eventMonth, eventVerdict, slotOrder, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
@@ -141,7 +141,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   // The design this screen opened with. Fixed at mount: a launch updates the best design, and that must not move the baseline.
   const [origin] = useState(start);
   const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(spec.columns.map(c => [c.key, origin?.[c.key] ?? null])));
-  const [active, setActive] = useState<string>(spec.columns[0].key);
+  const shown = useMemo(() => slotOrder(unit.id, spec.columns), [unit.id, spec]);
+  const [active, setActive] = useState<string>(shown[0].key);
   const [result, setResult] = useState<Score | null>(null);
   const differs = (base: Picks | null | undefined) => spec.columns.some(c => picks[c.key] !== (base?.[c.key] ?? null));
   const changed = !result && differs(origin) && differs(record.last);
@@ -188,7 +189,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     setAsking(false);
     const next = { ...picks, [active]: id };
     setPicks(next);
-    const gap = needed(spec, next).find(k => !next[k]);
+    const open = needed(spec, next);
+    const gap = shown.map(c => c.key).find(k => open.includes(k) && !next[k]);
     const chosen = col.options.find(o => o.id === id)!;
     const gapCol = gap ? spec.columns.find(c => c.key === gap) : null;
     announce(`${col.title}: ${chosen.short}. ${gapCol ? `Next: ${gapCol.title}.` : 'Every part is chosen. Ready to launch.'}`);
@@ -206,7 +208,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     if (!gone.length) return;
     if (result) { setPrev(result); setResult(null); }
     setPicks({ ...picks, ...Object.fromEntries(gone.map(k => [k, null])) });
-    const first = spec.columns.find(c => gone.includes(c.key))!;
+    const first = shown.find(c => gone.includes(c.key))!;
     setActive(first.key);
     announce(`${what}. Next: ${first.title}.`);
   };
@@ -375,7 +377,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 {result.passed === result.total && !change && onEnding && !waiting.length && <button type="button" className="btn btn-primary" onClick={onEnding}>Read the sign off</button>}
                 {result.passed === result.total && !change && <button type="button" className="btn btn-quiet" onClick={() => setShare(true)}>Share this launch</button>}
                 {!change && grid && <button type="button" className="btn btn-quiet" onClick={() => setShareGrid(true)}>Share your grid</button>}
-                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(spec.columns[0].key); setTimeout(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
+                {!result.par && <button type="button" className={result.passed === result.total ? 'btn btn-quiet' : 'btn btn-primary'} onClick={() => { setPrev(result); setResult(null); setActive(shown[0].key); setTimeout(() => (document.querySelector<HTMLButtonElement>('.slots .slot[aria-pressed="true"]:not([disabled])') ?? document.querySelector<HTMLButtonElement>('.slots .slot:not([disabled])'))?.focus(), 0); }}>{result.passed === result.total ? 'Go for par' : 'Improve'}</button>}
                 {/* After a pass the next unit is on the path, so that is the way on. */}
                 <button type="button" className={result.passed === result.total && !(onEnding && !waiting.length) ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onLeave}>Back to the path</button>
               </div>
@@ -399,7 +401,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           )}
           <div className="card stack">
             <div className="slots" role="group" aria-label="Parts of the pipeline" ref={slotsRef}>
-              {spec.columns.map(c => {
+              {shown.map(c => {
                 const builtIn = !need.includes(c.key);
                 const o = c.options.find(x => x.id === picks[c.key]);
                 const placedHere = !!o && !builtIn && !arriving;
@@ -498,7 +500,7 @@ function EventCard({ unit, spec, ev, launched }: { unit: Unit; spec: LaunchSpec;
         <>
           <p className="small" style={{ margin: 0 }}>You may swap one part. It costs {usd(ev.fee)} once: {ev.feeWhy}. Or keep the build and take what the event costs. Either way the launch counts as it is.</p>
           <div className="slots" role="group" aria-label="Part to swap">
-            {spec.columns.filter(x => used.includes(x.key)).map(x => (
+            {slotOrder(unit.id, spec.columns).filter(x => used.includes(x.key)).map(x => (
               <button key={x.key} type="button" className="slot" aria-pressed={col === x.key} data-active={col === x.key} onClick={() => { setCol(x.key); setOpt(launched[x.key] ?? null); }}>
                 <span className="k">{x.title}</span><span className="v">{x.options.find(o => o.id === launched[x.key])?.short}</span>
               </button>
@@ -524,6 +526,7 @@ function EventCard({ unit, spec, ev, launched }: { unit: Unit; spec: LaunchSpec;
         <div className="stack" style={{ gap: 8 }} ref={outRef} tabIndex={-1}>
           <p style={{ margin: 0, fontWeight: 650 }}>The rest of the month: {after.score.passed} of {after.score.total} checks. This month: {money(after)}.</p>
           {ran === 'swap' && <p className="small" style={{ margin: 0 }}>Keeping your build instead: {keep.score.passed} of {keep.score.total} checks, {money(keep)}.</p>}
+          <p style={{ margin: 0 }} data-verdict>{eventVerdict(spec, ev, launched, after)}</p>
           <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 6 }}>
             {after.score.checks.map(r => (
               <li key={r.owner} className="row" style={{ gap: 8, alignItems: 'flex-start', flexWrap: 'nowrap' }} data-ok={r.scored ? String(r.ok) : undefined}>
