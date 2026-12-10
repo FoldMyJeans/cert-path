@@ -1,5 +1,13 @@
 // Each fact source page by its own title, fetched from the page on 2026-12-08. Hyphens become spaces, as game copy uses none.
 export const pageTitles: Record<string, string> = {
+  "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/bp-tabular": "Best practices for tabular training data",
+  "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/overview": "Feature Store overview",
+  "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/serve-feature-values": "Serve feature values online",
+  "https://cloud.google.com/products/managed-service-for-apache-airflow/pricing": "Managed Service for Apache Airflow pricing",
+  "https://docs.cloud.google.com/data-fusion/docs/concepts/overview": "Cloud Data Fusion overview",
+  "https://docs.cloud.google.com/monitoring/support/notification-options": "Notification options in Cloud Monitoring",
+  "https://docs.cloud.google.com/secret-manager/docs/overview": "Secret Manager overview",
+  "https://kubeflow.org/docs/components/pipelines/user-guides/core-functions/control-flow/": "Kubeflow Pipelines: control flow",
   "https://cloud.google.com/blog/topics/developers-practitioners/decoding-high-bandwidth-memory-a-practical-guide-to-gpu-memory-for-fine-tuning-ai-models": "Decoding high bandwidth memory: A practical guide to GPU memory for fine tuning AI models",
   "https://cloud.google.com/blog/topics/developers-practitioners/distributed-training-and-hyperparameter-tuning-tensorflow-vertex-ai": "Distributed training and Hyperparameter tuning with TensorFlow on Vertex AI",
   "https://cloud.google.com/blog/topics/developers-practitioners/monitoring-feature-attributions-how-google-saved-one-largest-ml-services-trouble": "Monitoring feature attributions: How Google saved one of the largest ML services in trouble",
