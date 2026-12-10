@@ -17,7 +17,7 @@ import { pageName, sourceLinks, VISIBLE_LINKS } from '../engine/sources';
 import type { ClueSave, LevelProgress } from '../engine/game';
 import { MicButton, addSpoken } from './Mic';
 import { EventCard, Previously, SayIt, TeamIntros } from './StoryBits';
-import { bridge, incidentIntros, openingIntros, practiceIntros } from './continuity';
+import { bridge, openingIntros, practiceIntros } from './continuity';
 import { NewTerms } from './Look';
 import { briefLooks } from './firstMeet';
 
@@ -164,9 +164,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       )}
       {beat === 'incident' && incident && (
         <div className="stack" style={{ gap: 6 }}>
-          <p className="lead" style={{ margin: 0 }}>{bridge(level, incident.variant, incident.fromLevel)}</p>
-          <TeamIntros lines={incidentIntros(level, incident.variant)} />
-        </div>
+          <p className="lead" style={{ margin: 0 }}>{bridge(level, incident.variant, incident.fromLevel)}</p>        </div>
       )}
       {beat === 'incident' && incident && (
         <IncidentBeat

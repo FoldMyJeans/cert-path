@@ -377,14 +377,14 @@ const registry: Idea = {
     why: 'An alias sits on 1 version at a time and can be moved, so a rollback, which puts the older version back, moves a pointer instead of rebuilding a model. Uploading the file again also works, slower, and leaves one model under 2 numbers with no evaluation.',
   },
   incidents: [
-    { id: 'reg-retrain', from: 'quality', report: 'I retrained fraud on April swipes. Same features, same label, AUC 0.92 on May. Where does it go, and does it go live today?', plain: 'Mirae retrained the fraud model on April swipes, with the same features and the same label, the thing it predicts, and it scored an AUC of 0.92 on May. AUC is a score from 0 to 1 for how well a model ranks fraud above genuine swipes, and Mirae asks where the new model is filed and whether it goes live today.',
+    { id: 'reg-retrain', from: 'quality', report: 'I retrained fraud on April swipes. Same features, same label, AUC 0.92 on May. Where does it go, and does it go live today?', plain: 'Mirae retrained the fraud model on April swipes, with the same features and the same label, the thing it predicts, and it scored an AUC of 0.92 on May. The registry already holds v1, v2 and v3, and v2 is champion after the rollback. AUC is a score from 0 to 1 for how well a model ranks fraud above genuine swipes, and Mirae asks where the new model is filed and whether it goes live today.',
       ask: 'Where does the retrained model go?',
       nudge: 'Look at what stayed the same in the retrain, and whether anyone has checked it live yet.',
-      before: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['new', '?', 0.92, 470]], { rowTones: [null, 'warn'] })]),
+      before: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', 'rolled back', 0.93, 960], ['new', '?', 0.92, 470]], { rowTones: [null, null, 'warn'] })]),
       options: [
         { id: 'alias', label: 'Upload it and give it the champion alias now', consequence: 'The deploy step ships it tonight, before anyone compares it with v2 on the same rows or watches it live.', sim: only([bill('Checked before live', 'no', 'bad')]) },
         { id: 'newmodel', label: 'Register it as a new model, fraud-april', consequence: 'Now 2 fraud models exist side by side, and v2 and this one never appear in one history.', sim: only([bill('Fraud models', '2', 'bad')]) },
-        { id: 'version', label: 'Upload it as v4 of the fraud model; champion stays on v2 for now', consequence: 'v4 sits beside v2 with its evaluation. Champion moves only after it is compared and rolled out.', sim: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['v4', '', 0.92, 470]], { rowTones: [null, 'good'] })]) },
+        { id: 'version', label: 'Upload it as v4 of the fraud model; champion stays on v2 for now', consequence: 'v4 sits beside v2 with its evaluation. Champion moves only after it is compared and rolled out.', sim: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', 'rolled back', 0.93, 960], ['v4', '', 0.92, 470]], { rowTones: [null, null, 'good'] })]) },
       ],
       correct: 'version', why: 'Same problem, same label: a new version of the same model, so its history and evaluation sit together. The champion alias moves when it has earned it.' },
     { id: 'reg-loan', from: 'job', report: 'Asked: predict whether a loan is repaid, from income, debts and history. Mirae wants to file it as fraud version 7, to keep things tidy.', plain: 'The team asked for a new model that predicts whether a loan is repaid, from income, debts and history. Mirae suggests filing it as version 7 of the fraud model to keep things tidy, and the table shows the 2 models predict different labels from different inputs.',
@@ -1307,8 +1307,8 @@ const launch: LaunchSpec = {
 
 const peaks: Record<string, Level['peak']> = {
   'serve-1': {
-    by: 'speed', title: 'Monday lunch',
-    text: 'Monday lunch: 400 swipes a second, each sent with its own amount and place. Typical answer 38 ms, slowest 1 in 20 at 61. Checkout never waits.',
+    by: 'speed', title: 'Monday lunch test',
+    text: 'Monday lunch test: last week\'s 400 swipes a second, replayed against the endpoint, each sent with its own amount and place. Typical answer 38 ms, slowest 1 in 20 at 61. Checkout would never wait.',
     sim: sim([n('pos', 'Checkout', '400 swipes a second'), n('ep', 'Online endpoint', 'fraud model', 'good'), n('ans', 'Answer', 'fraud or not', 'good')],
       [e('pos', 'ep', 4, 'good'), e('ep', 'ans', 4, 'good')], undefined, [wait(38, 61, 'good')]),
   },
@@ -1348,8 +1348,8 @@ const levels: Level[] = [
   { id: 'serve-1', title: '100 milliseconds', hook: 'A swipe at checkout gives us 100 milliseconds. Mirae\'s model is trained. Nothing calls it yet.', hookBy: 'speed', brief: 'Last unit you built Tycho Play\'s level picker and its season model. Now Kepler moves to Tycho Bank, which runs the company\'s cards. Mirae has trained a fraud model, but nothing asks it a question yet, and a card swipe at checkout gives any answer only 100 milliseconds. Today you work out how checkout gets the model\'s answer in time.', symptom: 'A fraud model nobody can call', idea: batchOnline, peak: peaks['serve-1'],
     reflect: 'Why does a fraud check at checkout need an online endpoint when a nightly batch job is cheaper? One line, in your own words.',
     proof: 'On 100,000 test set swipes, the online endpoint caught 84 of the 100 frauds, where the nightly batch job caught 31.',
-    after: { by: 'job', text: 'Asked: score each swipe at checkout. Each swipe now gets an answer in 38 ms; loan scores still land at 1:40 am.' } },
-  { id: 'serve-2', skip: ['clue'], title: 'The box it ships in', hook: 'fraud-v1 uploaded. Deploy blocked: no serving container chosen.', hookBy: 'ops', brief: 'Last time you got the fraud model answering each swipe as it happens, in about 38 milliseconds. Mirae has now saved the model as a file, and Tobi has promised the team a live version by Friday. The upload went through, but the deploy is stuck because nothing has been chosen to run the file. Today you decide what runs it.', hookPlain: 'The fraud model, saved as fraud-v1, is uploaded and ready, but Google Cloud will not put it live because nobody has said what should run it. A serving container is a packaged program that loads the model file and answers requests, so until one is chosen, checkout still has no fraud check.', symptom: 'A model file with nothing to serve it', idea: containers, peak: peaks['serve-2'],
+    after: { by: 'job', text: 'Asked: score each swipe at checkout. The online endpoint design answers a swipe in 38 ms in the test; loan scores still land at 1:40 am.' } },
+  { id: 'serve-2', skip: ['clue'], title: 'The box it ships in', hook: 'fraud-v1 uploaded. Deploy blocked: no serving container chosen.', hookBy: 'ops', brief: 'Last time you chose an online endpoint for the fraud model, and a test replay of real swipes got answers in about 38 milliseconds. Nothing is live yet: Mirae has now saved the model as a file, and Tobi has promised the team a live version by Friday. The upload went through, but the deploy is stuck because nothing has been chosen to run the file. Today you decide what runs it.', hookPlain: 'The fraud model, saved as fraud-v1, is uploaded and ready, but Google Cloud will not put it live because nobody has said what should run it. A serving container is a packaged program that loads the model file and answers requests, so until one is chosen, checkout still has no fraud check.', symptom: 'A model file with nothing to serve it', idea: containers, peak: peaks['serve-2'],
     reflect: 'Why was the prebuilt XGBoost container enough for model.bst, and what would have called for a custom one? One line, in your own words.',
     proof: 'The prebuilt container passed its health check with 200 OK and took 100% of traffic, with 0 lines of server code.',
     after: { by: 'speed', text: 'The fraud model is live on Tuesday, in Google\'s container. No server code for us to look after.' } },
@@ -1432,7 +1432,7 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
       n('ep', l1 ? 'Fraud endpoint' : 'Fraud check', l1 ? 'online, per swipe' : 'not built', at(l1), !l1),
       n('net', l6 ? 'Private Service Connect' : 'Private link', l6 ? 'internal IP' : 'not built', at(l6), !l6),
       n('fs', l5 ? 'Feature Store' : 'Card history', l5 ? 'card history by ID' : 'not built', at(l5), !l5),
-      n('rep', l6 ? 'Replicas' : 'Machines', l6 ? 'autoscale 3 to 20' : 'not built', at(l6), !l6),
+      n('rep', l6 ? 'Replicas' : 'Machines', l6 ? 'autoscale to 20' : 'not built', at(l6), !l6),
       n('hw', 'Fraud network', l7 ? '8 bit, CPU' : 'not built', at(l7), !l7),
     ],
     edges: [
