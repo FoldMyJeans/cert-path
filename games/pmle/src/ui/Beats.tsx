@@ -470,7 +470,7 @@ function clueHint(key: string): string {
   return CLUE_HINTS[h % CLUE_HINTS.length];
 }
 
-export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, practicing }: { clue: Clue; askOwners: boolean; saved?: ClueSave; onSave?: (c: ClueSave) => void; /** A fresh case of the same pattern, offered after the check. */ practice?: Clue; /** This is the practice case itself: no score, a different last button. */ practicing?: boolean; onDone: (right: number, total: number) => void }) {
+export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, practicing, practiceIntro = [] }: { clue: Clue; /** One line per business the practice case is the first to name. */ practiceIntro?: string[]; askOwners: boolean; saved?: ClueSave; onSave?: (c: ClueSave) => void; /** A fresh case of the same pattern, offered after the check. */ practice?: Clue; /** This is the practice case itself: no score, a different last button. */ practicing?: boolean; onDone: (right: number, total: number) => void }) {
   const { announce } = useMotion();
   // Every phrase starts as background, so the player taps only the ones that change the choice.
   const [sorts, setSorts] = useState<ClueSave['sorts']>(() => ({ ...Object.fromEntries(clue.phrases.map(p => [p.id, 'detail' as const])), ...saved?.sorts }));
@@ -636,6 +636,7 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
     {drill && practice && (
       <section ref={drillRef} className="practice stack" aria-label="Practice case">
         <span className="kicker">Practice case, not scored</span>
+        {practiceIntro.map(t => <p key={t} className="small" style={{ margin: 0 }}><b>New team: </b>{t}</p>)}
         <ClueBeat key={round} clue={practice} askOwners={askOwners} practicing onDone={(r, t) => { setDrilled([r, t]); setDrill(false); setRound(n => n + 1); }} />
       </section>
     )}
