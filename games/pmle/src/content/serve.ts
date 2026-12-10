@@ -1307,8 +1307,8 @@ const launch: LaunchSpec = {
 
 const peaks: Record<string, Level['peak']> = {
   'serve-1': {
-    by: 'speed', title: 'Monday lunch',
-    text: 'Monday lunch: 400 swipes a second, each sent with its own amount and place. Typical answer 38 ms, slowest 1 in 20 at 61. Checkout never waits.',
+    by: 'speed', title: 'Monday lunch test',
+    text: 'Monday lunch test: last week\'s 400 swipes a second, replayed against the endpoint, each sent with its own amount and place. Typical answer 38 ms, slowest 1 in 20 at 61. Checkout would never wait.',
     sim: sim([n('pos', 'Checkout', '400 swipes a second'), n('ep', 'Online endpoint', 'fraud model', 'good'), n('ans', 'Answer', 'fraud or not', 'good')],
       [e('pos', 'ep', 4, 'good'), e('ep', 'ans', 4, 'good')], undefined, [wait(38, 61, 'good')]),
   },
@@ -1348,8 +1348,8 @@ const levels: Level[] = [
   { id: 'serve-1', title: '100 milliseconds', hook: 'A swipe at checkout gives us 100 milliseconds. Mirae\'s model is trained. Nothing calls it yet.', hookBy: 'speed', brief: 'Last unit you built Tycho Play\'s level picker and its season model. Now Kepler moves to Tycho Bank, which runs the company\'s cards. Mirae has trained a fraud model, but nothing asks it a question yet, and a card swipe at checkout gives any answer only 100 milliseconds. Today you work out how checkout gets the model\'s answer in time.', symptom: 'A fraud model nobody can call', idea: batchOnline, peak: peaks['serve-1'],
     reflect: 'Why does a fraud check at checkout need an online endpoint when a nightly batch job is cheaper? One line, in your own words.',
     proof: 'On 100,000 test set swipes, the online endpoint caught 84 of the 100 frauds, where the nightly batch job caught 31.',
-    after: { by: 'job', text: 'Asked: score each swipe at checkout. Each swipe now gets an answer in 38 ms; loan scores still land at 1:40 am.' } },
-  { id: 'serve-2', skip: ['clue'], title: 'The box it ships in', hook: 'fraud-v1 uploaded. Deploy blocked: no serving container chosen.', hookBy: 'ops', brief: 'Last time you got the fraud model answering each swipe as it happens, in about 38 milliseconds. Mirae has now saved the model as a file, and Tobi has promised the team a live version by Friday. The upload went through, but the deploy is stuck because nothing has been chosen to run the file. Today you decide what runs it.', hookPlain: 'The fraud model, saved as fraud-v1, is uploaded and ready, but Google Cloud will not put it live because nobody has said what should run it. A serving container is a packaged program that loads the model file and answers requests, so until one is chosen, checkout still has no fraud check.', symptom: 'A model file with nothing to serve it', idea: containers, peak: peaks['serve-2'],
+    after: { by: 'job', text: 'Asked: score each swipe at checkout. The online endpoint design answers a swipe in 38 ms in the test; loan scores still land at 1:40 am.' } },
+  { id: 'serve-2', skip: ['clue'], title: 'The box it ships in', hook: 'fraud-v1 uploaded. Deploy blocked: no serving container chosen.', hookBy: 'ops', brief: 'Last time you chose an online endpoint for the fraud model, and a test replay of real swipes got answers in about 38 milliseconds. Nothing is live yet. Mirae has now saved the model as a file, and Tobi has promised the team a live version by Friday. The upload went through, but the deploy is stuck because nothing has been chosen to run the file. Today you decide what runs it.', hookPlain: 'The fraud model, saved as fraud-v1, is uploaded and ready, but Google Cloud will not put it live because nobody has said what should run it. A serving container is a packaged program that loads the model file and answers requests, so until one is chosen, checkout still has no fraud check.', symptom: 'A model file with nothing to serve it', idea: containers, peak: peaks['serve-2'],
     reflect: 'Why was the prebuilt XGBoost container enough for model.bst, and what would have called for a custom one? One line, in your own words.',
     proof: 'The prebuilt container passed its health check with 200 OK and took 100% of traffic, with 0 lines of server code.',
     after: { by: 'speed', text: 'The fraud model is live on Tuesday, in Google\'s container. No server code for us to look after.' } },

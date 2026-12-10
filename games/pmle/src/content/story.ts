@@ -39,7 +39,7 @@ const units: Record<string, UnitStory> = {
     opening: L('cost', 'Tycho Market is our online shop. Each order a customer returns costs it $11 in shipping and handling. A model that sees one coming saves $11 a time.'),
     kicker: 'Model 1 of 6 · Tycho Market',
     condition: 'A model that answers the question it was asked, right on rows it never saw.',
-    closing: L('speed', 'The returns model is live. Every order gets a score within 15 minutes, before it is packed. Market asked for an assistant by Friday. I said yes.'),
+    closing: L('speed', 'The returns model is live. Every order gets a score within 15 minutes, before it is packed. The support assistant is answering shoppers too. Both are live.'),
     recap: 'Over 6 levels you chose the kind of model for Market\'s returns, set where it flags, kept its features working on new orders and put Gemini to work for support. Now Market wants the whole returns model at once, built from blank on one screen. Each person on the team checks one thing, and one fact in this brief changes an answer from the levels.',
   },
   data: {
