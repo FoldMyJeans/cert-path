@@ -1,6 +1,6 @@
 import type { Course, Teach } from '../engine/types';
 import { termsIn } from '../engine/terms';
-import { incidentScreen, launchScreen, levelScreens, stem } from '../engine/teachorder';
+import { definedIn, incidentScreen, launchScreen, levelScreens, stem } from '../engine/teachorder';
 import { teachLowcode } from './teach-lowcode';
 import { teachData } from './teach-data';
 import { teachTrain } from './teach-train';
@@ -37,7 +37,7 @@ export function withBoxes(c: Course): Course {
     const levels = u.levels.map(l => {
       const fresh = (l.idea.attempt.look ?? []).filter(k => !met.has(k.name.toLowerCase()));
       for (const k of l.idea.attempt.look ?? []) met.add(k.name.toLowerCase());
-      for (const s of levelScreens(l, fresh)) termsIn(s.teach).forEach(t => taught.add(stem(t)));
+      for (const s of levelScreens(l, fresh)) definedIn(s).forEach(t => taught.add(stem(t)));
       const incidents = l.idea.incidents.map(v => ({ ...v, teach: box(incidentScreen(v).use, taught) }));
       return { ...l, idea: { ...l.idea, incidents } };
     });

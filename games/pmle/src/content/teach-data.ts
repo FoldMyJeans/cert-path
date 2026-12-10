@@ -15,6 +15,7 @@ export const teachData: Record<string, Teach[]> = {
     t('Downsampling', 'split', 'tasting a spoonful from each big pot instead of the whole pot.'),
     t('Upweighting', 'coin', 'scoring each spoonful as if it were the pot.'),
   ],
+  'prep-tool-stream': [t('Managed Service for Apache Spark', 'gears', 'renting a crew of workers with their own tools, who run Spark jobs for you. It used to be called Dataproc.')],
   'prep-tool-sample': [t('CSV', 'table', 'a spreadsheet saved as plain text, one row per line.')],
   'prep-tool-photos': [t('JSON', 'list', 'a form written as text: each field name with its value.')],
   'prep-tool-tft': [
