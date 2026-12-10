@@ -1,6 +1,6 @@
 import { CoachWhy } from './Coach';
 import { DataMotion } from './DataMotion';
-import { hasPlay, PlayInput } from './play/Play';
+import { hasPlay, picksByOptions, PlayInput } from './play/Play';
 import { LookCard, NewTerms } from './Look';
 import { newLooks, rawReportFirst } from './firstMeet';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -71,11 +71,19 @@ export function Options({ qkey, options, pick, setPick, committed, correct, show
                 : (state === 'wrong' || state === 'tried') ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 : on ? <span style={{ width: 8, height: 8, borderRadius: 4, background: '#fff' }} /> : <span className="small" style={{ fontWeight: 800 }}>{String.fromCharCode(65 + i)}</span>}
             </span>
-            <span>{o.label}{out && <span className="sr">{soft ? ' Already tried.' : ' Already run: missed.'}</span>}{!out && state === 'right' && <span className="sr">{on ? ' Your pick, right.' : ' Right answer.'}</span>}{!out && state === 'wrong' && <span className="sr"> Your pick, wrong.</span>}{!out && state === 'tried' && <span className="sr"> Your pick, missed.</span>}</span>
+            <span>{o.label}{(() => {
+              // On the card itself, in words: which one the player picked, and which one is right.
+              const tag = out ? (soft ? 'Your first pick, missed' : 'Your first pick, wrong')
+                : state === 'right' ? (on ? 'Your pick, right' : 'Right answer')
+                : state === 'wrong' ? 'Your pick, wrong'
+                : state === 'tried' ? 'Your pick, missed' : null;
+              return tag && <span className="opt-tag" data-tag={out ? 'wrong' : state}>{tag}</span>;
+            })()}</span>
           </button>
           </div>
         );
       })}
+      {committed && picks.length > 0 && <p className="small" role="status" style={{ margin: '2px 4px 0' }}><b>You picked:</b> {picks.map(id => { const k = ordered.findIndex(o => o.id === id); return k < 0 ? null : `${String.fromCharCode(65 + k)}. ${ordered[k].label}`; }).filter(Boolean).join(' and ')}</p>}
       {!committed && terms.length > 0 && <p className="small" style={{ margin: '2px 4px 0' }}>Terms: <Gloss text={terms.join(', ')} /></p>}
     </div>
   );
@@ -121,13 +129,13 @@ export function useKeys(map: Record<string, () => void>, on: boolean) {
   }, [on]);
 }
 
-export function Speech({ who, text, label, first, narrate }: { who: Owner | 'ops'; text: string; label?: string; /** The first unit: the role leads, the name follows in brackets. */ first?: boolean; /** A telling about what this person raised, in the third person: a plain card, not a speech bubble. */ narrate?: boolean }) {
+export function Speech({ who, text, label, first, narrate, incident }: { who: Owner | 'ops'; text: string; label?: string; /** Something went wrong: an ops line is then an incident report, otherwise a run log. */ incident?: boolean; /** The first unit: the role leads, the name follows in brackets. */ first?: boolean; /** A telling about what this person raised, in the third person: a plain card, not a speech bubble. */ narrate?: boolean }) {
   const c = cast[who];
   return (
     <div className="speaker">
       <Avatar who={who} size={52} />
       <div>
-        <div className="who">{label ?? <>{narrate && who !== 'ops' ? 'Raised by ' : ''}{who === 'ops' ? 'Incident report' : first && who !== 'job' ? RoleFirst(who) : `${c.name}, ${c.role}`}</>}</div>
+        <div className="who">{label ?? <>{narrate && who !== 'ops' ? 'Raised by ' : ''}{who === 'ops' ? (incident ? 'Incident report' : 'Run log') : first && who !== 'job' ? RoleFirst(who) : `${c.name}, ${c.role}`}</>}</div>
         <p className={narrate ? 'narration' : 'bubble'} data-long={text.split(/\s+/).length > 40 || undefined}><Gloss text={text} /></p>
       </div>
     </div>
@@ -259,11 +267,11 @@ export function IncidentBeat({ v, why, after, saved, onCommit, onDone }: {
  */
 function Report({ v, rawFirst, missed }: { v: IncidentVariant; rawFirst: boolean; missed: boolean }) {
   const [flip, setFlip] = useState(false);
-  if (!v.plain) return <Speech who={v.from} text={v.report} />;
+  if (!v.plain) return <Speech who={v.from} text={v.report} incident />;
   const other = rawFirst ? flip || missed : flip;
   return (
     <div className="stack" style={{ gap: 6 }}>
-      {rawFirst ? <Speech who={v.from} text={v.report} /> : <Speech who={v.from} text={v.plain} narrate />}
+      {rawFirst ? <Speech who={v.from} text={v.report} incident /> : <Speech who={v.from} text={v.plain} narrate incident />}
       {other
         ? (rawFirst ? <p className="narration" style={{ margin: 0 }}><Gloss text={v.plain} /></p> : <p className="small" style={{ margin: 0 }}><b>The original report: </b><Gloss text={v.report} /></p>)
         : <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setFlip(true)}>{rawFirst ? 'Say it plainly' : 'See the original report'}</button>}
@@ -347,7 +355,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
   useKeys({
     ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => { if (!ran) { setPick(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } else if (retry && !ran2 && o.id !== pick) { setPick2(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } }])),
     enter: () => { if (!ran && pick) run(); else if (retry && !ran2 && pick2) run2(); },
-  }, picking && !(hasPlay(a.play) && !ran));
+  }, picking && !(hasPlay(a.play) && !ran && !picksByOptions(a.play)));
   // After a run the diagram can go back to the start, so the player can compare against the numbers they were given.
   const [atStart, setAtStart] = useState(false);
   useEffect(() => setAtStart(false), [ran2, showRight]);
@@ -375,7 +383,10 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
         {retry
           ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} soft />
           : hasPlay(a.play) && !ran
-            ? <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} correct={a.correct} />
+            ? <>
+                <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} correct={a.correct} />
+                {picksByOptions(a.play) && <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={false} correct={a.correct} shownWrongAnswer={false} soft />}
+              </>
             : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
         {!ran && (
           <>

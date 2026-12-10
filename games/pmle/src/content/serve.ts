@@ -384,7 +384,7 @@ const registry: Idea = {
       options: [
         { id: 'alias', label: 'Upload it and give it the champion alias now', consequence: 'The deploy step ships it tonight, before anyone compares it with v2 on the same rows or watches it live.', sim: only([bill('Checked before live', 'no', 'bad')]) },
         { id: 'newmodel', label: 'Register it as a new model, fraud-april', consequence: 'Now 2 fraud models exist side by side, and v2 and this one never appear in one history.', sim: only([bill('Fraud models', '2', 'bad')]) },
-        { id: 'version', label: 'Upload it as v3 of the fraud model; champion stays on v2 for now', consequence: 'v3 sits beside v2 with its evaluation. Champion moves only after it is compared and rolled out.', sim: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', '', 0.92, 470]], { rowTones: [null, 'good'] })]) },
+        { id: 'version', label: 'Upload it as v4 of the fraud model; champion stays on v2 for now', consequence: 'v4 sits beside v2 with its evaluation. Champion moves only after it is compared and rolled out.', sim: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['v4', '', 0.92, 470]], { rowTones: [null, 'good'] })]) },
       ],
       correct: 'version', why: 'Same problem, same label: a new version of the same model, so its history and evaluation sit together. The champion alias moves when it has earned it.' },
     { id: 'reg-loan', from: 'job', report: 'Asked: predict whether a loan is repaid, from income, debts and history. Mirae wants to file it as fraud version 7, to keep things tidy.', plain: 'The team asked for a new model that predicts whether a loan is repaid, from income, debts and history. Mirae suggests filing it as version 7 of the fraud model to keep things tidy, and the table shows the 2 models predict different labels from different inputs.',
@@ -463,15 +463,15 @@ const registry: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How to put the old model version back.',
-    scenario: 'Fraud v4 went live [[time]] and [[alarms]]. v3 is [[kept]]. The deploy step [[follows]]. The team keeps [[files]].',
+    scenario: 'Fraud v3 went live [[time]] and [[alarms]]. v2 is [[kept]]. The deploy step [[follows]]. The team keeps [[files]].',
     phrases: [
       { id: 'time', text: 'at 9:05 on Monday', owner: null, why: 'The time it went live says nothing about how to get back.' },
       { id: 'alarms', text: 'false positives doubled', owner: 'risk', why: 'Customers are being declined now, so the way back has to be fast.' },
-      { id: 'kept', text: 'still in Model Registry with its evaluation', owner: 'cost', alt: 'speed', why: 'Version 3 is still stored with its evaluation, so putting it back needs no rebuilding.' },
+      { id: 'kept', text: 'still in Model Registry with its evaluation', owner: 'cost', alt: 'speed', why: 'Version 2 is still stored with its evaluation, so putting it back needs no rebuilding.' },
       { id: 'follows', text: 'deploys whatever carries the champion alias (a label pinned to 1 version, so moving the label changes what goes live)', owner: 'speed', why: 'Moving 1 label and rerunning the deploy takes minutes.' },
-      { id: 'files', text: 'every model file in Cloud Storage', owner: null, either: true, why: 'The files being kept means v3 could be uploaded again as a new version, so it counts toward that option. But moving the alias is much quicker than uploading again.' },
+      { id: 'files', text: 'every model file in Cloud Storage', owner: null, either: true, why: 'The files being kept means v2 could be uploaded again as a new version, so it counts toward that option. But moving the alias is much quicker than uploading again.' },
     ],
-    verdict: 'Move the champion alias back to v3; the deploy step does the rest.',
+    verdict: 'Move the champion alias back to v2; the deploy step does the rest.',
   },
   practice: {
     question: 'What are we deciding? How to put the old matchmaking model back.',
@@ -501,22 +501,22 @@ const rollout: Idea = {
   facts: ['D14', 'D15', 'D13'],
   part: 'A traffic split on the fraud endpoint',
   attempt: {
-    setup: 'Fraud v4 beat v3 on the same test set swipes, but those swipes are last month\'s, and today\'s are not last month\'s. Both versions can be deployed to the one fraud endpoint.',
+    setup: 'Fraud v4 beat v2 on the same test set swipes, but those swipes are last month\'s, and today\'s are not last month\'s. Both versions can be deployed to the one fraud endpoint.',
     ask: 'How does v4 go live?',
     nudge: 'Look at what v4 has already proven and what it has not yet met.',
-    before: only([table('same test set swipes', ['version', 'caught of 100', 'false positives per 100k'], [['v3', 84, 480], ['v4', 86, 480]], { rowTones: [null, 'good'], plain: 'Both versions were tested on the same test set swipes. "Caught of 100" is how many of 100 real frauds each one flagged, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }), split('v3', 100, 'v4', 0, 'idle')]),
+    before: only([table('same test set swipes', ['version', 'caught of 100', 'false positives per 100k'], [['v2', 84, 480], ['v4', 86, 480]], { rowTones: [null, 'good'], plain: 'Both versions were tested on the same test set swipes. "Caught of 100" is how many of 100 real frauds each one flagged, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }), split('v2', 100, 'v4', 0, 'idle')]),
     options: [
-      { id: 'ab', label: 'Split 50/50 between v3 and v4 for 2 weeks, then compare',
+      { id: 'ab', label: 'Split 50/50 between v2 and v4 for 2 weeks, then compare',
         consequence: 'Half of all customers meet a version no live swipe has tested yet. The comparison is solid. Had v4 misbehaved, 600,000 swipes a day would have met it.',
-        sim: only([split('v3', 50, 'v4', 50, 'warn'), bill('Swipes exposed on day one', '600,000', 'bad', 'a few')]) },
-      { id: 'shadow', label: 'Send v4 a copy of every swipe for 2 weeks; only v3\'s answers are used',
-        consequence: 'No customer meets v4, and its answers are logged beside v3\'s. 2 weeks later it still decides nothing. Tobi moves his date twice.',
-        sim: only([split('v3', 100, 'v4 copy, unused', 100, 'warn'), bill('Days until v4 decides', '14 or more', 'warn', 'this week')]) },
+        sim: only([split('v2', 50, 'v4', 50, 'warn'), bill('Swipes exposed on day one', '600,000', 'bad', 'a few')]) },
+      { id: 'shadow', label: 'Send v4 a copy of every swipe for 2 weeks; only v2\'s answers are used',
+        consequence: 'No customer meets v4, and its answers are logged beside v2\'s. 2 weeks later it still decides nothing. Tobi moves his date twice.',
+        sim: only([split('v2', 100, 'v4 copy, unused', 100, 'warn'), bill('Days until v4 decides', '14 or more', 'warn', 'this week')]) },
       { id: 'canary', label: 'Deploy v4 to the same endpoint with 5% of traffic, watch a day, then 100',
-        consequence: '60,000 swipes reach v4 on day one. Its false positives and speed match v3, so Wednesday it takes 100%. Had it misbehaved, 5% would have seen it for a day.',
-        sim: sim([n('pos', 'Checkout', '1.2 million a day'), n('ep', 'Fraud endpoint', 'split 95 / 5'), n('v3', 'v3', '95%'), n('v4', 'v4', '5%', 'good')],
-          [e('pos', 'ep', 3), e('ep', 'v3', 3), e('ep', 'v4', 1, 'good')], undefined,
-          [table('day one, live', ['version', 'swipes', 'false positives per 100k', 'slowest 1 in 20'], [['v3', '1,140,000', 478, '61 ms'], ['v4', '60,000', 483, '63 ms']], { rowTones: [null, 'good'] })]) },
+        consequence: '60,000 swipes reach v4 on day one. Its false positives and speed match v2, so Wednesday it takes 100%. Had it misbehaved, 5% would have seen it for a day.',
+        sim: sim([n('pos', 'Checkout', '1.2 million a day'), n('ep', 'Fraud endpoint', 'split 95 / 5'), n('v2', 'v2', '95%'), n('v4', 'v4', '5%', 'good')],
+          [e('pos', 'ep', 3), e('ep', 'v2', 3), e('ep', 'v4', 1, 'good')], undefined,
+          [table('day one, live', ['version', 'swipes', 'false positives per 100k', 'slowest 1 in 20'], [['v2', '1,140,000', 478, '61 ms'], ['v4', '60,000', 483, '63 ms']], { rowTones: [null, 'good'] })]) },
     ],
     play: { kind: 'slider', prompt: 'Tycho Bank sees 1.2 million swipes a day. Drag how many of them v4 decides at first.', label: 'Share v4 decides', start: 0, stops: [
       { value: '0%, a copy', option: 'shadow', readout: [{ label: 'Swipes v4 decides a day', value: '0' }, { label: 'What you learn', value: 'how v4 would answer, with no customer affected' }] },
@@ -1309,8 +1309,8 @@ const peaks: Record<string, Level['peak']> = {
   },
   'serve-4': {
     by: 'risk', title: 'Canary, day 1',
-    text: 'v4 takes 5%: 60,000 swipes. Its false positives and speed match v3. Wednesday it takes 100%, and nobody outside Kepler noticed the change.',
-    sim: only([table('day one, live', ['version', 'swipes', 'false positives per 100k'], [['v3', '1,140,000', 478], ['v4', '60,000', 483]], { rowTones: [null, 'good'] }), split('v3', 0, 'v4', 100)]),
+    text: 'v4 takes 5%: 60,000 swipes. Its false positives and speed match v2. Wednesday it takes 100%, and nobody outside Kepler noticed the change.',
+    sim: only([table('day one, live', ['version', 'swipes', 'false positives per 100k'], [['v2', '1,140,000', 478], ['v4', '60,000', 483]], { rowTones: [null, 'good'] }), split('v2', 0, 'v4', 100)]),
   },
   'serve-5': {
     by: 'quality', title: 'Friday night rush',
@@ -1344,7 +1344,7 @@ const levels: Level[] = [
     after: { by: 'quality', text: '6 versions, each with its evaluation and an alias. v3 scored 0.93 and failed live. I would like to know why before v4.' } },
   { id: 'serve-4', title: '5% first', hook: 'Version 4 is better on last month\'s swipes. Who is the first customer it declines, and will we know by lunch?', hookBy: 'risk', brief: 'Last time you undid version 3 in 6 minutes, after it flagged far too many genuine swipes. Mirae studied it and trained version 4, which does better than version 3 on last month\'s swipes. Tycho Bank sees 1.2 million swipes a day, and Yara, the model risk lead, wants to know who meets the new version first. Today you decide how version 4 reaches customers.', symptom: 'A better version nobody dares ship', idea: rollout, peak: peaks['serve-4'],
     reflect: 'Why did a 5% canary suit v4 better than a 50/50 A/B test? One line, in your own words.',
-    proof: 'On day one, 60,000 swipes reached v4 live, and its false positives (483 per 100,000) and slowest 1 in 20 (63 ms) matched v3\'s 478 and 61 ms.',
+    proof: 'On day one, 60,000 swipes reached v4 live, and its false positives (483 per 100,000) and slowest 1 in 20 (63 ms) matched v2\'s 478 and 61 ms.',
     after: { by: 'risk', text: 'Every new fraud version meets 5% of customers for a day first. Who are the 5%? Anyone. That is fair.' } },
   { id: 'serve-5', skip: ['incident'], title: 'What the swipe does not carry', hook: 'Swipes in the last 10 minutes was the strongest feature in training. At checkout, where does that number come from?', hookBy: 'quality', brief: 'Last time version 4 met only a small slice of customers at first, behaved itself, and then took over. Mirae\'s model also leans on a card\'s recent history, like how many swipes it made in the last 10 minutes, which was easy to count in training. At checkout the swipe arrives with only an amount, a merchant and a card. Today you find out where the model gets that history.', symptom: 'The best feature missing at checkout', idea: serveFeatures, peak: peaks['serve-5'],
     reflect: 'Why must the card history at checkout come from the same tables training used? One line, in your own words.',
@@ -1408,7 +1408,7 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
   };
   const releases: Sim = {
     nodes: [
-      n('reg', 'Model Registry', l3 ? 'champion: v4' : 'not built', at(l3), !l3),
+      n('reg', 'Model Registry', l3 ? 'aliases set' : 'not built', at(l3), !l3),
       n('box', 'Prebuilt container', l2 ? 'XGBoost' : 'not built', at(l2), !l2),
       n('split', 'Traffic split', l4 ? '95 / 5, then 100' : 'not built', at(l4), !l4),
       n('ep', 'Fraud endpoint', l1 ? 'online' : 'not built', at(l1), !l1),

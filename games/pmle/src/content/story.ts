@@ -16,7 +16,7 @@ export const story: Story = {
       { by: 'quality', text: 'Every number on that grid came from rows the model never saw. Where we missed, we said so first.' },
       { by: 'speed', text: '6 models, and every answer landed before anyone was waiting on it. I timed them all.' },
       { by: 'cost', text: '{par}' },
-      { by: 'risk', text: 'Who got a worse answer this quarter? I can tell you now. That is new.' },
+      { by: 'risk', text: 'Who got a worse answer this quarter? On the models I checked, the grid shows it. The ones I did not check, I can name. That is new.' },
     ],
     close: 'The board funds a second quarter and attaches a list of 9 more models. The reward for a model that works is another model.',
   },

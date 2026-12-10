@@ -24,12 +24,13 @@ export function Slider({ play, options, pick, setPick }: PlayProps<'slider'>) {
           onChange={e => { setMoved(true); set(Number(e.target.value)); }} style={{ width: '100%' }} />
         <span className="row small" aria-hidden style={{ justifyContent: 'space-between' }}>{play.stops.map(s => <span key={s.value}>{s.value}</span>)}</span>
       </label>
-      <table className="small" style={{ borderCollapse: 'collapse', width: '100%' }} aria-live="polite">
+      <table className="small" style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }} aria-live="polite">
         <tbody>
           {stop.readout.map(r => (
             <tr key={r.label} style={{ borderTop: '1px solid var(--line)' }}>
-              <td style={{ padding: '6px 0' }}>{r.label}</td>
-              <td style={{ padding: '6px 0', textAlign: 'right', whiteSpace: 'nowrap', paddingLeft: 12, fontWeight: 800, color: 'var(--ink)' }}>{r.value}</td>
+              <td style={{ padding: '6px 0', width: '42%', verticalAlign: 'top' }}>{r.label}</td>
+              {/* A short value stays on one line; a long one wraps inside the panel instead of pushing it wider. */}
+              <td style={{ padding: '6px 0', textAlign: 'right', whiteSpace: r.value.length <= 14 ? 'nowrap' : 'normal', overflowWrap: 'anywhere', paddingLeft: 12, fontWeight: 800, color: 'var(--ink)' }}>{r.value}</td>
             </tr>
           ))}
         </tbody>

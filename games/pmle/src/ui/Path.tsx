@@ -212,13 +212,13 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
             <div className="sway" style={{ '--sway': `${sway[4]}px`, '--swayabs': `${Math.abs(sway[4])}px` } as React.CSSProperties}>
               <div className="connector" data-done={launchNext || launched} />
               <button type="button" ref={launchNext ? cur : undefined} className="pnode" data-state={launched ? 'done' : launchNext ? 'now' : 'locked'} disabled={!launchNext && !launched}
-                aria-label={`Launch: build it all. ${launched ? `Launched, best ${r.bestPassed} of ${r.total}${r.par ? ', at par' : ''}.` : launchNext ? 'Next up.' : `Opens after level ${unit.levels.length}.`}`}
+                aria-label={`Launch: build it all. ${launched ? `Launched, best ${r.bestPassed} of ${r.total} checks${r.par ? ', at par' : ''}.` : launchNext ? 'Next up.' : `Opens after level ${unit.levels.length}.`}`}
                 onClick={() => onOpen(`launch-${unit.id}`)}>
                 <span className="disc" aria-hidden="true" style={{ borderRadius: 22 }}>
                   <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h4l3-7 4 14 3-7h2" /></svg>
                 </span>
                 <span className="lbl">Launch</span>
-                <span className="sub">{launched ? `Best: ${r.bestPassed} of ${r.total}${r.par ? ', at par' : ''}` : 'Build it all from blank'}</span>
+                <span className="sub">{launched ? `Best: ${r.bestPassed} of ${r.total} checks${r.par ? ', at par' : ''}` : 'Build it all from blank'}</span>
               </button>
             </div>
           </div>
