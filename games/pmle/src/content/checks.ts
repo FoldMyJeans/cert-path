@@ -134,9 +134,9 @@ export const checks: Record<string, Check> = {
   'serve-1': {
     ask: 'A card swipe at checkout needs a fraud score within 100 ms. How do you serve the model?',
     options: [
-      ok('Deploy it to an online endpoint that checkout calls per swipe'),
+      ok('Deploy it to an online endpoint that checkout calls for each swipe'),
       { text: 'Score every card in a nightly batch job and store the scores', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
-      { text: 'Run ML.PREDICT in BigQuery on each swipe, where the model already sits', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
+      { text: 'Run ML.PREDICT in BigQuery on each swipe, where the model sits', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
     ],
   },
   'serve-3': {
@@ -177,7 +177,7 @@ export const checks: Record<string, Check> = {
     ask: 'Freight\'s pipeline has caching on. Its first step reads the live fuel price table with the same query every night. Since Monday, every model has trained on Monday\'s prices. What do you change?',
     options: [
       ok('Turn caching off for the fuel price step only'),
-      { text: 'Nothing: same query, same inputs, so the cached prices are right', why: 'The query text matches, but the table behind it changes daily. A step that reads something that changes must run fresh.' },
+      { text: 'Leave caching on, since the query and its inputs are unchanged', why: 'The query text matches, but the table behind it changes daily. A step that reads something that changes must run fresh.' },
       { text: 'Turn caching off for the whole pipeline', why: 'That fits when every step reads something that changes. Here the later steps get the same inputs and can reuse their outputs.' },
       { text: 'Add a check that fails the run when prices are over a day old', why: 'That catches the stale prices, but then every run fails, because caching keeps handing back Monday\'s output. The step itself must run fresh.' },
     ],
@@ -186,7 +186,7 @@ export const checks: Record<string, Check> = {
     ask: 'A pipeline retrains every week on an export whose columns changed twice this year. What stops a bad model shipping?',
     options: [
       ok('Validate the rows, then compare models on the same test set'),
-      { text: 'Score the new model on its own training rows', why: 'A model always looks good on its own training rows, so a worse one gets through.' },
+      { text: 'Validate the rows, then deploy the model with the lower training loss', why: 'Training loss measures fit to rows the model has seen. Both models must be scored on the same test set.' },
       { text: 'Alert on live drift after deploy, then roll back', why: 'The alert fires after a broken model is already live. Validation stops the run first.' },
       { text: 'Only an evaluation gate after training', why: 'The test set came from the same broken export. Check the rows before training.' },
     ],
@@ -194,9 +194,9 @@ export const checks: Record<string, Check> = {
   'pipeline-5': {
     ask: 'Care\'s nurses mark each message urgent or not the same day it arrives. Messages shift when a new clinic joins. What should start the retrain?',
     options: [
-      ok('A drop in quality, measured on the same day labels'),
-      { text: 'Input drift in what messages look like', why: 'Drift is the early sign when labels come a month late. Here they come the same day, so measure quality itself. Drift can also fire on a shift that does not hurt it.' },
-      { text: 'The 1st of each month, on last month\'s messages', why: 'A calendar run fits slow, steady change. A new clinic can shift messages in a day, and the run waits for the 1st.' },
+      ok('A drop in quality, measured on same day labels'),
+      { text: 'Input drift in what the messages look like, over a set threshold', why: 'Drift is the early sign when labels come a month late. Here they come the same day, so measure quality itself. Drift can also fire on a shift that does not hurt it.' },
+      { text: 'The 1st of each month, on last month\'s labeled messages', why: 'A calendar run fits slow, steady change. A new clinic can shift messages in a day, and the run waits for the 1st.' },
     ],
   },
   'pipeline-6': {
