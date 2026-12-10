@@ -89,6 +89,8 @@ export interface GameState {
   testedOut?: string[];
   /** Practice checks taken, newest last, at most 10 kept. Missing until one is taken, and on saves from before. */
   mocks?: MockResult[];
+  /** The player has seen the practice check's first pitch. Missing on saves from before. */
+  mockPitched?: boolean;
   /** The level being played, at its last step. Missing on saves from before, and once the level is finished. */
   inLevel?: LevelProgress | null;
 }
@@ -316,11 +318,15 @@ export function finishOnCall(s: GameState, now: Date, answered: number, minutes:
 }
 
 /** A practice check counts as play time and a day played. It never touches the recall schedule. */
+/** The practice check's pitch has been seen, so it shows once. */
+export const pitchMock = (s: GameState): GameState => (s.mockPitched ? s : { ...s, mockPitched: true });
+
 export function finishMock(s: GameState, now: Date, r: MockResult): GameState {
   const day = localDay(now);
   return {
     ...s,
     mocks: [...(s.mocks ?? []), r].slice(-10),
+    mockPitched: true,
     minutes: { ...s.minutes, [day]: (s.minutes[day] ?? 0) + r.minutes },
     ...played(s, now),
     events: log(s, now, 'mock.done', { right: r.right, total: r.total }),

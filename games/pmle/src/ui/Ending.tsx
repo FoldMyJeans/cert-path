@@ -7,10 +7,13 @@ import { story, costEnding } from '../content/story';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
 import { useMotion } from './motion';
+import { MOCK_FULL } from '../engine/mock';
+import { readiness, readyForFull } from '../engine/readiness';
 
 /** The end of the story: six models are live, and the four people who wanted different things sign the same page. */
-export function Ending({ s, course, due, onShift, onPath }: { s: GameState; course: Course; due: number; onShift: () => void; onPath: () => void }) {
+export function Ending({ s, course, due, onShift, onPath, onMock }: { s: GameState; course: Course; due: number; onShift: () => void; onPath: () => void; onMock?: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
+  const ready = readyForFull(readiness(s, course, new Date()));
   const { announce } = useMotion();
   const atPar = course.units.filter(u => rec(s, u.id).par).length;
   const lines = story.ending.lines.map(l => (l.text === '{par}' ? { ...l, text: costEnding(atPar, course.units.length) } : l));
@@ -57,6 +60,14 @@ export function Ending({ s, course, due, onShift, onPath }: { s: GameState; cour
           {due === 0 && <p className="small" style={{ margin: 0 }}>No shift yet. The path shows the day of your first one.</p>}
         </div>
       </div>
+      {onMock && (
+        <section className="card stack" style={{ gap: 8, maxWidth: 760 }} aria-labelledby="next-title">
+          <span className="kicker">Your next step</span>
+          <h2 className="h2" id="next-title" style={{ margin: 0 }}>{ready ? 'You are ready for a full practice check.' : 'Take the full practice check.'}</h2>
+          <p style={{ margin: 0 }}>The story is done. The exam is not. The full check asks up to {MOCK_FULL} questions at the exam's pace, across all six sections, and explains every answer and its trap at the end. Your practice readiness on Home moves with it.</p>
+          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} onClick={onMock}>Start the full practice check</button>
+        </section>
+      )}
       <QuarterGrid s={s} course={course} />
       {built.length > 0 && <section className="stack" style={{ gap: 12 }} aria-labelledby="built-title">
         <h2 className="h2" id="built-title">What you built, all running</h2>

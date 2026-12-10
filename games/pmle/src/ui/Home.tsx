@@ -6,8 +6,9 @@ import type { GameState } from '../engine/game';
 import type { PacePlan } from '../engine/exam';
 import { minutesLeft, paceMinutes } from '../engine/oncall';
 import { fmtDay, verdict } from './Exam';
+import { ReadinessMeter } from './Readiness';
 
-export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void }) {
+export function Home({ s, course, plan, now, oncall, onStart, onPath, onMock }: { s: GameState; course: Course; plan: PacePlan; now: Date; oncall: number; onStart: () => void; onPath: () => void; onMock?: () => void }) {
   const v = verdict(plan, minutesLeft(s, course), paceMinutes(s, now));
   const allDone = s.levelsDone.length >= levelsOf(course).length && course.units.every(u => rec(s, u.id).tries > 0);
   const ended = storyEnded(s, course);
@@ -48,6 +49,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath }: { s: Gam
             <button type="button" className="btn btn-primary" onClick={onPath}>Continue</button>
           </div>
         )}
+        {s.onboarded && <ReadinessMeter s={s} course={course} now={now} onMock={onMock} />}
       </section>
     </div>
   );

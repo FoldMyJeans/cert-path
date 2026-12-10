@@ -43,7 +43,9 @@ function repair(s: GameState): GameState {
     freezes: typeof s.freezes === 'number' ? s.freezes : d.freezes,
     minutes: obj(s.minutes) ? s.minutes : {},
     events: arr<GameState['events'][number]>(s.events, obj),
-    mocks: s.mocks === undefined ? undefined : arr<NonNullable<GameState['mocks']>[number]>(s.mocks, obj),
+    mocks: s.mocks === undefined ? undefined : arr<NonNullable<GameState['mocks']>[number]>(s.mocks, m => obj(m) && obj(m.bySection))
+      .map(m => (m.unit === undefined || str(m.unit) ? m : { ...m, unit: undefined })),
+    mockPitched: s.mockPitched === true ? true : undefined,
     inLevel: repairStep(s.inLevel),
   };
 }
