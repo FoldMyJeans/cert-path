@@ -1,27 +1,23 @@
-import type { ClueSave, GameState, LevelBeat, LevelProgress } from './game';
+import type { ClueSave, GameState, LaunchRecord, LevelBeat, LevelProgress } from './game';
 import { fresh, LEVEL_BEATS } from './game';
+import { migrate, SAVE_VERSION, settle } from './compat';
 
-/** This game's own save. The other Tycho games keep theirs under other keys on the same site. */
+/** This game's own save. The other Tycho games keep theirs under other keys on the same site. The key never changes: the version is inside. */
 export const KEY = 'tycho.pmle.v1';
 
-/** A save from JSON, through the version check. Null when it is not a usable save. */
+/** A save from JSON, upgraded to this build's shape. Null when it is not a usable save, or is from a newer build. */
 export function parseSave(raw: string | null | undefined): GameState | null {
   if (!raw) return null;
   try {
-    const s = JSON.parse(raw) as GameState;
-    if (!s || s.version !== 1 || !Array.isArray(s.levelsDone)) return null;
-    return repair({ ...fresh(), ...s });
+    const parsed = JSON.parse(raw) as unknown;
+    if (!obj(parsed) || !Array.isArray(parsed.levelsDone)) return null;
+    const s = migrate(parsed) as unknown as GameState;
+    if (s.version !== SAVE_VERSION) return null;
+    return settle(repair({ ...fresh(), ...s }));
   } catch {
     return null;
   }
 }
-
-/**
- * Change orders that were replaced by a different one under a new id ("unit:change"): lowcode calls became email, and
- * pipeline spring and export became saturday and contract. The old record was judged against another fact, so it is
- * dropped rather than mapped: the new order shows as not tried, and nothing reads a record that no longer has a screen.
- */
-export const RETIRED_CHANGE_ORDERS = ['lowcode:calls', 'pipeline:spring', 'pipeline:export'] as const;
 
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = <T,>(x: unknown, ok: (v: unknown) => boolean): T[] => (Array.isArray(x) ? (x.filter(ok) as T[]) : []);
@@ -30,7 +26,10 @@ const arr = <T,>(x: unknown, ok: (v: unknown) => boolean): T[] => (Array.isArray
 function repair(s: GameState): GameState {
   const d = fresh();
   const launches = obj(s.launches)
-    ? Object.fromEntries(Object.entries(s.launches).filter(([k, r]) => obj(r) && typeof r.tries === 'number' && !(RETIRED_CHANGE_ORDERS as readonly string[]).includes(k)))
+    ? Object.fromEntries(Object.entries(s.launches).filter(([, r]) => obj(r) && typeof r.tries === 'number').map(([k, r]) => [k, repairStored(r)]))
+    : {};
+  const kept = obj(s.archived) && obj(s.archived.launches)
+    ? Object.fromEntries(Object.entries(s.archived.launches).filter(([, r]) => obj(r) && typeof r.tries === 'number'))
     : {};
   return {
     ...s,
@@ -47,7 +46,18 @@ function repair(s: GameState): GameState {
       .map(m => (m.unit === undefined || str(m.unit) ? m : { ...m, unit: undefined })),
     mockPitched: s.mockPitched === true ? true : undefined,
     inLevel: repairStep(s.inLevel),
+    archived: Object.keys(kept).length ? { launches: kept } : undefined,
   };
+}
+
+/** A stored par field in the wrong shape is dropped, so settle() works it out again instead of trusting it. */
+function repairStored(r: LaunchRecord): LaunchRecord {
+  const out = { ...r } as Partial<LaunchRecord>;
+  if (!(Array.isArray(r.firstMarks) && r.firstMarks.every(m => obj(m) && str(m.owner) && typeof m.ok === 'boolean'))) delete out.firstMarks;
+  if (typeof r.firstPar !== 'boolean') delete out.firstPar;
+  if (!(r.parBill === null || typeof r.parBill === 'number')) delete out.parBill;
+  if (r.from !== undefined && !str(r.from)) delete out.from;
+  return out as LaunchRecord;
 }
 
 const str = (x: unknown): x is string => typeof x === 'string';
