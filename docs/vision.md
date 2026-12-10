@@ -7,7 +7,7 @@ One path, one button. You pick a course, you see one winding path, you tap Conti
 - **Course**: one exam, for example Google Professional Data Engineer.
 - **Unit**: one exam section. Has a short guidebook written for the game.
 - **Level**: 5 to 8 minutes, always the same three beats:
-  1. **Recall**: what is due today (FSRS scheduling, hidden from the learner), shown as a short incident in Ottero's cloud.
+  1. **Recall**: what is due today (FSRS scheduling, hidden from the learner), shown as a short incident in Tycho's cloud.
   2. **One new idea**: watch it built, fill the one missing piece, build it yourself.
   3. **Find the clue**: tap the words in a short scenario that decide the design, then pick the design.
 - **Unit end, the launch**: assemble the unit's architecture, scored on cost and speed, more than one valid answer.
@@ -16,7 +16,7 @@ One path, one button. You pick a course, you see one winding path, you tap Conti
 The path builds a fictional company's cloud. A live architecture diagram grows beside the path, one piece per level. Due reviews come back as incidents in that cloud ("the Bigtable table is hotspotting"), fixed by recalling the idea.
 
 ## Exercise types
-Flip card, find the clue, drop a service into a pipeline slot, match old name to current name, sort (for example by latency), odd one out. No four-option exam questions.
+Flip card, find the clue, drop a service into a pipeline slot, match old name to current name, sort (for example by latency), odd one out. Exam-length cases (60 to 120 words, with tradeoffs and constraints) may have four options, all original and never copied from an exam or practice site.
 
 ## No punishment
 No hearts, no energy, no play limits. Streaks with freezes. A wrong answer comes back later.
@@ -47,7 +47,7 @@ Astro (content files validated at build), React islands for exercises, ts-fsrs, 
 - **Wrong answers shown, not told**: a wrong writer replays the restart and the duplicate row appears.
 - **Exam date**: designed in round 8, see docs/design-system.md. The scheduler does not change; a date adds a pace check and a final review.
 - **Share card**: designed in round 7, see docs/design-system.md.
-- **First 60 seconds**: "Fix Ottero's first outage" before any course picker. No sign up.
-- **Name**: "cert path" is a working name. Candidates: Waymark, Stepwell, Rungs, Ottero.
+- **First 60 seconds**: "Fix Tycho's first outage" before any course picker. No sign up.
+- **Name**: Tycho, chosen 2026-12-06. Tycho Brahe collected the best sky data of his age; Kepler found the pattern in it. The player is Kepler. "cert path" was the working name.
 4. Fill Professional Data Engineer, then Associate Data Practitioner.
 5. Scrub, go public, turn on Pages.

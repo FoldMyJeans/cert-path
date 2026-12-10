@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tycho brand: the moose</title>
+<link rel="icon" href="tycho-icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16181D;--blue:#2F6FEB;--blue-on-ink:#6E9BF2;--page:#F6F8FB;--line:#E1E5EC;--muted:#5B6372}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+.hero{background:var(--ink);color:#F6F8FB;border-radius:28px;padding:72px 56px;display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:center}
+.hero h1{font-size:64px;font-weight:900;letter-spacing:-.03em;line-height:1;margin:0 0 18px}
+.hero p{font-size:20px;line-height:1.5;color:#C9CFD8;margin:0;max-width:30ch}
+section{margin-top:72px}
+h2{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0 0 8px}
+.lede{color:var(--muted);font-size:17px;line-height:1.6;max-width:62ch;margin:0 0 28px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
+.card h3{font-size:17px;font-weight:800;margin:18px 0 6px}.card p{margin:0;color:var(--muted);line-height:1.55;font-size:15px}
+.tile{border-radius:16px;display:flex;align-items:center;justify-content:center;height:190px;padding:16px}
+.tile.ink{background:var(--ink)}.tile.pg{background:var(--page)}.tile.bl{background:var(--blue)}
+.lock{display:flex;align-items:center;gap:14px;font-weight:800;letter-spacing:-.02em}
+.sw{border-radius:16px;height:120px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;font-weight:700}
+.sw span{font-weight:500;opacity:.8;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:14px 12px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}
+.rule b{font-weight:800;min-width:56px}
+.sizes{display:flex;align-items:flex-end;gap:28px}
+.sizes figure{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding:44px 28px}.g3,.g4,.g2{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+
+<div class="hero">
+  <img src="tycho-mark-light.svg" alt="The Tycho moose" width="300">
+  <div>
+    <h1>The moose.</h1>
+    <p>Tycho Brahe measured the sky by eye and kept a pet moose. Our moose keeps the data.</p>
+  </div>
+</div>
+
+<section>
+  <h2>How the mark is built</h2>
+  <p class="lede">Two letters hide in one animal. You see the moose first and the name second.</p>
+  <div class="grid g3">
+    <div class="card"><div class="tile pg"><img src="tycho-mark.svg" alt="" width="130"></div><h3>Y: the outline</h3><p>Palms spread up and out, the face narrows into the muzzle. The whole head is a Y.</p></div>
+    <div class="card"><div class="tile pg"><img src="tycho-mark.svg" alt="" width="130"></div><h3>T: the face</h3><p>The blue brow bar and nose bridge are a T. It is the only colour in the mark.</p></div>
+    <div class="card"><div class="tile pg"><img src="tycho-mark.svg" alt="" width="130"></div><h3>Moose: the palms</h3><p>Broad palm antlers with four blunt points each. Deer have branches; a moose has plates.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Lockups</h2>
+  <p class="lede">The wordmark is lowercase "tycho" in Figtree 800, tracking -0.02em. The mark sits at about 1.6 times the x height, left of the word.</p>
+  <div class="grid g2">
+    <div class="card"><div class="tile pg"><div class="lock" style="font-size:40px"><img src="tycho-mark.svg" alt="" width="62">tycho</div></div></div>
+    <div class="card"><div class="tile ink"><div class="lock" style="font-size:40px;color:#F6F8FB"><img src="tycho-mark-light.svg" alt="" width="62">tycho</div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Icons and sizes</h2>
+  <p class="lede">Below 24 px use the icon, not the bare mark. The palms carry the weight, so the moose sits slightly low on its tile.</p>
+  <div class="card"><div class="sizes">
+    <figure><img src="tycho-icon-blue.svg" alt="" width="120"><figcaption>App icon, blue</figcaption></figure>
+    <figure><img src="tycho-icon.svg" alt="" width="120"><figcaption>App icon, ink</figcaption></figure>
+    <figure><img src="tycho-icon.svg" alt="" width="48"><figcaption>48</figcaption></figure>
+    <figure><img src="tycho-icon.svg" alt="" width="32"><figcaption>32</figcaption></figure>
+    <figure><img src="tycho-icon.svg" alt="" width="16"><figcaption>16</figcaption></figure>
+    <figure><img src="tycho-mark.svg" alt="" width="28"><figcaption>Header, 28</figcaption></figure>
+  </div></div>
+</section>
+
+<section>
+  <h2>Colour</h2>
+  <div class="grid g4">
+    <div class="sw" style="background:#16181D;color:#F6F8FB">Ink<span>#16181D</span></div>
+    <div class="sw" style="background:#2F6FEB;color:#fff">Blue, the T<span>#2F6FEB</span></div>
+    <div class="sw" style="background:#6E9BF2;color:#16181D">Blue on ink<span>#6E9BF2</span></div>
+    <div class="sw" style="background:#fff;color:#16181D;border:1px solid var(--line)">Page<span>#F6F8FB</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Rules</h2>
+  <div class="rule"><b>Do</b>Keep the T the only colour. On ink it lifts to #6E9BF2; on the blue tile it turns ink.</div>
+  <div class="rule"><b>Do</b>Leave clear space of one palm width around the mark.</div>
+  <div class="rule"><b>Don't</b>Add eyes, a mouth or a smile. The face is the T.</div>
+  <div class="rule"><b>Don't</b>Outline, stretch, rotate or recolour the moose. Never put four colours side by side.</div>
+  <div class="rule"><b>Don't</b>Draw the mark by hand. Every file comes from <code>src/ui/mark.ts</code>; run the tests with UPDATE_BRAND=1 to regenerate them.</div>
+</section>
+
+</main></body></html>
