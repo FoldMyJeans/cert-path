@@ -16,7 +16,7 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
     { text: 'A fair search tries every combination once. A grid of 5 learning rates by 8 batch sizes is exactly 40 runs, covers the whole space evenly, and leaves nothing to chance.',
       why: 'A grid spends runs on settings that earlier runs already showed are poor. A tuning job that learns from earlier trials puts the 40 runs where the good settings are.' },
     { text: 'With a budget of 40 runs, start all 40 at once in one tuning job. Every trial still searches the space, and all of them finish in an hour instead of 10.',
-      why: "Trials that start together cannot learn from each other, so 40 at once is close to a random search. 4 at a time lets each round learn from the last, and Oskar's budget, not the hour, is the limit." },
+      why: "Trials that start together cannot learn from each other, so 40 at once is close to picking settings at random. 4 at a time lets each round learn from the last, and Oskar's budget, not the hour, is the limit." },
   ],
   'train-4': [
     { text: 'When training is too slow, add hardware. 8 GPUs do twice the math of 4, so the 11 hour run drops toward 5 and finishes before the 6:00 refresh.',

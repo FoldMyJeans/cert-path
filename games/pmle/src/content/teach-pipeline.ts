@@ -12,5 +12,5 @@ export const teachPipeline: Record<string, Teach[]> = {
   'cache-x-parallel': [t('ParallelFor', 'copies', 'the same recipe cooked at 8 stoves at once.')],
   'cache-x-labels': [t('Resource labels', 'tag', 'name tags on every item, so the bill can be split by team.')],
   'val-bq': [t('Model Monitoring', 'eye', 'a weather station that compares today with the season\'s normal.')],
-  'retrain-x-gcs': [t('Build trigger', 'bell', 'a doorbell that starts a build when new code arrives.')],
+  'retrain-x-gcs': [t('Cloud Build', 'gears', 'a workshop that tests and packs your code each time it changes.'), t('Build trigger', 'bell', 'a doorbell that starts a build when new code arrives.')],
 };

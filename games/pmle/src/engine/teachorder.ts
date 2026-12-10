@@ -112,7 +112,12 @@ export function firstTaught(course: Course): Map<string, string[]> {
   for (const s of playOrder(course)) {
     const fresh = termsIn(s.teach).filter(t => !taught.has(stem(t)));
     if (!s.local) fresh.forEach(t => taught.add(stem(t)));
-    out.set(s.id, fresh);
+    // A term and its variants on the same screen count once: "tokens" with "token", "custom container"
+    // with "container", the SQL option L1_REG with L1.
+    const key = (t: string) => stem(t).replace(/_/g, ' ').replace(/s\b/g, '');
+    const has = (a: string, b: string) => a !== b && new RegExp(`(^|[ .])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`).test(a);
+    const keys = [...new Set(fresh.map(key))];
+    out.set(s.id, fresh.filter((t, i) => fresh.findIndex(o => key(o) === key(t)) === i && !keys.some(k => has(key(t), k))));
   }
   return out;
 }

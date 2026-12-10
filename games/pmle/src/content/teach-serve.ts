@@ -7,6 +7,7 @@ export const teachServe: Record<string, Teach[]> = {
   'box-cpr': [t('Postprocessing', 'gears', 'the step after cooking: plating the dish before it leaves the kitchen.')],
   'box-x-care': [t('Docker', 'box', 'the standard way to pack and ship a container.')],
   'box-x-local': [t('Local endpoint', 'server', 'a rehearsal on your own stage before opening night.')],
+  'reg-retrain': [t('Model version', 'stack', 'editions of the same book: v2 and v3 sit on one shelf.')],
   'roll-shadow': [t('Shadow deployment', 'eye', 'a trainee who answers every question in silence beside the expert.')],
   'feat-pit': [
     t('Feature table', 'table', 'a ledger with one row per customer and date.'),

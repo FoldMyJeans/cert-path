@@ -176,7 +176,7 @@ const batchOnline: Idea = {
     phrases: [
       { id: 'typed', text: 'the address just typed at checkout', owner: 'job', why: 'The address exists only once the shopper types it, so a score made the night before cannot know it.' },
       { id: 'wait', text: 'at most 200 ms', owner: 'speed', why: '200 ms rules out a query per address, and an online endpoint answers in tens of milliseconds.' },
-      { id: 'xgb', text: 'an XGBoost model saved in Cloud Storage', owner: null, why: 'Where the model file sits does not pick how it answers. It can be deployed to an endpoint either way.' },
+      { id: 'xgb', text: 'a boosted tree model saved in Cloud Storage', owner: null, why: 'Where the model file sits does not pick how it answers. It can be deployed to an endpoint either way.' },
       { id: 'night', text: 'scores its product stock in a nightly batch job', owner: null, why: 'The stock job is a different pile with nobody waiting, so it says nothing about the address check.' },
     ],
     verdict: 'An online endpoint: each typed address sent at checkout, answered inside 200 ms.',
@@ -348,7 +348,7 @@ const registry: Idea = {
   facts: ['D12', 'D13', 'D32', 'D36'],
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
-    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry, Agent Platform\'s list of models and their versions. Tycho\'s deploy step always deploys the version carrying the alias champion.',
+    setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry, Agent Platform\'s list of models and their versions, so a rollback to it is possible. Tycho\'s deploy step always deploys the version carrying the alias champion.',
     ask: 'How do you put v2 back?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
@@ -462,7 +462,7 @@ const registry: Idea = {
       correct: 'copy', why: 'A model that works in 1 region can be copied to another with Model Registry, with no retraining, and served there on a managed endpoint, so EU swipes are processed only in the EU region. A copy keeps no aliases, so they are set again. Retraining on 3 weeks of EU swipes throws away the champion, a private connection still scores in Iowa, and a server of your own breaks the managed rule.' },
   ],
   clue: {
-    question: 'What are we deciding? How to put the old model version back.',
+    question: 'What are we deciding? How to put the old model back.',
     scenario: 'Fraud v4 went live [[time]] and [[alarms]]. v3 is [[kept]]. The deploy step [[follows]]. The team keeps [[files]].',
     phrases: [
       { id: 'time', text: 'at 9:05 on Monday', owner: null, why: 'The time it went live says nothing about how to get back.' },
@@ -635,7 +635,7 @@ const serveFeatures: Idea = {
   id: 'serve-features',
   idea: 'Features the request does not carry (the card\'s last 30 days of spending) are looked up at prediction time in Feature Store, which serves the same BigQuery feature tables training used. Code before and after the model turns the request into inputs, and the score into a decision (block or allow).',
   nearMiss: 'Features the request does not carry (the card\'s last 30 days of spending) are rebuilt at prediction time by the calling app, from the same BigQuery tables training used. Code before and after the model turns the request into inputs, and the score into a decision (block or allow).',
-  nearMissWhy: 'Rebuilding them in the app is a second copy of the feature code that can drift from training, and a slow query on every swipe. Feature Store serves the values already built.',
+  nearMissWhy: 'Rebuilding them in the app is a second copy of the feature code that can fall out of step with training, and a slow query on every swipe. Feature Store serves the values already built.',
   runnerUp: 'Let the checkout app compute the history itself',
   facts: ['D16', 'D17', 'D18', 'D11', 'D28', 'D31'],
   part: 'Feature Store online serving for card history',
@@ -643,7 +643,7 @@ const serveFeatures: Idea = {
     story: { title: 'Swipes the fraud model learned from, a few rows', label: 'fraud?',
       columns: ['card', 'time', 'amount', 'swipes, last 10 min', 'avg spend, 30 days', 'fraud?'],
       rows: [['5127', '11:52', '$9.80', 0, '$22.40', 'no'], ['3308', '11:56', '$310.00', 4, '$95.10', 'yes'], ['6062', '11:58', '$27.50', 1, '$48.70', 'no'], ['4410', '12:01', '$44.10', 2, '$61.20', 'no']] },
-    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery tables: swipes in the last 10 minutes and average spend over 30 days. The table shows what checkout sends for card 4410, and the endpoint must answer within 100 ms.',
+    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery tables: swipes in the last 10 minutes and average spend over 30 days. The table shows what checkout sends for card 4410, and the endpoint must answer within 100 ms. Live features computed differently from training ones are called training serving skew.',
     ask: 'How does the model get the card\'s history at checkout?',
     nudge: 'Look at the checkout request row of the table, and at how long checkout can wait.',
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
@@ -744,7 +744,7 @@ const serveFeatures: Idea = {
       nudge: 'Look at what the request carries, how long the app can wait, and who must be able to say the definitions match.',
       before: only([table('customer 77120 at 09:15', ['path', 'avg balance, 90 days', 'last payment'], [['training tables', '$3,410', 'on time'], ['app request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' } })]),
       options: [
-        { id: 'featurestore', label: 'Feature Store online serving from the same BigQuery tables', consequence: 'The endpoint fetches both values by customer ID in 6 ms, from the tables training used. Google runs the online store.', sim: only([table('customer 77120 at 09:15', ['path', 'avg balance, 90 days', 'last payment'], [['training tables', '$3,410', 'on time'], ['served online', '$3,410', 'on time']], { rowTones: [null, 'good'] })]) },
+        { id: 'featurestore', label: 'Feature Store, serving from the same BigQuery tables', consequence: 'The endpoint fetches both values by customer ID in 6 ms, from the tables training used. Google runs the online store.', sim: only([table('customer 77120 at 09:15', ['path', 'avg balance, 90 days', 'last payment'], [['training tables', '$3,410', 'on time'], ['served online', '$3,410', 'on time']], { rowTones: [null, 'good'] })]) },
         { id: 'bqlookup', label: 'Query the BigQuery feature tables on every request', consequence: 'The same numbers, at 1.3 seconds a query. The app gives up at 150 ms.', sim: only([wait(1_300, 1_900, 'bad', 'under 150 ms')]) },
         { id: 'client-sends', label: 'Have the app compute both values from its own records and send them', consequence: 'Fast, and a second definition: the app averages 30 days of statements, not 90 days of balances. Model risk will not sign.', sim: only([table('customer 77120 at 09:15', ['path', 'average balance', 'averaged over'], [['training tables', '$3,410', '90 days of balances'], ['app count', '$2,980', '30 days of statements']], { rowTones: [null, 'bad'] })]) },
         { id: 'cache', label: 'Load the nightly tables into a Memorystore for Redis cache the endpoint reads', consequence: 'The same values in about a millisecond, and the team now runs a Redis instance and a nightly job to fill it. Little to run fails.', sim: only([bill('Services the team runs', '2', 'bad', 'as few as possible')]) },
@@ -772,7 +772,7 @@ const serveFeatures: Idea = {
       { id: 'rows', text: '80 million cards', owner: null, either: true, why: 'So many cards could argue for a lookup service built for large tables, which points toward Feature Store. But the size alone does not rule out the other options, so it is mostly background.' },
       { id: 'region', text: 'all in 1 region', owner: null, why: 'Where the data sits does not choose how history is looked up.' },
     ],
-    verdict: 'Feature Store online serving from the same BigQuery tables, looked up by card.',
+    verdict: 'Feature Store, serving from the same BigQuery tables, looked up by card.',
   },
   practice: {
     question: 'What are we deciding? Where the player\'s recent history comes from when an offer is picked.',
@@ -783,7 +783,7 @@ const serveFeatures: Idea = {
       { id: 'match', text: 'match training exactly', owner: 'quality', why: 'Matching training rules out a second count written inside the game server, which drifts from the BigQuery one.' },
       { id: 'players', text: '12 million players', owner: null, why: 'The number of players does not pick where the history comes from.' },
     ],
-    verdict: 'Feature Store online serving from the same BigQuery tables, looked up by player ID.',
+    verdict: 'Feature Store, serving from the same BigQuery tables, looked up by player ID.',
   },
 };
 
@@ -798,7 +798,7 @@ const endpointScale: Idea = {
   facts: ['D19', 'D20', 'D21', 'D22', 'D29', 'D30', 'D32', 'D33', 'D34', 'D36'],
   part: 'Autoscaling, min 3 max 20, on a private endpoint',
   attempt: {
-    setup: 'The fraud endpoint runs 1 replica, at most 2: copies of the model server, each on its own machine. Traffic is 40 swipes a second at night and 900 at payday noon. p50 is the typical answer time; p95 is the time 95 of 100 answers beat.',
+    setup: 'The fraud endpoint runs 1 replica, at most 2: copies of the model server, each on its own machine. Traffic is 40 swipes a second at night and 900 at payday noon. Checkout reaches it through Private Service Connect, a private address inside Tycho\'s network. p50 is the typical answer time; p95 is the time 95 of 100 answers beat.',
     ask: 'What do you change?',
     nudge: 'Look at how p50 and p95 move at noon, and what that says about a queue.',
     before: only([curve('latency at payday noon, replicas 1 to 2', 'time', 'ms', [{ name: 'p50', pts: [29, 30, 30, 31, 31, 30, 29] }, { name: 'p95', pts: [55, 60, 240, 820, 790, 300, 58], tone: 'bad' }], 'p50 stays near 30 ms while p95 climbs to 820 ms at noon.', { target: { y: 100, label: '100 ms' }, mark: { at: 3, label: '900 a second' } })]),
@@ -978,10 +978,10 @@ const endpointScale: Idea = {
       { id: 'night', text: '40 a second at night', owner: null, either: true, why: 'Quiet nights could suggest shrinking to very few copies, which bears on the minimum. But the minimum is set by the first morning swipe, and night load mostly sets the bill.' },
       { id: 'noon', text: '900 a second at payday noon', owner: 'speed', why: 'The endpoint needs enough copies at the peak that no swipe waits in a queue.' },
       { id: 'first', text: 'first swipe of the morning (if no copy is running, it waits while one starts)', owner: 'speed', why: 'A swipe must not wait for a copy to start, so the minimum number of copies stays above 0.' },
-      { id: 'private', text: 'never cross the public internet', owner: 'risk', why: 'Card numbers must stay off the internet, so the endpoint needs a private connection (Private Service Connect).' },
+      { id: 'private', text: 'never cross the public internet', owner: 'risk', why: 'Card numbers must stay off the internet, so the endpoint needs a private connection.' },
       { id: 'size', text: 'is 300 MB', owner: null, why: 'A 300 MB model fits any standard machine, so size does not change how the endpoint scales.' },
     ],
-    verdict: 'Autoscaling, min 3 max 20, behind a Private Service Connect endpoint.',
+    verdict: 'Autoscaling, min 3 max 20, behind a private endpoint.',
   },
   practice: {
     question: 'What are we deciding? How the booking model\'s endpoint is sized and connected.',
@@ -990,7 +990,7 @@ const endpointScale: Idea = {
       { id: 'quiet', text: '5 requests a second overnight', owner: null, either: true, why: 'Read as background, night load mostly sets the bill. Read as a pointer, it shows load swings widely, which argues for autoscaling over a fixed size, so it is fair to count it either way.' },
       { id: 'peak', text: '300 a second at 8 am', owner: 'speed', why: 'Enough copies must run at the peak that no booking waits in a queue, which sets the maximum.' },
       { id: 'early', text: 'first booking of the day', owner: 'speed', why: 'A booking must not wait while a copy starts, so the minimum stays above 0.' },
-      { id: 'network', text: 'must stay on a private network', owner: 'risk', why: 'Keeping patient details off the public internet calls for Private Service Connect.' },
+      { id: 'network', text: 'must stay on a private network', owner: 'risk', why: 'Keeping patient details off the public internet calls for a private endpoint.' },
       { id: 'trained', text: 'trained in BigQuery ML', owner: null, why: 'Where the model was trained does not change how many copies serve it.' },
     ],
     verdict: 'Autoscaling with a minimum above 0 and a maximum for the 8 am peak, behind Private Service Connect.',
@@ -1392,10 +1392,10 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
   const checkout: Sim = {
     nodes: [
       n('pos', 'Checkout', '40 to 900 swipes a second'),
-      n('ep', 'Fraud endpoint', l1 ? 'online, per swipe' : 'not built', at(l1), !l1),
-      n('net', 'Private Service Connect', l6 ? 'internal IP' : 'not built', at(l6), !l6),
-      n('fs', 'Feature Store', l5 ? 'card history by ID' : 'not built', at(l5), !l5),
-      n('rep', 'Replicas', l6 ? 'autoscale 3 to 20' : 'not built', at(l6), !l6),
+      n('ep', l1 ? 'Fraud endpoint' : 'Fraud check', l1 ? 'online, per swipe' : 'not built', at(l1), !l1),
+      n('net', l6 ? 'Private Service Connect' : 'Private link', l6 ? 'internal IP' : 'not built', at(l6), !l6),
+      n('fs', l5 ? 'Feature Store' : 'Card history', l5 ? 'card history by ID' : 'not built', at(l5), !l5),
+      n('rep', l6 ? 'Replicas' : 'Machines', l6 ? 'autoscale 3 to 20' : 'not built', at(l6), !l6),
       n('hw', 'Fraud network', l7 ? '8 bit, CPU' : 'not built', at(l7), !l7),
     ],
     edges: [
@@ -1408,13 +1408,13 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
   };
   const releases: Sim = {
     nodes: [
-      n('reg', 'Model Registry', l3 ? 'champion: v4' : 'not built', at(l3), !l3),
+      n('reg', l3 ? 'Model Registry' : 'Model versions', l3 ? 'champion: v4' : 'not built', at(l3), !l3),
       n('box', 'Prebuilt container', l2 ? 'XGBoost' : 'not built', at(l2), !l2),
-      n('split', 'Traffic split', l4 ? '95 / 5, then 100' : 'not built', at(l4), !l4),
-      n('ep', 'Fraud endpoint', l1 ? 'online' : 'not built', at(l1), !l1),
+      n('split', l4 ? 'Traffic split' : 'Rollout', l4 ? '95 / 5, then 100' : 'not built', at(l4), !l4),
+      n('ep', l1 ? 'Fraud endpoint' : 'Fraud check', l1 ? 'online' : 'not built', at(l1), !l1),
     ],
     edges: [
-      e('reg', 'box', l2 && l3 ? 2 : 0, l2 && l3 ? 'good' : 'idle', 'champion'),
+      e('reg', 'box', l2 && l3 ? 2 : 0, l2 && l3 ? 'good' : 'idle', l3 ? 'champion' : undefined),
       e('box', 'split', l2 && l4 ? 2 : 0, l2 && l4 ? 'good' : 'idle'),
       e('split', 'ep', l1 && l4 ? 2 : 0, l1 && l4 ? 'good' : 'idle'),
     ],

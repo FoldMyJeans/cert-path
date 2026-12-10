@@ -19,6 +19,8 @@ const SEED = ['Private Service Connect', 'recall', 'precision', 'CI', 'CD', 'con
 
 /** At most this many terms first taught on one screen, a term and its plural counted once. */
 const NEW_TERMS_PER_SCREEN = 5;
+/** A review case can come back from any earlier level, so its box may hold one more. */
+const NEW_TERMS_PER_CASE = 6;
 /** At most this many words before the first tap on a Try it: the box, the setup and the ask. */
 const WORDS_BEFORE_TAP = 130;
 
@@ -31,8 +33,9 @@ describe('teach before ask', () => {
     expect(leaks(course)).toEqual([]);
   });
 
-  it(`no screen teaches more than ${NEW_TERMS_PER_SCREEN} new terms`, () => {
-    const over = [...firstTaught(course)].map(([id, t]) => [id, t] as const).filter(([, t]) => t.length > NEW_TERMS_PER_SCREEN);
+  it(`no screen teaches more than ${NEW_TERMS_PER_SCREEN} new terms, a review case ${NEW_TERMS_PER_CASE}`, () => {
+    const cap = (id: string) => (id.startsWith('incident ') ? NEW_TERMS_PER_CASE : NEW_TERMS_PER_SCREEN);
+    const over = [...firstTaught(course)].map(([id, t]) => [id, t] as const).filter(([id, t]) => t.length > cap(id));
     expect(over.map(([id, t]) => `${id}: ${t.join(', ')}`)).toEqual([]);
   });
 

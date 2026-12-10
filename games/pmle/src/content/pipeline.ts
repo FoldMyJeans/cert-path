@@ -32,18 +32,18 @@ const orchestrate: Idea = {
   facts: ['E1', 'E2', 'E3', 'E4', 'E5', 'E28', 'E29', 'E30', 'E31', 'E32', 'E33'],
   part: 'The returns pipeline on Agent Platform Pipelines: pull, train, evaluate, score',
   attempt: {
-    setup: 'In week 1 Mirae built the returns model by hand: pull orders, CREATE MODEL with TRANSFORM, ML.EVALUATE, and a scheduled query scoring new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the 4 steps to run each week on Agent Platform, in order, with a record of what made each model. A DAG is a list of tasks and the order they run in; an artifact is anything a step makes or reads, such as a table, a model or its metrics.',
+    setup: 'In week 1 Mirae built the returns model by hand: pull orders, train, evaluate, and score new orders every 15 minutes. Nobody wrote down which orders or settings made it. Kepler wants the 4 steps to run each week on Agent Platform, in order, with a record of what made each model. A DAG is a list of tasks and the order they run in. A component is one step packed in its own container.',
     ask: 'What runs the steps?',
     nudge: 'Look at what Kepler wants to be able to say later about each model, and ask which kind of tool is built to keep that record.',
     before: only([
       run('week 1, by hand', [['1 pull', 'a console query, saved nowhere'], ['2 train', 'CREATE MODEL, settings in a chat message'], ['3 evaluate', '72 caught in 100'], ['4 score', 'every 15 minutes']], 'Each line is one of the 4 steps Mirae ran by hand in week 1: pull the orders, train the model, evaluate it, and score new orders. CREATE MODEL is the BigQuery ML command that trains a model, and saved nowhere or in a chat message means nobody can later say exactly what was run.'),
       tiles(tile('Times retrained since', '0', 'bad'), tile('Weeks wrong before anyone saw', '3', 'bad'))]),
     options: [
-      { id: 'airflow', label: 'A DAG on Managed Service for Apache Airflow (formerly Cloud Composer) with the 4 steps as tasks',
+      { id: 'airflow', label: 'A DAG on Managed Service for Apache Airflow with the 4 steps as tasks',
         consequence: 'The 4 tasks run each Sunday in order. Each logs that it ran; none records which orders, settings or score made returns v2. Kepler now keeps an Airflow environment for one 4 step job.',
         sim: only([run('airflow task log', [['pull', 'success'], ['train', 'success'], ['evaluate', 'success']]), bill('returns v2 traced to its orders', 'no', 'bad')]) },
-      { id: 'kfp', label: 'Agent Platform Pipelines: each step a component, written with the Kubeflow Pipelines SDK',
-        consequence: 'Sunday at 2:00 the pipeline runs serverlessly: pull, train, evaluate, score. Every parameter and artifact lands in ML Metadata, so returns v2 traces back to its orders snapshot, its settings and its score.',
+      { id: 'kfp', label: 'Agent Platform Pipelines, with each step a component',
+        consequence: 'Sunday at 2:00 the pipeline runs serverlessly: pull, train, evaluate, score. Every setting, table and model lands in ML Metadata, so returns v2 traces back to its orders snapshot, its settings and its score.',
         sim: sim([n('pull', 'Pull', 'orders snapshot', 'good'), n('train', 'Train', 'logistic regression', 'good'), n('eval', 'Evaluate', '72 in 100', 'good'), n('score', 'Score', 'every 15 min', 'good')],
           [e('pull', 'train', 2, 'good'), e('train', 'eval', 2, 'good'), e('eval', 'score', 2, 'good')], undefined,
           [run('lineage of returns v2', [['data', 'market.orders_2026_11_29', 'good'], ['settings', 'learn_rate 0.1, TRANSFORM bands', 'good'], ['test set', '72 caught in 100', 'good']])]) },
@@ -53,7 +53,7 @@ const orchestrate: Idea = {
     ],
     correct: 'kfp',
     runnerUp: 'airflow',
-    why: 'The whole job is ML steps, and the ask is a record of what made each model. Agent Platform Pipelines runs them serverlessly and records every parameter and artifact in ML Metadata, so lineage traces a model to its data. Airflow is the right home when the ML step is one task in a wider data schedule; here it is the whole job.',
+    why: 'The whole job is ML steps, and the ask is a record of what made each model. Agent Platform Pipelines runs them serverlessly and records every setting, table and model in ML Metadata, so lineage traces a model to its data. Airflow is the right home when the ML step is one task in a wider data schedule; here it is the whole job.',
   },
   incidents: [
     { id: 'orch-airflow', from: 'ops', report: 'Freight\'s nightly schedule: 38 data tasks across Cloud Storage, Spark and BigQuery, already on Airflow. Task 39 retrains the late parcel model after the loads finish.', plain: 'An on call report from Freight, our delivery service, says it already runs 38 data tasks every night on a scheduler called Airflow, and task 39 retrains the late parcel model, which predicts which parcels will arrive late. A DAG is the list of tasks and the order they run in, and task 39 has to start after the 38 loads before it have finished.',
@@ -85,7 +85,7 @@ const orchestrate: Idea = {
         { id: 'kfp', label: 'Train every version through Agent Platform Pipelines', consequence: 'Each run records its data, parameters and model in ML Metadata. The lineage graph names v5\'s table and code.', sim: only([run('lineage of fraud v5', [['data', 'bank.swipes_2026_q3', 'good'], ['code', 'train component, commit 4f1c', 'good']])]) },
         { id: 'airflow', label: 'Run the notebook from an Airflow task', consequence: 'Now it runs on time. Which rows it read is still nowhere.', sim: only([bill('Rows behind v5', 'unknown', 'bad')]) },
       ],
-      correct: 'kfp', why: 'A pipeline run records every parameter and artifact it uses or makes, so lineage answers which data and code made a model.' },
+      correct: 'kfp', why: 'A pipeline run records every setting, table and model it uses or makes, so lineage answers which data and code made a model.' },
     { id: 'orch-tfx', from: 'quality', report: 'Care trains a TensorFlow model on 6 TB of clinic notes. I want it as a pipeline. Which SDK do we write it in?', plain: 'Mirae, the research scientist, is moving a model for Care, our clinics, into a pipeline and has to choose what to write the pipeline steps in. TensorFlow is a library for building models, an SDK is a kit of ready made code for building something, and 6 TB means 6 terabytes, a very large amount of text.',
       ask: 'Which SDK?',
       nudge: 'Look at which library the model uses and how large the data is, then ask which kit was made for that case.',
@@ -116,7 +116,7 @@ const orchestrate: Idea = {
         { id: 'colab', label: 'Schedule the notebook to run monthly in Colab Enterprise', consequence: 'It runs on the 1st and saves the executed notebook to Cloud Storage. Nothing ties a version to the rows or settings it used, so the rule that each version traces to its rows fails.', sim: only([bill('Versions traced to their rows', '0 of 12', 'bad')]) },
         { id: 'job', label: 'Cloud Scheduler starting one custom training job a month that runs all 4 steps', consequence: 'It runs on the 1st and bills only while it runs. The job keeps its logs and its model file, and nothing records which rows and settings made each version, so the rule that each version traces to its rows fails.', sim: only([bill('Versions traced to their rows', '0 of 12', 'bad')]) },
       ],
-      correct: 'kfp', why: 'The whole job is ML steps, the policy needs lineage, and nothing may bill between runs. Agent Platform Pipelines is serverless and records every artifact in ML Metadata. A scheduled notebook and one big custom job both run on time but record no lineage, and an Airflow environment keeps running all month. Python and Docker skills fit any of them.' },
+      correct: 'kfp', why: 'The whole job is ML steps, the policy needs lineage, and nothing may bill between runs. Agent Platform Pipelines is serverless and records every table and model in ML Metadata. A scheduled notebook and one big custom job both run on time but record no lineage, and an Airflow environment keeps running all month. Python and Docker skills fit any of them.' },
     { id: 'orch-exam-freight', exam: true, from: 'job', report: 'Freight\'s data team runs a nightly DAG of 45 tasks on Managed Service for Apache Airflow. Depot files land in Cloud Storage, Spark jobs clean them, and BigQuery merges finish at a different hour, in a different order, each night. Analysts now want the late parcel model retrained every night on the whole day of parcels, never on part of one. The training code is a TensorFlow script that runs for 20 minutes. Finance will not approve another service that runs around the clock.', plain: 'Freight\'s analysts want the late parcel model retrained each night, but only on a whole day of parcels, and the table shows the last merge, the step that combines tables, finishing anywhere from 01:20 to 03:55 depending on the night. Cloud Storage is where the depot files are kept, and Spark is a tool for cleaning large amounts of data.',
       ask: 'Which approach meets these requirements?',
       nudge: 'Look at the table: the last merge finishes at a different hour each night, so ask what must be true before training starts.',
@@ -156,7 +156,7 @@ const orchestrate: Idea = {
     scenario: 'Kepler\'s returns retrain is [[steps]]. Mirae wants [[trace]]. Market\'s data team [[airflow]] for its own loads. The model is [[logreg]].',
     phrases: [
       { id: 'steps', text: '4 ML steps: pull, train, evaluate, score', owner: 'job', why: 'The whole job is a chain of ML steps, not one task in a wider data schedule.' },
-      { id: 'trace', text: 'each model traced back to the orders that made it (this week\'s model to the exact orders it learned from)', owner: 'risk', alt: 'quality', why: 'An audit needs each model traced to its data. Pipelines records every artifact, and lineage follows it back.' },
+      { id: 'trace', text: 'each model traced back to the orders that made it (this week\'s model to the exact orders it learned from)', owner: 'risk', alt: 'quality', why: 'An audit needs each model traced to its data. Pipelines records every table and model it makes, and lineage follows them back.' },
       { id: 'airflow', text: 'runs Airflow (a scheduler that starts data jobs each night)', owner: null, either: true, why: 'Read as background, it is another team\'s scheduler for its own loads, and the retrain is not a task inside that schedule. Read as a pointer, a team that already runs Airflow could host the retrain there, so it is fair to count it either way.' },
       { id: 'logreg', text: 'a logistic regression (a model that gives each order a return chance) in BigQuery ML', owner: null, why: 'Pipeline steps can run BigQuery ML, whatever the model type, so it does not change where the retrain runs.' },
     ],
@@ -348,7 +348,7 @@ const validate: Idea = {
   facts: ['E11', 'E12', 'E13', 'E14'],
   part: 'Data validation after the pull, and a gate against the champion before deploy',
   attempt: {
-    setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it. An export change had left past returns empty on 38 in 100 orders, and on Monday v7 flags 3,390 of 3,400. Nothing checked the rows or compared v7 with v6, the champion it replaced. Drift is live inputs moving away from what they were, such as bigger holiday baskets.',
+    setup: 'Sunday the pipeline pulled the week\'s orders, trained returns v7 and deployed it. An export change had left past returns empty on 38 in 100 orders, and on Monday v7 flags 3,390 of 3,400. Nothing checked the rows or compared v7 with v6, the champion it replaced. Drift is live inputs moving away from what they were, such as bigger holiday baskets. A schema lists the expected columns and their types.',
     ask: 'What stops a week like this before it trains a model?',
     nudge: 'Look at the 38 in 100 empty past returns, and ask at which point in the run it could first be noticed and named.',
     before: only([
@@ -651,7 +651,7 @@ const retrainPolicy: Idea = {
   part: 'A drift alert on basket size and category that starts the returns pipeline',
   attempt: {
     key: 'retrain-policy-a',
-    setup: 'Returns arrive up to 30 days after the order, so an order\'s label is final a month later. In week 4 holiday shoppers came with bigger baskets, and caught fell from 72 to 41 in 100; nobody saw it until the returns came in, 3 weeks later. The returns pipeline can now start itself.',
+    setup: 'Returns arrive up to 30 days after the order, so an order\'s label is final a month later. In week 4 holiday shoppers came with bigger baskets, and caught fell from 72 to 41 in 100; nobody saw it until the returns came in, 3 weeks later. The returns pipeline can now start itself: retraining on its own is CT, continuous training. A drift score compares this week\'s inputs with the training rows, from 0, the same mix, to 1, nothing in common.',
     ask: 'What should start the retrain?',
     nudge: 'Compare how soon the baskets show the change with how soon the returns do.',
     before: only([
@@ -932,7 +932,7 @@ const cicdCt: Idea = {
       { id: 'broke', text: 'an untested change broke a Sunday run', owner: 'quality', why: 'The break should have been caught when the change was committed, not in production.' },
       { id: 'sunday', text: 'retrains itself on drift (starts a new training run when the incoming orders stop looking like the old ones)', owner: null, why: 'Retraining on drift is CT (continuous training), and it tests models, not code.' },
       { id: 'six', text: 'has 6 people', owner: null, why: 'Team size does not change how code is tested and shipped.' },
-      { id: 'github', text: 'on GitHub (a website that stores the code and its history)', owner: null, either: true, why: 'Read as background, a build trigger connects to the repository wherever it lives. Read as a pointer, the code sits in a repository the trigger can watch for each commit, so it is fair to count it either way.' },
+      { id: 'github', text: 'in an online code store', owner: null, either: true, why: 'Read as background, Cloud Build connects to the repository wherever it lives. Read as a pointer, the code sits in a repository the trigger can watch for each commit, so it is fair to count it either way.' },
     ],
     verdict: 'A Cloud Build trigger: test and build on each commit, deploy the pipeline to test then production; the pipeline retrains on its own trigger.',
   },
@@ -1173,9 +1173,9 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
     nodes: [
       n('pull', 'Pull orders', l1 ? (l2 ? 'cached when unchanged' : 'dated snapshot') : 'not built', at(l1), !l1),
       n('check', 'Validate data', l3 ? 'schema and ranges' : 'not built', at(l3), !l3),
-      n('fs', 'Feature table', l4 ? 'one definition, Feature Store' : 'not built', at(l4), !l4),
+      n('fs', l4 ? 'Feature table' : 'Shared features', l4 ? 'one definition, Feature Store' : 'not built', at(l4), !l4),
       n('train', 'Train', l1 ? 'logistic regression, TRANSFORM' : 'not built', at(l1), !l1),
-      n('gate', 'Gate on champion', l3 ? 'same test set orders' : 'not built', at(l3), !l3),
+      n('gate', l3 ? 'Gate on champion' : 'Quality gate', l3 ? 'same test set orders' : 'not built', at(l3), !l3),
       n('score', 'Score', l1 ? 'every 15 minutes, and checkout' : 'not built', at(l1), !l1),
     ],
     edges: [
@@ -1190,16 +1190,16 @@ function cloud(done: string[], _launched: boolean): { title: string; sim: Sim }[
   const release: Sim = {
     nodes: [
       n('git', 'Commit', 'twice a week'),
-      n('cb', 'Cloud Build', l6 ? 'tests, then deploys' : 'not built', at(l6), !l6),
+      n('cb', l6 ? 'Cloud Build' : 'Build and test', l6 ? 'tests, then deploys' : 'not built', at(l6), !l6),
       n('ar', 'Artifact Registry', l6 || l2 ? 'images and templates' : 'not built', at(l6 || l2), !(l6 || l2)),
-      n('drift', 'Drift trigger', l5 ? 'over 0.3 starts a run' : 'not built', at(l5), !l5),
+      n('drift', l5 ? 'Drift trigger' : 'Retrain trigger', l5 ? 'over 0.3 starts a run' : 'not built', at(l5), !l5),
       n('pipe', 'Returns pipeline', l1 ? 'Agent Platform Pipelines' : 'not built', at(l1), !l1),
     ],
     edges: [
-      e('git', 'cb', on(l6), idle(l6), 'CI'),
+      e('git', 'cb', on(l6), idle(l6), l6 ? 'CI' : undefined),
       e('cb', 'ar', on(l6), idle(l6)),
-      e('ar', 'pipe', on(l1 && l6), idle(l1 && l6), 'CD'),
-      e('drift', 'pipe', on(l1 && l5), idle(l1 && l5), 'CT'),
+      e('ar', 'pipe', on(l1 && l6), idle(l1 && l6), l6 ? 'CD' : undefined),
+      e('drift', 'pipe', on(l1 && l5), idle(l1 && l5), l5 ? 'CT' : undefined),
     ],
   };
   return [{ title: 'Market returns pipeline', sim: steps }, { title: 'Kepler release path', sim: release }];

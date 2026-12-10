@@ -1226,19 +1226,20 @@ const changes: ChangeOrder[] = [
 
 function monitorCloud(done: string[], launched: boolean): { title: string; sim: Sim }[] {
   const has = (id: string) => done.includes(id);
-  const part = (id: string, level: string, label: string, built: string) => n(id, label, has(level) ? built : 'not built', has(level) ? 'good' : undefined, !has(level));
+  // A part's exam name shows once its level is done; before that, plain words.
+  const part = (id: string, level: string, label: string, built: string, before = label) => n(id, has(level) ? label : before, has(level) ? built : 'not built', has(level) ? 'good' : undefined, !has(level));
   const on = (level: string) => (has(level) ? 2 : 0);
   const tone = (level: string) => (has(level) ? 'good' : 'idle');
   return [
     { title: 'Care refills and triage', sim: sim(
       [n('in', 'Refills and messages', '4,000 messages a day'), n('models', 'Refill and triage models', launched ? 'watched' : 'live'),
-        part('watch', 'monitor-1', 'Model Monitoring', 'skew and drift'), part('labels', 'monitor-2', 'Daily label check', 'retrain under 0.82'),
+        part('watch', 'monitor-1', 'Model Monitoring', 'skew and drift', 'Input watch'), part('labels', 'monitor-2', 'Daily label check', 'retrain under 0.82'),
         part('slices', 'monitor-3', 'Recall per slice', 'floor 0.85'), part('reasons', 'monitor-4', 'Reasons per flag', 'ML.EXPLAIN_PREDICT')],
       [e('in', 'models', 3), e('models', 'watch', on('monitor-1'), tone('monitor-1')), e('models', 'labels', on('monitor-2'), tone('monitor-2')),
         e('labels', 'slices', on('monitor-3'), tone('monitor-3')), e('models', 'reasons', on('monitor-4'), tone('monitor-4'))],
       launched ? 'Every channel above 0.85, and someone hears within days when one is not.' : undefined) },
     { title: 'Care patient assistant', sim: sim(
-      [n('patients', 'Patients', '30,000 a month'), part('armor', 'monitor-5', 'Model Armor', 'prompts and replies'), n('gemini', 'Gemini', has('monitor-6') ? 'Flash Lite' : 'Pro'),
+      [n('patients', 'Patients', '30,000 a month'), part('armor', 'monitor-5', 'Model Armor', 'prompts and replies', 'Prompt guard'), n('gemini', 'Gemini', has('monitor-6') ? 'Flash Lite' : 'Pro'),
         part('tool', 'monitor-5', 'Refill tool', 'signed in patient only'), part('eval', 'monitor-6', 'Weekly evaluation', 'grounding, safety')],
       [e('patients', 'armor', has('monitor-5') ? 3 : 0, tone('monitor-5')), e('armor', 'gemini', has('monitor-5') ? 3 : 0, tone('monitor-5')),
         e('gemini', 'tool', on('monitor-5'), tone('monitor-5')), e('eval', 'gemini', on('monitor-6') ? 1 : 0, tone('monitor-6'), 'samples')]) },

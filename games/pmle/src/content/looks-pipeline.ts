@@ -3,7 +3,7 @@ import type { Look } from '../engine/types';
 // Picture it for unit 5, Market's returns pipeline. Neutral by rule: a look never says which option is right.
 export const looksPipeline: Record<string, Look[]> = {
   'pipeline-1': [
-    { name: 'Airflow DAG', icon: 'clock', gives: { icon: 'list', text: 'Tasks across many services, and the order they run in' }, gets: { icon: 'flow', text: 'Each task run on schedule, retried when it fails' },
+    { name: 'DAG on Managed Service for Apache Airflow', icon: 'clock', gives: { icon: 'list', text: 'Tasks across many services, and the order they run in' }, gets: { icon: 'flow', text: 'Each task run on schedule, retried when it fails' },
       like: "an airport's departure board, timing flights across many airlines." },
     { name: 'Agent Platform Pipelines', icon: 'flow', gives: { icon: 'code', text: 'ML steps written as components in Python, with the Kubeflow Pipelines SDK' }, gets: { icon: 'tree', text: 'Each run in order, every table, model and metric it made or read recorded' },
       like: 'a lab notebook that writes itself as each experiment runs.' },
@@ -43,7 +43,7 @@ export const looksPipeline: Record<string, Look[]> = {
       like: 'a teacher who reteaches on the 1st of each month.' },
   ],
   'pipeline-6': [
-    { name: 'Cloud Build trigger', icon: 'gears', gives: { icon: 'code', text: 'A code commit' }, gets: { icon: 'check', text: 'Tests run and step images built, pass or fail in minutes' },
+    { name: 'Cloud Build trigger', icon: 'gears', gives: { icon: 'code', text: 'A code commit' }, gets: { icon: 'check', text: 'Tests run and step images built (CI), then the pipeline deployed (CD)' },
       like: 'a spell checker that runs every time you save.' },
     { name: 'Continuous training', icon: 'flow', gives: { icon: 'bell', text: 'New data, drift or a schedule' }, gets: { icon: 'brain', text: 'The pipeline retrains the model by itself' },
       like: 'a bakery that bakes when the shelves run low.' },

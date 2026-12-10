@@ -49,7 +49,7 @@ export const looksMonitor: Record<string, Look[]> = {
       like: 'a briefing note handed over before every shift.' },
   ],
   'monitor-6': [
-    { name: 'Gen AI evaluation service', icon: 'check', gives: { icon: 'chat', text: 'A set of questions, a model and a prompt, old and new' }, gets: { icon: 'chart', text: 'Scores on a checklist, such as grounding and safety, graded by a judge model' },
+    { name: 'Gen AI evaluation service', icon: 'check', gives: { icon: 'chat', text: 'A set of questions, a model and a prompt, old and new' }, gets: { icon: 'chart', text: 'Rubric based metrics: scores on a checklist, such as grounding and safety, graded by an LLM judge, a model that marks answers' },
       like: 'an examiner marking every answer against a rubric.' },
     { name: 'ROUGE', icon: 'number', gives: { icon: 'doc', text: 'A reply and a reference answer' }, gets: { icon: 'number', text: 'How many words they share' },
       like: 'checking an essay by counting words it shares with the model answer.' },

@@ -21,7 +21,13 @@ export const teachTrain: Record<string, Teach[]> = {
   'overfit-exam-refills': [t('Hidden units', 'brain', 'the workers on each station of the kitchen line: more of them can handle harder dishes.')],
   'tuning-report': [t('cloudml-hypertune', 'mail', 'the slip each test bake fills in with its score, so the judge can compare.')],
   'train-fail-oom': [t('Data parallel', 'copies', 'several cooks, each with the same recipe and a share of the orders.')],
-  'train-fail-nan': [t('Checkpoint', 'check', 'saving your game, so a crash costs minutes, not the whole run.')],
+  'train-fail-nan': [
+    t('Checkpoint', 'check', 'saving your game, so a crash costs minutes, not the whole run.'),
+    t('NaN, not a number', 'number', 'a calculator showing Error after you divide by zero.'),
+  ],
+  'tuning-grid': [t('Random search', 'search', 'picking recipes out of a hat instead of learning from the last cake.')],
+  'custom-training-tabwf': [t('Tabular Workflows', 'flow', 'AutoML with the kitchen door open: you see and pick each step.')],
+  'fine-tune-temp': [t('Temperature', 'dial', 'how adventurous a cook is with the recipe: 0 sticks to it every time.')],
   'train-fail-preempt': [t('Spot VMs', 'coin', 'standby airline seats: far cheaper, and you can be bumped at short notice.')],
   'train-fail-busy': [t('Prefetch', 'cart', 'the next ingredients set out while the cook works on this dish.')],
   'train-fail-fuse': [

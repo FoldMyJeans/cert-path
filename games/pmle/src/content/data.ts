@@ -696,7 +696,7 @@ const notebook: Idea = {
     nudge: 'Look at what the shared login hides in the log, and what the machine did all weekend.',
     before: only([
       tiles(tile('People on one login', '5', 'bad'), tile('Public IP', 'yes', 'bad'), tile('Weekend bill', '$310', 'bad')),
-      text('who ran it?', [{ k: 'Fri 17:42', v: 'export freight.parcels to a file' }, { k: 'user', v: 'jupyter (shared)', tone: 'bad' }], 'This log entry shows that a copy of the parcels table was saved as a CSV file, a plain text table, on Friday at 17:42. The user is "jupyter (shared)", the one login all 5 people use, so the log cannot say which of them did it.')]),
+      text('who ran it?', [{ k: 'Fri 17:42', v: 'export freight.parcels to a file' }, { k: 'user', v: 'jupyter (shared)', tone: 'bad' }], 'This log entry shows that a copy of the parcels table was saved as a plain text file on Friday at 17:42. The user is "jupyter (shared)", the one login all 5 people use, so the log cannot say which of them did it.')]),
     options: [
       { id: 'workbench', label: 'One Workbench instance each on Agent Platform: no public IP, idle shutdown after 60 minutes',
         consequence: 'Safe and cheap: weekend bill $0. But 5 machines to keep in step, and the notebooks still travel by email.',
