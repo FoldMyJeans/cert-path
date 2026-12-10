@@ -126,7 +126,7 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Tune it on the rated replies'),
       { text: 'Ground it on the help center pages', why: 'Grounding brings facts, and the facts are already right. Style is what fails, and 3,000 rated replies can teach it.' },
-      { text: 'Add 20 more rules to the prompt', why: 'Rules and samples in the prompt already miss. Hundreds of rated examples teach a style better.' },
+      { text: 'Add 40 more sample replies to the prompt', why: 'The prompt already holds samples and still misses. 3,000 rated replies teach a style better than 40 more pasted in.' },
       { text: 'Move up to a larger model', why: 'A larger model does not know the brand\'s voice either. The rated replies do.' },
     ],
   },

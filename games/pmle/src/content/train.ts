@@ -1185,7 +1185,7 @@ const fineTune: Idea = {
   part: 'A tuned adapter on the Play support helper',
   attempt: {
     setup: 'Play\'s support helper runs on Gemini. Its replies must be 2 short lines in Play\'s own slang, with no refund promises. The prompt holds those rules and 12 sample replies, and staff have rated past replies as good.',
-    ask: 'Look at the off style tile against its target. What do you try next?',
+    ask: 'What do you try next?',
     nudge: 'Look at the 2 tiles: how often replies break the style, and how many rated replies staff already have.',
     before: only([
       text('reply 418', [{ k: 'player', v: 'my run reset, can I get my coins back?' }, { k: 'helper', v: 'We sincerely apologize for the inconvenience. A full refund will be processed.', tone: 'bad' }], 'This is one real reply from the helper. A player asked about getting coins back after a reset, and the helper answered with a formal apology and a promised refund, which is not Play\'s voice and not something support allows.'),
@@ -1198,7 +1198,7 @@ const fineTune: Idea = {
       { id: 'tune', label: 'Supervised tuning on the 3,000 rated replies',
         consequence: 'A parameter efficient tuning job learns Play\'s voice from 3,000 examples. Off style replies fall to 1 in 60.',
         sim: only([text('reply 418, tuned', [{ k: 'helper', v: 'Ouch, a reset. Your coins are safe: tap Restore in Settings.', tone: 'good' }]), tiles(tile('Off style', '1 in 60', 'good', '1 in 50'), tile('Weights tuned', 'a small set', 'good'))]) },
-      { id: 'prompt', label: 'Add 20 more rules to the prompt',
+      { id: 'prompt', label: 'Add 40 more sample replies to the prompt',
         consequence: 'The prompt grows to 3 pages. 1 reply in 6 still breaks the style, and every call costs more.',
         sim: T(tile('Off style', '1 in 6', 'bad', '1 in 50'), tile('Prompt', '3 pages', 'warn')) },
     ],
