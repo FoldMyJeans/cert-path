@@ -91,8 +91,8 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Stop at epoch 12, or regularize'),
       { text: 'Train more epochs, since it is still learning', why: 'It is memorizing. More epochs fit the training rows tighter and new rows worse.' },
-      { text: 'Give the model more layers', why: 'A bigger network memorizes even more. That fixes underfitting, where both losses stay high.' },
-      { text: 'Treat it as underfitting and add features', why: 'Underfitting is when both losses stay high. Here one falls while the other rises: memorizing.' },
+      { text: 'Give the model more layers to catch the pattern', why: 'A bigger network memorizes even more. That fixes underfitting, where both losses stay high.' },
+      { text: 'Add features, so the model has more signal', why: 'Underfitting is when both losses stay high. Here one falls while the other rises: memorizing.' },
     ],
   },
   'train-3': {
