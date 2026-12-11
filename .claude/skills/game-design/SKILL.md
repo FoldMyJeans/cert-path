@@ -54,6 +54,8 @@ Answer each lens with PASS, FAIL (with a fix) or NOT ASSESSED. NOT ASSESSED is n
 - `clue`: a scenario under 70 words, the deciding phrases with their owner (job, Dana, Priya or Theo), and 2 or more decoy phrases, each with why it does not decide
 
 ## Playtest protocol
+- What AI can judge (same rule as `docs/process.md`, which wins): AI personas and AI judges may score whether the ask is clear, which terms are unexplained, and whether the copy follows the rules. They may not score difficulty, fun or retention, and their verdict never closes those questions: a model playing a beginner still knows the subject, so it always finds the answer. Difficulty, fun and day 30 return need at least 5 real players from the target persona (a millennial, about 25 to 40, with no ML background, studying for the exam), with first try rates and return visits logged.
+- The steps below are for real players. An AI persona run may follow them only for the clarity questions above.
 - Each test card states a hypothesis, how it will be measured, and what it does NOT test.
 - Stay silent. Log every question a tester asks as a design failure.
 - Debrief on what testers did, not what they liked: a 1 to 5 rating, then why.

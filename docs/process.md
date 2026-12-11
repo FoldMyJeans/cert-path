@@ -37,7 +37,7 @@ Every fact row has a source URL and a check date. The test fails when a row is m
 ## Playtests
 
 - AI personas and AI judges may score: is the ask clear, which terms are unexplained, does the copy follow the rules. They may not score difficulty, fun or retention. A language model playing a beginner still knows the subject, so it always finds the answer.
-- Difficulty, fun and day 30 return need real players from the target persona: a millennial with no ML background studying for the exam. At least 5, with first try rates and return visits logged.
+- Difficulty, fun and day 30 return need real players from the target persona: a millennial (about 25 to 40) with no ML background, studying for the exam. At least 5, with first try rates and return visits logged.
 
 ### Freeze
 

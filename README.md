@@ -43,7 +43,7 @@ npm test            # shared code plus the game this branch owns (TYCHO_GAME=all
 npm run build       # landing page plus this branch's game, into dist/
 ```
 
-`npm test` runs the content gates: every incident has three or more options, no answer sits in one slot too often, every launch beats random and rule-based guessers, every exam objective is covered, and every fact was checked against its source in the last 180 days. A stale fact fails the build on purpose.
+`npm test` runs the content gates: every incident has three or more options, no answer sits in one slot too often, every launch beats random and rule-based guessers, every exam objective is covered, and every fact was checked against its source in the last 365 days. A fact over 365 days fails the build on purpose; one over 180 days is listed as a warning in the deploy's job summary (see `docs/process.md`).
 
 ## Wording
 
