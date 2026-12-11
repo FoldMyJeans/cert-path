@@ -32,8 +32,16 @@ export function allArt(o: unknown, out: Record<string, unknown>[] = []): Record<
 const HYPHEN_OK = /^(scikit-learn|e-mail|X-rays?|Speech-to-Text|k-means|all-reduce|multi-region|de-identif\w*|cloudml-hypertune|jupyterlab-git|gemini-[\w-]+|care-[\w-]+|fraud-[\w-]+|returns-weekly|market-returns-photos|workbench-freight|loan-\w+|rec-b|play-cheat)$/i;
 export const hyphenated = (copy: string) => (copy.match(/\b[A-Za-z]+(?:-[A-Za-z]+)+\b/g) ?? []).filter(w => !HYPHEN_OK.test(w));
 
-/** A string with an en or em dash, or a retired product name outside a "was ..." note. */
-export const badCopy = (s: string) => /[–—]/.test(s) || (OLD_NAMES.test(s) && !/\b(was|used to be|formerly|old name)\b/i.test(s));
+/** The words that may come right before a retired name: "Agent Platform (formerly Vertex AI)", "It used to be called Dataproc". */
+const NOTE_BEFORE = /(?:\bformerly|\bused to be called|\bwas called|\bthe old name,)\s+$/i;
+/** A string with an en or em dash, or a retired product name that is not itself the note. Each mention is checked: the
+ *  note must sit right before it. A video title may keep the old name only when the same string ends with
+ *  "(it uses the old name, X)" for that name. A "was" anywhere in the string no longer excuses it. */
+export const badCopy = (s: string) => /[–—]/.test(s) || [...s.matchAll(new RegExp(OLD_NAMES.source, 'gi'))].some(m => {
+  if (NOTE_BEFORE.test(s.slice(0, m.index))) return false;
+  const name = m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return !new RegExp(`\\(it uses the old name, ${name}\\)$`, 'i').test(s);
+});
 
 export function contentGates(unit: Unit, facts: FactRow[]) {
   const factIds = new Set(facts.map(f => f.id));

@@ -139,7 +139,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### serve-1: 100 milliseconds
 
 - First to teach: endpoint, online prediction, batch prediction, Cloud Run, Pub/Sub, RunInference
-- Relies on: model, Agent Platform, endpoint, ML.PREDICT, BigQuery, BigQuery ML
+- Relies on: model, endpoint, Agent Platform, ML.PREDICT, BigQuery, BigQuery ML
 - Not taught before this level: none
 
 ### serve-2: The box it ships in

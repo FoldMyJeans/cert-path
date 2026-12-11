@@ -47,7 +47,7 @@ const orchestrate: Idea = {
         sim: sim([n('pull', 'Pull', 'orders snapshot', 'good'), n('train', 'Train', 'logistic regression', 'good'), n('eval', 'Evaluate', '72 in 100', 'good'), n('score', 'Score', 'every 15 min', 'good')],
           [e('pull', 'train', 2, 'good'), e('train', 'eval', 2, 'good'), e('eval', 'score', 2, 'good')], undefined,
           [run('lineage of returns v2', [['data', 'market.orders_2026_11_29', 'good'], ['settings', 'learn_rate 0.1, TRANSFORM bands', 'good'], ['test set', '72 caught in 100', 'good']])]) },
-      { id: 'ray', label: 'Run the 4 steps as Python tasks on a Ray cluster on Agent Platform',
+      { id: 'ray', label: 'Run the 4 steps as Python tasks on a Ray cluster on Agent Platform (formerly Vertex AI)',
         consequence: 'Ray spreads Python over many machines, but these steps are SQL that BigQuery already runs. The cluster bills all week until someone deletes it, and nothing records what made the model.',
         sim: only([tiles(tile('Cluster billed', '168 hours a week', 'bad'), tile('Cluster busy', '41 minutes a week', 'warn'))]) },
     ],
