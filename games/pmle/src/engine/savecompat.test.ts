@@ -24,6 +24,10 @@ describe('save fixtures', () => {
   it('there is at least one version 1 save, kept forever', () => {
     expect(fixtures.filter(f => JSON.parse(f.raw).version === 1).length).toBeGreaterThanOrEqual(4);
   });
+
+  it('there is a version 2 save, as the engine writes it today, kept forever', () => {
+    expect(fixtures.filter(f => JSON.parse(f.raw).version === 2).length).toBeGreaterThanOrEqual(2);
+  });
 });
 
 describe.each(fixtures)('$name', ({ raw }) => {

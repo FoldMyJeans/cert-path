@@ -1,0 +1,2744 @@
+{
+ "version": 2,
+ "seat": "engineer",
+ "onboarded": true,
+ "levelsDone": [
+  "lowcode-1",
+  "lowcode-2",
+  "lowcode-3",
+  "lowcode-4",
+  "lowcode-5",
+  "lowcode-6",
+  "data-1",
+  "data-2",
+  "data-3",
+  "data-4",
+  "data-5",
+  "data-6",
+  "train-1",
+  "train-2",
+  "train-3",
+  "train-4",
+  "train-5",
+  "train-6",
+  "train-7",
+  "train-8",
+  "serve-1",
+  "serve-2",
+  "serve-3",
+  "serve-4",
+  "serve-5",
+  "serve-6",
+  "serve-7",
+  "pipeline-1",
+  "pipeline-2",
+  "pipeline-3",
+  "pipeline-4",
+  "pipeline-5",
+  "pipeline-6",
+  "monitor-1",
+  "monitor-2",
+  "monitor-3",
+  "monitor-4",
+  "monitor-5",
+  "monitor-6"
+ ],
+ "memories": [
+  {
+   "ideaId": "model-type",
+   "card": {
+    "due": "2026-11-04T15:09:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-03T15:09:00.000Z"
+   },
+   "shown": "2026-11-03T15:09:00.000Z",
+   "seen": [
+    "model-type-coats",
+    "model-type-groups"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "threshold",
+   "card": {
+    "due": "2026-11-03T15:03:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T15:03:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "transform",
+   "card": {
+    "due": "2026-11-05T16:04:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T16:04:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "automl-or-api",
+   "card": {
+    "due": "2026-11-05T17:05:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T17:05:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "pick-gemini",
+   "card": {
+    "due": "2026-11-03T18:06:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T18:06:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "gemini-cost",
+   "card": {
+    "due": "2026-11-05T19:07:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-02T19:07:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "leakage",
+   "card": {
+    "due": "2026-11-06T15:23:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-05T15:23:00.000Z"
+   },
+   "shown": "2026-11-05T15:23:00.000Z",
+   "seen": [
+    "leakage-refund",
+    "leakage-patient"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "time-split",
+   "card": {
+    "due": "2026-11-05T15:17:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T15:17:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "prep-tool",
+   "card": {
+    "due": "2026-11-07T16:18:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T16:18:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "pii",
+   "card": {
+    "due": "2026-11-07T17:19:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T17:19:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "notebook",
+   "card": {
+    "due": "2026-11-05T18:20:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T18:20:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "experiments",
+   "card": {
+    "due": "2026-11-07T19:21:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-04T19:21:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "model-family",
+   "card": {
+    "due": "2026-11-08T15:39:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-07T15:39:00.000Z"
+   },
+   "shown": "2026-11-07T15:39:00.000Z",
+   "seen": [
+    "model-family-forecast",
+    "model-family-explain"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "overfit",
+   "card": {
+    "due": "2026-11-07T15:31:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T15:31:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "tuning",
+   "card": {
+    "due": "2026-11-09T16:32:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T16:32:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "train-fail",
+   "card": {
+    "due": "2026-11-09T17:33:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T17:33:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "custom-training",
+   "card": {
+    "due": "2026-11-07T18:34:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T18:34:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "accelerator",
+   "card": {
+    "due": "2026-11-09T19:35:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T19:35:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "distributed",
+   "card": {
+    "due": "2026-11-09T20:36:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T20:36:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "fine-tune",
+   "card": {
+    "due": "2026-11-07T21:37:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-06T21:37:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "batch-online",
+   "card": {
+    "due": "2026-11-10T15:54:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-09T15:54:00.000Z"
+   },
+   "shown": "2026-11-09T15:54:00.000Z",
+   "seen": [
+    "online-loans",
+    "online-bq"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "containers",
+   "card": {
+    "due": "2026-11-09T15:47:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-08T15:47:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "registry",
+   "card": {
+    "due": "2026-11-11T16:48:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-08T16:48:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "rollout",
+   "card": {
+    "due": "2026-11-11T17:49:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-08T17:49:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "serve-features",
+   "card": {
+    "due": "2026-11-09T18:50:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-08T18:50:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "endpoint-scale",
+   "card": {
+    "due": "2026-11-11T19:51:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-08T19:51:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "serve-hardware",
+   "card": {
+    "due": "2026-11-11T20:52:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-08T20:52:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "orchestrate",
+   "card": {
+    "due": "2026-11-12T16:08:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-11T16:08:00.000Z"
+   },
+   "shown": "2026-11-11T16:08:00.000Z",
+   "seen": [
+    "orch-airflow",
+    "orch-ray"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "pipeline-cache",
+   "card": {
+    "due": "2026-11-11T16:02:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-10T16:02:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "validate",
+   "card": {
+    "due": "2026-11-13T17:03:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-10T17:03:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "same-prep",
+   "card": {
+    "due": "2026-11-13T18:04:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-10T18:04:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "retrain-policy",
+   "card": {
+    "due": "2026-11-11T19:05:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-10T19:05:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "cicd-ct",
+   "card": {
+    "due": "2026-11-13T20:06:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-10T20:06:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "skew-drift",
+   "card": {
+    "due": "2026-11-14T16:22:00.000Z",
+    "stability": 1.05587464,
+    "difficulty": 7.39223814,
+    "scheduled_days": 1,
+    "reps": 3,
+    "lapses": 1,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-13T16:22:00.000Z"
+   },
+   "shown": "2026-11-13T16:22:00.000Z",
+   "seen": [
+    "skew-drift-market",
+    "skew-drift-freight"
+   ],
+   "lapses": 1
+  },
+  {
+   "ideaId": "concept-drift",
+   "card": {
+    "due": "2026-11-13T16:16:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-12T16:16:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "bias",
+   "card": {
+    "due": "2026-11-15T17:17:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-12T17:17:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "explain",
+   "card": {
+    "due": "2026-11-15T18:18:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-12T18:18:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  },
+  {
+   "ideaId": "genai-guard",
+   "card": {
+    "due": "2026-11-13T19:19:00.000Z",
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "scheduled_days": 1,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-12T19:19:00.000Z"
+   },
+   "seen": [],
+   "lapses": 1
+  },
+  {
+   "ideaId": "genai-eval",
+   "card": {
+    "due": "2026-11-15T20:20:00.000Z",
+    "stability": 2.3065,
+    "difficulty": 2.11810397,
+    "scheduled_days": 3,
+    "reps": 1,
+    "lapses": 0,
+    "learning_steps": 0,
+    "state": 2,
+    "last_review": "2026-11-12T20:20:00.000Z"
+   },
+   "seen": [],
+   "lapses": 0
+  }
+ ],
+ "launches": {
+  "lowcode": {
+   "first": {
+    "model": "linreg",
+    "feat": "query",
+    "cut": null,
+    "score": "nightly"
+   },
+   "firstPassed": 0,
+   "firstBill": 65,
+   "last": {
+    "model": "trees",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "quarter"
+   },
+   "best": {
+    "model": "trees",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "quarter"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 190,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "lowcode:fastpack": {
+   "first": {
+    "model": "linreg",
+    "feat": "query",
+    "cut": null,
+    "score": "nightly"
+   },
+   "firstPassed": 0,
+   "firstBill": 65,
+   "last": {
+    "model": "logreg",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "each"
+   },
+   "best": {
+    "model": "logreg",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "each"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 450,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "lowcode:email": {
+   "first": {
+    "model": "linreg",
+    "feat": "query",
+    "cut": null,
+    "score": "nightly"
+   },
+   "firstPassed": 0,
+   "firstBill": 65,
+   "last": {
+    "model": "logreg",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "quarter"
+   },
+   "best": {
+    "model": "logreg",
+    "feat": "transform",
+    "cut": "curve",
+    "score": "quarter"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 110,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "data": {
+   "first": {
+    "data": "all",
+    "split": "timeup",
+    "prep": "dataflow",
+    "pii": "hash"
+   },
+   "firstPassed": 2,
+   "firstBill": 1300,
+   "last": {
+    "data": "pickup",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "hash"
+   },
+   "best": {
+    "data": "pickup",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "hash"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 650,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": true
+    }
+   ]
+  },
+  "data:penalty": {
+   "first": {
+    "data": "all",
+    "split": "timeup",
+    "prep": "dataflow",
+    "pii": "hash"
+   },
+   "firstPassed": 2,
+   "firstBill": 1300,
+   "last": {
+    "data": "pickupwx",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "hash"
+   },
+   "best": {
+    "data": "pickupwx",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "hash"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 950,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": true
+    }
+   ]
+  },
+  "data:recontact": {
+   "first": {
+    "data": "all",
+    "split": "timeup",
+    "prep": "dataflow",
+    "pii": "hash"
+   },
+   "firstPassed": 1,
+   "firstBill": 1300,
+   "last": {
+    "data": "pickup",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "detenc"
+   },
+   "best": {
+    "data": "pickup",
+    "split": "timew",
+    "prep": "bq",
+    "pii": "detenc"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 720,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": false
+    }
+   ]
+  },
+  "train": {
+   "first": {
+    "method": "trees",
+    "data": null,
+    "hardware": null,
+    "tuning": null,
+    "machines": null
+   },
+   "firstPassed": 2,
+   "firstBill": 120,
+   "last": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "tpu",
+    "tuning": "bayes",
+    "machines": "spotckpt"
+   },
+   "best": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "tpu",
+    "tuning": "bayes",
+    "machines": "spotckpt"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 1080,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": true
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "train:customop": {
+   "first": {
+    "method": "trees",
+    "data": null,
+    "hardware": null,
+    "tuning": null,
+    "machines": null
+   },
+   "firstPassed": 2,
+   "firstBill": 120,
+   "last": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "gpu4dp",
+    "tuning": "bayes",
+    "machines": "spotckpt"
+   },
+   "best": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "gpu4dp",
+    "tuning": "bayes",
+    "machines": "spotckpt"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 1580,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": true
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "train:cutoff": {
+   "first": {
+    "method": "trees",
+    "data": null,
+    "hardware": null,
+    "tuning": null,
+    "machines": null
+   },
+   "firstPassed": 2,
+   "firstBill": 120,
+   "last": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "tpu",
+    "tuning": "bayes",
+    "machines": "standard"
+   },
+   "best": {
+    "method": "dnn",
+    "data": "shards",
+    "hardware": "tpu",
+    "tuning": "bayes",
+    "machines": "standard"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 1650,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": true
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "serve": {
+   "first": {
+    "mode": "public",
+    "feat": "bq",
+    "model": "dnngpu",
+    "scale": "auto",
+    "roll": "shadow"
+   },
+   "firstPassed": 2,
+   "firstBill": 3270,
+   "last": {
+    "mode": "psc",
+    "feat": "fs",
+    "model": "dnnq",
+    "scale": "auto",
+    "roll": "canary"
+   },
+   "best": {
+    "mode": "psc",
+    "feat": "fs",
+    "model": "dnnq",
+    "scale": "auto",
+    "roll": "canary"
+   },
+   "bestPassed": 5,
+   "tries": 2,
+   "total": 5,
+   "cleared": true,
+   "par": true,
+   "parBill": 1940,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": true
+    },
+    {
+     "owner": "speed",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": false
+    }
+   ]
+  },
+  "serve:rings": {
+   "first": {
+    "mode": "public",
+    "feat": "bq",
+    "model": "dnngpu",
+    "scale": "auto",
+    "roll": "shadow"
+   },
+   "firstPassed": 2,
+   "firstBill": 3270,
+   "last": {
+    "mode": "psc",
+    "feat": "fs",
+    "model": "dnngpu",
+    "scale": "auto",
+    "roll": "canary"
+   },
+   "best": {
+    "mode": "psc",
+    "feat": "fs",
+    "model": "dnngpu",
+    "scale": "auto",
+    "roll": "canary"
+   },
+   "bestPassed": 5,
+   "tries": 2,
+   "total": 5,
+   "cleared": true,
+   "par": true,
+   "parBill": 2990,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": true
+    },
+    {
+     "owner": "speed",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": false
+    }
+   ]
+  },
+  "serve:regulator": {
+   "first": {
+    "mode": "public",
+    "feat": "bq",
+    "model": "dnngpu",
+    "scale": "auto",
+    "roll": "shadow"
+   },
+   "firstPassed": 2,
+   "firstBill": 3270,
+   "last": {
+    "mode": "psc",
+    "feat": "fs",
+    "model": "dnnq",
+    "scale": "auto",
+    "roll": "shadow"
+   },
+   "best": {
+    "mode": "psc",
+    "feat": "fs",
+    "model": "dnnq",
+    "scale": "auto",
+    "roll": "shadow"
+   },
+   "bestPassed": 5,
+   "tries": 2,
+   "total": 5,
+   "cleared": true,
+   "par": true,
+   "parBill": 2490,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": true
+    },
+    {
+     "owner": "quality",
+     "ok": true
+    },
+    {
+     "owner": "speed",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": false
+    }
+   ]
+  },
+  "pipeline": {
+   "first": {
+    "orch": "airflow",
+    "data": "all",
+    "gate": "data",
+    "trigger": "nightly",
+    "ship": "laptop"
+   },
+   "firstPassed": 1,
+   "firstBill": 895,
+   "last": {
+    "orch": "kfp",
+    "data": "mature",
+    "gate": "both",
+    "trigger": "drift",
+    "ship": "cloudbuild"
+   },
+   "best": {
+    "orch": "kfp",
+    "data": "mature",
+    "gate": "both",
+    "trigger": "drift",
+    "ship": "cloudbuild"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 260,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": true
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "pipeline:saturday": {
+   "first": {
+    "orch": "airflow",
+    "data": "all",
+    "gate": "data",
+    "trigger": "nightly",
+    "ship": "laptop"
+   },
+   "firstPassed": 1,
+   "firstBill": 895,
+   "last": {
+    "orch": "kfp",
+    "data": "mature",
+    "gate": "both",
+    "trigger": "weekly",
+    "ship": "cloudbuild"
+   },
+   "best": {
+    "orch": "kfp",
+    "data": "mature",
+    "gate": "both",
+    "trigger": "weekly",
+    "ship": "cloudbuild"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 230,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": true
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "pipeline:contract": {
+   "first": {
+    "orch": "airflow",
+    "data": "all",
+    "gate": "data",
+    "trigger": "nightly",
+    "ship": "laptop"
+   },
+   "firstPassed": 1,
+   "firstBill": 895,
+   "last": {
+    "orch": "kfp",
+    "data": "mature",
+    "gate": "eval",
+    "trigger": "drift",
+    "ship": "cloudbuild"
+   },
+   "best": {
+    "orch": "kfp",
+    "data": "mature",
+    "gate": "eval",
+    "trigger": "drift",
+    "ship": "cloudbuild"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 245,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "speed",
+     "ok": true
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    }
+   ]
+  },
+  "monitor": {
+   "first": {
+    "watch": "drift",
+    "labels": "nolabels",
+    "fair": "overall",
+    "explain": "global"
+   },
+   "firstPassed": 0,
+   "firstBill": 60,
+   "last": {
+    "watch": "none",
+    "labels": "daily",
+    "fair": "slice",
+    "explain": "shap"
+   },
+   "best": {
+    "watch": "none",
+    "labels": "daily",
+    "fair": "slice",
+    "explain": "shap"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 190,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": false
+    }
+   ]
+  },
+  "monitor:audit": {
+   "first": {
+    "watch": "drift",
+    "labels": "nolabels",
+    "fair": "overall",
+    "explain": "global"
+   },
+   "firstPassed": 0,
+   "firstBill": 60,
+   "last": {
+    "watch": "skew10",
+    "labels": "daily",
+    "fair": "slice",
+    "explain": "shap"
+   },
+   "best": {
+    "watch": "skew10",
+    "labels": "daily",
+    "fair": "slice",
+    "explain": "shap"
+   },
+   "bestPassed": 4,
+   "tries": 2,
+   "total": 4,
+   "cleared": true,
+   "par": true,
+   "parBill": 250,
+   "firstPar": false,
+   "firstMarks": [
+    {
+     "owner": "job",
+     "ok": false
+    },
+    {
+     "owner": "quality",
+     "ok": false
+    },
+    {
+     "owner": "cost",
+     "ok": false
+    },
+    {
+     "owner": "risk",
+     "ok": false
+    }
+   ]
+  }
+ },
+ "days": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-07",
+  "2026-11-08",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13"
+ ],
+ "freezes": 2,
+ "examDay": "2027-01-15",
+ "examOutcome": null,
+ "motion": "system",
+ "sound": false,
+ "minutes": {
+  "2026-11-02": 57,
+  "2026-11-04": 57,
+  "2026-11-06": 84,
+  "2026-11-08": 70,
+  "2026-11-10": 57,
+  "2026-11-12": 57
+ },
+ "events": [
+  {
+   "t": "2026-11-02T14:00:00.000Z",
+   "kind": "seat",
+   "data": {
+    "seat": "engineer"
+   }
+  },
+  {
+   "t": "2026-11-02T14:01:00.000Z",
+   "kind": "onboard.done",
+   "data": {
+    "skipped": false
+   }
+  },
+  {
+   "t": "2026-11-02T14:02:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-02T15:03:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-02T16:04:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-02T17:05:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-02T18:06:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-02T19:07:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "lowcode-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-03T14:08:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-type",
+    "variantId": "model-type-coats",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-03T15:09:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-type",
+    "variantId": "model-type-groups",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-03T16:10:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": null,
+    "picks": {
+     "model": "linreg",
+     "feat": "query",
+     "cut": null,
+     "score": "nightly"
+    },
+    "passed": 0,
+    "bill": 65,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-03T17:11:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": null,
+    "picks": {
+     "model": "trees",
+     "feat": "transform",
+     "cut": "curve",
+     "score": "quarter"
+    },
+    "passed": 4,
+    "bill": 190,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-03T18:12:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": "fastpack",
+    "picks": {
+     "model": "linreg",
+     "feat": "query",
+     "cut": null,
+     "score": "nightly"
+    },
+    "passed": 0,
+    "bill": 65,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-03T19:13:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": "fastpack",
+    "picks": {
+     "model": "logreg",
+     "feat": "transform",
+     "cut": "curve",
+     "score": "each"
+    },
+    "passed": 4,
+    "bill": 450,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-03T18:14:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": "email",
+    "picks": {
+     "model": "linreg",
+     "feat": "query",
+     "cut": null,
+     "score": "nightly"
+    },
+    "passed": 0,
+    "bill": 65,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-03T19:15:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "lowcode",
+    "change": "email",
+    "picks": {
+     "model": "logreg",
+     "feat": "transform",
+     "cut": "curve",
+     "score": "quarter"
+    },
+    "passed": 4,
+    "bill": 110,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-04T14:16:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-04T15:17:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-04T16:18:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-04T17:19:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-04T18:20:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-04T19:21:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "data-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-05T14:22:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "leakage",
+    "variantId": "leakage-refund",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-05T15:23:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "leakage",
+    "variantId": "leakage-patient",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-05T16:24:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": null,
+    "picks": {
+     "data": "all",
+     "split": "timeup",
+     "prep": "dataflow",
+     "pii": "hash"
+    },
+    "passed": 2,
+    "bill": 1300,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-05T17:25:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": null,
+    "picks": {
+     "data": "pickup",
+     "split": "timew",
+     "prep": "bq",
+     "pii": "hash"
+    },
+    "passed": 4,
+    "bill": 650,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-05T18:26:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": "penalty",
+    "picks": {
+     "data": "all",
+     "split": "timeup",
+     "prep": "dataflow",
+     "pii": "hash"
+    },
+    "passed": 2,
+    "bill": 1300,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-05T19:27:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": "penalty",
+    "picks": {
+     "data": "pickupwx",
+     "split": "timew",
+     "prep": "bq",
+     "pii": "hash"
+    },
+    "passed": 4,
+    "bill": 950,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-05T18:28:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": "recontact",
+    "picks": {
+     "data": "all",
+     "split": "timeup",
+     "prep": "dataflow",
+     "pii": "hash"
+    },
+    "passed": 1,
+    "bill": 1300,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-05T19:29:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "data",
+    "change": "recontact",
+    "picks": {
+     "data": "pickup",
+     "split": "timew",
+     "prep": "bq",
+     "pii": "detenc"
+    },
+    "passed": 4,
+    "bill": 720,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-06T14:30:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-06T15:31:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-06T16:32:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-06T17:33:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-06T18:34:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-06T19:35:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-06T20:36:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-7",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 13
+   }
+  },
+  {
+   "t": "2026-11-06T21:37:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "train-8",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 14
+   }
+  },
+  {
+   "t": "2026-11-07T14:38:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-family",
+    "variantId": "model-family-forecast",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-07T15:39:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "model-family",
+    "variantId": "model-family-explain",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-07T16:40:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": null,
+    "picks": {
+     "method": "trees",
+     "data": null,
+     "hardware": null,
+     "tuning": null,
+     "machines": null
+    },
+    "passed": 2,
+    "bill": 120,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-07T17:41:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": null,
+    "picks": {
+     "method": "dnn",
+     "data": "shards",
+     "hardware": "tpu",
+     "tuning": "bayes",
+     "machines": "spotckpt"
+    },
+    "passed": 4,
+    "bill": 1080,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-07T18:42:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": "customop",
+    "picks": {
+     "method": "trees",
+     "data": null,
+     "hardware": null,
+     "tuning": null,
+     "machines": null
+    },
+    "passed": 2,
+    "bill": 120,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-07T19:43:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": "customop",
+    "picks": {
+     "method": "dnn",
+     "data": "shards",
+     "hardware": "gpu4dp",
+     "tuning": "bayes",
+     "machines": "spotckpt"
+    },
+    "passed": 4,
+    "bill": 1580,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-07T18:44:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": "cutoff",
+    "picks": {
+     "method": "trees",
+     "data": null,
+     "hardware": null,
+     "tuning": null,
+     "machines": null
+    },
+    "passed": 2,
+    "bill": 120,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-07T19:45:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "train",
+    "change": "cutoff",
+    "picks": {
+     "method": "dnn",
+     "data": "shards",
+     "hardware": "tpu",
+     "tuning": "bayes",
+     "machines": "standard"
+    },
+    "passed": 4,
+    "bill": 1650,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-08T14:46:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "serve-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-08T15:47:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "serve-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-08T16:48:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "serve-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-08T17:49:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "serve-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-08T18:50:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "serve-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-08T19:51:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "serve-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-08T20:52:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "serve-7",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 13
+   }
+  },
+  {
+   "t": "2026-11-09T14:53:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "batch-online",
+    "variantId": "online-loans",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-09T15:54:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "batch-online",
+    "variantId": "online-bq",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-09T16:55:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "serve",
+    "change": null,
+    "picks": {
+     "mode": "public",
+     "feat": "bq",
+     "model": "dnngpu",
+     "scale": "auto",
+     "roll": "shadow"
+    },
+    "passed": 2,
+    "bill": 3270,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-09T17:56:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "serve",
+    "change": null,
+    "picks": {
+     "mode": "psc",
+     "feat": "fs",
+     "model": "dnnq",
+     "scale": "auto",
+     "roll": "canary"
+    },
+    "passed": 5,
+    "bill": 1940,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-09T18:57:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "serve",
+    "change": "rings",
+    "picks": {
+     "mode": "public",
+     "feat": "bq",
+     "model": "dnngpu",
+     "scale": "auto",
+     "roll": "shadow"
+    },
+    "passed": 2,
+    "bill": 3270,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-09T19:58:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "serve",
+    "change": "rings",
+    "picks": {
+     "mode": "psc",
+     "feat": "fs",
+     "model": "dnngpu",
+     "scale": "auto",
+     "roll": "canary"
+    },
+    "passed": 5,
+    "bill": 2990,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-09T18:59:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "serve",
+    "change": "regulator",
+    "picks": {
+     "mode": "public",
+     "feat": "bq",
+     "model": "dnngpu",
+     "scale": "auto",
+     "roll": "shadow"
+    },
+    "passed": 2,
+    "bill": 3270,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-09T20:00:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "serve",
+    "change": "regulator",
+    "picks": {
+     "mode": "psc",
+     "feat": "fs",
+     "model": "dnnq",
+     "scale": "auto",
+     "roll": "shadow"
+    },
+    "passed": 5,
+    "bill": 2490,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-10T15:01:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "pipeline-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-10T16:02:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "pipeline-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-10T17:03:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "pipeline-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-10T18:04:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "pipeline-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-10T19:05:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "pipeline-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-10T20:06:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "pipeline-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-11T15:07:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "orchestrate",
+    "variantId": "orch-airflow",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-11T16:08:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "orchestrate",
+    "variantId": "orch-ray",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-11T17:09:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "pipeline",
+    "change": null,
+    "picks": {
+     "orch": "airflow",
+     "data": "all",
+     "gate": "data",
+     "trigger": "nightly",
+     "ship": "laptop"
+    },
+    "passed": 1,
+    "bill": 895,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-11T18:10:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "pipeline",
+    "change": null,
+    "picks": {
+     "orch": "kfp",
+     "data": "mature",
+     "gate": "both",
+     "trigger": "drift",
+     "ship": "cloudbuild"
+    },
+    "passed": 4,
+    "bill": 260,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-11T19:11:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "pipeline",
+    "change": "saturday",
+    "picks": {
+     "orch": "airflow",
+     "data": "all",
+     "gate": "data",
+     "trigger": "nightly",
+     "ship": "laptop"
+    },
+    "passed": 1,
+    "bill": 895,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-11T20:12:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "pipeline",
+    "change": "saturday",
+    "picks": {
+     "orch": "kfp",
+     "data": "mature",
+     "gate": "both",
+     "trigger": "weekly",
+     "ship": "cloudbuild"
+    },
+    "passed": 4,
+    "bill": 230,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-11T19:13:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "pipeline",
+    "change": "contract",
+    "picks": {
+     "orch": "airflow",
+     "data": "all",
+     "gate": "data",
+     "trigger": "nightly",
+     "ship": "laptop"
+    },
+    "passed": 1,
+    "bill": 895,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-11T20:14:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "pipeline",
+    "change": "contract",
+    "picks": {
+     "orch": "kfp",
+     "data": "mature",
+     "gate": "eval",
+     "trigger": "drift",
+     "ship": "cloudbuild"
+    },
+    "passed": 4,
+    "bill": 245,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-12T15:15:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "monitor-1",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 7,
+    "selfCheck": "yes"
+   }
+  },
+  {
+   "t": "2026-11-12T16:16:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "monitor-2",
+    "attemptCorrect": false,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 8
+   }
+  },
+  {
+   "t": "2026-11-12T17:17:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "monitor-3",
+    "attemptCorrect": true,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 9,
+    "selfCheck": "part"
+   }
+  },
+  {
+   "t": "2026-11-12T18:18:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "monitor-4",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 10
+   }
+  },
+  {
+   "t": "2026-11-12T19:19:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "monitor-5",
+    "attemptCorrect": false,
+    "clueRight": 3,
+    "clueTotal": 4,
+    "minutes": 11
+   }
+  },
+  {
+   "t": "2026-11-12T20:20:00.000Z",
+   "kind": "level.done",
+   "data": {
+    "levelId": "monitor-6",
+    "attemptCorrect": true,
+    "clueRight": 2,
+    "clueTotal": 4,
+    "minutes": 12
+   }
+  },
+  {
+   "t": "2026-11-13T15:21:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "skew-drift",
+    "variantId": "skew-drift-market",
+    "correct": true,
+    "confidence": "sure"
+   }
+  },
+  {
+   "t": "2026-11-13T16:22:00.000Z",
+   "kind": "incident",
+   "data": {
+    "ideaId": "skew-drift",
+    "variantId": "skew-drift-freight",
+    "correct": false,
+    "confidence": "unsure"
+   }
+  },
+  {
+   "t": "2026-11-13T17:23:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "monitor",
+    "change": null,
+    "picks": {
+     "watch": "drift",
+     "labels": "nolabels",
+     "fair": "overall",
+     "explain": "global"
+    },
+    "passed": 0,
+    "bill": 60,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-13T18:24:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "monitor",
+    "change": null,
+    "picks": {
+     "watch": "none",
+     "labels": "daily",
+     "fair": "slice",
+     "explain": "shap"
+    },
+    "passed": 4,
+    "bill": 190,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-13T19:25:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "monitor",
+    "change": "audit",
+    "picks": {
+     "watch": "drift",
+     "labels": "nolabels",
+     "fair": "overall",
+     "explain": "global"
+    },
+    "passed": 0,
+    "bill": 60,
+    "first": true
+   }
+  },
+  {
+   "t": "2026-11-13T20:26:00.000Z",
+   "kind": "launch",
+   "data": {
+    "unit": "monitor",
+    "change": "audit",
+    "picks": {
+     "watch": "skew10",
+     "labels": "daily",
+     "fair": "slice",
+     "explain": "shap"
+    },
+    "passed": 4,
+    "bill": 250,
+    "first": false
+   }
+  },
+  {
+   "t": "2026-11-16T15:27:00.000Z",
+   "kind": "exam.set",
+   "data": {
+    "day": "2027-01-15"
+   }
+  }
+ ],
+ "inLevel": null
+}

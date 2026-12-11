@@ -26,6 +26,7 @@ keeps the local copy.
 - **Fixtures are forever.** `src/engine/fixtures/saves/` holds saves real players had at past commits (`v1-<commit>-*.json`).
   Never edit or delete one. To add one, play the game through that commit's engine and write the state, as the v1 set
   was made.
+  The v2 pair (`v2-3c1ff93-*.json`) is the v1 e889033 mid unit 2 and finished saves, loaded and written by the v2 engine.
 
 ## The tests
 
