@@ -1,8 +1,8 @@
 # Runs on every pull request, before merge. The job named "check" is the one branch protection requires;
 # it passes only when every job below passed or was skipped on purpose.
-#   own:   type check and tests for shared code plus the game the target branch owns (none for main), and the sync check.
+#   own:   type check, tests and build for shared code plus the game the target branch owns (none for main), and the sync check.
 #   games: on a PR to main only. Shared files change on main first, but main holds no current game,
-#          so each build branch is checked out with this PR's shared files on top and its own game tested.
+#          so each build branch is checked out with this PR's shared files on top and its own game tested and built.
 name: Check pull request
 
 on:
@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - run: npm run build
       - name: Shared files match main
         if: github.base_ref != 'main'
         run: node scripts/check-sync.mjs
@@ -61,6 +62,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - run: npm run build
 
   check:
     if: always()
