@@ -138,7 +138,7 @@ export const SCENES: Record<string, Scene> = {
 /** "Say it at work": one sentence per level, after the reveal, in the voice of whoever cares most. */
 export const SAY_IT: Record<string, Line> = {
   'lowcode-1': L('quality', 'First ask what the answer looks like. A yes or no for each row is classification.'),
-  'lowcode-2': L('quality', 'Accuracy hides rare cases. Set the threshold from what a miss and a false alarm each cost.'),
+  'lowcode-2': L('quality', 'Accuracy hides rare cases. Set the threshold from what a miss and a false positive (the false alarm) each cost.'),
   'lowcode-3': L('quality', 'Put the feature steps in TRANSFORM, so new rows get the same bands training used.'),
   'lowcode-4': L('speed', 'Our own labels need AutoML. A ready made API only knows its own labels.'),
   'lowcode-5': L('speed', 'If the answer lives in our pages, ground the model on them. Tuning will not keep it current.'),
