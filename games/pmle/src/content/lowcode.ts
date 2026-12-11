@@ -1259,6 +1259,8 @@ const launch: LaunchSpec = {
     return { bill, marks: { job, quality, speed }, lane, loss: returnsLoss(caught, real) };
   },
   lossWhat: 'returns and fit check messages',
+  // With no model nothing is flagged: every return ships, and no message is sent.
+  baseline: { label: 'with no model', loss: returnsLoss(0, 0) },
   kicker: 'Model 1 of 6 · Tycho Market',
   twist: 'a model that always says no is 96% right',
   diagramLabel: "Tycho Market\'s returns model. Dashed parts are not built yet.",

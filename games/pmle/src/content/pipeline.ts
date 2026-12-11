@@ -1037,6 +1037,8 @@ const launch: LaunchSpec = {
     return { bill, marks: { job, quality, speed }, lane, loss: pipelineLoss(p) };
   },
   lossWhat: 'wrong days after a shift and broken exports',
+  // Before the pipeline: Mirae retrains by hand, 19 days after a shift, and nothing checks the rows.
+  baseline: { label: 'retrained by hand, with no checks', loss: pipelineLoss({ orch: 'hand', gate: 'none' }) },
   kicker: 'Model 5 of 6 · Kepler',
   twist: 'a return can arrive 30 days after the order',
   diagramLabel: "Kepler's returns pipeline for Tycho Market. Dashed parts are not built yet.",
@@ -1191,6 +1193,7 @@ const changes: ChangeOrder[] = [
   { id: 'contract', by: 'quality', text: 'The shop now checks its own export against a data contract before it sends it. No broken export has reached Kepler since.',
     dropTips: [checksTip()],
     lossWhat: 'wrong days after a shift',
+    baseline: { label: 'retrained by hand', loss: pipelineLoss({ orch: 'hand', gate: 'none' }, undefined, false) },
     still: 'The contract removes the cost of broken exports, not Mirae\'s rule that no version worse than the champion ships.',
     brief: [['The shop\'s export has changed without warning twice this year, and each time the bad rows took a week to trace: about $3,000 of the team\'s time.', 'The shop now checks its own export against a data contract before it sends it.']],
     judge(p, v) {

@@ -73,6 +73,7 @@ export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
     }),
     brief: (c.brief ?? []).reduce((b, [from, to]) => b.replace(from, to), spec.brief),
     lossWhat: c.lossWhat ?? spec.lossWhat,
+    baseline: c.baseline ?? spec.baseline,
     checks: { ...spec.checks, ...c.checks } as LaunchSpec['checks'],
     twist: c.text,
     judge: p => c.judge(p, spec.judge(p)),
@@ -80,6 +81,30 @@ export function withChange(spec: LaunchSpec, c: ChangeOrder): LaunchSpec {
     // tile's target and the bill's colour with it (round 2: the bill read red against $2,500 after the budget rose).
     sim: (p, v) => retarget(spec.sim(p, v), spec.budget, c, v),
   };
+}
+
+/** What a design is worth to the business a month, all from the brief's own figures. */
+export interface Impact {
+  /** How the loss is counted before the launch: "with no model". */
+  without: string;
+  /** The loss a month before the launch. */
+  none: number;
+  /** The loss a month with this design. */
+  withModel: number;
+  /** none less withModel. */
+  saved: number;
+  /** The cloud bill. */
+  bill: number;
+  /** saved less bill: what the design earns once its bill is paid. Negative when it costs more than it saves. */
+  net: number;
+}
+
+/** The business impact of a judged design, or null when the brief puts no price on a loss. */
+export function impact(spec: LaunchSpec, v: Verdict): Impact | null {
+  if (!spec.baseline) return null;
+  const withModel = v.loss ?? 0;
+  const saved = spec.baseline.loss - withModel;
+  return { without: spec.baseline.label, none: spec.baseline.loss, withModel, saved, bill: v.bill, net: saved - v.bill };
 }
 
 /** How many parts differ between two designs: the size of a change. */
