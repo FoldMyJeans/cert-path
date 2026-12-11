@@ -121,15 +121,40 @@ export function firstTaught(course: Course): Map<string, string[]> {
   for (const s of playOrder(course)) {
     const fresh = definedIn(s).filter(t => !taught.has(stem(t)));
     if (!s.local) fresh.forEach(t => taught.add(stem(t)));
-    // A term and its variants on the same screen count once: "tokens" with "token", "custom container"
-    // with "container", the SQL option L1_REG with L1.
-    // "quantize" and "quantized" with "quantization" too.
-    const key = (t: string) => stem(t).replace(/_/g, ' ').replace(/s\b/g, '').replace(/(ation|ed|e)$/, '');
-    const has = (a: string, b: string) => a !== b && new RegExp(`(^|[ .])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`).test(a);
-    const keys = [...new Set(fresh.map(key))];
-    out.set(s.id, fresh.filter((t, i) => fresh.findIndex(o => key(o) === key(t)) === i && !keys.some(k => has(key(t), k))));
+    out.set(s.id, oneEach(fresh));
   }
   return out;
+}
+
+/** A term and its variants in one list count once: "tokens" with "token", "custom container" with "container", the SQL
+ *  option L1_REG with L1, and "quantize" and "quantized" with "quantization". */
+const variantKey = (t: string) => stem(t).replace(/_/g, ' ').replace(/s\b/g, '').replace(/(ation|ed|e)$/, '');
+export function oneEach(ts: string[]): string[] {
+  const has = (a: string, b: string) => a !== b && new RegExp(`(^|[ .])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`).test(a);
+  const keys = [...new Set(ts.map(variantKey))];
+  return ts.filter((t, i) => ts.findIndex(o => variantKey(o) === variantKey(t)) === i && !keys.some(k => has(variantKey(t), k)));
+}
+
+/**
+ * The new terms a player meets on each level: every glossary term named anywhere on the level's own screens (Brief,
+ * Try it, reveal, clue, practice, Done) or on any of its incident variants, that no earlier screen named (the tour, an
+ * earlier level and its incidents, an earlier launch). Named, not defined: a bare mention counts, so moving a word into an
+ * incident does not hide it. All incident variants count, though a player meets some of them. Variants count once (oneEach).
+ */
+export function newTermsPerLevel(course: Course): Map<string, string[]> {
+  const seen = tourTaught();
+  const out = new Map<string, string[]>();
+  let level = '';
+  for (const s of playOrder(course)) {
+    if (s.id.startsWith('launch ') || s.id.endsWith(' path diagram')) level = '';
+    else if (!s.id.startsWith('incident ')) level = s.id.split(' ')[0];
+    for (const t of termsIn(`${s.teach} ${s.use}`)) {
+      if (seen.has(stem(t))) continue;
+      seen.add(stem(t));
+      if (level) out.set(level, [...(out.get(level) ?? []), t]);
+    }
+  }
+  return new Map([...out].map(([l, ts]) => [l, oneEach(ts)]));
 }
 
 /**
