@@ -49,10 +49,13 @@ describe('exam guide coverage', () => {
 });
 
 describe('fact freshness', () => {
-  it('every fact was checked against its source in the last 180 days', () => {
-    // Fails on purpose once a fact goes stale: recheck the source, update the claim and the date.
+  it('no fact is more than 365 days past its check (rows past 180 days are listed as a warning)', () => {
+    // Re-check warned rows in small monthly batches so a whole branch never goes stale on one day (docs/process.md).
     const now = Date.now();
-    const old = facts.filter(f => (now - new Date(f.checked).getTime()) / 86400000 > 180).map(f => `${f.id} (${f.checked})`);
+    const age = (f: { checked: string }) => (now - new Date(f.checked).getTime()) / 86400000;
+    const warn = facts.filter(f => age(f) > 180 && age(f) <= 365).map(f => `${f.id} (${f.checked})`);
+    if (warn.length) console.warn(`Recheck soon, over 180 days: ${warn.join(', ')}`);
+    const old = facts.filter(f => age(f) > 365).map(f => `${f.id} (${f.checked})`);
     expect(old, 'recheck these facts against their sources').toEqual([]);
   });
   it('every fact cites a Google, Beam or Airflow source', () => {
