@@ -1,0 +1,132 @@
+# Unknown terms (Jordan, p2)
+
+Every term met before the game explained it. Format: term | where first seen | explained later? where
+
+- LABEL (column header "late? LABEL") | Tour 3 of 6 "The machine" table | Yes, same screen, a few seconds later ("the answer it learns to give")
+- notebook ("A notebook claims 99% on late parcels") | Tour 5 of 6, Tycho Freight card | (pending)
+- SQL ("built with a few lines of SQL") | Tour 6 of 6 "Your job", What is ahead | (pending)
+- drift ("Watching live models for drift") | Tour 6 of 6 | (pending)
+- Vertex AI / Agent Platform | Tour 6 of 6 name note | (pending)
+- pipelines / retraining / releases | Tour 6 of 6 | (pending)
+- Serving (unit name) | Tour 5 of 6 | (pending)
+- regression ("a number (regression)") | U1 L1 Try it | (pending; only the word in brackets)
+- logistic_reg (SQL model_type) | U1 L1 Try it result | (pending)
+- ARIMA_PLUS (link "forecasting with ARIMA_PLUS") | U1 L1 Try it result | (pending)
+- CREATE MODEL (SQL statement) | U1 L1 Try it result | shown, not explained line by line
+- TimesFM, K means, AI.FORECAST, SELECT | U1 L1 Done, "Checked against" source blurbs | (pending; optional reading)
+- regression | -> explained in U1 L1 Done T/F feedback: "A number is regression." Late but OK.
+- false positive (cell label in the 2x2 grid) | U1 L2 Try it | not defined; clear from context ("Really kept" + "Model said return")
+- rare class ("help a model that has learned to ignore the rare class") | U1 L2 result | (pending)
+- ML.ROC_CURVE ("A 25% threshold... chosen from ML.ROC_CURVE") | U1 L2 Done | (pending)
+- f1_score, log_loss, roc_auc, AutoML, ML.EVALUATE | U1 L2 Done source blurbs | (pending; optional reading)
+- rare class | -> sort of explained in U1 L2 "The idea, said right" ("When the thing you look for is rare")
+- typical spread / scaled ("returns_scaled... typical spread 1") | U1 L3 Try it | partially: "shifted so the average reads 0"; spread never explained
+- ML.QUANTILE_BUCKETIZE, ML.STANDARD_SCALER, OVER () | U1 L3 Try it result SQL | (pending)
+- ARIMA (what the name means) | U1 L3 Incident | ARIMA_PLUS given same analogy as "forecast"; name itself never explained
+- API ("ordered with one API call", "Vision API") | U1 L4 | never defined; Jordan knows it loosely from marketing tools
+- Vertex AI / Agent Platform | -> explained U1 L4: "the workshop where Kepler builds and runs its models"; "Models trained, stored, put live and watched, in one place"
+- RAG, retrieval augmented generation | U1 L5 Try it picture card | defined in the same line ("Fetching pages first is RAG")
+- open / partner models ("A model to start from: Gemini, open or partner") | U1 L5 Model Garden card | (pending)
+- generative AI | U1 L5 link title | (pending)
+- k-means | U1 Launch 1 new-on-page | defined there ("sorting socks into a set number of look alike piles")
+- logistic regression | U1 Launch 1 (seen as logistic_reg in L1) | -> explained at Launch 1: "a scale that weighs each column and tips toward yes or no"
+- ML.ROC_CURVE | -> explained at Launch 1: "testing the alarm at every setting and writing down what each one catches". Good, but 4 screens after first use.
+- par | U1 Launch 1 | explained after first launch ("the best buy, bill plus the losses the brief prices")
+- RAG Engine, Function calling | U1 Section check Q1 | analogy given on the question itself; never taught in a level
+- object detection (vs classification, with boxes) | U1 Section check Q2 | only in the post-check review
+- ML.BUCKETIZE vs ML.QUANTILE_BUCKETIZE | U1 Section check Q4 (QUANTILE seen unexplained in L3 SQL) | only in the post-check review ("quantile buckets cut ages where the data falls")
+- ML.MIN_MAX_SCALER | U1 Section check Q4 | (pending)
+- ROC AUC | U1 Section check Q5 | analogy on the question; review says "the scores already rank patients well"
+- AUTO_CLASS_WEIGHTS | U1 Section check Q5 | analogy on the question
+- Cloud Storage | U1 Section check Q2 | analogy on the question ("a warehouse for files")
+- drift | -> analogy in U1 Section check Q4 ("a river slowly moving its banks")
+- notebook | -> explained U2 L1 intro ("a lab notebook that runs"), 1 unit after first use
+- Document AI / Form Parser | U2 L1 Incident (labelled as a review) | analogy on the same screen
+- data leakage | U2 L1 Try it replay | defined on the spot ("filled in after delivery, so the model never has them at 8 am")
+- token (second meaning: a stand-in code for a value, "swap a value for a token") | U2 L4 Try it | defined by the SDP analogy, but clashes with U1 L6 "token" (4 characters of text); never flagged
+- Policy tags, CMEK, Sensitive Data Protection, Flash Lite | U2 L4 | analogies given on the page
+- public IP | U2 L5 Try it tile ("Public IP: yes, a problem") | never explained
+- container image / runtime template | U2 L5 Try it slider table | never explained
+- service account | U2 L5 IAM analogy | glossary link only
+- Workbench, Colab Enterprise, IAM, idle shutdown | U2 L5 | analogies on the page
+- 'lineage' | U2 L6 intro | explained on the spot (chain from data+code to model)
+- 'Experiments on Agent Platform' | U2 L6 intro | explained on the spot (lab notebook analogy)
+- 'ML Metadata', 'Agent Platform Pipelines' | U2 L6 try it | explained on the spot (analogies)
+- 'depth' (run table column) | U2 L6 try it | NOT explained
+- 'Kubeflow Pipelines', 'TFX' | U2 L6 done, source blurb | NOT explained
+- 'F1' glossary card attached to a column NAME "f1" | U2 section check Q1 | glossary bug (metric defined where no metric exists)
+- 'Sensitive Data Protection discovery' | U2 section check Q1 | NOT taught before; explained only in answer review
+- 'Pub/Sub', 'Streaming', 'Autoscaling' | U2 section check Q4 | defined on the question page only (first sighting in a test)
+- 'fixed window' vs 'sliding window' | U2 section check Q4 | NOT taught; explained only in answer review
+- 'split by patient' (group leakage) | U2 section check Q5 | NOT taught; explained only in answer review
+- 'AUC PR', 'Loss', 'Slice' | U2 section check Q2 | defined on question page only
+- 'batch' ("256 rows at a time") | U3 L2 try it | NOT explained as a concept
+- 'Epoch', 'training/validation loss', 'Early stopping', 'More layers' | U3 L2 | explained on the spot
+- 'regularize' | U3 L2 exam check | NOT taught
+- 'Vizier', 'Bayesian optimization' | U3 L3 try it result | named with analogy only
+- 'learning rate', 'batch size' | U3 L3 try it | explained (batch size 1 level after it was first used)
+- 'JAX','PyTorch','scikit-learn','Compute Engine','custom container' | U3 L4 incident | defined in one 5-term glossary dump; PyTorch/scikit-learn unused
+- 'prefetch', 'TFRecord' | U3 L4 try it | explained in result (analogy)
+- 'out of memory', 'loss stops being a number' (NaN), 'checkpoints' | U3 L4 T/F | quizzed BEFORE taught; explained after
+- 'Cloud Storage FUSE', 'TPU' | U3 L4 sources | named in source blurb only
+- 'GKE' | U3 L5 try it | only expanded in a video link title
+- 'Dockerfile' | U3 L5 Picture it | NOT explained
+- 'Kubeflow' | first U2 L6 footnote | explained U3 L5 (owning the whole building)
+- 'matrix multiplication', '64 numbers per player' (embedding) | U3 L6 try it | NOT explained
+- 'TensorFlow' | U3 L6 try it | glossary link only
+- 'CPU', 'TPU', 'TPU slice' | U3 L6 | explained on the spot (chefs vs factory machines)
+- 'Dropout' | U3 L7 incident | explained on the spot (benched teammates), used only as a decoy
+- 'weights' | U3 L7 try it | explained inline (the numbers it learned)
+- 'cheap machines Google can take back' (Spot VMs) + 'saved progress' (checkpoints) | U3 L7 clue | hinted, NOT taught
+- 'parameter efficient tuning' | U3 L8 try it result | NOT explained
+- 'adapter' | U3 L8 done | NOT explained
+- 'log scale' (tuning search space) | U3 section check Q4 | NOT taught; explained in review
+- 'holiday region' | U3 section check Q1 | NOT taught
+- 'Random search', 'NaN', 'Gradient', 'Keras' | U3 section check | defined on question page only
+- 'gradient clipping' | U3 section check Q2 option A | NOT taught
+- 'p95 / tail latency' | U4 L1 try it | taught as 'slowest 1 in 20' without the exam term
+- 'ML.PREDICT' | U4 L1 try it | named, not explained
+- 'XGBoost' | U4 L2 try it | never linked to boosted trees
+- 'health check route', 'predict route' | U4 L2 try it | named, explained lightly
+- 'training serving skew' | U4 L5 try it | defined in one sentence in the brief, no example of it happening
+- 'Private Service Connect' | U4 L6 try it | one-line inline gloss, used as background
+- 'p50 / p95' | U4 L6 try it | p95 defined here (p50 only by chart legend)
+- 'RAG' (acronym) | U4 L6 incident | the idea was taught as grounding in U3 L8; acronym new
+- 'Recall' | U4 L7 try it | used; the idea was taught as 'caught of 100' in U1
+- 'Cloud Run' | U4 L7 incident | food-truck gloss on page
+- 'transformers' | U4 L7 exam check option | NOT taught
+- 'default alias' behaviour (no version = default) | U4 section check Q1 | NOT taught; default alias shown in U4 L3 table only
+- 'Memorystore for Redis' | U4 section check Q2 option | NOT taught
+- 'Edge' / export to device | U4 section check Q5 | defined on the question page only; never in a level
+- 'Docker', 'load balancer' | U4 section check | Docker glossed on page; load balancer not
+- 'ONNX' | U5 L1 incident option | NOT taught
+- 'DAG', 'Managed Service for Apache Airflow', 'Ray' | U5 L1 try it | analogies on page
+- 'TRANSFORM' (BQML clause) | U5 L1 lineage table | NOT explained
+- 'point in time lookup' | U5 L4 incident (a review slot) | defined on the page only; it was never in the level the incident claims to review
+- 'feature table' | U5 L4 | analogy on page
+- 'TRANSFORM' quizzed in U5 L4 T/F | never explained | guess right
+- 'CT continuous training', 'drift score' | U5 L5 | defined inline in the brief
+- 'CI/CD' | U5 L6 | defined in the feedback (after the pick)
+- 'Cloud Build', 'Artifact Registry' | U5 L6 | analogy; Artifact Registry named only
+- '429' error code | U5 L6 incident | shown raw, meaning given in the text
+- 'Pub/Sub' | Launch 5 | analogy on the launch page (post office)
+- 'Kubeflow Pipelines SDK' | Launch 5 option | named only
+- 'data contract' | U5 change order 2 | explained in the sentence itself
+- 'TFX', 'PR AUC', 'Model Monitoring', 'Cloud Scheduler', 'Docker' | U5 section check | page analogies only, not taught in levels
+- 'enable_caching=False' | U5 section check Q4 | raw code flag, meaning inferable
+- 'skew vs drift' | U6 L1 | taught well (heights analogy)
+- 'Label tracking' | U6 L1 | analogy
+- 'concept drift' vs 'data drift' | U6 L2 | taught well
+- 'continuous evaluation' | U6 L2 Done | named in BUILT line only
+- 'slice / sliced evaluation' | U6 L3 | taught well (school report by class)
+- 'ML.EXPLAIN_PREDICT / ML.GLOBAL_EXPLAIN / feature attribution' | U6 L4 | taught well (receipt vs yearly summary)
+- 'Template Gallery' | U6 L4 incident option | named only, never explained
+- 'boosted trees' | U6 L4 | named only
+- 'Model Armor', 'safety filters', 'system instruction', 'scoped tool', 'prompt injection/jailbreak' | U6 L5 | taught well
+- 'service account' | U6 L5 exam check distractor | never taught
+- 'grounding' | U6 L6 option | defined only after the pick
+- 'ROUGE', 'Gen AI evaluation service', 'LLM judge', 'rubric based metrics' | U6 L6 | analogies, taught
+- 'token' (price per token) | U6 L6 | never explained
+- 'Sensitive Data Protection basic vs advanced' | U6 section check Q1 | NEVER taught; missed
+- 'SHAP', 'integrated gradients', 'Vertex Explainable AI deprecation' | U6 section check Q4 | page analogy only
+- 'sampling rate' | U6 section check Q5 | page analogy

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { course } from '../content/course';
-import { glossary } from '../content/glossary';
+import { glossary, namedAt } from '../content/glossary';
+import { allStrings } from './gates';
 import type { Level, Unit } from './types';
 
 // The house style in docs/voice.md, for the rules a program can check.
@@ -110,8 +111,11 @@ describe('voice: house style', () => {
     .filter(w => !hyphenOk.has(w.toLowerCase()) && !source.includes(w));
   const incidents = () => course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents.map(v => [`${where(u, l)}/${v.id}`, v] as const)));
 
-  it('every level opens with a warm brief of 2 to 4 sentences', () => {
-    const bad = course.units.flatMap(u => u.levels.filter(l => { const n = sentences(l.brief ?? ''); return n < 2 || n > 4; }).map(l => `${where(u, l)}: ${sentences(l.brief ?? '')}`));
+  it('every level opens with a warm brief of 2 to 4 sentences and at most 100 words', () => {
+    // The recap sits on the Brief page, which has its own Start tap, so it is outside the Try it's 80 words before the first tap.
+    const n = (t: string) => t.split(/\s+/).filter(Boolean).length;
+    const bad = course.units.flatMap(u => u.levels.filter(l => { const k = sentences(l.brief ?? ''); return k < 2 || k > 4 || n(l.brief ?? '') > 100; })
+      .map(l => `${where(u, l)}: ${sentences(l.brief ?? '')} sentences, ${n(l.brief ?? '')} words`));
     expect(bad).toEqual([]);
   });
 
@@ -228,6 +232,33 @@ describe('voice: house style', () => {
       for (const p of c.phrases) if (old.has(p.text.toLowerCase())) bad.push(`${where(u, l)}/${p.id}: practice phrase repeats the clue`);
       for (const t of [c.scenario, c.verdict, ...c.phrases.flatMap(p => [p.text, p.why])]) for (const d of dashes(t)) bad.push(`${where(u, l)}: practice dash ${d}`);
       if (c.scenario.split(/\s+/).length > 70) bad.push(`${where(u, l)}: practice scenario over 70 words`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+// Plain words first, the exam term attached (voice.md, house style: exam words). A plain stand in is fine for a player
+// with no ML background, as long as the exam term sits in the same text ("false alarms (false positives)") or a level
+// the player has already finished taught it.
+describe('voice: plain stand ins carry their exam term', () => {
+  const STAND_INS: [RegExp, RegExp, string[]][] = [
+    [/\bfalse alarms?\b/i, /\bfalse positives?\b/i, ['false positive']],
+    [/\bcutoffs?\b/i, /\bthresholds?\b/i, ['threshold']],
+    [/\bheld back\b/i, /\b(holdout|test set|validation set)\b/i, ['holdout', 'test set', 'validation set']],
+  ];
+  const order = ['tour', ...course.units.flatMap(u => u.levels.map(l => l.id))];
+
+  it('every stand in has its exam term in the same text or taught on an earlier level', () => {
+    const bad: string[] = [];
+    for (const u of course.units) {
+      // A unit's launch and change orders play after its last level.
+      const blocks: [number, unknown][] = [...u.levels.map(l => [order.indexOf(l.id), l] as [number, unknown]),
+        [order.indexOf(u.levels[u.levels.length - 1].id) + 0.5, [u.launch, u.changes ?? [], u.event ?? []]]];
+      for (const [at, block] of blocks) for (const s of allStrings(block)) for (const [soft, exam, terms] of STAND_INS) {
+        if (!soft.test(s) || exam.test(s)) continue;
+        if (terms.some(t => namedAt[t] !== undefined && order.indexOf(namedAt[t]) < at)) continue;
+        bad.push(s);
+      }
     }
     expect(bad).toEqual([]);
   });

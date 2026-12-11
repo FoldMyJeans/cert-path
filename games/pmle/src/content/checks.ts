@@ -64,7 +64,7 @@ export const checks: Record<string, Check> = {
       ok('Write the grouping as one GROUP BY query, run in BigQuery'),
       { text: 'Use pandas in a notebook, the tool the team knows best', why: 'pandas loads everything into one machine\'s memory, and 6 TB does not fit.' },
       { text: 'Build a Dataflow pipeline that spreads the work over many machines', why: 'Dataflow would work, but grouping is plain SQL, and the data is already in BigQuery. A pipeline adds code to run for no gain.' },
-      { text: 'Run a Spark cluster on Dataproc that reads the log from BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
+      { text: 'Run a Spark cluster that reads the log out of BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
     ],
   },
   'data-5': {
@@ -114,7 +114,7 @@ export const checks: Record<string, Check> = {
     ],
   },
   'train-6': {
-    ask: 'A plain TensorFlow model does huge matrix math in big batches, with no custom operations. You need it to train fastest for the money. Which chip should you use?',
+    ask: 'A plain TensorFlow model does huge matrix math in big batches, with no custom operations. You need the model to train fastest for the money. Which chip should you use?',
     options: [
       ok('Train on TPU chips, rented by the hour for this job'),
       { text: 'Train on 4 GPUs, the usual pick for deep learning', why: 'GPUs would work, and they cope better with custom operations. With none here, a TPU does this faster and for less.' },
@@ -165,7 +165,7 @@ export const checks: Record<string, Check> = {
     ],
   },
   'serve-7': {
-    ask: 'A boosted tree model answers requests under steady load. You need it served as cheaply as possible. Which hardware should you use?',
+    ask: 'A boosted tree model answers requests under steady load. You need the model served as cheaply as possible. Which hardware should you use?',
     options: [
       ok('Pick CPU replicas, sized for peak'),
       { text: 'Move to GPU replicas, for faster scoring', why: 'Trees gain little from a GPU. GPUs pay off for big networks under heavy load.' },
@@ -237,7 +237,7 @@ export const checks: Record<string, Check> = {
     ],
   },
   'monitor-6': {
-    ask: 'Care wants to move its patient assistant to a cheaper model. Before it ships, you need to show it answers real patient questions as well as the old one, grounded and safe. How should you compare them?',
+    ask: 'Care wants to move its patient assistant to a cheaper model. You need proof that the cheaper model answers real patient questions as well as the old one, grounded and safe, before it ships. How should you compare them?',
     options: [
       ok('Run rubric tests with an LLM judge, on the same questions'),
       { text: 'Score ROUGE against 300 reference answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },

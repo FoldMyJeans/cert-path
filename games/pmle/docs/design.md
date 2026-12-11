@@ -80,9 +80,9 @@ Level 1 is Market, not parcels, so the first level never replays the tutorial. P
 Units are written from one brief (private notes, `pmle-unit-writer-brief.md`) and must pass `src/engine/gates.ts`: sourced facts, five or more incidents per idea with a near miss, answer slots spread, clues under 70 words, no dashes, current product names, and a launch where several designs pass, one is par, and no bot passes.
 
 ## Rules
-- Zero knowledge assumed. Plain words first ("caught", "false alarms", "held back rows"), the exam term attached after. A tested budget of new terms per level.
+- Zero knowledge assumed. Plain words first, with the exam term attached on first use ("false alarms (false positives)", "rows held back from training (the holdout)"); after that the exam term leads (`docs/voice.md`, exam words). A tested budget of at most 8 new terms per level (`teachorder.test.ts`).
 - 2026 names: Gemini Enterprise Agent Platform, short Agent Platform (formerly Vertex AI), on first use in each unit "Agent Platform (formerly Vertex AI)". Managed Service for Apache Spark (formerly Dataproc). Managed Service for Apache Airflow (formerly Cloud Composer).
-- No dashes in game copy. No exam style questions, no copied course, exam or practice text.
+- No dashes in game copy. Exam style cases are allowed, and required in the Done checks, the incidents and the practice check: a short scenario, one goal sentence, then a short ask, with three or four options (four for pick two), as the official exam and practice sites read (`src/engine/examstem.test.ts`, `src/engine/gates.ts`). Copying real exam, practice site or course text is banned: every case is written for Tycho.
 - Every fact cites a row in the facts table with a URL and a check date; a test fails on stale rows.
 - Every guide objective and bullet maps to a level or incident; a test fails on a gap.
 

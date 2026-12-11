@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FactRow, Unit } from './types';
-import { bots, guessRate, orderFor, score, seeded, space, total, withChange } from './launch';
+import { bots, guessRate, score, seeded, space, total, withChange } from './launch';
 
 // The content gates every unit must pass. Each unit test file calls these; the course test calls them for all units.
 
@@ -27,6 +27,14 @@ export function allArt(o: unknown, out: Record<string, unknown>[] = []): Record<
   return out;
 }
 
+/** Hyphenated words in prose. Product names keep their own spelling; everything else is written as separate words.
+ *  Resource names (tables, buckets, endpoints, packages) are names, not prose, and keep their hyphens. */
+const HYPHEN_OK = /^(scikit-learn|e-mail|X-rays?|Speech-to-Text|k-means|all-reduce|multi-region|de-identif\w*|cloudml-hypertune|jupyterlab-git|gemini-[\w-]+|care-[\w-]+|fraud-[\w-]+|returns-weekly|market-returns-photos|workbench-freight|loan-\w+|rec-b|play-cheat)$/i;
+export const hyphenated = (copy: string) => (copy.match(/\b[A-Za-z]+(?:-[A-Za-z]+)+\b/g) ?? []).filter(w => !HYPHEN_OK.test(w));
+
+/** A string with an en or em dash, or a retired product name outside a "was ..." note. */
+export const badCopy = (s: string) => /[–—]/.test(s) || (OLD_NAMES.test(s) && !/\b(was|used to be|formerly|old name)\b/i.test(s));
+
 export function contentGates(unit: Unit, facts: FactRow[]) {
   const factIds = new Set(facts.map(f => f.id));
   const ideas = unit.levels.map(l => l.idea);
@@ -44,7 +52,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
           expect(v.options.length, v.id).toBeGreaterThanOrEqual(3);
           // Exam items carry several facts, so a report may run longer, but it still reads in one breath.
           if (v.exam) {
-            // An exam length case reads like the exam: 60 to 120 words of case, three or four options (vision.md),
+            // An exam length case reads like the exam: 60 to 120 words of case, three or four options (games/pmle/docs/design.md, Rules),
             // and four for pick two.
             expect(words(v.report), v.id).toBeGreaterThanOrEqual(60);
             expect(words(v.report), v.id).toBeLessThanOrEqual(120);
@@ -63,35 +71,18 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
     });
 
     it('writes no hyphenated words in case copy', () => {
-      // Product names keep their own spelling; everything else is written as separate words.
-      // Resource names (tables, buckets, endpoints, packages) are names, not prose, and keep their hyphens.
-      const ok = /^(scikit-learn|e-mail|X-rays?|Speech-to-Text|k-means|all-reduce|multi-region|de-identif\w*|cloudml-hypertune|jupyterlab-git|gemini-[\w-]+|care-[\w-]+|fraud-[\w-]+|returns-weekly|market-returns-photos|workbench-freight|loan-\w+|rec-b|play-cheat)$/i;
-      const hy = /\b[A-Za-z]+(?:-[A-Za-z]+)+\b/g;
       for (const i of ideas) for (const v of [i.attempt, ...i.incidents]) {
         const copy = [('report' in v ? v.report : v.setup), v.ask, v.why, ...v.options.flatMap(o => [o.label, o.consequence])].join(' ');
-        const bad = (copy.match(hy) ?? []).filter(w => !ok.test(w));
-        expect(bad, 'id' in v ? v.id : i.id).toEqual([]);
+        expect(hyphenated(copy), 'id' in v ? v.id : i.id).toEqual([]);
       }
     });
 
-    it('exam cases mostly have 4 options, and the right one is not the longest more often than chance', () => {
+    it('exam cases mostly have 4 options', () => {
       const exams = ideas.flatMap(i => i.incidents).filter(v => v.exam);
       if (!exams.length) return;
       // The exam gives four options; three is allowed only where no fourth real approach exists.
+      // Option length and answer position are checked once, course wide, in tells.test.ts.
       expect(exams.filter(v => v.options.length === 4).length / exams.length).toBeGreaterThanOrEqual(0.75);
-      // A testwise player who picks the longest label should do no better than chance.
-      const longest = exams.filter(v => {
-        const right = v.options.find(o => o.id === v.correct)!.label.length;
-        return v.options.every(o => o.id === v.correct || o.id === v.also || o.label.length < right);
-      }).length;
-      expect(longest / exams.length).toBeLessThanOrEqual(0.34);
-    });
-
-    it('does not always put the answer in the same place', () => {
-      const qs = ideas.flatMap(i => [{ key: i.id, q: i.attempt }, ...i.incidents.map(v => ({ key: v.id, q: v }))]);
-      const spots = qs.map(({ key, q }) => orderFor(key, q.options).findIndex(o => o.id === q.correct));
-      const counts = [0, 1, 2, 3].map(k => spots.filter(s => s === k).length);
-      expect(Math.max(...counts) / spots.length).toBeLessThan(0.5);
     });
 
     it('the attempt names a runner up that is one of its options', () => {
@@ -123,10 +114,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
     });
 
     it('uses no en or em dashes and no retired product names except "was ..." notes', () => {
-      for (const s of [...allStrings(unit.levels), ...allStrings(unit.launch), ...allStrings(unit.changes ?? [])]) {
-        expect(s, s).not.toMatch(/[–—]/);
-        if (OLD_NAMES.test(s)) expect(s, s).toMatch(/\b(was|used to be|formerly|old name)\b/i);
-      }
+      expect([...allStrings(unit.levels), ...allStrings(unit.launch), ...allStrings(unit.changes ?? [])].filter(badCopy)).toEqual([]);
     });
 
     it('artefacts are whole: table rows fill every column, curves and histograms have a point per bin', () => {

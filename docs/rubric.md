@@ -33,4 +33,4 @@ Run as subagents, on Fable 5.2 and Opus 5.5, each given the rubric and the built
 
 ## Stopping rule
 
-Stop only when two full judging rounds in a row give every dimension 9 or higher from every judge, with no open critical finding, and docs/v2-design.md scorecard A passes. The last gate is still real players; say so in any pitch.
+AI judges and AI personas can score clarity, rule compliance and whether the ask is understood. They cannot measure difficulty, fun or retention: a language model playing a beginner still knows the cloud and the ML, so it always finds the answer (seen in PMLE round 3). Stop an AI judging round when two rounds in a row give every clarity and compliance dimension 9 or higher with no open critical finding, and docs/v2-design.md scorecard A passes. Difficulty, fun and day 30 return are decided only by real players from the target persona (at least 5), with logged first try rates and return visits. Until that data exists, say so in any pitch.
