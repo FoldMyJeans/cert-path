@@ -211,8 +211,12 @@ export function createCloudSave(opts: CloudSaveOptions): CloudSave {
         set('syncing');
         const m = await load();
         for (let attempt = 0; attempt < MERGE_TRIES; attempt++) {
-          const cloud = await m.readCopy(id, game);
+          const raw = await m.readCopy(id, game);
           if (uid !== id) return;
+          // Score the cloud save with the game's own score, not the stored field: a copy the game cannot
+          // read scores 0 and loses. overstated: the stored score is too high, so the upload must skip the guard.
+          const cloud = raw ? { ...raw, score: scoreOf(raw.save) } : null;
+          const overstated = !!raw && raw.score > (cloud?.score ?? 0);
           const owner = get(ownerKey);
           const foreign = owner !== null && owner !== id; // this browser's save is another account's
           const local = foreign ? null : readLocal();
@@ -233,7 +237,7 @@ export function createCloudSave(opts: CloudSaveOptions): CloudSave {
           if (winner === 'local' && local) {
             if (bytes(local.save) >= MAX_SAVE_BYTES) { set('error'); return; }
             const due = historyDue(false);
-            const result = await m.writeCopy(id, game, local.save, local.score, due ? historyOf(local.save) : null, force);
+            const result = await m.writeCopy(id, game, local.save, local.score, due ? historyOf(local.save) : null, force || overstated);
             if (result === 'behind') continue; // another device wrote a better copy just now: merge again
             pending = null; firstQueuedAt = 0;
             setForce(false);
@@ -346,8 +350,11 @@ export function createCloudSave(opts: CloudSaveOptions): CloudSave {
     if (uid) { if (ready) void flush(); else void sync(); } else boot();
   });
 
+  // The save as last queued (or as found at start), so re-queuing an unchanged save on page load
+  // does not move the tie break time.
+  let lastQueued = get(storageKey);
   const queue = (json: string, reset: boolean) => {
-    put(atKey, String(Date.now()));
+    if (json !== lastQueued || reset) { put(atKey, String(Date.now())); lastQueued = json; }
     if (reset) setForce(true);
     if (accountOnly) return;
     writeSummary(json);
