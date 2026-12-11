@@ -53,6 +53,8 @@ export interface Coach {
   check(a: { facts: string[]; task: string; answer: string; persona?: Persona }): Promise<CoachResult<Check>>;
   /** A free question, answered from the facts. */
   ask(a: { facts: string[]; question: string; persona?: Persona }): Promise<CoachResult<string>>;
+  /** An open question with the caller's own system instruction. Not cached; the caller keeps the facts and history in the prompt. */
+  chat(a: { system: string; prompt: string }): Promise<CoachResult<string>>;
   /** Whether the coach can be offered at all on this page. */
   readonly enabled: boolean;
   consented(): boolean;
@@ -155,6 +157,10 @@ export function createCoach(deps: CoachDeps = {}): Coach {
     },
     async ask(a) {
       const r = await call(systemPrompt(a.persona), askPrompt(a), false, true);
+      return r.ok ? { ...r, value: clean(r.value) } : r;
+    },
+    async chat(a) {
+      const r = await call(a.system, a.prompt, false, false);
       return r.ok ? { ...r, value: clean(r.value) } : r;
     },
     async check(a) {

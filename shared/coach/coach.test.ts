@@ -62,6 +62,23 @@ describe('coach gates', () => {
   });
 });
 
+describe('coach chat', () => {
+  it('sends the caller system text and prompt as they are, cleans the answer, and is not cached', async () => {
+    const { coach, generate } = setup({}, '**Yes** - it can.');
+    const a = await coach.chat({ system: 'SYS', prompt: 'PROMPT' });
+    await coach.chat({ system: 'SYS', prompt: 'PROMPT' });
+    expect(generate).toHaveBeenNthCalledWith(1, 'SYS', 'PROMPT', false);
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(a).toMatchObject({ ok: true, cached: false, value: 'Yes, it can.' });
+  });
+
+  it('follows the same gates as the other calls', async () => {
+    const { coach, generate } = setup({ signedIn: async () => false });
+    expect(await coach.chat({ system: 's', prompt: 'p' })).toMatchObject({ ok: false, reason: 'signed-out' });
+    expect(generate).not.toHaveBeenCalled();
+  });
+});
+
 describe('coach answers', () => {
   it('caches a repeat explanation and does not spend a call on it', async () => {
     const { coach, generate } = setup();
