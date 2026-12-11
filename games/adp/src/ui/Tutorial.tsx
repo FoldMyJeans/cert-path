@@ -209,7 +209,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               ) : (
                 <div className="tscroll">
                   <table className="ridegrid">
-                    <thead><tr><th scope="col">ride</th><th scope="col">from</th><th scope="col">to</th><th scope="col">start</th><th scope="col">minutes</th><th scope="col">email</th></tr></thead>
+                    <thead><tr><th scope="col" data-num>ride</th><th scope="col">from</th><th scope="col">to</th><th scope="col">start</th><th scope="col" data-num>minutes</th><th scope="col">email</th></tr></thead>
                     <tbody>
                       {rows.map((r, i) => {
                         const gone = removed && i === COPY;
@@ -265,7 +265,7 @@ export function Tutorial({ onDone }: { onDone: (r: { skipped: boolean; blankFirs
               {q && (
                 <>
                   <div className="qstats"><span className="qread" data-tone="good">Read 2 of 6 columns</span><span>0.4 s</span></div>
-                  <div className="tscroll"><table className="ridegrid"><thead><tr><th>{q.cols[0]}</th><th>{q.cols[1]}</th></tr></thead>
+                  <div className="tscroll"><table className="ridegrid"><thead><tr><th>{q.cols[0]}</th><th data-num>{q.cols[1]}</th></tr></thead>
                     <tbody>{q.result.map(([k, v]) => <tr key={k}><td>{k}</td><td data-num>{v.toLocaleString('en-US')}</td></tr>)}</tbody></table></div>
                 </>
               )}
