@@ -93,7 +93,7 @@ Notes:
 * Signing in or out applies to every game, because they share one site and one Firebase project.
 * No method ever throws. Failures show as `'offline'` or `'error'`, and local saves keep working.
 
-## Turning it on (Reza, once)
+## Turning it on (the owner, once)
 
 1. Create the Firebase project on the Spark plan. Add a web app and paste its config into `shared/cloud/config.ts`.
 2. Authentication: enable the Google provider. Under Settings, Authorized domains, add `foldmyjeans.github.io` (`localhost` is there by default).
