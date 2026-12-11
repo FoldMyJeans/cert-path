@@ -213,7 +213,7 @@ export const checks: Record<string, Check> = {
     ask: 'A new clinic rule makes the same messages urgent. Input monitors stay green, and urgent recall falls. You need recall back up under the new rule. What should you do?',
     options: [
       ok('Retrain on data labeled under the new rule'),
-      { text: 'Watch the inputs more closely for data drift', why: 'Data drift is a change in the inputs, and the inputs did not change. Their meaning did.' },
+      { text: 'Roll back to the model that served before the rule', why: 'That model learned the old rule too. The messages are the same, so recall stays down.' },
       { text: 'Tighten every drift alert from 0.3 down to 0.1', why: 'The messages did not change, so no input monitor moves at any threshold.' },
       { text: 'Retrain on all 12 months of messages, for more data', why: 'Old labels outvote the few weeks under the new rule. The model needs data labeled under that rule.' },
     ],
@@ -231,7 +231,7 @@ export const checks: Record<string, Check> = {
     ask: 'Attack messages trick a patient assistant into showing other patients\' refills. You need each patient to see only their own refills. What should you do?',
     options: [
       ok('Scope each tool to the signed in patient'),
-      { text: 'Keep the tools on their service account, and screen messages with Model Armor', why: 'A service account can see every patient. A trick that slips past the screen still reaches them all.' },
+      { text: 'Screen every message with Model Armor jailbreak detection', why: 'The tools still run as a service account that can see every patient. A trick that slips past the screen still reaches them all.' },
       { text: 'Set every Gemini safety filter to its strictest level', why: 'Safety filters catch hate, harassment and dangerous content. Another patient\'s refill is none of those.' },
       { text: 'Write a longer system instruction that forbids sharing data', why: 'A jailbreak is a message that talks the model out of its instructions.' },
     ],
@@ -241,7 +241,7 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Run rubric tests with an LLM judge, on the same questions'),
       { text: 'Score ROUGE against 300 reference answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },
-      { text: 'Compare reply length and prompt length in Model Monitoring', why: 'Length says nothing about whether an answer is grounded or safe.' },
+      { text: 'Compare patient thumbs up rates for the 2 models over a live week', why: 'That ships the new model to patients before it is shown to be grounded and safe, and a liked answer can still be wrong.' },
     ],
   },
 };
