@@ -23,11 +23,24 @@ const SEED = ['Private Service Connect', 'recall', 'precision', 'CI', 'CD', 'con
 
 /** At most this many terms first taught on one screen, a term and its plural counted once. The target is 2. */
 const NEW_TERMS_PER_SCREEN = 5;
-/** A Brief page names at most 2; a Try it at most this many (train-3 and train-5 are at 4, 8 more at 3: see the PR). */
+/** A Brief page names at most 2, and a Try it at most 2. */
 const NEW_TERMS_PER_BRIEF = 2;
 const NEW_TERMS_PER_TRY = 2;
 /** A review case can come back from any earlier level, so its box may hold one more. */
 const NEW_TERMS_PER_CASE = 6;
+/** At most this many terms first taught across one level's own screens (Brief, Try it, reveal, clue, Done). A level
+ *  takes 5 to 8 minutes, and a player with no ML background holds about 7 new ideas at once, give or take 2; 8 is the
+ *  top of that range. It counts what the level teaches, not what its incident variants teach in their own boxes: a
+ *  player meets only some variants, later, as review. */
+const NEW_TERMS_PER_LEVEL = 8;
+/** An incident shows its plain telling first in units 1 and 2 and its raw report first from unit 3 (ui/firstMeet.ts).
+ *  What leads, plus the ask, is read before the first tap and must fit the exam stem budget (examstem.test.ts). */
+const WORDS_BEFORE_INCIDENT_TAP = 110;
+/** The plain telling is a gloss, not a second report: at most 90 words, with a target of 60. */
+const PLAIN_MAX = 90;
+const PLAIN_TARGET = 60;
+/** Ratchet: plain tellings over the 60 word target. 172 of 378 when this was set; lower it as they are cut, never raise it. */
+const PLAIN_OVER_TARGET = 172;
 /** At most this many words before the first tap on a Try it: the box, the setup, the ask and a play's prompt. */
 const WORDS_BEFORE_TAP = 80;
 
@@ -51,6 +64,24 @@ describe('teach before ask', () => {
       : id.endsWith(' try it') ? NEW_TERMS_PER_TRY : NEW_TERMS_PER_SCREEN);
     const over = [...firstTaught(course)].map(([id, t]) => [id, t] as const).filter(([id, t]) => t.length > cap(id));
     expect(over.map(([id, t]) => `${id}: ${t.join(', ')}`)).toEqual([]);
+  });
+
+  it(`no level teaches more than ${NEW_TERMS_PER_LEVEL} new terms across its own screens`, () => {
+    const per = new Map<string, string[]>();
+    for (const [id, t] of firstTaught(course)) {
+      if (id.startsWith('incident ') || id.startsWith('launch ')) continue;
+      const level = id.split(' ')[0];
+      per.set(level, [...(per.get(level) ?? []), ...t]);
+    }
+    expect([...per].filter(([, t]) => t.length > NEW_TERMS_PER_LEVEL).map(([id, t]) => `${id} ${t.length}: ${t.join(', ')}`)).toEqual([]);
+  });
+
+  it(`no incident shows more than ${WORDS_BEFORE_INCIDENT_TAP} words before the first tap, and its plain telling stays short`, () => {
+    const all = course.units.flatMap((u, i) => u.levels.flatMap(l => l.idea.incidents.map(v => ({ v, plainFirst: i < 2 && !!v.plain }))));
+    const lead = ({ v, plainFirst }: (typeof all)[number]) => words(`${plainFirst ? v.plain : v.report} ${v.ask}`);
+    expect(all.filter(x => lead(x) > WORDS_BEFORE_INCIDENT_TAP).map(x => `${x.v.id}: ${lead(x)}`)).toEqual([]);
+    expect(all.filter(({ v }) => words(v.plain ?? '') > PLAIN_MAX).map(({ v }) => `${v.id}: ${words(v.plain!)}`)).toEqual([]);
+    expect(all.filter(({ v }) => words(v.plain ?? '') > PLAIN_TARGET).length).toBeLessThanOrEqual(PLAIN_OVER_TARGET);
   });
 
   it(`no Try it has more than ${WORDS_BEFORE_TAP} words before the first tap`, () => {
