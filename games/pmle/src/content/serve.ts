@@ -1238,6 +1238,8 @@ const launch: LaunchSpec = {
     return { bill, marks: { job, quality, speed, risk }, lane, loss: fraudLoss(caught) };
   },
   lossWhat: 'missed frauds, at $400 each',
+  // With no model every fraud goes through.
+  baseline: { label: 'with no model', loss: fraudLoss(0) },
   kicker: 'Model 4 of 6 · Tycho Bank',
   twist: 'payday noon is 22 times the night',
   diagramLabel: "Tycho Bank's fraud check at checkout. Dashed parts are not built yet.",

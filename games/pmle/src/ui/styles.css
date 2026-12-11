@@ -337,7 +337,7 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .art table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 .art-table th, .art-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .art-table th { font-size: 13px; color: var(--muted); font-weight: 800; }
-.art-table td.num { text-align: right; }
+.art-table td.num, .art-table th.num { text-align: right; }
 .art-table [data-label] { background: #F1EEFB; }
 .art-table th .lbl { margin-left: 2px; font-size: 11px; font-weight: 800; color: #5B21B6; text-transform: uppercase; }
 .art-table [data-pred] { background: #E6F4F1; }
@@ -611,3 +611,9 @@ button.term[data-repeat] { all: unset; display: inline; color: inherit; font: in
   font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(22, 24, 29, 0.25); animation: fade var(--t-quick) var(--ease-out) both; white-space: nowrap; }
 .coach-chip:hover { background: var(--blue-deep); }
 .coach-chip:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* Business impact on a launch result: names on the left, dollars right aligned under their own column. */
+.impact { background: var(--page); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.impact table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.impact th { text-align: left; font-weight: 600; padding: 4px 12px 4px 0; }
+.impact td.num { text-align: right; white-space: nowrap; padding: 4px 0; }
+.impact tr:last-child th, .impact tr:last-child td { border-top: 1px solid var(--line); padding-top: 6px; }
