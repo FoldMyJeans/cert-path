@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeOrder, LaunchSpec, Picks, Sim, Unit } from '../engine/types';
-import { complete, missedIdeas, needed, normalise, per, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import { complete, missedIdeas, needed, normalise, per, place, sameDesign, score, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
 import { Avatar, cast, Check } from './Cast';
@@ -150,7 +150,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   const pick = (id: string) => {
     if (result) setResult(null);
     setCard(null);
-    const next = { ...picks, [active]: id };
+    const next = place(picks, active, id);
     setPicks(next);
     const gap = needed(spec, next).find(k => !next[k]);
     const chosen = col.options.find(o => o.id === id)!;
