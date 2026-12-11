@@ -854,7 +854,7 @@ const endpointScale: Idea = {
       nudge: 'Look at where the card systems sit and what route their calls take today.',
       before: sim([n('pos', 'Card systems', 'Tycho network'), n('net', 'Public internet', 'card numbers'), n('ep', 'Fraud endpoint', 'public')], [e('pos', 'net', 2), e('net', 'ep', 2)]),
       options: [
-        { id: 'public', label: 'Keep the dedicated public endpoint, with a key on every call', consequence: 'Encrypted and checked, and still across the internet.', sim: only([bill('Card numbers on the internet', 'yes', 'bad', 'never')]) },
+        { id: 'public', label: 'Keep the dedicated public endpoint, with IAM sign in on every call', consequence: 'Encrypted and checked, and still across the internet.', sim: only([bill('Card numbers on the internet', 'yes', 'bad', 'never')]) },
         { id: 'psc', label: 'Use a Private Service Connect endpoint on an internal IP address', consequence: 'Card systems reach the endpoint on an internal IP over Tycho\'s link to Google. Nothing crosses the internet.', sim: sim([n('pos', 'Card systems', 'Tycho network'), n('link', 'Private link', 'Interconnect', 'good'), n('ep', 'Fraud endpoint', 'internal IP', 'good')], [e('pos', 'link', 2, 'good'), e('link', 'ep', 2, 'good')]) },
         { id: 'shared', label: 'Use a shared public endpoint over HTTPS', consequence: 'Encrypted, and all of payday noon\'s 900 swipes a second still cross the internet.', sim: only([bill('Card numbers on the internet', 'yes', 'bad', 'never')]) },
       ],
@@ -895,7 +895,7 @@ const endpointScale: Idea = {
       before: only([tiles(tile('Rule 1', 'off the internet', 'warn'), tile('Rule 2', 'nothing leaves', 'warn'), tile('Rules met today', '0 of 2', 'bad'))]),
       options: [
         { id: 'psc', label: 'Create a Private Service Connect endpoint for the loan model', consequence: 'Branch systems reach it on an internal IP over the bank\'s own link. Rule 1 is met. It does nothing about a valid key used from outside.', sim: only([bill('Rules met', '1 of 2', 'warn')]) },
-        { id: 'public', label: 'Create a dedicated public endpoint with a key on every call', consequence: 'Fast and isolated, and on the internet. It cannot sit inside a VPC Service Controls perimeter either.', sim: only([bill('Rules met', '0 of 2', 'bad')]) },
+        { id: 'public', label: 'Create a dedicated public endpoint with IAM sign in on every call', consequence: 'Fast and isolated, and on the internet. It cannot sit inside a VPC Service Controls perimeter either.', sim: only([bill('Rules met', '0 of 2', 'bad')]) },
         { id: 'vpcsc', label: 'Add a VPC Service Controls perimeter around the project', consequence: 'Calls and copies from outside the perimeter are refused. Rule 2 is met. It does not choose the path the applications take.', sim: only([bill('Rules met', '1 of 2', 'warn')]) },
         { id: 'shared', label: 'Create a shared public endpoint, which works inside a perimeter', consequence: 'It can sit inside the perimeter, and every application still crosses the internet to reach it.', sim: only([bill('Rules met', '1 of 2 at most', 'warn')]) },
       ],
