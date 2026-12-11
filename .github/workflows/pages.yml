@@ -5,12 +5,12 @@
 #   /tycho/adp/   Associate Data Practitioner game (games/adp), deployed from build/adp
 #   /tycho/pmle/  Professional Machine Learning Engineer game (games/pmle), deployed from build/pmle
 # Each branch replaces only its own folder, so the two games never overwrite each other.
-# main replaces everything.
+# main is the source of truth for shared files and rules (see docs/process.md). It never deploys.
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, build/playable-unit, build/adp, build/pmle]
+    branches: [build/playable-unit, build/adp, build/pmle]
   workflow_dispatch:
 
 permissions:
@@ -25,11 +25,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/check-sync.mjs
       - run: npm test
       - run: npm run build
       - name: Pick the folders this branch owns
@@ -39,7 +42,7 @@ jobs:
             build/playable-unit) echo "folders=pde site" >> "$GITHUB_OUTPUT" ;;
             build/adp)           echo "folders=adp" >> "$GITHUB_OUTPUT" ;;
             build/pmle)          echo "folders=pmle" >> "$GITHUB_OUTPUT" ;;
-            *)                   echo "folders=pde adp pmle site" >> "$GITHUB_OUTPUT" ;;
+            *)                   echo "Only build branches deploy." && exit 1 ;;
           esac
       - name: Update gh-pages
         run: |
