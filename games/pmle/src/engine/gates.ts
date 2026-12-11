@@ -27,6 +27,14 @@ export function allArt(o: unknown, out: Record<string, unknown>[] = []): Record<
   return out;
 }
 
+/** Hyphenated words in prose. Product names keep their own spelling; everything else is written as separate words.
+ *  Resource names (tables, buckets, endpoints, packages) are names, not prose, and keep their hyphens. */
+const HYPHEN_OK = /^(scikit-learn|e-mail|X-rays?|Speech-to-Text|k-means|all-reduce|multi-region|de-identif\w*|cloudml-hypertune|jupyterlab-git|gemini-[\w-]+|care-[\w-]+|fraud-[\w-]+|returns-weekly|market-returns-photos|workbench-freight|loan-\w+|rec-b|play-cheat)$/i;
+export const hyphenated = (copy: string) => (copy.match(/\b[A-Za-z]+(?:-[A-Za-z]+)+\b/g) ?? []).filter(w => !HYPHEN_OK.test(w));
+
+/** A string with an en or em dash, or a retired product name outside a "was ..." note. */
+export const badCopy = (s: string) => /[–—]/.test(s) || (OLD_NAMES.test(s) && !/\b(was|used to be|formerly|old name)\b/i.test(s));
+
 export function contentGates(unit: Unit, facts: FactRow[]) {
   const factIds = new Set(facts.map(f => f.id));
   const ideas = unit.levels.map(l => l.idea);
@@ -63,14 +71,9 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
     });
 
     it('writes no hyphenated words in case copy', () => {
-      // Product names keep their own spelling; everything else is written as separate words.
-      // Resource names (tables, buckets, endpoints, packages) are names, not prose, and keep their hyphens.
-      const ok = /^(scikit-learn|e-mail|X-rays?|Speech-to-Text|k-means|all-reduce|multi-region|de-identif\w*|cloudml-hypertune|jupyterlab-git|gemini-[\w-]+|care-[\w-]+|fraud-[\w-]+|returns-weekly|market-returns-photos|workbench-freight|loan-\w+|rec-b|play-cheat)$/i;
-      const hy = /\b[A-Za-z]+(?:-[A-Za-z]+)+\b/g;
       for (const i of ideas) for (const v of [i.attempt, ...i.incidents]) {
         const copy = [('report' in v ? v.report : v.setup), v.ask, v.why, ...v.options.flatMap(o => [o.label, o.consequence])].join(' ');
-        const bad = (copy.match(hy) ?? []).filter(w => !ok.test(w));
-        expect(bad, 'id' in v ? v.id : i.id).toEqual([]);
+        expect(hyphenated(copy), 'id' in v ? v.id : i.id).toEqual([]);
       }
     });
 
@@ -123,10 +126,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
     });
 
     it('uses no en or em dashes and no retired product names except "was ..." notes', () => {
-      for (const s of [...allStrings(unit.levels), ...allStrings(unit.launch), ...allStrings(unit.changes ?? [])]) {
-        expect(s, s).not.toMatch(/[–—]/);
-        if (OLD_NAMES.test(s)) expect(s, s).toMatch(/\b(was|used to be|formerly|old name)\b/i);
-      }
+      expect([...allStrings(unit.levels), ...allStrings(unit.launch), ...allStrings(unit.changes ?? [])].filter(badCopy)).toEqual([]);
     });
 
     it('artefacts are whole: table rows fill every column, curves and histograms have a point per bin', () => {

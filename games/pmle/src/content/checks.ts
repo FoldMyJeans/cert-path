@@ -64,7 +64,7 @@ export const checks: Record<string, Check> = {
       ok('Write the grouping as one GROUP BY query, run in BigQuery'),
       { text: 'Use pandas in a notebook, the tool the team knows best', why: 'pandas loads everything into one machine\'s memory, and 6 TB does not fit.' },
       { text: 'Build a Dataflow pipeline that spreads the work over many machines', why: 'Dataflow would work, but grouping is plain SQL, and the data is already in BigQuery. A pipeline adds code to run for no gain.' },
-      { text: 'Run a Spark cluster on Dataproc that reads the log from BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
+      { text: 'Run a Spark cluster that reads the log out of BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
     ],
   },
   'data-5': {
