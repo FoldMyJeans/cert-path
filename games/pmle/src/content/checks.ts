@@ -50,11 +50,11 @@ export const checks: Record<string, Check> = {
   },
   // ---------- Unit 2 ----------
   'data-2': {
-    ask: 'A late parcel model scored 84 on a random test split, then 71 on the month after launch. You need a test score that predicts how the model does on future months. What should you change first?',
+    ask: 'A late parcel model caught 84 in 100 late parcels on a random test split, then 71 in 100 the month after launch. You need test set recall that predicts how the model does on future months. What should you change first?',
     options: [
       ok('Split by date, and test on the newest month'),
-      { text: 'Keep the split, and upsample late parcels in all 3 sets', why: 'Extra copies belong in the training rows only. In the test they make the score look better than real life.' },
-      { text: 'Add class weights so the model learns rare late parcels', why: 'Rare outcomes are not why the score fell. A random test held days from every month, so it was easier than the future.' },
+      { text: 'Keep the split, and upsample late parcels in all 3 sets', why: 'Extra copies belong in the training rows only. In the test they make recall look better than real life.' },
+      { text: 'Add class weights so the model learns rare late parcels', why: 'Rare outcomes are not why recall fell. A random test held days from every month, so it was easier than the future.' },
       { text: 'Test on 3 times as many parcels, picked at random', why: 'More random rows still hold days from every month the model trained on. A date split tests on a month it has not seen, as live use does.' },
     ],
   },
@@ -77,12 +77,12 @@ export const checks: Record<string, Check> = {
     ],
   },
   'data-6': {
-    ask: 'An analyst tries 6 settings a day in a notebook. She needs to find which run scored best, and with which settings, without keeping notes by hand. What should she set up?',
+    ask: 'An analyst tries 6 settings a day in a notebook. You need her to see which run was right on the most held back rows, and with which settings, without notes kept by hand. What should she set up?',
     options: [
-      ok('Log each run\'s settings and score in Experiments'),
+      ok('Log each run\'s settings and metrics in Experiments'),
       { text: 'Read the best model\'s lineage in ML Metadata', why: 'ML Metadata records where a model came from. Comparing runs side by side is what Experiments does.' },
       { text: 'Turn the notebook into a pipeline', why: 'A pipeline repeats a recipe you have settled on. She is still trying settings, so she needs to log and compare them first.' },
-      { text: 'Save the notebook\'s code each night', why: 'Saved code keeps the code, not each run\'s settings and score.' },
+      { text: 'Save the notebook\'s code each night', why: 'Saved code keeps the code, not each run\'s settings and metrics.' },
     ],
   },
   // ---------- Unit 3 ----------
@@ -219,10 +219,10 @@ export const checks: Record<string, Check> = {
     ],
   },
   'monitor-3': {
-    ask: 'A triage model scores well overall, but you suspect voicemail patients get worse answers. You need to find and limit any gap before launch. What should you do?',
+    ask: 'A triage model has high recall overall, but you suspect voicemail patients get worse answers. You need to find and limit any gap before launch. What should you do?',
     options: [
       ok('Slice recall by channel and set a floor'),
-      { text: 'Drop the channel column from the features and retrain', why: 'That hides the groups from you, not from the model. Voicemail text still differs, and the overall score still hides the gap.' },
+      { text: 'Drop the channel column from the features and retrain', why: 'That hides the groups from you, not from the model. Voicemail text still differs, and overall recall still hides the gap.' },
       { text: 'Add channel to Model Monitoring\'s drift watch, with an alert', why: 'A drift watch counts how many voicemails arrive, not how well they are answered.' },
       { text: 'Raise the overall recall bar from 0.85 to 0.90', why: 'A higher overall bar is still an average. A small group can sit far below it while the average passes.' },
     ],
@@ -259,8 +259,8 @@ export const tfs: Record<string, Tf> = {
   ],
   'data-1': [
     T('A model should train only on what is known at the moment of prediction.'),
-    F('A column filled in after the prediction, like delivery time, is safe to train on.', 'It hands the model the answer. The live model never gets that column, so the live score falls.'),
-    F('A very high test score means the live score will be high too.', 'A leaked column makes the test score soar while the live score does not follow.'),
+    F('A column filled in after the prediction, like delivery time, is safe to train on.', 'It hands the model the answer. The live model never gets that column, so live recall falls.'),
+    F('Very high test set recall means live recall will be high too.', 'A leaked column makes test set recall soar while live recall does not follow.'),
   ],
   'data-4': [
     T('An access rule leaves every name in the table.', 'It only controls who opens the table. Anyone let in still sees the names.'),
