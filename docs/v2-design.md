@@ -4,7 +4,7 @@ Sources: ten research passes. Notes stay in the session scratchpad; each claim b
 - Three game design skill repos: gamestack (MIT), Claude-Code-Game-Studios (MIT) and claude-game-design-suite (no licence, ideas only).
 - The canon: Schell, Koster, Hodent, Make It Stick, Sweller, Kapur, Matuschak, self-determination theory and Duolingo research.
 - Teardowns: Zachtronics, Human Resource Machine, Mini Metro, Factorio, shapez, Brilliant, Duolingo, Obra Dinn and Papers, Please.
-- 18 to 30 learner data.
+- Learner data for young adult learners.
 - Edtech buyers.
 - Prior art: vendor games, indie games and adjacent wins such as TryHackMe and Boot.dev.
 
@@ -42,7 +42,7 @@ The real job of a data engineer, at game scale: read what the business needs, bu
 - "Why this is back" in one line on every incident. Plus "practise a topic" for autonomy.
 
 ## Audience and devices
-- 18 to 30, career-driven, laptop for serious study, phone for short sessions, evenings.
+- The player: a millennial (about 25 to 40) with no ML background, studying for the exam. Career-driven, laptop for serious study, phone for short sessions, evenings.
 - Desktop first for building. The phone is a full companion: incidents, find the clue, streak and progress, plus a hand-off to the laptop for Launch. The first visit works on a phone, because links come from LinkedIn and TikTok.
 - Tone: adult and premium. Real-looking artefacts (logs, bills, schemas), restrained type, dry humour from the cast about work, never about the learner. Nothing that reads AI-generated.
 - Seats (engineer, analyst or PM, manager): chosen at onboarding as a career goal. v1 uses the seat for framing and the share card; seat-specific levels come later. The engineer seat is the depth.
@@ -56,7 +56,7 @@ The real job of a data engineer, at game scale: read what the business needs, bu
 ## Scorecard (the stopping rule)
 Two bars. I can verify the first one. The second needs real players and is the honest final gate.
 
-**A. Design and build bar (checked by councils and tests before Reza plays):**
+**A. Design and build bar (checked by councils and tests before the owner plays):**
 1. A first-time player understands the goal of every screen within 5 seconds (persona council, silent read).
 2. Every graded moment passes the "keyword match" test (pillar 1), and the solver and bot tests pass.
 3. Every fact traces to a source. An accuracy council finds zero wrong facts.
@@ -74,7 +74,7 @@ Two bars. I can verify the first one. The second needs real players and is the h
 | Partner course (through Google, the way DeepLearning.AI partners) | 10,000 MAU, D30 10%, 200+ reported exam results, pre and post gain on one unit |
 | Licence to a platform | 50,000 MAU, D30 12%, controlled study effect size 0.3+, embeddable engine |
 
-## Open decisions for Reza
-- **Narrow first or wide?** Adjacent winners started narrow (TryHackMe: security, Boot.dev: backend). "Everyone 18 to 30 including non-technical" matches none of them. Suggestion: launch as "the data engineer path", with the non-technical entry as its first unit, and add seats after the numbers.
+## Open decisions for the owner
+- **Narrow first or wide?** Adjacent winners started narrow (TryHackMe: security, Boot.dev: backend). "Everyone, including non-technical" matches none of them. Suggestion: launch as "the data engineer path", with the non-technical entry as its first unit, and add seats after the numbers.
 - **Who pays, and when?** Free-with-a-sponsor projects died (Grasshopper, CyberStart, Exercism). The survivors charge for interactivity (Boot.dev about 3% paying). Free and open is still possible, but the money model needs a decision before launch.
 - **Licence:** a commercial deal later needs a contributor agreement from the first outside contribution. Ask a lawyer.

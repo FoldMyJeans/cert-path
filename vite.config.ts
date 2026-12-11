@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
+import { ownGames } from './scripts/own-game.mjs';
 
 // Separate games live in games/<id>. The Vite mode picks which one to serve or build:
 //   npm run dev:pde  / build:pde   ->  games/pde,  built to dist/pde
@@ -31,6 +32,7 @@ return {
       ? { entryFileNames: hub ? 'assets/hub.js' : 'assets/game.js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' }
       : { entryFileNames: hub ? 'assets/hub-[hash].js' : 'assets/game-[hash].js', chunkFileNames: 'assets/[name]-[hash].js', assetFileNames: 'assets/[name]-[hash][extname]' } }
   },
-  test: { root: __dirname, environment: 'node', include: ['games/*/src/**/*.test.ts', 'shared/**/*.test.{ts,tsx}', 'hub/src/**/*.test.ts'] }
+  // Tests cover shared code, the hub and only the game(s) this branch owns (scripts/own-game.mjs, TYCHO_GAME to override).
+  test: { root: __dirname, environment: 'node', include: [...ownGames().map((g) => `games/${g}/src/**/*.test.ts`), 'shared/**/*.test.{ts,tsx}', 'hub/src/**/*.test.ts'] }
 };
 });
