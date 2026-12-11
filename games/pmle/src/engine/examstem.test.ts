@@ -12,6 +12,9 @@ import { course } from '../content/course';
 const GOAL = /\byou (need|want)\b/i;
 /** "You need nothing to ...", "You want no ...": a constraint dressed as a goal. */
 const CONSTRAINT_ONLY = /\byou (need|want) (not|no|nothing|never)\b/i;
+/** An evaluation number is named by its metric (AUC, recall), never as a bare "score" (playtest round 3, note 11:
+ *  "what does 1 score mean?"). A model's own output per row may still be called a score. */
+const BARE_SCORE = /\b(one|test|test set|live|overall|training|evaluation|honest|release|best|fold) scores?\b|\bscored? (best|well|higher|lower|\d)/i;
 /** About the length of a real exam stem. */
 const MAX_WORDS = 110;
 /** The ask is one short line: "What should you do?", "Which model should you use?". */
@@ -48,6 +51,8 @@ function problems(s: Stem): string[] {
   const goal = parts[parts.length - 2] ?? '';
   if (!GOAL.test(goal)) bad.push(`no "You need / You want" goal sentence before the ask: "${goal}"`);
   else if (CONSTRAINT_ONLY.test(goal)) bad.push(`goal sentence states only a constraint: "${goal}"`);
+  const bare = s.text.match(BARE_SCORE);
+  if (bare) bad.push(`names a score without its metric: "${bare[0]}"`);
   if (words(s.text) > MAX_WORDS) bad.push(`stem is ${words(s.text)} words`);
   return bad;
 }

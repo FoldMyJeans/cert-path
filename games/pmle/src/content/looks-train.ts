@@ -25,9 +25,9 @@ export const looksTrain: Record<string, Look[]> = {
       like: 'the oven heat and baking time, picked before the cake goes in.' },
     { name: 'Grid search', icon: 'table', gives: { icon: 'list', text: 'A fixed list of values for each setting' }, gets: { icon: 'table', text: 'Every combination tried once' },
       like: 'baking one of every cake on the menu.' },
-    { name: 'Tuning job', icon: 'search', gives: { icon: 'dial', text: 'Ranges for each setting, a score to beat, a number of trials' }, gets: { icon: 'check', text: 'The best settings it found, each new trial picked from earlier scores by Vizier, Agent Platform\'s optimizer (Bayesian optimization)' },
+    { name: 'Tuning job', icon: 'search', gives: { icon: 'dial', text: 'Ranges for each setting, a metric to beat, a number of trials' }, gets: { icon: 'check', text: 'The best settings it found, each new trial picked from earlier results by Vizier, Agent Platform\'s optimizer (Bayesian optimization)' },
       like: 'a baker who picks the next recipe from how the earlier cakes tasted.' },
-    { name: 'Trials at once', icon: 'copies', gives: { icon: 'copies', text: 'Several trials started together' }, gets: { icon: 'clock', text: 'Done sooner, each blind to the others\' scores' },
+    { name: 'Trials at once', icon: 'copies', gives: { icon: 'copies', text: 'Several trials started together' }, gets: { icon: 'clock', text: 'Done sooner, each blind to the others\' results' },
       like: 'baking 4 cakes at the same time.' },
   ],
   'train-4': [
