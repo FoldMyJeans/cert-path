@@ -15,7 +15,7 @@ export const checks: Record<string, Check> = {
   'lowcode-2': {
     ask: 'Tycho Market flags orders likely to come back, and staff message each flagged shopper. A missed return costs $11, and a message costs $1. You need the threshold where mistakes cost the least in total. What should you do?',
     options: [
-      ok('Lower the threshold, since an $11 miss outweighs a $1 message'),
+      ok('Lower the threshold below 50%, reading costs off the test set'),
       { text: 'Leave the threshold at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
       { text: 'Raise the threshold until nearly every message reaches a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
       { text: 'Keep 50% and retrain the model with class weights', why: 'Class weights change training, but nobody weighed the $11 miss against the $1 message. The threshold is where that trade is made.' },
@@ -24,17 +24,17 @@ export const checks: Record<string, Check> = {
   'lowcode-3': {
     ask: 'Your returns model bands order prices into ranges at training. At the 6 am scoring, the same $34 order lands in a different band. You need scoring to use the exact band edges that training used. What should you do?',
     options: [
-      ok('Put the banding in TRANSFORM, which saves training\'s edges'),
+      ok('Put the banding in a TRANSFORM clause inside the CREATE MODEL statement'),
       { text: 'Work the edges out from each new day of orders, so they stay current', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
       { text: 'Move the banding into a view that both steps read', why: 'A view works the edges out again from the rows it reads, so the edges still move. TRANSFORM keeps training\'s exact numbers.' },
-      { text: 'Drop the bands and train on raw prices only', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
+      { text: 'Train on raw prices, so there are no band edges to match', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
     ],
   },
   'lowcode-5': {
     ask: 'A help assistant answers shoppers from 40 help pages that change every month, and it makes up rules. You need every answer to follow the current version of the pages. What should you do?',
     options: [
-      ok('Ground it on the help pages, looked up at each answer'),
-      { text: 'Tune it on past chats, so the rules live inside the model', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
+      ok('Ground each answer on the 40 help pages in a search index'),
+      { text: 'Tune it on past chats that quote the rules', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
       { text: 'Move up to a larger model', why: 'A larger model still guesses at rules it was never shown. Grounding hands it the pages.' },
       { text: 'Paste the 10 most asked rules into the prompt', why: 'The other 30 pages are still missing, and the pasted copy goes stale next month. Grounding reads all of the current pages.' },
     ],
@@ -42,8 +42,8 @@ export const checks: Record<string, Check> = {
   'lowcode-6': {
     ask: 'Every call to a shop\'s chat assistant repeats the same 30,000 token opening. Shoppers wait in the chat for each answer. You need to cut the bill the most without slower or worse answers. What should you do?',
     options: [
-      ok('Cache the opening, so repeat calls pay less for it'),
-      { text: 'Send the questions as a batch job at half the price', why: 'A batch answers within hours. Shoppers wait in the chat for seconds.' },
+      ok('Turn on context caching for the 30,000 token opening'),
+      { text: 'Send the questions through batch inference', why: 'A batch answers within hours. Shoppers wait in the chat for seconds.' },
       { text: 'Buy Provisioned Throughput for a steady rate', why: 'It reserves capacity for a rate you must promise. It does not make the repeated tokens cheaper.' },
       { text: 'Move to a smaller model that bills less per token', why: 'It lowers the price of every token, and the answers can get worse. Caching cuts the repeated opening and keeps the answers.' },
     ],
