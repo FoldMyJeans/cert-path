@@ -30,7 +30,7 @@ const modelFamily: Idea = {
       tiles(tile('Rows', '2.0 M'), tile('Columns', '40'), tile('Where', 'BigQuery')),
     ]),
     options: [
-      { id: 'dnn', label: 'A deep network in Python, as a training job on Agent Platform',
+      { id: 'dnn', label: 'A deep network in Python, as a training job on Agent Platform (formerly Vertex AI)',
         consequence: '2 weeks of code later it scores AUC 0.85 on the test set, a little below the trees. The analysts cannot read or change it.',
         sim: sim([n('bq', 'BigQuery', '2 M rows'), n('export', 'Export to files', 'every week'), n('net', 'Deep network', '2 weeks of code', 'warn')],
           [e('bq', 'export', 2), e('export', 'net', 2, 'warn')], 'More parts, no better answer.',
