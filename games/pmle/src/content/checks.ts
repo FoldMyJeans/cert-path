@@ -159,9 +159,9 @@ export const checks: Record<string, Check> = {
     ask: 'At the payday peak an endpoint gets 900 requests a second. The typical answer stays quick, but the slowest ones take over 800 ms. You need the slowest answers back under 800 ms at peak. What should you change?',
     options: [
       ok('Autoscale between 3 and 20 replicas on CPU load'),
-      { text: 'Switch to one much larger machine type, kept as a single replica', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
+      { text: 'Switch to a much larger machine type', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
       { text: 'Add a GPU to each replica to speed up every answer', why: 'A tree model barely speeds up on a GPU, and each request is already fast. The queue is the problem.' },
-      { text: 'Move the endpoint behind Private Service Connect', why: 'That keeps traffic off the internet. It adds no throughput.' },
+      { text: 'Move the endpoint to Private Service Connect for a shorter network path', why: 'That keeps traffic off the internet. It adds no throughput.' },
     ],
   },
   'serve-7': {
