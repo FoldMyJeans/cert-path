@@ -1,0 +1,60 @@
+# How Tycho is built, checked and shipped
+
+This is the one rulebook for the build process. Game content rules live in each game's `games/<id>/docs/` and in its tests. If a rule here and a rule anywhere else disagree, this file wins for process and the game's docs win for content.
+
+## Branches and deploys
+
+| Branch | Owns | Deploys to |
+|---|---|---|
+| main | everything outside `games/<id>`: shared code, hub, workflows, docs, scripts | nothing, main never deploys |
+| build/playable-unit | `games/pde`, and builds the hub | /tycho/pde/ and the hub at /tycho/ |
+| build/adp | `games/adp` | /tycho/adp/ |
+| build/pmle | `games/pmle` | /tycho/pmle/ |
+
+- Shared files (the list is in `scripts/check-sync.mjs`) change on main first, then get copied into each build branch with `git checkout origin/main -- <paths>`. The deploy and the pull request check both fail when a build branch's shared files differ from main.
+- A build branch changes only its own game folder, plus shared files brought over from main.
+- Every pull request runs the type check, all tests and the sync check before merge (`.github/workflows/pr.yml`).
+- Merge commits must not carry a personal email. Merge with `gh pr merge <n> --merge --author-email 272000466+FoldMyJeans@users.noreply.github.com`.
+
+## Facts
+
+Every fact row has a source URL and a check date. The test fails when a row is more than 365 days old and lists rows older than 180 days as a warning, so a whole branch never fails on one day. Re-check the warned rows in small batches each month.
+
+## Playtests
+
+- AI personas and AI judges may score: is the ask clear, which terms are unexplained, does the copy follow the rules. They may not score difficulty, fun or retention. A language model playing a beginner still knows the subject, so it always finds the answer.
+- Difficulty, fun and day 30 return need real players from the target persona: a millennial with no ML background studying for the exam. At least 5, with first try rates and return visits logged.
+- While the owner is playtesting a build, the build is frozen. Changes during a freeze go in the exception log below, with the date, the PRs and who asked.
+
+### Freeze exception log
+
+| Date | PRs | Asked by | Why |
+|---|---|---|---|
+| 2026-12-10 | #19, #20 | owner | exam style questions; stale cached game file |
+| 2026-12-10 | #21 to #26 | owner | fixes from his round 3 notes |
+| 2026-12-10 | #27, #28 | owner | guessable questions (note 13) |
+| 2026-12-11 | rules audit PRs | owner | audit fixes |
+
+## Calling something fixed
+
+A fix is reported as fixed only after all of these:
+
+1. The problem is written down as the player saw it: the screen and their words.
+2. A check exists that fails on the build before the fix, and the scope is listed (every screen of that kind, in every game it applies to).
+3. After the merge, the original screen is opened on the live build and its new text quoted.
+4. 10 screens of the same kind, picked at random, are read against the problem; the pass count is reported.
+5. For clarity problems, a fresh AI reader with no context states each ask; for correctness, a fresh expert reader answers blind and must match the key with no second defensible answer.
+6. The new check and the full suite pass, and the live site serves the new build.
+
+If any step fails or is skipped, say "partly fixed" and list the gaps first. A worker's report is a claim to re-check, not evidence.
+
+## AI builder limits
+
+| Limit | Value | Wins when |
+|---|---|---|
+| 5 hour window, reset between 8 am and 5 pm local | stop at 50% | always, for game building in daytime windows |
+| 5 hour window, other resets | stop at 90% | default |
+| Weekly, all models | stop at 90%, keep at least 5% free for the owner's other work | always |
+
+The owner can raise a cap for one window in chat; write it in the freeze log if it changes shipped work.
+Mechanical work (sweeps, test fixes, length audits) runs on a cheaper model; judging, content writing and fact checks on the strongest.

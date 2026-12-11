@@ -1,0 +1,24 @@
+# Runs on every pull request, before merge: type check, all tests, and the shared-file sync check.
+name: Check pull request
+
+on:
+  pull_request:
+    branches: [main, build/playable-unit, build/adp, build/pmle]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b --noEmit
+      - run: npm test
+      - name: Shared files match main
+        if: github.base_ref != 'main'
+        run: node scripts/check-sync.mjs
