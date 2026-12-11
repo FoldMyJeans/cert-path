@@ -1413,6 +1413,7 @@ const changes: ChangeOrder[] = [
   { id: 'email', by: 'cost', text: 'Market moves fit checks to an automatic email. Each one now costs nothing, and still stops 33% of the returns it reaches.',
     dropTips: [flagsTip(REAL_AT_72['logreg/transform']), flagsTip(REAL_AT_72['trees/raw'])],
     lossWhat: 'returns',
+    still: 'Free emails remove the cost, not Mirae\'s 30 in 100 rule.',
     brief: [['A $1 fit check before packing (a polite one, of course) stops 33% of the returns it reaches.', 'A free fit check email before packing (a polite one, of course) stops 33% of the returns it reaches.']],
     checks: {
       quality: 'At least 70 of every 100 returns caught on the test set, and at least 30 of every 100 flags real: shoppers stop reading a sender who is mostly wrong. Measured on which orders?',

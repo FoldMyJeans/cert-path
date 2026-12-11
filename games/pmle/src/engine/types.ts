@@ -445,6 +445,8 @@ export interface ChangeOrder {
   dropTips?: string[];
   /** A new description of what the loss counts, when the change order changes it. */
   lossWhat?: string;
+  /** One line on the card when the change removes a cost but another check still binds: what it does not change. */
+  still?: string;
   judge(p: Picks, base: Verdict): Verdict;
 }
 

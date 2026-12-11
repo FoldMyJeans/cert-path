@@ -1191,6 +1191,7 @@ const changes: ChangeOrder[] = [
   { id: 'contract', by: 'quality', text: 'The shop now checks its own export against a data contract before it sends it. No broken export has reached Kepler since.',
     dropTips: [checksTip()],
     lossWhat: 'wrong days after a shift',
+    still: 'The contract removes the cost of broken exports, not Mirae\'s rule that no version worse than the champion ships.',
     brief: [['The shop\'s export has changed without warning twice this year, and each time the bad rows took a week to trace: about $3,000 of the team\'s time.', 'The shop now checks its own export against a data contract before it sends it.']],
     judge(p, v) {
       return { ...v, loss: pipelineLoss(p, undefined, false) };
