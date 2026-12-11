@@ -7,7 +7,7 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
       why: 'ARIMA_PLUS forecasts one number over time, such as total players per day. Play wants a name for each player: a yes or no per row.' },
   ],
   'train-2': [
-    { text: 'While training loss is still falling, the model is still learning. Train for 80 epochs so it reaches its lowest error, and the test set score will follow once training settles.',
+    { text: 'While training loss is still falling, the model is still learning. Train for 80 epochs so it reaches its lowest error, and test set AUC will follow once training settles.',
       why: 'Validation loss has climbed since epoch 12. More epochs fit the training rows tighter and the test set worse.' },
     { text: 'When a model does worse on new rows than on old ones, it has not learned enough yet. Add 2 more layers, so the network has room for the patterns that carry over to new players.',
       why: 'A bigger network memorizes even more. The gap comes from training past the best epoch, so stop there.' },

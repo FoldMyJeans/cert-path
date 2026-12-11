@@ -22,7 +22,7 @@ export const lookLinks: Record<string, { label: string; url: string }> = {
   "Global endpoint": { label: "Read Google's page on locations and the global endpoint", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#global-endpoint" },
   "Provisioned Throughput": { label: "Read Google's page on Provisioned Throughput", url: "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/overview" },
   "Notebook": { label: "Read Google's page on notebooks on Google Cloud", url: "https://cloud.google.com/vertex-ai/docs/workbench/introduction" },
-  "Test set score": { label: "Read Google's page on splitting data into training, validation and test sets, with pictures", url: "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" },
+  "Test set recall": { label: "Read Google's page on splitting data into training, validation and test sets, with pictures", url: "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" },
   "Random split": { label: "Read Google's page on dividing data, with pictures", url: "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" },
   "Split by date": { label: "Read Google's page on dividing data, with pictures", url: "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" },
   "Validation rows": { label: "Read Google's page on the validation set, with pictures", url: "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" },

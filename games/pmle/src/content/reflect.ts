@@ -18,7 +18,7 @@ export const reflectOptions: Record<string, Opts> = {
   ),
   'lowcode-2': o(
     'Returns are rare, 4 in 100, so a model that flags nothing is still 96% right. What matters is how many returns it catches.',
-    ['96% is fine for most models, but Market had promised its team 99% before it would trust the scores, so the model needed more training first.', 'A higher accuracy would hide the same problem. A model can flag nothing and still score high.'],
+    ['96% is fine for most models, but Market had promised its team 99% before it would trust the scores, so the model needed more training first.', 'A higher accuracy would hide the same problem. A model can flag nothing and still have high accuracy.'],
     ['It was trained on too few orders, so the 96% would drop as soon as it met new orders in the shop.', 'The number was not wrong. It measured the wrong thing for a rare event: it says nothing about returns caught.'],
   ),
   'lowcode-3': o(
@@ -45,12 +45,12 @@ export const reflectOptions: Record<string, Opts> = {
   'data-1': o(
     'A column filled in after delivery handed the model the answer. With only what is known at 8 am, the test sees what the live model sees.',
     ['Dropping columns made the model simpler, so it stopped memorizing the training rows and did as well live as it had on the test set.', 'The problem was not too many columns. One column held the answer, and the live model never gets it at 8 am.'],
-    ['The test set rows had been picked at random. Testing on later days instead made the 2 scores agree.', 'A date split makes the test fairer but keeps the column with the answer in it, so the score still lies.'],
+    ['The test set rows had been picked at random. Testing on later days instead made test set and live recall agree.', 'A date split makes the test fairer but keeps the column with the answer in it, so recall still lies.'],
   ),
   'data-2': o(
     'The model will be used on next month, so the test must use months after the training months, the way it runs live.',
-    ['Random days left too few late parcels in the test, so the score jumped around from one run to the next and hid the honest number.', 'The number of late parcels was not the gap. Random days let the model learn from weeks after the ones it was tested on.'],
-    ['A split by date gives each set the same share of late parcels, so every score is measured the same way.', 'It does not balance the sets. It keeps the test after the training, the way the model meets the future.'],
+    ['Random days left too few late parcels in the test, so recall jumped around from one run to the next and hid the honest number.', 'The number of late parcels was not the gap. Random days let the model learn from weeks after the ones it was tested on.'],
+    ['A split by date gives each set the same share of late parcels, so recall is measured the same way in each.', 'It does not balance the sets. It keeps the test after the training, the way the model meets the future.'],
   ),
   'data-3': o(
     'The 6 TB log is already a table in BigQuery and the work is grouping and counting, so SQL does it where the data sits.',
@@ -68,14 +68,14 @@ export const reflectOptions: Record<string, Opts> = {
     ['Colab Enterprise lets the team bring its own software setup and service account, which Freight needed.', 'That is Workbench\'s strength. Colab Enterprise fits when sharing matters more than control.'],
   ),
   'data-6': o(
-    'While ideas change, each run needs its data, settings and scores side by side. A pipeline repeats a run once it is chosen.',
+    'While ideas change, each run needs its data, settings and metrics side by side. A pipeline repeats a run once it is chosen.',
     ['Experiments reruns the best try again on its own, so nobody has to remember the settings, data and notebook version that made it.', 'Experiments reruns nothing. It records each run so you can compare them.'],
     ['A pipeline cannot run code from a notebook, so Experiments was the only place her runs could go.', 'Notebook code can become a pipeline. It is just too early to fix the steps while ideas still change.'],
   ),
   // Unit 3
   'train-1': o(
     'It is a table with a yes or no per player. Trees do best on tables; deep networks pay off on images or text; a forecast is one number over time.',
-    ['A deep network would score higher on this table, but the team writes SQL, so BigQuery ML was easier for them to build and keep running.', 'On this table a deep network scores no better. Boosted trees win on tables, not only because of the team\'s SQL.'],
+    ['A deep network would get a higher AUC on this table, but the team writes SQL, so BigQuery ML was easier for them to build and keep running.', 'On this table a deep network gets no better AUC. Boosted trees win on tables, not only because of the team\'s SQL.'],
     ['Boosted trees are the only kind of model BigQuery ML can train, so the choice was made by the tool.', 'BigQuery ML trains forecasts, linear models and more. Boosted trees fit because the data is a table with one answer per player.'],
   ),
   'train-2': o(
@@ -126,7 +126,7 @@ export const reflectOptions: Record<string, Opts> = {
   ),
   'serve-3': o(
     'The alias only points at a version, so moving it is instant. Uploading v2 again makes a new copy under a new number, with no evaluation.',
-    ['Uploading v2 again would have lost its training data and its scores, so the old version could not come back as it was before.', 'The data is not touched. Uploading again is slower and leaves the same model under 2 numbers.'],
+    ['Uploading v2 again would have lost its training data and its evaluation metrics, so the old version could not come back as it was before.', 'The data is not touched. Uploading again is slower and leaves the same model under 2 numbers.'],
     ['Moving the alias copies v2\'s files back over v3 in one step, instead of a slow upload of the whole model.', 'An alias stores no files. It only points, so moving it copies nothing.'],
   ),
   'serve-4': o(
@@ -162,7 +162,7 @@ export const reflectOptions: Record<string, Opts> = {
   ),
   'pipeline-3': o(
     'Nobody watches it, and 2 things can go wrong: bad rows, stopped before training, and a worse model from clean data, stopped before deploy.',
-    ['The gate alone is enough, since a model trained on bad rows always scores worse than the one live, so the gate catches bad rows too.', 'Not always, and it would not say what broke. The data check stops bad rows first and names the column.'],
+    ['The gate alone is enough, since a model trained on bad rows always has lower recall than the one live, so the gate catches bad rows too.', 'Not always, and it would not say what broke. The data check stops bad rows first and names the column.'],
     ['The data check alone is enough, since clean data always trains a model at least as good as the last.', 'Clean data can still make a worse model. The gate compares it with the champion on the same test set rows.'],
   ),
   'pipeline-4': o(
@@ -194,7 +194,7 @@ export const reflectOptions: Record<string, Opts> = {
   'monitor-3': o(
     'An overall 0.86 hid phone messages at 0.60. A floor per channel shows the gap; dropping columns hides it from us, not the model.',
     ['Dropping the group columns makes the model ignore the channel, so it already treats every group the same and the gap closes.', 'The transcript still gives the channel away. The gap stays and nobody can measure it.'],
-    ['Slicing raises the overall score by fixing the worst channel, so the board sees a better number.', 'Slicing changes no score. It shows which group is failing and holds each to a floor.'],
+    ['Slicing raises overall recall by fixing the worst channel, so the board sees a better number.', 'Slicing changes no metric. It shows which group is failing and holds each to a floor.'],
   ),
   'monitor-4': o(
     'The question was about one refill. A local explanation shows what moved that score; a ranking across all refills is an average.',
