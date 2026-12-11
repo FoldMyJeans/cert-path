@@ -129,9 +129,8 @@ function Welcome({ status }: { status: CloudStatus }) {
         <div className="keep">
           <div>
             <p className="keep-title">Keep your progress on every device</p>
-            <p className="keep-body">Sign in with Google and your levels, launches and streak follow you to your laptop, your phone and any browser. Playing without signing in works too; your progress then stays in this browser.</p>
+            <p className="keep-body">Sign in with Google at the top right and your levels, launches and streak follow you to your laptop, your phone and any browser. Playing without signing in works too; your progress then stays in this browser.</p>
           </div>
-          <GoogleButton />
         </div>
       )}
     </section>
