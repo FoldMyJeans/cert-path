@@ -4,6 +4,7 @@ import type { ChangeOrder, LaunchEvent, LaunchSpec, Owner, Picks, Unit } from '.
 import { againstPar, broken, complete, eventMonth, eventVerdict, slotOrder, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
+import { Artefacts } from './Artefacts';
 import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
 import { useMotion } from './motion';
 import { GridShareDialog, ShareDialog } from './Share';
@@ -92,6 +93,13 @@ function ChartLead({ spec, picks }: { spec: LaunchSpec; picks: Picks }) {
       <p className="small" style={{ margin: 0 }}>Each dot is 1 way to build it. Left is cheaper; right of the dashed line is over budget. Rows sort them by {spec.laneAxis}.</p>
     </>
   );
+}
+
+/** The curve a threshold is read off, beside the threshold options, so it can be worked out before a launch. */
+export function CurveRows({ spec, picks }: { spec: LaunchSpec; picks: Picks }) {
+  const t = spec.curve?.table(picks);
+  if (!spec.curve) return null;
+  return t ? <Artefacts art={[t]} version={t.title} /> : <p className="small" style={{ margin: 0 }}>{spec.curve.need}</p>;
 }
 
 /** On a phone the chart scrolls sideways: when it opens, bring the ringed design to the middle, not $0. */
@@ -416,6 +424,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 );
               })}
             </div>
+            {!unusedActive && spec.curve?.column === active && <CurveRows spec={spec} picks={picks} />}
             {!unusedActive && (
               <div className="opts" role="group" aria-label={col.title} ref={optsRef}>
                 {col.options.map(o => (
