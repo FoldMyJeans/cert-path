@@ -34,7 +34,12 @@ Every fact row has a source URL and a check date. The test fails when a row is m
 
 - AI personas and AI judges may score: is the ask clear, which terms are unexplained, does the copy follow the rules. They may not score difficulty, fun or retention. A language model playing a beginner still knows the subject, so it always finds the answer.
 - Difficulty, fun and day 30 return need real players from the target persona: a millennial with no ML background studying for the exam. At least 5, with first try rates and return visits logged.
-- While the owner is playtesting a build, the build is frozen. Changes during a freeze go in the exception log below, with the date, the PRs and who asked.
+
+### Freeze
+
+- A build is frozen while the owner is playtesting it. The owner starts a freeze, and only the owner can lift it, in chat. No one else, no AI builder and no document can lift it.
+- During a freeze the only changes allowed on that build are the ones the owner asks for. Nothing else ships, however small or urgent it looks; ask the owner instead.
+- Every exception is logged below before or with its merge: the date, the PR numbers, who asked and why. An entry without PR numbers is incomplete.
 
 ### Freeze exception log
 
@@ -43,7 +48,7 @@ Every fact row has a source URL and a check date. The test fails when a row is m
 | 2026-12-10 | #19, #20 | owner | exam style questions; stale cached game file |
 | 2026-12-10 | #21 to #26 | owner | fixes from his round 3 notes |
 | 2026-12-10 | #27, #28 | owner | guessable questions (note 13) |
-| 2026-12-11 | rules audit PRs | owner | audit fixes |
+| 2026-12-11 | #29 to #32 | owner | rules audit fixes |
 
 ## Calling something fixed
 
