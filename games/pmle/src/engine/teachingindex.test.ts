@@ -6,9 +6,9 @@ import type { Level } from './types';
 
 // Writes docs/teaching-index.md: for each level, what it is the first to teach, what its ask, options and clue rely on,
 // and anything relied on that neither the tour nor an earlier level taught. Run it with `node games/pmle/scripts/teaching-index.mjs`.
-// It only writes when TEACHING_INDEX is set, so the normal test run leaves the doc alone.
+// It only writes when TEACHING_INDEX is set, so the normal test run leaves the doc alone, and fails when the doc is stale.
 
-const fs = async (): Promise<{ writeFileSync(p: string, s: string): void }> =>
+const fs = async (): Promise<{ writeFileSync(p: string, s: string): void; readFileSync(p: string, enc: 'utf8'): string }> =>
   (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as never;
 const DOC = new URL('../../docs/teaching-index.md', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -67,6 +67,11 @@ describe('teaching index', () => {
   it('units 1 and 2 teach every new term in the scene before the ask relies on it', () => {
     const late = course.units.slice(0, 2).flatMap(u => u.levels.flatMap(l => untaughtHere(l).map(k => `${l.id}: ${k}`)));
     expect(late).toEqual([]);
+  });
+
+  it.skipIf(!!env.TEACHING_INDEX)('docs/teaching-index.md is up to date (regenerate: node games/pmle/scripts/teaching-index.mjs)', async () => {
+    const doc = (await fs()).readFileSync(DOC, 'utf8').replace(/\r\n/g, '\n');
+    expect(doc === teachingIndex(), 'docs/teaching-index.md is stale').toBe(true);
   });
 
   it.skipIf(!env.TEACHING_INDEX)('writes docs/teaching-index.md', async () => {
