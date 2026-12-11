@@ -15,7 +15,7 @@ export const checks: Record<string, Check> = {
   'lowcode-2': {
     ask: 'Tycho Market flags orders likely to come back, and staff message each flagged shopper. A missed return costs $11, and a message costs $1. You need the threshold where mistakes cost the least in total. What should you do?',
     options: [
-      ok('Lower the threshold, since an $11 miss outweighs a $1 message'),
+      ok('Lower the threshold below 50%, reading the total cost off the test set'),
       { text: 'Leave the threshold at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
       { text: 'Raise the threshold until nearly every message reaches a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
       { text: 'Keep 50% and retrain the model with class weights', why: 'Class weights change training, but nobody weighed the $11 miss against the $1 message. The threshold is where that trade is made.' },
@@ -24,17 +24,17 @@ export const checks: Record<string, Check> = {
   'lowcode-3': {
     ask: 'Your returns model bands order prices into ranges at training. At the 6 am scoring, the same $34 order lands in a different band. You need scoring to use the exact band edges that training used. What should you do?',
     options: [
-      ok('Put the banding in TRANSFORM, which saves training\'s edges'),
+      ok('Put the banding in a TRANSFORM clause inside the CREATE MODEL statement'),
       { text: 'Work the edges out from each new day of orders, so they stay current', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
       { text: 'Move the banding into a view that both steps read', why: 'A view works the edges out again from the rows it reads, so the edges still move. TRANSFORM keeps training\'s exact numbers.' },
-      { text: 'Drop the bands and train on raw prices only', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
+      { text: 'Train on raw prices, so there are no band edges to match', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
     ],
   },
   'lowcode-5': {
     ask: 'A help assistant answers shoppers from 40 help pages that change every month, and it makes up rules. You need every answer to follow the current version of the pages. What should you do?',
     options: [
-      ok('Ground it on the help pages, looked up at each answer'),
-      { text: 'Tune it on past chats, so the rules live inside the model', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
+      ok('Ground each answer on the 40 help pages in a search index'),
+      { text: 'Tune it on past chats that quote the rules', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
       { text: 'Move up to a larger model', why: 'A larger model still guesses at rules it was never shown. Grounding hands it the pages.' },
       { text: 'Paste the 10 most asked rules into the prompt', why: 'The other 30 pages are still missing, and the pasted copy goes stale next month. Grounding reads all of the current pages.' },
     ],
@@ -42,8 +42,8 @@ export const checks: Record<string, Check> = {
   'lowcode-6': {
     ask: 'Every call to a shop\'s chat assistant repeats the same 30,000 token opening. Shoppers wait in the chat for each answer. You need to cut the bill the most without slower or worse answers. What should you do?',
     options: [
-      ok('Cache the opening, so repeat calls pay less for it'),
-      { text: 'Send the questions as a batch job at half the price', why: 'A batch answers within hours. Shoppers wait in the chat for seconds.' },
+      ok('Turn on context caching for the 30,000 token opening'),
+      { text: 'Send the questions through batch inference', why: 'A batch answers within hours. Shoppers wait in the chat for seconds.' },
       { text: 'Buy Provisioned Throughput for a steady rate', why: 'It reserves capacity for a rate you must promise. It does not make the repeated tokens cheaper.' },
       { text: 'Move to a smaller model that bills less per token', why: 'It lowers the price of every token, and the answers can get worse. Caching cuts the repeated opening and keeps the answers.' },
     ],
@@ -52,7 +52,7 @@ export const checks: Record<string, Check> = {
   'data-2': {
     ask: 'A late parcel model caught 84 in 100 late parcels on a random test split, then 71 in 100 the month after launch. You need test set recall that predicts how the model does on future months. What should you change first?',
     options: [
-      ok('Split by date, and test on the newest month'),
+      ok('Split by order date, training on older months and testing on the newest'),
       { text: 'Keep the split, and upsample late parcels in all 3 sets', why: 'Extra copies belong in the training rows only. In the test they make recall look better than real life.' },
       { text: 'Add class weights so the model learns rare late parcels', why: 'Rare outcomes are not why recall fell. A random test held days from every month, so it was easier than the future.' },
       { text: 'Test on 3 times as many parcels, picked at random', why: 'More random rows still hold days from every month the model trained on. A date split tests on a month it has not seen, as live use does.' },
@@ -61,7 +61,7 @@ export const checks: Record<string, Check> = {
   'data-3': {
     ask: 'A 6 TB scan log sits in BigQuery and grows every month. Your team must group it by depot before training. You need the grouping done with the least new code and without moving the data. What should you use?',
     options: [
-      ok('Use SQL in BigQuery, next to the data'),
+      ok('Write the grouping as one GROUP BY query, run in BigQuery'),
       { text: 'Use pandas in a notebook, the tool the team knows best', why: 'pandas loads everything into one machine\'s memory, and 6 TB does not fit.' },
       { text: 'Build a Dataflow pipeline that spreads the work over many machines', why: 'Dataflow would work, but grouping is plain SQL, and the data is already in BigQuery. A pipeline adds code to run for no gain.' },
       { text: 'Run a Spark cluster on Dataproc that reads the log from BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
@@ -79,7 +79,7 @@ export const checks: Record<string, Check> = {
   'data-6': {
     ask: 'An analyst tries 6 settings a day in a notebook. You need her to see which run was right on the most held back rows, and with which settings, without notes kept by hand. What should she set up?',
     options: [
-      ok('Log each run\'s settings and metrics in Experiments'),
+      ok('Turn on Experiments autologging'),
       { text: 'Read the best model\'s lineage in ML Metadata', why: 'ML Metadata records where a model came from. Comparing runs side by side is what Experiments does.' },
       { text: 'Turn the notebook into a pipeline', why: 'A pipeline repeats a recipe you have settled on. She is still trying settings, so she needs to log and compare them first.' },
       { text: 'Save the notebook\'s code each night', why: 'Saved code keeps the code, not each run\'s settings and metrics.' },
@@ -91,8 +91,8 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Stop at epoch 12, or regularize'),
       { text: 'Train more epochs, since it is still learning', why: 'It is memorizing. More epochs fit the training rows tighter and new rows worse.' },
-      { text: 'Give the model more layers', why: 'A bigger network memorizes even more. That fixes underfitting, where both losses stay high.' },
-      { text: 'Treat it as underfitting and add features', why: 'Underfitting is when both losses stay high. Here one falls while the other rises: memorizing.' },
+      { text: 'Give the model more layers to catch the pattern', why: 'A bigger network memorizes even more. That fixes underfitting, where both losses stay high.' },
+      { text: 'Add features, so the model has more signal', why: 'Underfitting is when both losses stay high. Here one falls while the other rises: memorizing.' },
     ],
   },
   'train-3': {
@@ -135,7 +135,7 @@ export const checks: Record<string, Check> = {
     ask: 'Checkout sends each card swipe to Tycho Bank\'s fraud model. You need a fraud score for each swipe within 100 ms. How should you serve the model?',
     options: [
       ok('Deploy it to an online endpoint that checkout calls for each swipe'),
-      { text: 'Score every card in a nightly batch job and store the scores', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
+      { text: 'Score every card each hour in a batch job and look the score up at checkout', why: 'An hourly score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
       { text: 'Run ML.PREDICT in BigQuery on each swipe, where the model sits', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
     ],
   },
@@ -159,9 +159,9 @@ export const checks: Record<string, Check> = {
     ask: 'At the payday peak an endpoint gets 900 requests a second. The typical answer stays quick, but the slowest ones take over 800 ms. You need the slowest answers back under 800 ms at peak. What should you change?',
     options: [
       ok('Autoscale between 3 and 20 replicas on CPU load'),
-      { text: 'Switch to one much larger machine type, kept as a single replica', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
+      { text: 'Switch to a much larger machine type', why: 'One machine, however big, has a ceiling and no spare if it fails. More replicas share the queue.' },
       { text: 'Add a GPU to each replica to speed up every answer', why: 'A tree model barely speeds up on a GPU, and each request is already fast. The queue is the problem.' },
-      { text: 'Move the endpoint behind Private Service Connect', why: 'That keeps traffic off the internet. It adds no throughput.' },
+      { text: 'Move the endpoint to Private Service Connect for a shorter network path', why: 'That keeps traffic off the internet. It adds no throughput.' },
     ],
   },
   'serve-7': {
@@ -213,7 +213,7 @@ export const checks: Record<string, Check> = {
     ask: 'A new clinic rule makes the same messages urgent. Input monitors stay green, and urgent recall falls. You need recall back up under the new rule. What should you do?',
     options: [
       ok('Retrain on data labeled under the new rule'),
-      { text: 'Watch the inputs more closely for data drift', why: 'Data drift is a change in the inputs, and the inputs did not change. Their meaning did.' },
+      { text: 'Roll back to the model that served before the rule', why: 'That model learned the old rule too. The messages are the same, so recall stays down.' },
       { text: 'Tighten every drift alert from 0.3 down to 0.1', why: 'The messages did not change, so no input monitor moves at any threshold.' },
       { text: 'Retrain on all 12 months of messages, for more data', why: 'Old labels outvote the few weeks under the new rule. The model needs data labeled under that rule.' },
     ],
@@ -231,7 +231,7 @@ export const checks: Record<string, Check> = {
     ask: 'Attack messages trick a patient assistant into showing other patients\' refills. You need each patient to see only their own refills. What should you do?',
     options: [
       ok('Scope each tool to the signed in patient'),
-      { text: 'Keep the tools on their service account, and screen messages with Model Armor', why: 'A service account can see every patient. A trick that slips past the screen still reaches them all.' },
+      { text: 'Screen every message with Model Armor jailbreak detection', why: 'The tools still run as a service account that can see every patient. A trick that slips past the screen still reaches them all.' },
       { text: 'Set every Gemini safety filter to its strictest level', why: 'Safety filters catch hate, harassment and dangerous content. Another patient\'s refill is none of those.' },
       { text: 'Write a longer system instruction that forbids sharing data', why: 'A jailbreak is a message that talks the model out of its instructions.' },
     ],
@@ -241,7 +241,7 @@ export const checks: Record<string, Check> = {
     options: [
       ok('Run rubric tests with an LLM judge, on the same questions'),
       { text: 'Score ROUGE against 300 reference answers pharmacists wrote', why: 'ROUGE counts shared words. A right answer worded differently scores low, and it cannot check grounding or safety.' },
-      { text: 'Compare reply length and prompt length in Model Monitoring', why: 'Length says nothing about whether an answer is grounded or safe.' },
+      { text: 'Compare patient thumbs up rates for the 2 models over a live week', why: 'That ships the new model to patients before it is shown to be grounded and safe, and a liked answer can still be wrong.' },
     ],
   },
 };
