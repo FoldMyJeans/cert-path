@@ -77,7 +77,7 @@ export const checks: Record<string, Check> = {
     ],
   },
   'data-6': {
-    ask: 'An analyst tries 6 settings a day in a notebook. She needs to find which run scored best, and with which settings, without keeping notes by hand. What should she set up?',
+    ask: 'An analyst tries 6 settings a day in a notebook. You need her to see which run was right on the most held back rows, and with which settings, without notes kept by hand. What should she set up?',
     options: [
       ok('Log each run\'s settings and score in Experiments'),
       { text: 'Read the best model\'s lineage in ML Metadata', why: 'ML Metadata records where a model came from. Comparing runs side by side is what Experiments does.' },
