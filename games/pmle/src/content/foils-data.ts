@@ -1,15 +1,15 @@
 // Tempting wrong versions of each unit 2 idea, for the match step. Each is the honest case for another option.
 export const foilsData: Record<string, { text: string; why: string }[]> = {
   'data-1': [
-    { text: 'A test score that high means the test set were too much like the training rows. Split by date, so the test set come after the training rows, and the test set score falls to what the model really does live.',
+    { text: 'Test set recall that high means the test set were too much like the training rows. Split by date, so the test set come after the training rows, and test set recall falls to what the model really catches live.',
       why: 'A date split makes the test more like the future, but the delivery scan time would still be in every row and still hand the model the answer. Only dropping columns filled in after 8 am closes the gap.' },
-    { text: 'Late parcels are only 8 in 100, so the model barely learns them. Weight late parcels more in training, and the live score climbs toward the test set.',
+    { text: 'Late parcels are only 8 in 100, so the model barely learns them. Weight late parcels more in training, and live recall climbs toward the test set.',
       why: 'The model caught 99 of 100 late parcels in its test, so it did not ignore them. The test was rigged by columns that are only known after delivery.' },
   ],
   'data-2': [
     { text: 'The test fell from 84 to 71 because late parcels are rare and the model barely learned them. Weight late parcels more, or copy them (upsampling), so both the test set and November see more of them.',
       why: 'Rare outcomes are fixed in the training rows only, and they are not why November fell. A random test held days from every month, new depots and storms included, so it was easier than the future.' },
-    { text: 'Storms last several days, so a random split puts one storm day in training and the next in the test, and the score looks too good. Drop the weather column, and the random test becomes honest.',
+    { text: 'Storms last several days, so a random split puts one storm day in training and the next in the test, and recall looks too good. Drop the weather column, and the random test becomes honest.',
       why: 'Storm days still land on both sides of a random split, with or without the column, and the July depots still put the future into training. Splitting by date fixes both.' },
   ],
   'data-3': [

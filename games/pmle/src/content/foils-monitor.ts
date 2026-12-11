@@ -9,7 +9,7 @@ export const foilsMonitor: Record<string, { text: string; why: string }[]> = {
   'monitor-2': [
     { text: 'If the monitors did not catch the change, they are set too loose. Make every drift alert fire at 0.1 instead of 0.3, so the next shift in messages shows up early. Tighter alerts cost nothing, and the team hears about every change while it is still small.',
       why: 'The messages did not change, so no input monitor moves at any threshold. Only the labels show the new rule.' },
-    { text: '1 week of lower scores can be noise. Keep the daily label check and collect another month of proof, so the team retrains only on a change that is real. A retrain on a passing blip could make the model worse.',
+    { text: '1 week of lower recall can be noise. Keep the daily label check and collect another month of proof, so the team retrains only on a change that is real. A retrain on a passing blip could make the model worse.',
       why: 'The rule changed on a known date, so the cause is not in doubt. A month of waiting is a month of urgent messages sorted under the old rule.' },
   ],
   'monitor-3': [

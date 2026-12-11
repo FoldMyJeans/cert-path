@@ -35,7 +35,7 @@ export const looksPipeline: Record<string, Look[]> = {
       like: 'one measuring cup used in both kitchens.' },
   ],
   'pipeline-5': [
-    { name: 'Quality trigger', icon: 'gauge', gives: { icon: 'table', text: 'Predictions joined to their true answers, once they arrive' }, gets: { icon: 'bell', text: 'A retrain when the score falls under a line' },
+    { name: 'Quality trigger', icon: 'gauge', gives: { icon: 'table', text: 'Predictions joined to their true answers, once they arrive' }, gets: { icon: 'bell', text: 'A retrain when the metric falls under a line' },
       like: 'a teacher who reteaches when test scores drop.' },
     { name: 'Drift trigger', icon: 'chart', gives: { icon: 'table', text: 'Live inputs compared with training inputs, every day' }, gets: { icon: 'bell', text: 'A retrain when the gap crosses a line' },
       like: 'a teacher who reteaches when a new kind of class walks in.' },
