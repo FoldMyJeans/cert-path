@@ -71,9 +71,9 @@ const batchOnline: Idea = {
       nudge: 'Look at when the scores are needed and whether anyone asks for one during the day.',
       before: only([tiles(tile('Applicants', '48,000'), tile('Needed by', '8:00 am'), tile('Asked during the day', '0'))]),
       options: [
-        { id: 'online', label: 'Deploy an online endpoint and call it once per applicant', consequence: 'The endpoint answers 48,000 calls in an hour, then sits idle for 23. Its replicas are billed all day.', sim: only([bill('Endpoint busy', '1 hour in 24', 'bad')]) },
+        { id: 'online', label: 'Deploy an online endpoint and score each applicant through it', consequence: 'The endpoint answers 48,000 calls in an hour, then sits idle for 23. Its replicas are billed all day.', sim: only([bill('Endpoint busy', '1 hour in 24', 'bad')]) },
         { id: 'batch', label: 'Run a nightly batch job that reads BigQuery and writes scores back', consequence: 'At 1 am the job reads 48,000 rows, writes a score column and shuts down. Done by 1:40.', sim: sim([n('bq', 'Applicants', '48,000 rows'), n('job', 'Batch job', '1:00 to 1:40', 'good'), n('out', 'Scores table', 'ready at 8', 'good')], [e('bq', 'job', 2, 'good'), e('job', 'out', 2, 'good')]) },
-        { id: 'cloudrun', label: 'Write a custom server on Cloud Run and call it from a script', consequence: 'It works, after you write the server and the script that calls it 48,000 times.', sim: only([bill('Code to maintain', '2 programs', 'warn')]) },
+        { id: 'cloudrun', label: 'Run the model on Cloud Run and call it for each applicant', consequence: 'It works, after you write the server and the script that calls it 48,000 times.', sim: only([bill('Code to maintain', '2 programs', 'warn')]) },
       ],
       correct: 'batch', why: 'All 48,000 rows are known at night and nobody waits. A batch job needs no endpoint, reads from BigQuery or Cloud Storage, writes back, and is billed only while it runs.' },
     { id: 'online-bq', from: 'cost', report: 'Tycho Market\'s returns model is in BigQuery ML, and its 2 million orders sit in BigQuery. Market wants a returns score on every order once a week, in a new column. You need the weekly scores at no more than one fifth of a cent an order.', plain: 'Oskar noticed that Market\'s returns model lives in BigQuery ML, Google\'s tool for building models with SQL, right beside 2 million orders. Market wants a score for every order each week in a new column, and Oskar caps the cost at one fifth of a cent an order.',
@@ -82,8 +82,8 @@ const batchOnline: Idea = {
       before: only([tiles(tile('Orders', '2,000,000'), tile('Where', 'BigQuery'), tile('Model', 'BigQuery ML'))]),
       options: [
         { id: 'bqml', label: 'Run ML.PREDICT in a weekly scheduled query', consequence: 'One query scores every order where it sits and writes the column. No data leaves BigQuery.', sim: only([text('weekly query', [{ v: 'SELECT * FROM ML.PREDICT(MODEL market.returns, TABLE market.orders)', tone: 'good' }, { k: 'rows out', v: '2,000,000, 1 per order', tone: 'good' }])]) },
-        { id: 'batch', label: 'Export weekly to Cloud Storage, run a batch job, load scores back', consequence: '3 steps to move rows out and back for a model that already lives next to them.', sim: only([bill('Steps', '3', 'warn')]) },
-        { id: 'online', label: 'Deploy the model to an endpoint and call it per order', consequence: '2 million calls a week to an endpoint billed every hour of the week.', sim: only([bill('Endpoint busy', '2 hours a week', 'bad')]) },
+        { id: 'batch', label: 'Run a weekly batch job on the orders and load the scores into BigQuery', consequence: '3 steps to move rows out and back for a model that already lives next to them.', sim: only([bill('Steps', '3', 'warn')]) },
+        { id: 'online', label: 'Deploy the model to an endpoint and score each order through it', consequence: '2 million calls a week to an endpoint billed every hour of the week.', sim: only([bill('Endpoint busy', '2 hours a week', 'bad')]) },
       ],
       correct: 'bqml', why: 'The rows and the model are both in BigQuery and nobody waits. ML.PREDICT scores a table where it sits, one output row per input row.' },
     { id: 'online-tf', from: 'ops', report: 'Tycho Freight trained a late parcel model with TensorFlow in a notebook. The 30 million parcels it should score sit in BigQuery, and the analysts who want the scores write only SQL. You need a risk column the analysts can produce themselves in SQL, without moving the parcels.', plain: 'An alert from operations says Freight trained a late parcel model with TensorFlow, a library for building models, while the 30 million parcels it should score sit in BigQuery. The analysts want a risk column, a score for each parcel, and they write only SQL, the language for asking questions of tables.',
@@ -93,7 +93,7 @@ const batchOnline: Idea = {
       options: [
         { id: 'batch', label: 'Run a weekly batch job that reads BigQuery and writes scores back', consequence: 'It works, and one engineer now owns a weekly job that the analysts cannot rerun from SQL.', sim: only([bill('Who can rerun it', '1 engineer', 'warn')]) },
         { id: 'bqml', label: 'Import the saved model into BigQuery ML and call ML.PREDICT', consequence: 'CREATE MODEL imports the saved model. Analysts score parcels in SQL whenever they like.', sim: only([text('analyst query', [{ v: 'SELECT parcel_id, predicted_late FROM ML.PREDICT(MODEL freight.late_tf, TABLE freight.parcels)', tone: 'good' }])]) },
-        { id: 'online', label: 'Deploy an online endpoint the analysts call from a script', consequence: 'Analysts who write SQL now need a script and an endpoint billed all week.', sim: only([bill('Endpoint', 'always on', 'bad')]) },
+        { id: 'online', label: 'Deploy an online endpoint the analysts call for each parcel', consequence: 'Analysts who write SQL now need a script and an endpoint billed all week.', sim: only([bill('Endpoint', 'always on', 'bad')]) },
       ],
       correct: 'bqml', why: 'BigQuery ML can import a TensorFlow model and run ML.PREDICT on rows already in BigQuery. The analysts keep SQL and no data moves.' },
     { id: 'online-near', from: 'speed', report: 'Tycho Market\'s returns model scores orders in BigQuery with ML.PREDICT, which takes about 2 seconds an answer. Market now wants a returns warning on the checkout page while the shopper is still deciding. You need each warning back within 300 ms, based on the basket the shopper is building now.', plain: 'Tobi wants Market\'s checkout page to show a returns warning while the shopper is still deciding, and the page waits at most 300 ms for it. The tiles show how long the answer takes now: the typical answer, and the slowest 1 in 20, against that 300 ms limit.',
@@ -101,9 +101,9 @@ const batchOnline: Idea = {
       nudge: 'Look at how long the page can wait compared with how long each answer takes now.',
       before: only([wait(2_000, 2_600, 'bad', 'under 300 ms')]),
       options: [
-        { id: 'bqml', label: 'Keep ML.PREDICT and run it on a smaller table', consequence: 'Still a query per shopper. 1.7 seconds. The warning appears after the order is placed.', sim: only([wait(1_700, 2_200, 'bad', 'under 300 ms')]) },
+        { id: 'bqml', label: 'Run ML.PREDICT on just the shopper\'s own rows', consequence: 'Still a query per shopper. 1.7 seconds. The warning appears after the order is placed.', sim: only([wait(1_700, 2_200, 'bad', 'under 300 ms')]) },
         { id: 'online', label: 'Register the model and deploy it to an online endpoint', consequence: 'The checkout page sends the basket and gets an answer in 45 ms. The warning shows while the shopper still decides.', sim: only([wait(45, 80, 'good', 'under 300 ms')]) },
-        { id: 'batch', label: 'Score every shopper in a nightly batch job', consequence: 'Tonight\'s score cannot know the basket the shopper is building now.', sim: only([bill('Basket in the score', 'none', 'bad')]) },
+        { id: 'batch', label: 'Score every shopper ahead of time in an hourly batch job', consequence: 'An hourly score cannot know the basket the shopper is building now.', sim: only([bill('Basket in the score', 'none', 'bad')]) },
       ],
       correct: 'online', why: 'Market was a ML.PREDICT case because nobody waited. Now a shopper waits 300 ms on a basket that exists only now. A BigQuery ML model can be registered and deployed to an endpoint.' },
     { id: 'online-run', from: 'cost', report: 'Tycho Play\'s level tagging model runs in its own Python server on a VM. It gets about 3 requests a minute by day and none at night, yet the VM is billed 24 hours a day. A short wait on the first request of the day is fine. You need to stop paying for the empty night hours.', plain: 'Oskar noticed that Play\'s level tagging model, which labels game levels, runs in its own Python server on a virtual machine, a rented computer in the cloud. "Billed: 24 hours" means the machine is charged every hour of the day, whether or not anyone calls it.',
@@ -111,9 +111,9 @@ const batchOnline: Idea = {
       nudge: 'Look at how many hours a day anyone calls the server compared with how many hours it is billed.',
       before: only([tiles(tile('Day', '3 a minute'), tile('Night', '0'), tile('Billed', '24 hours'))]),
       options: [
-        { id: 'cloudrun', label: 'Run the container on Cloud Run and let it scale to zero', consequence: 'By day an instance starts in seconds and answers. At night nothing runs and nothing bills.', sim: only([tiles(tile('Instances at night', '0', 'good'), tile('Billed at night', '$0', 'good'))]) },
-        { id: 'online', label: 'Deploy it to an Agent Platform endpoint with 1 replica always on', consequence: 'Fast all day, and 1 replica billed through every empty night.', sim: only([bill('Billed at night', 'every hour', 'bad')]) },
-        { id: 'warm', label: 'Run it on Cloud Run with one minimum instance kept warm', consequence: 'No start up wait by day, and the minimum instance is billed through every empty night.', sim: only([bill('Billed at night', 'every hour', 'bad')]) },
+        { id: 'cloudrun', label: 'Run the container on Cloud Run with no minimum instances', consequence: 'By day an instance starts in seconds and answers. At night nothing runs and nothing bills.', sim: only([tiles(tile('Instances at night', '0', 'good'), tile('Billed at night', '$0', 'good'))]) },
+        { id: 'online', label: 'Deploy it to an Agent Platform endpoint with 1 replica', consequence: 'Fast all day, and 1 replica billed through every empty night.', sim: only([bill('Billed at night', 'every hour', 'bad')]) },
+        { id: 'warm', label: 'Run it on Cloud Run with one minimum instance, so mornings start fast', consequence: 'No start up wait by day, and the minimum instance is billed through every empty night.', sim: only([bill('Billed at night', 'every hour', 'bad')]) },
       ],
       correct: 'cloudrun', why: 'A custom server with long idle gaps fits Cloud Run: it runs containers on request and can scale to zero. A short start on the first request is fine for a level tag.' },
     { id: 'online-gke', from: 'ops', report: 'Tycho Care runs 40 services on GKE, with its own GPU node pool, dashboards and on call. Kepler must now serve a model that needs a GPU. You want the model server on the same deploy pipeline and the same pager as everything else Care runs.', plain: 'An alert from Care\'s operations team. Care already runs 40 services on GKE, Google\'s service for running a company\'s own software on a cluster of machines, including a pool of machines with GPUs, the chips that speed up big models. "On call" is the rota of engineers who answer alerts, and Care wants one deploy pipeline and one pager for all of it.',
@@ -131,7 +131,7 @@ const batchOnline: Idea = {
       nudge: 'Look at how often scans arrive, how soon the score is needed, and whether any program waits on one answer.',
       before: only([tiles(tile('Scan events', '5,000 a second'), tile('Score needed within', '1 minute'), tile('Caller waiting', 'none'))]),
       options: [
-        { id: 'batch', label: 'Run a nightly batch job over the day\'s scans', consequence: 'Scores land at 3 am for parcels that left at noon. Dispatch reroutes nothing in time.', sim: only([bill('Score after the scan', 'up to 27 hours', 'bad', '1 minute')]) },
+        { id: 'batch', label: 'Run a batch inference job every hour over the new scans', consequence: 'Scores land up to an hour after the scan. Dispatch reroutes too late.', sim: only([bill('Score after the scan', 'up to 27 hours', 'bad', '1 minute')]) },
         { id: 'stream', label: 'Run a Dataflow streaming job that runs the model itself', consequence: 'Each scan is read from Pub/Sub as it arrives, scored by RunInference inside the pipeline, and written to the dispatch table. 9 seconds from scan to score.', sim: sim([n('ps', 'Pub/Sub', '5,000 scans a second'), n('df', 'Dataflow streaming', 'RunInference', 'good'), n('bq', 'Dispatch table', '9 s after the scan', 'good')], [e('ps', 'df', 3, 'good'), e('df', 'bq', 3, 'good')]) },
         { id: 'bqml', label: 'Run ML.PREDICT in a query scheduled every hour', consequence: 'Scores arrive up to an hour late, and each run scans the growing table again.', sim: only([bill('Score after the scan', 'up to 60 minutes', 'bad', '1 minute')]) },
       ],
@@ -221,7 +221,7 @@ const containers: Idea = {
       nudge: 'Look at which frameworks Google offers ready made containers for, and which one this model file comes from.',
       before: only([text('model file', [{ k: 'framework', v: 'LightGBM 4.3' }, { k: 'saved as', v: 'model.txt' }])]),
       options: [
-        { id: 'prebuilt', label: 'Use the prebuilt scikit-learn container', consequence: 'Prebuilt containers cover TensorFlow, PyTorch, scikit-learn and XGBoost. This one cannot load a LightGBM file. The health check passes; every prediction fails.', sim: only([bill('Predictions failing', '100%', 'bad')]) },
+        { id: 'prebuilt', label: 'Use the prebuilt scikit-learn container, since LightGBM follows the scikit-learn API', consequence: 'Prebuilt containers cover TensorFlow, PyTorch, scikit-learn and XGBoost. This one cannot load a LightGBM file. The health check passes; every prediction fails.', sim: only([bill('Predictions failing', '100%', 'bad')]) },
         { id: 'custom', label: 'Build a custom container with the framework installed', consequence: 'The server answers health checks and predictions on the routes Agent Platform sends. The model serves.', sim: only([text('deploy log', [{ v: 'health check 200 OK', tone: 'good' }, { v: 'deployed play-rank-v1', tone: 'good' }])]) },
         { id: 'bqml', label: 'Convert it to ONNX, import it into BigQuery ML, and call ML.PREDICT', consequence: 'BigQuery ML imports TensorFlow, TensorFlow Lite, ONNX and XGBoost models, so the import works. But each query takes about 2 seconds while the player waits on the menu.', sim: only([bill('Menu wait per query', '2 seconds', 'bad')]) },
       ],
@@ -231,7 +231,7 @@ const containers: Idea = {
       nudge: 'Look at whether anything must happen to the photo before or after the model, and how many days are left.',
       before: only([text('model', [{ k: 'framework', v: 'PyTorch 2.4' }, { k: 'request', v: 'one photo, as the model reads it' }, { k: 'reply', v: 'one damage score, as the model writes it' }, { k: 'container', v: 'not chosen', tone: 'warn' }])]),
       options: [
-        { id: 'custom', label: 'Build a custom container running PyTorch\'s TorchServe by hand', consequence: 'Ready the Friday after. Every image update is now Freight\'s job.', sim: only([bill('Days to live', '8', 'bad', 'by Friday')]) },
+        { id: 'custom', label: 'Build a custom container running TorchServe', consequence: 'Ready the Friday after. Every image update is now Freight\'s job.', sim: only([bill('Days to live', '8', 'bad', 'by Friday')]) },
         { id: 'cpr', label: 'Write a custom inference routine around the model', consequence: 'There is no preprocessing to add, so it is extra code for the same result.', sim: only([bill('Days to live', '4', 'warn', 'by Friday')]) },
         { id: 'prebuilt', label: 'Use the prebuilt PyTorch container', consequence: 'Point it at the saved model. Serving on Wednesday.', sim: only([bill('Days to live', '2', 'good', 'by Friday')]) },
       ],
@@ -243,7 +243,7 @@ const containers: Idea = {
       options: [
         { id: 'health', label: 'Listen on AIP_HTTP_PORT and answer the health route with 200', consequence: 'The server listens on 8080 and answers health checks. The endpoint routes traffic to it.', sim: only([text('deploy log', [{ v: 'listening on 0.0.0.0:8080', tone: 'good' }, { v: 'health check 200 OK in 40 ms', tone: 'good' }])]) },
         { id: 'bigger-machine', label: 'Deploy on an n1-highmem-8 machine with more memory', consequence: 'Same server, same port, same failed checks, bigger bill.', sim: only([text('deploy log', [{ v: 'health check on :8080: no answer', tone: 'bad' }])]) },
-        { id: 'retry', label: 'Deploy again with a longer startup timeout', consequence: 'A longer wait helps a model that loads slowly. This server is up but listens on 5000, so every check on 8080 fails again.', sim: only([text('deploy log', [{ v: 'health check on :8080: no answer', tone: 'bad' }])]) },
+        { id: 'retry', label: 'Forward port 8080 to 5000 with a firewall rule on the project', consequence: 'Firewall rules govern the network, not which port the server inside the container listens on. Every check on 8080 fails again.', sim: only([text('deploy log', [{ v: 'health check on :8080: no answer', tone: 'bad' }])]) },
       ],
       correct: 'health', why: 'Agent Platform sends health checks and requests to the port it sets in AIP_HTTP_PORT, 8080 by default, and needs 200 OK on the health route before it routes traffic.' },
     { id: 'box-cpr', from: 'risk', report: 'Tycho Bank\'s loan model is a scikit-learn model that returns a score such as 0.73. The branch, web and phone apps all call it. Loan officers need approve, refer or decline, with a reason. You need every app to get the same decision and reason, without writing a server by hand.', plain: 'Yara noticed that the loan model returns only a number, but loan officers need a decision of approve, refer or decline, with a reason. "Refer" means a person reviews the loan, and the branch, web and phone apps all call this model.',
@@ -253,7 +253,7 @@ const containers: Idea = {
       options: [
         { id: 'prebuilt', label: 'Use the prebuilt scikit-learn container, as for any scikit-learn model', consequence: 'It returns 0.73. Each of 3 apps maps it to a decision its own way, and 2 disagree.', sim: only([table('one applicant, 3 apps', ['app', 'model output', 'decision'], [['branch', 0.73, 'approve'], ['web', 0.73, 'refer'], ['phone', 0.73, 'approve']], { rowTones: [null, 'bad', null] })]) },
         { id: 'cpr', label: 'Write a custom inference routine with a postprocess step', consequence: 'Every app gets the same answer: refer, debt to income above 45%. No server written by hand.', sim: only([text('endpoint reply', [{ k: 'prediction', v: '0.73' }, { k: 'decision', v: 'refer', tone: 'good' }, { k: 'reason', v: 'debt to income above 45%', tone: 'good' }])]) },
-        { id: 'custom', label: 'Build a custom container with a server written from scratch', consequence: 'It works, after you write and maintain the server the routine would have given you.', sim: only([bill('Server code you own', '700 lines', 'warn')]) },
+        { id: 'custom', label: 'Build a custom container that returns the decision and reason', consequence: 'It works, after you write and maintain the server the routine would have given you.', sim: only([bill('Server code you own', '700 lines', 'warn')]) },
       ],
       correct: 'cpr', why: 'scikit-learn alone would mean the prebuilt container. The postprocess step changes it: a custom inference routine adds pre and postprocessing around the model without writing a server or a Dockerfile.' },
     { id: 'box-deps', from: 'ops', report: 'Tycho Care\'s care-forms model reads scanned prescriptions. It is a scikit-learn model on the prebuilt image, and every prediction fails with an ImportError: libtesseract not found. The model needs that system library on the machine to read the scans. You need the form reader serving with that library in place.', plain: 'An alert from Care: the care-forms model, which reads scanned prescriptions, fails every prediction. "libtesseract not found" means a system program the model uses to read text from images is missing on the machine, and an ImportError is Python saying it could not load a piece it needs.',
@@ -262,7 +262,7 @@ const containers: Idea = {
       before: only([text('prediction log', [{ v: 'ImportError: libtesseract.so.5', tone: 'bad' }])]),
       options: [
         { id: 'custom', label: 'Build a custom container whose Dockerfile installs Tesseract', consequence: 'The image carries the system library. Scans are read and scored.', sim: only([text('prediction log', [{ v: 'scan read, 212 fields', tone: 'good' }])]) },
-        { id: 'prebuilt', label: 'Redeploy on the newest prebuilt scikit-learn image', consequence: 'Newer, and it still ships no Tesseract: 100% of scans fail on import.', sim: only([text('prediction log', [{ v: 'ImportError: libtesseract.so.5', tone: 'bad' }])]) },
+        { id: 'prebuilt', label: 'Point the prebuilt image at libtesseract with an environment variable', consequence: 'The prebuilt image ships no libtesseract to point at: 100% of scans still fail on import.', sim: only([text('prediction log', [{ v: 'ImportError: libtesseract.so.5', tone: 'bad' }])]) },
         { id: 'cpr', label: 'Write a custom inference routine listing the Tesseract Python package', consequence: 'The routine installs Python packages, not the system library they call. The same ImportError fails 100% of scans.', sim: only([text('prediction log', [{ v: 'ImportError: libtesseract.so.5', tone: 'bad' }])]) },
       ],
       correct: 'custom', why: 'A dependency the prebuilt image lacks is a reason for a custom container: you install what the model needs.' },
@@ -293,8 +293,8 @@ const containers: Idea = {
       before: only([table('what the model needs, against what arrives', ['field', 'app sends', 'model reads'], [['income', '$58,000', 0.41], ['merchant code', '5732', 'electronics'], ['reply', 'limit band', '0.62']], { rowTones: ['warn', 'warn', 'warn'] })]),
       options: [
         { id: 'cpr', label: 'Write a custom inference routine with preprocess and postprocess steps', consequence: 'Python in a Predictor class maps the code, scales income and turns 0.62 into band C. The routine builds the server and image. Live in 8 days.', sim: only([text('endpoint reply', [{ k: 'score', v: '0.62' }, { k: 'limit band', v: 'C', tone: 'good' }]), bill('Days to live', '8', 'good', '14 or fewer')]) },
-        { id: 'prebuilt', label: 'Use the prebuilt XGBoost container and let each app do its own mapping', consequence: 'Live in 2 days. 3 apps now scale income and pick bands 3 ways, and 2 disagree on the same customer.', sim: only([table('one customer, 3 apps', ['app', 'band'], [['branch', 'C'], ['web', 'B'], ['phone', 'C']], { rowTones: [null, 'bad', null] })]) },
-        { id: 'custom', label: 'Build a custom container with a web server the team writes', consequence: 'It can do everything, once a team that has never written a web server builds one, its health route and its Dockerfile. 5 weeks.', sim: only([bill('Days to live', '35', 'bad', '14 or fewer')]) },
+        { id: 'prebuilt', label: 'Use the prebuilt XGBoost container and give the 3 apps one mapping guide', consequence: 'Live in 2 days. 3 apps code the guide 3 ways, and 2 disagree on the same customer.', sim: only([table('one customer, 3 apps', ['app', 'band'], [['branch', 'C'], ['web', 'B'], ['phone', 'C']], { rowTones: [null, 'bad', null] })]) },
+        { id: 'custom', label: 'Build a custom container that scales income and picks the band', consequence: 'It can do everything, once a team that has never written a web server builds one, its health route and its Dockerfile. 5 weeks.', sim: only([bill('Days to live', '35', 'bad', '14 or fewer')]) },
         { id: 'retrain', label: 'Retrain on raw income and codes, then serve from the prebuilt container', consequence: 'The apps\' fields now fit, in 10 days, and the endpoint still replies 0.62. Each app turns that into a band its own way.', sim: only([table('one customer, 3 apps', ['app', 'model reply', 'band'], [['branch', 0.62, 'C'], ['web', 0.62, 'C'], ['phone', 0.62, 'B']], { rowTones: [null, null, 'bad'] })]) },
       ],
       correct: 'cpr', why: 'XGBoost alone would mean the prebuilt container. Code before and after the model changes it: a custom inference routine adds preprocess and postprocess steps in Python and builds the server for you. Mapping in each app splits one answer 3 ways, retraining on raw fields still leaves each app to make its own band, and a hand written server is what this team cannot build in time.' },
@@ -306,7 +306,7 @@ const containers: Idea = {
         { id: 'local', label: 'Run the routine on a local endpoint with the SDK and read its logs', consequence: 'On Kepler\'s laptop the container starts in a minute, fails its health check, and the logs name a wrong model path. Fixed and checked locally, it deploys on the next try.', sim: only([tiles(tile('Minutes per try', 'about 2', 'good'), tile('Cloud deploys to fix it', '1', 'good'))]) },
         { id: 'timeout', label: 'Give the deploy a longer timeout so the replica has more time to start up', consequence: 'Each try now waits 45 minutes before failing the same way.', sim: only([tiles(tile('Minutes per try', '45', 'bad'))]) },
         { id: 'prebuilt', label: 'Switch to the prebuilt PyTorch container', consequence: 'It starts and answers, with no scaling or cropping: photos arrive raw and the damage scores are wrong. The routine is gone.', sim: only([tiles(tile('Photos scaled before scoring', 'none', 'bad', 'all'))]) },
-        { id: 'replicas', label: 'Deploy with 3 replicas so one of them passes', consequence: '3 replicas fail the same check at once.', sim: only([tiles(tile('Replicas passing health checks', '0 of 3', 'bad'))]) },
+        { id: 'replicas', label: 'Deploy with 3 replicas on a larger machine type', consequence: '3 larger replicas fail the same check at once.', sim: only([tiles(tile('Replicas passing health checks', '0 of 3', 'bad'))]) },
       ],
       correct: 'local', why: 'A custom inference routine can run on a local endpoint from the Agent Platform SDK: run the health check, send a test request and print the container logs in a minute or 2. A cloud deploy takes far longer and hides the reason. A longer timeout or more replicas repeat the same fault, and the prebuilt container drops the preprocessing the model needs.' },
   ],
@@ -382,7 +382,7 @@ const registry: Idea = {
       nudge: 'Look at what stayed the same in the retrain, and whether anyone has checked it live yet.',
       before: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', 'rolled back', 0.93, 960], ['new', '?', 0.92, 470]], { rowTones: [null, null, 'warn'] })]),
       options: [
-        { id: 'alias', label: 'Upload it and give it the champion alias now', consequence: 'The deploy step ships it tonight, before anyone compares it with v2 on the same rows or watches it live.', sim: only([bill('Checked before live', 'no', 'bad')]) },
+        { id: 'alias', label: 'Upload it and move the champion alias to it, the newest version', consequence: 'The deploy step ships it tonight, before anyone compares it with v2 on the same rows or watches it live.', sim: only([bill('Checked before live', 'no', 'bad')]) },
         { id: 'newmodel', label: 'Register it as a new model, fraud-april', consequence: 'Now 2 fraud models exist side by side, and v2 and this one never appear in one history.', sim: only([bill('Fraud models', '2', 'bad')]) },
         { id: 'version', label: 'Upload it as v4 of the fraud model and leave champion on v2', consequence: 'v4 sits beside v2 with its evaluation. Champion moves only after it is compared and rolled out.', sim: only([table('fraud model', VERS, [['v2', 'default, champion', 0.91, 480], ['v3', 'rolled back', 0.93, 960], ['v4', '', 0.92, 470]], { rowTones: [null, null, 'good'] })]) },
       ],
@@ -424,7 +424,7 @@ const registry: Idea = {
       options: [
         { id: 'export', label: 'Export it from BigQuery ML to Cloud Storage and upload it', consequence: 'A week of work and a copy that drifts from the one in BigQuery.', sim: only([bill('Cost', '$4,500', 'bad')]) },
         { id: 'register', label: 'Register the BigQuery ML model in Model Registry directly', consequence: 'One option on CREATE MODEL. It appears as a version, ready to evaluate or deploy.', sim: only([bill('Cost', 'one line of SQL', 'good')]) },
-        { id: 'custom', label: 'Rebuild it in a custom container', consequence: 'Weeks, for a model that already works where it is.', sim: only([bill('Cost', '$9,000', 'bad')]) },
+        { id: 'custom', label: 'Rebuild it as a custom training job that uploads to Model Registry', consequence: 'Weeks, for a model that already works where it is.', sim: only([bill('Cost', '$9,000', 'bad')]) },
       ],
       correct: 'register', why: 'BigQuery ML models can be registered in Model Registry without exporting them, so they are versioned beside every other model.' },
     { id: 'reg-x-freight', exam: true, from: 'ops', report: 'Tycho Freight\'s delivery time model has 8 versions in Model Registry. Every hour, dispatch\'s planner runs a batch inference job that names the model without a version. The analysts\' nightly batch jobs read whichever version carries the alias champion, and the auditors have frozen those jobs on the current champion until month end. Version 8 beat version 7 on the same test set parcels. You need dispatch on version 8 today without changing what the analysts\' jobs run.', plain: 'An alert from Freight about which version runs where: dispatch\'s hourly job names no version, the analysts\' nightly jobs follow the champion, and the auditors froze those jobs on the current champion until month end. Version 8 beat version 7 on the same test set parcels, and "error" is how many minutes its delivery time guesses are off.',
@@ -544,7 +544,7 @@ const rollout: Idea = {
       nudge: 'Look at whether any applicant may get an answer from this model yet.',
       before: only([bill('Live answers reviewed', '0')]),
       options: [
-        { id: 'shadow', label: 'Deploy it in shadow so it decides nothing', consequence: '2 weeks of its answers sit beside the real decisions. Reviewers find it refuses self employed applicants twice as often.', sim: only([table('shadow, 2 weeks', ['group', 'current refuses', 'new model would refuse'], [['employed', '12%', '11%'], ['self-employed', '13%', '26%']], { rowTones: [null, 'bad'] })]) },
+        { id: 'shadow', label: 'Deploy it in shadow beside the current model', consequence: '2 weeks of its answers sit beside the real decisions. Reviewers find it refuses self employed applicants twice as often.', sim: only([table('shadow, 2 weeks', ['group', 'current refuses', 'new model would refuse'], [['employed', '12%', '11%'], ['self-employed', '13%', '26%']], { rowTones: [null, 'bad'] })]) },
         { id: 'canary', label: 'Send it 5% of applications, then 100%',consequence: '5% of applicants get a decision from an unreviewed model. The regulator said none.', sim: only([bill('Applicants decided by it', '5%', 'bad', '0')]) },
         { id: 'ab', label: 'Run a 50/50 A/B test for 2 weeks',consequence: 'Half of all applicants are decided by it.', sim: only([bill('Applicants decided by it', '50%', 'bad', '0')]) },
       ],
@@ -556,7 +556,7 @@ const rollout: Idea = {
       options: [
         { id: 'ramp', label: 'Send v5 100% of traffic, since it beat v4 offline', consequence: 'Every customer now waits 240 ms and twice the false positives.', sim: only([bill('Customers on v5', '100%', 'bad')]) },
         { id: 'rollback', label: 'Set v5\'s share to 0 and v4\'s to 100, then find out why', consequence: 'In a minute every swipe is back on v4. 5% of swipes met v5 for 3 hours.', sim: only([split('v4', 100, 'v5', 0), bill('Swipes that met v5', '17,000', 'warn')]) },
-        { id: 'hold', label: 'Hold v5 at 5% for another day to be sure', consequence: 'Another 60,000 swipes meet a version that is already slow and twice as wrong.', sim: only([bill('More swipes on v5', '60,000', 'bad')]) },
+        { id: 'hold', label: 'Hold v5 at 5% for another day to gather more data', consequence: 'Another 60,000 swipes meet a version that is already slow and twice as wrong.', sim: only([bill('More swipes on v5', '60,000', 'bad')]) },
       ],
       correct: 'rollback', why: 'This is what the canary is for. The split moves back to the old version, and the failure stays at 5%.' },
     { id: 'roll-lb', from: 'speed', report: 'Fraud v5 is ready to meet real swipes. The plan is a second endpoint behind a load balancer to send it 5% of swipes, which takes 2 days of network work. You need v5 deciding 5% of real swipes by tomorrow, with the least new work.', plain: 'Tobi wants version 5 live tomorrow, and the plan on screen is a second endpoint behind a load balancer, a device that splits traffic between destinations, to send it 5% of swipes. The dashed boxes are parts not built yet, and building them takes 2 days.',
@@ -574,7 +574,7 @@ const rollout: Idea = {
       nudge: 'Look at how many players a small share reaches in a week, and what is being measured.',
       before: only([split('picker-1', 95, 'picker-2', 5, 'idle'), bill('Players on picker-2 in a week', '70')]),
       options: [
-        { id: 'canary', label: 'Keep the 5% canary running for a week', consequence: '70 players, and a difference you cannot tell from chance.', sim: only([bill('Difference', 'within noise', 'bad')]) },
+        { id: 'canary', label: 'Keep the 5% canary running for a week, then compare', consequence: '70 players, and a difference you cannot tell from chance.', sim: only([bill('Difference', 'within noise', 'bad')]) },
         { id: 'ab', label: 'Split traffic 50/50 for 2 weeks', consequence: '1,400 players each. picker-2 keeps players 9 minutes longer, clear of the noise.', sim: only([table('2 weeks', ['version', 'players', 'minutes played'], [['picker-1', '1,400', 31], ['picker-2', '1,400', 40]], { rowTones: [null, 'good'] })]) },
         { id: 'shadow', label: 'Shadow picker-2 and log its picks', consequence: 'No player plays its levels, so minutes played cannot be measured.', sim: only([bill('Minutes measured', '0', 'bad')]) },
       ],
@@ -690,8 +690,8 @@ const serveFeatures: Idea = {
       before: only([table('score 0.73, 3 apps', ['app', 'decision'], [['shop till', 'decline'], ['web', 'ask for a code'], ['phone', 'approve']], { rowTones: ['bad', null, 'bad'] })]),
       options: [
         { id: 'postprocess', label: 'Make the decision once, in a postprocess step at the endpoint', consequence: 'Every app gets ask for a code. The thresholds change in one place.', sim: only([text('endpoint reply', [{ k: 'score', v: '0.73' }, { k: 'decision', v: 'ask for a code', tone: 'good' }])]) },
-        { id: 'client-sends', label: 'Leave the endpoint as is and let each app keep its thresholds', consequence: 'The same swipe gets 3 answers depending on where it happens.', sim: only([bill('Answers for one swipe', '3', 'bad')]) },
-        { id: 'retrain', label: 'Retrain the model to output 3 classes', consequence: 'Weeks of work, and every threshold change becomes a retrain.', sim: only([bill('Weeks', '3', 'warn')]) },
+        { id: 'client-sends', label: 'Publish the thresholds and have each app apply them', consequence: '3 apps apply them 3 ways, and the same swipe gets 3 answers depending on where it happens.', sim: only([bill('Answers for one swipe', '3', 'bad')]) },
+        { id: 'retrain', label: 'Retrain the model to output the decision directly', consequence: 'Weeks of work, and every threshold change becomes a retrain.', sim: only([bill('Weeks', '3', 'warn')]) },
       ],
       correct: 'postprocess', why: 'Mapping a score to a decision is postprocessing at inference. Done once beside the model, every caller gets the same decision.' },
     { id: 'feat-scale', from: 'ops', report: 'Tycho Freight\'s parcel model catches 83 late parcels in 100 on the test set but only 41 live. Training inputs were scaled 0 to 1, and serving sends raw km, from 0 to 380. You need live results back near the test set\'s without retraining a model that works.', plain: 'An alert on the parcel model: live, it catches 41 late parcels in 100, though on the test set it caught 83. The table shows one parcel on 2 paths, where training saw distances scaled to a range of 0 to 1 and serving sends raw kilometers, up to 380. Recall is the share of real cases the model catches.',
@@ -711,7 +711,7 @@ const serveFeatures: Idea = {
       options: [
         { id: 'featurestore', label: 'Read them from Feature Store online serving, synced from BigQuery',consequence: 'Millisecond lookups for a job that runs at 2 am with no one waiting.', sim: only([bill('Online store', '$380 a month', 'bad')]) },
         { id: 'bqlookup', label: 'Read the BigQuery tables directly', consequence: 'The job joins the tables it needs. Same values, no online store.', sim: only([bill('Online store', '$0', 'good')]) },
-        { id: 'client-sends', label: 'Have the shop compute them for each order', consequence: 'A second definition of every feature, for no gain.', sim: only([bill('Definitions per feature', '2', 'bad')]) },
+        { id: 'client-sends', label: 'Have the shop send the feature values with each order', consequence: 'A second definition of every feature, for no gain.', sim: only([bill('Definitions per feature', '2', 'bad')]) },
       ],
       correct: 'bqlookup', why: 'Online serving pays for millisecond lookups. A nightly batch job has hours, so it reads the BigQuery tables directly, which is Feature Store\'s offline store anyway.' },
     { id: 'feat-request', from: 'speed', report: 'Kepler wants every fraud input read from Feature Store, including this swipe\'s amount and merchant, so all inputs come from one place. Each lookup adds 6 ms, and checkout allows 100 ms. The card\'s history sits in feature tables. You need this swipe\'s amount and merchant to reach the model at the moment of the swipe.', plain: 'Tobi notes that Kepler wants every fraud input read from Feature Store so there is one source, but each lookup adds 6 ms of the 100 ms checkout allows. The table shows when each input is known: the amount and merchant exist at checkout as the swipe happens, and the card\'s history sits in feature tables. A feature is an input the model learns from.',
@@ -731,7 +731,7 @@ const serveFeatures: Idea = {
       options: [
         { id: 'bqlookup', label: 'Run a BigQuery query for each event', consequence: 'Right history, 1.2 seconds each, 5,000 a second. By 6 pm the pipeline is 40 minutes behind.', sim: only([bill('Pipeline behind at 6 pm', '40 minutes', 'bad', 'under 1 minute')]) },
         { id: 'enrich', label: 'Use the enrichment transform, keyed to Bigtable', consequence: 'Each event fetches its parcel\'s last 10 scans by key in 4 ms, and the model sees them. The pipeline keeps pace at 6 pm.', sim: only([table('one scan event, enriched', ['parcel', 'last 10 scans'], [['FR-55120', 'LYS, LYS, PAR, ...']], { rowTones: ['good'] }), bill('Pipeline behind at 6 pm', '6 seconds', 'good', 'under 1 minute')]) },
-        { id: 'client-sends', label: 'Score on the event\'s own fields only', consequence: 'Fast, and blind to history: late parcels caught fall from 79 to 61 in 100.', sim: only([bill('Late parcels caught', '61 in 100', 'bad')]) },
+        { id: 'client-sends', label: 'Score on the scan event\'s own fields, which arrive with it', consequence: 'Fast, and blind to history: late parcels caught fall from 79 to 61 in 100.', sim: only([bill('Late parcels caught', '61 in 100', 'bad')]) },
       ],
       correct: 'enrich', why: 'History the event does not carry is looked up by key, as Feature Store does for an endpoint. In a Dataflow pipeline the enrichment transform does it per event, from Bigtable, BigQuery or Feature Store.' },
     { id: 'feat-two', from: 'quality', report: 'Fraud v6 catches 91 frauds in 100 on the test set and 62 live. Mirae pulled one feature, swipes in the last 10 minutes, for one card 3 ways: from a training row, from a live request, and from the record of what was true then. You need training rows and live requests to see the value as it was at each swipe, within checkout\'s 100 ms wait.', plain: 'Mirae found that fraud v6 catches 91 frauds in 100 on the test set but only 62 live. The table shows one feature (an input the model learns from) for card 4410, swipes in the last 10 minutes, as training saw it, as a live request gets it, and as it was really true at 12:01.',
@@ -835,8 +835,8 @@ const endpointScale: Idea = {
       before: only([text('endpoint log, 6:02', [{ v: '429 Model is not yet ready for inference', tone: 'bad' }, { v: '312 swipes unscored in 40 s', tone: 'bad' }])]),
       options: [
         { id: 'zero', label: 'Keep min replicas at 0 (Preview) and have checkout retry', consequence: 'Each morning the first customers wait or are waved through unchecked.', sim: only([bill('Unscored at 6:02', '312', 'bad')]) },
-        { id: 'minreplicas', label: 'Set min replicas to 2, so 2 are always warm', consequence: 'At 6:02 2 replicas are already up. The first swipe answers in 40 ms.', sim: only([lat(31, 56, 'good')]) },
-        { id: 'maxreplicas', label: 'Raise max replicas to 40', consequence: 'More room at noon. At 6:02 there are still none awake.', sim: only([bill('Unscored at 6:02', '312', 'bad')]) },
+        { id: 'minreplicas', label: 'Set min replicas to 2', consequence: 'At 6:02 2 replicas are already up. The first swipe answers in 40 ms.', sim: only([lat(31, 56, 'good')]) },
+        { id: 'maxreplicas', label: 'Raise max replicas to 40 for the morning rush', consequence: 'More room at noon. At 6:02 there are still none awake.', sim: only([bill('Unscored at 6:02', '312', 'bad')]) },
       ],
       correct: 'minreplicas', why: 'With zero replicas, requests get 429 while one starts. A minimum above zero is the price of a fast first answer.' },
     { id: 'scale-dev', from: 'cost', report: 'Tycho Care\'s research endpoint takes about 30 test calls on Tuesdays, from a notebook that retries each call for up to 5 minutes. 2 replicas run all week, at $410 a month for those 30 calls. You need the bill as low as possible, and a slow first call is fine.', plain: 'Oskar noticed that Care\'s research endpoint takes about 30 test calls on Tuesdays, from a notebook, while 2 replicas run all week for $410 a month. In the notebook line, "give_up_after 5 minutes" means each call keeps retrying for up to 5 minutes before it stops.',
@@ -844,7 +844,7 @@ const endpointScale: Idea = {
       nudge: 'Look at how often anyone calls the endpoint and whether anyone needs the first answer fast.',
       before: only([tiles(tile('Calls a week', '30'), tile('Replicas, always', '2'), tile('Bill', '$410 a month', 'bad')), text('research notebook', [{ v: 'for row in tuesday_rows: call_with_retry(endpoint, row, give_up_after="5 minutes")' }])]),
       options: [
-        { id: 'minreplicas', label: 'Keep min replicas at 2 so the first call is fast', consequence: 'Fast for 30 calls, idle for 167 hours a week.', sim: only([bill('Bill', '$410 a month', 'bad')]) },
+        { id: 'minreplicas', label: 'Keep min replicas at 2, as in production', consequence: 'Fast for 30 calls, idle for 167 hours a week.', sim: only([bill('Bill', '$410 a month', 'bad')]) },
         { id: 'maxreplicas', label: 'Set min 1, max 4: one warm replica, more on demand', consequence: 'Half the idle bill: 1 replica still runs 167 hours a week for 30 calls.', sim: only([bill('Bill', '$205 a month', 'bad')]) },
         { id: 'zero', label: 'Set min 0 so it scales to zero when idle (Preview)', consequence: 'The first Tuesday call waits about a minute for a replica. The rest of the week nothing runs or bills.', sim: only([bill('Bill', '$18 a month', 'good')]) },
       ],
@@ -856,7 +856,7 @@ const endpointScale: Idea = {
       options: [
         { id: 'public', label: 'Keep the dedicated public endpoint, with a key on every call', consequence: 'Encrypted and checked, and still across the internet.', sim: only([bill('Card numbers on the internet', 'yes', 'bad', 'never')]) },
         { id: 'psc', label: 'Use a Private Service Connect endpoint on an internal IP address', consequence: 'Card systems reach the endpoint on an internal IP over Tycho\'s link to Google. Nothing crosses the internet.', sim: sim([n('pos', 'Card systems', 'Tycho network'), n('link', 'Private link', 'Interconnect', 'good'), n('ep', 'Fraud endpoint', 'internal IP', 'good')], [e('pos', 'link', 2, 'good'), e('link', 'ep', 2, 'good')]) },
-        { id: 'shared', label: 'Use a shared public endpoint, which is cheaper', consequence: 'Cheaper and slower, and all of payday noon\'s 900 swipes a second still cross the internet.', sim: only([bill('Card numbers on the internet', 'yes', 'bad', 'never')]) },
+        { id: 'shared', label: 'Use a shared public endpoint over HTTPS', consequence: 'Encrypted, and all of payday noon\'s 900 swipes a second still cross the internet.', sim: only([bill('Card numbers on the internet', 'yes', 'bad', 'never')]) },
       ],
       correct: 'psc', why: 'A Private Service Connect endpoint has an internal IP only your network can reach, so traffic never crosses the public internet.' },
     { id: 'scale-public', from: 'speed', report: 'Tycho Market\'s app asks for a returns warning from shoppers\' phones, anywhere on the internet. About 2 million phones use it. You need every phone to reach the endpoint and get an answer within 300 ms.', plain: 'Tobi explains that Market\'s app asks for a returns warning from shoppers\' phones, which can be anywhere on the internet. The app waits at most 300 ms, and about 2 million phones use it.',
@@ -1043,7 +1043,7 @@ const serveHardware: Idea = {
       nudge: 'Look at how busy each chip was in the load test and how the 2 compare on speed.',
       before: only([table('load test, the same trees, payday noon', ['run on', 'busy', 'p95'], [['GPU', '4%', '22 ms'], ['CPU', '41%', '22 ms']])]),
       options: [
-        { id: 'gpu', label: 'Keep the trees on the GPUs', consequence: 'Same 22 ms, same $1,900 for a chip that idles.', sim: only([bill('GPU bill', '$1,900 a month', 'bad')]) },
+        { id: 'gpu', label: 'Keep the GPUs and lower the replica count', consequence: 'Fewer GPUs, each still billed for a chip that idles. The line stays.', sim: only([bill('GPU bill', '$1,900 a month', 'bad')]) },
         { id: 'cpu', label: 'Move the trees to CPU replicas', consequence: 'Trees are branch lookups, not big matrix math. p95 22 ms, GPU bill $0.', sim: only([tiles(tile('p95', '22 ms', 'good'), tile('GPU bill', '$0', 'good'))]) },
         { id: 'quantize', label: 'Quantize the trees', consequence: 'Nothing to gain: the trees are already small and fast. The GPUs still bill.', sim: only([bill('GPU bill', '$1,900 a month', 'bad')]) },
       ],
@@ -1063,8 +1063,8 @@ const serveHardware: Idea = {
       nudge: 'Look at the load test Play ran on its own traffic.',
       before: only([tiles(tile('Model', 'large transformer'), tile('Players', '50,000'), tile('Busy', 'all day'))]),
       options: [
-        { id: 'cpu', label: 'Serve it on CPU replicas', consequence: 'A large transformer on CPUs answers in seconds per reply.', sim: only([lat(3_800, 6_500, 'bad', 'under 1,000 ms')]) },
-        { id: 'tpu', label: 'Serve it on Cloud TPUs, sized to the model', consequence: 'In Play\'s load test the TPUs, busy all day with transformer math, served the same chat for less per reply than the GPUs. That is this model under this load; a spiky or small model could come out the other way.', sim: only([tiles(tile('Cost per reply, load test', 'lower than GPU', 'good'), tile('Load', 'steady, all day'))]) },
+        { id: 'cpu', label: 'Serve it on CPU replicas, the cheapest per hour', consequence: 'A large transformer on CPUs answers in seconds per reply.', sim: only([lat(3_800, 6_500, 'bad', 'under 1,000 ms')]) },
+        { id: 'tpu', label: 'Serve it on Cloud TPUs', consequence: 'In Play\'s load test the TPUs, busy all day with transformer math, served the same chat for less per reply than the GPUs. That is this model under this load; a spiky or small model could come out the other way.', sim: only([tiles(tile('Cost per reply, load test', 'lower than GPU', 'good'), tile('Load', 'steady, all day'))]) },
         { id: 'gpu', label: 'Keep the same GPUs and autoscale to trim idle hours', consequence: 'Busy all day, so there are no idle hours to trim: the cost per reply stays where it was.', sim: only([tiles(tile('Cost per reply, load test', 'as before', 'bad'), tile('Idle hours trimmed', '0'))]) },
       ],
       correct: 'tpu', why: 'TPUs are built for big matrix math, and Google describes TPU v6e as optimized for training and serving transformer models. Whether that beats GPUs depends on the model and the load, so test it: here a load test on steady, heavy chat traffic showed it.' },
