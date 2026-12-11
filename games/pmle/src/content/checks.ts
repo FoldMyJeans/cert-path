@@ -135,7 +135,7 @@ export const checks: Record<string, Check> = {
     ask: 'Checkout sends each card swipe to Tycho Bank\'s fraud model. You need a fraud score for each swipe within 100 ms. How should you serve the model?',
     options: [
       ok('Deploy it to an online endpoint that checkout calls for each swipe'),
-      { text: 'Score every card in a nightly batch job and store the scores', why: 'Last night\'s score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
+      { text: 'Score every card each hour in a batch job and look the score up at checkout', why: 'An hourly score knows nothing about this swipe. A batch is for a pile nobody waits for.' },
       { text: 'Run ML.PREDICT in BigQuery on each swipe, where the model sits', why: 'ML.PREDICT runs as a query, which takes seconds, not milliseconds.' },
     ],
   },
