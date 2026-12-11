@@ -25,7 +25,7 @@ export const teachLowcode: Record<string, Teach[]> = {
     t('ML.RECOMMEND', 'list', 'asking the shop assistant for a few picks for one customer.'),
   ],
   'threshold-block': [t('False positive', 'bell', 'a smoke alarm going off for toast.')],
-  'threshold-refill': [t('PR AUC', 'chart', 'one grade for how an alarm trades catches against false alarms, over every setting.')],
+  'threshold-refill': [t('PR AUC', 'chart', 'one grade for how an alarm trades catches against false alarms (false positives), over every setting.')],
   'threshold-prauc': [t('ROC AUC', 'chart', 'a grade that also gives credit for staying quiet on the many normal days.')],
   'threshold-cheats': [
     t('ML.EVALUATE', 'check', 'a report card for a model, on rows it has not seen.'),
