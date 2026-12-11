@@ -15,7 +15,7 @@ export const checks: Record<string, Check> = {
   'lowcode-2': {
     ask: 'Tycho Market flags orders likely to come back, and staff message each flagged shopper. A missed return costs $11, and a message costs $1. You need the threshold where mistakes cost the least in total. What should you do?',
     options: [
-      ok('Lower the threshold below 50%, reading costs off the test set'),
+      ok('Lower the threshold below 50%, reading the total cost off the test set'),
       { text: 'Leave the threshold at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
       { text: 'Raise the threshold until nearly every message reaches a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
       { text: 'Keep 50% and retrain the model with class weights', why: 'Class weights change training, but nobody weighed the $11 miss against the $1 message. The threshold is where that trade is made.' },
@@ -52,7 +52,7 @@ export const checks: Record<string, Check> = {
   'data-2': {
     ask: 'A late parcel model caught 84 in 100 late parcels on a random test split, then 71 in 100 the month after launch. You need test set recall that predicts how the model does on future months. What should you change first?',
     options: [
-      ok('Split by date, and test on the newest month'),
+      ok('Split by order date, training on older months and testing on the newest'),
       { text: 'Keep the split, and upsample late parcels in all 3 sets', why: 'Extra copies belong in the training rows only. In the test they make recall look better than real life.' },
       { text: 'Add class weights so the model learns rare late parcels', why: 'Rare outcomes are not why recall fell. A random test held days from every month, so it was easier than the future.' },
       { text: 'Test on 3 times as many parcels, picked at random', why: 'More random rows still hold days from every month the model trained on. A date split tests on a month it has not seen, as live use does.' },
@@ -61,7 +61,7 @@ export const checks: Record<string, Check> = {
   'data-3': {
     ask: 'A 6 TB scan log sits in BigQuery and grows every month. Your team must group it by depot before training. You need the grouping done with the least new code and without moving the data. What should you use?',
     options: [
-      ok('Use SQL in BigQuery, next to the data'),
+      ok('Write the grouping as one GROUP BY query, run in BigQuery'),
       { text: 'Use pandas in a notebook, the tool the team knows best', why: 'pandas loads everything into one machine\'s memory, and 6 TB does not fit.' },
       { text: 'Build a Dataflow pipeline that spreads the work over many machines', why: 'Dataflow would work, but grouping is plain SQL, and the data is already in BigQuery. A pipeline adds code to run for no gain.' },
       { text: 'Run a Spark cluster on Dataproc that reads the log from BigQuery', why: 'Spark would scale, but it copies 6 TB out of BigQuery to do a grouping SQL does in place. It fits when a team already has Spark code.' },
@@ -79,7 +79,7 @@ export const checks: Record<string, Check> = {
   'data-6': {
     ask: 'An analyst tries 6 settings a day in a notebook. You need her to see which run was right on the most held back rows, and with which settings, without notes kept by hand. What should she set up?',
     options: [
-      ok('Log each run\'s settings and metrics in Experiments'),
+      ok('Turn on Experiments autologging'),
       { text: 'Read the best model\'s lineage in ML Metadata', why: 'ML Metadata records where a model came from. Comparing runs side by side is what Experiments does.' },
       { text: 'Turn the notebook into a pipeline', why: 'A pipeline repeats a recipe you have settled on. She is still trying settings, so she needs to log and compare them first.' },
       { text: 'Save the notebook\'s code each night', why: 'Saved code keeps the code, not each run\'s settings and metrics.' },
