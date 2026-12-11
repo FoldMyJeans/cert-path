@@ -13,10 +13,10 @@ import { questions, TELLS } from './giveaway.test';
 const pickOne = course.units.flatMap(u => u.levels.flatMap(l => {
   const a = l.idea.attempt;
   return [
-    { unit: u.id, id: `try it ${l.id}`, right: a.options.find(o => o.id === a.correct)!.label, wrong: a.options.filter(o => o.id !== a.correct).map(o => o.label) },
+    { unit: u.id, exam: false, id: `try it ${l.id}`, right: a.options.find(o => o.id === a.correct)!.label, wrong: a.options.filter(o => o.id !== a.correct).map(o => o.label) },
     ...l.idea.incidents.filter(v => !v.also).map(v => ({ unit: u.id, exam: !!v.exam, id: `incident ${v.id}`, right: v.options.find(o => o.id === v.correct)!.label,
       wrong: v.options.filter(o => o.id !== v.correct).map(o => o.label) })),
-    ...(l.idea.check ? [{ unit: u.id, id: `check ${l.id}`, right: l.idea.check.options[0].text, wrong: l.idea.check.options.slice(1).map(o => o.text) }] : []),
+    ...(l.idea.check ? [{ unit: u.id, exam: false, id: `check ${l.id}`, right: l.idea.check.options[0].text, wrong: l.idea.check.options.slice(1).map(o => o.text) }] : []),
   ];
 }));
 
@@ -91,7 +91,7 @@ describe('answer tells', () => {
     expect(both.length / pickTwo.length, both.map(q => q.id).join(', ')).toBeLessThanOrEqual(MAX_PICK_TWO_BOTH_LONGEST);
     const far = pickTwo.filter(q => Math.max(...q.rights.map(r => r.length)) - Math.max(...q.wrong.map(w => w.length)) > MAX_LEAD_CHARS).map(q => q.id);
     expect(far).toEqual([]);
-    const any = pickTwo.filter((q, i) => tells[i].length);
+    const any = pickTwo.filter((_, i) => tells[i].length);
     expect(any.length / pickTwo.length, any.map(q => q.id).join(', ')).toBeLessThanOrEqual(MAX_PICK_TWO_ANY_TELL);
   });
 
