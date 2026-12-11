@@ -13,18 +13,37 @@ This is the one rulebook for the build process. Game content rules live in each 
 
 - Shared files (the list is in `scripts/check-sync.mjs`) change on main first, then get copied into each build branch with `git checkout origin/main -- <paths>`. The deploy and the pull request check both fail when a build branch's shared files differ from main.
 - A build branch changes only its own game folder, plus shared files brought over from main.
-- Every pull request runs the type check, all tests and the sync check before merge (`.github/workflows/pr.yml`).
-- Merge commits must not carry a personal email. Merge with `gh pr merge <n> --merge --author-email 272000466+FoldMyJeans@users.noreply.github.com`.
+- A `games/<id>` copy on a branch that does not own it (for example `games/pde` on main, build/adp or build/pmle) is not authoritative. It may be stale; never read it as the current game, never fix it there, and never copy it back. Only the owning branch in the table above counts.
+- Type check, tests and build cover shared code plus the branch's own game only. `scripts/own-game.mjs` maps the branch to its game (main owns none); set `TYCHO_GAME=<id>`, `all` or `none` to override. So a stale copy can never break or block another game's deploy.
+- Every pull request runs the type check, the tests and the sync check before merge (`.github/workflows/pr.yml`). Branch protection requires its `check` job, which passes only when every other job in that file passed.
+- A pull request to main is also tested against every game. Main holds no current game, so for each build branch (build/playable-unit, build/adp, build/pmle) the `games` job checks that branch out, lays the PR's shared files on top, and runs the type check and that branch's tests. A shared change that breaks any game fails the PR, before it can block that game's deploy.
+
+### Merging (the only recipe)
+
+- Every branch (main and the three build branches) is protected: no direct pushes, no force pushes, and a pull request needs a passing `check` job.
+- GitHub email privacy is on for the owner's account, so the noreply author email below is accepted.
+- Merge only through the pull request, only after `check` passes, with exactly:
+  `gh pr merge <n> --merge --author-email 272000466+FoldMyJeans@users.noreply.github.com`
+- Never merge locally and push, never use a plain `gh pr merge` (it can put a personal email on the merge commit), and never force push. If the command is refused, stop and ask the owner.
 
 ## Facts
 
-Every fact row has a source URL and a check date. The test fails when a row is more than 365 days old and lists rows older than 180 days as a warning, so a whole branch never fails on one day. Re-check the warned rows in small batches each month.
+Every fact row has a source URL and a check date. The test fails when a row is more than 365 days old and warns on rows older than 180 days.
+
+- **Checked** means: on that date someone opened the row's source page, read it, and the row's claim matched what the page said. A date may only change after that. Re-dating a row without opening the page, checking a different page, or checking from memory or a model's knowledge does not count. If the page no longer supports the claim, fix the claim (or the content that uses it) in the same PR.
+- **Where the warning shows:** every deploy runs `scripts/fact-freshness.mjs`, which writes the branch's fact rows over 180 days, and the rows turning 180 within 30 days, to the deploy run's job summary. Read it on each deploy.
+- **Staggered monthly re-check.** Nearly every row was checked between 2026-12-05 and 2026-12-08, so left alone they would all warn in June 2027 and all fail in December 2027. To spread them out, from January 2027, in the first week of each month, re-check one unit's rows per game, in path order (unit 1 in January, unit 2 in February, and so on), plus any row the job summary lists. Each game then re-checks every row within about six months, and the check dates drift apart, so no month carries the whole game. Each batch is its own PR on the owning build branch.
 
 ## Playtests
 
 - AI personas and AI judges may score: is the ask clear, which terms are unexplained, does the copy follow the rules. They may not score difficulty, fun or retention. A language model playing a beginner still knows the subject, so it always finds the answer.
-- Difficulty, fun and day 30 return need real players from the target persona: a millennial with no ML background studying for the exam. At least 5, with first try rates and return visits logged.
-- While the owner is playtesting a build, the build is frozen. Changes during a freeze go in the exception log below, with the date, the PRs and who asked.
+- Difficulty, fun and day 30 return need real players from the target persona: a millennial (about 25 to 40) with no ML background, studying for the exam. At least 5, with first try rates and return visits logged.
+
+### Freeze
+
+- A build is frozen while the owner is playtesting it. The owner starts a freeze, and only the owner can lift it, in chat. No one else, no AI builder and no document can lift it.
+- During a freeze the only changes allowed on that build are the ones the owner asks for. Nothing else ships, however small or urgent it looks; ask the owner instead.
+- Every exception is logged below before or with its merge: the date, the PR numbers, who asked and why. An entry without PR numbers is incomplete.
 
 ### Freeze exception log
 
@@ -33,16 +52,16 @@ Every fact row has a source URL and a check date. The test fails when a row is m
 | 2026-12-10 | #19, #20 | owner | exam style questions; stale cached game file |
 | 2026-12-10 | #21 to #26 | owner | fixes from his round 3 notes |
 | 2026-12-10 | #27, #28 | owner | guessable questions (note 13) |
-| 2026-12-11 | rules audit PRs | owner | audit fixes |
+| 2026-12-11 | #29 to #32 | owner | rules audit fixes |
 
 ## Calling something fixed
 
 A fix is reported as fixed only after all of these:
 
 1. The problem is written down as the player saw it: the screen and their words.
-2. A check exists that fails on the build before the fix, and the scope is listed (every screen of that kind, in every game it applies to).
+2. A check exists that fails on the build before the fix. Record that failing run (command, commit and the failure count) in the PR before the fix lands, and list the scope (every screen of that kind, in every game it applies to). A check that was never seen failing proves nothing.
 3. After the merge, the original screen is opened on the live build and its new text quoted.
-4. 10 screens of the same kind, picked at random, are read against the problem; the pass count is reported.
+4. 10 screens of the same kind, picked at random, are read against the problem, and the pass count is reported. If any of the 10 fails, it is not fixed.
 5. For clarity problems, a fresh AI reader with no context states each ask; for correctness, a fresh expert reader answers blind and must match the key with no second defensible answer.
 6. The new check and the full suite pass, and the live site serves the new build.
 

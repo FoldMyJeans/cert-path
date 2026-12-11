@@ -1,8 +1,8 @@
 # The bar (both games)
 
-Set by Reza on 2026-12-06. Both games keep improving, loop after loop, until every judge scores every dimension 9 or higher. The test: Reza could put either game in front of the CEO of Coursera or DeepLearning.AI, or a Google hiring panel, and say "this is the game I built, and it is worth buying".
+Set by the owner on 2026-12-06. Both games keep improving, loop after loop, until every judge scores every dimension 9 or higher. The test: the owner could put either game in front of the CEO of Coursera or DeepLearning.AI, or a Google hiring panel, and say "this is the game I built, and it is worth buying".
 
-Audience: ages 18 to 35, many with no data background. The two games are separate products under one brand. A player can start either one without the other.
+Audience: a millennial (about 25 to 40) with no ML background, studying for the exam. Many have no data background either. The two games are separate products under one brand. A player can start either one without the other.
 
 ## Dimensions (score each 1 to 10)
 
@@ -28,8 +28,7 @@ Run as subagents, on Fable 5.2 and Opus 5.5, each given the rubric and the built
 - A product and visual designer.
 - An edtech buyer (Coursera or DeepLearning.AI leadership).
 - A Google hiring panel member.
-- Three players: a non-technical 22 year old, a 27 year old career switcher, a 25 year old junior engineer.
-- The playtest ladder: Haiku low effort with no outside knowledge, then Haiku high, Sonnet, Opus.
+- AI player personas and the playtest ladder (Haiku low effort with no outside knowledge, then Haiku high, Sonnet, Opus) judge clarity, unexplained terms and rule compliance only, never difficulty, fun or retention (see the stopping rule below and `docs/process.md`).
 
 ## Stopping rule
 

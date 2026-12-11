@@ -1,4 +1,8 @@
-# Runs on every pull request, before merge: type check, all tests, and the shared-file sync check.
+# Runs on every pull request, before merge. The job named "check" is the one branch protection requires;
+# it passes only when every job below passed or was skipped on purpose.
+#   own:   type check and tests for shared code plus the game the target branch owns (none for main), and the sync check.
+#   games: on a PR to main only. Shared files change on main first, but main holds no current game,
+#          so each build branch is checked out with this PR's shared files on top and its own game tested.
 name: Check pull request
 
 on:
@@ -6,7 +10,7 @@ on:
     branches: [main, build/playable-unit, build/adp, build/pmle]
 
 jobs:
-  check:
+  own:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -17,8 +21,54 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsc -b --noEmit
+      - run: npm run check
       - run: npm test
       - name: Shared files match main
         if: github.base_ref != 'main'
         run: node scripts/check-sync.mjs
+
+  games:
+    if: github.base_ref == 'main'
+    name: games (${{ matrix.branch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { branch: build/playable-unit, game: pde }
+          - { branch: build/adp, game: adp }
+          - { branch: build/pmle, game: pmle }
+    env:
+      TYCHO_GAME: ${{ matrix.game }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check out ${{ matrix.branch }} with this PR's shared files on top
+        run: |
+          pr=$(git rev-parse HEAD)
+          paths=$(node scripts/check-sync.mjs --list)
+          git checkout -q "origin/${{ matrix.branch }}"
+          for p in $paths; do
+            git rm -r -q --ignore-unmatch -- "$p"
+            if git cat-file -e "$pr:$p" 2>/dev/null; then git checkout -q "$pr" -- "$p"; fi
+          done
+          git status --short | head -40
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  check:
+    if: always()
+    needs: [own, games]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        run: |
+          echo "own: ${{ needs.own.result }}, games: ${{ needs.games.result }}"
+          [ "${{ needs.own.result }}" = success ] || exit 1
+          case "${{ needs.games.result }}" in success|skipped) ;; *) exit 1 ;; esac
