@@ -406,6 +406,11 @@ export interface LaunchSpec {
   judge(p: Picks): Verdict;
   /** What the loss counts, in a few words, when the judge sets one: "missed frauds, at $400 each". */
   lossWhat?: string;
+  /**
+   * The loss a month before this launch, from the brief's own figures, for the business impact on the result: with no
+   * model at all, or as the work is done today. Set wherever the judge prices a loss.
+   */
+  baseline?: { label: string; loss: number };
   /** Why a passing design is above par, for a known costly choice. Optional. */
   cheapHint?(p: Picks, par: number): string | null;
   /**
@@ -445,6 +450,8 @@ export interface ChangeOrder {
   dropTips?: string[];
   /** A new description of what the loss counts, when the change order changes it. */
   lossWhat?: string;
+  /** The loss before the launch under the change, when the change moves it. */
+  baseline?: { label: string; loss: number };
   /** One line on the card when the change removes a cost but another check still binds: what it does not change. */
   still?: string;
   judge(p: Picks, base: Verdict): Verdict;
