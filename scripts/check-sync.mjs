@@ -5,6 +5,8 @@ import { execSync } from 'node:child_process';
 
 const SYNCED = ['shared', 'hub', '.github', '.claude', 'docs', 'scripts', 'firebase', 'design',
   'vite.config.ts', 'package.json', 'package-lock.json', 'tsconfig.json', 'README.md', 'LICENSE', 'CLAUDE.md'];
+if (process.argv.includes('--list')) { console.log(SYNCED.join('\n')); process.exit(0); }
+
 const sh = (c) => execSync(c, { encoding: 'utf8' }).trim();
 const tree = (ref) => SYNCED.map((p) => `${p} ${sh(`git rev-parse ${ref}:${p} 2>/dev/null || echo missing`)}`);
 
