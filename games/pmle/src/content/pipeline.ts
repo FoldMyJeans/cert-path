@@ -177,7 +177,7 @@ const orchestrate: Idea = {
 
 // ---------- Level 2: steps that need not run again ----------
 
-const RUNS = ['run', 'pull', 'train', 'evaluate', 'cost'];
+const RUNS = ['run', 'pull time', 'train time', 'evaluate time', 'cost'];
 const pipelineCache: Idea = {
   id: 'pipeline-cache',
   idea: 'With execution caching on, a step whose inputs and settings match an earlier run reuses that run\'s outputs instead of running again. Keep it on for steps that give the same answer to the same inputs, and off for a step that reads something that changes (today\'s orders). Reuse templates and prebuilt components instead of writing steps again.',
@@ -390,10 +390,10 @@ const validate: Idea = {
     { id: 'val-samerows', from: 'quality', report: 'Tycho Freight\'s new parcel model scores 0.86 on this year\'s test set parcels. The champion scored 0.84 on last year\'s test set. The gate says ship. You need the gate to ship a new model only when it truly beats the champion.', plain: 'Mirae noticed that Freight\'s new parcel model scores 0.86 and the champion, the model now live, scored 0.84, and the gate, the automatic check that decides whether a new model replaces the live one, says to ship. A higher score is better, and Mirae is not sure the comparison is fair, because shipping a weaker model would put it in front of customers.',
       ask: 'What should the gate compare?',
       nudge: 'Look at the last column of the table and ask whether the 2 scores were measured on the same parcels.',
-      before: only([table('the gate', ['version', 'score', 'on which parcels'], [['champion', 0.84, 'last year\'s test set'], ['new', 0.86, 'this year\'s held back']])]),
+      before: only([table('the gate', ['version', 'PR AUC', 'on which parcels'], [['champion', 0.84, 'last year\'s test set'], ['new', 0.86, 'this year\'s held back']])]),
       options: [
         { id: 'evalgate', label: 'Ship the new model, since 0.86 beats 0.84', consequence: 'The new parcels were easier. On the same parcels the new model is behind.', sim: only([bill('Same parcels', 'not compared', 'bad')]) },
-        { id: 'samerows', label: 'Score both models on the same set of parcels', consequence: 'On the same parcels: new 0.83, champion 0.84. The new model is registered, not deployed.', sim: only([table('same 20,000 parcels', ['version', 'score'], [['champion', 0.84], ['new', 0.83]], { rowTones: ['good', null] })]) },
+        { id: 'samerows', label: 'Score both models on the same set of parcels', consequence: 'On the same parcels: new 0.83, champion 0.84. The new model is registered, not deployed.', sim: only([table('same 20,000 parcels', ['version', 'PR AUC'], [['champion', 0.84], ['new', 0.83]], { rowTones: ['good', null] })]) },
         { id: 'validate', label: 'Add a data validation step before the gate', consequence: 'The new parcels pass every check, 0 anomalies. The gate still sets 0.86 on one set against 0.84 on another.', sim: only([bill('Checks failed', '0', 'idle')]) },
       ],
       correct: 'samerows', why: 'A gate is only as fair as its rows. 2 scores on 2 sets of rows compare the rows, not the models. Score both versions on the same test set rows.' },
@@ -414,7 +414,7 @@ const validate: Idea = {
       options: [
         { id: 'validate', label: 'Add a data validation step in a new Agent Platform pipeline', consequence: 'It works, with a pipeline and its Python to own for one SQL table.', sim: only([bill('New things to run', '1 pipeline', 'warn')]) },
         { id: 'drift', label: 'Turn on Model Monitoring on an endpoint', consequence: 'Freight has no endpoint. Its model scores in BigQuery.', sim: only([bill('Endpoint', 'none', 'bad')]) },
-        { id: 'bqskew', label: 'Run ML.VALIDATE_DATA_SKEW on this week\'s rows', consequence: 'One query compares each column\'s statistics with the model\'s training statistics and flags any over 0.3.', sim: only([table('ML.VALIDATE_DATA_SKEW', ['column', 'score', 'anomaly'], [['weight', 0.04, 'no'], ['depot', 0.41, 'yes']], { rowTones: [null, 'bad'] })]) },
+        { id: 'bqskew', label: 'Run ML.VALIDATE_DATA_SKEW on this week\'s rows', consequence: 'One query compares each column\'s statistics with the model\'s training statistics and flags any over 0.3.', sim: only([table('ML.VALIDATE_DATA_SKEW', ['column', 'skew distance', 'anomaly'], [['weight', 0.04, 'no'], ['depot', 0.41, 'yes']], { rowTones: [null, 'bad'] })]) },
       ],
       correct: 'bqskew', why: 'ML.VALIDATE_DATA_SKEW compares new rows with a BigQuery ML model\'s own training statistics, 1 row per column, and flags anomalies over a threshold.' },
     { id: 'val-real', from: 'job', report: 'Tycho Market launched furniture on Monday. Sunday\'s data validation stopped the returns retrain: category share moved 0.34, over its 0.3 limit. Furniture is real and here to stay. You need the retrain to learn furniture while the checks keep guarding the data.', plain: 'The team was told that Market launched furniture, and Sunday\'s data check stopped the retrain because category share, the split of orders across categories, moved by 0.34, over the 0.3 limit. The chart shows furniture at 0% of training orders and 16% this week, and it is a real, lasting change.',
@@ -441,7 +441,7 @@ const validate: Idea = {
     { id: 'val-exam-market', exam: true, from: 'quality', report: 'Tycho Market\'s returns pipeline runs every Sunday and ships a new version only if it passes the gate. The gate compares the champion\'s PR AUC, stored in Model Registry when it shipped in March, with the new version\'s PR AUC on this week\'s test set orders. The data validation step has passed every week. Live, returns caught fell from 72 to 66 in 100 this month. You need the gate to ship only versions that truly beat the champion, with no person in the weekly loop.', plain: 'Mirae wants Market\'s weekly returns pipeline to ship a new version only when it beats the champion, with no person in the loop, but live returns caught fell from 72 to 66 in 100 over the month even though 3 of the last 4 versions shipped. PR AUC is a score for how well a model ranks real returns above other orders, and Model Registry is the catalog where model versions and their scores are stored.',
       ask: 'What should you change?',
       nudge: 'Look at which orders each of the 2 scores in the table was measured on.',
-      before: only([table('the gate, last 4 Sundays', ['week', 'champion, March orders', 'new, this week\'s orders', 'shipped'], [['1', 0.41, 0.44, 'yes'], ['2', 0.41, 0.39, 'no'], ['3', 0.41, 0.45, 'yes'], ['4', 0.41, 0.43, 'yes']], { note: 'Live, returns caught fell from 72 to 66 in 100 over the month.' })]),
+      before: only([table('the gate, last 4 Sundays', ['week', 'champion PR AUC, on March orders', 'new version PR AUC, on this week\'s orders', 'shipped'], [['1', 0.41, 0.44, 'yes'], ['2', 0.41, 0.39, 'no'], ['3', 0.41, 0.45, 'yes'], ['4', 0.41, 0.43, 'yes']], { note: 'Live, returns caught fell from 72 to 66 in 100 over the month.' })]),
       options: [
         { id: 'samerows', label: 'Score the champion and the new version on the same test set orders', consequence: 'Week 4 on the same orders: champion 0.44, new 0.43. The new version is registered, not deployed.', sim: only([table('same 10,000 orders', ['version', 'PR AUC'], [['champion', 0.44], ['new', 0.43]], { rowTones: ['good', null] })]) },
         { id: 'evalgate', label: 'Ship only if the new version beats the champion\'s stored score by 0.03', consequence: 'Fewer ships, and the same uneven comparison: an easy week still clears 0.44.', sim: only([bill('Comparison', 'still on different orders', 'bad')]) },
@@ -478,7 +478,7 @@ const validate: Idea = {
 
 // ---------- Level 4: one feature, one definition ----------
 
-const PATHS = ['path', 'returns, last 90 days', 'score'];
+const PATHS = ['path', 'returns, last 90 days', 'chance of return'];
 const samePrep: Idea = {
   id: 'same-prep',
   idea: 'When a feature is built in 2 places, the copies drift apart, and the model is judged on one and used on the other: training serving skew. Define each feature once: in TRANSFORM for a row\'s own columns (price band), in one shared preprocessing function for a request\'s own fields, and in Feature Store for anything built from other rows (a shopper\'s returns in the last 90 days).',
@@ -603,7 +603,7 @@ const samePrep: Idea = {
     { id: 'prep-exam-bank', exam: true, from: 'speed', report: 'Tycho Bank\'s fraud model, XGBoost on an Agent Platform endpoint, uses each card\'s spend over the last 24 hours. Training computes it with SQL over the swipes table in BigQuery; at checkout, an app team computes it again from its own cache. Checkout sends 400 swipes a second. You need one definition of the spend, answers within 50 ms at p95, and training rows that see each value as it stood at the moment of the swipe.', plain: 'Tobi notes that Bank\'s fraud model uses each card\'s spend over the last 24 hours, but training and checkout compute it differently, $1,240 in one and $610 in the other, and live it catches 69 of 100 against 86 in testing. The p95 budget means 95% of answers must arrive within 50 ms, which is 0.05 seconds.',
       ask: 'Which approach meets these requirements?',
       nudge: 'Look at how the spend is counted, and ask what it needs from other swipes, how fast, and as of when.',
-      before: only([table('card 4410, spend in the last 24 hours', ['path', 'value', 'counts'], [['training SQL', '$1,240', 'every swipe'], ['checkout cache', '$610', 'approved swipes only']], { rowTones: [null, 'bad'] }), tiles(tile('Caught, test set', '86 in 100'), tile('Caught, live', '69 in 100', 'bad'), tile('p95 budget', '50 ms'))]),
+      before: only([table('card 4410, spend in the last 24 hours', ['path', 'spend, 24 hours', 'swipes it counts'], [['training SQL', '$1,240', 'every swipe'], ['checkout cache', '$610', 'approved swipes only']], { rowTones: [null, 'bad'] }), tiles(tile('Caught, test set', '86 in 100'), tile('Caught, live', '69 in 100', 'bad'), tile('p95 budget', '50 ms'))]),
       options: [
         { id: 'featurestore', label: 'Serve one BigQuery feature table for the spend through Feature Store', consequence: 'The lookup by card takes 6 ms and reads $1,240. Training reads point in time values from the same table. Live caught is 85.', sim: only([tiles(tile('Same value on both paths', 'yes', 'good'), tile('Lookup', '6 ms', 'good', 'under 50 ms'))]) },
         { id: 'shared', label: 'Call one shared Python function from training and the endpoint\'s preprocessing', consequence: 'One copy of the code, which must read a day of swipes on every request: 700 ms at p95.', sim: only([bill('p95', '700 ms', 'bad', 'under 50 ms')]) },
