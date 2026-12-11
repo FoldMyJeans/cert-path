@@ -43,7 +43,8 @@ const WORDS_BEFORE_INCIDENT_TAP = 110;
 /** The plain telling is a gloss, not a second report: at most 90 words, with a target of 60. */
 const PLAIN_MAX = 90;
 const PLAIN_TARGET = 60;
-/** Ratchet: plain tellings over the 60 word target. 172 of 378 when this was set; lower it as they are cut, never raise it. */
+/** Lower only. Ratchet: plain tellings over the 60 word target, 172 of 378 on 2026-12-11. Lower it as they are cut;
+ *  the test below fails if it is raised. */
 const PLAIN_OVER_TARGET = 172;
 /** At most this many words before the first tap on a Try it: the box, the setup, the ask and a play's prompt. */
 const WORDS_BEFORE_TAP = 80;
@@ -91,6 +92,10 @@ describe('teach before ask', () => {
     expect(all.filter(x => lead(x) > WORDS_BEFORE_INCIDENT_TAP).map(x => `${x.v.id}: ${lead(x)}`)).toEqual([]);
     expect(all.filter(({ v }) => words(v.plain ?? '') > PLAIN_MAX).map(({ v }) => `${v.id}: ${words(v.plain!)}`)).toEqual([]);
     expect(all.filter(({ v }) => words(v.plain ?? '') > PLAIN_TARGET).length).toBeLessThanOrEqual(PLAIN_OVER_TARGET);
+  });
+
+  it('the plain telling ratchet only goes down: at or below its value on 2026-12-11', () => {
+    expect(PLAIN_OVER_TARGET).toBeLessThanOrEqual(172);
   });
 
   it(`no Try it has more than ${WORDS_BEFORE_TAP} words before the first tap`, () => {

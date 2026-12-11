@@ -27,14 +27,16 @@ const MAX_LENGTH_RANK = 0.35;
 /** And the right label never outruns every other label by more than this many characters, whatever the share. */
 const MAX_LEAD_CHARS = 20;
 
-/** POSITION: no slot holds the right answer in more than 37% of any pool of questions the player meets together.
- *  With three or four options the busiest slot sits near a third by chance; 37% is a third plus a few points of noise. */
-const MAX_SLOT = 0.37;
+/** POSITION: no slot holds the right answer in more than 36% of any pool of questions the player meets together.
+ *  With three or four options the busiest slot sits near a third by chance; 36% is a third plus a little noise.
+ *  Lower only: never raise it (the ratchet test below pins it). */
+const MAX_SLOT = 0.36;
 
-/** ANY TELL: at most 39% of questions may have at least one word matching tell (echo, length, odd one out, hedge)
- *  pointing at the right answer. If the tells pointed at a random option, the union would hit 48% of this bank; it
- *  measured 39.3% (150 of 382) when this ceiling was set. Lower it as content improves; never raise it. */
-const MAX_ANY_TELL = 0.39;
+/** ANY TELL: at most this share of questions may have at least one word matching tell (echo, length, odd one out,
+ *  hedge) pointing at the right answer. If the tells pointed at a random option, the union would hit 48% of this bank.
+ *  Lower only: it is today's measured share, 148 of 382 (38.7%, 2026-12-11). Lower it as content improves; the ratchet
+ *  test below fails if it is raised. */
+const MAX_ANY_TELL = 148 / 382;
 
 const busiest = (slots: number[]) => Math.max(...[0, 1, 2, 3].map(k => slots.filter(s => s === k).length)) / slots.length;
 
@@ -69,6 +71,11 @@ describe('answer tells', () => {
     const qs = questions();
     const hit = qs.filter(q => Object.values(TELLS).some(t => t(q)));
     expect(hit.length / qs.length, hit.map(q => q.id).join(', ')).toBeLessThanOrEqual(MAX_ANY_TELL);
+  });
+
+  it('the ratchets only go down: each ceiling is at or below its value on 2026-12-11', () => {
+    expect(MAX_SLOT).toBeLessThanOrEqual(0.36);
+    expect(MAX_ANY_TELL).toBeLessThanOrEqual(148 / 382);
   });
 
   it('the Done order is the same on a reload', () => {
