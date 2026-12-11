@@ -107,7 +107,7 @@ export function useKeys(map: Record<string, () => void>, on: boolean) {
   useEffect(() => {
     if (!on) return;
     const f = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLElement && e.target.isContentEditable) || e.metaKey || e.ctrlKey || e.altKey) return;
       // A focused button or link handles its own Enter and Space.
       // Except Enter on the option already picked: that runs it, so a keyboard player never tabs to Run.
       const onPicked = e.key === 'Enter' && e.target instanceof HTMLElement && !!e.target.closest('.opt[aria-pressed="true"]');
