@@ -780,8 +780,8 @@ const genaiGuard: Idea = {
       nudge: 'Look at how many real questions each setting would stop, and how many attacks it still catches.',
       before: only([tiles(tile('Real questions blocked', '6 in 100', 'bad'), tile('Days to launch', '14', 'idle'))]),
       options: [
-        { id: 'inspect', label: 'Run inspect only for a week, then block at medium and above', consequence: 'The logs show which real questions tripped it. At medium and above, 1 in 500 real questions is blocked and every attack in the test set still is.', sim: only([tiles(tile('Real questions blocked', '1 in 500', 'good'), tile('Test attacks blocked', 'all', 'good'))]) },
-        { id: 'block', label: 'Run inspect only for a week, then block at low and above', consequence: 'The logs show the same 6 in 100 real questions tripping it, and blocking at low still refuses every one.', sim: only([tiles(tile('Real questions blocked', '6 in 100', 'bad'))]) },
+        { id: 'inspect', label: 'Run inspect only in staging for a week, then block at medium and above', consequence: 'The logs show which real questions tripped it. At medium and above, 1 in 500 real questions is blocked and every attack in the test set still is.', sim: only([tiles(tile('Real questions blocked', '1 in 500', 'good'), tile('Test attacks blocked', 'all', 'good'))]) },
+        { id: 'block', label: 'Run inspect only in staging for a week, then block at low and above', consequence: 'The logs show the same 6 in 100 real questions tripping it, and blocking at low still refuses every one.', sim: only([tiles(tile('Real questions blocked', '6 in 100', 'bad'))]) },
         { id: 'high', label: 'Inspect and block at high confidence only, from launch day', consequence: '1 in 1,000 real questions blocked, and 31 of the 200 test attacks get through.', sim: only([tiles(tile('Test attacks through', '31 of 200', 'bad'))]) },
       ],
       correct: 'inspect', why: 'Inspect only logs what a template would block without stopping it, so you can tune confidence levels before you block.' },
