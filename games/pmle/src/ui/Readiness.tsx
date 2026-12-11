@@ -55,7 +55,7 @@ export function PracticeEntry({ s, course, onMock, onPitched }: { s: GameState; 
         {pitch && <span className="chip" data-good="true">New</span>}
       </div>
       {pitch ? (
-        <p style={{ margin: 0 }}>It just opened. {MOCK_SIZE} exam style questions from what you have learned, weighted like the real exam, with every answer explained at the end. It is the fastest way to see whether you are ready. It never blocks the path.</p>
+        <p style={{ margin: 0 }}>It just opened. {MOCK_SIZE} exam style questions from what you have learned, weighted like the real exam, with every answer explained at the end. It is practice on a small sample, so it shows what to study next, not whether you will pass. It never blocks the path.</p>
       ) : open ? (
         <p className="small" style={{ margin: 0 }}>{MOCK_SIZE} exam style questions, or a longer one at exam pace. Every answer is explained at the end.{last ? ` Last time: ${last.right} of ${last.total}.` : ''}</p>
       ) : (
