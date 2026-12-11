@@ -12,6 +12,17 @@ import { course } from '../content/course';
 const GOAL = /\byou (need|want)\b/i;
 /** "You need nothing to ...", "You want no ...": a constraint dressed as a goal. */
 const CONSTRAINT_ONLY = /\byou (need|want) (not|no|nothing|never)\b/i;
+/** The goal sentence stands on its own: what you need is named in it, never pointed at. "You need it to reach 0.78
+ *  there" passed the phrase check above with nothing in the sentence for "it" and "there" to point at (playtest round 3,
+ *  note 9). So the thing needed may not open with a pronoun or a pointing word, and no it or they comes before the goal. */
+const DANGLING_OBJECT = /\byou (need|want)(?: to \w+)? (it|its|them|they|this|that|these|those)\b/i;
+const PRONOUN_BEFORE_GOAL = /\b(it|its|they|them)\b.*\byou (need|want)\b/i;
+/** "there" as a place word ("reach 0.78 there"), not "there is" or "there are". */
+const DANGLING_THERE = /\bthere\b(?! (is|are|was|were)\b)/i;
+/** A target number in the goal names its metric right before it ("test set AUC raised to 0.78", "recall back at 0.70"),
+ *  so a decimal never stands alone (voice.md, house style: numbers). */
+const METRIC = /\b(AUC|recall|precision|F1|agreement|RMSE|MAE|accuracy|score)\b[^.?!\d]{0,30}$/i;
+const unnamedDecimal = (goal: string) => [...goal.matchAll(/\b0\.\d+/g)].some(m => !METRIC.test(goal.slice(0, m.index)));
 /** An evaluation number is named by its metric (AUC, recall), never as a bare "score" (playtest round 3, note 11:
  *  "what does 1 score mean?"). A model's own output per row may still be called a score. */
 const BARE_SCORE = /\b(one|test|test set|live|overall|training|evaluation|honest|release|best|fold) scores?\b|\bscored? (best|well|higher|lower|\d)/i;
@@ -51,6 +62,8 @@ function problems(s: Stem): string[] {
   const goal = parts[parts.length - 2] ?? '';
   if (!GOAL.test(goal)) bad.push(`no "You need / You want" goal sentence before the ask: "${goal}"`);
   else if (CONSTRAINT_ONLY.test(goal)) bad.push(`goal sentence states only a constraint: "${goal}"`);
+  else if (DANGLING_OBJECT.test(goal) || PRONOUN_BEFORE_GOAL.test(goal) || DANGLING_THERE.test(goal)) bad.push(`goal sentence points at something it does not name: "${goal}"`);
+  if (unnamedDecimal(goal)) bad.push(`goal sentence has a decimal without its metric: "${goal}"`);
   const bare = s.text.match(BARE_SCORE);
   if (bare) bad.push(`names a score without its metric: "${bare[0]}"`);
   if (words(s.text) > MAX_WORDS) bad.push(`stem is ${words(s.text)} words`);
@@ -64,6 +77,15 @@ describe('exam style stems', () => {
     expect(all.filter(s => s.id.startsWith('check ')).length).toBeGreaterThan(20);
     expect(all.filter(s => s.id.startsWith('incident ')).length).toBeGreaterThan(300);
     expect(all.filter(s => s.id.startsWith('try it ')).length).toBeGreaterThan(5);
+  });
+
+  it('the goal check catches the round 3 failures', () => {
+    const goal = (g: string) => problems({ id: 't', text: `A team trains a model. ${g} What should you do?`, ask: 'What should you do?' });
+    expect(goal('You need it to reach 0.78 there.')).not.toEqual([]);
+    expect(goal('You need it under 3 hours by the season launch.')).not.toEqual([]);
+    expect(goal('Before it ships, you need to show it works.')).not.toEqual([]);
+    expect(goal('You need the network\'s test set AUC raised to 0.78.')).toEqual([]);
+    expect(goal('You need every parcel scaled at scoring exactly as it was in training.')).toEqual([]);
   });
 
   it('every stem is a short scenario, one goal sentence, then a short ask', () => {
