@@ -23,7 +23,7 @@ export const looksMonitor: Record<string, Look[]> = {
       like: 'a new edition of the textbook after the rules change.' },
   ],
   'monitor-3': [
-    { name: 'Slice', icon: 'split', gives: { icon: 'table', text: 'Evaluation rows, and a group column such as channel' }, gets: { icon: 'chart', text: 'The score for each group on its own, against a floor' },
+    { name: 'Slice', icon: 'split', gives: { icon: 'table', text: 'Evaluation rows, and a group column such as channel' }, gets: { icon: 'chart', text: 'The metric for each group on its own, against a floor' },
       like: 'a school report by class, not only for the whole school.' },
     { name: 'Dropping columns', icon: 'table', gives: { icon: 'table', text: 'A training table without some columns' }, gets: { icon: 'brain', text: 'A model that never reads them' },
       like: 'grading essays with the names covered.' },

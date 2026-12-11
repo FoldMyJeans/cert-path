@@ -21,7 +21,7 @@ export const looksServe: Record<string, Look[]> = {
       like: 'a standard machine with your own coin slot and wrapper added.' },
   ],
   'serve-3': [
-    { name: 'Model Registry', icon: 'book', gives: { icon: 'doc', text: 'Each trained model file, with its scores' }, gets: { icon: 'list', text: 'One model, numbered versions: v1, v2, v3' },
+    { name: 'Model Registry', icon: 'book', gives: { icon: 'doc', text: 'Each trained model file, with its evaluation metrics' }, gets: { icon: 'list', text: 'One model, numbered versions: v1, v2, v3' },
       like: 'a library catalog that keeps every edition of a book.' },
     { name: 'Version', icon: 'number', gives: { icon: 'doc', text: 'A new upload of a model' }, gets: { icon: 'number', text: 'The next number: v4 after v3' },
       like: 'a new edition of the same book.' },
