@@ -165,8 +165,6 @@ h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08; margin: 0 0 14px; l
   .acct-btn { padding-right: 10px; }
   .gbtn-compact { padding: 0 14px; font-size: 14px; }
   .keep { padding: 18px; }
-  .keep .gwrap { width: 100%; align-items: stretch; }
-  .keep .gbtn { justify-content: center; }
   .row { flex-direction: column; align-items: flex-start; }
   .game { padding: 22px; }
 }
