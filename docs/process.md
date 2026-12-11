@@ -18,6 +18,12 @@ This is the one rulebook for the build process. Game content rules live in each 
 - Every pull request runs the type check, the tests, the build (`npm run build`) and the sync check before merge (`.github/workflows/pr.yml`). Branch protection requires its `check` job, which passes only when every other job in that file passed.
 - A pull request to main is also tested against every game. Main holds no current game, so for each build branch (build/playable-unit, build/adp, build/pmle) the `games` job checks that branch out, lays the PR's shared files on top, and runs the type check, that branch's tests and its build. A shared change that breaks any game fails the PR, before it can block that game's deploy.
 
+### Lower only limits
+
+- Each game keeps its lower only limits (tell ceilings, slot limit, plain telling ratchet, term cap and term baseline) in one committed file, `games/<id>/ratchets.json`, and its tests read them from there. Never write such a limit as a literal in a test.
+- Every pull request runs `scripts/check-ratchets.mjs`, which compares each `games/*/ratchets.json` with the same file on the target branch. It fails if any number went up or any key was removed. Lowering a number is always fine. Locally: `node scripts/check-ratchets.mjs --base origin/build/<name>`.
+- A pull request that genuinely must raise a limit needs the `raise-limit` label, and only the owner adds it. The check reads the label from the pull request event, still prints what rose, and passes. Say why in the PR body.
+
 ### Merging (the only recipe)
 
 - Every branch (main and the three build branches) is protected: no direct pushes, no force pushes, and a pull request needs a passing `check` job.

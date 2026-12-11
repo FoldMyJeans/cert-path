@@ -1,6 +1,7 @@
 # Runs on every pull request, before merge. The job named "check" is the one branch protection requires;
 # it passes only when every job below passed or was skipped on purpose.
-#   own:   type check, tests and build for shared code plus the game the target branch owns (none for main), and the sync check.
+#   own:   type check, tests and build for shared code plus the game the target branch owns (none for main), the sync check
+#          and the ratchet check (no lower only limit in games/<id>/ratchets.json may rise).
 #   games: on a PR to main only. Shared files change on main first, but main holds no current game,
 #          so each build branch is checked out with this PR's shared files on top and its own game tested and built.
 name: Check pull request
@@ -8,6 +9,8 @@ name: Check pull request
 on:
   pull_request:
     branches: [main, build/playable-unit, build/adp, build/pmle]
+    # labeled and unlabeled rerun the check when the owner adds or removes raise-limit.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 jobs:
   own:
@@ -27,6 +30,13 @@ jobs:
       - name: Shared files match main
         if: github.base_ref != 'main'
         run: node scripts/check-sync.mjs
+      - name: Lower only limits did not rise
+        # games/<id>/ratchets.json against the target branch. Only the owner's raise-limit label allows a rise.
+        env:
+          RAISE_LIMIT: ${{ contains(github.event.pull_request.labels.*.name, 'raise-limit') }}
+        run: |
+          if [ "$RAISE_LIMIT" = true ]; then allow=--allow-raise; else allow=; fi
+          node scripts/check-ratchets.mjs --base "origin/$GITHUB_BASE_REF" $allow
 
   games:
     if: github.base_ref == 'main'
