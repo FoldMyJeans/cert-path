@@ -72,7 +72,7 @@ const orchestrate: Idea = {
       before: only([tiles(tile('Sessions', '2 million'), tile('On one laptop', '30 hours', 'bad', 'by Thursday'))]),
       options: [
         { id: 'kfp', label: 'Run the simulation as a component in an Agent Platform pipeline', consequence: 'A component runs on one machine unless the Ray code is rewritten into many steps: 2 weeks of rewriting.', sim: only([bill('Days to rewrite', '10', 'bad')]) },
-        { id: 'airflow', label: 'Run the simulation as a task on Managed Service for Apache Airflow, on a large worker', consequence: 'One task on one worker, however large: still over 20 hours, and the Airflow environment bills all week.', sim: only([bill('Run time', '30 hours', 'bad')]) },
+        { id: 'airflow', label: 'Run the simulation as a task on Managed Service for Apache Airflow, on a large worker', consequence: 'One task on one worker, however large: still about 30 hours, and the Airflow environment bills all week.', sim: only([bill('Run time', '30 hours', 'bad')]) },
         { id: 'ray', label: 'Submit the Ray code to a Ray cluster on Agent Platform', consequence: '64 machines, few code changes, done in 40 minutes. Delete the cluster after, or it keeps billing.', sim: only([tiles(tile('Run time', '40 minutes', 'good'), tile('Code changed', '6 lines', 'good'))]) },
       ],
       correct: 'ray', why: 'Ray scales Python across machines, and Ray on Agent Platform runs existing Ray code with few changes. It bills while the cluster exists, so delete it after.' },
@@ -404,7 +404,7 @@ const validate: Idea = {
       options: [
         { id: 'validate', label: 'Add a schema check right after the pull', consequence: 'Next time the check stops the run in a minute and names size_code.', sim: only([run('returns-weekly', [['02:41 validate', 'schema: size missing, size_code unexpected', 'bad'], ['run', 'stopped before training', 'good']])]) },
         { id: 'evalgate', label: 'Add an evaluation gate that stops any model trained on missing columns', consequence: 'The gate never runs: training failed first.', sim: only([bill('Gate reached', 'no', 'bad')]) },
-        { id: 'retry', label: 'Make the train step fail at once with a clear error naming the missing column', consequence: 'It names size_code, and only after the same 40 minute pull has finished.', sim: only([bill('Failure', 'unchanged', 'bad')]) },
+        { id: 'retry', label: 'Make the train step fail at once with a clear error naming the missing column', consequence: 'It names size_code, and only after the same 40 minute pull has finished.', sim: only([bill('Column named after', '40 minutes', 'bad')]) },
       ],
       correct: 'validate', why: 'A schema check compares the new rows\' columns and types with what training expects, and stops the run with the reason.' },
     { id: 'val-bq', from: 'cost', report: 'Tycho Freight\'s late parcel model is BigQuery ML and scores 2 million parcels a week in a scheduled query. The team writes SQL and has no endpoints. You need each week\'s rows checked against the rows the model trained on before they are scored, for a few cents a week.', plain: 'Oskar, the finance partner, notes that Freight\'s late parcel model runs inside BigQuery ML, Google\'s way of building models with SQL, and scores 2 million parcels a week in a scheduled query. Mirae wants each week\'s rows compared with the rows the model trained on before scoring, on a budget of cents, with a team that writes SQL and no endpoints, the live addresses models answer from.',
@@ -413,7 +413,7 @@ const validate: Idea = {
       before: only([tiles(tile('Parcels a week', '2 million'), tile('Budget for the check', 'cents'), tile('Team writes', 'SQL'), tile('Endpoints', '0'))]),
       options: [
         { id: 'validate', label: 'Add a data validation step in a new Agent Platform pipeline', consequence: 'It works, with a pipeline and its Python to own for one SQL table.', sim: only([bill('New things to run', '1 pipeline', 'warn')]) },
-        { id: 'drift', label: 'Deploy the model to an endpoint and turn on Model Monitoring', consequence: 'An endpoint billed every hour for a model that scores in a weekly query: far over a few cents.', sim: only([bill('Endpoint', 'none', 'bad')]) },
+        { id: 'drift', label: 'Deploy the model to an endpoint and turn on Model Monitoring', consequence: 'An endpoint billed every hour for a model that scores in a weekly query: far over a few cents.', sim: only([bill('Endpoint billed', 'every hour', 'bad')]) },
         { id: 'bqskew', label: 'Run ML.VALIDATE_DATA_SKEW on this week\'s rows', consequence: 'One query compares each column\'s statistics with the model\'s training statistics and flags any over 0.3.', sim: only([table('ML.VALIDATE_DATA_SKEW', ['column', 'skew distance', 'anomaly'], [['weight', 0.04, 'no'], ['depot', 0.41, 'yes']], { rowTones: [null, 'bad'] })]) },
       ],
       correct: 'bqskew', why: 'ML.VALIDATE_DATA_SKEW compares new rows with a BigQuery ML model\'s own training statistics, 1 row per column, and flags anomalies over a threshold.' },
@@ -422,7 +422,7 @@ const validate: Idea = {
       nudge: 'Look at the chart, where furniture is a real and lasting change, and ask what the check should expect from now on.',
       before: only([hist('category share', ['clothes', 'shoes', 'home', 'furniture'], { name: 'training', v: [52, 30, 18, 0] }, { name: 'this week', v: [44, 25, 15, 16], tone: 'warn' }, 'Furniture appears this week; it was never in training.')]),
       options: [
-        { id: 'validate', label: 'Raise the category share limit from 0.3 to 0.4', consequence: 'It passes now, and every other category can now move 0.4 unseen. The check guards less than before.', sim: only([bill('Weeks blocked', '6 and counting', 'bad')]) },
+        { id: 'validate', label: 'Raise the category share limit from 0.3 to 0.4', consequence: 'It passes now, and every other category can now move 0.4 unseen. The check guards less than before.', sim: only([bill('Shift now allowed in any category', '0.4', 'bad')]) },
         { id: 'accept', label: 'Add furniture to the category mix the check expects, and rerun', consequence: 'The check passes with furniture expected. The retrain learns it, and the gate still compares with the champion.', sim: only([bill('Retrain', 'ran Monday', 'good')]) },
         { id: 'skip', label: 'Run the retrain once with the data check turned off', consequence: 'The retrain runs, and next Sunday the same 0.34 stops it again, and every Sunday after.', sim: only([bill('Weeks the check is skipped', 'every week', 'bad')]) },
       ],
@@ -697,7 +697,7 @@ const retrainPolicy: Idea = {
       options: [
         { id: 'drift', label: 'Start it when input drift crosses 0.3', consequence: 'Inputs did not move. It never fires.', sim: only([bill('Trigger fires', 'never', 'bad')]) },
         { id: 'quality', label: 'Start it when measured completion falls under target', consequence: 'Fires Wednesday morning. The retrain learns Tuesday\'s players.', sim: only([bill('Trigger fires', 'Wednesday', 'good')]) },
-        { id: 'schedule', label: 'Start it each Monday on a pipeline schedule', consequence: 'Tuesday\'s drop waits 6 days for Monday\'s run.', sim: only([bill('Trigger fires', 'in 3 weeks', 'bad')]) },
+        { id: 'schedule', label: 'Start it each Monday on a pipeline schedule', consequence: 'Tuesday\'s drop waits 6 days for Monday\'s run.', sim: only([bill('Trigger fires', 'in 6 days', 'bad')]) },
       ],
       correct: 'quality', why: 'Drift is the early sign when labels are slow. Play\'s labels arrive in minutes and the inputs did not move, so trigger on the measured quality itself.' },
     { id: 'retrain-schedule', from: 'cost', report: 'Tycho Freight retrains its late parcel model every day, for $3,600 a month. Labels arrive every evening, and quality slips smoothly, about 1 point a month. You need to keep quality steady at the lowest retraining cost.', plain: 'Oskar, the finance partner, notes that Freight retrains its late parcel model every day for $3,600 a month, although its quality only slips about 1 point a month and labels, the confirmed delivery results, arrive every evening. The chart shows caught falling from 84 to 79 in 100 over 6 months, while the largest input drift is 0.06.',
