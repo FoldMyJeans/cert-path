@@ -52,7 +52,7 @@ export function contentGates(unit: Unit, facts: FactRow[]) {
           expect(v.options.length, v.id).toBeGreaterThanOrEqual(3);
           // Exam items carry several facts, so a report may run longer, but it still reads in one breath.
           if (v.exam) {
-            // An exam length case reads like the exam: 60 to 120 words of case, three or four options (vision.md),
+            // An exam length case reads like the exam: 60 to 120 words of case, three or four options (games/pmle/docs/design.md, Rules),
             // and four for pick two.
             expect(words(v.report), v.id).toBeGreaterThanOrEqual(60);
             expect(words(v.report), v.id).toBeLessThanOrEqual(120);
