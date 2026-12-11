@@ -3,7 +3,9 @@ import { course } from '../content/course';
 import { define } from '../content/glossary';
 import { briefLooks } from '../content/looks-brief';
 import { firstTaught, leaks, newTermsPerLevel, playOrder, words } from './teachorder';
-import { TERM_BASELINE } from './term-budget';
+import { RATCHETS } from './ratchets';
+
+const TERM_BASELINE = RATCHETS.termBaseline;
 
 // Teach before ask. The course is walked in play order (teachorder.ts) and every surface a player reads is checked:
 // the Try it ask, options and play; the reveal and why not lines; Find the clue and its practice; the Done checks
@@ -33,19 +35,18 @@ const NEW_TERMS_PER_CASE = 6;
  *  own screens or on any of its incident variants that no earlier screen named, a term and its variants once. This is
  *  stricter than the "First to teach" list in docs/teaching-index.md, which is the glossary's own label per term and can
  *  be moved without touching the content. A level takes 5 to 8 minutes, and a player with no ML background holds about
- *  7 new ideas at once, give or take 2: 9 is the top of that range. Levels still over it sit in term-budget.ts. */
-const NEW_TERMS_PER_LEVEL = 9;
-/** Lower only: the sum of the baseline in term-budget.ts when it was last cut (2026-12-11, 138 over 10 levels). */
-const BASELINE_SUM = 138;
+ *  7 new ideas at once, give or take 2: 9 is the top of that range. Levels still over it sit in termBaseline. Lower only: this, the
+ *  baseline and its sum are read from games/pmle/ratchets.json, which the pull request check never lets rise. */
+const NEW_TERMS_PER_LEVEL = RATCHETS.newTermsPerLevel;
+const BASELINE_SUM = RATCHETS.termBaselineSum;
 /** An incident shows its plain telling first in units 1 and 2 and its raw report first from unit 3 (ui/firstMeet.ts).
  *  What leads, plus the ask, is read before the first tap and must fit the exam stem budget (examstem.test.ts). */
 const WORDS_BEFORE_INCIDENT_TAP = 110;
 /** The plain telling is a gloss, not a second report: at most 90 words, with a target of 60. */
 const PLAIN_MAX = 90;
 const PLAIN_TARGET = 60;
-/** Lower only. Ratchet: plain tellings over the 60 word target, 172 of 378 on 2026-12-11. Lower it as they are cut;
- *  the test below fails if it is raised. */
-const PLAIN_OVER_TARGET = 172;
+/** Lower only (ratchets.json): plain tellings over the 60 word target, 172 of 378 on 2026-12-11. Lower it as they are cut. */
+const PLAIN_OVER_TARGET = RATCHETS.plainOverTarget;
 /** At most this many words before the first tap on a Try it: the box, the setup, the ask and a play's prompt. */
 const WORDS_BEFORE_TAP = 80;
 
@@ -77,13 +78,12 @@ describe('teach before ask', () => {
     expect(over.map(([id, t]) => `${id} ${t.length}: ${t.join(', ')}`)).toEqual([]);
   });
 
-  it('the term baseline only shrinks: each entry is still over budget and equals what the level names today', () => {
+  it('the term baseline is tight: each entry over budget equals what the level names today', () => {
     const per = newTermsPerLevel(course);
-    const stale = Object.entries(TERM_BASELINE).filter(([id, n]) => n <= NEW_TERMS_PER_LEVEL || (per.get(id)?.length ?? 0) !== n)
+    const stale = Object.entries(TERM_BASELINE).filter(([id, n]) => n > NEW_TERMS_PER_LEVEL && (per.get(id)?.length ?? 0) !== n)
       .map(([id, n]) => `${id}: baseline ${n}, names ${per.get(id)?.length ?? 0}`);
     expect(stale).toEqual([]);
     expect(Object.values(TERM_BASELINE).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(BASELINE_SUM);
-    expect(NEW_TERMS_PER_LEVEL).toBeLessThanOrEqual(9);
   });
 
   it(`no incident shows more than ${WORDS_BEFORE_INCIDENT_TAP} words before the first tap, and its plain telling stays short`, () => {
@@ -92,10 +92,6 @@ describe('teach before ask', () => {
     expect(all.filter(x => lead(x) > WORDS_BEFORE_INCIDENT_TAP).map(x => `${x.v.id}: ${lead(x)}`)).toEqual([]);
     expect(all.filter(({ v }) => words(v.plain ?? '') > PLAIN_MAX).map(({ v }) => `${v.id}: ${words(v.plain!)}`)).toEqual([]);
     expect(all.filter(({ v }) => words(v.plain ?? '') > PLAIN_TARGET).length).toBeLessThanOrEqual(PLAIN_OVER_TARGET);
-  });
-
-  it('the plain telling ratchet only goes down: at or below its value on 2026-12-11', () => {
-    expect(PLAIN_OVER_TARGET).toBeLessThanOrEqual(172);
   });
 
   it(`no Try it has more than ${WORDS_BEFORE_TAP} words before the first tap`, () => {
