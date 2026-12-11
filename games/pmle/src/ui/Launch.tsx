@@ -11,6 +11,7 @@ import { GridShareDialog, ShareDialog } from './Share';
 import { firstLaunch, type GridRow } from '../engine/share';
 import { Speech } from './Beats';
 import { useFling } from './fling';
+import { choose, throwsLocked } from './builder';
 
 /** reveal: par is found, so every dot may name its parts. Before that only the player's own dot does, so the chart never hands over par. */
 function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Picks; reveal: boolean; labelsOnly?: boolean }) {
@@ -193,9 +194,11 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   }, []);
 
   const pick = (id: string, byPointer: boolean) => {
-    if (result) { setPrev(result); setResult(null); }
     setAsking(false);
-    const next = { ...picks, [active]: id };
+    const next = choose(picks, active, id);
+    // The part already in the slot stays, and a launched result stays with it: only a remove takes a part out.
+    if (!next) { announce(`${col.title}: ${col.options.find(o => o.id === id)!.short}, kept.`); return; }
+    if (result) { setPrev(result); setResult(null); }
     setPicks(next);
     const open = needed(spec, next);
     const gap = shown.map(c => c.key).find(k => open.includes(k) && !next[k]);
@@ -237,6 +240,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     else takeOut(keys, `${keys.map(k => spec.columns.find(c => c.key === k)!.title).join(' and ')} removed`);
   } };
   const throwSlot = useFling(removePart, reduced);
+  // A passed launch on screen cannot lose a part to a stray drag. Delete and Clear all still work.
+  const locked = throwsLocked(result);
 
   const going = useRef(false);
   const [arriving, setArriving] = useState(false);
@@ -344,7 +349,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. On a wide screen the result takes a full row under both, so nothing else moves. */}
           <div ref={diagRef} className={pinned ? 'launchdiag launchpin' : 'launchdiag'} style={{ scrollMarginTop: 8 }}>
             {/* Under 1280px the pin caps its height, so the parts stay in a row and scroll sideways rather than stack and shrink. */}
-            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} fling={arriving ? undefined : flingDiagram} across={pinned && !split} />
+            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} fling={arriving || locked ? undefined : flingDiagram} across={pinned && !split} />
           </div>
           {result && revealed >= checks.length && (
             <div className="card stack launchresult" style={{ animation: 'rise 250ms both' }}>
@@ -414,10 +419,10 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 const o = c.options.find(x => x.id === picks[c.key]);
                 const placedHere = !!o && !builtIn && !arriving;
                 return (
-                  <button key={c.key} type="button" className={placedHere ? 'slot flingable' : 'slot'} data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
+                  <button key={c.key} type="button" className={placedHere && !locked ? 'slot flingable' : 'slot'} data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
                     aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}
-                    aria-keyshortcuts={placedHere ? 'Delete' : undefined} title={placedHere ? 'Throw sideways or press Delete to remove' : undefined}
-                    {...(placedHere ? throwSlot(c.key) : {})}>
+                    aria-keyshortcuts={placedHere ? 'Delete' : undefined} title={placedHere ? (locked ? 'Press Delete to remove' : 'Throw sideways or press Delete to remove') : undefined}
+                    {...(placedHere ? (locked ? { onKeyDown: throwSlot(c.key).onKeyDown } : throwSlot(c.key)) : {})}>
                     <span className="k">{c.title}</span>
                     <span className="v">{builtIn ? 'Built in' : o ? o.short : 'Choose'}</span>
                   </button>
@@ -446,7 +451,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 ) : (
                   <>
                     <button type="button" className="btn btn-quiet btn-small" onClick={() => setAsking(true)}>Clear all</button>
-                    <span className="small">Throw a part sideways, or press Delete on it, to remove just that one.</span>
+                    <span className="small">{locked ? 'Your design passed, so a drag moves nothing. Press Delete on a part to remove just that one.' : 'Throw a part sideways, or press Delete on it, to remove just that one.'}</span>
                   </>
                 )}
               </div>
