@@ -1165,6 +1165,8 @@ const geminiCost: Idea = {
 // Share of flags that are real, at the threshold that catches 72 in 100 returns, by model and features.
 const REAL_AT_72: Record<string, number> = { 'logreg/transform': 31, 'logreg/raw': 24, 'logreg/ids': 12, 'trees/transform': 38, 'trees/raw': 33, 'trees/ids': 13, automl: 40 };
 const CAUGHT_AT_HALF: Record<string, number> = { logreg: 34, trees: 41, automl: 44 };
+/** Mirae's test set: 10,000 past orders kept out of training, 4 in 100 of them returned. */
+const TEST_ORDERS = 10000, TEST_RETURNS = 400;
 
 /** Caught in 100 and real flags in 100 for a design that flags orders. */
 function flagRates(p: Picks): { caught: number; real: number } {
@@ -1307,6 +1309,23 @@ const launch: LaunchSpec = {
     sub: ['4 orders in 100 are returned,', 'so 96% right meant nothing.'],
     parts: ['BigQuery ML', 'TRANSFORM clause', 'ML.ROC_CURVE'],
     post: 'I launched a returns model in a study game about machine learning: 40,000 orders a day, 4 in 100 returned, and the threshold set by what a miss and a false positive each cost.',
+  },
+  // ML.ROC_CURVE for the picked model, on the test set: the same caught and real rates the judge scores, as counts.
+  curve: {
+    column: 'cut',
+    need: 'Pick what the model answers and its features first. Each trained model has its own ML.ROC_CURVE.',
+    table(p: Picks) {
+      if (!REAL_AT_72[p.model === 'automl' ? 'automl' : `${p.model}/${p.feat}`]) return null;
+      const row = (cut: string, threshold: string) => {
+        const { caught, real } = flagRates({ ...p, cut });
+        const returns = (TEST_RETURNS * caught) / 100;
+        return [threshold, returns, Math.round((returns * 100) / real)];
+      };
+      return table(`ML.ROC_CURVE, ${launch.columns[0].options.find(o => o.id === p.model)!.short}${p.model === 'automl' ? '' : ` with ${launch.columns[1].options.find(o => o.id === p.feat)!.short}`}`,
+        ['threshold', `returns caught, of ${TEST_RETURNS}`, 'orders flagged'],
+        [row('half', '50%'), row('curve', 'highest that catches 72 in 100'), row('low', '10%'), row('weights', '50%, retrained with class weights')],
+        { note: `${TEST_ORDERS.toLocaleString('en-US')} test set orders, ${TEST_RETURNS} of them returned. Flags real = returns caught ÷ orders flagged. The last row is a different model: class weights retrain it.` });
+    },
   },
   cheapHint(p) {
     const tips: string[] = [];

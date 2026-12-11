@@ -408,6 +408,12 @@ export interface LaunchSpec {
   lossWhat?: string;
   /** Why a passing design is above par, for a known costly choice. Optional. */
   cheapHint?(p: Picks, par: number): string | null;
+  /**
+   * The rows a threshold or metric column is read from, such as ML.ROC_CURVE, shown in the builder while that column
+   * is open, so the choice can be worked out before a launch. Built from the same numbers the judge uses. The table is
+   * null until the picks it depends on are made; `need` then says which.
+   */
+  curve?: { column: string; need: string; table(p: Picks): TableArt | null };
   /** The share card and post for this launch. Two short lines each. */
   share: { headline: [string, string]; sub: [string, string]; parts: string[]; post: string };
   /** Rows of the results chart, top to bottom. Each design sits in the first row whose test it passes. */
