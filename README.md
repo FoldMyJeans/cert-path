@@ -39,8 +39,8 @@ Known gaps:
 ```
 npm install
 npm run dev:pde     # or dev:adp, dev:pmle
-npm test            # tests for every game
-npm run build       # landing page plus every game, into dist/
+npm test            # shared code plus the game this branch owns (TYCHO_GAME=all for every game present)
+npm run build       # landing page plus this branch's game, into dist/
 ```
 
 `npm test` runs the content gates: every incident has three or more options, no answer sits in one slot too often, every launch beats random and rule-based guessers, every exam objective is covered, and every fact was checked against its source in the last 180 days. A stale fact fails the build on purpose.

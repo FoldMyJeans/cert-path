@@ -1,6 +1,6 @@
 # Runs on every pull request, before merge. The job named "check" is the one branch protection requires;
 # it passes only when every job below passed or was skipped on purpose.
-#   own:   type check and tests for shared code plus the game the target branch owns, and the sync check.
+#   own:   type check and tests for shared code plus the game the target branch owns (none for main), and the sync check.
 #   games: on a PR to main only. Shared files change on main first, but main holds no current game,
 #          so each build branch is checked out with this PR's shared files on top and its own game tested.
 name: Check pull request
@@ -21,7 +21,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsc -b --noEmit
+      - run: npm run check
       - run: npm test
       - name: Shared files match main
         if: github.base_ref != 'main'
@@ -38,6 +38,8 @@ jobs:
           - { branch: build/playable-unit, game: pde }
           - { branch: build/adp, game: adp }
           - { branch: build/pmle, game: pmle }
+    env:
+      TYCHO_GAME: ${{ matrix.game }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -57,7 +59,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsc -b --noEmit
+      - run: npm run check
       - run: npm test
 
   check:
