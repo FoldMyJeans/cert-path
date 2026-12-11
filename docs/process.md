@@ -17,7 +17,14 @@ This is the one rulebook for the build process. Game content rules live in each 
 - Type check, tests and build cover shared code plus the branch's own game only. `scripts/own-game.mjs` maps the branch to its game (main owns none); set `TYCHO_GAME=<id>`, `all` or `none` to override. So a stale copy can never break or block another game's deploy.
 - Every pull request runs the type check, the tests and the sync check before merge (`.github/workflows/pr.yml`). Branch protection requires its `check` job, which passes only when every other job in that file passed.
 - A pull request to main is also tested against every game. Main holds no current game, so for each build branch (build/playable-unit, build/adp, build/pmle) the `games` job checks that branch out, lays the PR's shared files on top, and runs the type check and that branch's tests. A shared change that breaks any game fails the PR, before it can block that game's deploy.
-- Merge commits must not carry a personal email. Merge with `gh pr merge <n> --merge --author-email 272000466+FoldMyJeans@users.noreply.github.com`.
+
+### Merging (the only recipe)
+
+- Every branch (main and the three build branches) is protected: no direct pushes, no force pushes, and a pull request needs a passing `check` job.
+- GitHub email privacy is on for the owner's account, so the noreply author email below is accepted.
+- Merge only through the pull request, only after `check` passes, with exactly:
+  `gh pr merge <n> --merge --author-email 272000466+FoldMyJeans@users.noreply.github.com`
+- Never merge locally and push, never use a plain `gh pr merge` (it can put a personal email on the merge commit), and never force push. If the command is refused, stop and ask the owner.
 
 ## Facts
 
