@@ -1324,9 +1324,9 @@ const launch: LaunchSpec = {
         return [threshold, returns, Math.round((returns * 100) / real)];
       };
       return table(`ML.ROC_CURVE, ${launch.columns[0].options.find(o => o.id === p.model)!.short}${p.model === 'automl' ? '' : ` with ${launch.columns[1].options.find(o => o.id === p.feat)!.short}`}`,
-        ['threshold', `returns caught, of ${TEST_RETURNS}`, 'orders flagged'],
-        [row('half', '50%'), row('curve', 'highest that catches 72 in 100'), row('low', '10%'), row('weights', '50%, retrained with class weights')],
-        { note: `${TEST_ORDERS.toLocaleString('en-US')} test set orders, ${TEST_RETURNS} of them returned. Flags real = returns caught ÷ orders flagged. The last row is a different model: class weights retrain it.` });
+        ['threshold', 'returns caught', 'flagged'],
+        [row('half', '50%'), row('curve', 'highest at 72 caught'), row('low', '10%'), row('weights', '50%, class weights')],
+        { note: `${TEST_ORDERS.toLocaleString('en-US')} test set orders, ${TEST_RETURNS} of them returned. Flagged: orders flagged. Flags real = returns caught ÷ orders flagged. The class weights row is a different model: class weights retrain it.` });
     },
   },
   cheapHint(p) {
