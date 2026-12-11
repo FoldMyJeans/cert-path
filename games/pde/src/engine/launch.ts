@@ -1,5 +1,8 @@
 import type { ChangeOrder, LaunchSpec, Picks, Verdict } from './types';
 
+/** Choose a part. Choosing the part already picked keeps it: only an explicit remove clears a slot. */
+export const place = (p: Picks, key: string, id: string): Picks => ({ ...p, [key]: id });
+
 /** Dollars with thousands separators: $6,200. */
 export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
