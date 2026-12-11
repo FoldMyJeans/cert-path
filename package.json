@@ -9,13 +9,13 @@
     "dev:adp": "vite --mode adp",
     "dev:pmle": "vite --mode pmle",
     "dev:hub": "vite --mode hub",
-    "build:pde": "tsc -b && vite build --mode pde",
-    "build:adp": "tsc -b && vite build --mode adp",
-    "build:pmle": "tsc -b && vite build --mode pmle",
-    "build:hub": "tsc -b && vite build --mode hub",
+    "build:pde": "node scripts/typecheck.mjs && vite build --mode pde",
+    "build:adp": "node scripts/typecheck.mjs && vite build --mode adp",
+    "build:pmle": "node scripts/typecheck.mjs && vite build --mode pmle",
+    "build:hub": "node scripts/typecheck.mjs && vite build --mode hub",
     "build": "node scripts/build-all.mjs",
     "test": "vitest run",
-    "check": "tsc -b --noEmit"
+    "check": "node scripts/typecheck.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
