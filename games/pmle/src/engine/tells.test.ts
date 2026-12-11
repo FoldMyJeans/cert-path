@@ -3,7 +3,7 @@ import { course } from '../content/course';
 import { levelsOf } from './course';
 import { doneQuestion, trapMode } from './trapcheck';
 import { orderFor } from './launch';
-import { questions, TELLS } from './giveaway.test';
+import { questions, TELLS } from './tellwords';
 
 // Answer tells in one place: where the right answer sits, how long it is, and how often any tell points at it.
 // Each rule has one threshold. They replace the separate length checks (balance, lengthcue, gates, giveaway) and the
