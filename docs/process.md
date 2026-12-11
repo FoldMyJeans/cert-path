@@ -50,9 +50,9 @@ Every fact row has a source URL and a check date. The test fails when a row is m
 A fix is reported as fixed only after all of these:
 
 1. The problem is written down as the player saw it: the screen and their words.
-2. A check exists that fails on the build before the fix, and the scope is listed (every screen of that kind, in every game it applies to).
+2. A check exists that fails on the build before the fix. Record that failing run (command, commit and the failure count) in the PR before the fix lands, and list the scope (every screen of that kind, in every game it applies to). A check that was never seen failing proves nothing.
 3. After the merge, the original screen is opened on the live build and its new text quoted.
-4. 10 screens of the same kind, picked at random, are read against the problem; the pass count is reported.
+4. 10 screens of the same kind, picked at random, are read against the problem, and the pass count is reported. If any of the 10 fails, it is not fixed.
 5. For clarity problems, a fresh AI reader with no context states each ask; for correctness, a fresh expert reader answers blind and must match the key with no second defensible answer.
 6. The new check and the full suite pass, and the live site serves the new build.
 
