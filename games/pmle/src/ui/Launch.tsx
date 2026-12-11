@@ -1,15 +1,17 @@
 import { NewTerms } from './Look';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeOrder, LaunchEvent, LaunchSpec, Owner, Picks, Unit } from '../engine/types';
-import { againstPar, broken, complete, eventMonth, eventVerdict, slotOrder, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, space, swaps, usd, withChange, type Score } from '../engine/launch';
+import type { ChangeOrder, LaunchEvent, LaunchSpec, Owner, Picks, Unit, Verdict } from '../engine/types';
+import { againstPar, broken, complete, impact, eventMonth, eventVerdict, slotOrder, isPar, needed, normalize, ownersOf, parWhy, per, sameDesign, space, swaps, usd, withChange, type Score } from '../engine/launch';
 import type { LaunchRecord } from '../engine/game';
 import { Diagram } from './Diagram';
+import { Artefacts } from './Artefacts';
 import { Avatar, cast, Check, RoleFirst, roleFirst } from './Cast';
 import { useMotion } from './motion';
 import { GridShareDialog, ShareDialog } from './Share';
 import { firstLaunch, type GridRow } from '../engine/share';
 import { Speech } from './Beats';
 import { useFling } from './fling';
+import { choose, throwsLocked } from './builder';
 
 /** reveal: par is found, so every dot may name its parts. Before that only the player's own dot does, so the chart never hands over par. */
 function Chart({ spec, mine, reveal, labelsOnly }: { spec: LaunchSpec; mine: Picks; reveal: boolean; labelsOnly?: boolean }) {
@@ -92,6 +94,42 @@ function ChartLead({ spec, picks }: { spec: LaunchSpec; picks: Picks }) {
       <p className="small" style={{ margin: 0 }}>Each dot is 1 way to build it. Left is cheaper; right of the dashed line is over budget. Rows sort them by {spec.laneAxis}.</p>
     </>
   );
+}
+
+/**
+ * What the design is worth to the business, from the brief's own figures: the loss before, the loss with it, the
+ * saving, the cloud bill and the net. The bill alone made a model look pointless next to a $528,000 loss.
+ */
+export function ImpactCard({ spec, v }: { spec: LaunchSpec; v: Verdict }) {
+  const m = impact(spec, v);
+  const each = per(spec);
+  const row = (k: string, n: string, strong = false) => (
+    <tr><th scope="row">{k}</th><td className="num">{strong ? <strong>{n}</strong> : n}</td></tr>
+  );
+  return (
+    <div className="impact stack" style={{ gap: 6 }} data-impact>
+      <b>Business impact, {each}</b>
+      {m ? (
+        <table>
+          <tbody>
+            {row(`Lost to ${spec.lossWhat ?? 'what the brief prices'}, ${m.without}`, usd(m.none))}
+            {row('Lost with your model', usd(m.withModel))}
+            {row(m.saved >= 0 ? 'Saved by your model' : 'Lost on top, with your model', usd(Math.abs(m.saved)))}
+            {row('Cloud bill', usd(m.bill))}
+            {row(m.net >= 0 ? 'Net gain' : 'Net loss', usd(Math.abs(m.net)), true)}
+          </tbody>
+        </table>
+      ) : <p className="small" style={{ margin: 0 }}>This brief puts no price on what the model saves, so the cloud bill, {usd(v.bill)} {each}, is the only money counted.</p>}
+      <p className="small" style={{ margin: 0 }}>Not counted: the team that builds and runs it.</p>
+    </div>
+  );
+}
+
+/** The curve a threshold is read off, beside the threshold options, so it can be worked out before a launch. */
+export function CurveRows({ spec, picks }: { spec: LaunchSpec; picks: Picks }) {
+  const t = spec.curve?.table(picks);
+  if (!spec.curve) return null;
+  return t ? <Artefacts art={[t]} version={t.title} /> : <p className="small" style={{ margin: 0 }}>{spec.curve.need}</p>;
 }
 
 /** On a phone the chart scrolls sideways: when it opens, bring the ringed design to the middle, not $0. */
@@ -185,9 +223,11 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
   }, []);
 
   const pick = (id: string, byPointer: boolean) => {
-    if (result) { setPrev(result); setResult(null); }
     setAsking(false);
-    const next = { ...picks, [active]: id };
+    const next = choose(picks, active, id);
+    // The part already in the slot stays, and a launched result stays with it: only a remove takes a part out.
+    if (!next) { announce(`${col.title}: ${col.options.find(o => o.id === id)!.short}, kept.`); return; }
+    if (result) { setPrev(result); setResult(null); }
     setPicks(next);
     const open = needed(spec, next);
     const gap = shown.map(c => c.key).find(k => open.includes(k) && !next[k]);
@@ -229,6 +269,8 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
     else takeOut(keys, `${keys.map(k => spec.columns.find(c => c.key === k)!.title).join(' and ')} removed`);
   } };
   const throwSlot = useFling(removePart, reduced);
+  // A passed launch on screen cannot lose a part to a stray drag. Delete and Clear all still work.
+  const locked = throwsLocked(result);
 
   const going = useRef(false);
   const [arriving, setArriving] = useState(false);
@@ -304,7 +346,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           {change ? (
             <div className="check" style={{ background: 'var(--blue-surface)' }}>
               <Avatar who={change.by} size={32} />
-              <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
+              <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div>{change.still && <div className="small" data-still style={{ marginTop: 4, color: 'var(--ink)' }}>{change.still}</div>}</div>
             </div>
           ) : <span className="chip chip-wrap" style={{ alignSelf: 'flex-start' }}>{record.tries ? `Twist: ${spec.twist}` : 'One fact here changes an answer from the levels'}</span>}
           {spec.teach?.length ? <NewTerms looks={spec.teach} /> : null}
@@ -336,12 +378,13 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           {/* The diagram stays pinned while the build plays, so a phone watches the change; it unpins once every check is read. On a wide screen the result takes a full row under both, so nothing else moves. */}
           <div ref={diagRef} className={pinned ? 'launchdiag launchpin' : 'launchdiag'} style={{ scrollMarginTop: 8 }}>
             {/* Under 1280px the pin caps its height, so the parts stay in a row and scroll sideways rather than stack and shrink. */}
-            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} fling={arriving ? undefined : flingDiagram} across={pinned && !split} />
+            <Diagram sim={spec.sim(normalize(spec, picks), result?.v ?? null)} label={spec.diagramLabel} version={result ? `r${record.tries}` : 'build'} fling={arriving || locked ? undefined : flingDiagram} across={pinned && !split} />
           </div>
           {result && revealed >= checks.length && (
             <div className="card stack launchresult" style={{ animation: 'rise 250ms both' }}>
               <p className="h1" ref={resRef} tabIndex={-1} style={{ fontSize: 'clamp(24px, 2.2vw, 30px)', outline: 'none', scrollMarginTop: 16 }}>{spec.outcome(result.v)}</p>
               <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650 }}>{summary}</p>
+              <ImpactCard spec={spec} v={result.v} />
               {/* On a phone the cast sits far above, so their verdicts repeat here, one line each. */}
               <ul className="phoneverdicts" aria-hidden="true">
                 {result.checks.map((r, i) => (
@@ -406,16 +449,17 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 const o = c.options.find(x => x.id === picks[c.key]);
                 const placedHere = !!o && !builtIn && !arriving;
                 return (
-                  <button key={c.key} type="button" className={placedHere ? 'slot flingable' : 'slot'} data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
+                  <button key={c.key} type="button" className={placedHere && !locked ? 'slot flingable' : 'slot'} data-built={!!o && !builtIn} data-active={active === c.key && !builtIn} data-builtin={builtIn}
                     aria-pressed={active === c.key} disabled={builtIn} onClick={() => setActive(c.key)}
-                    aria-keyshortcuts={placedHere ? 'Delete' : undefined} title={placedHere ? 'Throw sideways or press Delete to remove' : undefined}
-                    {...(placedHere ? throwSlot(c.key) : {})}>
+                    aria-keyshortcuts={placedHere ? 'Delete' : undefined} title={placedHere ? (locked ? 'Press Delete to remove' : 'Throw sideways or press Delete to remove') : undefined}
+                    {...(placedHere ? (locked ? { onKeyDown: throwSlot(c.key).onKeyDown } : throwSlot(c.key)) : {})}>
                     <span className="k">{c.title}</span>
                     <span className="v">{builtIn ? 'Built in' : o ? o.short : 'Choose'}</span>
                   </button>
                 );
               })}
             </div>
+            {!unusedActive && spec.curve?.column === active && <CurveRows spec={spec} picks={picks} />}
             {!unusedActive && (
               <div className="opts" role="group" aria-label={col.title} ref={optsRef}>
                 {col.options.map(o => (
@@ -437,7 +481,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
                 ) : (
                   <>
                     <button type="button" className="btn btn-quiet btn-small" onClick={() => setAsking(true)}>Clear all</button>
-                    <span className="small">Throw a part sideways, or press Delete on it, to remove just that one.</span>
+                    <span className="small">{locked ? 'Your design passed, so a drag moves nothing. Press Delete on a part to remove just that one.' : 'Throw a part sideways, or press Delete on it, to remove just that one.'}</span>
                   </>
                 )}
               </div>
