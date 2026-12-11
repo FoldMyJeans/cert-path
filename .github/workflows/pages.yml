@@ -6,6 +6,8 @@
 #   /tycho/pmle/  Professional Machine Learning Engineer game (games/pmle), deployed from build/pmle
 # Each branch replaces only its own folder, so the two games never overwrite each other.
 # main is the source of truth for shared files and rules (see docs/process.md). It never deploys.
+# Each branch tests, type checks and builds only shared code plus the game it owns (scripts/own-game.mjs maps
+# the branch to its game), so a stale games/<id> copy on a branch that does not own it cannot break or block a deploy.
 name: Deploy to GitHub Pages
 
 on:
@@ -32,7 +34,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Fact freshness (job summary)
+        run: node scripts/fact-freshness.mjs
       - run: node scripts/check-sync.mjs
+      - run: npm run check
       - run: npm test
       - run: npm run build
       - name: Pick the folders this branch owns
