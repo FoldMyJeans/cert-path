@@ -32,6 +32,17 @@ function ArtCard({ a }: { a: Artefact }) {
 /** A long joined name (MultiWorkerMirroredStrategy) may break only where its words join, never mid word. */
 const soft = (v: string) => (/[a-z][A-Z]/.test(v) ? v.split(/(?<=[a-z])(?=[A-Z])/).flatMap((p, i) => (i ? [<wbr key={i} />, p] : [p])) : v);
 
+/** A number written as text: 3,200 or $129 or 47% or 0.81. */
+const NUMERIC = /^[+-]?\$?\d[\d,]*(\.\d+)?%?$/;
+
+/**
+ * Which columns hold only numbers. Those columns, header included, are right aligned; every other column, header
+ * included, is left aligned, so a header always sits over its own cells (round 3, note 8: the visit column looked empty).
+ */
+export function numericColumns(rows: (string | number)[][], width: number): boolean[] {
+  return Array.from({ length: width }, (_, ci) => rows.length > 0 && rows.every(r => typeof r[ci] === 'number' || NUMERIC.test(String(r[ci] ?? '').trim())));
+}
+
 function Table({ a }: { a: TableArt }) {
   // A table wider than its box (a phone) shows each row as label and value pairs, so nothing scrolls or breaks mid word.
   // Its natural width is measured while it is a table and kept, so stacking never flips it back and forth.
@@ -55,6 +66,7 @@ function Table({ a }: { a: TableArt }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [a]);
+  const num = numericColumns(a.rows, a.cols.length);
   const head = (c: string, i: number) => c + (i === a.label && !/label/i.test(c) ? ' (label)' : '') + (i === a.pred ? ' (prediction)' : '');
   return (
     <figure className="art art-table">
@@ -62,14 +74,14 @@ function Table({ a }: { a: TableArt }) {
       <div className="tscroll" ref={box} role="region" aria-label={a.title}>
         <table className={stacked ? 'stacked' : undefined} role="table">
           <thead role="rowgroup">
-            <tr role="row">{a.cols.map((c, i) => <th key={i} scope="col" role="columnheader" data-label={i === a.label || undefined}>{c}{i === a.label && !/label/i.test(c) && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
+            <tr role="row">{a.cols.map((c, i) => <th key={i} scope="col" role="columnheader" data-label={i === a.label || undefined} className={num[i] ? 'num' : undefined}>{c}{i === a.label && !/label/i.test(c) && <span className="lbl"> label</span>}{i === a.pred && <span className="lbl lbl-pred"> prediction</span>}</th>)}</tr>
           </thead>
           <tbody role="rowgroup">
             {a.rows.map((r, ri) => (
               <tr key={ri} role="row" data-tone={a.rowTones?.[ri] ?? undefined}>
                 {r.map((v, ci) => {
                   const t = a.cellTones?.[`${ri},${ci}`];
-                  return <td key={ci} role="cell" data-th={head(a.cols[ci], ci)} data-label={ci === a.label || undefined} data-pred={ci === a.pred || undefined} data-tone={t} className={typeof v === 'number' ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : soft(v)}</td>;
+                  return <td key={ci} role="cell" data-th={head(a.cols[ci], ci)} data-label={ci === a.label || undefined} data-pred={ci === a.pred || undefined} data-tone={t} className={num[ci] ? 'num' : undefined}>{typeof v === 'number' ? v.toLocaleString('en-US') : soft(v)}</td>;
                 })}
               </tr>
             ))}
