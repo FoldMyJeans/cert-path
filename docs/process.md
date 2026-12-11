@@ -64,7 +64,7 @@ Keep that line current: the owner's chat word that starts or lifts a freeze is w
 | 2026-12-10 | #27, #28 | owner | guessable questions (note 13) |
 | 2026-12-11 | #29 to #32 | owner | rules audit fixes |
 | 2026-12-11 | #33 to #37 | owner | rules round 2 fixes and syncs |
-| 2026-12-11 | this round | owner | rules round 3 |
+| 2026-12-11 | #38 to #42 | owner | rules round 3 |
 
 ## Calling something fixed
 
