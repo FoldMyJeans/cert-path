@@ -1,0 +1,23 @@
+{
+  "_about": "Lower only. Every number here is a ceiling the PMLE tests read. scripts/check-ratchets.mjs fails a pull request that raises any number or removes any key, compared with the same file on the target branch; only the owner's raise-limit label lets one go up (docs/process.md). Values as of 2026-12-11.",
+  "maxAnyTell": 0.387434554973822,
+  "maxAnyTellNote": "148 of 382 questions with any tell on the right answer (tells.test.ts)",
+  "maxPickTwoAnyTell": 0.7727272727272727,
+  "maxPickTwoAnyTellNote": "17 of 22 pick two incidents with any tell on a right answer (tells.test.ts)",
+  "maxSlot": 0.36,
+  "plainOverTarget": 172,
+  "newTermsPerLevel": 9,
+  "termBaselineSum": 138,
+  "termBaseline": {
+    "lowcode-5": 20,
+    "lowcode-1": 16,
+    "lowcode-2": 15,
+    "lowcode-4": 15,
+    "data-3": 14,
+    "data-5": 14,
+    "train-4": 13,
+    "lowcode-3": 11,
+    "data-2": 10,
+    "train-2": 10
+  }
+}

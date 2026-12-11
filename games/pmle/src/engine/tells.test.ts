@@ -4,6 +4,7 @@ import { levelsOf } from './course';
 import { doneQuestion, trapMode } from './trapcheck';
 import { orderFor } from './launch';
 import { questions, TELLS } from './tellwords';
+import { RATCHETS } from './ratchets';
 
 // Answer tells in one place: where the right answer sits, how long it is, and how often any tell points at it.
 // Each rule has one threshold. They replace the separate length checks (balance, lengthcue, gates, giveaway) and the
@@ -32,22 +33,22 @@ const MAX_LEAD_CHARS = 20;
 
 /** POSITION: no slot holds the right answer in more than 36% of any pool of questions the player meets together.
  *  With three or four options the busiest slot sits near a third by chance; 36% is a third plus a little noise.
- *  Lower only: never raise it (the ratchet test below pins it). */
-const MAX_SLOT = 0.36;
+ *  Lower only: read from games/pmle/ratchets.json, which the pull request check never lets rise. */
+const MAX_SLOT = RATCHETS.maxSlot;
 
 /** ANY TELL: at most this share of questions may have at least one word matching tell (echo, length, odd one out,
  *  hedge) pointing at the right answer. If the tells pointed at a random option, the union would hit 48% of this bank.
- *  Lower only: it is today's measured share, 148 of 382 (38.7%, 2026-12-11). Lower it as content improves; the ratchet
- *  test below fails if it is raised. */
-const MAX_ANY_TELL = 148 / 382;
+ *  Lower only: it is today's measured share, 148 of 382 (38.7%, 2026-12-11). Lower it as content improves, in ratchets.json.
+ */
+const MAX_ANY_TELL = RATCHETS.maxAnyTell;
 
 /** PICK TWO: 22 incidents ask for 2 right options of 4, so chance puts a right answer on top of any measure half the
  *  time. No tell (length, echo, odd one out, hedge) may put a right answer uniquely on top in more than 55% of them, and
  *  the 2 longest may both be right in at most a third (chance is 1 in 6). */
 const MAX_PICK_TWO_TELL = 0.55;
 const MAX_PICK_TWO_BOTH_LONGEST = 1 / 3;
-/** Lower only: pick two questions with any tell on a right answer, 17 of 22 on 2026-12-11. */
-const MAX_PICK_TWO_ANY_TELL = 17 / 22;
+/** Lower only (ratchets.json): pick two questions with any tell on a right answer, 17 of 22 on 2026-12-11. */
+const MAX_PICK_TWO_ANY_TELL = RATCHETS.maxPickTwoAnyTell;
 
 const pickTwo = course.units.flatMap(u => u.levels.flatMap(l => l.idea.incidents.filter(v => v.also).map(v => {
   const right = (o: { id: string }) => o.id === v.correct || o.id === v.also;
@@ -126,12 +127,6 @@ describe('answer tells', () => {
     const qs = questions();
     const hit = qs.filter(q => Object.values(TELLS).some(t => t(q)));
     expect(hit.length / qs.length, hit.map(q => q.id).join(', ')).toBeLessThanOrEqual(MAX_ANY_TELL);
-  });
-
-  it('the ratchets only go down: each ceiling is at or below its value on 2026-12-11', () => {
-    expect(MAX_SLOT).toBeLessThanOrEqual(0.36);
-    expect(MAX_ANY_TELL).toBeLessThanOrEqual(148 / 382);
-    expect(MAX_PICK_TWO_ANY_TELL).toBeLessThanOrEqual(17 / 22);
   });
 
   it('the Done order is the same on a reload', () => {
