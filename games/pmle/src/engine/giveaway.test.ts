@@ -97,7 +97,8 @@ describe('word matching tells', () => {
   const pct = (x: number) => `${Math.round(x * 100)}%`;
 
   it('covers the bank', () => expect(qs.length).toBeGreaterThan(80));
-  for (const [name, x] of Object.entries(r)) {
+  // The length tell has its own threshold in tells.test.ts, with the combined ceiling for all four.
+  for (const [name, x] of Object.entries(r).filter(([n]) => n !== 'length')) {
     it(`${name} hits at most 35 percent of questions bank wide`, () => expect(pct(x.all), x.hits.join(', ')).toSatisfy(() => x.all <= 0.35));
     it(`${name} hits at most 45 percent of questions in any unit`, () => {
       const over = Object.entries(x.byUnit).filter(([, v]) => v > 0.45).map(([u, v]) => `${u} ${pct(v)}`);

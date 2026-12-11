@@ -95,7 +95,7 @@ const modelType: Idea = {
       nudge: 'Look at what shape the answer takes for each parcel, and whether past parcels already show it.',
       before: only([table('Freight parcels', ['parcel', 'kg', 'km', 'size', 'cost'], [['F1', 2.1, 340, 'S', '$7.80'], ['F2', 14, 1200, 'L', '$31.50'], ['F3', 6, 80, 'M', '?']], { label: 4 })]),
       options: [
-        { id: 'forecast', label: 'Train ARIMA_PLUS on the daily shipping costs', consequence: 'Tomorrow\'s total cost, to the dollar. Parcel F3 still has no price.', sim: only([bill('Parcels priced', '0', 'bad')]) },
+        { id: 'forecast', label: 'Train ARIMA_PLUS on the daily shipping cost totals', consequence: 'Tomorrow\'s total cost, to the dollar. Parcel F3 still has no price.', sim: only([bill('Parcels priced', '0', 'bad')]) },
         { id: 'classify', label: 'Train a classifier into cheap, middle and dear', consequence: 'F3 is middle. Middle runs from $9 to $25.', sim: only([bill('Price for F3', '$9 to $25', 'warn')]) },
         { id: 'regress', label: 'Train a linear regression with cost as the label', consequence: 'Each parcel gets a dollar figure. F3: $12.40, within 60 cents on the test set.', sim: only([bill('Typical miss', '$0.60', 'good')]) },
       ],
