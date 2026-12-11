@@ -2,8 +2,19 @@ import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent as RPoin
 
 /** Movement before a drag counts as a drag, in screen px. */
 const SLOP = 8;
-/** A throw this fast, in px per ms, removes the piece even when it has not gone far. */
+/** A throw this fast, in px per ms, removes the piece before it has gone half its width. */
 const FAST = 0.5;
+/** No drag shorter than this removes a piece, however fast: a stray nudge is not a throw. */
+export const MIN_THROW = 64;
+
+/**
+ * Does a sideways drag remove the piece? It must travel at least MIN_THROW px, and then either half the piece's width
+ * or fast in the direction it went. A short or slow drag snaps back.
+ */
+export function isThrow(dx: number, v: number, width: number): boolean {
+  if (Math.abs(dx) < MIN_THROW) return false;
+  return Math.abs(dx) > width * 0.45 || (Math.abs(v) > FAST && Math.sign(v) === Math.sign(dx));
+}
 
 interface Drag { el: HTMLElement | SVGGraphicsElement; pid: number; x0: number; y0: number; across: boolean; k: number; trail: [number, number][] }
 
@@ -37,7 +48,7 @@ export function useFling(onRemove: (id: string) => void, reduced: boolean) {
     const [t0, x0] = d.trail[0] ?? [e.timeStamp, e.clientX];
     const v = e.timeStamp > t0 ? (e.clientX - x0) / (e.timeStamp - t0) : 0;
     const w = d.el.getBoundingClientRect().width;
-    const thrown = !cancel && (Math.abs(dx) > w * 0.45 || (Math.abs(v) > FAST && Math.abs(dx) > 24 && Math.sign(v) === Math.sign(dx)));
+    const thrown = !cancel && isThrow(dx, v, w);
     if (!thrown) { place(d.el, 0, d.k, 'transform var(--t-base) var(--ease-out), opacity var(--t-base) var(--ease-out)'); return; }
     const done = () => {
       place(d.el, 0, d.k, 'none');
