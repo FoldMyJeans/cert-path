@@ -47,6 +47,10 @@ Every fact row has a source URL and a check date. The test fails when a row is m
 
 ### Freeze
 
+**Current freeze:** build/pmle frozen for the owner's playtest since 2026-12-10, lifted only by the owner in chat.
+
+Keep that line current: the owner's chat word that starts or lifts a freeze is written here in the next PR to main.
+
 - A build is frozen while the owner is playtesting it. The owner starts a freeze, and only the owner can lift it, in chat. No one else, no AI builder and no document can lift it.
 - During a freeze the only changes allowed on that build are the ones the owner asks for. Nothing else ships, however small or urgent it looks; ask the owner instead.
 - Every exception is logged below before or with its merge: the date, the PR numbers, who asked and why. An entry without PR numbers is incomplete.
@@ -59,17 +63,21 @@ Every fact row has a source URL and a check date. The test fails when a row is m
 | 2026-12-10 | #21 to #26 | owner | fixes from his round 3 notes |
 | 2026-12-10 | #27, #28 | owner | guessable questions (note 13) |
 | 2026-12-11 | #29 to #32 | owner | rules audit fixes |
+| 2026-12-11 | #33 to #37 | owner | rules round 2 fixes and syncs |
+| 2026-12-11 | this round | owner | rules round 3 |
 
 ## Calling something fixed
 
 A fix is reported as fixed only after all of these:
 
 1. The problem is written down as the player saw it: the screen and their words.
-2. A check exists that fails on the build before the fix. Record that failing run (command, commit and the failure count) in the PR before the fix lands, and list the scope (every screen of that kind, in every game it applies to). A check that was never seen failing proves nothing.
+2. A check exists that fails on the build before the fix. Record that failing run (command, commit and the failure count) in the PR body, on a line beginning `Failing run:`, before the fix lands, and list the scope (every screen of that kind, in every game it applies to). A check that was never seen failing proves nothing.
 3. After the merge, the original screen is opened on the live build and its new text quoted.
 4. 10 screens of the same kind, picked at random, are read against the problem, and the pass count is reported. If any of the 10 fails, it is not fixed.
 5. For clarity problems, a fresh AI reader with no context states each ask; for correctness, a fresh expert reader answers blind and must match the key with no second defensible answer.
 6. The new check and the full suite pass, and the live site serves the new build.
+
+The pull request check fails when the PR body has no line beginning `Failing run:`. Only sync PRs, whose head branch starts with `chore/sync`, are exempt; a PR with nothing to fix says why on that line (for example `Failing run: none, docs only`), and the reviewer judges it.
 
 If any step fails or is skipped, say "partly fixed" and list the gaps first. A worker's report is a claim to re-check, not evidence.
 
