@@ -16,7 +16,7 @@ function Table({ a }: { a: TableArt }) {
       <figcaption className="art-title"><span className="art-icon" aria-hidden="true">▦</span>{a.title}</figcaption>
       <div className="tscroll">
         <table>
-          <thead><tr>{a.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
+          <thead><tr>{a.columns.map((c, j) => <th key={c} scope="col" data-num={a.rows.some(r => typeof r[j] === 'number') || undefined}>{c}</th>)}</tr></thead>
           <tbody>
             {a.rows.map((r, i) => {
               const rt = a.rowTone?.[i];
@@ -69,7 +69,7 @@ function Query({ a }: { a: QueryArt }) {
       {a.result && (
         <div className="tscroll">
           <table>
-            <thead><tr>{a.result.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
+            <thead><tr>{a.result.columns.map((c, j) => <th key={c} scope="col" data-num={a.result!.rows.some(r => typeof r[j] === 'number') || undefined}>{c}</th>)}</tr></thead>
             <tbody>{a.result.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-null={c === null || undefined} data-num={typeof c === 'number' || undefined}>{show(c, a.result!.columns[j])}</td>)}</tr>)}</tbody>
           </table>
         </div>
