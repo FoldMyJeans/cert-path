@@ -264,9 +264,9 @@ export function PathScreen({ s, course, now, onOpen, oncall, nextDue, plan, onPl
                 return (
                   <button key={c.id} type="button" className="check changeorder" onClick={() => onOpen(`change-${unit.id}-${c.id}`)}
                     title={earlier.trim() || undefined}
-                    aria-label={`Change order from ${cast[c.by].name}: ${c.text} Status: ${status}.${earlier}`}>
+                    aria-label={`Change order from ${cast[c.by].name}: ${c.text}${c.still ? ` ${c.still}` : ''} Status: ${status}.${earlier}`}>
                     <Avatar who={c.by} size={32} />
-                    <span style={{ flex: 1, textAlign: 'left' }}>{c.text}</span>
+                    <span style={{ flex: 1, textAlign: 'left' }}>{c.text}{c.still && <span className="small" style={{ display: 'block', marginTop: 4 }}>{c.still}</span>}</span>
                     <span className="chip" data-good={cr.par || undefined}>{status}{cr.from ? ' · earlier version' : ''}</span>
                   </button>
                 );

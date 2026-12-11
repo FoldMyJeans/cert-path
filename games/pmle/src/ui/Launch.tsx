@@ -312,7 +312,7 @@ export function LaunchScreen({ unit, record, onLaunch, onLeave, seat, change, st
           {change ? (
             <div className="check" style={{ background: 'var(--blue-surface)' }}>
               <Avatar who={change.by} size={32} />
-              <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div></div>
+              <div><div className="small" style={{ fontWeight: 650 }}>{cast[change.by].name}, {cast[change.by].role}</div><div style={{ fontSize: 15, lineHeight: '22px', fontWeight: 650 }}>{change.text}</div>{change.still && <div className="small" data-still style={{ marginTop: 4, color: 'var(--ink)' }}>{change.still}</div>}</div>
             </div>
           ) : <span className="chip chip-wrap" style={{ alignSelf: 'flex-start' }}>{record.tries ? `Twist: ${spec.twist}` : 'One fact here changes an answer from the levels'}</span>}
           {spec.teach?.length ? <NewTerms looks={spec.teach} /> : null}
