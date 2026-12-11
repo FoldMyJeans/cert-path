@@ -188,7 +188,7 @@ export const answerKey = (ids: string[]): string => [...ids].sort().join('+');
 export const isRight = (v: { correct: string; also?: string }, ids: string[]): boolean => answerKey(ids) === answerKey(rightIds(v));
 
 export interface Attempt {
-  /** Shuffle key for the option order, picked so answers spread across slots (slots.test.ts). */
+  /** Shuffle key for the option order, picked so answers spread across slots (tells.test.ts). */
   key?: string;
   /** The ask comes first. The player commits before any teaching. */
   setup: string;
