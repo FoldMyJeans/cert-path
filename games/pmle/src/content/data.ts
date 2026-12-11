@@ -88,7 +88,7 @@ const leakage: Idea = {
       nudge: 'Look at which set each visit of patient C-14 landed in, and ask who the test is really made of.',
       before: only([table('random split', ['patient', 'visit', 'set'], [['C-14', 3, 'training'], ['C-14', 4, 'test'], ['C-14', 5, 'training']])]),
       options: [
-        { id: 'group-split', label: 'Split by patient, so no patient is in both sets', consequence: 'The test holds only patients the model never met. 81 of 100 caught, and it holds live.', sim: only([table('split by patient', ['patient', 'visits', 'set'], [['C-14', 10, 'training'], ['C-90', 8, 'test']], { rowTones: [null, 'good'] })]) },
+        { id: 'group-split', label: 'Split the visits by patient', consequence: 'The test holds only patients the model never met. 81 of 100 caught, and it holds live.', sim: only([table('split by patient', ['patient', 'visits', 'set'], [['C-14', 10, 'training'], ['C-90', 8, 'test']], { rowTones: [null, 'good'] })]) },
         { id: 'drop-leak', label: 'Drop the patient id column from the training table', consequence: 'Age, address and clinic still single out each patient. Test set 93, live 80.', sim: only([pair(93, 80)]) },
         { id: 'weights', label: 'Weight the no shows more', consequence: 'The same patients sit on both sides. The test still flatters the model.', sim: only([pair(95, 79)]) },
       ],
@@ -109,7 +109,7 @@ const leakage: Idea = {
       before: only([table('depot North, 3 March', ['path', 'depot_delay built from', 'avg delay, hours'], [['training', 'last 10 days of scans', 6.1], ['serving', 'last month of scans', 3.4]])]),
       options: [
         { id: 'same-def', label: 'Serve the 10 day average used in training', consequence: 'Both paths now say 6.1 for depot North. Live 83.', sim: only([table('depot North, 3 March', ['path', 'avg delay, hours'], [['training', 6.1], ['serving', 6.1]], { rowTones: [null, 'good'] })]) },
-        { id: 'drop-leak', label: 'Drop the depot delay feature from the model', consequence: 'The gap closes because the signal is gone. Live 74.', sim: only([pair(76, 74, 'warn')]) },
+        { id: 'drop-leak', label: 'Put a 1 hour cache in front of serving\'s depot_delay', consequence: 'Faster, and each cached value is still serving\'s 1 month average. Live 74.', sim: only([pair(76, 74, 'warn')]) },
         { id: 'retrain', label: 'Retrain on the last 4 weeks of parcels', consequence: 'A fresh model meets the same 1 month average at serving. Live 72.', sim: only([pair(85, 72)]) },
       ],
       correct: 'same-def', why: 'Training serving skew: the feature is made one way in training and another at serving, so the model meets numbers it never learned from. One definition for both paths.' },
@@ -240,7 +240,7 @@ const timeSplit: Idea = {
       nudge: 'Look at which sessions of one player landed on each side of the split, and who the live players are.',
       before: only([table('random split by session', ['player', 'session', 'set'], [['PL-7', 12, 'training'], ['PL-7', 13, 'test set']])]),
       options: [
-        { id: 'group-split', label: 'Split by player, so no player is in both sets', consequence: 'The test meets only strangers, as live does. Test set 77, live 76.', sim: only([pair(77, 76)]) },
+        { id: 'group-split', label: 'Split the sessions by player', consequence: 'The test meets only strangers, as live does. Test set 77, live 76.', sim: only([pair(77, 76)]) },
         { id: 'time-split', label: 'Split by date: older weeks train, later weeks test', consequence: 'Better, but the same players still sit on both sides of the date. Test set 85.', sim: only([pair(85, 74)]) },
         { id: 'weights', label: 'Weight churned players more', consequence: 'The test still knows the players. Live 74.', sim: only([pair(90, 74)]) },
       ],
@@ -270,7 +270,7 @@ const timeSplit: Idea = {
       nudge: 'Check what the card says about the photos, such as how many belong to each patient and whether anything changes over the years.',
       before: only([tiles(tile('Photos', '4,000'), tile('Photos per patient', '1'), tile('Camera', 'the same model throughout'), tile('Rare cases a year', 'about the same'))]),
       options: [
-        { id: 'time-split', label: 'Split by date, as for parcels', consequence: 'It works, but the newest season holds all the test photos for no reason. Rare cases in winter never reach training.', sim: only([bill('Rare cases in training', '6', 'warn', '100 or more')]) },
+        { id: 'time-split', label: 'Split by date: older years train, the newest year tests', consequence: 'It works, but the newest season holds all the test photos for no reason. Rare cases in winter never reach training.', sim: only([bill('Rare cases in training', '6', 'warn', '100 or more')]) },
         { id: 'random', label: 'Split at random: 80, 10 and 10', consequence: 'Each patient appears once, so no patient sits on 2 sides. Every set gets its share of rare cases.', sim: only([table('random split', ['set', 'photos'], [['training', '3,200'], ['validation', '400'], ['test', '400']], { rowTones: [null, null, 'good'] })]) },
         { id: 'group-split', label: 'Split by clinic', consequence: '3 clinics, 3 sets: the test is one clinic\'s patients only, and its rare cases never reach training.', sim: only([bill('Rare cases in training', '40', 'warn', '100 or more')]) },
       ],
@@ -280,9 +280,9 @@ const timeSplit: Idea = {
       nudge: 'Look at how far the 3 AUCs move when only the choice of 40 patients changes.',
       before: only([table('one random split, 3 seeds', ['seed', 'test patients', 'AUC'], [[1, 40, 0.71], [2, 40, 0.88], [3, 40, 0.79]], { rowTones: ['warn', 'warn', 'warn'] })]),
       options: [
-        { id: 'random', label: 'Keep one random split and pick the best seed', consequence: 'Seed 2 says 0.88. That is the luck of 40 patients. On the next 400 the model gets AUC 0.79.', sim: only([tiles(tile('Reported', '0.88', 'warn'), tile('Next 400 patients', '0.79', 'bad'))]) },
+        { id: 'random', label: 'Use one random split with a fixed seed, so the AUC repeats', consequence: 'Seed 2 says 0.88 every time: the same luck of the same 40 patients. On the next 400 the model gets AUC 0.79.', sim: only([tiles(tile('Reported', '0.88', 'warn'), tile('Next 400 patients', '0.79', 'bad'))]) },
         { id: 'kfold', label: 'Run 5 fold cross validation over all 400 rows', consequence: '5 folds of 80. Each trains on 4 folds and is tested on the fifth, so every patient is tested once. Fold AUC runs 0.77 to 0.82; the mean is 0.80.', sim: only([table('5 folds', ['fold', 'AUC'], [[1, 0.81], [2, 0.77], [3, 0.80], [4, 0.82], [5, 0.79]]), bill('Mean of the folds', '0.80', 'good')]) },
-        { id: 'time-split', label: 'Split by date, as for the parcels', consequence: 'All 400 were seen in 1 month. The last week holds 90 patients and 4 positives.', sim: only([bill('Positives in the test', '4', 'bad')]) },
+        { id: 'time-split', label: 'Split by date, with the last week as the test', consequence: 'All 400 were seen in 1 month. The last week holds 90 patients and 4 positives.', sim: only([bill('Positives in the test', '4', 'bad')]) },
       ],
       correct: 'kfold', why: 'With few rows, one test set of 40 is mostly luck. Cross validation trains k times and tests each fold once, so every row is used and the AUC steadies. Rows that change over time still need a time split.' },
     { id: 'time-split-exam-tactics', exam: true, from: 'quality', report: 'Tycho Bank is training an AutoML tabular classifier on 18 months of card swipes, about 40 million rows, to flag fraud. Fraud is about 1 in 500 swipes, and the objective is already AUC PR. With the default split the model reports AUC PR 0.62, but a pilot on last month\'s live swipes reached only 0.41. You need an evaluation AUC PR that says how the model will do on next month\'s swipes, so Oskar can sign it off.', plain: 'Mirae and Oskar need an evaluation number for next month\'s fraud that Oskar can sign, but the model had PR AUC 0.62 in evaluation and only 0.41 on last month\'s live swipes. AUC PR is a score that rewards catching a rare outcome, and the table shows which fraud tactics made up each month\'s frauds.',
@@ -403,9 +403,9 @@ const prepTool: Idea = {
       nudge: 'Notice that the card allows no rewrites, and that the jobs are already written for one particular engine.',
       before: only([tiles(tile('PySpark jobs', '300'), tile('Cluster off', 'March'), tile('Rewrites allowed', '0'))]),
       options: [
-        { id: 'dataflow', label: 'Rewrite the jobs as Apache Beam pipelines on Dataflow', consequence: '300 rewrites. March is gone by job 40.', sim: only([bill('Jobs rewritten by March', '40 of 300', 'bad')]) },
+        { id: 'dataflow', label: 'Run the jobs on Dataflow, the managed processing service', consequence: 'Dataflow runs Apache Beam pipelines, not Spark jobs, so each of the 300 is rewritten. March is gone by job 40.', sim: only([bill('Jobs rewritten by March', '40 of 300', 'bad')]) },
         { id: 'spark', label: 'Move the jobs to Managed Service for Apache Spark (formerly Dataproc)', consequence: 'The jobs run as written. The old cluster is switched off in February.', sim: only([bill('Jobs moved unchanged', '300 of 300', 'good')]) },
-        { id: 'bq-sql', label: 'Translate the jobs to BigQuery SQL and schedule the queries', consequence: 'Some fit SQL, most need a person for a week each.', sim: only([bill('Jobs translated by March', '25 of 300', 'bad')]) },
+        { id: 'bq-sql', label: 'Load the data into BigQuery and run the jobs there', consequence: 'BigQuery runs SQL, not Spark jobs. Some fit SQL, most need a person for a week each.', sim: only([bill('Jobs translated by March', '25 of 300', 'bad')]) },
       ],
       correct: 'spark', why: 'Existing Spark code moves to Managed Service for Apache Spark, which runs Spark on clusters or as serverless batch. Keeping the code is the deciding fact.' },
     { id: 'prep-tool-sample', from: 'quality', report: 'Mirae wants to plot distance against lateness for a sample of 50,000 parcels from BigQuery, 40 MB in all. You need the plot this afternoon, with the least setup.', plain: 'Mirae wants to plot distance against lateness, how far a parcel travels against whether it arrives late, for a sample of 50,000 parcels from BigQuery, and needs it this afternoon. A sample is a small slice of the table, and MB means megabytes, a measure of size.',
@@ -425,7 +425,7 @@ const prepTool: Idea = {
       options: [
         { id: 'pandas', label: 'Run pandas as before, on the biggest notebook machine', consequence: '3 TB does not fit. The job dies at 9%.', sim: only([bill('Finished', '9%', 'bad')]) },
         { id: 'bq-df', label: 'Switch to BigQuery DataFrames, keeping the pandas style code', consequence: 'Small import changes. The 3 TB never leaves BigQuery.', sim: only([text('script', [{ v: 'import bigframes.pandas as bpd', tone: 'good' }, { v: '40 transforms run in BigQuery', tone: 'good' }])]) },
-        { id: 'bq-sql', label: 'Rewrite the 40 transforms in SQL', consequence: 'It works, for $18,000 and a language the team does not write.', sim: only([bill('Rewrite', '$18,000', 'bad')]) },
+        { id: 'bq-sql', label: 'Translate the 40 transforms to SQL with Gemini in BigQuery', consequence: 'Gemini drafts the SQL, and each of the 40 still needs someone who reads SQL to check and fix it: weeks, in a language the team does not write.', sim: only([bill('Rewrite', '$18,000', 'bad')]) },
       ],
       correct: 'bq-df', why: 'The usual answer for data in BigQuery is SQL. Here the code is pandas and the team writes Python, so BigQuery DataFrames runs pandas style code as SQL in BigQuery, at terabyte scale.' },
     { id: 'prep-tool-photos', from: 'ops', report: 'Market has 200,000 return photos as JPEGs on a shared drive, with their labels in a spreadsheet. You want to train an AutoML image model on them, and AutoML image training reads an import file.', plain: 'An on call alert logs a request about Market\'s return photos: 200,000 JPEG photos sit on a shared drive with their labels in a spreadsheet. AutoML image training needs an import file, the list it reads to find each photo and its label, and there are 6 kinds of label.',
@@ -435,7 +435,7 @@ const prepTool: Idea = {
       options: [
         { id: 'gcs-csv', label: 'Put the photos in Cloud Storage, with a CSV of paths and labels', consequence: 'AutoML reads each gs:// path and its label. About 33,000 photos per label, far over the 1,000 suggested.', sim: only([table('import.csv', ['path', 'damage'], [['gs://tycho-market-returns/p1.jpg', 'torn seam'], ['gs://tycho-market-returns/p2.jpg', 'wrong size']], { label: 1 })]) },
         { id: 'bq-sql', label: 'Load the JPEGs into a BigQuery table with the labels', consequence: 'Images are not rows. AutoML image training does not read them from there.', sim: only([bill('Training started', 'no', 'bad')]) },
-        { id: 'pandas', label: 'Read all 200,000 into a notebook first', consequence: 'Memory fills at photo 30,000, and nothing needed it.', sim: only([bill('Kernel', 'restarted', 'bad')]) },
+        { id: 'pandas', label: 'Keep the photos on the team drive, with the spreadsheet as the import file', consequence: 'AutoML reads its import file and the images from Cloud Storage. A team drive path is not one it can open.', sim: only([bill('Kernel', 'restarted', 'bad')]) },
       ],
       correct: 'gcs-csv', why: 'Unstructured data lives in Cloud Storage. Image training reads a CSV or JSON Lines import file listing each file\'s path and label.' },
     { id: 'prep-tool-tft', from: 'quality', report: 'Freight\'s TensorFlow model needs each feature scaled with means and spreads over 9.8 billion scan rows, 6 TB, and a vocabulary of 400,000 depot codes. You need serving to apply exactly the same numbers as training.', plain: 'Mirae says Freight\'s model, built with TensorFlow, a library for building models, needs each feature (an input the model learns from) scaled using the average and spread of all 9.8 billion scan rows, plus a vocabulary: the list of 400,000 depot codes it knows. Scaling shifts and stretches a column so values sit on a common range, and serving, the live scoring, must apply exactly the same numbers as training.',
@@ -445,7 +445,7 @@ const prepTool: Idea = {
       options: [
         { id: 'pandas', label: 'Use pandas on a 1% sample, in the notebook', consequence: 'It fits in memory. 38,000 rare depot codes never appear in the sample, and at serving they all read as unknown.', sim: only([bill('Depot codes unknown at serving', '38,000', 'bad')]) },
         { id: 'tft', label: 'Run tf.Transform on Dataflow, through MLTransform', consequence: 'Dataflow passes over all 6 TB, computes the means and the depot vocabulary, and saves them as artifacts. Serving reads the same artifacts.', sim: only([text('MLTransform', [{ k: 'write mode, training', v: 'means and vocabulary saved to Cloud Storage', tone: 'good' }, { k: 'read mode, serving', v: 'the same files applied', tone: 'good' }])]) },
-        { id: 'spark', label: 'Run a Spark job for the statistics, and code serving by hand', consequence: 'The numbers are right. The serving team codes the same steps again in Java: 2 versions of each step, drifting apart.', sim: only([bill('Copies of each step', '2', 'bad')]) },
+        { id: 'spark', label: 'Compute the statistics with Spark, and have serving apply them in Java', consequence: 'The numbers are right. The serving team codes the same steps again in Java: 2 versions of each step, drifting apart.', sim: only([bill('Copies of each step', '2', 'bad')]) },
       ],
       correct: 'tft', why: 'Statistics over a whole dataset need a full pass. tf.Transform runs it on Dataflow at any size and saves the results, so serving applies exactly what training computed. A sample misses rare values; hand copies drift.' },
     { id: 'prep-tool-exam-views', exam: true, from: 'speed', report: 'Tycho Market\'s recommendation model needs, for each shopper, the number of items viewed in the last 10 minutes. Click events arrive on a Pub/Sub topic, about 6,000 a second at the lunch peak and 300 a second at night, and they also land in a BigQuery table for reporting. Market\'s platform team is 3 people, and they write Python and SQL. You need each count to be at most 30 seconds old, using managed services only, with no clusters to run.', plain: 'Tobi needs a feature, how many items each shopper viewed in the last 10 minutes, that is never more than 30 seconds old while click events arrive at 300 a second at night and 6,000 at lunch. Pub/Sub is the Google Cloud service that carries those events as they happen, and the 3 person platform team may run only managed services, which Google operates for them. A window is the stretch of events one count covers: a fixed window counts each 10 minute block on its own and reports when the block closes, while a sliding window recounts the last 10 minutes as each event arrives.',
@@ -559,7 +559,7 @@ const pii: Idea = {
       before: only([tiles(tile('Tables', '400'), tile('Known to hold personal data', '?'))]),
       options: [
         { id: 'sdp-discover', label: 'Run Sensitive Data Protection discovery', consequence: 'Profiles come back by table and column: 37 tables hold phone numbers, 4 hold card numbers.', sim: only([table('discovery profiles', ['table', 'found'], [['care.visits', 'phone, birth date'], ['bank.swipes', 'card number']], { rowTones: ['warn', 'bad'] })]) },
-        { id: 'col-access', label: 'Put policy tags on the columns we think are personal', consequence: 'Tags protect the columns someone guessed. The 33 they did not guess stay open.', sim: only([bill('Tables checked', 'the ones we guessed', 'bad')]) },
+        { id: 'col-access', label: 'Put policy tags on every column named like phone or card', consequence: 'Tags protect the columns whose names gave them away. The 33 with names like notes or f1 stay open.', sim: only([bill('Tables checked', 'the ones we guessed', 'bad')]) },
         { id: 'cmek', label: 'Encrypt all 400 tables with Tycho\'s keys', consequence: 'Encrypted, and still nobody knows what is in them.', sim: only([bill('Tables understood', '0 of 400', 'bad')]) },
       ],
       correct: 'sdp-discover', why: 'Discovery profiles data across a project, folder or organization and reports where sensitive data sits. You cannot protect what you have not found.' },
@@ -580,7 +580,7 @@ const pii: Idea = {
       options: [
         { id: 'hash', label: 'Replace the id with a keyed cryptographic hash', consequence: 'The token joins, and it cannot be reversed. The nurse has a flag and no patient.', sim: only([bill('Patients reachable', '0', 'bad')]) },
         { id: 'det-encrypt', label: 'Encrypt the id deterministically with Care\'s key', consequence: 'Training sees tokens. The callback service, holding the key, turns a flagged token into the patient.', sim: only([text('callback', [{ k: 'TK-77ab', v: 'decrypted with care-key', tone: 'good' }, { k: 'call', v: 'booked 10:30', tone: 'good' }])]) },
-        { id: 'sdp-deid', label: 'Drop the patient id column', consequence: 'Nothing left to call back.', sim: only([bill('Patients reachable', '0', 'bad')]) },
+        { id: 'sdp-deid', label: 'Replace the id with a random token', consequence: 'Each id gets a random token that nothing maps back. The nurse has a flag and no patient.', sim: only([bill('Patients reachable', '0', 'bad')]) },
       ],
       correct: 'det-encrypt', why: 'Hashing keeps joins and cannot be reversed. When someone must find the real person later, deterministic encryption gives the same token and reverses with the key.' },
     { id: 'pii-join', from: 'quality', report: 'Market and Bank must join customers, 1.2 million rows, to train a returns model. Their data sharing agreement says no raw customer id crosses between them. You need the rows to join while neither side can recover the other\'s customer ids.', plain: 'Mirae wants to train a returns model by joining customers across Market and Bank, 1.2 million rows. A join matches rows from 2 tables that describe the same customer, here through a stand in code for the id: a hash is a one way scramble that cannot be undone, while encryption can be undone by anyone who holds the key. The data sharing agreement shown says no raw customer id crosses between them and neither side can recover the other\'s ids.',
@@ -732,9 +732,9 @@ const notebook: Idea = {
       nudge: 'Compare what the prototype needs, a GPU and its own image, with what each choice lets you set.',
       before: only([tiles(tile('Framework', 'JAX'), tile('Needs', 'GPU, own image'))]),
       options: [
-        { id: 'colab', label: 'Use Colab Enterprise, installing the library in the first cell each day', consequence: '20 minutes of installs every morning, and one person\'s version differs.', sim: only([bill('Setup each morning', '20 min', 'warn')]) },
+        { id: 'colab', label: 'Use Colab Enterprise with a GPU runtime template', consequence: 'Runtimes start from Google\'s images, so the library goes in from the first cell each day: 20 minutes every morning, and one person\'s version differs.', sim: only([bill('Setup each morning', '20 min', 'warn')]) },
         { id: 'workbench', label: 'Use Workbench instances built from Play\'s own container image, with a GPU', consequence: 'Every instance starts with JAX, the library and the GPU ready. Demo on Thursday.', sim: only([bill('Setup each morning', '0 min', 'good')]) },
-        { id: 'vm', label: 'Set up one Compute Engine VM with a GPU by hand', consequence: 'It runs after a day of driver and library installs. 4 people share one login, and it bills all night: $70 a day.', sim: only([tiles(tile('Days to set up', '1', 'warn'), tile('Logins', '1 shared', 'bad'))]) },
+        { id: 'vm', label: 'Share one Compute Engine VM with a GPU and the library', consequence: 'It runs after a day of driver and library installs. 4 people share one login, and it bills all night: $70 a day.', sim: only([tiles(tile('Days to set up', '1', 'warn'), tile('Logins', '1 shared', 'bad'))]) },
       ],
       correct: 'workbench', why: 'When control and customization come first, Workbench fits: instances can be built from a custom container and run with GPUs. PyTorch, JAX and scikit-learn all run there.' },
     { id: 'notebook-cmek', from: 'risk', report: 'Care\'s data scientist needs a notebook on patient rows this week. Care policy 4.2 says patient data on disk must use keys Care controls (CMEK). You need a notebook that meets policy 4.2 and runs the dosing work only inside the team\'s validated image, care/stats:4.1.', plain: 'Yara says Care\'s data scientist needs a notebook on patient rows this week, and 2 rules apply. Policy 4.2 says patient data on disk must use keys Care controls (CMEK), and the dosing team\'s rule says dosing analyses may run only inside its validated image, care/stats:4.1, a saved setup of tools.',
@@ -773,7 +773,7 @@ const notebook: Idea = {
       before: only([table('Freight project, Monday', ['resource', 'state', 'since'], [['Colab Enterprise runtime', 'stopped', 'Thursday 17:10'], ['endpoint complaints-test, 1 L4 GPU', 'deployed', 'Thursday 15:02']], { rowTones: [null, 'bad'] }),
         tiles(tile('GPU hours since Thursday', '88', 'bad'))]),
       options: [
-        { id: 'undeploy', label: 'Undeploy the model from its endpoint when the test ends', consequence: 'The endpoint stops using the GPU at once, and the weekend charge ends. Next time the notebook\'s last cell undeploys it.', sim: only([bill('GPU hours after undeploy', '0', 'good')]) },
+        { id: 'undeploy', label: 'Undeploy the model from its endpoint', consequence: 'The endpoint stops using the GPU at once, and the weekend charge ends. Next time the notebook\'s last cell undeploys it.', sim: only([bill('GPU hours after undeploy', '0', 'good')]) },
         { id: 'idle', label: 'Set idle shutdown on the notebook runtime template', consequence: 'The runtime already stopped on Thursday. The model runs on its own endpoint, which idle shutdown does not touch.', sim: only([bill('GPU hours a weekend', '64', 'bad')]) },
         { id: 'cheaper', label: 'Redeploy on a smaller machine from list_deploy_options', consequence: 'A smaller verified machine bills less an hour, and still bills every hour it stays deployed.', sim: only([bill('Hours billed a week', '168', 'warn')]) },
       ],
@@ -967,7 +967,7 @@ const experiments: Idea = {
       options: [
         { id: 'judge', label: 'Run an LLM judge with the same tests on A and B, over all 500', consequence: 'B passes the clarity and new date tests on 412 of 500 replies, A on 190.', sim: only([tiles(tile('B passes', '412 of 500', 'good'), tile('A passes', '190 of 500'))]) },
         { id: 'computed', label: 'Score exact match against a reference email', consequence: 'No email matches a reference word for word. Both score 0.', sim: only([bill('Exact match', '0 and 0', 'bad')]) },
-        { id: 'human', label: 'Have 3 support agents rate all 1,000 emails by hand', consequence: 'Fair ratings, after 2 weeks of agents\' time. The prompts change 3 times before they finish.', sim: only([bill('Weeks to a verdict', '2', 'bad')]) },
+        { id: 'human', label: 'Have 3 support agents rate all 1,000 emails', consequence: 'Fair ratings, after 2 weeks of agents\' time. The prompts change 3 times before they finish.', sim: only([bill('Weeks to a verdict', '2', 'bad')]) },
       ],
       correct: 'judge', why: 'With no single right wording, a formula has nothing to match. The Gen AI evaluation service scores with an LLM as a judge, and running the same tests on both versions compares them.' },
     { id: 'experiments-computed', from: 'ops', report: 'gemini-extract pulls tracking numbers from 2,000 customer emails, and nobody has chosen how to score its answers. Each email\'s tracking number is on file. You need a strict metric, because one wrong digit means the wrong parcel.', plain: 'An on call alert shows that gemini-extract, a Gemini job that pulls tracking numbers out of 2,000 customer emails, has no way of being scored yet: "Eval method: not set" means nobody has chosen how its answers are judged. The table shows the tracking number on file and the number extracted, and E-2 differs by 2 swapped digits. A computed metric is a formula that compares an answer with a right answer kept on file, and an LLM judge is a model that grades answers against written tests.',
