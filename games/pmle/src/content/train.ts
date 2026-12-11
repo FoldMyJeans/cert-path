@@ -779,7 +779,7 @@ const customTraining: Idea = {
         { id: 'prebuilt', label: 'Run a prebuilt container job on Agent Platform', consequence: 'Same problem: it runs outside the Bank\'s clusters.', sim: T(tile('Policy', 'broken', 'bad')) },
       ],
       correct: 'gke', why: 'When the clusters exist, are staffed and are required, Kubeflow on a cluster is the fit. The managed job is the usual answer only when nobody wants to run clusters.' },
-    { id: 'custom-training-tabwf', from: 'quality', report: 'Tycho Freight likes AutoML\'s AUC on its tabular data. You need to keep that AUC and also show each step: which features were built and which models were tried.', plain: 'Mirae says Freight likes AutoML, which tries models and settings by itself, because it scores AUC 0.86 on its table data. But Freight must be able to show each step taken, such as which features were built and which models were tried, and today none of those steps are visible.',
+    { id: 'custom-training-tabwf', from: 'quality', report: 'Tycho Freight likes AutoML\'s AUC on its tabular data. You need to keep that AUC and also show each step: which features were built and which models were tried.', plain: 'Mirae says Freight likes AutoML, which tries models and settings by itself, because it scores AUC 0.86 on its table data. But Freight must be able to show each step taken, such as which features (the inputs the model learns from) were built and which models were tried, and today none of those steps are visible.',
       ask: 'What should you switch to?',
       nudge: 'Look at what Freight must be able to show and whether any step is open to view today.',
       before: only([tiles(tile('AutoML AUC', '0.86', 'good'), tile('Steps visible', 'none', 'bad'))]),
