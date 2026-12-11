@@ -6,6 +6,9 @@ import { isRight, rightIds } from './types';
 import type { GameState } from './game';
 import { SECTIONS } from './record';
 import { seeded } from './launch';
+import { namedFor } from '../content/glossary';
+import { termsIn } from './terms';
+import { incidentScreen } from './teachorder';
 
 /** Fifteen, so six sections still show their weights: the three heaviest get 3, the others 2. */
 export const MOCK_SIZE = 15;
@@ -17,6 +20,26 @@ export const MOCK_PACE_MIN = 2;
 export const MOCK_MIN_IDEAS = 4;
 
 export interface MockQuestion { unitId: string; level: Level; variant: IncidentVariant }
+
+const homes = new Map<string, string[]>();
+/** The levels whose terms a case uses: where the game first names each one. The tour is reached by everyone. */
+function levelsUsed(v: IncidentVariant): string[] {
+  let out = homes.get(v.id);
+  if (!out) {
+    out = [...new Set(termsIn(incidentScreen(v).use).map(t => namedFor(t)).filter((at): at is string => !!at && at !== 'tour'))];
+    homes.set(v.id, out);
+  }
+  return out;
+}
+
+/**
+ * The first level a case leans on that the player has not done, or null. A case of a learned idea can still use a
+ * term the game first names later, such as an endpoint before serving: the practice check leaves it out until then,
+ * as the results already say "No idea learned there yet" for a section not reached (round 3, note 12).
+ */
+export function notReached(v: IncidentVariant, done: ReadonlySet<string>): string | null {
+  return levelsUsed(v).find(at => !done.has(at)) ?? null;
+}
 
 export interface MockResult {
   at: string;
@@ -54,6 +77,7 @@ export function quotas(n: number, unitIds: string[]): Record<string, number> {
  */
 export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_SIZE, only?: string): MockQuestion[] {
   const learned = new Set(s.memories.map(m => m.ideaId));
+  const done = new Set(s.levelsDone);
   const lastAsked = new Set(s.mocks?.[s.mocks.length - 1]?.ids ?? []);
   const seenOf = (ideaId: string) => s.memories.find(m => m.ideaId === ideaId)?.seen ?? [];
   const pools = course.units
@@ -66,7 +90,7 @@ export function mockPaper(s: GameState, course: Course, seed: number, n = MOCK_S
         const seen = seenOf(l.idea.id);
         // Exam length cases first among the rest: the check should read like the exam.
         const rank = (v: IncidentVariant) => (lastAsked.has(v.id) ? 4 : 0) + (seen.includes(v.id) ? 2 : 0) + (v.exam ? 0 : 1);
-        return [...l.idea.incidents].sort((a, b) => rank(a) - rank(b)).map(v => ({ unitId: u.id, level: l, variant: v }));
+        return l.idea.incidents.filter(v => !notReached(v, done)).sort((a, b) => rank(a) - rank(b)).map(v => ({ unitId: u.id, level: l, variant: v }));
       });
       const pool: MockQuestion[] = [];
       for (let k = 0; queues.some(q => q.length > k); k++) for (const q of queues) if (q[k]) pool.push(q[k]);

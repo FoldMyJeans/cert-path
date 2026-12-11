@@ -182,6 +182,7 @@ const drillLevel = drill ? cases[0]?.level ?? course.units.flatMap(u => u.levels
           <ul className="stack small" style={{ margin: 0, paddingLeft: 20, gap: 6 }}>
             <li>No answers until the end, as on the exam. You can go back and change any answer before you finish. Then every question is reviewed, with its trap explained.</li>
             <li>No system diagram. You read each case from its words, and from a table or chart where the case has one.</li>
+            {!drill && <li>Only what you have reached. A case that leans on an idea from a level you have not played yet is left out until you play it.</li>}
             <li>The exam allows about {MOCK_PACE_MIN} minutes a question, so this one paces at {pace} minutes. The clock only shows your pace. It never stops you.</li>
             <li>Some cases ask for 2 answers, as some exam questions do. Both must be right to count.</li>
             <li>This is practice in a game. It is not an exam score.</li>
