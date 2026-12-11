@@ -453,7 +453,7 @@ const bias: Idea = {
       nudge: 'Look at which group is barely in the training photos.',
       before: only([hist('Shift: training photos against live photos', ['day', 'night'], { name: 'training', v: [96, 4] }, { name: 'live', v: [70, 30], tone: 'warn' }, 'Night shift photos are 4 in 100 in training and 30 in 100 live.')]),
       options: [
-        { id: 'cutoff', label: 'Lower the damage threshold for every photo, day and night', consequence: 'Night recall rises to 0.66; daytime false positives double.', sim: only([tiles(tile('Night recall', '0.66', 'bad'), tile('Day false positives', '2x', 'bad'))]) },
+        { id: 'cutoff', label: 'Lower the damage threshold for every photo, by day and by night', consequence: 'Night recall rises to 0.66; daytime false positives double.', sim: only([tiles(tile('Night recall', '0.66', 'bad'), tile('Day false positives', '2x', 'bad'))]) },
         { id: 'collect', label: 'Label more night shift photos and weight them in training', consequence: 'With 2,400 night photos labeled, night recall reaches 0.87 and day holds 0.90.', sim: only([tiles(tile('Night recall', '0.87', 'good'), tile('Day recall', '0.90', 'good'))]) },
         { id: 'monitor', label: 'Train a second model on the night shift photos alone', consequence: 'With the alert level lowered to 0.2 it alerts on day one, skew 0.26 against training. Night recall stays at 0.58.', sim: only([tiles(tile('Night recall', '0.58', 'bad'))]) },
       ],
@@ -965,8 +965,8 @@ const genaiEval: Idea = {
       nudge: 'Look at the table to compare the order of the calls with the order the pharmacist wrote.',
       before: only([table('request 88, tool calls', ['step', 'tool the pharmacist called', 'tool the agent called'], [[1, 'check_prescription', 'check_stock'], [2, 'check_stock', 'book_refill'], [3, 'book_refill', 'check_prescription']]), tiles(tile('Final replies passed', '95 in 100'))]),
       options: [
-        { id: 'final', label: 'Run final response evaluation on 1,000 requests instead of 200', consequence: '0.95 again. A refill booked before the prescription check still ends in a polite, correct reply.', sim: only([tiles(tile('Refills booked before the check', 'not measured', 'bad'))]) },
-        { id: 'anyorder', label: 'Score trajectory any order match: were all 3 tools called?', consequence: '1.0 on all 200: every request calls all 3 tools. The refills booked before the check pass too.', sim: only([tiles(tile('Any order match', '1.0', 'warn'), tile('Early bookings caught', '0 of 38', 'bad'))]) },
+        { id: 'final', label: 'Run final response evaluation on all 1,000 requests instead of 200', consequence: '0.95 again. A refill booked before the prescription check still ends in a polite, correct reply.', sim: only([tiles(tile('Refills booked before the check', 'not measured', 'bad'))]) },
+        { id: 'anyorder', label: 'Score trajectory any order match: were all 3 of the tools called?', consequence: '1.0 on all 200: every request calls all 3 tools. The refills booked before the check pass too.', sim: only([tiles(tile('Any order match', '1.0', 'warn'), tile('Early bookings caught', '0 of 38', 'bad'))]) },
         { id: 'inorder', label: 'Score trajectory in order match against the pharmacist\'s calls', consequence: '38 of 200 requests book the refill before the prescription check: in order match 0.81. The agent waits for a prompt fix; the rerun reads 0.99, and it ships on Tuesday.', sim: only([tiles(tile('In order match', '0.81', 'bad', '0.99 or more'), tile('After the fix', '0.99', 'good', '0.99 or more'))]) },
       ],
       correct: 'inorder', why: 'An agent can reach the right reply by the wrong path. Trajectory evaluation scores the tool calls it made against a reference; in order match fails a booking that comes before the check, and any order match does not. Score the final reply and the path.' },
