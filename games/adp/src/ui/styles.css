@@ -249,7 +249,7 @@ dialog::backdrop { background: rgba(22, 24, 29, 0.45); }
 .art table { border-collapse: collapse; width: 100%; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 13px; font-variant-numeric: tabular-nums; }
 .art th { text-align: left; font-weight: 700; color: var(--muted); padding: 4px 10px; border-bottom: 1.5px solid var(--line-strong); white-space: nowrap; }
 .art td { padding: 5px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; color: var(--ink); transition: background var(--t-quick), color var(--t-quick); }
-.art td[data-num] { text-align: right; }
+.art th[data-num], .art td[data-num] { text-align: right; }
 .art td[data-null] { color: var(--dash); font-style: italic; }
 .art tr[data-tone='bad'] td, .art td[data-tone='bad'] { background: var(--red-surface); color: var(--red-text); }
 .art tr[data-tone='warn'] td, .art td[data-tone='warn'] { background: var(--amber-surface); color: var(--amber-text); }
@@ -325,7 +325,7 @@ button.route-stop:hover .route-dot { transform: translateY(-2px); }
 .ridegrid { border-collapse: collapse; width: 100%; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 13px; font-variant-numeric: tabular-nums; }
 .ridegrid th { text-align: left; color: var(--muted); font-weight: 700; padding: 4px 8px; border-bottom: 1.5px solid var(--line-strong); white-space: nowrap; }
 .ridegrid td { padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background var(--t-quick), opacity var(--t-base); }
-.ridegrid td[data-num] { text-align: right; }
+.ridegrid th[data-num], .ridegrid td[data-num] { text-align: right; }
 .ridegrid td[data-null] { color: var(--dash); font-style: italic; }
 .ridegrid tr[data-struck] td { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .45; }
 .ridegrid tr[data-picked] td { background: var(--blue-surface); }
