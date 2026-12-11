@@ -58,7 +58,7 @@ describe('fact freshness', () => {
     const old = facts.filter(f => age(f) > 365).map(f => `${f.id} (${f.checked})`);
     expect(old, 'recheck these facts against their sources').toEqual([]);
   });
-  it('every fact cites a Google, Beam or Airflow source', () => {
+  it('every fact cites a Google, Beam, Airflow or Kubeflow source', () => {
     for (const f of facts) expect(/^https:\/\/(docs\.cloud\.google\.com|cloud\.google\.com|developers\.google\.com|beam\.apache\.org|airflow\.apache\.org|kubeflow\.org|services\.google\.com)\//.test(f.source), `${f.id}: ${f.source}`).toBe(true);
   });
 });

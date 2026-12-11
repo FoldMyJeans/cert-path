@@ -48,7 +48,7 @@ describe('story', () => {
     for (const who of ['quality', 'speed', 'cost', 'risk']) expect(voices.has(who as Line['by'])).toBe(true);
   });
 
-  it('Priya\'s ending line follows the player\'s own launches', () => {
+  it('the finance partner\'s ending line follows the player\'s own launches', () => {
     expect(costEnding(6, 6)).toMatch(/all at par/);
     expect(costEnding(0, 6)).toMatch(/None at par/);
     expect(costEnding(3, 6)).toBe('6 launches, 3 at par. I am still reading your bills. Fewer of them.');
