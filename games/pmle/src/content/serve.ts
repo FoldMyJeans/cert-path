@@ -32,8 +32,8 @@ const batchOnline: Idea = {
   facts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D27'],
   part: 'An online endpoint for the fraud model',
   attempt: {
-    setup: 'The fraud model, trained in BigQuery ML, reads a swipe\'s amount, merchant and distance. Checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that meets the 100 ms limit.',
-    ask: 'How does checkout get the model\'s answer?',
+    setup: 'The fraud model, trained in BigQuery ML, predicts whether a swipe is fraud. Checkout waits at most 100 milliseconds for each answer. Oskar wants the cheapest setup that meets that limit.',
+    ask: 'How does checkout get the fraud model\'s answer for each swipe?',
     nudge: 'Look at what checkout knows only at the moment of the swipe, and how long it can wait.',
     before: sim(
       [n('pos', 'Checkout', '400 swipes a second'), n('model', 'Fraud model', 'in BigQuery ML'), n('ans', 'Answer', 'nothing calls it', 'idle', true)],
@@ -163,12 +163,13 @@ const batchOnline: Idea = {
     question: 'What are we deciding? How the fraud model answers at checkout.',
     scenario: 'Tycho Bank wants [[swipe]]. Checkout waits [[ms]]. The model was [[bqml]] on [[years]] of swipes.',
     phrases: [
-      { id: 'swipe', text: 'every swipe checked before the payment goes through', owner: 'job', why: 'The input exists only at the swipe, so a nightly score cannot know it.' },
+      { id: 'swipe', text: 'each swipe\'s own amount and place checked before the payment goes through', owner: 'job', why: 'The input exists only at the swipe, so a nightly score cannot know it.' },
       { id: 'ms', text: 'at most 100 milliseconds', owner: 'speed', why: '100 milliseconds rules out a query per swipe, and an endpoint answers in tens of milliseconds.' },
       { id: 'bqml', text: 'trained in BigQuery ML', owner: null, why: 'Where a model was trained does not pick where it serves. A BigQuery ML model can be registered and deployed.' },
       { id: 'years', text: '3 years', owner: null, why: 'How much data trained the model does not change how it answers.' },
     ],
     verdict: 'An online endpoint: each swipe sent with its own amount and place, answered inside 100 ms.',
+    one: { ask: 'Which ONE detail rules out scoring every card once a night, ahead of time?', pick: 'swipe', offer: ['swipe', 'bqml', 'years'] },
   },
   practice: {
     question: 'What are we deciding? How the address check answers while the shopper waits.',
@@ -194,16 +195,16 @@ const containers: Idea = {
   facts: ['D8', 'D9', 'D10', 'D11', 'D35'],
   part: 'The prebuilt XGBoost container for the fraud model',
   attempt: {
-    setup: 'The fraud model is model.bst, an XGBoost 2.1 file. XGBoost is a library for boosted trees. An endpoint runs it in a container, a packaged server. Checkout sends the model\'s inputs and uses each score as is. You need the model live by Friday with the least code to write.',
-    ask: 'Which container should you use?',
+    setup: 'The fraud model is model.bst, an XGBoost 2.1 file. XGBoost is a library for boosted trees. An endpoint runs it in a container, a packaged server. Checkout sends the model\'s inputs and uses each score as is. You need fraud-v1 live by Friday, with the least code.',
+    ask: 'Which container should serve the fraud model?',
     nudge: 'Look at what the model needs around it, and how many days are left until Friday.',
     before: only([text('fraud model files', [{ k: 'file', v: 'gs://tycho-bank-models/fraud/v1/model.bst' }, { k: 'framework', v: 'XGBoost 2.1' }, { k: 'container', v: 'not chosen', tone: 'warn' }], 'These are the details of the saved model: where its file sits in Google Cloud Storage, which library built it, and the fact that nothing has been picked yet to run it.')]),
     options: [
       { id: 'custom', label: 'Build a custom container with your own server code',
         consequence: 'It works after 9 days. You wrote a server, its health check (the "ready?" answer) and its predict route (where requests arrive), and now patch its base image every month. Nothing it does differs from Google\'s own.',
         sim: only([tiles(tile('Days to live', '9', 'bad', 'by Friday'), tile('Server code you own', '640 lines', 'warn'))]) },
-      { id: 'prebuilt', label: 'Use the prebuilt XGBoost container, pointed at model.bst',
-        consequence: 'You point it at model.bst in Cloud Storage. Google\'s server loads it and answers on the routes the endpoint expects. Live on Tuesday.',
+      { id: 'prebuilt', label: 'Use the prebuilt XGBoost container, pointed at model.bst\'s folder',
+        consequence: 'You point it at the Cloud Storage folder that holds model.bst. Google\'s server loads it and answers on the routes the endpoint expects. Live on Tuesday.',
         sim: sim([n('gcs', 'model.bst', 'XGBoost 2.1'), n('box', 'Prebuilt XGBoost container', 'Google\'s server', 'good'), n('ep', 'Endpoint', 'answering', 'good')],
           [e('gcs', 'box', 2, 'good'), e('box', 'ep', 2, 'good')], undefined,
           [tiles(tile('Days to live', '2', 'good', 'by Friday'), tile('Server code you own', '0 lines', 'good'))]) },
@@ -349,7 +350,7 @@ const registry: Idea = {
   part: 'Model Registry: fraud model versions, with champion and default aliases',
   attempt: {
     setup: 'Fraud v3 went live on Monday, and by Tuesday its false positives have doubled. v2 is still in Model Registry. Tycho\'s deploy step always deploys the version carrying the alias champion, the version in production.',
-    ask: 'How do you put v2 back?',
+    ask: 'How do you put fraud v2 back in front of checkout?',
     nudge: 'Look at how the deploy step picks its version, and what is still stored for v2.',
     before: only([
       table('fraud model in Model Registry', VERS, [['v1', '', 0.89, 510], ['v2', '', 0.91, 480], ['v3', 'default, champion', 0.93, 960]], { rowTones: [null, null, 'bad'], cellTones: { '2,3': 'bad' }, note: 'v3\'s 960 is live; its 0.93 was on the test set.', plain: 'Each row is 1 version of the fraud model. Aliases are labels pinned to a version, AUC is a score from 0 to 1 for how well it ranks fraud above genuine swipes, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }),
@@ -463,15 +464,20 @@ const registry: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How to put the old model back.',
-    scenario: 'Fraud v3 went live [[time]] and [[alarms]]. v2 is [[kept]]. The deploy step [[follows]]. The team keeps [[files]].',
+    scenario: 'Fraud v3 went live [[time]] and [[alarms]], though it scored [[auc]]. v2 is [[kept]]. The deploy step [[follows]]. The team keeps [[files]].',
     phrases: [
       { id: 'time', text: 'at 9:05 on Monday', owner: null, why: 'The time it went live says nothing about how to get back.' },
       { id: 'alarms', text: 'false positives doubled', owner: 'risk', why: 'Customers are being declined now, so the way back has to be fast.' },
       { id: 'kept', text: 'still in Model Registry with its evaluation', owner: 'cost', alt: 'speed', why: 'Version 2 is still stored with its evaluation, so putting it back needs no rebuilding.' },
       { id: 'follows', text: 'deploys whatever carries the champion alias (a label pinned to 1 version, so moving the label changes what goes live)', owner: 'speed', why: 'Moving 1 label and rerunning the deploy takes minutes.' },
+      { id: 'auc', text: 'the best AUC on the test set, 0.93', owner: null, why: 'A good test set score is why v3 shipped. It says nothing about how to get v2 back.' },
       { id: 'files', text: 'every model file in Cloud Storage', owner: null, either: true, why: 'The files being kept means v2 could be uploaded again as a new version, so it counts toward that option. But moving the alias is much quicker than uploading again.' },
     ],
     verdict: 'Move the champion alias back to v2; the deploy step does the rest.',
+    one: {
+      ask: 'Which ONE detail makes moving a label enough to put v2 back?', pick: 'follows', offer: ['follows', 'time', 'auc'],
+      flips: [{ ask: 'What if v2 had been deleted from Model Registry, and only its file in Cloud Storage was left?', options: ['Move the champion alias back to v2', 'Upload the file as a new version of the fraud model, then give it the champion alias', 'Register the file as a separate model, fraud-rollback'], right: 1, why: 'With v2 gone from the registry, the alias has nothing to point at. Uploading the file as a new version keeps one fraud model with one history, and the alias can then move to it.' }],
+    },
   },
   practice: {
     question: 'What are we deciding? How to put the old matchmaking model back.',
@@ -502,9 +508,9 @@ const rollout: Idea = {
   part: 'A traffic split on the fraud endpoint',
   attempt: {
     setup: 'Fraud v4 beat v2 on the same test set, but those swipes are last month\'s. Both versions can sit on the one fraud endpoint.',
-    ask: 'How does v4 go live?',
+    ask: 'How should fraud v4 start deciding live swipes?',
     nudge: 'Look at what v4 has already proven and what it has not yet met.',
-    before: only([table('same test set swipes', ['version', 'caught of 100', 'false positives per 100k'], [['v2', 84, 480], ['v4', 86, 480]], { rowTones: [null, 'good'], plain: 'Both versions were tested on the same test set swipes. "Caught of 100" is how many of 100 real frauds each one flagged, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }), split('v2', 100, 'v4', 0, 'idle')]),
+    before: only([table('same test set swipes', ['version', 'caught of 100', 'false positives per 100k'], [['v2', 84, 480], ['v4', 85, 480]], { rowTones: [null, 'good'], plain: 'Both versions were tested on the same test set swipes. "Caught of 100" is how many of 100 real frauds each one flagged, and the last column counts genuine swipes wrongly flagged out of every 100,000.' }), split('v2', 100, 'v4', 0, 'idle')]),
     options: [
       { id: 'ab', label: 'Split 50/50 between v2 and v4 for 2 weeks, then compare',
         consequence: 'Half of all customers meet a version no live swipe has tested yet. The comparison is solid. Had v4 misbehaved, 600,000 swipes a day would have met it.',
@@ -604,15 +610,20 @@ const rollout: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How the new version first meets live customers.',
-    scenario: 'Fraud v4 beat v2 [[offline]]. Tycho Bank sees [[volume]]. Yara wants a bad version to reach [[few]]. Tobi wants it live [[soon]]. Both versions [[same]].',
+    scenario: 'Fraud v4 beat v2 [[offline]]. Tycho Bank sees [[volume]]. Yara wants a bad version to reach [[few]]. Tobi wants it live [[soon]]. Both versions [[same]], and v4 is [[size]].',
     phrases: [
       { id: 'offline', text: 'on the same test set swipes (swipes set aside from training and used only for testing)', owner: 'quality', why: 'That comparison is already done, so what is left is the risk with live swipes, which an A/B test would not answer.' },
       { id: 'volume', text: '1.2 million swipes a day', owner: null, either: true, why: 'A 5% share is 60,000 swipes a day, enough for a canary to show trouble fast. But the same volume would also let a 50/50 test finish quickly, so it does not choose the method alone.' },
-      { id: 'few', text: 'no more than 5% of customers', owner: 'risk', why: 'A bad version may reach only a few customers, which rules out swapping all at once and a 50/50 split.' },
+      { id: 'few', text: 'no more than 5% of swipes', owner: 'risk', why: 'A bad version may reach only a few customers, which rules out swapping all at once and a 50/50 split.' },
       { id: 'soon', text: 'this week', owner: 'speed', why: 'Going live this week rules out 2 weeks of shadow.' },
       { id: 'same', text: 'read the same features', owner: null, why: 'Both versions take the same inputs under every method, so this does not help choose.' },
+      { id: 'size', text: 'the same size as v2', owner: null, why: 'Model size does not change how many customers should meet a new version first.' },
     ],
     verdict: 'A canary: 5% on the same endpoint for a day, then 100.',
+    one: {
+      ask: 'Which ONE detail rules out a 50/50 split between v2 and v4?', pick: 'few', offer: ['few', 'same', 'size'],
+      flips: [{ ask: 'What if both versions had already run safely on live swipes, so Yara\'s 5% rule no longer applied, and the bank wanted to know which one stops more fraud over a month?', options: ['A 5% canary for a day, then 100%', 'A 50/50 A/B test, compared over weeks', 'A shadow copy for 2 weeks that decides nothing'], right: 1, why: 'With both already safe live, the risk is small and the question is which is better. An even split gives the most solid comparison.' }],
+    },
   },
   practice: {
     question: 'What are we deciding? How the new delivery time model first meets live parcels.',
@@ -643,8 +654,8 @@ const serveFeatures: Idea = {
     story: { title: 'Swipes the fraud model learned from, a few rows', label: 'fraud?',
       columns: ['card', 'time', 'amount', 'swipes, last 10 min', 'avg spend, 30 days', 'fraud?'],
       rows: [['5127', '11:52', '$9.80', 0, '$22.40', 'no'], ['3308', '11:56', '$310.00', 4, '$95.10', 'yes'], ['6062', '11:58', '$27.50', 1, '$48.70', 'no'], ['4410', '12:01', '$44.10', 2, '$61.20', 'no']] },
-    setup: 'The fraud model learned from the swipe\'s amount plus 2 card numbers computed in BigQuery: swipes in the last 10 minutes and average spend over 30 days. Checkout needs an answer within 100 ms. Features computed differently live cause training serving skew.',
-    ask: 'How does the model get the card\'s history?',
+    setup: 'The fraud model learned from the swipe\'s own details plus 2 card numbers computed in BigQuery: swipes in the last 10 minutes and average spend over 30 days. Checkout needs an answer within 100 ms. Features computed differently live cause training serving skew.',
+    ask: 'Where does the fraud model get card 4410\'s history?',
     nudge: 'Look at the checkout request row of the table, and at how long checkout can wait.',
     before: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' }, plain: 'The top row is what the model learned from for card 4410: 2 swipes in the last 10 minutes and an average spend of $61.20 over 30 days. The bottom row is what checkout sends now, which holds neither number.' })]),
     options: [
@@ -652,11 +663,11 @@ const serveFeatures: Idea = {
         motion: { kind: 'skew', live: ['4410', '12:01', '$44.10', 5, '$58.00', '?'], diff: ['swipes, last 10 min', 'avg spend, 30 days'], term: 'training serving skew', note: 'Checkout counts the history its own way, so card 4410 arrives with 5 swipes and $58.00 where training had 2 and $61.20.' },
         consequence: 'Checkout counts its own way: by its own clock, failed swipes included. Card 4410 is 2 in training and 5 at checkout. The model sees numbers it never learned and flags 3 times the usual false positives.',
         sim: only([table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['checkout count', 5, '$58.00']], { rowTones: [null, 'bad'] }), fraud(83, 1_450, 'live week, per 100,000 swipes')]) },
-      { id: 'featurestore', label: 'Agent Platform Feature Store, which the endpoint asks for the card\'s history',
-        motion: { kind: 'skew', live: ['4410', '12:01', '$44.10', 2, '$61.20', '?'], diff: [], term: 'online feature serving', note: 'Feature Store serves card 4410 the same 2 values training saw, from the same tables, in 6 ms.' },
-        consequence: 'The endpoint fetches card 4410\'s 2 values by its ID in 6 ms. They are the numbers training saw, from the same tables.',
+      { id: 'featurestore', label: 'Agent Platform Feature Store, read by card number at checkout',
+        motion: { kind: 'skew', live: ['4410', '12:01', '$44.10', 2, '$61.20', '?'], diff: [], term: 'online feature serving', note: 'Feature Store serves card 4410 the same 2 values the training tables hold, in 6 ms.' },
+        consequence: 'Checkout reads card 4410\'s 2 values from Feature Store by card number in 6 ms and sends them with the swipe. They are counted the same way as in training, from the same tables.',
         sim: sim([n('pos', 'Checkout', 'card, amount, merchant'), n('ep', 'Fraud endpoint'), n('fs', 'Feature Store', 'online, by card', 'good'), n('bq', 'BigQuery feature tables', 'also train the model')],
-          [e('pos', 'ep', 3), e('ep', 'fs', 2, 'good', 'card 4410'), e('bq', 'fs', 1, undefined, 'sync')], undefined,
+          [e('pos', 'fs', 2, 'good', 'card 4410'), e('pos', 'ep', 3), e('bq', 'fs', 1, undefined, 'sync')], undefined,
           [table('card 4410 at 12:01', HIST, [['training tables', 2, '$61.20'], ['served online', 2, '$61.20']], { rowTones: [null, 'good'] }), wait(41, 67, 'good')]) },
       { id: 'bqlookup', label: 'Query the BigQuery feature tables for the card as each swipe arrives',
         motion: { kind: 'skew', live: ['4410', '12:01', '$44.10', 2, '$61.20', '?'], diff: [], term: 'serving latency', note: 'The 2 values match training, but the query takes 1.4 seconds, so checkout still gives up at 100 ms and lets the swipe through unscored.' },
@@ -750,7 +761,7 @@ const serveFeatures: Idea = {
       nudge: 'Look at what the request carries, how long the app can wait, and who must be able to say the definitions match.',
       before: only([table('customer 77120 at 09:15', ['path', 'avg balance, 90 days', 'last payment'], [['training tables', '$3,410', 'on time'], ['app request', 'not sent', 'not sent']], { rowTones: [null, 'warn'], cellTones: { '1,1': 'idle', '1,2': 'idle' } })]),
       options: [
-        { id: 'featurestore', label: 'Use Feature Store, serving from the same BigQuery tables', consequence: 'The endpoint fetches both values by customer ID in 6 ms, from the tables training used. Google runs the online store.', sim: only([table('customer 77120 at 09:15', ['path', 'avg balance, 90 days', 'last payment'], [['training tables', '$3,410', 'on time'], ['served online', '$3,410', 'on time']], { rowTones: [null, 'good'] })]) },
+        { id: 'featurestore', label: 'Use Feature Store, serving from the same BigQuery tables', consequence: 'The app reads both values by customer ID in 6 ms, from the tables training used, and sends them to the endpoint. Google runs the online store.', sim: only([table('customer 77120 at 09:15', ['path', 'avg balance, 90 days', 'last payment'], [['training tables', '$3,410', 'on time'], ['served online', '$3,410', 'on time']], { rowTones: [null, 'good'] })]) },
         { id: 'bqlookup', label: 'Query the BigQuery feature tables on every request', consequence: 'The same numbers, at 1.3 seconds a query. The app gives up at 150 ms.', sim: only([wait(1_300, 1_900, 'bad', 'under 150 ms')]) },
         { id: 'client-sends', label: 'Have the app compute both values from its own records and send them', consequence: 'Fast, and a second definition: the app averages 30 days of statements, not 90 days of balances. Model risk will not sign.', sim: only([table('customer 77120 at 09:15', ['path', 'average balance', 'averaged over'], [['training tables', '$3,410', '90 days of balances'], ['app count', '$2,980', '30 days of statements']], { rowTones: [null, 'bad'] })]) },
         { id: 'cache', label: 'Load the nightly tables into a Memorystore for Redis cache the endpoint reads', consequence: 'The same values in about a millisecond, and the team now runs a Redis instance and a nightly job to fill it. Little to run fails.', sim: only([bill('Services the team runs', '2', 'bad', 'as few as possible')]) },
@@ -770,15 +781,17 @@ const serveFeatures: Idea = {
   ],
   clue: {
     question: 'What are we deciding? Where the card\'s history comes from at checkout.',
-    scenario: 'The fraud model needs [[hist]], computed in BigQuery for training. Checkout waits [[ms]]. Mirae wants the numbers [[same]]. There are [[rows]], [[region]].',
+    scenario: 'The fraud model needs [[hist]], computed in BigQuery for training. Checkout waits [[ms]]. Mirae wants the numbers [[same]]. There are [[rows]], [[region]]. The model is [[trees]].',
     phrases: [
       { id: 'hist', text: 'each card\'s last 10 minutes and 30 days (for example 2 swipes in 10 minutes, $61.20 average spend)', owner: 'job', why: 'The swipe does not carry this history, so something must look it up for each card.' },
       { id: 'ms', text: 'at most 100 ms', owner: 'speed', why: 'A 100 ms wait rules out running a BigQuery query for every swipe.' },
       { id: 'same', text: 'exactly as in training (counted the same way, from the same BigQuery tables)', owner: 'quality', why: 'Counting the same way as in training rules out a second, different count inside checkout.' },
       { id: 'rows', text: '80 million cards', owner: null, either: true, why: 'So many cards could argue for a lookup service built for large tables, which points toward Feature Store. But the size alone does not rule out the other options, so it is mostly background.' },
       { id: 'region', text: 'all in 1 region', owner: null, why: 'Where the data sits does not choose how history is looked up.' },
+      { id: 'trees', text: 'a set of boosted trees', owner: null, why: 'The kind of model does not change where its card history comes from.' },
     ],
     verdict: 'Feature Store, serving from the same BigQuery tables, looked up by card.',
+    one: { ask: 'Which ONE detail rules out the checkout app counting the card\'s history itself?', pick: 'same', offer: ['same', 'region', 'trees'] },
   },
   practice: {
     question: 'What are we deciding? Where the player\'s recent history comes from when an offer is picked.',
@@ -805,7 +818,7 @@ const endpointScale: Idea = {
   part: 'Autoscaling, min 3 max 20, on a private endpoint',
   attempt: {
     setup: 'The fraud endpoint runs 1 replica, at most 2. Traffic is 40 swipes a second at night and 900 at payday noon. Checkout reaches it through Private Service Connect, a private address inside Tycho\'s network. p95 is the time 95 of 100 answers beat.',
-    ask: 'What do you change?',
+    ask: 'What do you change on the fraud endpoint?',
     nudge: 'Look at how p50 and p95 move at noon, and what that says about a queue.',
     before: only([curve('latency at payday noon, replicas 1 to 2', 'time', 'ms', [{ name: 'p50', pts: [29, 30, 30, 31, 31, 30, 29] }, { name: 'p95', pts: [55, 60, 240, 820, 790, 300, 58], tone: 'bad' }], 'p50 stays near 30 ms while p95 climbs to 820 ms at noon.', { target: { y: 100, label: '100 ms' }, mark: { at: 3, label: '900 a second' } })]),
     options: [
@@ -979,15 +992,17 @@ const endpointScale: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How the fraud endpoint is sized and connected.',
-    scenario: 'Swipes run [[night]] and [[noon]]. The [[first]] must be fast too. Card numbers [[private]]. The model [[size]].',
+    scenario: 'Swipes run [[night]] and [[noon]]. The [[first]] must be fast too. Card numbers [[private]]. The model [[size]] and sits [[where]].',
     phrases: [
       { id: 'night', text: '40 a second at night', owner: null, either: true, why: 'Quiet nights could suggest shrinking to very few copies, which bears on the minimum. But the minimum is set by the first morning swipe, and night load mostly sets the bill.' },
       { id: 'noon', text: '900 a second at payday noon', owner: 'speed', why: 'The endpoint needs enough copies at the peak that no swipe waits in a queue.' },
       { id: 'first', text: 'first swipe of the morning (if no copy is running, it waits while one starts)', owner: 'speed', why: 'A swipe must not wait for a copy to start, so the minimum number of copies stays above 0.' },
       { id: 'private', text: 'never cross the public internet', owner: 'risk', why: 'Card numbers must stay off the internet, so the endpoint needs a private connection.' },
       { id: 'size', text: 'is 300 MB', owner: null, why: 'A 300 MB model fits any standard machine, so size does not change how the endpoint scales.' },
+      { id: 'where', text: 'in 1 region, us-central1', owner: null, why: 'Where the endpoint sits does not change how many copies the noon peak needs.' },
     ],
     verdict: 'Autoscaling, min 3 max 20, behind a private endpoint.',
+    one: { ask: 'Which ONE detail decides the most copies the fraud endpoint will need?', pick: 'noon', offer: ['noon', 'size', 'where'] },
   },
   practice: {
     question: 'What are we deciding? How the booking model\'s endpoint is sized and connected.',
@@ -1014,8 +1029,8 @@ const serveHardware: Idea = {
   facts: ['D7', 'D22', 'D23', 'D24', 'D25', 'D26', 'D6'],
   part: 'The 8 bit fraud network on CPU replicas',
   attempt: {
-    setup: 'Mirae\'s deep network catches more fraud than the trees, but on the CPU replicas it is too slow for checkout. Recall must stay at 85 in 100 or more. The serving bill must not grow.',
-    ask: 'How do you make it fast enough?',
+    setup: 'Mirae\'s deep network catches more fraud, but on CPU replicas it is too slow for checkout. Oskar wants it live this week. Recall must stay at 85 in 100 or more. The serving bill must not grow.',
+    ask: 'How do you make the fraud network fast enough?',
     nudge: 'Look at what must stay the same, what may change, and what the bill allows.',
     before: only([tiles(tile('Model size', '1.2 GB'), tile('p95', '160 ms', 'bad', 'under 100 ms'), tile('Caught of 100', '87', 'good', '85 or more'), tile('Bill', '$700 a month'))]),
     options: [
@@ -1023,13 +1038,13 @@ const serveHardware: Idea = {
         consequence: 'p95 drops to 35 ms. Each replica now costs 4 times as much, and at 3 am the GPUs sit 3% busy.',
         sim: only([tiles(tile('p95', '35 ms', 'good', 'under 100 ms'), tile('Caught of 100', '87', 'good'), tile('Bill', '$2,800 a month', 'bad'))]) },
       { id: 'distill', label: 'Distill it: train a small student model to copy the network\'s answers',
-        consequence: '3 weeks of training and evaluation. The student answers in 20 ms but catches 84, no better than the trees it was meant to beat.',
+        consequence: '3 weeks of training and evaluation. The student answers in 20 ms but catches 84, fewer than the trees it was meant to beat.',
         sim: only([tiles(tile('p95', '20 ms', 'good'), tile('Caught of 100', '84', 'bad', '85 or more'), tile('Weeks', '3', 'warn'))]) },
       { id: 'quantize', label: 'Quantize it: store the weights in 8 bits instead of 32, on the same CPU replicas',
         consequence: 'The model is a quarter the size and p95 falls to 72 ms. On the same test set swipes it catches 86, one fewer. The bill does not move.',
         sim: only([tiles(tile('Model size', '0.3 GB', 'good'), tile('p95', '72 ms', 'good', 'under 100 ms'), tile('Caught of 100', '86', 'good', '85 or more'), tile('Bill', '$700 a month', 'good'))]) },
     ],
-    play: { kind: 'slider', prompt: 'Drag how many bits each weight is stored in, on the same CPU replicas.', label: 'Bits per weight', start: 0, stops: [
+    play: { kind: 'slider', prompt: 'Drag how many bits each weight is stored in.', label: 'Bits per weight', start: 0, stops: [
       { value: '32 (today)', readout: [{ label: 'Model size', value: '1.2 GB' }, { label: 'p95 on the CPU replicas', value: '160 ms' }] },
       { value: '8', option: 'quantize', readout: [{ label: 'Model size', value: '0.3 GB' }, { label: 'p95 on the CPU replicas', value: '72 ms' }] },
     ] },
@@ -1038,7 +1053,7 @@ const serveHardware: Idea = {
     why: 'Quantization keeps the model and shrinks its numbers: a small, measured loss for a big cut in size and time, on hardware already paid for. GPUs also meet 100 ms, at 4 times the bill. Distillation trains a new model, for when the first is far too big.',
   },
   incidents: [
-    { id: 'hw-cpu', from: 'cost', report: 'Tycho Bank\'s fraud model is a set of trees that serves on GPU replicas, and the GPUs cost report: ,900 a month. Last week\'s load test ran the same model on GPU and on CPU at payday noon. You need the GPU line gone without slowing checkout.', plain: 'Oskar noticed the fraud trees serve on GPU replicas, special chips that speed up large calculations, at $1,900 a month, and he wants that line gone without slowing checkout. The table shows last week\'s load test of the same model on GPU and on CPU, the ordinary processor, with how busy each was at payday noon and the slowest 1 in 20 answer.',
+    { id: 'hw-cpu', from: 'cost', report: 'Tycho Bank\'s fraud model is a set of trees that serves on GPU replicas, and the GPUs cost $1,900 a month. Last week\'s load test ran the same model on GPU and on CPU at payday noon. You need the GPU line gone without slowing checkout.', plain: 'Oskar noticed the fraud trees serve on GPU replicas, special chips that speed up large calculations, at $1,900 a month, and he wants that line gone without slowing checkout. The table shows last week\'s load test of the same model on GPU and on CPU, the ordinary processor, with how busy each was at payday noon and the slowest 1 in 20 answer.',
       ask: 'What should you do?',
       nudge: 'Look at how busy each chip was in the load test and how the 2 compare on speed.',
       before: only([table('load test, the same trees, payday noon', ['run on', 'busy', 'p95'], [['GPU', '4%', '22 ms'], ['CPU', '41%', '22 ms']])]),
@@ -1124,15 +1139,17 @@ const serveHardware: Idea = {
   ],
   clue: {
     question: 'What are we deciding? How to make the fraud network fast enough.',
-    scenario: 'The fraud network takes 160 ms on CPU replicas. Checkout waits [[ms]]. Recall may fall [[recall]]. Oskar says the bill [[bill]]. It was [[trained]] and has [[layers]].',
+    scenario: 'The fraud network takes 160 ms on CPU replicas. Checkout waits [[ms]]. Recall may fall [[recall]]. Oskar says [[bill]]. It was [[trained]], is [[tf]] and has [[layers]].',
     phrases: [
       { id: 'ms', text: '100 ms', owner: 'speed', why: 'The answer must drop from 160 ms to 100 ms, so the fix has to make the model clearly faster.' },
-      { id: 'recall', text: 'by one point at most (for example 87 caught in 100 may fall to 86)', owner: 'quality', why: 'Losing only a little rules out distillation, which loses more. Quantizing to 8 bits usually loses little.' },
-      { id: 'bill', text: 'cannot grow', owner: 'cost', why: 'A bill that cannot grow rules out paying for GPU replicas.' },
+      { id: 'recall', text: 'from today\'s 87 to no lower than 85 caught in 100', owner: 'quality', why: 'Losing only a little rules out distillation, which loses more. Quantizing to 8 bits usually loses little.' },
+      { id: 'bill', text: 'the serving bill cannot grow', owner: 'cost', why: 'A bill that cannot grow rules out paying for GPU replicas.' },
       { id: 'trained', text: 'trained on GPUs', owner: null, either: true, why: 'A network trained on GPUs might seem to belong on GPUs when serving. But training hardware does not decide serving hardware, and the bill rules GPUs out here.' },
       { id: 'layers', text: '12 layers', owner: null, why: 'Depth alone does not say how to make the model faster.' },
+      { id: 'tf', text: 'written in TensorFlow', owner: null, why: 'CPUs and GPUs both run TensorFlow, so the library does not decide what serves it.' },
     ],
     verdict: 'Quantize to 8 bits and keep the CPU replicas.',
+    one: { ask: 'Which ONE detail rules out moving the network to GPU replicas?', pick: 'bill', offer: ['bill', 'layers', 'tf'] },
   },
   practice: {
     question: 'What are we deciding? How to make the search ranking network fast enough.',
@@ -1159,10 +1176,10 @@ const fraudLoss = (caught: number) => Math.round(((100 - caught) / 100) * FRAUDS
 const price = (k: string, id: string) => launch.columns.find(c => c.key === k)!.options.find(o => o.id === id)!.cost;
 // Money hints: every figure comes from the option prices and the loss above, so a hint cannot drift from the bill.
 const shadowTip = () => `A shadow runs a second model on every swipe for 2 weeks. A 5% canary meets Yara's rule for ${usd(price('roll', 'shadow') - price('roll', 'canary'))} less.`;
-const treesTip = () => `Boosted trees save ${usd(price('model', 'dnnq') - price('model', 'trees'))} a month and catch 2 fewer frauds in 100 than the 8 bit network: ${(FRAUDS / 50).toLocaleString('en-US')} more frauds a month at $400 each, ${usd(fraudLoss(84) - fraudLoss(86))}.`;
+const treesTip = () => `Boosted trees save ${usd(price('model', 'dnnq') - price('model', 'trees'))} a month and catch 1 fewer fraud in 100 than the 8 bit network: ${(FRAUDS / 100).toLocaleString('en-US')} more frauds a month at $400 each, ${usd(fraudLoss(85) - fraudLoss(86))}.`;
 
 const launch: LaunchSpec = {
-  brief: 'Tycho Bank\'s checkout sends each card swipe to the fraud model and waits at most 100 ms for an answer. Swipes run 40 a second at night and 900 a second at payday noon, about 1.2 million a day. About 1 swipe in 1,000 is fraud: 36,000 frauds a month, and each one the model misses costs Tycho Bank $400. The model needs each card\'s last 10 minutes and 30 days of spending, which sit in BigQuery feature tables. Card systems run on Tycho\'s own network, and card numbers may not cross the public internet. A new version may reach no more than 5% of customers before it is trusted.',
+  brief: 'Tycho Bank\'s checkout sends each card swipe to the fraud model and waits at most 100 ms for an answer. Swipes run 40 a second at night and 900 a second at payday noon, about 1.2 million a day. About 1 swipe in 1,000 is fraud: 36,000 frauds a month, and each one the model misses costs Tycho Bank $400. The model needs each card\'s last 10 minutes and 30 days of spending, which sit in BigQuery feature tables. Card systems run on Tycho\'s own network, and card numbers may not cross the public internet. A new version may decide no more than 5% of swipes before it is trusted.',
   checks: {
     job: 'Asked: score each swipe at checkout, before the payment goes through.',
     quality: 'At least 80 of every 100 frauds caught on the test set, at 1 false positive in 200. Where did that number come from?',
@@ -1208,7 +1225,7 @@ const launch: LaunchSpec = {
     const job: Mark = batch
       ? { ok: false, why: 'Scores are made at 2 am. The 3:14 pm swipe reads a score made before it existed.' }
       : { ok: true, why: 'Each swipe is scored as it happens, before the payment goes through.' };
-    const caught = batch ? 31 : p.feat === 'req' ? 55 : p.model === 'trees' ? 84 : p.model === 'dnnq' ? 86 : 87;
+    const caught = batch ? 31 : p.feat === 'req' ? 55 : p.model === 'trees' ? 85 : p.model === 'dnnq' ? 86 : 87;
     const quality: Mark = batch
       ? { ok: false, why: 'Caught 31 of 100: a 2 am score never sees the swipe.' }
       : p.feat === 'req'
@@ -1267,7 +1284,7 @@ const launch: LaunchSpec = {
     ];
     const flow = v ? 2 : 0;
     const art = v ? [
-      tiles(tile('Caught of 100', String(v.marks.quality?.ok ? (p.model === 'trees' ? 84 : p.model === 'dnnq' ? 86 : 87) : p.mode === 'batch' ? 31 : 55), tone('quality'), '80 or more'),
+      tiles(tile('Caught of 100', String(v.marks.quality?.ok ? (p.model === 'trees' ? 85 : p.model === 'dnnq' ? 86 : 87) : p.mode === 'batch' ? 31 : 55), tone('quality'), '80 or more'),
         tile('Answer in time', v.marks.speed?.ok ? 'yes' : 'no', tone('speed'), 'under 100 ms'),
         tile('Bill', `$${v.bill.toLocaleString('en-US')} a month`, !works(v) ? 'idle' : v.bill <= launch.budget ? 'good' : 'bad', '$2,500 or less')),
     ] : undefined;
@@ -1295,7 +1312,7 @@ const launch: LaunchSpec = {
     headline: ['I launched card fraud checks', 'that answer in 100 ms'],
     sub: ['900 swipes a second at noon,', 'each new version shown to 5% first.'],
     parts: ['Agent Platform endpoint', 'Feature Store', 'Private Service Connect'],
-    post: 'I launched a card fraud model in a study game about machine learning: 900 swipes a second at noon, every answer inside 100 milliseconds, each new version shown to 5% of customers first.',
+    post: 'I launched a card fraud model in a study game about machine learning: 900 swipes a second at noon, every answer inside 100 milliseconds, each new version deciding 5% of swipes first.',
   },
   cheapHint(p) {
     const tips: string[] = [];
@@ -1347,34 +1364,34 @@ const peaks: Record<string, Level['peak']> = {
 };
 
 const levels: Level[] = [
-  { id: 'serve-1', title: '100 milliseconds', hook: 'A swipe at checkout gives us 100 milliseconds. Mirae\'s model is trained. Nothing calls it yet.', hookBy: 'speed', brief: 'Last unit you built Tycho Play\'s level picker and its season model. Now Kepler moves to Tycho Bank, which runs the company\'s cards. Mirae has trained a fraud model, but nothing asks it a question yet, and a card swipe at checkout gives any answer only 100 milliseconds. Today you work out how checkout gets the model\'s answer in time.', symptom: 'A fraud model nobody can call', idea: batchOnline, peak: peaks['serve-1'],
+  { id: 'serve-1', title: '100 milliseconds', hook: 'A swipe at checkout gives us 100 milliseconds. Mirae\'s model is trained. Nothing calls it yet.', hookBy: 'speed', example: { goal: 'Check every card swipe for fraud while the shopper waits, in under 100 milliseconds.', table: table('card swipes, 1 row each', ['card', 'amount', 'merchant', 'km from home', 'fraud?'], [['5127', '$9.80', 'grocery', 2, 'no'], ['3308', '$310.00', 'electronics', 4_200, 'yes'], ['4410', '$2,400', 'electronics', 6_100, '?']], { label: 4, plain: 'Each row is one card swipe. For past swipes the last column is known, and the model learned from them. For a new swipe it must fill in the question mark before the payment goes through.' }) }, brief: 'Last unit you built Tycho Play\'s level picker and its season model. Now Kepler moves to Tycho Bank, which runs the company\'s cards. Mirae has trained a fraud model, but nothing asks it a question yet, and a card swipe at checkout gives any answer only 100 milliseconds. Today you work out how checkout gets the model\'s answer in time.', symptom: 'A fraud model nobody can call', idea: batchOnline, peak: peaks['serve-1'],
     reflect: 'Why does a fraud check at checkout need an online endpoint when a nightly batch job is cheaper? One line, in your own words.',
     proof: 'On 100,000 test set swipes, the online endpoint caught 84 of the 100 frauds, where the nightly batch job caught 31.',
     after: { by: 'job', text: 'Asked: score each swipe at checkout. The online endpoint design answers a swipe in 38 ms in the test; loan scores still land at 1:40 am.' } },
-  { id: 'serve-2', skip: ['clue'], title: 'The box it ships in', hook: 'fraud-v1 uploaded. Deploy blocked: no serving container chosen.', hookBy: 'ops', brief: 'Last time you chose an online endpoint for the fraud model, and a test replay of real swipes got answers in about 38 milliseconds. Nothing is live yet: Mirae has now saved the model as a file, and Tobi has promised the team a live version by Friday. The upload went through, but the deploy is stuck because nothing has been chosen to run the file. Today you decide what runs it.', hookPlain: 'The fraud model, saved as fraud-v1, is uploaded and ready, but Google Cloud will not put it live because nobody has said what should run it. A serving container is a packaged program that loads the model file and answers requests, so until one is chosen, checkout still has no fraud check.', symptom: 'A model file with nothing to serve it', idea: containers, peak: peaks['serve-2'],
+  { id: 'serve-2', skip: ['clue'], title: 'The box it ships in', hook: 'fraud-v1 uploaded. Deploy blocked: no serving container chosen.', hookBy: 'ops', example: { goal: 'Put the saved fraud model file live, so checkout can send it swipes and get scores back.', table: table('what checkout sends and gets back', ['checkout sends: amount, merchant code, km from home', 'the model sends back'], [['44.10, 5411, 2', '0.03'], ['310.00, 5732, 4200', '0.91']], { plain: 'Each row is one request. Checkout sends the swipe as the numbers the model reads (5411 is the code for a grocery shop, 5732 for an electronics shop), and a fraud score from 0 to 1 comes back, which checkout uses as is.' }) }, brief: 'Last time you chose an online endpoint for the fraud model, and a test replay of real swipes got answers in about 38 milliseconds. Nothing is live yet: Mirae has now saved the model as a file, and Tobi has promised the team a live version by Friday. The upload went through, but the deploy is stuck because nothing has been chosen to run the file. Today you decide what runs it.', hookPlain: 'The fraud model, saved as fraud-v1, is uploaded and ready, but Google Cloud will not put it live because nobody has said what should run it. A serving container is a packaged program that loads the model file and answers requests, so until one is chosen, checkout still has no fraud check.', symptom: 'A model file with nothing to serve it', idea: containers, peak: peaks['serve-2'],
     reflect: 'Why was the prebuilt XGBoost container enough for model.bst, and what would have called for a custom one? One line, in your own words.',
     proof: 'The prebuilt container passed its health check with 200 OK and took 100% of traffic, with 0 lines of server code.',
     after: { by: 'speed', text: 'The fraud model is live on Tuesday, in Google\'s container. No server code for us to look after.' } },
-  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 had AUC 0.93 on the test set. False positives doubled overnight. Which version is answering right now?', hookBy: 'quality', brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 had the best test set AUC. Overnight its false positives, the genuine swipes flagged as fraud, doubled, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False positives doubled overnight', idea: registry, peak: peaks['serve-3'],
+  { id: 'serve-3', title: 'Which version is live?', hook: 'Version 3 had AUC 0.93 on the test set. False positives doubled overnight. Which version is answering right now?', hookBy: 'quality', example: { goal: 'Get the fraud version customers can trust answering checkout again, within minutes.', table: table('last night\'s swipes, 1 row each', ['swipe', 'v2 would say', 'v3 said', 'really'], [['dinner, $86.00', 'genuine', 'fraud', 'genuine'], ['fuel, $54.10', 'genuine', 'fraud', 'genuine'], ['online, $1,900', 'fraud', 'fraud', 'fraud']], { plain: 'Each row is one swipe from last night. v3 flags genuine dinners and fuel stops that v2 let through, so real customers are declined.' }) }, brief: 'Last time the fraud model went live in Google\'s ready made package, a few days ahead of Friday. Since then Mirae has trained newer versions, and version 3 had the best test set AUC. Overnight its false positives, the genuine swipes flagged as fraud, doubled, and customers are being declined at dinner. Today you get the right version answering again, fast.', symptom: 'False positives doubled overnight', idea: registry, peak: peaks['serve-3'],
     reflect: 'Why did moving the champion alias back to v2 undo the damage faster than uploading v2 again? One line, in your own words.',
     proof: 'After the alias moved, false positives were back to 480 per 100,000 swipes in 6 minutes.',
     after: { by: 'quality', text: '6 versions, each with its evaluation and an alias. v3 had AUC 0.93 and failed live. I would like to know why before v4.' } },
-  { id: 'serve-4', title: 'Who meets v4 first', hook: 'Version 4 is better on last month\'s swipes. Who is the first customer it declines, and will we know by lunch?', hookBy: 'risk', brief: 'Last time you undid version 3 in 6 minutes, after it flagged far too many genuine swipes. Mirae studied it and trained version 4, which does better than version 3 on last month\'s swipes. Tycho Bank sees 1.2 million swipes a day, and Yara, the model risk lead, wants to know who meets the new version first. Today you decide how version 4 reaches customers.', symptom: 'A better version nobody dares ship', idea: rollout, peak: peaks['serve-4'],
+  { id: 'serve-4', title: 'Who meets v4 first', hook: 'Version 4 is better on last month\'s swipes. Who is the first customer it declines, and will we know by lunch?', hookBy: 'risk', example: { goal: 'Let a new fraud version meet real customers without risking many of them.', table: table('what we know about each version', ['version', 'tested on', 'caught of 100'], [['v2', 'last month\'s swipes', '84'], ['v4', 'last month\'s swipes', '85'], ['v4', 'this week\'s live swipes', 'not known yet']], { plain: 'Each row is one test of a version. Caught of 100 is how many of 100 real frauds it flagged. v4 won on last month\'s swipes, but nobody knows yet how it does on this week\'s real customers.' }) }, brief: 'Last time you undid version 3 in 6 minutes, after it flagged far too many genuine swipes. Mirae studied it and trained version 4, which does better than version 3 on last month\'s swipes. Tycho Bank sees 1.2 million swipes a day, and Yara, the model risk lead, wants to know who meets the new version first. Today you decide how version 4 reaches customers.', symptom: 'A better version nobody dares ship', idea: rollout, peak: peaks['serve-4'],
     reflect: 'Why did a 5% canary suit v4 better than a 50/50 A/B test? One line, in your own words.',
     proof: 'On day one, 60,000 swipes reached v4 live, and its false positives (483 per 100,000) and slowest 1 in 20 (63 ms) matched v2\'s 478 and 61 ms.',
-    after: { by: 'risk', text: 'Every new fraud version meets 5% of customers for a day first. Who are the 5%? Anyone. That is fair.' } },
-  { id: 'serve-5', skip: ['incident'], title: 'What the swipe does not carry', hook: 'Swipes in the last 10 minutes was the strongest feature in training. At checkout, where does that number come from?', hookBy: 'quality', brief: 'Last time version 4 met only a small slice of customers at first, behaved itself, and then took over. Mirae\'s model also leans on a card\'s recent history, like how many swipes it made in the last 10 minutes, which was easy to count in training. At checkout the swipe arrives with only an amount, a merchant and a card. Today you find out where the model gets that history.', symptom: 'The best feature missing at checkout', idea: serveFeatures, peak: peaks['serve-5'],
+    after: { by: 'risk', text: 'Every new fraud version decides 5% of swipes for a day first. Whose swipes? Anyone\'s. That is fair.' } },
+  { id: 'serve-5', skip: ['incident'], title: 'What the swipe does not carry', hook: 'Swipes in the last 10 minutes was the strongest feature in training. At checkout, where does that number come from?', hookBy: 'quality', example: { goal: 'Give the fraud model the same card history at checkout that it learned from.', table: table('swipes the model learned from, 1 row each', ['card', 'amount', 'swipes, last 10 min', 'avg spend, 30 days'], [['4410', '$44.10', 2, '$61.20'], ['3308', '$310.00', 4, '$95.10']], { plain: 'Each row is one past swipe as the model learned it. Checkout sends the card, the amount and the merchant, but not the last 2 columns: the card\'s history, counted in BigQuery.' }) }, brief: 'Last time version 4 met only a small slice of customers at first, behaved itself, and then took over. Mirae\'s model also leans on a card\'s recent history, like how many swipes it made in the last 10 minutes, which was easy to count in training. At checkout the swipe arrives with only an amount, a merchant and a card. Today you find out where the model gets that history.', symptom: 'The best feature missing at checkout', idea: serveFeatures, peak: peaks['serve-5'],
     reflect: 'Why must the card history at checkout come from the same tables training used? One line, in your own words.',
     proof: 'Test set, the model caught 85 in 100 frauds, and live it caught 84 in 100.',
     after: { by: 'quality', text: 'The card history at checkout is the number training saw, to the cent. Test set 85, live 84. 2 numbers that agree.' } },
-  { id: 'serve-6', title: 'Payday noon', hook: 'Payday noon: 900 swipes a second. At 12:04 checkout timed out on 3,100 people.', hookBy: 'speed', brief: 'Last time you made the card history at checkout match what the model learned from, so live results now agree with the test set. Then payday came. At noon, 900 swipes a second reached the fraud check, and at 12:04 checkout timed out on 3,100 people. Today you keep answers fast when everyone swipes at once.', symptom: 'Checkout timeouts at noon', idea: endpointScale, peak: peaks['serve-6'],
+  { id: 'serve-6', title: 'Payday noon', hook: 'Payday noon: 900 swipes a second. At 12:04 checkout timed out on 3,100 people.', hookBy: 'speed', example: { goal: 'Keep the slowest fraud answers under 100 milliseconds, even when everyone swipes at payday noon.', table: table('payday, 2 moments', ['when', 'swipes a second', 'slowest 1 in 20 answers'], [['at night', 40, '55 ms'], ['payday noon', 900, '820 ms']], { plain: 'Each row is one moment on payday. At night the slowest answers are fast. At noon they take far longer than the 100 ms checkout allows.' }) }, brief: 'Last time you made the card history at checkout match what the model learned from, so live results now agree with the test set. Then payday came. At noon, 900 swipes a second reached the fraud check, and at 12:04 checkout timed out on 3,100 people. Today you keep answers fast when everyone swipes at once.', symptom: 'Checkout timeouts at noon', idea: endpointScale, peak: peaks['serve-6'],
     reflect: 'Why did autoscaling between 3 and 20 replicas fix payday noon when a bigger machine did not? One line, in your own words.',
     proof: 'At payday noon, with 900 swipes a second, p95 held at 58 ms while replicas climbed from 3 to 11.',
     after: { by: 'speed', text: 'Payday noon runs on 11 replicas, the night on 3. 3,100 people timed out last payday; this one, none.' } },
-  { id: 'serve-7', title: 'Smaller, then faster', hook: 'The deep network catches 3 more frauds in 100. On GPUs it adds $2,100 a month. A fraud costs us $400.', hookBy: 'cost', brief: 'Last time payday noon ran on 11 copies of the model server and nobody timed out. Now Mirae has a bigger model, a deep network, that catches 3 more frauds in every 100 than the current one. It is too slow for checkout as it stands, and Oskar, the finance partner, is watching the bill. Today you find out whether the better model can be made to fit.', symptom: 'A better model too slow for checkout', idea: serveHardware, peak: peaks['serve-7'],
+  { id: 'serve-7', skip: ['incident'], title: 'Smaller, then faster', hook: 'The deep network catches 2 more frauds in 100. On GPUs it adds $2,100 a month. A fraud costs us $400.', hookBy: 'cost', example: { goal: 'Use the better fraud network at checkout, under 100 milliseconds, with no bigger bill.', table: table('the deep network today, on CPU replicas', ['what', 'today', 'checkout needs'], [['slowest 1 in 20 answers', '160 ms', 'under 100 ms'], ['frauds caught of 100', '87', '85 or more'], ['serving bill', '$700 a month', 'no more']], { plain: 'Each row is one thing checkout cares about. The network catches enough fraud and costs the same, but its slowest answers are too slow.' }) }, brief: 'Last time payday noon ran on 11 copies of the model server and nobody timed out. Now Mirae has a bigger model, a deep network, that catches 2 more frauds in every 100 than the current one. It is too slow for checkout as it stands, and Oskar, the finance partner, is watching the bill. Today you find out whether the better model can be made to fit.', symptom: 'A better model too slow for checkout', idea: serveHardware, peak: peaks['serve-7'],
     reflect: 'Why was quantizing the network a better way to reach 100 ms than moving it to GPUs? One line, in your own words.',
     proof: 'On the same test set swipes, the 8 bit network caught 86 in 100 at a p95 of 72 ms, with the bill still $700 a month.',
-    after: { by: 'cost', text: '2 more frauds caught in a hundred, for $0 more a month. At $400 a fraud, that line pays for Kepler\'s coffee.' } },
+    after: { by: 'cost', text: '1 more fraud caught in every hundred, for $0 more a month. At $400 a fraud, that line pays for Kepler\'s coffee.' } },
 ];
 
 // ---------- Change orders: one fact changes after the launch passes ----------
@@ -1413,11 +1430,11 @@ const changes: ChangeOrder[] = [
     } },
   { id: 'regulator', by: 'risk', text: 'The banking regulator now asks that a new fraud version decide no customer\'s swipe until 2 weeks of its live answers are reviewed.',
     dropTips: [shadowTip()],
-    brief: [['A new version may reach no more than 5% of customers before it is trusted.', 'A new version may decide no customer\'s swipe until 2 weeks of its live answers are reviewed.']],
+    brief: [['A new version may decide no more than 5% of swipes before it is trusted.', 'A new version may decide no customer\'s swipe until 2 weeks of its live answers are reviewed.']],
     checks: { risk: 'Does a card number ever cross the internet? Who meets a new version before 2 weeks of its answers are reviewed?' },
     judge(p, v) {
       if (!v.marks.risk?.ok) return v;
-      if (p.roll === 'canary') return { ...v, marks: { ...v.marks, risk: { ok: false, why: 'A canary lets 5% of customers meet an unreviewed version. The regulator said none.' } } };
+      if (p.roll === 'canary') return { ...v, marks: { ...v.marks, risk: { ok: false, why: 'A canary lets 5% of swipes meet an unreviewed version. The regulator said none.' } } };
       return { ...v, marks: { ...v.marks, risk: { ok: true, why: 'A shadow sees every swipe and decides none until its 2 weeks are reviewed.' } } };
     } },
 ];
