@@ -270,6 +270,18 @@ export interface Clue {
   phrases: CluePhrase[];
   /** The design these phrases point to, said in one line after the reveal. */
   verdict: string;
+  /**
+   * Find the clue as one pick: "Which ONE detail ...?" over the request, one decision per screen. `offer` lists the
+   * phrases shown as options: the one that decides (`pick`) and phrases that do not (never another deciding or
+   * either-way phrase, so only one option is defensible). Then up to 2 what-if flips, each on its own screen, where
+   * one detail changes and the player picks what wins now. With `one` set, the sorting grid is not shown.
+   */
+  one?: {
+    ask: string;
+    pick: string;
+    offer: string[];
+    flips?: { ask: string; options: string[]; right: number; why: string }[];
+  };
 }
 
 export interface Idea {
@@ -315,6 +327,8 @@ export interface Level {
   brief?: string;
   /** For a hook that is a raw log line: the same news in plain words, shown under it. */
   hookPlain?: string;
+  /** The tiny example the Brief opens with, before the story recap: the goal in plain words and a few rows of the data. */
+  example?: { goal: string; table: TableArt };
   /** What is wrong, shown on the path before the level is played. Never the answer. */
   symptom: string;
   idea: Idea;
