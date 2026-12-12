@@ -651,3 +651,72 @@ export function ClueBeat({ clue, askOwners, saved, onSave, onDone, practice, pra
 }
 
 
+
+const NO_SIM: Sim = { nodes: [], edges: [] };
+
+/**
+ * Find the clue as one pick, one decision per screen: "Which ONE detail ...?" over the request, then up to 2
+ * what-if flips, each on its own screen. Only phrases that do not decide sit beside the one that does, so one
+ * option is defensible. A miss shows why the pick does not decide it and why the right one does.
+ */
+export function OneClueBeat({ clue, onDone }: { clue: Clue; onDone: (right: number, total: number) => void }) {
+  const one = clue.one!;
+  const flips = one.flips ?? [];
+  const total = 1 + flips.length;
+  const [at, setAt] = useState(0);
+  const [pick, setPick] = useState<string | null>(null);
+  const [committed, setCommitted] = useState(false);
+  const [right, setRight] = useState(0);
+  const head = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (committed) head.current?.focus(); }, [committed]);
+  const ph = (id: string) => clue.phrases.find(p => p.id === id)!;
+  const flip = at > 0 ? flips[at - 1] : null;
+  const options: Choice[] = flip
+    ? flip.options.map((t, i) => ({ id: String(i), label: t, consequence: '', sim: NO_SIM }))
+    : one.offer.map(id => ({ id, label: `“${ph(id).text}”`, consequence: '', sim: NO_SIM }));
+  const correct = flip ? String(flip.right) : one.pick;
+  const ok = pick === correct;
+  const check = () => { setCommitted(true); if (ok) setRight(r => r + 1); };
+  const nextStep = () => {
+    if (at < flips.length) { setAt(at + 1); setPick(null); setCommitted(false); window.scrollTo({ top: 0 }); }
+    else onDone(right, total);
+  };
+  const parts = clue.scenario.split(/(\[\[\w+\]\])/g);
+  return (
+    <div className="play">
+      <div className="stage stack">
+        <div className="card stack">
+          <span className="kicker">The request</span>
+          <p className="scenario">
+            {parts.map((t, i) => {
+              const m = /^\[\[(\w+)\]\]$/.exec(t);
+              if (!m) return <span key={i}>{t}</span>;
+              const p = ph(m[1]);
+              if (!one.offer.includes(p.id)) return <span key={i}>{p.text}</span>;
+              return <span key={i} className="phrase" data-static="" data-state={committed && !flip && p.id === one.pick ? 'right' : undefined}>{p.text}</span>;
+            })}
+          </p>
+        </div>
+      </div>
+      <div className="card stack">
+        {total > 1 && <span className="small" style={{ fontWeight: 700 }}>{flip ? `Step ${at + 1} of ${total}: one detail changes` : `Step 1 of ${total}`}</span>}
+        <p className="lead" style={{ color: 'var(--ink)', fontWeight: 800, margin: 0 }}><Gloss text={flip ? flip.ask : one.ask} /></p>
+        <Options qkey={`one-${clue.verdict}-${at}`} options={options} pick={pick} setPick={setPick} committed={committed} correct={correct} shownWrongAnswer={committed} />
+        {!committed && <button type="button" className="btn btn-primary btn-wide" disabled={!pick} onClick={check}>Check</button>}
+        {committed && (
+          <div ref={head} tabIndex={-1} className={`panel ${ok ? 'panel-good' : 'panel-info'}`}>
+            <b>{ok ? 'Right.' : 'Not this one.'}</b>
+            {flip ? <Gloss text={flip.why} /> : (
+              <>
+                {!ok && pick && <span style={{ display: 'block' }}>“{ph(pick).text}”: <Gloss text={ph(pick).why} /></span>}
+                <span style={{ display: 'block' }}>“{ph(one.pick).text}”: <Gloss text={ph(one.pick).why} /></span>
+                <span style={{ display: 'block', marginTop: 4 }}><Gloss text={clue.verdict} /></span>
+              </>
+            )}
+          </div>
+        )}
+        {committed && <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={nextStep}>{at < flips.length ? 'Next: what if' : 'Continue'}</button>}
+      </div>
+    </div>
+  );
+}

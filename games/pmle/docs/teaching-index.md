@@ -89,7 +89,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### train-1: The right kind of model
 
 - First to teach: deep network, DNN, large language model, softmax
-- Relies on: deep network, training, Agent Platform, AUC, test set, boosted trees, BigQuery ML, CREATE MODEL, SQL, model, BigQuery, label
+- Relies on: model, deep network, training, Agent Platform, AUC, test set, boosted trees, BigQuery ML, CREATE MODEL, SQL, BigQuery, label
 - Not taught before this level: none
 
 ### train-2: 2 curves
@@ -112,20 +112,20 @@ A term this level names first but only in its options or clue is marked "(here)"
 
 ### train-5: Bring your own container
 
-- First to teach: container, prebuilt container, custom container, Artifact Registry, Kubeflow, GKE, Tabular Workflows
-- Relies on: prebuilt container, PyTorch, Kubeflow, GPU, GKE, custom container, custom training, BigQuery, GPUs
+- First to teach: container, prebuilt container, custom container, Artifact Registry, Kubeflow, GKE, Tabular Workflows, TensorFlow
+- Relies on: training, prebuilt container, TensorFlow, PyTorch, Kubeflow, GPU, GKE, custom container, custom training, BigQuery, GPUs
 - Not taught before this level: none
 
 ### train-6: CPU, GPU or TPU
 
-- First to teach: CPU, TPU, TPU slice, custom operation, TensorFlow
-- Relies on: CPU, TPU slice, GPUs, model
+- First to teach: CPU, TPU, TPU slice, custom operation
+- Relies on: CPU, TPU slice, GPUs, model, TensorFlow
 - Not taught before this level: none
 
 ### train-7: More workers is not free
 
 - First to teach: data parallel, model parallel, Reduction Server, all-reduce, worker pool, Keras, MirroredStrategy, MultiWorkerMirroredStrategy, TPUStrategy, TF_CONFIG
-- Relies on: batch size, GPU, model parallel, layers, GPUs, data parallel, model, PyTorch
+- Relies on: model, GPUs, batch size, GPU, model parallel, layers, data parallel, PyTorch
 - Not taught before this level: none
 
 ### train-8: Prompt, ground, then tune

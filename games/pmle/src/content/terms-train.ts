@@ -55,7 +55,7 @@ export const termsTrain: Record<string, [string, string]> = {
   'full fine tuning': ['Tuning every weight of a model. Most compute to tune and to serve.', 'train-8'],
   'epochs': ['Passes over all the training rows. Each pass is 1 epoch.', 'train-2'],
   'CSV': ['A plain text table: 1 row per line, commas between the columns.', 'train-4'],
-  'TensorFlow': ['Google\'s open source library for building and training neural networks.', 'train-6'],
+  'TensorFlow': ['Google\'s open source library for building and training neural networks.', 'train-5'],
   // Named in this unit's incidents.
   'data augmentation': ['New training examples made from old ones: the same photo flipped, cropped or turned.', 'train-2'],
   'z score': ['A value minus the training mean, divided by the training spread. Most values land between minus 3 and 3.', 'train-4'],
