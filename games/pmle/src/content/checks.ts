@@ -13,39 +13,39 @@ const F = (text: string, why: string) => ({ text, right: false, why });
 export const checks: Record<string, Check> = {
   // ---------- Unit 1 ----------
   'lowcode-2': {
-    ask: 'Tycho Market flags orders likely to come back, and staff message each flagged shopper. A missed return costs $11, and a message costs $1. You need the threshold where mistakes cost the least in total. What should you do?',
+    ask: 'Tycho Freight scores each parcel for a wrong address. Parcels over the threshold get a phone check before loading, which costs $6 of staff time. A wrong address that slips through costs $2 to send again. You need the threshold where mistakes cost the least in total. What should you do?',
     options: [
-      ok('Lower the threshold below 50%, reading the total cost off the test set'),
-      { text: 'Leave the threshold at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With misses 11 times dearer than messages, the best threshold is far lower.' },
-      { text: 'Raise the threshold until nearly every message reaches a real return', why: 'That fits when each flag is costly. Here a miss is what costs, and a higher threshold misses more.' },
-      { text: 'Keep 50% and retrain the model with class weights', why: 'Class weights change training, but nobody weighed the $11 miss against the $1 message. The threshold is where that trade is made.' },
+      ok('Raise the threshold above 50%, to the lowest total cost on the test set'),
+      { text: 'Lower the threshold, so more wrong addresses are caught before loading', why: 'Here a check costs 3 times a miss. A lower threshold buys more $6 checks to save $2 resends.' },
+      { text: 'Leave the threshold at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With a check dearer than a resend, the cheapest threshold is higher.' },
+      { text: 'Keep 50% and retrain the model with class weights', why: 'Class weights change training, but nobody weighed the $6 check against the $2 resend. The threshold is where that trade is made.' },
     ],
   },
   'lowcode-3': {
-    ask: 'Your returns model bands order prices into ranges at training. At the 6 am scoring, the same $34 order lands in a different band. You need scoring to use the exact band edges that training used. What should you do?',
+    ask: 'Tycho Freight trained a BigQuery ML model with distance scaled by ML.STANDARD_SCALER in the training query. The dashboard team calls ML.PREDICT from its own query, without the scaling, and its delivery times are far off. You need every caller to get training\'s scaling without copying any SQL. What should you do?',
     options: [
-      ok('Put the banding in a TRANSFORM clause inside the CREATE MODEL statement'),
-      { text: 'Work the edges out from each new day of orders, so they stay current', why: 'That is the bug. Edges worked out again move, so the model scores orders in bands it never learned.' },
-      { text: 'Move the banding into a view that both steps read', why: 'A view works the edges out again from the rows it reads, so the edges still move. TRANSFORM keeps training\'s exact numbers.' },
-      { text: 'Train on raw prices, so there are no band edges to match', why: 'It stops the error, but the bands helped the model. TRANSFORM keeps them and still runs on raw orders.' },
+      ok('Move the scaling into a TRANSFORM clause in CREATE MODEL'),
+      { text: 'Send the dashboard team the scaling SQL to paste into its query', why: 'Every copy can fall out of step, and the scaler run on the dashboard\'s rows works out a new average. TRANSFORM keeps training\'s numbers inside ML.PREDICT.' },
+      { text: 'Retrain the model every morning on the newest parcels', why: 'A fresh model still expects scaled distance, and the dashboard query still sends raw distance.' },
+      { text: 'Save last week\'s scaled parcels as a table for the dashboard to read', why: 'That covers past parcels only. New parcels still arrive raw at ML.PREDICT.' },
     ],
   },
   'lowcode-5': {
-    ask: 'A help assistant answers shoppers from 40 help pages that change every month, and it makes up rules. You need every answer to follow the current version of the pages. What should you do?',
+    ask: 'Tycho Bank\'s staff assistant answers questions about account fees. The fees live in 120 policy pages that change every week, and the assistant quotes fees from last year. You need answers that match this week\'s pages. What should you do?',
     options: [
-      ok('Ground each answer on the 40 help pages in a search index'),
-      { text: 'Tune it on past chats that quote the rules', why: 'Tuning freezes the rules as they were. The pages change monthly, and grounding reads the current ones.' },
-      { text: 'Move up to a larger model', why: 'A larger model still guesses at rules it was never shown. Grounding hands it the pages.' },
-      { text: 'Paste the 10 most asked rules into the prompt', why: 'The other 30 pages are still missing, and the pasted copy goes stale next month. Grounding reads all of the current pages.' },
+      ok('Ground the assistant on the 120 policy pages, searched at each question'),
+      { text: 'Tune the model on last quarter\'s answered fee questions', why: 'Tuning bakes in the fees as they were last quarter. The pages change every week, and grounding reads the current ones.' },
+      { text: 'Switch to a larger Gemini model', why: 'A larger model has never seen Tycho\'s fee pages either. Grounding hands them to it.' },
+      { text: 'Add a line to the prompt telling it to quote only current fees', why: 'The line asks for this week\'s fees but does not hand them over. The model still has no fee pages to read.' },
     ],
   },
   'lowcode-6': {
-    ask: 'Every call to a shop\'s chat assistant repeats the same 30,000 token opening. Shoppers wait in the chat for each answer. You need to cut the bill the most without slower or worse answers. What should you do?',
+    ask: 'Tycho Play\'s in game helper sends the same 50,000 token game manual with every player question, and players wait in the game for each answer. You need the bill cut the most with answers as fast and as good. What should you do?',
     options: [
-      ok('Turn on context caching for the 30,000 token opening'),
-      { text: 'Send the questions through batch inference', why: 'A batch answers within hours. Shoppers wait in the chat for seconds.' },
-      { text: 'Buy Provisioned Throughput for a steady rate', why: 'It reserves capacity for a rate you must promise. It does not make the repeated tokens cheaper.' },
-      { text: 'Move to a smaller model that bills less per token', why: 'It lowers the price of every token, and the answers can get worse. Caching cuts the repeated opening and keeps the answers.' },
+      ok('Cache the 50,000 token manual with context caching'),
+      { text: 'Send the questions through batch inference', why: 'A batch answers within hours. Players wait in the game for seconds.' },
+      { text: 'Cut the manual down to its 5,000 most read tokens', why: 'It is cheaper, but questions about the rest of the manual get worse answers. Caching keeps the whole manual and bills it at a lower rate.' },
+      { text: 'Move to a smaller model that bills less per token', why: 'It lowers the price of every token, and the answers can get worse. Caching cuts the repeated manual and keeps the answers.' },
     ],
   },
   // ---------- Unit 2 ----------
