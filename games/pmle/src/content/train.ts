@@ -175,7 +175,7 @@ const modelFamily: Idea = {
       { id: 'history', text: '3 years', owner: null, why: 'A long history does not turn this into a forecast. The question is still one answer per player, so it says nothing about the kind of model.' },
     ],
     verdict: 'Boosted trees in BigQuery ML, classifying each player.',
-    one: { ask: 'Which ONE detail rules out a forecast like ARIMA_PLUS?', pick: 'who', offer: ['who', 'rows', 'history'] },
+    one: { ask: 'Which ONE detail rules out a forecast like ARIMA_PLUS?', pick: 'yesno', offer: ['yesno', 'rows', 'history'] },
   },
   practice: {
     question: 'What are we deciding? Which kind of model answers Market\'s question.',
@@ -346,7 +346,7 @@ const overfit: Idea = {
     verdict: 'Overfitting: early stopping, keeping the best validation epoch.',
     one: {
       ask: 'Which ONE detail shows the level picker is memorizing its training rows?', pick: 'val', offer: ['val', 'rows', 'gpus'],
-      flips: [{ ask: 'What if training loss and validation loss both stayed high and flat for all 40 epochs?', options: ['Stop early and keep the best epoch', 'Train longer or give the network more layers', 'Move the same run to more GPUs'], right: 1, why: 'Both errors high together is underfitting: the network has not learned the pattern yet. Stopping early keeps a model that learned even less, and more GPUs only finish the same run sooner.' }],
+      flips: [{ ask: 'What if training loss and validation loss both stayed high and flat for all 40 epochs?', options: ['Stop early and keep the best epoch', 'Give the network more capacity: more layers or units', 'Move the same run to more GPUs'], right: 1, why: 'Both errors high together is underfitting: the network is too small to learn the pattern. Stopping early keeps a model that learned even less, and more GPUs only finish the same run sooner.' }],
     },
   },
   practice: {
@@ -389,7 +389,7 @@ const tuning: Idea = {
         consequence: 'Vizier is Agent Platform\'s tuning service. It picks each new set of trials from what the last ones scored, closing in on the good region. After 10 hours the best trial reaches AUC 0.86.',
         sim: only([curve('Best AUC so far', 'trials, 4 to 40', 'test set AUC', [{ name: 'best so far', pts: [0.83, 0.835, 0.84, 0.845, 0.85, 0.855, 0.858, 0.86, 0.86, 0.86], tone: 'good' }], 'The best AUC climbs as each set of trials learns from the last.', { target: { y: 0.83, label: 'target 0.83' } }),
           tiles(tile('Best test set AUC', '0.86', 'good', '0.85'), tile('Wall time', '10 h'))]) },
-      { id: 'allparallel', label: 'A tuning job: 40 trials, all 40 at once, each with an equal start',
+      { id: 'allparallel', label: 'A tuning job: 40 trials, all 40 at once, none learning from the others',
         consequence: 'Done in 1 hour, but every trial is picked blind, with no earlier result to learn from. Best AUC 0.845.',
         sim: only([tiles(tile('Best test set AUC', '0.845', 'bad', '0.85'), tile('Wall time', '1 h', 'good'), tile('Trials that learned', '0', 'bad'))]) },
     ],
@@ -503,7 +503,7 @@ const tuning: Idea = {
       { id: 'where', text: 'in Google Cloud\'s file storage', owner: null, why: 'Where the data sits does not change how trials are chosen, so it does not decide it.' },
     ],
     verdict: 'A tuning job with a few trials at a time, each picked from earlier results.',
-    one: { ask: 'Which ONE detail means each trial has to learn from the ones before it?', pick: 'budget', offer: ['budget', 'torch', 'where'] },
+    one: { ask: 'Which ONE detail makes it worth letting each trial learn from the ones before it?', pick: 'budget', offer: ['budget', 'torch', 'where'] },
   },
   practice: {
     question: 'What are we deciding? How the tuning trials for Freight\'s model should be run.',
@@ -883,7 +883,7 @@ const accelerator: Idea = {
   part: 'A TPU slice for the level picker',
   attempt: {
     setup: 'The level picker learns 64 numbers for each of 3 million players and 12,000 levels. It is TensorFlow, a neural network library, with only standard operations, mostly big matrix multiplications. On CPUs, a run takes 30 hours.',
-    ask: 'Which chips should the level picker train on?',
+    ask: 'Which chips train the level picker fastest for the least money?',
     nudge: 'Look at what kind of math the model does, how big each batch is, and how many custom steps it has.',
     before: only([tiles(tile('Run on CPUs', '30 h', 'bad', '6 h'), tile('Batch', '16,384'), tile('Custom operations', '0'), tile('Lists of numbers', '3 M players'))]),
     options: [
@@ -996,7 +996,7 @@ const accelerator: Idea = {
     verdict: 'A TPU slice.',
     one: {
       ask: 'Which ONE detail means a TPU can run every step of the level picker?', pick: 'ops', offer: ['ops', 'night', 'days'],
-      flips: [{ ask: 'What if the level picker added 3 custom operations that must run partly on the CPU?', options: ['A TPU slice, as before', '4 GPUs on one machine', 'A bigger CPU machine'], right: 1, why: 'On a TPU, the CPU steps stall the chips while they wait. GPUs run custom operations with CPU steps, and still do the matrix math far faster than CPUs.' }],
+      flips: [{ ask: 'What if the level picker added 3 custom operations that must run partly on the CPU?', options: ['Keep the TPU slice', '4 GPUs on one machine', 'A bigger CPU machine'], right: 1, why: 'On a TPU, the CPU steps stall the chips while they wait. GPUs run custom operations with CPU steps, and still do the matrix math far faster than CPUs.' }],
     },
   },
   practice: {
@@ -1174,7 +1174,7 @@ const distributed: Idea = {
       { id: 'spot', text: 'uses cheap machines Google can take back', owner: null, why: 'Cheap machines set the price and need saved progress, but they do not change how the work is split across GPUs.' },
     ],
     verdict: 'Data parallel across several GPUs, a full copy on each.',
-    one: { ask: 'Which ONE detail made data parallel right, rather than splitting the model?', pick: 'fits', offer: ['fits', 'torch', 'spot'] },
+    one: { ask: 'Which ONE detail made a full copy on each GPU right, rather than splitting the model\'s layers across GPUs?', pick: 'fits', offer: ['fits', 'torch', 'spot'] },
   },
   practice: {
     question: 'What are we deciding? How to spread Freight\'s training across several GPUs.',
@@ -1201,7 +1201,7 @@ const fineTune: Idea = {
   facts: ['C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C40', 'C41', 'C42', 'C46', 'C57'],
   part: 'A tuned adapter on the Play support helper',
   attempt: {
-    setup: 'Play\'s support helper runs on Gemini. Its prompt holds Play\'s style rules and 12 sample replies, and staff have rated past replies as good. You need every reply in 2 short lines of Play\'s own slang, with no refund promises.',
+    setup: 'Play\'s support helper runs on Gemini. Its prompt holds Play\'s style rules and 12 sample replies, and staff have rated 3,000 past replies as good examples of Play\'s voice. You need every reply in 2 short lines of Play\'s own slang, with no refund promises.',
     ask: 'What should you try next to give the helper Play\'s voice?',
     nudge: 'Look at the 2 tiles: how often replies break the style, and how many rated replies staff already have.',
     before: only([
@@ -1665,7 +1665,7 @@ const levels: Level[] = [
     reflect: 'Why did keeping the best epoch close the gap between the 2 curves? One line, in your own words.',
     proof: 'On a week of play it never saw, AUC was 0.83 against 0.88 in training, so the 2 numbers agree.',
     after: L('quality', 'The level picker has AUC 0.83 on rows it never saw, and its 2 curves agree. I would still like one more experiment.') },
-  { id: 'train-3', skip: ['incident'], title: '40 trials', hook: '40 training runs at $4 each. I will pay for 40. Not for 400.', hookBy: 'cost', example: { goal: 'Find the 2 settings that give the level picker its best score on the test set.', table: table('training runs, 1 row each', ['run', 'step size', 'rows per step', 'test AUC'], [['1', '0.01', '256', '0.83'], ['2', '0.05', '512', '0.79'], ['3', '0.002', '128', '0.81']], { plain: 'Each row is one training run with its own 2 settings. Every run costs money, and the best row is the one kept.' }) }, brief: 'Last time you fixed the level picker so its AUC on training rows and on the test set finally agree. Mirae, the research scientist, still wants a better AUC, and the settings the model runs on were picked by hand. Oskar, the finance partner, will pay for 40 training runs this week. Today is about spending them well.', symptom: 'Settings picked by hand, AUC stuck at 0.83', idea: tuning, peak: peaks['train-3'],
+  { id: 'train-3', skip: ['incident'], title: '40 trials', hook: '40 training runs at $4 each. I will pay for 40. Not for 400.', hookBy: 'cost', example: { goal: 'Find the 2 settings that give the level picker its best score on the test set.', table: table('training runs, 1 row each', ['run', 'step size', 'rows per step', 'test AUC'], [['1', '0.01', '256', '0.83'], ['2', '0.05', '512', '0.79'], ['3', '0.002', '128', '0.81']], { plain: 'Each row is one training run. Step size is how big a change each update makes, and rows per step is how many rows each update reads. Run 1 is today\'s hand picked settings.' }) }, brief: 'Last time you fixed the level picker so its AUC on training rows and on the test set finally agree. Mirae, the research scientist, still wants a better AUC, and the settings the model runs on were picked by hand. Oskar, the finance partner, will pay for 40 training runs this week. Today is about spending them well.', symptom: 'Settings picked by hand, AUC stuck at 0.83', idea: tuning, peak: peaks['train-3'],
     reflect: 'Why did a tuning job that learns from earlier trials beat a grid or all 40 trials at once? One line, in your own words.',
     proof: 'The best of 40 trials scored AUC 0.86 on the test set, above the 0.85 Mirae asked for, for $160.',
     after: L('cost', 'Tuning cost $160, once. The level picker runs those settings every night for nothing extra.') },
@@ -1673,11 +1673,11 @@ const levels: Level[] = [
     reflect: 'Why did fixing the input help when more GPUs would not? One line, in your own words.',
     proof: 'After the change the 4 GPUs sat 91% busy, and the run finished at 3:50, before the 6:00 refresh.',
     after: L('speed', 'The level picker trains in under 4 hours now. I told Play the 6:00 refresh is safe.') },
-  { id: 'train-5', title: 'Bring your own container', hook: 'The model trains on one workstation and nowhere else. If one machine made that AUC, can anyone make it again?', hookBy: 'quality', example: { goal: 'Train the level picker the same way on any machine, every night.', table: table('where the level picker can train today', ['machine', 'has the private library?', 'trains?'], [['an engineer\'s workstation', 'yes', 'yes'], ['a fresh cloud machine', 'no', 'no, it stops at start']], { plain: 'Each row is one machine. Only the workstation has the private library the code needs, so only it can train the model.' }) }, brief: 'Last time the level picker\'s nightly run got down to under 4 hours, safely ahead of the 6:00 refresh. Now Mirae has a different worry. The model trains on one engineer\'s workstation, and if only one machine can make it, nobody can check or repeat the result. Today you make it run the same way anywhere, every night.', symptom: 'Trains on one workstation only', idea: customTraining, peak: peaks['train-5'],
+  { id: 'train-5', title: 'Bring your own container', hook: 'The model trains on one workstation and nowhere else. If one machine made that AUC, can anyone make it again?', hookBy: 'quality', example: { goal: 'Train the level picker the same way on any machine, every night.', table: table('where the level picker can train today', ['machine', 'has the private library?', 'trains?'], [['an engineer\'s workstation', 'yes', 'yes'], ['a fresh cloud machine', 'no', 'no: the code cannot start without the library']], { plain: 'Each row is one machine. Only the workstation has the private library the code needs, so only it can train the model.' }) }, brief: 'Last time the level picker\'s nightly run got down to under 4 hours, safely ahead of the 6:00 refresh. Now Mirae has a different worry. The model trains on one engineer\'s workstation, and if only one machine can make it, nobody can check or repeat the result. Today you make it run the same way anywhere, every night.', symptom: 'Trains on one workstation only', idea: customTraining, peak: peaks['train-5'],
     reflect: 'Why did a custom container fit this model better than a prebuilt one? One line, in your own words.',
     proof: 'On night 1 the job began training at 0:02, and night 30 ran the same image and the same steps.',
     after: L('quality', 'The level picker trains from one image in Artifact Registry. Any night can be rerun and checked.') },
-  { id: 'train-6', title: 'CPU, GPU or TPU', hook: 'The CPU quote is 30 hours a night at $3 an hour. That is $2,700 a month for a model nobody has seen work.', hookBy: 'cost', example: { goal: 'Pick the chips that train the level picker every night for the least money.', table: table('what the level picker learns, a few players', ['player', 'its 64 learned numbers'], [['P-1042', '0.12, 0.87, 0.33 and 61 more'], ['P-1043', '0.54, 0.09, 0.71 and 61 more'], ['P-1044', '0.26, 0.48, 0.95 and 61 more']], { plain: 'Training learns a list of 64 numbers for every player and every level. With 3 million players, most of the work is multiplying these lists together.' }) }, brief: 'Last time you made the level picker trainable from one saved package, so any night can be rerun and checked. It has been running on 4 GPUs borrowed for the week, about 4 hours a night, but Oskar has now seen the quote for permanent machines, and on CPUs one run would take 30 hours. Today is about picking the chips that do the math, so that both the clock and the bill make sense.', symptom: '30 hours a run on CPUs', idea: accelerator, peak: peaks['train-6'],
+  { id: 'train-6', title: 'CPU, GPU or TPU', hook: 'The CPU quote is 30 hours a night at $3 an hour. That is $2,700 a month for a model nobody has seen work.', hookBy: 'cost', example: { goal: 'Pick the chips that train the level picker every night for the least money.', table: table('what the level picker learns, a few players', ['player', 'its 64 learned numbers'], [['P-1042', '0.12, 0.87, 0.33 and 61 more'], ['P-1043', '0.54, 0.09, 0.71 and 61 more'], ['P-1044', '0.26, 0.48, 0.95 and 61 more']], { plain: 'Training learns a list of 64 numbers for each player, and another for each level. With 3 million players, most of the work is multiplying these lists together.' }) }, brief: 'Last time you made the level picker trainable from one saved package, so any night can be rerun and checked. It has been running on 4 GPUs borrowed for the week, about 4 hours a night, but Oskar has now seen the quote for permanent machines, and on CPUs one run would take 30 hours. Today is about picking the chips that do the math, so that both the clock and the bill make sense.', symptom: '30 hours a run on CPUs', idea: accelerator, peak: peaks['train-6'],
     reflect: 'Why did a TPU suit this model better than CPUs or GPUs? One line, in your own words.',
     proof: '30 nights on a TPU slice cost $27 a run and $810 for the month, against a $2,700 quote for CPUs.',
     after: L('cost', 'The level picker costs $27 a night on a TPU slice. Play earns that back from 9 players who stay.') },
@@ -1685,7 +1685,7 @@ const levels: Level[] = [
     reflect: 'Why was data parallel the right split when the model fit on 1 GPU? One line, in your own words.',
     proof: 'With a full copy on each of 4 GPUs, a run took 4.4 hours instead of 16, done at 4:24 against the 5 hour limit.',
     after: L('speed', 'The season model trains on 4 GPUs in under 5 hours. The season opens Friday.') },
-  { id: 'train-8', skip: ['clue'], title: 'Prompt, ground, then tune', hook: 'Asked: the support helper must sound like Play. Today it sounds like a bank.', hookBy: 'job', example: { goal: 'Make the support helper answer players in Play\'s own voice, with no refund promises.', table: table('past replies staff rated', ['player asked', 'helper replied', 'staff rating'], [['where are my coins?', 'We sincerely apologize for the inconvenience.', 'bad, sounds like a bank'], ['level 9 is too hard', 'Try the left door first. It is a shortcut.', 'good, sounds like Play']], { plain: 'Each row is one past reply and how staff rated it. Play has 3,000 rated replies like these.' }) }, brief: 'Last time you got the season model training in under 5 hours, and the season opens on Friday. Tycho Play has one more request, this time for its support team. The helper that answers player questions runs on Gemini, a large language model, but its replies sound like a bank instead of like Play. Today you work out how to give it Play\'s voice.', symptom: '1 reply in 5 sounds like a bank', idea: fineTune, peak: peaks['train-8'],
+  { id: 'train-8', skip: ['clue'], title: 'Prompt, ground, then tune', hook: 'Asked: the support helper must sound like Play. Today it sounds like a bank.', hookBy: 'job', example: { goal: 'Make the support helper answer players in Play\'s own voice, with no refund promises.', table: table('past replies staff rated', ['player asked', 'helper replied', 'staff rating'], [['where are my coins?', 'We sincerely apologize for the inconvenience.', 'bad, sounds like a bank'], ['level 9 is too hard', 'Try the left door first. It is a shortcut.', 'good, sounds like Play']], { plain: 'Each row is one past reply and how staff rated it. Staff rated 3,000 good ones, like the second row.' }) }, brief: 'Last time you got the season model training in under 5 hours, and the season opens on Friday. Tycho Play has one more request, this time for its support team. The helper that answers player questions runs on Gemini, a large language model, but its replies sound like a bank instead of like Play. Today you work out how to give it Play\'s voice.', symptom: '1 reply in 5 sounds like a bank', idea: fineTune, peak: peaks['train-8'],
     reflect: 'Why did tuning fit this voice problem when grounding and a longer prompt did not? One line, in your own words.',
     proof: 'Over a launch weekend of 41,000 player questions, 1 reply in 60 was off style, down from 1 in 5.',
     after: L('job', 'Asked: Play\'s helper answers in Play\'s voice from a tuned adapter. Its facts still come from the help pages.') },
