@@ -13,7 +13,7 @@ import { Gloss } from './Gloss';
 import { course } from '../content/course';
 import { levelsOf } from '../engine/course';
 import { clueIsOptional } from '../engine/clue';
-import { pageName, sourceLinks, VISIBLE_LINKS } from '../engine/sources';
+import { pageName, sourceLinks } from '../engine/sources';
 import type { ClueSave, LevelProgress } from '../engine/game';
 import { MicButton, addSpoken } from './Mic';
 import { EventCard, Previously, SayIt, TeamIntros } from './StoryBits';
@@ -69,11 +69,17 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
   const [compared] = useState(resume?.compared ?? false);
   // The trap check's result: an exam check or true or false on the idea and its near miss.
   const [match, setMatch] = useState<'yes' | 'no' | null>(resume?.match ?? null);
+  // The Done step comes in parts, one at a time: the result, your own words, one check, then the idea said right.
+  // A reload opens the part the save implies: past the check when it is answered, at the check when a line was said.
+  const [stage, setStage] = useState<number>(() => (resume?.match ? 2 : resume?.said || resume?.compared ? 2 : 0));
+  const stageHead = useRef<HTMLHeadingElement>(null);
+  const firstStage = useRef(true);
+  const ownWords = useRef<HTMLInputElement>(null);
+  // Each part takes focus at its heading; the own words part puts the cursor in its box, so typing goes straight in.
+  useEffect(() => { if (firstStage.current) { firstStage.current = false; return; } (stage === 1 ? ownWords.current : stageHead.current)?.focus(); window.scrollTo({ top: 0 }); }, [stage]);
   const first = unit === course.units[0];
   const clueOptional = clueIsOptional(unit.levels.indexOf(level));
   const reflect = level.reflect?.trim() || 'Why did this work? Say it in one line.';
-  const idea = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (match) idea.current?.focus(); }, [match]);
   // The pages this idea was checked against, only for what this level teaches: two worth a click, the rest behind a disclosure.
   const sources = useMemo(() => sourceLinks(level), [level]);
   const t0 = useRef(Date.now() - (resume?.ms ?? 0));
@@ -189,65 +195,74 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       )}
 
       {beat === 'done' && (
-        <div className="play">
-          <div className="stage stack">
-            <span className="rush" aria-hidden="true">{level.peak.title}</span>
-            <Diagram sim={level.peak.sim} label={`${level.peak.title}. ${level.peak.sim.log ?? ''}`} rush />
-          </div>
+        <div className={stage === 0 ? 'play' : 'stack'} style={stage === 0 ? undefined : { gap: 16, maxWidth: 760 }}>
+          {stage === 0 && (
+            <div className="stage stack">
+              <span className="rush" aria-hidden="true">{level.peak.title}</span>
+              <Diagram sim={level.peak.sim} label={`${level.peak.title}. ${level.peak.sim.log ?? ''}`} rush />
+            </div>
+          )}
           <div className="card stack">
-            <Speech who={level.peak.by} text={level.peak.text} first={first} />
-            {attemptCorrect
-              ? <div className="panel panel-good"><b>It works</b>What you built is now running on Google Cloud, for real.</div>
-              : <div className="panel panel-info"><b>It works, with the best pick</b>What you built is now running on Google Cloud.</div>}
-            <span className="kicker">Built</span>
-            <p className="h2">{level.idea.part}</p>
-            {level.proof && <div className="panel panel-plain"><b>How we know it works</b><Gloss text={level.proof} /></div>}
-            <label className="stack" style={{ gap: 6 }}>
-              <span style={{ fontWeight: 800 }}>{reflect}</span>
-              <span className="small">Optional. Your line is shown back to you the next time an incident uses this idea.</span>
-              <span className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
-                <input type="text" className="explain" style={{ flex: 1, minWidth: 0, minHeight: 44 }} maxLength={200} spellCheck value={said} onChange={ev => setSaid(ev.target.value)} placeholder="One line, or skip it" />
-                <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
-              </span>
-            </label>
-            <TrapCheck level={level} mode={trapMode(levelsOf(course).indexOf(level))} index={levelsOf(course).indexOf(level)} done={match} onDone={setMatch} />
-            {match && (
+            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <h2 className="kicker" ref={stageHead} tabIndex={-1} style={{ margin: 0 }}>{DONE_STAGES[stage]}</h2>
+              <span className="small" aria-label={`Part ${stage + 1} of ${DONE_STAGES.length}`}>{stage + 1} of {DONE_STAGES.length}</span>
+            </div>
+            {stage === 0 && (
               <>
-                <div className="panel panel-info" ref={idea} tabIndex={-1}><b>The idea, said right</b>{level.idea.idea}
-                  {sources.length > 0 && (
-                    <span className="sources small" style={{ display: 'block', marginTop: 6 }}>
-                      <span style={{ display: 'block' }}><b>Checked against:</b></span>
-                      {sources.slice(0, VISIBLE_LINKS).map(x => (
-                        <span key={x.url} style={{ display: 'block', marginTop: 2 }}>
-                          <a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={`${x.label}, ${x.site} page, opens in a new tab`}>{x.label}</a>
-                          <span> {x.why}</span>
-                        </span>
-                      ))}
-                      {sources.length > VISIBLE_LINKS && (
-                        <details style={{ marginTop: 4 }}>
-                          <summary style={{ cursor: 'pointer', minHeight: 32 }}>Sources ({sources.length})</summary>
-                          <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                            {sources.map(x => <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={`${x.label}, ${x.site} page, opens in a new tab`}>{x.label}</a></li>)}
-                          </ul>
-                        </details>
-                      )}
-                    </span>
-                  )}
-                </div>
-                <SayIt line={level.sayIt} first={first} />
+                <Speech who={level.peak.by} text={level.peak.text} first={first} />
+                {/* The line above already says it works; a note shows only when the first pick was not the best one. */}
+                {!attemptCorrect && <div className="panel panel-info"><b>Built with the best pick</b>Your first pick was not the one that works, so this runs the best pick.</div>}
+                <p className="h2" style={{ margin: 0 }}><span className="small" style={{ display: 'block', fontWeight: 700 }}>You built</span>{level.idea.part}</p>
+                {level.proof && <div className="panel panel-plain"><b>How we know it works</b><Gloss text={level.proof} /></div>}
+                <button type="button" className="btn btn-primary btn-wide" onClick={() => setStage(1)}>Next: say why it worked</button>
               </>
             )}
-                        <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
-              <li className="chip" data-good={attemptCorrect || undefined}>Try it: {attemptCorrect ? 'best pick first time' : 'best pick on a second look'}</li>
-              {clue[1] > 0 && <li className="chip" data-good={clue[0] === clue[1] || undefined}>Clue: {clue[0]} of {clue[1]} right</li>}
-              <li className="chip">About {minutes} min</li>
-            </ul>
-            {match && (
-              <p className="small" style={{ margin: 0 }}>
-                <strong>{idx < unit.levels.length ? `Next level, ${unit.levels[idx].title}:` : 'Next:'}</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the launch. Build the whole system from blank.`}
-              </p>
+            {stage === 1 && (
+              <>
+                <label className="stack" style={{ gap: 6 }}>
+                  <span style={{ fontWeight: 800 }}>{reflect}</span>
+                  <span className="small">Optional. After the check you will see the idea said right next to your line, and the next incident on this idea shows your line back.</span>
+                  <span className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
+                    <input ref={ownWords} type="text" className="explain" style={{ flex: 1, minWidth: 0, minHeight: 44 }} maxLength={200} spellCheck value={said} onChange={ev => setSaid(ev.target.value)} placeholder="One line, or skip it" />
+                    <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />
+                  </span>
+                </label>
+                <button type="button" className="btn btn-primary btn-wide" onClick={() => setStage(2)}>{said.trim() ? 'Next: one quick check' : 'Skip to one quick check'}</button>
+              </>
             )}
-            {match && <button type="button" className="btn btn-primary btn-wide" onClick={finish}>Continue</button>}
+            {stage === 2 && (
+              <>
+                <TrapCheck level={level} mode={trapMode(levelsOf(course).indexOf(level))} index={levelsOf(course).indexOf(level)} done={match} onDone={setMatch} />
+                {match && <button type="button" className="btn btn-primary btn-wide" onClick={() => setStage(3)}>Next: the idea, said right</button>}
+              </>
+            )}
+            {stage === 3 && (
+              <>
+                {said.trim() && <div className="panel panel-plain"><b>You said</b>“{said.trim()}”</div>}
+                <div className="panel panel-info"><b>The idea, said right</b>{level.idea.idea}
+                  {said.trim() && <span className="small" style={{ display: 'block', marginTop: 6 }}>Compare: did your line name the same deciding thing? If not, that is the part to keep.</span>}
+                </div>
+                <SayIt line={level.sayIt} first={first} />
+                {sources.length > 0 && (
+                  <details className="sources small">
+                    <summary style={{ cursor: 'pointer', minHeight: 32 }}>Checked against {sources.length} {sources.length === 1 ? 'source' : 'sources'}</summary>
+                    <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                      {sources.map(x => <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={`${x.label}, ${x.site} page, opens in a new tab`}>{x.label}</a>{x.why ? <span> {x.why}</span> : null}</li>)}
+                    </ul>
+                  </details>
+                )}
+                <ul className="row" aria-label="This level" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 8, flexWrap: 'wrap' }}>
+                  <li className="chip" data-good={attemptCorrect || undefined}>Try it: {attemptCorrect ? 'best pick first time' : 'best pick on a second look'}</li>
+                  {clue[1] > 0 && <li className="chip" data-good={clue[0] === clue[1] || undefined}>Clue: {clue[0]} of {clue[1]} right</li>}
+                  <li className="chip" data-good={match === 'yes' || undefined}>Check: {match === 'yes' ? 'right' : 'missed'}</li>
+                  <li className="chip">About {minutes} min</li>
+                </ul>
+                <p className="small" style={{ margin: 0 }}>
+                  <strong>{idx < unit.levels.length ? `Next level, ${unit.levels[idx].title}:` : 'Next:'}</strong> {idx < unit.levels.length ? `${unit.levels[idx].symptom}.` : `the launch. Build the whole system from blank.`}
+                </p>
+                <button type="button" className="btn btn-primary btn-wide" onClick={finish}>Continue</button>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -263,6 +278,8 @@ function saidMap(): Record<string, string> {
 function rememberSaid(ideaId: string, line: string) {
   try { localStorage.setItem(SAID_KEY, JSON.stringify({ ...saidMap(), [ideaId]: line.slice(0, 200) })); } catch { /* storage full or blocked: the line is a nicety */ }
 }
+const DONE_STAGES = ['What you built', 'In your words', 'One quick check', 'The idea to keep'];
+
 function saidFor(ideaId: string): string | null {
   const v = saidMap()[ideaId];
   return typeof v === 'string' && v.trim() ? v : null;

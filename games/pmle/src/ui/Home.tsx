@@ -57,12 +57,9 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath, onMock }: 
 
 /** The story so far, one idea a screen. Kept short: the game teaches the rest as it goes. */
 export const INTRO: { title: string; text: string; note?: string }[] = [
-  { title: 'This is you.', text: 'You have just joined Tycho as its new engineer. Tycho runs an online shop, a delivery service, a bank, clinics and a games studio.' },
-  { title: 'Tycho has a problem.', text: 'It has 20 years of data on every order, parcel, loan and visit, and it uses almost none of it well. Most calls are still made by gut feeling.' },
-  { title: 'The way out is to learn from that data.', text: 'A computer can study thousands of past cases and find a rule that predicts the next one. That rule is called a model. Your job is to build models Tycho can trust.' },
-  { title: 'What you will do.', text: 'In each level a team asks for something. You find the clue in their request, build the part that answers it, check your work on cases the model never saw, and report back to the team.' },
-  { title: 'You learn as you go.', text: 'There is nothing to know before you start. A short tour comes first.', note: 'For anyone who has heard of machine learning and wants to know what it really is, starting from zero.' },
-];
+  { title: 'You just joined Tycho.', text: 'Tycho runs an online shop, a delivery service, a bank, clinics and a games studio. It has 20 years of data and still makes most calls by gut feeling. Your job is to build models: rules a computer learns from past cases, so it can predict the next one.' },
+  { title: 'You learn as you go.', text: 'In each level a team asks for something. You pick how to build it, see what happens, and check it on cases it never saw. There is nothing to know before you start: a 3 minute tour comes first, one parcel at a time.', note: 'For anyone who has heard of machine learning and wants to know what it really is, starting from zero.' },
+]
 
 function Intro({ onDone }: { onDone: () => void }) {
   const [at, setAt] = useState(0);
@@ -72,7 +69,9 @@ function Intro({ onDone }: { onDone: () => void }) {
   const step = INTRO[at];
   return (
     <div className="wrap">
-      <section className="intro stack" style={{ gap: 18 }} aria-roledescription="intro" aria-label={`Screen ${at + 1} of ${INTRO.length}`}>
+      {/* Focus moves to the heading on each screen, so Enter on the heading or the page also advances, as the Next button does. */}
+      <section className="intro stack" style={{ gap: 18 }} aria-roledescription="intro" aria-label={`Screen ${at + 1} of ${INTRO.length}`}
+        onKeyDown={ev => { if (ev.key === 'Enter' && !(ev.target instanceof HTMLButtonElement)) { ev.preventDefault(); if (last) onDone(); else setAt(at + 1); } }}>
         <ul className="dots" aria-hidden="true">{INTRO.map((_, k) => <li key={k} data-on={k === at || undefined} />)}</ul>
         <h1 className="h1" ref={h} tabIndex={-1} style={{ fontSize: 'clamp(30px, 3.6vw, 44px)' }}>{step.title}</h1>
         <p className="lead" style={{ fontSize: 20, lineHeight: '30px' }}>{step.text}</p>
