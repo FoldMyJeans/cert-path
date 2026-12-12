@@ -6,7 +6,8 @@ import { TeamCard } from './Cast';
 import { TestOut, testOutCases } from './TestOut';
 import type { Level as LevelT, Unit, IncidentVariant } from '../engine/types';
 import type { Confidence } from '../engine/recall';
-import { AttemptBeat, ClueBeat, IncidentBeat, Speech } from './Beats';
+import { AttemptBeat, ClueBeat, IncidentBeat, OneClueBeat, Speech } from './Beats';
+import { Artefacts } from './Artefacts';
 import { Cloud } from './cloud';
 import { Diagram } from './Diagram';
 import { Gloss } from './Gloss';
@@ -144,6 +145,12 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
             {idx === 1 && <Previously unit={unit} />}
             <EventCard id={level.event} />
             {briefLooks(level.idea.attempt.key ?? level.idea.id).length > 0 && <NewTerms looks={briefLooks(level.idea.attempt.key ?? level.idea.id)} />}
+            {level.example && (
+              <div className="panel panel-plain stack" style={{ gap: 8 }}>
+                <b>The goal: <Gloss text={level.example.goal} /></b>
+                <Artefacts art={[level.example.table]} />
+              </div>
+            )}
             <div className="panel panel-plain">
               <b>This level</b>
               {level.brief && <Gloss text={level.brief} />}
@@ -175,7 +182,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       {beat === 'incident' && incident && (
         <IncidentBeat
           v={incident.variant}
-          why={incident.due ? 'An idea you learned, in a new setting. Due today.' : 'Something you built before, somewhere else at Tycho.'}
+          why={incident.due ? 'An idea you learned, in a new setting.' : 'Something you built before, somewhere else at Tycho.'}
           after={`From “${incident.fromLevel.title}”, ${unit.levels.includes(incident.fromLevel) ? 'earlier in this unit' : 'an earlier unit'}.`}
           saved={incSave} onCommit={(pick, conf) => setIncSave({ pick, conf })}
           onDone={(c, conf) => { onIncident(incident.fromLevel.idea.id, incident.variant.id, c, conf); next(); }}
@@ -188,7 +195,9 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
       )}
 
       {beat === 'clue' && (
-        <ClueBeat clue={level.idea.clue} practice={level.idea.practice} practiceIntro={practiceIntros(level)} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
+        level.idea.clue.one
+          ? <OneClueBeat clue={level.idea.clue} onDone={(r, t) => { setClue([r, t]); next(); }} />
+          : <ClueBeat clue={level.idea.clue} practice={level.idea.practice} practiceIntro={practiceIntros(level)} askOwners={!first} saved={clueSave} onSave={setClueSave} onDone={(r, t) => { setClue([r, t]); next(); }} />
       )}
       {beat === 'clue' && clueOptional && (
         <button type="button" className="btn btn-quiet btn-wide" onClick={() => { setClue([0, 0]); next(); }}>Skip the clue</button>

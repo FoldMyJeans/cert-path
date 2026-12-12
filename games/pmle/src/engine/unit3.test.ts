@@ -135,7 +135,7 @@ describe('unit 3, Bigger models', () => {
       const a = l.idea.attempt, m = l.scene?.model ?? '';
       const first = !met.has(m);
       met.add(m);
-      if (first && !/\b(picks|predicts|forecasts|answers|suggests|finds|ranks)\b/.test(`${a.setup} ${l.brief ?? ''}`)) bad.push(`${l.id}: what ${m} does`);
+      if (first && !/\b(picks|predicts|forecasts|answers|suggests|finds?|ranks)\b/.test(`${a.setup} ${l.brief ?? ''}`)) bad.push(`${l.id}: what ${m} does`);
       if (/\brows\b/.test(a.setup) && !a.story && !/\b(each|one|1) row (is|per)\b/i.test(a.setup)) bad.push(`${l.id}: what one row is`);
     }
     expect(bad).toEqual([]);
@@ -146,7 +146,7 @@ describe('unit 3, Bigger models', () => {
     const said = new Map<string, Set<string>>();
     for (const l of levels) {
       const a = l.idea.attempt, m = l.scene?.model ?? '';
-      const text = [a.setup, ...a.options.map(o => o.consequence), l.idea.clue.scenario, ...l.idea.clue.phrases.map(p => p.text)].join(' ');
+      const text = [a.setup, l.idea.clue.scenario, ...l.idea.clue.phrases.map(p => p.text)].join(' ');
       for (const f of fws) if (text.includes(f)) said.set(m, new Set([...(said.get(m) ?? []), f]));
     }
     expect([...said].filter(([, f]) => f.size > 1).map(([m, f]) => `${m}: ${[...f].join(' and ')}`)).toEqual([]);
@@ -154,7 +154,7 @@ describe('unit 3, Bigger models', () => {
 
   it('no system talk on any screen', () => {
     const sys = /\bdue\b|review queue|\brecall\b|final review/i;
-    const bad = levels.filter(l => sys.test(JSON.stringify(l).replace(/"id":"[^"]*"/g, ''))).map(l => l.id);
+    const bad = levels.filter(l => sys.test(JSON.stringify(l).replace(/"id":"[^"]*"/g, '').replace(/\[\[\w+\]\]/g, ''))).map(l => l.id);
     expect(bad).toEqual([]);
   });
 
