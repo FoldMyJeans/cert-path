@@ -70,6 +70,7 @@ Keep that line current: the owner's chat word that starts or lifts a freeze is w
 | 2026-12-12 | #64 to #68 | owner | same ask, pre-fix units ahead of his play: unit 3 (tiny examples, one pick clues, numbers that agree across steps); this row and its syncs |
 | 2026-12-12 | #53, #69 to #71 | owner | "merge if relevant": game review skills on main, synced to the build branches |
 | 2026-12-12 | #72 to #76 | owner | same ask, pre-fix unit 4 ahead of his play (tiny examples, one pick clues, numbers that agree), plus his rule that visuals and tables must be accurate; this row and its syncs |
+| 2026-12-12 | #77 to #81 | owner | "visuals, exampls on visuals, tables ... have to be accurate": unit 3 pictures and tables checked and fixed; unit 4 recap says swipes; this row and its syncs |
 
 ## Calling something fixed
 
