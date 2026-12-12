@@ -22,15 +22,15 @@ describe('serve launch: Tycho Bank fraud at checkout', () => {
     expect(atPar[0].p).toEqual(PAR);
   });
 
-  it('par does not trade fraud catches worth $400 each for a lower bill: trees pass $150 cheaper and lose $288,000 more', () => {
+  it('par does not trade fraud catches worth $400 each for a lower bill: trees pass $150 cheaper and lose $144,000 more', () => {
     const t = score(spec, sp, { ...PAR, model: 'trees' });
     expect(t.passed).toBe(t.total);
     expect(t.par).toBe(false);
     expect(t.v.bill).toBe(1790);
-    expect((t.v.loss ?? 0) - (sp.parDesign!.v.loss ?? 0)).toBe(288000);
-    expect(t.checks.find(c => c.owner === 'cost')!.why).toContain('Par passes every check for $1,940, $150 more, and loses $288,000 a month less to missed frauds');
-    expect(spec.cheapHint!({ ...PAR, model: 'trees' }, sp.par)).toBe('Boosted trees save $150 a month and catch 2 fewer frauds in 100 than the 8 bit network: 720 more frauds a month at $400 each, $288,000.');
-    expect(parWhy(spec, sp)).toBe('Par keeps Deep net 8 bit, CPU: $150 more a month than the lowest passing bill, and $288,000 a month less lost to missed frauds, at $400 each.');
+    expect((t.v.loss ?? 0) - (sp.parDesign!.v.loss ?? 0)).toBe(144000);
+    expect(t.checks.find(c => c.owner === 'cost')!.why).toContain('Par passes every check for $1,940, $150 more, and loses $144,000 a month less to missed frauds');
+    expect(spec.cheapHint!({ ...PAR, model: 'trees' }, sp.par)).toBe('Boosted trees save $150 a month and catch 1 fewer fraud in 100 than the 8 bit network: 360 more frauds a month at $400 each, $144,000.');
+    expect(parWhy(spec, sp)).toBe('Par keeps Deep net 8 bit, CPU: $150 more a month than the lowest passing bill, and $144,000 a month less lost to missed frauds, at $400 each.');
     const s = score(spec, sp, { ...PAR, roll: 'shadow' });
     expect(s.passed).toBe(s.total);
     expect(s.v.bill).toBe(2490);
