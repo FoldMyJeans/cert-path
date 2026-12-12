@@ -145,13 +145,13 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### serve-2: The box it ships in
 
 - First to teach: health check, predict route, custom inference routine, Docker, XGBoost, local endpoint
-- Relies on: container, custom container, health check, predict route, XGBoost, model, Cloud Storage, endpoint, custom inference routine, PyTorch, Docker, GPUs
+- Relies on: container, model, custom container, health check, predict route, XGBoost, Cloud Storage, endpoint, custom inference routine, PyTorch, Docker, GPUs
 - Not taught before this level: Docker (here)
 
 ### serve-3: Which version is live?
 
 - First to teach: Model Registry, model version, alias, rollback, champion
-- Relies on: model, false positives, endpoint, champion, alias, Model Registry, label, Cloud Storage
+- Relies on: model, false positives, endpoint, champion, alias, AUC, test set, Model Registry, label, Cloud Storage
 - Not taught before this level: none
 
 ### serve-4: Who meets v4 first
@@ -163,19 +163,19 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### serve-5: What the swipe does not carry
 
 - First to teach: Feature Store, online serving, point in time lookup, postprocessing, Bigtable, enrichment transform, skew
-- Relies on: model, training, false positives, Agent Platform, Feature Store, endpoint, BigQuery, feature, example
+- Relies on: model, training, false positives, Agent Platform, Feature Store, endpoint, BigQuery, feature, example, boosted trees
 - Not taught before this level: none
 
 ### serve-6: Payday noon
 
 - First to teach: replica, autoscaling, p95, Private Service Connect, replicas, VPC Service Controls, perimeter, VPC Network Peering
-- Relies on: replica, p95, GPU, boosted trees, autoscaling, CPU, replicas, model
+- Relies on: endpoint, replica, p95, GPU, boosted trees, autoscaling, CPU, replicas, model
 - Not taught before this level: none
 
 ### serve-7: Smaller, then faster
 
 - First to teach: quantization, quantize, quantized, distillation, edge
-- Relies on: GPU, replicas, p95, replica, GPUs, model, training, quantize, weights, CPU, test set, recall, example, layers
+- Relies on: GPU, replicas, p95, replica, GPUs, model, training, quantize, weights, CPU, test set, recall, TensorFlow, layers
 - Not taught before this level: none
 
 ## 5. Pipelines
