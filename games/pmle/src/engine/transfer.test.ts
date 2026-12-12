@@ -3,8 +3,8 @@ import { course } from '../content/course';
 
 // Owner note, round 3: the exam check asked the Try it again (same 5 analysts, same answer, minutes later).
 // A Done exam check must move the idea to a new situation: another Tycho division than the level's own,
-// and none of the Try it's numbers. Units join this list as their checks are rewritten; unit 1 is the pilot.
-const TRANSFER_UNITS = ['lowcode', 'data'];
+// and none of the Try it's numbers. Unit 1 was the pilot; every unit now holds to it.
+const TRANSFER_UNITS = ['lowcode', 'data', 'train', 'serve', 'pipeline', 'monitor'];
 const DIVISIONS = ['Market', 'Freight', 'Play', 'Bank', 'Care'];
 const nums = (t: string) => new Set(t.match(/\d[\d,.]*/g)?.map(x => x.replace(/[,.]$/, '')) ?? []);
 const divs = (t: string) => DIVISIONS.filter(d => new RegExp(`\\bTycho ${d}\\b|\\b${d}\\b`).test(t));
