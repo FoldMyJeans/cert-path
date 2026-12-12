@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { course } from '../content/course';
-import type { Level, Sim } from './types';
+import type { Choice, Level, Sim } from './types';
 
 // Unit 3 (Bigger models, Tycho Play), held to the owner's round 3 checks and redesign rules before he plays it.
 // Each rule below failed on the build before the fix; see the PR's "Failing run:" line.
@@ -161,5 +161,251 @@ describe('unit 3, Bigger models', () => {
   it('the in level incident screen does not narrate the schedule', async () => {
     const src = (await fs()).readFileSync(new URL('../ui/Level.tsx', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'utf8');
     expect(src).not.toMatch(/Due today/);
+  });
+});
+
+// Every picture and table in unit 3 is held to its own numbers: a learner reads the visuals to learn, so a ratio
+// claimed in words must match the tiles, a chart must agree with the setup, and a diagram must draw what the words say.
+// Each rule below failed on the build before the visual accuracy fix.
+
+type Case = { id: string; text: string; before: Sim; options: Choice[]; correct: string };
+const cases: Case[] = levels.flatMap(l => [
+  { id: `${l.id}/try`, text: `${l.hook} ${l.brief ?? ''} ${l.idea.attempt.setup}`, before: l.idea.attempt.before, options: l.idea.attempt.options, correct: l.idea.attempt.correct },
+  ...l.idea.incidents.map(v => ({ id: `${l.id}/${v.id}`, text: `${v.report} ${v.plain ?? ''}`, before: v.before, options: v.options, correct: v.correct })),
+]);
+const allSims = (): { id: string; sim: Sim }[] => [
+  ...cases.flatMap(c => [{ id: `${c.id}/before`, sim: c.before }, ...c.options.map(o => ({ id: `${c.id}/${o.id}`, sim: o.sim }))]),
+  ...levels.map(l => ({ id: `${l.id}/peak`, sim: l.peak.sim })),
+];
+const tilesOf = (s: Sim) => (s.art ?? []).flatMap(a => (a.kind === 'tiles' ? a.tiles : []));
+const tileOf = (s: Sim, re: RegExp) => tilesOf(s).find(t => re.test(t.label));
+const linesOf = (s: Sim) => (s.art ?? []).flatMap(a => (a.kind === 'text' ? a.lines : []));
+const curvesOf = (s: Sim) => (s.art ?? []).flatMap(a => (a.kind === 'curve' ? [a] : []));
+const num = (v?: string) => { const m = v && /(\d+(?:\.\d+)?)/.exec(v.replace(/,/g, '')); return m ? Number(m[1]) : undefined; };
+/** "4.4 h", "2 h 40 min", "30 min" as hours. */
+const hrs = (v?: string) => {
+  if (!v) return undefined;
+  const h = /(\d+(?:\.\d+)?)\s*h\b/.exec(v), m = /(\d+)\s*min\b/.exec(v);
+  return h || m ? (h ? Number(h[1]) : 0) + (m ? Number(m[1]) / 60 : 0) : undefined;
+};
+const RUN = /^(Run|Run time|On 1 GPU)$/;
+const near = (a: number, b: number, tol: number) => Math.abs(a / b - 1) <= tol;
+
+describe('unit 3 pictures and numbers agree', () => {
+  it('the GPU work in a run stays the same: busy share times hours holds on the same GPUs', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const b0 = num(tileOf(c.before, /^GPU busy$/)?.value) ?? num(linesOf(c.before).find(l => /^GPU compute$/.test(l.k ?? ''))?.v);
+      const r0 = hrs(tileOf(c.before, RUN)?.value);
+      if (!b0 || !r0) continue;
+      for (const o of c.options) {
+        if (/\b\d+ GPUs\b/.test(o.label)) continue;
+        const b = num(tileOf(o.sim, /^GPU busy$/)?.value), r = hrs(tileOf(o.sim, RUN)?.value);
+        if (b && r && !near(b * r, b0 * r0, 0.15)) bad.push(`${c.id}/${o.id}: ${b}% of ${r} h against ${b0}% of ${r0} h`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('more GPUs never cut the GPU hours, and a speedup tile is old time over new time, with no target', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const g0 = num(/\b(\d+) GPUs?\b/.exec(`${c.before.nodes.map(n => n.label).join(' ')} ${c.text}`)?.[1]);
+      const r0 = hrs(tileOf(c.before, RUN)?.value);
+      for (const o of c.options) {
+        const r = hrs(tileOf(o.sim, RUN)?.value), g = num(/\b(\d+) GPUs\b/.exec(o.label)?.[1]);
+        if (g0 && r0 && g && g > g0 && r && g * r < g0 * r0 * 0.98) bad.push(`${c.id}/${o.id}: ${g} GPUs x ${r} h is less GPU time than ${g0} x ${r0} h`);
+        const sp = tileOf(o.sim, /^Speedup$/);
+        if (!sp) continue;
+        if (sp.target) bad.push(`${c.id}/${o.id}: speedup shows "${sp.target}" as a target; the ideal is a ceiling`);
+        if (r0 && r && Math.abs(num(sp.value)! - r0 / r) > 0.06) bad.push(`${c.id}/${o.id}: speedup ${sp.value}, but ${r0} h / ${r} h`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('model parallel on a model that fits never beats its own 1 GPU time', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const r0 = hrs(tileOf(c.before, RUN)?.value);
+      const o = c.options.find(x => x.id === 'modelparallel');
+      const r = o && hrs(tileOf(o.sim, RUN)?.value);
+      if (r0 && r && r < r0) bad.push(`${c.id}: model parallel ${r} h, below ${r0} h`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a data parallel picture draws the sync step: every GPU sends to it and gets the update back', () => {
+    const bad: string[] = [];
+    for (const { id, sim: s } of allSims()) {
+      const gpus = s.nodes.filter(n => /^GPU \d+$/.test(n.label));
+      if (gpus.length < 2 || gpus.some(g => /layers/.test(g.meter ?? ''))) continue;
+      const sync = s.nodes.find(x => gpus.every(g => s.edges.some(e => e.from === g.id && e.to === x.id) && s.edges.some(e => e.from === x.id && e.to === g.id)));
+      if (!sync) bad.push(`${id}: ${gpus.length} GPUs, no step that sends every GPU the same update back`);
+      if (gpus.some(g => !/full copy/.test(g.meter ?? ''))) bad.push(`${id}: some GPUs do not show their full copy`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a split model puts about its weights divided by the GPUs on each GPU', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const o = c.options.find(x => x.id === 'modelparallel');
+      const per = o && tilesOf(o.sim).find(t => /per GPU/i.test(t.label));
+      if (!per) continue;
+      const w = num(tileOf(c.before, /^Weights$/)?.value) ?? num(linesOf(c.before).find(l => l.k === 'weights')?.v);
+      const g = num(tileOf(c.before, /^GPUs$/)?.value) ?? num(/\b(\d+) GPUs\b/.exec(c.text)?.[1]);
+      if (w && g && !near(num(per.value)!, w / g, 0.25)) bad.push(`${c.id}: ${per.label} ${per.value}, but ${w} GB / ${g} = ${(w / g).toFixed(1)} GB`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('time spent outside the exchange holds: (1 - exchange share) times hours', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const x0 = num(linesOf(c.before).find(l => /^exchanging/.test(l.k ?? ''))?.v), r0 = hrs(tileOf(c.before, RUN)?.value);
+      if (!x0 || !r0) continue;
+      for (const o of c.options) {
+        const x = num(tileOf(o.sim, /^Exchanging$/)?.value), r = hrs(tileOf(o.sim, RUN)?.value);
+        if (x !== undefined && r && !near((100 - x) * r, (100 - x0) * r0, 0.05)) bad.push(`${c.id}/${o.id}: exchange ${x}% of ${r} h leaves ${((100 - x) * r / 100).toFixed(1)} h of other work, not ${((100 - x0) * r0 / 100).toFixed(1)} h`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a bill is a rate times a time: one price an hour per machine across the unit', () => {
+    const bad: string[] = [];
+    const lv = (id: string) => levels.find(l => l.id === id)!;
+    const inc = (lid: string, vid: string) => lv(lid).idea.incidents.find(v => v.id === vid)!;
+    // train-6: the bigger CPU machine costs no less an hour than the quoted one.
+    const quote = num(/\$(\d+) an hour/.exec(lv('train-6').hook)?.[1])!;
+    const cpu = lv('train-6').idea.attempt.options.find(o => o.id === 'cpu')!.sim;
+    const tpu = lv('train-6').idea.attempt.options.find(o => o.id === 'tpu')!.sim, gpu = lv('train-6').idea.attempt.options.find(o => o.id === 'gpu')!.sim;
+    const rate = (s: Sim) => num(tileOf(s, /^Cost a run$/)?.value)! / hrs(tileOf(s, RUN)?.value)!;
+    if (rate(cpu) < quote) bad.push(`train-6/cpu: $${rate(cpu).toFixed(2)} an hour for 96 cores, below the $${quote} quote`);
+    // The pilot table prices the same hardware as the Try it.
+    const pilot = inc('train-6', 'accelerator-exam-accounts').before.art!.find(a => a.kind === 'table')!;
+    const price = (re: RegExp) => num(String(pilot.kind === 'table' && pilot.rows.find(r => re.test(String(r[0])))?.[2]));
+    if (!near(price(/^TPU slice, 8 chips/)!, rate(tpu), 0.05)) bad.push(`accelerator-exam-accounts: TPU slice $${price(/^TPU slice, 8 chips/)} an hour, Try it $${rate(tpu).toFixed(2)}`);
+    if (!near(price(/^4 GPUs, Mirrored/)!, rate(gpu), 0.05)) bad.push(`accelerator-exam-accounts: 4 GPUs $${price(/^4 GPUs, Mirrored/)} an hour, Try it $${rate(gpu).toFixed(2)}`);
+    // distributed-notfree: each GPU hour costs the same at 8 and at 32 GPUs.
+    const nf = tilesOf(inc('train-7', 'distributed-notfree').before).map(t => num(t.value.split('$')[1])! / (num(t.label)! * hrs(t.value)!));
+    if (!near(nf[0], nf[1], 0.03)) bad.push(`distributed-notfree: $${nf[0].toFixed(2)} and $${nf[1].toFixed(2)} a GPU hour`);
+    expect(bad).toEqual([]);
+  });
+
+  it('a curve agrees with its setup: target line, marked epoch, a NaN step, daily points for a weekly rhythm', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const targets = [c.before, ...c.options.map(o => o.sim)].flatMap(s => tilesOf(s).map(t => num(t.target)).filter(x => x !== undefined));
+      for (const s of [c.before, ...c.options.map(o => o.sim)]) for (const cv of curvesOf(s)) {
+        if (cv.target && (!targets.includes(cv.target.y) || num(cv.target.label) !== cv.target.y)) bad.push(`${c.id}: target line ${cv.target.y} "${cv.target.label}", tiles say ${targets.join(' or ')}`);
+      }
+    }
+    for (const { id, sim: s } of allSims()) for (const cv of curvesOf(s)) {
+      const ax = /(epoch|step|iteration)s?, (\d+) to (\d+)/.exec(cv.x), len = Math.max(...cv.series.map(x => x.pts.length));
+      const mk = cv.mark && /(?:epoch|step) (\d+)/.exec(cv.mark.label);
+      if (ax && mk) {
+        const at = Number(ax[2]) + cv.mark!.at * (Number(ax[3]) - Number(ax[2])) / (len - 1);
+        if (at !== Number(mk[1])) bad.push(`${id}: mark "${cv.mark!.label}" sits at ${ax[1]} ${at}`);
+      }
+      const nan = /NaN at step (\d+)/.exec(cv.says);
+      if (ax && nan && Number(ax[3]) >= Number(nan[1])) bad.push(`${id}: the loss is drawn to step ${ax[3]}, past the NaN at step ${nan[1]}`);
+      if (/weekend|weekday/.test(cv.says) && !/day/.test(cv.x)) bad.push(`${id}: says "${cv.says}" with one point per ${cv.x}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('tuning ranks trials on validation, never on the test set', () => {
+    const l = levels.find(x => x.id === 'train-3')!;
+    const bad = [
+      ...l.example!.table.cols.filter(c => /test/.test(c)).map(c => `example column "${c}"`),
+      ...l.idea.attempt.options.flatMap(o => curvesOf(o.sim)).filter(cv => /test/.test(`${cv.y} ${cv.title}`)).map(cv => `curve "${cv.title}" by ${cv.y}`),
+    ];
+    expect(bad).toEqual([]);
+  });
+
+  it('early stopping saves the share of the run its epochs say', () => {
+    const l = levels.find(x => x.id === 'train-2')!, a = l.idea.attempt;
+    const o = a.options.find(x => x.id === 'earlystop')!;
+    const stop = num(/stops at epoch (\d+)/.exec(curvesOf(o.sim)[0].says)?.[1])!, all = num(/ran (\d+) epochs/.exec(a.setup)?.[1])!;
+    const r0 = hrs(tileOf(a.before, RUN)?.value), r = hrs(tileOf(o.sim, RUN)?.value)!;
+    expect(r0 ? Math.abs(r / r0 - stop / all) <= 0.05 : 'no run time before the change to compare with').toBe(true);
+  });
+
+  it('a level\'s Done peak shows the same numbers as its right option', () => {
+    const bad: string[] = [];
+    for (const l of levels) {
+      const right = l.idea.attempt.options.find(o => o.id === l.idea.attempt.correct)!;
+      for (const t of tilesOf(l.peak.sim)) {
+        const same = tileOf(right.sim, new RegExp(`^${t.label}$`));
+        if (same && same.value !== t.value) bad.push(`${l.id}: peak ${t.label} ${t.value}, Try it ${same.value}`);
+      }
+      const clock = /\b\d{1,2}:\d\d\b|midnight/.test(`${l.hook} ${l.brief ?? ''} ${l.idea.attempt.setup} ${JSON.stringify(l.example ?? '')}`);
+      if (!clock && /\bdone at \d/i.test(`${l.peak.text} ${l.proof ?? ''}`)) bad.push(`${l.id}: "done at" a clock time, but no start time is given`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a row count matches the players and weeks it holds', () => {
+    const l = levels.find(x => x.id === 'train-1')!;
+    const rows = tileOf(l.idea.attempt.before, /^Rows$/)!.value;
+    const weeks = num(/(\d+) weeks/.exec(rows)?.[1]), players = num(/(\d[\d,]*) players/.exec(l.peak.text)?.[1]);
+    expect(weeks && players ? near(num(rows)! * 1e6, players * weeks, 0.1) : `Rows "${rows}" names no weeks; 1 row per player per week`).toBe(true);
+  });
+
+  it('words and tiles of one option do not contradict, and no step marks a column as both moved and still', () => {
+    const bad: string[] = [];
+    for (const c of cases) for (const o of c.options) {
+      for (const t of tilesOf(o.sim)) {
+        if (/^Hours lost$/.test(t.label) && /^0(\s|$)/.test(t.value) && /\blos[et]\b/.test(o.consequence)) bad.push(`${c.id}/${o.id}: "${t.label} ${t.value}" but "${o.consequence}"`);
+        const noun = t.label.split(' ').pop()!.toLowerCase();
+        if (t.value === 'none' && new RegExp(`\\b${noun}\\b`).test(o.consequence.toLowerCase()) && !new RegExp(`\\bno ${noun}`).test(o.consequence.toLowerCase())) bad.push(`${c.id}/${o.id}: "${t.label} none" but "${o.consequence}"`);
+      }
+      const m = o.motion;
+      if (m && m.kind === 'transform' && m.still?.some(s => m.columns.includes(s))) bad.push(`${c.id}/${o.id}: "${m.still.join(', ')}" both moved and still`);
+    }
+    const garbled = levels.filter(l => /\bis test set\b/.test(JSON.stringify(l))).map(l => `${l.id}: "is test set"`);
+    expect([...bad, ...garbled]).toEqual([]);
+  });
+
+  it('a package count in words matches requirements.txt', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const req = (c.before.art ?? []).find(a => a.kind === 'text' && a.title === 'requirements.txt');
+      const plus = /scikit-learn plus (\d+)/.exec(c.text);
+      if (req && req.kind === 'text' && plus && Number(plus[1]) !== req.lines.length - 1) bad.push(`${c.id}: "plus ${plus[1]}", requirements.txt lists ${req.lines.length - 1} more`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('memory claims for tuning follow from the numbers on screen', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const params = num(/(\d+) billion parameter/.exec(c.text)?.[1]);
+      for (const o of c.options) {
+        const less = /about (\d+)% less peak memory/i.exec(o.consequence);
+        const was = num(tileOf(c.before, /^Peak memory/)?.value), now = num(tileOf(o.sim, /^Peak memory/)?.value);
+        if (less && !(was && now && Math.abs((1 - now / was) * 100 - Number(less[1])) <= 5)) bad.push(`${c.id}/${o.id}: "${less[0]}" with ${was ?? 'no'} GB before`);
+        // Full fine tuning with Adam holds weights, gradients, 2 optimizer states and a master copy: about 16 bytes a weight.
+        if (o.id === 'full' && params && now && now < params * 16) bad.push(`${c.id}/full: ${now} GB for ${params} billion weights, under ${params * 16} GB`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('temperature 0 is never the fix on a Gemini 3 model, whose guidance is to keep 1.0', () => {
+    const bad = cases.filter(c => /Gemini 3/.test(c.text) && c.options.some(o => o.id === c.correct && /temperature (to )?0\b/i.test(o.label))).map(c => c.id);
+    expect(bad).toEqual([]);
+  });
+
+  it('a case that teaches Reduction Server or an evaluator pool draws it', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const o = c.options.find(x => x.id === c.correct)!;
+      if (o.id === 'reduction' && !o.sim.nodes.some(n => /reducer/i.test(n.label) && /no model/.test(n.meter ?? ''))) bad.push(`${c.id}: no reducers drawn apart from the GPU workers`);
+      if (o.id === 'evaluator' && !o.sim.nodes.some(n => /evaluator/i.test(n.label))) bad.push(`${c.id}: no evaluator pool drawn`);
+    }
+    expect(bad).toEqual([]);
   });
 });
