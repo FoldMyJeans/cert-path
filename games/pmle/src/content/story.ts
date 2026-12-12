@@ -64,7 +64,7 @@ const units: Record<string, UnitStory> = {
     kicker: 'Model 4 of 6 · Tycho Bank',
     condition: 'Answers in time, rolled out so a bad version touches a few customers, not all of them.',
     closing: L('risk', 'Fraud is caught at checkout, and every new version meets 5% of swipes for a day before the rest. If one misbehaves, we see it first.'),
-    recap: 'Over this unit the fraud model got a server, a version history, a rollout that starts with 5% of customers, the spending history checkout cannot carry, enough machines for payday noon and a smaller, faster shape. Now build the whole fraud check from blank, inside 100 milliseconds a swipe. One fact in this brief changes an answer from the levels.',
+    recap: 'Over this unit the fraud model got a server, a version history, a rollout that starts with 5% of swipes, the spending history checkout cannot carry, enough machines for payday noon and a smaller, faster shape. Now build the whole fraud check from blank, inside 100 milliseconds a swipe. One fact in this brief changes an answer from the levels.',
   },
   pipeline: {
     clock: 'Weeks 10 to 11 of 13.',
