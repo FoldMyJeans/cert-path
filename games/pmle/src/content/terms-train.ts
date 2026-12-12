@@ -81,7 +81,7 @@ export const termsTrain: Record<string, [string, string]> = {
   'ReLU': ['An activation that passes positive numbers through and turns negative ones into 0. It keeps gradients from fading in deep networks.', 'train-4'],
   'vanishing gradients': ['Gradients that shrink layer by layer until the first layers stop learning.', 'train-4'],
   'exploding gradients': ['Gradients that grow so large that each update throws the weights off and the loss turns NaN.', 'train-4'],
-  'gradient clipping': ['Capping the size of each update, so a rare huge gradient cannot throw the weights off.', 'train-4'],
+  'gradient clipping': ['Capping the size of each gradient, so a rare huge one cannot throw the weights off.', 'train-4'],
   'gradient': ['How much the loss changes when a weight changes: the direction and size of each update in training.', 'train-4'],
   'Cloud Profiler': ['A tool for Agent Platform training jobs that splits each training step by operation, so you see what holds it back.', 'train-4'],
 };

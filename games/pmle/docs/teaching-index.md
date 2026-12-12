@@ -104,7 +104,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 - Relies on: grid search, AUC, tuning job, Vizier, Agent Platform, trial, model
 - Not taught before this level: none
 
-### train-4: 15% busy
+### train-4: 30% busy
 
 - First to teach: TFRecord, prefetch, NaN, checkpoint, Spot VMs, Cloud Storage FUSE, CSV, z score, z scores, activation, sigmoid, ReLU, vanishing gradients, exploding gradients, gradient clipping, gradient, Cloud Profiler
 - Relies on: GPUs, batch size, TFRecord, CSV, model, layers, GPU
