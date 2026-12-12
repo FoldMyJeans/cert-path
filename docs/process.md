@@ -68,6 +68,7 @@ Keep that line current: the owner's chat word that starts or lifts a freeze is w
 | 2026-12-12 | #54, #55 | owner | "make the decisions yourself ... hit it with the fixes": pilot redesign (Done in 4 parts, warm up first) and tour notes #27 to #33 |
 | 2026-12-12 | #59 to #63 | owner | same ask: every exam check moves to a new situation; pilot clarity fixes; this row and its syncs |
 | 2026-12-12 | #64 to #68 | owner | same ask, pre-fix units ahead of his play: unit 3 (tiny examples, one pick clues, numbers that agree across steps); this row and its syncs |
+| 2026-12-12 | #53, #69 to #71 | owner | "merge if relevant": game review skills on main, synced to the build branches |
 
 ## Calling something fixed
 
