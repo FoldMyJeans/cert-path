@@ -181,6 +181,17 @@ describe('unit 4, Serving', () => {
     expect(bad).toEqual([]);
   });
 
+  it('a traffic split is a share of swipes, never of customers', async () => {
+    const src = (await fs()).readFileSync(new URL('../content/serve.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'utf8');
+    expect(src.match(/\d+% of customers/g) ?? []).toEqual([]);
+  });
+
+  it('the endpoint does not fetch Feature Store values itself: the caller reads them, then calls the endpoint', () => {
+    const bad = levels.flatMap(l => [...l.idea.attempt.options.map(o => ({ id: `${l.id}/${o.id}`, sim: o.sim, words: o.consequence })), ...l.idea.incidents.flatMap(v => v.options.map(o => ({ id: `${v.id}/${o.id}`, sim: o.sim, words: o.consequence })))])
+      .filter(p => p.sim.edges?.some(e => e.from === 'ep' && e.to === 'fs') || /endpoint fetches/i.test(p.words)).map(p => p.id);
+    expect(bad).toEqual([]);
+  });
+
   it('the in level incident screen does not narrate the schedule', async () => {
     const src = (await fs()).readFileSync(new URL('../ui/Level.tsx', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'utf8');
     expect(src).not.toMatch(/Due today/);
