@@ -13,7 +13,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### lowcode-1: Which orders are returned
 
 - First to teach: weights, BigQuery ML, classification, regression, clustering, SQL, BigQuery, CREATE MODEL, logistic regression, linear regression, k-means, ARIMA_PLUS, forecast, matrix factorization, ML.RECOMMEND, FEEDBACK_TYPE
-- Relies on: model, forecast, SQL
+- Relies on: model, classification, forecast, clustering, SQL
 - Not taught before this level: none
 
 ### lowcode-2: Right 96% of the time

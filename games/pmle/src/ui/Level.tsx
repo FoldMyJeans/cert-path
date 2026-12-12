@@ -221,7 +221,7 @@ export function LevelScreen({ unit, level, incident, done, resume, onStep, onInc
               <>
                 <label className="stack" style={{ gap: 6 }}>
                   <span style={{ fontWeight: 800 }}>{reflect}</span>
-                  <span className="small">Optional. After the check you will see the idea said right next to your line, and the next incident on this idea shows your line back.</span>
+                  <span className="small">Optional. After one quick check you will see the idea said right next to your line, and your line comes back the next time this idea shows up.</span>
                   <span className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <input ref={ownWords} type="text" className="explain" style={{ flex: 1, minWidth: 0, minHeight: 44 }} maxLength={200} spellCheck value={said} onChange={ev => setSaid(ev.target.value)} placeholder="One line, or skip it" />
                     <MicButton what="your line" onText={t => setSaid(x => addSpoken(x, t))} />

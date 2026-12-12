@@ -275,7 +275,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
                 <>
                   <div className="panel panel-info"><b>You called {hits} of {guessParcels.length} from distance alone</b>
                     Look back: in these 6, the long trips arrived late and the short ones on time. Nobody told you a rule. You saw parcels with their answers and a pattern started to show: long trips tend to run late. Next come 8 more parcels, and the pattern gets messier.</div>
-                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Write the pattern down</button>
+                  <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Next: turn the pattern into a rule</button>
                 </>
               )}
             </div>
