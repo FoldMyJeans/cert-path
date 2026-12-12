@@ -247,25 +247,23 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
 
       {step === 'guess' && (
         <div className="stack" style={{ gap: 16 }}>
-          {gi === 0 && !answered && (
-            <div className="stack" style={{ gap: 6 }}>
-              <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>Tycho&apos;s delivery team wants to warn customers whose parcel will arrive late, before the van leaves.</p>
-              <p style={{ margin: 0 }}>All you have is how far each parcel travels. Make a gut call. It is fine to be wrong: the point is to see how far a guess gets you.</p>
-            </div>
-          )}
+          <div className="stack" style={{ gap: 6 }}>
+            <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>Tycho&apos;s delivery team wants to warn customers whose parcel will arrive late, before the van leaves.</p>
+            {gi === 0 && !answered && <p style={{ margin: 0 }}>All you have is how far each parcel travels. Make a gut call. It is fine to be wrong: the point is to see how far a guess gets you.</p>}
+          </div>
           <div className="play">
             <div className="stage card stack" style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}>
               <span className="kicker">Parcel {gi + 1} of {guessParcels.length}</span>
               <div><div className="small">Distance from the depot</div><div className="h1" style={{ fontSize: 48 }}>{shown.km} km</div></div>
               {answered && (
-                <div className="panel panel-plain" style={{ alignSelf: 'stretch' }}>
+                <div className={`panel ${guesses[gi] === shown.late ? 'panel-good' : 'panel-plain'}`} style={{ alignSelf: 'stretch' }}>
                   <b>It arrived {shown.late ? 'late' : 'on time'}</b>{guesses[gi] === shown.late ? 'You called it.' : `You said ${guesses[gi] ? 'late' : 'on time'}. Now you know a little more.`}
                 </div>
               )}
               <p className="lead" aria-live="off" style={{ fontWeight: 800, color: 'var(--ink)' }}>Called right so far: {hits} of {guesses.length}</p>
             </div>
             <div className="card stack">
-              <p style={{ margin: 0, fontWeight: 650, color: 'var(--ink)' }}>Will this parcel arrive late?</p>
+              {!answered && <p style={{ margin: 0, fontWeight: 650, color: 'var(--ink)' }}>Will this parcel arrive late?</p>}
               {!answered ? (
                 <div className="row">
                   <button type="button" className="btn btn-primary" autoFocus={gi > 0} onClick={() => guess(true)}>Late</button>
@@ -276,7 +274,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
               ) : (
                 <>
                   <div className="panel panel-info"><b>You called {hits} of {guessParcels.length} from distance alone</b>
-                    Look back: every late parcel traveled more than 30 km. Nobody told you a rule. You saw parcels with their answers and a pattern started to show: long trips run late.</div>
+                    Look back: in these 6, the long trips arrived late and the short ones on time. Nobody told you a rule. You saw parcels with their answers and a pattern started to show: long trips tend to run late. Next come 8 more parcels, and the pattern gets messier.</div>
                   <button type="button" className="btn btn-primary btn-wide" autoFocus onClick={next}>Write the pattern down</button>
                 </>
               )}
@@ -321,7 +319,7 @@ export function Tutorial({ onDone: done, onSkip: skip }: { onDone: () => void; o
         <div className="stack" style={{ gap: 16 }}>
           <div className="stack" style={{ gap: 6 }}>
             <p className="lead" style={{ color: 'var(--ink)', fontWeight: 650, margin: 0 }}>You checked 8 parcels by hand, using distance alone. The machine can use more than distance.</p>
-            <p style={{ margin: 0 }}>It reads 10,000 past parcels, with their weather and weekday too. On each try it tests a better rule on all 10,000 and keeps the one that gets fewer wrong.</p>
+            <p style={{ margin: 0 }}>It reads 10,000 past parcels, with their weather and weekday too. On each try it tests a better rule on all 10,000 and keeps the one that gets fewer wrong. Its first try knows nothing yet and calls every parcel on time, so it starts out worse than your line.</p>
           </div>
           <div className="play">
             <div className="stage stack">

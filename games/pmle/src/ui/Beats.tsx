@@ -327,6 +327,10 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
   const [pick, setPick] = useState<string | null>(first ?? null);
   const [ran, setRan] = useState(!!first);
   const [showRight, setShowRight] = useState(false);
+  // A warm up (sort, order, spot) comes first on its own; the ask and the options follow once the player moves on.
+  const warmUp = hasPlay(a.play) && picksByOptions(a.play);
+  const [warmed, setWarmed] = useState(!!first);
+  const asking = !warmUp || warmed || ran;
   // After a miss the player may change the pick once, among the rest. Only the first run counts.
   const [retry, setRetry] = useState(false);
   // Once the options re-enable for a second pick, focus the first one: the Change my pick button is gone by then.
@@ -358,7 +362,7 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
   useKeys({
     ...Object.fromEntries(ordered.map((o, i) => [String.fromCharCode(97 + i), () => { if (!ran) { setPick(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } else if (retry && !ran2 && o.id !== pick) { setPick2(o.id); announce(`${String.fromCharCode(65 + i)} picked`); } }])),
     enter: () => { if (!ran && pick) run(); else if (retry && !ran2 && pick2) run2(); },
-  }, picking && !(hasPlay(a.play) && !ran && !picksByOptions(a.play)));
+  }, picking && asking && !(hasPlay(a.play) && !ran && !picksByOptions(a.play)));
   // After a run the diagram can go back to the start, so the player can compare against the numbers they were given.
   const [atStart, setAtStart] = useState(false);
   useEffect(() => setAtStart(false), [ran2, showRight]);
@@ -381,17 +385,19 @@ export function AttemptBeat({ a, qkey, onDone, runLabel = 'Run it', title, first
         {title && <span className="kicker">{title}</span>}
         {!ran && tryLooks(qkey).length > 0 && <NewTerms looks={tryLooks(qkey)} />}
         <p className="lead"><Gloss text={a.setup} /></p>
-        <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>
-        <Nudge key={qkey} text={a.nudge} hidden={ran} />
+        {asking && <p className="lead" style={{ fontWeight: 800, color: 'var(--ink)' }}><Gloss text={a.ask} /></p>}
+        {asking && <Nudge key={qkey} text={a.nudge} hidden={ran} />}
         {retry
           ? <Options qkey={qkey} options={a.options} pick={pick2} setPick={setPick2} committed={ran2} correct={a.correct} shownWrongAnswer={ran2 && !correct2} ruledOut={[pick!]} soft />
           : hasPlay(a.play) && !ran
             ? <>
                 <PlayInput play={a.play} options={a.options} pick={pick} setPick={setPick} qkey={qkey} correct={a.correct} />
-                {picksByOptions(a.play) && <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={false} correct={a.correct} shownWrongAnswer={false} soft />}
+                {picksByOptions(a.play) && (warmed
+                  ? <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={false} correct={a.correct} shownWrongAnswer={false} soft />
+                  : <button type="button" className="btn btn-primary btn-wide" onClick={() => setWarmed(true)}>Next: make your pick</button>)}
               </>
             : <Options qkey={qkey} options={a.options} pick={pick} setPick={setPick} committed={ran} correct={a.correct} shownWrongAnswer={ran && !correct && showRight} soft />}
-        {!ran && (
+        {!ran && asking && (
           <>
             <span className="small">A guess is fine.</span>
             <button type="button" className="btn btn-primary btn-wide" disabled={!pick} onClick={run}>{runLabel}</button>

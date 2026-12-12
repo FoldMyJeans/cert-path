@@ -36,7 +36,8 @@ describe('the idea check pick survives a reload', () => {
     expect(html).not.toContain('>Check<');
     expect(html).toContain('data-state="right"');
     expect(html).toContain('The trap:');
-    expect(html).toContain('The idea, said right');
+    // The Done step shows one part at a time: the answered check offers the next part, the idea said right.
+    expect(html).toContain('Next: the idea, said right');
   });
 
   it('asks the exam check before showing the idea', () => {
@@ -45,6 +46,7 @@ describe('the idea check pick survives a reload', () => {
     expect(html).toContain('>Check<');
     expect(html).not.toContain('The trap:');
     expect(html).not.toContain('The idea, said right');
+    expect(html).not.toContain('Next: the idea');
   });
 
   it('1 level in 3 asks true or false instead, the first level included', () => {
@@ -55,4 +57,33 @@ describe('the idea check pick survives a reload', () => {
     expect(html).toContain('Tap True or False for each.');
     expect([...html.matchAll(/>True</g)].length).toBe(3);
   });
+});
+
+// Owner note, round 3: one Done screen stacked about 10 blocks with no order. It now comes in 4 parts, one at a time.
+describe('the Done step shows one part at a time', () => {
+  const unit = course.units[0];
+  const level = unit.levels[0];
+  const html = renderToStaticMarkup(createElement(LevelScreen, {
+    unit, level, incident: null, done: [], resume: { levelId: level.id, beat: 'done', incident: false, ms: 60_000, attemptPick: 'classify', attemptCorrect: true },
+    onIncident: () => {}, onFinish: () => {}, onLeave: () => {},
+  }));
+  it('opens on the result only', () => {
+    expect(html).toContain('What you built');
+    expect(html).toContain('1 of 4');
+    expect(html).toContain('Next: say why it worked');
+    for (const later of ['Tap True or False', 'Exam check', 'The idea, said right', 'Say it at work', 'Checked against', 'Next level', '>Continue<']) expect(html).not.toContain(later);
+  });
+});
+
+describe('every level\'s Done step opens on the result only', () => {
+  for (const unit of course.units) for (const level of unit.levels) {
+    it(level.id, () => {
+      const html = renderToStaticMarkup(createElement(LevelScreen, {
+        unit, level, incident: null, done: [], resume: { levelId: level.id, beat: 'done', incident: false, ms: 60_000, attemptPick: level.idea.attempt.correct, attemptCorrect: true },
+        onIncident: () => {}, onFinish: () => {}, onLeave: () => {},
+      }));
+      expect(html).toContain('1 of 4');
+      for (const later of ['Tap True or False', 'Exam check', 'The idea, said right', 'Say it at work', 'Checked against', 'Next level', '>Continue<']) expect(html, later).not.toContain(later);
+    });
+  }
 });
