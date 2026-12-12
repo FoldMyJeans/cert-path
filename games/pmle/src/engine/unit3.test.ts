@@ -235,14 +235,105 @@ describe('unit 3 pictures and numbers agree', () => {
     expect(bad).toEqual([]);
   });
 
-  it('a data parallel picture draws the sync step: every GPU sends to it and gets the update back', () => {
+  it('data parallel on one machine draws the GPUs passing gradients to each other, not a hub that reads as another machine', () => {
+    // On one machine the GPUs combine gradients among themselves (all-reduce). A box that every GPU sends to and
+    // hears back from reads as a parameter server or Reduction Server's reducers, which are separate machines.
     const bad: string[] = [];
     for (const { id, sim: s } of allSims()) {
       const gpus = s.nodes.filter(n => /^GPU \d+$/.test(n.label));
       if (gpus.length < 2 || gpus.some(g => /layers/.test(g.meter ?? ''))) continue;
-      const sync = s.nodes.find(x => gpus.every(g => s.edges.some(e => e.from === g.id && e.to === x.id) && s.edges.some(e => e.from === x.id && e.to === g.id)));
-      if (!sync) bad.push(`${id}: ${gpus.length} GPUs, no step that sends every GPU the same update back`);
+      const isGpu = (x: string) => gpus.some(g => g.id === x);
+      const hub = s.nodes.find(x => !isGpu(x.id) && gpus.every(g => s.edges.some(e => e.from === g.id && e.to === x.id) && s.edges.some(e => e.from === x.id && e.to === g.id)));
+      if (hub) bad.push(`${id}: the GPUs sync through "${hub.label}", a hub that reads as a separate machine`);
+      for (const g of gpus) {
+        if (!s.edges.some(e => e.from === g.id && isGpu(e.to)) || !s.edges.some(e => e.to === g.id && isGpu(e.from))) bad.push(`${id}: ${g.label} does not pass gradients to and from another GPU`);
+      }
       if (gpus.some(g => !/full copy/.test(g.meter ?? ''))) bad.push(`${id}: some GPUs do not show their full copy`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a model parallel picture whose words say "and back" draws the way back', () => {
+    const bad: string[] = [];
+    for (const c of cases) for (const o of c.options) {
+      if (!/\band back\b/.test(`${o.consequence} ${o.sim.log ?? ''}`)) continue;
+      const at = new Map(o.sim.nodes.map(n => [n.id, num(/^GPU (\d+)$/.exec(n.label)?.[1])]));
+      const back = o.sim.edges.some(e => (at.get(e.from) ?? 0) > (at.get(e.to) ?? Infinity));
+      if (!back) bad.push(`${c.id}/${o.id}: says "and back", draws only the way out`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a GPU fit tile on a right answer counts the gradients and optimizer state, not the weights alone', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const o = c.options.find(x => x.id === c.correct)!;
+      for (const t of tilesOf(o.sim)) if (/\bGB of \d+/.test(t.value) && !/gradients and optimizer/i.test(t.label)) bad.push(`${c.id}/${o.id}: "${t.label}: ${t.value}" fits the weights alone`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('one memory multiplier for gradients and optimizer state on each screen', () => {
+    // Adam keeps a gradient and 2 numbers per weight: 4 times the weights in all. A screen that says one thing in
+    // its words and another in its tiles teaches neither.
+    const bad: string[] = [];
+    for (const c of cases) {
+      const seen = new Set<number>();
+      for (const s of [c.before, ...c.options.map(o => o.sim)]) {
+        const w = num(tilesOf(s).find(t => /^(Weights|Table) per GPU$/.test(t.label))?.value), all = num(tileOf(s, /gradients and optimizer/i)?.value);
+        if (w && all) seen.add(Math.round(all / w));
+      }
+      for (const o of c.options) {
+        if (/\bas much again\b/.test(o.consequence)) seen.add(2);
+        const k = /(\d+) times (?:that|the weights)/.exec(o.consequence);
+        if (k) seen.add(Number(k[1]));
+      }
+      if (seen.size > 1) bad.push(`${c.id}: ${[...seen].join('x and ')}x the weights`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('QLoRA never saves more than shrinking the base weights from 32 bits to 4', () => {
+    const bad: string[] = [];
+    for (const c of cases) {
+      const params = num(/(\d+) billion parameter/.exec(c.text)?.[1]), was = num(tileOf(c.before, /^Peak memory/)?.value);
+      const o = c.options.find(x => x.id === 'qlora'), now = o && num(tileOf(o.sim, /^Peak memory/)?.value);
+      if (!params || !was || !now) continue;
+      const most = params * 4 * (1 - 4 / 32);
+      if (was - now > most) bad.push(`${c.id}: ${was} GB to ${now} GB saves ${was - now}, but a ${params} billion weight base saves at most ${most} GB`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a curve that says how many hours were thrown away reaches that many before the drop', () => {
+    const bad: string[] = [];
+    for (const { id, sim: s } of allSims()) for (const cv of curvesOf(s)) {
+      const lost = /throws away all (\d+) hours/.exec(cv.says);
+      if (lost && !cv.series.some(x => Math.max(...x.pts) === Number(lost[1]))) bad.push(`${id}: says ${lost[1]} hours thrown away, the lines peak at ${cv.series.map(x => Math.max(...x.pts)).join(' and ')}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('dated daily rows sit on the weekly curve they come from', () => {
+    // A dated day, scaled by the ordinary week's shape (that weekday against the week's average), gives its week's
+    // average, which must match the curve's latest week.
+    const bad: string[] = [];
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    for (const c of cases) {
+      const art = c.before.art ?? [];
+      const cv = curvesOf(c.before).find(x => /weekly average/.test(x.title));
+      const week = art.find(a => a.kind === 'table' && /an ordinary week, by day/.test(a.title));
+      const dated = art.find(a => a.kind === 'table' && a.rows.some(r => r.some(v => /^\d{4}-\d\d-\d\d$/.test(String(v)))));
+      if (!cv || !week || week.kind !== 'table' || !dated || dated.kind !== 'table') continue;
+      const shape = new Map(week.rows.map(r => [String(r[0]), num(String(r[1]))!]));
+      const avg = [...shape.values()].reduce((a, b) => a + b, 0) / shape.size;
+      const last = cv.series[0].pts[cv.series[0].pts.length - 1] * 1000;
+      for (const r of dated.rows) {
+        const d = r.find(v => /^\d{4}-\d\d-\d\d$/.test(String(v))), v = num(String(r[r.length - 1]))!;
+        const wd = shape.get(days[new Date(`${d}T12:00:00Z`).getUTCDay()])!;
+        const implied = v * avg / wd;
+        if (!near(implied, last, 0.05)) bad.push(`${c.id}: ${d} at ${v} means a week of about ${Math.round(implied)} a day, the curve ends at ${last}`);
+      }
     }
     expect(bad).toEqual([]);
   });
