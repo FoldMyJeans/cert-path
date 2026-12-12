@@ -13,12 +13,12 @@ const F = (text: string, why: string) => ({ text, right: false, why });
 export const checks: Record<string, Check> = {
   // ---------- Unit 1 ----------
   'lowcode-2': {
-    ask: 'Tycho Freight scores each parcel for a wrong address. Parcels over the threshold get a phone check before loading, which costs $6 of staff time. A wrong address that slips through costs $2 to send again. You need the threshold where mistakes cost the least in total. What should you do?',
+    ask: 'Tycho Freight scores each parcel for a wrong address. Parcels over the threshold get a phone check before loading, which costs $6 of staff time. A wrong address that slips through costs $9 to send again. You need the threshold where mistakes cost the least in total. What should you do?',
     options: [
-      ok('Raise the threshold above 50%, to the lowest total cost on the test set'),
-      { text: 'Lower the threshold, so more wrong addresses are caught before loading', why: 'Here a check costs 3 times a miss. A lower threshold buys more $6 checks to save $2 resends.' },
-      { text: 'Leave the threshold at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. With a check dearer than a resend, the cheapest threshold is higher.' },
-      { text: 'Keep 50% and retrain the model with class weights', why: 'Class weights change training, but nobody weighed the $6 check against the $2 resend. The threshold is where that trade is made.' },
+      ok('Raise the threshold above 50%, to the lowest total cost on the validation set'),
+      { text: 'Lower the threshold, so more wrong addresses are caught before loading', why: 'A $6 check pays only on parcels very likely to be wrong, since it saves at most a $9 resend. A lower threshold buys checks that do not pay.' },
+      { text: 'Leave the threshold at 50%, the default that balances both kinds of error', why: '50% knows nothing about costs. A $6 check against a $9 resend pays only above about 67%, so the cheapest threshold is higher.' },
+      { text: 'Keep 50% and retrain the model with class weights', why: 'Class weights change training, but nobody weighed the $6 check against the $9 resend. The threshold is where that trade is made.' },
     ],
   },
   'lowcode-3': {
@@ -40,7 +40,7 @@ export const checks: Record<string, Check> = {
     ],
   },
   'lowcode-6': {
-    ask: 'Tycho Play\'s in game helper sends the same 50,000 token game manual with every player question, and players wait in the game for each answer. You need the bill cut the most with answers as fast and as good. What should you do?',
+    ask: 'Tycho Play\'s game helper sends the same 50,000 token game manual with every player question, and players wait in the game for each answer. You need the bill cut the most with answers as fast and as good. What should you do?',
     options: [
       ok('Cache the 50,000 token manual with context caching'),
       { text: 'Send the questions through batch inference', why: 'A batch answers within hours. Players wait in the game for seconds.' },
