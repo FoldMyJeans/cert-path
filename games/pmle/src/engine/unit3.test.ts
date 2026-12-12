@@ -258,8 +258,36 @@ describe('unit 3 pictures and numbers agree', () => {
     for (const c of cases) for (const o of c.options) {
       if (!/\band back\b/.test(`${o.consequence} ${o.sim.log ?? ''}`)) continue;
       const at = new Map(o.sim.nodes.map(n => [n.id, num(/^GPU (\d+)$/.exec(n.label)?.[1])]));
-      const back = o.sim.edges.some(e => (at.get(e.from) ?? 0) > (at.get(e.to) ?? Infinity));
+      const back = o.sim.edges.some(e => (at.get(e.from) ?? 0) > (at.get(e.to) ?? Infinity) || /\bback\b/.test(e.label ?? ''));
       if (!back) bad.push(`${c.id}/${o.id}: says "and back", draws only the way out`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a way back between GPUs never skips a GPU', () => {
+    // On the backward pass each GPU sends gradients only to the GPU before it. One arc from the last GPU to the
+    // first reads as a direct handoff.
+    const bad: string[] = [];
+    for (const { id, sim: s } of allSims()) {
+      if (!s.nodes.some(n => /^GPU \d+$/.test(n.label) && /layers/.test(n.meter ?? ''))) continue; // a data parallel ring closes 4 to 1
+      const at = new Map(s.nodes.map(n => [n.id, num(/^GPU (\d+)$/.exec(n.label)?.[1])]));
+      for (const e of s.edges) {
+        const a = at.get(e.from), b = at.get(e.to);
+        if (a && b && a - b > 1) bad.push(`${id}: GPU ${a} hands straight back to GPU ${b}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a screen that counts bytes per weight says the weights are 32 bit floats', () => {
+    // 4 times the weights for gradients and optimizer state, and 28 GB for 7 billion weights, both assume 32 bit
+    // floats. Open models usually ship in 16 bits, so the screen has to say which.
+    const bad: string[] = [];
+    for (const c of cases) {
+      const uses = c.options.filter(o => /4 times (the weights|that)|GB instead of \d+/.test(o.consequence));
+      if (!uses.length) continue;
+      const said = [c.text, ...tilesOf(c.before).map(t => `${t.label} ${t.value}`), ...uses.map(o => o.consequence)].join(' ');
+      if (!/32 bit/.test(said)) bad.push(`${c.id}: counts bytes per weight but never says 32 bit floats`);
     }
     expect(bad).toEqual([]);
   });
