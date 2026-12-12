@@ -133,6 +133,54 @@ describe('unit 4, Serving', () => {
     expect(bad).toEqual([]);
   });
 
+  // Owner rule (2026-12-12): visuals must be accurate, or the player learns wrong.
+  const arts = (x: unknown): any[] => {
+    const out: any[] = [];
+    const walk = (v: any) => { if (v && typeof v === 'object') { if (typeof v.kind === 'string' && (v.cells || v.rows)) out.push(v); Object.values(v).forEach(walk); } };
+    walk(x);
+    return out;
+  };
+  const num = (v: unknown) => Number(String(v).replace(/[,$]/g, '').replace(/\s*million$/, 'e6'));
+
+  it('every grid of swipes adds up to the total its title names', () => {
+    const bad = levels.flatMap(l => arts(l).filter(a => a.kind === 'grid').flatMap(g => {
+      const total = /(\d[\d,]*)\s/.exec(g.title)?.[1];
+      const sum = (g.cells as number[]).reduce((s, c) => s + c, 0);
+      return total && num(total) !== sum ? [`${l.id}: "${g.title}" cells sum to ${sum}`] : [];
+    }));
+    expect(bad).toEqual([]);
+  });
+
+  it('a day one traffic split adds up to the day\'s swipes', () => {
+    const l = levels.find(x => x.id === 'serve-4')!;
+    const day = /([\d.]+ million) swipes a day/.exec(JSON.stringify(l))?.[1];
+    const splits = arts(l).filter(a => a.kind === 'table' && /day one/.test(a.title));
+    expect(splits.length).toBeGreaterThan(0);
+    for (const t of splits) expect((t.rows as unknown[][]).reduce((s, r) => s + num(r[1]), 0)).toBe(num(day));
+  });
+
+  const measured = /\b(ms|caught|swipes a second|swipes, last|spend|bill|fraud\?|slowest)/i;
+  it('every measured number in a Brief example also appears in that level\'s own screens', () => {
+    const bad: string[] = [];
+    for (const l of levels) {
+      const t = l.example!.table, rest = JSON.stringify({ ...l, example: undefined }) + JSON.stringify(levels.map(x => x.idea.attempt.story ?? ''));
+      t.cols.forEach((c, i) => {
+        if (!measured.test(c)) return;
+        for (const r of t.rows) { const v = String(r[i]); if (/\d/.test(v) && !rest.includes(v.replace(/ ms$/, ''))) bad.push(`${l.id}: ${c} = ${v}`); }
+      });
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a Brief example names each measure with the words the level\'s screens use', () => {
+    const bad: string[] = [];
+    for (const l of levels) {
+      const rest = JSON.stringify({ ...l, example: undefined }).toLowerCase();
+      for (const c of l.example!.table.cols) if (measured.test(c) && !rest.includes(c.toLowerCase().replace(/ answers$/, ''))) bad.push(`${l.id}: "${c}"`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('the in level incident screen does not narrate the schedule', async () => {
     const src = (await fs()).readFileSync(new URL('../ui/Level.tsx', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'utf8');
     expect(src).not.toMatch(/Due today/);

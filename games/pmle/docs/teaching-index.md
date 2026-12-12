@@ -163,7 +163,7 @@ A term this level names first but only in its options or clue is marked "(here)"
 ### serve-5: What the swipe does not carry
 
 - First to teach: Feature Store, online serving, point in time lookup, postprocessing, Bigtable, enrichment transform, skew
-- Relies on: model, training, false positives, Agent Platform, Feature Store, endpoint, BigQuery, feature, example, boosted trees
+- Relies on: model, training, false positives, Agent Platform, Feature Store, BigQuery, feature, example, boosted trees
 - Not taught before this level: none
 
 ### serve-6: Payday noon
