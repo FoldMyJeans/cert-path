@@ -141,6 +141,17 @@ describe('unit 3, Bigger models', () => {
     expect(bad).toEqual([]);
   });
 
+  it('a model keeps one framework from level to level', () => {
+    const fws = ['PyTorch', 'TensorFlow'];
+    const said = new Map<string, Set<string>>();
+    for (const l of levels) {
+      const a = l.idea.attempt, m = l.scene?.model ?? '';
+      const text = [a.setup, ...a.options.map(o => o.consequence), l.idea.clue.scenario, ...l.idea.clue.phrases.map(p => p.text)].join(' ');
+      for (const f of fws) if (text.includes(f)) said.set(m, new Set([...(said.get(m) ?? []), f]));
+    }
+    expect([...said].filter(([, f]) => f.size > 1).map(([m, f]) => `${m}: ${[...f].join(' and ')}`)).toEqual([]);
+  });
+
   it('no system talk on any screen', () => {
     const sys = /\bdue\b|review queue|\brecall\b|final review/i;
     const bad = levels.filter(l => sys.test(JSON.stringify(l).replace(/"id":"[^"]*"/g, ''))).map(l => l.id);
