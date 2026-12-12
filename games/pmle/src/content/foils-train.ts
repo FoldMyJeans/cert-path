@@ -20,7 +20,7 @@ export const foilsTrain: Record<string, { text: string; why: string }[]> = {
   ],
   'train-4': [
     { text: 'When training is too slow, add hardware. 8 GPUs do twice the math of 4, so the 11 hour run drops toward 5 and finishes before the 6:00 refresh.',
-      why: 'The 4 GPUs sit 85% idle, waiting for rows from one CSV file read line by line. 8 GPUs would wait too.' },
+      why: 'The 4 GPUs sit 70% idle, waiting for rows from one CSV file read line by line. 8 GPUs would wait too.' },
     { text: 'Each step reads a big batch from a huge file, so steps are slow. Halve the batch, and each step is lighter, quicker to read and quicker to compute.',
       why: 'Half the batch means twice the steps, each still waiting on the same slow read. Many files read in parallel fixes the wait.' },
   ],

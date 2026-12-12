@@ -89,9 +89,9 @@ export const reflectOptions: Record<string, Opts> = {
     ['A grid only tests settings along one line, so it skips most of the values worth trying.', 'A grid covers every corner evenly, hopeless ones included. What wins is a search that learns from earlier trials.'],
   ),
   'train-4': o(
-    'The GPUs were 15% busy waiting for data. More GPUs would wait too; parallel reads and prefetching fed the ones there.',
+    'The GPUs were 30% busy, waiting for data. More GPUs would wait too; parallel reads and prefetching fed the ones there.',
     ['The model was too small to keep 4 GPUs busy, so reading more data at a time gave each GPU more work to do.', 'The model was not the bottleneck. The GPUs sat idle waiting for the input.'],
-    ['More GPUs would have run out of memory with this batch size, so the input had to be split up first.', 'Memory was never the symptom. 15% busy means waiting for data, and more GPUs only wait more.'],
+    ['More GPUs would have run out of memory with this batch size, so the input had to be split up first.', 'Memory was never the symptom. 30% busy means waiting for data, and more GPUs only wait more.'],
   ),
   'train-5': o(
     'The code needs a private library no prebuilt image has. Built into a custom container once, every run starts ready.',
