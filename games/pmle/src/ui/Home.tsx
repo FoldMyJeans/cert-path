@@ -58,7 +58,7 @@ export function Home({ s, course, plan, now, oncall, onStart, onPath, onMock }: 
 /** The story so far, one idea a screen. Kept short: the game teaches the rest as it goes. */
 export const INTRO: { title: string; text: string; note?: string }[] = [
   { title: 'You just joined Tycho.', text: 'Tycho runs an online shop, a delivery service, a bank, clinics and a games studio. It has 20 years of data and still makes most calls by gut feeling. Your job is to build models: rules a computer learns from past cases, so it can predict the next one.' },
-  { title: 'You learn as you go.', text: 'In each level a team asks for something. You pick how to build it, see what happens, and check it on cases it never saw. There is nothing to know before you start: a 3 minute tour comes first, one parcel at a time.', note: 'For anyone who has heard of machine learning and wants to know what it really is, starting from zero.' },
+  { title: 'You learn as you go.', text: 'In each level a team asks for something. You pick how to build it, see what happens, and check it on cases it never saw. There is nothing to know before you start: a 3 minute tour comes first, about parcels that arrive late.', note: 'For anyone who has heard of machine learning and wants to know what it really is, starting from zero.' },
 ]
 
 function Intro({ onDone }: { onDone: () => void }) {
